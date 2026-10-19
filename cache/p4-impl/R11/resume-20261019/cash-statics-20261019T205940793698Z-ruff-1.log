@@ -1,0 +1,237 @@
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+  --> src\trader\risk\cash.py:69:9
+   |
+67 |     exponent = MONEY_QUANTUM.as_tuple().exponent
+68 |     if not isinstance(exponent, int):
+69 |         raise ValueError("the money quantum must be finite")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+70 |     while units and units % 10 == 0:
+71 |         units //= 10
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_cash_requirement.py:89:5
+   |
+87 | def _oracles(case: FamilyCase, answer: GateAnswer) -> tuple[Fraction, Fraction, Fraction]:
+88 |     approval = answer.approval
+89 |     assert approval is not None and approval.entry_price is not None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 |     spec = case[1].instrument(approval.key)
+91 |     market, fee = case[1].market(approval.key), case[1].fee_rates(approval.key)
+   |
+help: Break down assertion into multiple parts
+   |
+88 |     approval = answer.approval
+   -     assert approval is not None and approval.entry_price is not None
+89 +     assert approval is not None
+90 +     assert approval.entry_price is not None
+91 |     spec = case[1].instrument(approval.key)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_cash_requirement.py:92:5
+   |
+90 |     spec = case[1].instrument(approval.key)
+91 |     market, fee = case[1].market(approval.key), case[1].fee_rates(approval.key)
+92 |     assert spec is not None and market is not None and market.mark is not None and fee is not None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+93 |     q, p = Fraction(approval.quantity), Fraction(approval.entry_price)
+94 |     mark = Fraction(market.mark.mark_price)
+   |
+help: Break down assertion into multiple parts
+   |
+91 |     market, fee = case[1].market(approval.key), case[1].fee_rates(approval.key)
+   -     assert spec is not None and market is not None and market.mark is not None and fee is not None
+92 +     assert spec is not None and market is not None and market.mark is not None
+93 +     assert fee is not None
+94 |     q, p = Fraction(approval.quantity), Fraction(approval.entry_price)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_requirement.py:187:5
+    |
+185 | ) -> None:
+186 |     first, first_answer = _produce(_boundary("BTC", D(available)))
+187 |     assert first_answer.approval is not None and first_answer.approval.quantity == D(5)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+188 |     second_case = _boundary("ETH", D(available))
+189 |     inputs = RiskInputs.model_validate(
+    |
+help: Break down assertion into multiple parts
+    |
+186 |     first, first_answer = _produce(_boundary("BTC", D(available)))
+    -     assert first_answer.approval is not None and first_answer.approval.quantity == D(5)
+187 +     assert first_answer.approval is not None
+188 +     assert first_answer.approval.quantity == D(5)
+189 |     second_case = _boundary("ETH", D(available))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_requirement.py:199:5
+    |
+197 |     ).canonical_snapshot()
+198 |     second, answer = _produce((second_case[0], inputs, *second_case[2:]))
+199 |     assert answer.approval is not None and answer.approval.quantity == D(quantity)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 |     assert second_case[5].guard is not None and second_case[5].guard.open_count == 0
+201 |     assert first.reservation_spec.original.margin == D(500)
+    |
+help: Break down assertion into multiple parts
+    |
+198 |     second, answer = _produce((second_case[0], inputs, *second_case[2:]))
+    -     assert answer.approval is not None and answer.approval.quantity == D(quantity)
+199 +     assert answer.approval is not None
+200 +     assert answer.approval.quantity == D(quantity)
+201 |     assert second_case[5].guard is not None and second_case[5].guard.open_count == 0
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_requirement.py:200:5
+    |
+198 |     second, answer = _produce((second_case[0], inputs, *second_case[2:]))
+199 |     assert answer.approval is not None and answer.approval.quantity == D(quantity)
+200 |     assert second_case[5].guard is not None and second_case[5].guard.open_count == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+201 |     assert first.reservation_spec.original.margin == D(500)
+202 |     assert first.e_usd == first.v_usd == Fraction(2001, 4)
+    |
+help: Break down assertion into multiple parts
+    |
+199 |     assert answer.approval is not None and answer.approval.quantity == D(quantity)
+    -     assert second_case[5].guard is not None and second_case[5].guard.open_count == 0
+200 +     assert second_case[5].guard is not None
+201 +     assert second_case[5].guard.open_count == 0
+202 |     assert first.reservation_spec.original.margin == D(500)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_requirement.py:225:5
+    |
+223 |     case = intent, *case[1:]
+224 |     requirement, answer = _produce(case)
+225 |     assert answer.approval is not None and answer.approval.order_kind is OrderKind.LIMIT
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+226 |     assert answer.approval.entry_price == D("100.2")
+227 |     e, v, index = _oracles(case, answer)
+    |
+help: Break down assertion into multiple parts
+    |
+224 |     requirement, answer = _produce(case)
+    -     assert answer.approval is not None and answer.approval.order_kind is OrderKind.LIMIT
+225 +     assert answer.approval is not None
+226 +     assert answer.approval.order_kind is OrderKind.LIMIT
+227 |     assert answer.approval.entry_price == D("100.2")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_requirement.py:228:5
+    |
+226 |     assert answer.approval.entry_price == D("100.2")
+227 |     e, v, index = _oracles(case, answer)
+228 |     assert requirement.e_usd == e and requirement.v_usd == v and e != v
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+229 |     assert Fraction(requirement.native_amount) == _up(max(e, v) / index)
+    |
+help: Break down assertion into multiple parts
+    |
+227 |     e, v, index = _oracles(case, answer)
+    -     assert requirement.e_usd == e and requirement.v_usd == v and e != v
+228 +     assert requirement.e_usd == e and requirement.v_usd == v
+229 +     assert e != v
+230 |     assert Fraction(requirement.native_amount) == _up(max(e, v) / index)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\risk\test_cash_requirement.py:289:24
+    |
+287 |     wrong = dict(anchors)
+288 |     wrong[anchor] = b"{}" if anchor == "expected_record_bytes" else "b" * 64
+289 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+290 |         opening_cash_requirement_from_context(context.to_bytes(), **wrong)
+291 |     del anchors[anchor]
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\risk\test_cash_requirement.py:322:24
+    |
+320 |     else:
+321 |         changed = replace(requirement.paying_pool, asset="BTC")
+322 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+323 |         replace(requirement, **{field: changed})
+324 |     with pytest.raises(FrozenInstanceError):
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\risk\test_cash_requirement.py:333:24
+    |
+331 | def test_strict_value_types_are_not_coerced(field: str) -> None:
+332 |     requirement, _ = _produce(_fees(_case()))
+333 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+334 |         replace(requirement, **{field: True})
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_requirement.py:342:13
+    |
+340 |         context, answer, anchors = _anchors((*case[:5], policy))
+341 |         if policy.dry_run:
+342 |             assert answer.verdict.dry_run and answer.approval is None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+343 |         else:
+344 |             assert answer.approval is not None and answer.approval.reservation_id is None
+    |
+help: Break down assertion into multiple parts
+    |
+341 |         if policy.dry_run:
+    -             assert answer.verdict.dry_run and answer.approval is None
+342 +             assert answer.verdict.dry_run
+343 +             assert answer.approval is None
+344 |         else:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_requirement.py:344:13
+    |
+342 |             assert answer.verdict.dry_run and answer.approval is None
+343 |         else:
+344 |             assert answer.approval is not None and answer.approval.reservation_id is None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+345 |         with pytest.raises(ValueError):
+346 |             opening_cash_requirement_from_context(context.to_bytes(), **anchors)
+    |
+help: Break down assertion into multiple parts
+    |
+343 |         else:
+    -             assert answer.approval is not None and answer.approval.reservation_id is None
+344 +             assert answer.approval is not None
+345 +             assert answer.approval.reservation_id is None
+346 |         with pytest.raises(ValueError):
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\risk\test_cash_requirement.py:345:28
+    |
+343 |         else:
+344 |             assert answer.approval is not None and answer.approval.reservation_id is None
+345 |         with pytest.raises(ValueError):
+    |                            ^^^^^^^^^^
+346 |             opening_cash_requirement_from_context(context.to_bytes(), **anchors)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\risk\test_cash_requirement.py:352:24
+    |
+350 |     requirement, _ = _produce(_fees(_case()))
+351 |     values = requirement.paying_pool
+352 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+353 |         PayingPool(values.book, values.venue.value, values.segment, values.asset)  # type: ignore[arg-type]
+    |
+
+Found 15 errors.
+[*] 9 fixable with the `--fix` option.
+
+STDERR

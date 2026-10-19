@@ -1,0 +1,176 @@
+{
+  "schema": "r11-cash-v-independent-review-v1",
+  "owner": "/root/venues_review",
+  "status": "CLOSED_NO_BLOCKER_FOR_INDEPENDENT_ARITHMETIC_EXTRACTION_WINDOWS_PROOF",
+  "blocking_findings": [],
+  "pins": {
+    "source": {
+      "path": "src/trader_domain/risk_verify.py",
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+      "bytes": 96784
+    },
+    "test": {
+      "path": "tests/unit/risk/test_cash_verifier_cost.py",
+      "sha256": "d611754bc11a26015436a6ef35c4ee2cc90f9cc5154997a7959530cde088e5e9",
+      "bytes": 7216
+    },
+    "baseline": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-requirement-history/risk_verify-0bfd20fb.py",
+      "sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "bytes": 94362
+    }
+  },
+  "unchanged_Check_methods_except_pool_size": {
+    "__init__": true,
+    "_configure": true,
+    "_statistics": true,
+    "_statistics_clusters": true,
+    "_account": true,
+    "_fresh": true,
+    "_mark": true,
+    "_usd": true,
+    "_cluster": true,
+    "_row": true,
+    "_duplicates": true,
+    "_collateral": true,
+    "_rows": true,
+    "_table": true,
+    "_loss": true,
+    "_brake": true,
+    "_trade_loss": true,
+    "_budget": true,
+    "_liquidity": true,
+    "_cvar": true,
+    "_ordinary": true,
+    "_liquidation_line": true,
+    "_liquidation": true,
+    "_authorization": true,
+    "_shape": true,
+    "_price_shape": true,
+    "run": true,
+    "_lowest": true,
+    "_old_coin_stops": true,
+    "_coin_reserve": true,
+    "_guard_snapshot": true,
+    "_authority": true,
+    "_guard_trade": true,
+    "_guard_reserves": true,
+    "_guard_headrooms": true,
+    "_guard_counts": true,
+    "_guard_geometry": true,
+    "_guard_bound_tier": true,
+    "_guard_leverage": true,
+    "_fences": true
+  },
+  "unchanged_other_original_top_level": {
+    "_require": true,
+    "_known": true,
+    "_f": true,
+    "_up": true,
+    "_down": true,
+    "_ratio_down": true,
+    "_sign": true,
+    "_RawGates": true,
+    "_Row": true,
+    "_RawRow": true,
+    "_ProtectionCheck": true,
+    "verify_approval": true
+  },
+  "native_notional_old_size_body_exact": true,
+  "semantic_checks": [
+    "Literal original V branches/rounding retained; no E/evaluator/cost_to_open sharing.",
+    "Original available/undispatchedIM and raw Binance last freshness remain.",
+    "Actual original approval/raw source operands feed public helper; management skip unchanged.",
+    "Fraction original canonical/positive strict validation before clone; earlier pretest gap corrected."
+  ],
+  "test_scope": {
+    "lines": 186,
+    "independent_literals_and_controls": true,
+    "genuine_verifier_delegation_positive": true,
+    "public_arithmetic_not_source_authority": true
+  },
+  "windows": {
+    "folder": ".cache/p4-impl/R11/resume-20261019/cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014",
+    "actual_python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "actual_executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "private_pycache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014\\fresh-cache",
+    "counts": {
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "unique_XML_collection_exact": true,
+    "nodeids": [
+      "tests/unit/risk/test_cash_verifier_cost.py::test_binance_linear_full_quantity_open_loss_and_fee_literals[LONG-100.1-301.25140025]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_binance_linear_full_quantity_open_loss_and_fee_literals[SHORT-100.1-301.101225375]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_binance_linear_full_quantity_open_loss_and_fee_literals[SHORT-99.9-301.401725375]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_inverse_rounds_native_cost_before_original_index_and_face_fee[LONG-99-100-204.140405]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_inverse_rounds_native_cost_before_original_index_and_face_fee[SHORT-101-95-190.1]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_contract_linear_uses_captured_cv_for_modeled_non_binance_row_only",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_bybit_base_budget_has_no_binance_last_assumption",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_whole_quantity_ceiling_precedes_fee_and_is_not_a_per_unit_ceiling",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_full_quantity_budget_is_independent_of_ambient_decimal_traps",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_independent_budget_never_calls_the_evaluator_cost_accessor",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_actual_independent_verifier_delegates_with_its_original_facts",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[quantity-1]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[entry_price-100.0]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[mark_price-value2]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[side-LONG]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[last_price-None]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[last_price-value5]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[nonnegative_taker_fee_rate-value6]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[collateral_usd_price-value7]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[collateral_usd_price-value8]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]",
+      "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[zero_denominator]"
+    ],
+    "5_disk_runtime_origin_before_after_current_pins_exact": true,
+    "evidence": {
+      "receipt.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014/receipt.json",
+        "sha256": "562ce70d9cb9c461f27476e2cda0a2f62cf5b462ad7f435ae832f84b24c11696",
+        "bytes": 4592
+      },
+      "imports-collection.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014/imports-collection.json",
+        "sha256": "d56548cda39e39a42677562d0ce65d513d5f4fe964cafa3cdbcaf903948a0e42",
+        "bytes": 4417
+      },
+      "tests.xml": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014/tests.xml",
+        "sha256": "a18f8bc197e7a5569acf74fdf6e37faadd55bce0b5ee591d8a2d76630ed1ca1a",
+        "bytes": 3938
+      },
+      "stdout.txt": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014/stdout.txt",
+        "sha256": "546a4c22674ccb7fdcaeaa1edaef90249f9b8193ea015bac6401e7ca3192cceb",
+        "bytes": 101
+      },
+      "stderr.txt": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "statics": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-v-final-statics.json",
+      "sha256": "44a0a54b0f7362dd55082747642538aa76cac2c14ad63b600a9cd0e63657a5fe",
+      "bytes": 2027
+    }
+  },
+  "Linux": "PENDING_ROOT_JOINT_FOCUSED_PROOF",
+  "limits": [
+    "Primitive does not validate source authority/freshness; verified anchored producer does.",
+    "Bybit/OKX non-Binance cost remains modeled, no LIVE required cash row claim.",
+    "No cash fence/sidecar/CAS/completeR11/runtime/durable/source-auth acceptance."
+  ],
+  "activity": {
+    "product_imports_tests": 0,
+    "source_test_edits": 0,
+    "Git_sync_Docker_router_calls": 0,
+    "cache_review_pair_only": true
+  },
+  "markdown_sha256": "726e69c98f9004432b0dcfc497d79d8d3d231d3a3c4e94b552a2b04efa70a639"
+}

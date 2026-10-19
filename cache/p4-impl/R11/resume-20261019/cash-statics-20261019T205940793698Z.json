@@ -1,0 +1,47 @@
+{
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/risk/cash.py",
+        "tests/unit/risk/test_cash_requirement.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-statics-20261019T205940793698Z-ruff-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/cash.py",
+        "tests/unit/risk/test_cash_requirement.py"
+      ],
+      "exit": 1,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-statics-20261019T205940793698Z-ruff-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/cash.py",
+        "tests/unit/risk/test_cash_requirement.py"
+      ],
+      "exit": 1,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-statics-20261019T205940793698Z-mypy-2.log"
+    }
+  ],
+  "pins": {
+    "src/trader/risk/cash.py": "f8657769de8d47dc7da74a0f51315ebaea5bb39bbc46f93da12b2d4ac1ba6563",
+    "tests/unit/risk/test_cash_requirement.py": "25194db43a809abdaf5d8533a88bb7e7566f71c03b868a18528955a86f99b094"
+  }
+}

@@ -1,0 +1,13 @@
+# Independent V pool-cost review
+
+Closed with no blocker for source `b0fd73f5` / tests `d611754b`, compared with exact preserved `0bfd20fb`. This is an arithmetic extraction only; no cash publication fence or full R11/runtime/LIVE authority is implemented.
+
+The existing independent full-quantity formula remains distinct from E: original approved P and direction, short max(P,mark,last*2003/2000), native whole-quantity ceil before fee, inverse CS and original rational collateral index, and existing non-Binance notional-plus-fee model. `_native_notional` is the exact old static-size body; its old static method delegates. All40 other _Check methods and every other original top-level function/class have unchanged AST. No evaluator/E/cost_to_open arithmetic is shared.
+
+The original _pool still validates raw Binance last/asof freshness, deducts native undispatched initial margin from actual available balance and applies the exact amount comparison. It now passes its actual approval quantities/prices, raw mark/last, clamped original taker and selected original I. Computing _usd(asset,1) introduces no new successful-path index dependency because available balance already uses that same original _usd first. Management bypass remains unchanged.
+
+Required I is an exact positive Fraction. The earlier pretest canonical-pair omission is fixed: strict non-bool integer numerator/denominator, positive values and gcd1 validate BEFORE cloning. Direct reflected unreduced/bool/zero-denominator negatives cover it. No new default1 for coin or Decimal conversion was added. Primitive arithmetic does not authenticate its operands; the verified context producer remains responsible for original/fresh source binding.
+
+All186 test lines were read. Literal long/short, inverse native rounding/index/face fee, OKX CV and Bybit modeled rows, whole-quantity quantum stress, hostile Decimal and E-unavailable controls are meaningful. A genuine evaluate/verify positive spies actual delegation operands. Invalid original primitive types/unknown Binance last and malformed Fraction negatives remain failclosed. Raw OKX live metadata arithmetic is explicitly not listing or LIVE approval.
+
+Actual Windows23 PASS was independently reconciled against23 unique collection/XML IDs, zero failure/error/skip, exact source/test origins and5 before/after/current pins. CPython3.14.6 and absent private cache prefix are retained. Final changed-only Ruff/check-format and strict mypy2 passed. Earlier SLF/style/regex repairs are static/pretest history, with no fabricated runtime RED. Linux joint proof remains pending; reviewer ran no product test.

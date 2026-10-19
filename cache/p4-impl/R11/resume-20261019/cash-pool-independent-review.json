@@ -1,0 +1,300 @@
+{
+  "schema": "r11-cash-e-independent-review-v1",
+  "owner": "/root/venues_review",
+  "status": "CLOSED_NO_BLOCKER_TWO_NAME_ONLY_EXTRACTION_WINDOWS_UNION",
+  "pins": {
+    "source": {
+      "path": "src/trader_domain/risk_book.py",
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "current_test": {
+      "path": "tests/unit/risk/test_cash_pool_cost.py",
+      "sha256": "7f98cbf9290beacec233b15b538b10446d6ed356b4321afe5d30e6636afd80b4",
+      "bytes": 11606
+    },
+    "old_source": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-history/risk_book-before.py",
+      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "bytes": 61847
+    },
+    "first_test": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-history/test-cash-pool-first-windows-a92f4996.py",
+      "sha256": "a92f49963adf61406b84ce75d65f590f2beb47eee22c1994fd4951be96504946",
+      "bytes": 11712
+    }
+  },
+  "exact_byte_two_name_substitutions_only": true,
+  "body_unchanged": true,
+  "blocking_findings": [],
+  "test_controls": "Full independent Fraction original K/side/inverseCS/CV/native-per-unit-rounding/fee/rebate/hostile/missing-source oracle review; production cost never used as expected value.",
+  "static_current_case_inventory": {
+    "test_native_one_unit_cost_matches_independent_fraction_oracle": 32,
+    "test_original_market_kind_does_not_become_a_limit_at_the_candidate_price": 2,
+    "test_zero_and_rebate_fees_do_not_credit_opening_cost": 8,
+    "test_inverse_native_coin_is_rounded_per_unit_before_usd_and_quantity_scaling": 1,
+    "test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context": 8,
+    "test_missing_actual_fee_row_is_a_calc_failure": 4,
+    "test_binance_actual_price_sources_are_required_and_fresh": 14,
+    "test_inverse_requires_the_actual_coin_index_metadata": 1
+  },
+  "static_new_case_count": 70,
+  "windows_raw_evidence": {
+    "first": {
+      "folder": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-2fcf3167ca1a41a8ba961c88dfec0bdb",
+      "evidence": {
+        "receipt.json": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-2fcf3167ca1a41a8ba961c88dfec0bdb/receipt.json",
+          "sha256": "13c1a3837adf2de7b1c3c74327da672c2943d44712348984555024fb8d911295",
+          "bytes": 4006
+        },
+        "imports.json": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-2fcf3167ca1a41a8ba961c88dfec0bdb/imports.json",
+          "sha256": "23e1c6dcbd75e82610995146f9eece1ccb1423fffd2e4adf08f0a60ecbb66f0b",
+          "bytes": 700
+        },
+        "tests.xml": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-2fcf3167ca1a41a8ba961c88dfec0bdb/tests.xml",
+          "sha256": "cbd4322985ce129fccad664a0e3844ec73a9f2b22697fb94ef703836bb0a49aa",
+          "bytes": 24311
+        },
+        "stdout.txt": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-2fcf3167ca1a41a8ba961c88dfec0bdb/stdout.txt",
+          "sha256": "332ca82e7c2f919f6fd0f516de21a83e384393cf72c9a760b14586ca43b73f60",
+          "bytes": 12078
+        },
+        "stderr.txt": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-2fcf3167ca1a41a8ba961c88dfec0bdb/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      "counts": {
+        "cases": 73,
+        "failures": 4,
+        "errors": 0,
+        "skips": 0
+      },
+      "exit": 1,
+      "disk_pins_stable": true,
+      "nodeids": {
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_original_market_kind_does_not_become_a_limit_at_the_candidate_price[LONG]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_original_market_kind_does_not_become_a_limit_at_the_candidate_price[SHORT]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_inverse_native_coin_is_rounded_per_unit_before_usd_and_quantity_scaling": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[bybit]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[okx]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[market-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[market-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[mark-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[mark-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-usdm]": false,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-coinm]": false,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last_asof-usdm]": false,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last_asof-coinm]": false,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_mark-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_mark-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_mark-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_mark-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_last-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_last-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_last-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_last-coinm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_inverse_requires_the_actual_coin_index_metadata": true,
+        "tests/unit/risk/test_book.py::test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price": true
+      }
+    },
+    "retry": {
+      "folder": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-repair-e2684ce4a3a84845bd9e075440e653b2",
+      "evidence": {
+        "receipt.json": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-repair-e2684ce4a3a84845bd9e075440e653b2/receipt.json",
+          "sha256": "7d88d8d4b1b03539e3389a083cea795f0e88acb7adb6f10bafaf8e2872c61ae5",
+          "bytes": 4023
+        },
+        "imports.json": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-repair-e2684ce4a3a84845bd9e075440e653b2/imports.json",
+          "sha256": "fd22bda315feb97859229c4c379c857633d16489ce3d74ff7c9143dbac3b6692",
+          "bytes": 707
+        },
+        "tests.xml": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-repair-e2684ce4a3a84845bd9e075440e653b2/tests.xml",
+          "sha256": "ec49c89e99e9be062d0fc6f85fd28fdca9aca91769697a6adc30dd272390e4a9",
+          "bytes": 537
+        },
+        "stdout.txt": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-repair-e2684ce4a3a84845bd9e075440e653b2/stdout.txt",
+          "sha256": "55b877bcf3d12f07f07cdb7ca98a71bb1bf453417d4f675a2b1f6d950196b07d",
+          "bytes": 100
+        },
+        "stderr.txt": {
+          "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-windows-repair-e2684ce4a3a84845bd9e075440e653b2/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      "counts": {
+        "cases": 2,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "exit": 0,
+      "disk_pins_stable": true,
+      "nodeids": {
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-usdm]": true,
+        "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-coinm]": true
+      }
+    }
+  },
+  "current_latest_per_node": {
+    "count": 71,
+    "all_pass": true,
+    "ids": [
+      "tests/unit/risk/test_book.py::test_the_pool_cost_is_the_cost_to_open_at_the_assumed_price",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_last-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_last-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_mark-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[future_mark-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[mark-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[mark-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[market-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[market-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_last-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_last-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_mark-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[stale_mark-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_inverse_native_coin_is_rounded_per_unit_before_usd_and_quantity_scaling",
+      "tests/unit/risk/test_cash_pool_cost.py::test_inverse_requires_the_actual_coin_index_metadata",
+      "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_missing_actual_fee_row_is_a_calc_failure[usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-LONG-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-LIMIT-SHORT-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-LONG-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry0-MARKET-SHORT-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-LONG-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-LIMIT-SHORT-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-LONG-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_native_one_unit_cost_matches_independent_fraction_oracle[entry1-MARKET-SHORT-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_original_market_kind_does_not_become_a_limit_at_the_candidate_price[LONG]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_original_market_kind_does_not_become_a_limit_at_the_candidate_price[SHORT]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_DOWN-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context[ROUND_UP-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker0-usdm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-bybit]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-okx]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_zero_and_rebate_fees_do_not_credit_opening_cost[taker1-usdm]"
+    ],
+    "removed_impossible_DTO_nodes": [
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last_asof-coinm]",
+      "tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last_asof-usdm]"
+    ],
+    "statement": "69prior+2repaired current cases, not a single full finalWindows rerun."
+  },
+  "fixture_repair": "Only absent-last pair fixture branch: both last_price/asof None; impossible isolated-last-asof cases removed. No source/expectation/gate relaxation.",
+  "final_statics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/cash-pool-statics-7d8b0adaf9684358b7622aeb17712826/receipt.json",
+    "sha256": "7dba02814afc780caa82dc8b7c7253ec8f8e23051fb57377a2e3a0d9c6c3f253",
+    "bytes": 1873
+  },
+  "Linux": "PENDING_ROOT_JOINT_FOCUSED_PROOF",
+  "limitations": [
+    "No actual new cash fence/sidecar/CAS enforcement.",
+    "Non-Binance cost rows remain modeled, no LIVE requirement/source authentication claim.",
+    "No fullR11/phase/runtime acceptance."
+  ],
+  "activity": {
+    "product_imports_tests": 0,
+    "source_test_edits": 0,
+    "Git_sync_Docker_router_calls": 0,
+    "cache_review_pair_only": true
+  },
+  "markdown_sha256": "63d3710ff59b560d76a9eea0289367846e0e3bda663eff97dab2e7dca5a69db5"
+}

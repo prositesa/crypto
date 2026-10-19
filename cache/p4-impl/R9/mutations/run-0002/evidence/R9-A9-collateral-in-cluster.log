@@ -1,0 +1,180 @@
+FFFFFFFF......FFFFFFFF............FFFFFF                                 [100%]
+================================== FAILURES ===================================
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision
+E    +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision
+E    +    where RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c').decision
+E    +    where RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c').decision
+E    +    where RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision
+E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision
+E    +    where RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_PERPETUAL] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c').decision
+E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_DELIVERY] _
+tests\unit\risk\test_families.py:56: in test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c').decision
+E    +    where RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+___ test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000] ____
+tests\unit\risk\test_families.py:99: in test_short_inverse_funding_uses_larger_adverse_rate_in_usd
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4').decision
+E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+____ test_short_inverse_funding_uses_larger_adverse_rate_in_usd[ETH-2500] _____
+tests\unit\risk\test_families.py:99: in test_short_inverse_funding_uses_larger_adverse_rate_in_usd
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84').decision
+E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84') = GateAnswer(verdict=RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+___ test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0] ____
+tests\unit\risk\test_families.py:112: in test_inverse_usd_loss_is_not_converted_again_at_the_coin_index
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval
+___ test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1] ____
+tests\unit\risk\test_families.py:112: in test_inverse_usd_loss_is_not_converted_again_at_the_coin_index
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval
+_ test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1000-.010-False] _
+tests\unit\risk\test_families.py:154: in test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True] _
+tests\unit\risk\test_families.py:154: in test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge _
+tests\unit\risk\test_families.py:173: in test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+    assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E   AssertionError: assert (<RiskCode.LI...UNDERLYING'>,) == (<RiskCode.LI...COLLATERAL'>,)
+E     
+E     At index 0 diff: <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E     Use -v to get more diff
+__ test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps __
+tests\unit\risk\test_families.py:199: in test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps
+    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,)
+E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e').decision
+E    +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e') = GateAnswer(verdict=RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0] _
+tests\unit\risk\test_families.py:623: in test_inverse_non_round_held_delta_per_unit_allows_whole_position_management
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8e102389c43ff389c4e6c85c0fa6220f7e1e00912a4f1f151030c9b3f4a574e5'), approval=None, protection_approval=None).protection_approval
+_ test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1] _
+tests\unit\risk\test_families.py:623: in test_inverse_non_round_held_delta_per_unit_allows_whole_position_management
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='bc7de79d4b5855e619383c4aebd467ddea68d268aac827dcb80008b6133ae327'), approval=None, protection_approval=None).protection_approval
+___ test_inverse_collateral_delta_uses_every_published_low_stop_once[none] ____
+tests\unit\risk\test_families.py:693: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.LI...ORRELATION'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+__ test_inverse_collateral_delta_uses_every_published_low_stop_once[working] __
+tests\unit\risk\test_families.py:696: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval
+_ test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched] _
+tests\unit\risk\test_families.py:696: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval
+_ test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered] _
+tests\unit\risk\test_families.py:696: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='266c1d3c8ef351e912fbce198edb9f1b0a2ee40ce9ae3271afc172bc9675bb9d'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_PERPETUAL]
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_DELIVERY]
+FAILED tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000]
+FAILED tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[ETH-2500]
+FAILED tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0]
+FAILED tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1]
+FAILED tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1000-.010-False]
+FAILED tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]
+FAILED tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+FAILED tests/unit/risk/test_families.py::test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps
+FAILED tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]
+FAILED tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[none]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[working]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched]
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered]
+22 failed, 18 passed in 1.21s

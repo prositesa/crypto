@@ -1,0 +1,11 @@
+........................................................................ [ 87%]
+..F.......                                                               [100%]
+================================== FAILURES ===================================
+_ test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter _
+tests\unit\risk\test_engine_rules.py:394: in test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter
+    assert answer.protection_approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8'), approval=None, protection_approval=None).protection_approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter
+1 failed, 81 passed in 1.65s

@@ -1,0 +1,11 @@
+............................F...........                                 [100%]
+================================== FAILURES ===================================
+__ test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1] ___
+tests\unit\risk\test_families.py:401: in test_add_whole_trade_stop_risk_consumes_the_same_effective_budget
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='6ba121864c29f0be9233a01fecb0feac2ba515b46fcfed97ec4a06713695e100'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1]
+1 failed, 39 passed in 1.25s

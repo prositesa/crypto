@@ -1,0 +1,25 @@
+.....................FF........F......                                   [100%]
+================================== FAILURES ===================================
+_ test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg __
+tests\unit\risk\test_ceilings.py:478: in test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg
+    assert facts.headroom_gap_usd == D("54.76")
+E   AssertionError: assert Decimal('80.00000000') == Decimal('54.76')
+E    +  where Decimal('80.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), u...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=7, as_of_ns=1000000000000).headroom_gap_usd
+E    +  and   Decimal('54.76') = D('54.76')
+_____ test_virtual_inverse_pending_reserves_usd_w_funding_gap_and_coin_k ______
+tests\unit\risk\test_ceilings.py:511: in test_virtual_inverse_pending_reserves_usd_w_funding_gap_and_coin_k
+    assert facts.headroom_gap_usd == D("59.76")
+E   AssertionError: assert Decimal('80.00000000') == Decimal('59.76')
+E    +  where Decimal('80.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), u...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=7, as_of_ns=1000000000000).headroom_gap_usd
+E    +  and   Decimal('59.76') = D('59.76')
+____ test_virtual_scopes_deduplicate_pairs_and_sum_total_reference_and_gap ____
+tests\unit\risk\test_ceilings.py:628: in test_virtual_scopes_deduplicate_pairs_and_sum_total_reference_and_gap
+    assert facts.headroom_gap_usd == D("129.76")
+E   AssertionError: assert Decimal('160.00000000') == Decimal('129.76')
+E    +  where Decimal('160.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), u...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=7, as_of_ns=1000000000000).headroom_gap_usd
+E    +  and   Decimal('129.76') = D('129.76')
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_ceilings.py::test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg
+FAILED tests/unit/risk/test_ceilings.py::test_virtual_inverse_pending_reserves_usd_w_funding_gap_and_coin_k
+FAILED tests/unit/risk/test_ceilings.py::test_virtual_scopes_deduplicate_pairs_and_sum_total_reference_and_gap
+3 failed, 35 passed in 0.31s

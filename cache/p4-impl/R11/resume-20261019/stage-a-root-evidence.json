@@ -1,0 +1,57 @@
+{
+  "utc": "2026-10-19T22:21:28.936615+00:00",
+  "scope": "Actual Stage A original derivation association component, not full R11 acceptance",
+  "linux": {
+    "folder": "stage-a-linux-886d521a8e8246138db7dd17445bd4ba",
+    "tests": 60,
+    "by_module": {
+      "tests/unit/risk/test_stage_a.py": 57,
+      "tests/architecture/test_tripwires.py": 2,
+      "tests/architecture/test_risk_static.py": 1
+    },
+    "all913_before_after_current_exact": true,
+    "all12_actual_origins_exact": true,
+    "owned_container": "a75d9db5a5028aa213c0b0de2f1a4b9ce7bd48df9c5d93467ce4d8ded02a680c",
+    "actual_raw_cleanup_verified": true
+  },
+  "windows": {
+    "folder": "stage-a-windows-328ab43d91954b04a949f9ebb301144b",
+    "tests": 57,
+    "all10_actual_origins_and_pins_exact": true,
+    "command_exit0": true,
+    "no_deselection": true,
+    "unique_fresh_paths": true
+  },
+  "linux_equals_complete_windows_plus_exact3_architecture": true,
+  "expected": {
+    "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "tests/unit/risk/test_stage_a.py": "fc75d2c91af4471cc73fbe1992adb8f5e41e7d1d6969d6c830aab4747e17ba29",
+    "tests/architecture/test_risk_static.py": "e4cffebe6a352e10de467ca798b483475ad03ad3848a97e410d3b2486efc9481",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "proof_sha256": {
+    "stage-a-linux-886d521a8e8246138db7dd17445bd4ba/receipt.json": "2ab4cff26f0d09474f8e6b0b8710ccb7815e3e97b9870028a80200ed7b02ff4a",
+    "stage-a-linux-886d521a8e8246138db7dd17445bd4ba/imports.json": "a4431957feffe898686657f6fee858f9e955dcd7c5ecce68bc19276f4d70d69e",
+    "stage-a-linux-886d521a8e8246138db7dd17445bd4ba/tests.xml": "65f16dc4ded377e9e6587eb186abeb6a4fb707113f2c9b498ff359671ada4011",
+    "stage-a-linux-886d521a8e8246138db7dd17445bd4ba/container.json": "1e5a691e7c0f02c1f33fe687b3fa1c4d7b15ca96941d74c73b362706b8df35d5",
+    "stage-a-linux-886d521a8e8246138db7dd17445bd4ba/run.log": "9b42c095807b6fac416cad22ce5f68eb82b2ee212fa11639c477ff408dd93c8a",
+    "stage-a-linux-886d521a8e8246138db7dd17445bd4ba/cleanup-inspect-a75d9db5a502.json": "242434cbd774d994cd1061800c016f792164c9cda7e431fbd244129816c50fb3",
+    "stage-a-windows-328ab43d91954b04a949f9ebb301144b/receipt.json": "f72f6066ed541003368c6ce9522566d2638db1568257570c15b4e7b34c6d22d9",
+    "stage-a-windows-328ab43d91954b04a949f9ebb301144b/identity.json": "bab9bb38fc26cd61f3ff33e99f8a06ceb992df8f3942453b14943ca69d13a3c0",
+    "stage-a-windows-328ab43d91954b04a949f9ebb301144b/collection.json": "b3180f7ee6053d8f3f7334f48a2deb7d82ba00b14cd15010d1190b861df37000",
+    "stage-a-windows-328ab43d91954b04a949f9ebb301144b/tests.xml": "10fafd89d6ed499da7cd0063d29c4786ae27ee180f7e03bd61d2731ca9e5edc7",
+    "stage-a-windows-328ab43d91954b04a949f9ebb301144b/stdout.txt": "d6fd0571b4a11d8ca57dafdedf5c871128f6e12bc9dc0595bd92149663509fcd",
+    "stage-a-windows-328ab43d91954b04a949f9ebb301144b/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stage-a-windows-328ab43d91954b04a949f9ebb301144b/child.py": "1d3a5d7b2e89468d68bcfdf1ad825f980b3da0653e62ccd04164e0ebf4f66f25"
+  },
+  "phase_acceptance": false,
+  "source_owner_or_entry_authority": false
+}

@@ -7,7 +7,50 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
-CURRENT18:46UTC supersedes older status below: SAMEClaude memory/repo/claim.
+CURRENT20:14UTC supersedes older status below: SAME canonical project and memory.
+User requests continuous work until usage cap; no new checkout/branch/provider memory.
+Code checkpoint e0fe819a5d4cb18793de86dd52d516dda8827677; spread repair b0b55864.
+R11 IN PROGRESS, no full gate/mutations or runtime acceptance. Added reserve-only
+nondurable MemoryRiskRepository source5e4913a8/test93039af1 and pure verified entry
+factoryf5e121d4/testd08e97f6. Atomic root holds records/context/scoped states/complete
+H1 ledger/request receipts; exact retry before CAS returns original result without
+renewal. Full installed spec including native initial margin equals producer from
+canonical v2+3external anchors; original raw stop/worst price/native quantity/TTL.
+Local prestate/base reservations and pending/conflict obligations enforced. Strict
+public wire copies+raw shape/key types, exact Fraction preservation, existing legacy
+verdict.to_record projection. Minimal safety reduction bypasses entry lease/full
+context/projection, actual Linux case passes. No durable RESTORED/source/dispatch
+or complete financial-cap authority inferred from memory CAS.
+ONE actual Linux74PASS18.53s(49memory22factory3selectedspread),0fail/error/skip;
+all904canonical inputs unchanged/8exact external pins+actual imports, Python3.14.8/
+b04/x86_64/UID1000/gate500/private fresh pycache/ownedcleanup0. R11resume receipt
+memory-store-linux-3b96964f348d42d4a4b5910d97238b60/receipt.json4cfdd543.
+Exact74staticAST/collection/JUnit sets verified by root+peer, reconciliation33072168.
+Windows ordered11XML universe73latestPASS+1explicit async startupINFRA, NOT74PASS
+or a final whole-suite rerun. Actual faulthandler in socketpair/Proactor init before
+coroutine; same unchanged safety test passes Linux. Original42FAIL/1PASS, later
+39PASS/8FAIL, targeted9PASS2.37s, fixture/staticRED and incomplete180s partial-pipe
+gap retained at original paths. Root owned-UUID queries found no active child.
+Source5e/f5 architecture3PASS; Ruff/format and strictmypy actual final files PASS.
+Real inherited hostile Decimal spread defect not waived: risk_inputs0b5e2830 uses
+existing explicit context for TWO*BPS in BOTH methods, inputstest53fdfdda. New2RED
+before repair retained; selected4PASS1.04s includes actual publicfactory hostile.
+No algebra/limit/boundary/codec change. Captured OKX raw live remains refused;
+positive contract-unit fixture explicitly MODELED TRADING, no adapter/runtime claim.
+Final independent memoryreview ab7d3310/ab75a6a6 and factory9677d095/f668d1f0 closed
+no bounded blocker. Root final-evidence d5617677/1573a396 includes exact raw links.
+NEXT same R11: router_tests source-read-contract cache; recorder_review opening-
+cash-hold-contract cache; venues_review independent integration review. Root must
+read/adopt concrete contracts before new code. Real source publication/transition
+authority, actual collector/engine/admission, full cash+fee joint-cap, recheck
+replacement/lifecycle/settlement/guard coverage and durable P5 remain unfinished.
+Router lastsync reachable/known5drift; no R11 deployment/health acceptance. SAME2
+actual Claude memory files only, prefix/suffix bytes preserved by existing updater.
+Previous v2/H1/citation/R10 evidence stays reusable; no completed checks repeated
+without source change or demonstrated concern. User180/advice annex remains179rows
+(skip36), original113partial/57planned/9specificmissing snapshot, no whole-group
+promotion claimed. No unverified profit/RL/library/newvenue/LIVE permission adopted.
+PRIOR18:46UTC checkpoint is historical where superseded above.
 PureContextV2 added existingrisk_replayfb496bfb/testb18d94cb, v1all20ASTd8c6d89a/
 oldliteral4015B34ed528f unchanged. Exactouter2/nested1, originalnullablecanonical
 supplierwires separatefrompolicy, completeexpectedanswer/hash/sealedpayloadkind+

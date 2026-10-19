@@ -1,0 +1,31 @@
+{
+  "scope": "New R10 contract-test file static checks only; no R10 acceptance",
+  "file": "tests/unit/risk/test_r10_gate_contracts.py",
+  "sha256": "96c87ec53f506f0de6f0bc0e9bee9fd625c0b38a20a538b9ce338304e38bedeb",
+  "checks": [
+    {
+      "label": "ruff",
+      "chunk_id": "db4954",
+      "wall_time_seconds": 0.7528676,
+      "exit_code": 0,
+      "original_token_count": 30,
+      "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+    },
+    {
+      "label": "format",
+      "chunk_id": "f55d6a",
+      "wall_time_seconds": 0.788672,
+      "exit_code": 0,
+      "original_token_count": 31,
+      "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n1 file already formatted\n"
+    },
+    {
+      "label": "mypy",
+      "chunk_id": "9f76fc",
+      "wall_time_seconds": 1.3263236,
+      "exit_code": 0,
+      "original_token_count": 36,
+      "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 1 source file\r\n"
+    }
+  ]
+}

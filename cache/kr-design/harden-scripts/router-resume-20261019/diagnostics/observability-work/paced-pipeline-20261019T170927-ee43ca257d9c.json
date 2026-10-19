@@ -386,6 +386,172 @@
       ],
       "timeout_s": 180,
       "started_utc": "2026-10-19T17:09:30.620285+00:00",
+      "status": "FINISHED",
+      "timeout": false,
+      "output_overflow": false,
+      "exception": null,
+      "exit_code": 0,
+      "stdout": {
+        "bytes_seen": 22763,
+        "bytes_kept": 22763,
+        "kept_prefix_sha256": "90e0a93b6ee0990627eef75677485090de8813ae6b9e673d95faa76f01ec28db",
+        "complete_stream_sha256": "90e0a93b6ee0990627eef75677485090de8813ae6b9e673d95faa76f01ec28db",
+        "truncated": false,
+        "drain_complete": true,
+        "read_error": null,
+        "text": "{\"venue\":\"binance\",\"duration_s\":120.0,\"target_frames_s\":3000,\"frames_required\":360000,\"frames_processed\":360000,\"elapsed_s\":120.001196,\"measured_frames_s\":2999.97,\"cpu_s\":21.2,\"cpu_cores\":0.176665,\"loop_windows\":13,\"loop_p99_ms\":1.5627860000131475,\"full_interval_lag_windows\":[{\"window\":0,\"samples\":935,\"p99_ms\":1.4644829998269413,\"max_ms\":3.710115999856498},{\"window\":1,\"samples\":936,\"p99_ms\":1.4885240000148767,\"max_ms\":2.311210999996547},{\"window\":2,\"samples\":932,\"p99_ms\":1.5627860000131475,\"max_ms\":1.7531230000622597},{\"window\":3,\"samples\":933,\"p99_ms\":1.4861459999247015,\"max_ms\":1.867909999864423},{\"window\":4,\"samples\":937,\"p99_ms\":1.5040550001594963,\"max_ms\":2.3769100000572507},{\"window\":5,\"samples\":934,\"p99_ms\":1.5244109999821374,\"max_ms\":2.8757820000373613},{\"window\":6,\"samples\":936,\"p99_ms\":1.4552860000003418,\"max_ms\":3.423758999806523},{\"window\":7,\"samples\":933,\"p99_ms\":1.4875760000359148,\"max_ms\":4.795169000080932},{\"window\":8,\"samples\":931,\"p99_ms\":1.5010320000692443,\"max_ms\":2.9012960001091415},{\"window\":9,\"samples\":937,\"p99_ms\":1.4155280000431956,\"max_ms\":4.1431540000667155},{\"window\":10,\"samples\":938,\"p99_ms\":1.4348130000507806,\"max_ms\":3.2482199999230943},{\"window\":11,\"samples\":938,\"p99_ms\":1.4531980000265319,\"max_ms\":4.203945999952339},{\"window\":12,\"samples\":1,\"p99_ms\":0.823744999925111,\"max_ms\":0.823744999925111}],\"lag_terminal_sample_after_delivery\":true,\"lag_rows\":[{\"lag\":\"binance\",\"loop_p99_ms\":1.462,\"loop_max_ms\":3.676,\"frames\":29999,\"cpu_s\":1.69,\"symbols\":{\"ADAUSDT\":{\"p50\":16863514.579,\"p99\":16872622.531},\"BNBUSDT\":{\"p50\":16863755.275,\"p99\":16872578.166},\"BTCUSDT\":{\"p50\":16863490.494,\"p99\":16872607.961},\"DOGEUSDT\":{\"p50\":16863407.467,\"p99\":16872595.677},\"ETHUSDT\":{\"p50\":16863389.793,\"p99\":16872579.21},\"HYPEUSDT\":{\"p50\":16863054.931,\"p99\":16872356.4},\"LINKUSDT\":{\"p50\":16863606.084,\"p99\":16872592.991},\"NEARUSDT\":{\"p50\":16863063.074,\"p99\":16872528.252},\"SOLUSDT\":{\"p50\":16863704.486,\"p99\":16872586.667},\"STRKUSDT\":{\"p50\":16863067.706,\"p99\":16867678.477},\"TAOUSDT\":{\"p50\":16863433.188,\"p99\":16872579.558},\"XRPUSDT\":{\"p50\":16863382.434,\"p99\":16872586.04},\"ZECUSDT\":{\"p50\":16863397.158,\"p99\":16872591.035}},\"rt_ns\":1792429783572076840},{\"lag\":\"binance\",\"loop_p99_ms\":1.503,\"loop_max_ms\":2.309,\"frames\":30029,\"cpu_s\":1.69,\"symbols\":{\"ADAUSDT\":{\"p50\":16874442.56,\"p99\":16881808.875},\"BNBUSDT\":{\"p50\":16874606.521,\"p99\":16881765.206},\"BTCUSDT\":{\"p50\":16872964.438,\"p99\":16881798.125},\"DOGEUSDT\":{\"p50\":16872914.145,\"p99\":16881781.874},\"ETHUSDT\":{\"p50\":16872863.531,\"p99\":16881764.716},\"HYPEUSDT\":{\"p50\":16872400.887,\"p99\":16881583.951},\"LINKUSDT\":{\"p50\":16874963.456,\"p99\":16881779.241},\"NEARUSDT\":{\"p50\":16872600.218,\"p99\":16881678.74},\"SOLUSDT\":{\"p50\":16873131.565,\"p99\":16881773.176},\"STRKUSDT\":{\"p50\":16872450.926,\"p99\":16881432.368},\"TAOUSDT\":{\"p50\":16873056.029,\"p99\":16881766.413},\"XRPUSDT\":{\"p50\":16872988.378,\"p99\":16881772.04},\"ZECUSDT\":{\"p50\":16872992.407,\"p99\":16881777.011}},\"rt_ns\":1792429793581798281},{\"lag\":\"binance\",\"loop_p99_ms\":1.549,\"loop_max_ms\":1.726,\"frames\":30029,\"cpu_s\":1.96,\"symbols\":{\"ADAUSDT\":{\"p50\":16885754.556,\"p99\":16890996.411},\"BNBUSDT\":{\"p50\":16886035.228,\"p99\":16890953.235},\"BTCUSDT\":{\"p50\":16882214.688,\"p99\":16890986.426},\"DOGEUSDT\":{\"p50\":16882409.312,\"p99\":16890969.897},\"ETHUSDT\":{\"p50\":16882226.285,\"p99\":16890950.521},\"HYPEUSDT\":{\"p50\":16882241.3,\"p99\":16890770.202},\"LINKUSDT\":{\"p50\":16885527.77,\"p99\":16890966.761},\"NEARUSDT\":{\"p50\":16882110.848,\"p99\":16890866.462},\"SOLUSDT\":{\"p50\":16885344.666,\"p99\":16890960.499},\"STRKUSDT\":{\"p50\":16881944.975,\"p99\":16890619.957},\"TAOUSDT\":{\"p50\":16883598.537,\"p99\":16890953.318},\"XRPUSDT\":{\"p50\":16882292.821,\"p99\":16890959.625},\"ZECUSDT\":{\"p50\":16882342.092,\"p99\":16890963.892}},\"rt_ns\":1792429803591248849},{\"lag\":\"binance\",\"loop_p99_ms\":1.431,\"loop_max_ms\":1.857,\"frames\":30028,\"cpu_s\":1.82,\"symbols\":{\"ADAUSDT\":{\"p50\":16895522.715,\"p99\":16900183.476},\"BNBUSDT\":{\"p50\":16895227.669,\"p99\":16900139.624},\"BTCUSDT\":{\"p50\":16891632.443,\"p99\":16900168.429},\"DOGEUSDT\":{\"p50\":16892352.205,\"p99\":16900156.181},\"ETHUSDT\":{\"p50\":16891498.574,\"p99\":16900140.078},\"HYPEUSDT\":{\"p50\":16891790.104,\"p99\":16899960.069},\"LINKUSDT\":{\"p50\":16895475.369,\"p99\":16900153.699},\"NEARUSDT\":{\"p50\":16891448.29,\"p99\":16900053.78},\"SOLUSDT\":{\"p50\":16895271.268,\"p99\":16900148.478},\"STRKUSDT\":{\"p50\":16891430.214,\"p99\":16899806.847},\"TAOUSDT\":{\"p50\":16894493.98,\"p99\":16900141.144},\"XRPUSDT\":{\"p50\":16891642.274,\"p99\":16900146.981},\"ZECUSDT\":{\"p50\":16892814.968,\"p99\":16900151.966}},\"rt_ns\":1792429813599041006},{\"lag\":\"binance\",\"loop_p99_ms\":1.467,\"loop_max_ms\":2.377,\"frames\":30011,\"cpu_s\":1.72,\"symbols\":{\"ADAUSDT\":{\"p50\":16904740.192,\"p99\":16909369.819},\"BNBUSDT\":{\"p50\":16904418.996,\"p99\":16909325.646},\"BTCUSDT\":{\"p50\":16904635.689,\"p99\":16909358.157},\"DOGEUSDT\":{\"p50\":16904405.733,\"p99\":16909342.101},\"ETHUSDT\":{\"p50\":16900797.388,\"p99\":16909322.969},\"HYPEUSDT\":{\"p50\":16901211.218,\"p99\":16909146.099},\"LINKUSDT\":{\"p50\":16904745.345,\"p99\":16909339.838},\"NEARUSDT\":{\"p50\":16901829.264,\"p99\":16909239.743},\"SOLUSDT\":{\"p50\":16904484.833,\"p99\":16909334.085},\"STRKUSDT\":{\"p50\":16900656.052,\"p99\":16908992.889},\"TAOUSDT\":{\"p50\":16904515.844,\"p99\":16909327.112},\"XRPUSDT\":{\"p50\":16902672.766,\"p99\":16909332.554},\"ZECUSDT\":{\"p50\":16903723.367,\"p99\":16909337.942}},\"rt_ns\":1792429823601770030},{\"lag\":\"binance\",\"loop_p99_ms\":1.518,\"loop_max_ms\":1.818,\"frames\":30020,\"cpu_s\":1.85,\"symbols\":{\"ADAUSDT\":{\"p50\":16913932.073,\"p99\":16922890.337},\"BNBUSDT\":{\"p50\":16914086.258,\"p99\":16922886.5},\"BTCUSDT\":{\"p50\":16913903.673,\"p99\":16922899.414},\"DOGEUSDT\":{\"p50\":16913779.527,\"p99\":16918556.718},\"ETHUSDT\":{\"p50\":16913619.635,\"p99\":16918535.346},\"HYPEUSDT\":{\"p50\":16912114.463,\"p99\":16918388.281},\"LINKUSDT\":{\"p50\":16913930.676,\"p99\":16922794.174},\"NEARUSDT\":{\"p50\":16912904.417,\"p99\":16918517.924},\"SOLUSDT\":{\"p50\":16914025.065,\"p99\":16922889.436},\"STRKUSDT\":{\"p50\":16911155.62,\"p99\":16918205.879},\"TAOUSDT\":{\"p50\":16913704.14,\"p99\":16922891.909},\"XRPUSDT\":{\"p50\":16913680.612,\"p99\":16922888.271},\"ZECUSDT\":{\"p50\":16913632.468,\"p99\":16922873.015}},\"rt_ns\":1792429833608747375},{\"lag\":\"binance\",\"loop_p99_ms\":1.454,\"loop_max_ms\":2.154,\"frames\":30010,\"cpu_s\":1.78,\"symbols\":{\"ADAUSDT\":{\"p50\":16923498.896,\"p99\":16932337.344},\"BNBUSDT\":{\"p50\":16924151.898,\"p99\":16932293.884},\"BTCUSDT\":{\"p50\":16923342.833,\"p99\":16932323.343},\"DOGEUSDT\":{\"p50\":16923162.909,\"p99\":16932310.227},\"ETHUSDT\":{\"p50\":16923223.213,\"p99\":16932293.462},\"HYPEUSDT\":{\"p50\":16922810.064,\"p99\":16932114.911},\"LINKUSDT\":{\"p50\":16923418.525,\"p99\":16932307.778},\"NEARUSDT\":{\"p50\":16922809.871,\"p99\":16932207.549},\"SOLUSDT\":{\"p50\":16923476.492,\"p99\":16932302.145},\"STRKUSDT\":{\"p50\":16922807.237,\"p99\":16931960.361},\"TAOUSDT\":{\"p50\":16923364.025,\"p99\":16932295.174},\"XRPUSDT\":{\"p50\":16923321.765,\"p99\":16932300.848},\"ZECUSDT\":{\"p50\":16923363.426,\"p99\":16932305.489}},\"rt_ns\":1792429843613280198},{\"lag\":\"binance\",\"loop_p99_ms\":1.463,\"loop_max_ms\":1.769,\"frames\":30002,\"cpu_s\":1.85,\"symbols\":{\"ADAUSDT\":{\"p50\":16935871.21,\"p99\":16941523.715},\"BNBUSDT\":{\"p50\":16936127.944,\"p99\":16941478.961},\"BTCUSDT\":{\"p50\":16932706.569,\"p99\":16941511.705},\"DOGEUSDT\":{\"p50\":16932807.065,\"p99\":16941496.094},\"ETHUSDT\":{\"p50\":16932652.741,\"p99\":16941479.507},\"HYPEUSDT\":{\"p50\":16932712.855,\"p99\":16941298.456},\"LINKUSDT\":{\"p50\":16934791.039,\"p99\":16941493.416},\"NEARUSDT\":{\"p50\":16932497.964,\"p99\":16941392.864},\"SOLUSDT\":{\"p50\":16933941.624,\"p99\":16941487.365},\"STRKUSDT\":{\"p50\":16932416.527,\"p99\":16941146.044},\"TAOUSDT\":{\"p50\":16932935.642,\"p99\":16941480.587},\"XRPUSDT\":{\"p50\":16932745.985,\"p99\":16941486.698},\"ZECUSDT\":{\"p50\":16932752.213,\"p99\":16941491.232}},\"rt_ns\":1792429853610455454},{\"lag\":\"binance\",\"loop_p99_ms\":1.468,\"loop_max_ms\":1.597,\"frames\":30016,\"cpu_s\":1.94,\"symbols\":{\"ADAUSDT\":{\"p50\":16945858.041,\"p99\":16950710.75},\"BNBUSDT\":{\"p50\":16945752.493,\"p99\":16950667.637},\"BTCUSDT\":{\"p50\":16941997.331,\"p99\":16950699.182},\"DOGEUSDT\":{\"p50\":16942171.439,\"p99\":16950683.59},\"ETHUSDT\":{\"p50\":16941954.334,\"p99\":16950665.015},\"HYPEUSDT\":{\"p50\":16942010.329,\"p99\":16950486.399},\"LINKUSDT\":{\"p50\":16945913.652,\"p99\":16950681.059},\"NEARUSDT\":{\"p50\":16941882.337,\"p99\":16950581.21},\"SOLUSDT\":{\"p50\":16945788.058,\"p99\":16950675.46},\"STRKUSDT\":{\"p50\":16941659.734,\"p99\":16950333.607},\"TAOUSDT\":{\"p50\":16943629.662,\"p99\":16950667.756},\"XRPUSDT\":{\"p50\":16942035.931,\"p99\":16950673.732},\"ZECUSDT\":{\"p50\":16942159.105,\"p99\":16950679.031}},\"rt_ns\":1792429863616774939},{\"lag\":\"binance\",\"loop_p99_ms\":1.405,\"loop_max_ms\":1.888,\"frames\":30028,\"cpu_s\":1.49,\"symbols\":{\"ADAUSDT\":{\"p50\":16955261.526,\"p99\":16959898.15},\"BNBUSDT\":{\"p50\":16954944.486,\"p99\":16959855.074},\"BTCUSDT\":{\"p50\":16955017.963,\"p99\":16959882.685},\"DOGEUSDT\":{\"p50\":16954033.795,\"p99\":16959871.126},\"ETHUSDT\":{\"p50\":16951241.512,\"p99\":16959853.784},\"HYPEUSDT\":{\"p50\":16951603.519,\"p99\":16959674.092},\"LINKUSDT\":{\"p50\":16955212.633,\"p99\":16959868.742},\"NEARUSDT\":{\"p50\":16951229.738,\"p99\":16959768.424},\"SOLUSDT\":{\"p50\":16954991.71,\"p99\":16959862.661},\"STRKUSDT\":{\"p50\":16951146.621,\"p99\":16959521.467},\"TAOUSDT\":{\"p50\":16955040.228,\"p99\":16959855.195},\"XRPUSDT\":{\"p50\":16952232.344,\"p99\":16959860.893},\"ZECUSDT\":{\"p50\":16952722.77,\"p99\":16959866.656}},\"rt_ns\":1792429873625253074},{\"lag\":\"binance\",\"loop_p99_ms\":1.417,\"loop_max_ms\":1.733,\"frames\":30020,\"cpu_s\":1.62,\"symbols\":{\"ADAUSDT\":{\"p50\":16964457.636,\"p99\":16969085.411},\"BNBUSDT\":{\"p50\":16964148.755,\"p99\":16969041.345},\"BTCUSDT\":{\"p50\":16964408.901,\"p99\":16969073.648},\"DOGEUSDT\":{\"p50\":16964318.541,\"p99\":16969057.24},\"ETHUSDT\":{\"p50\":16960549.906,\"p99\":16969038.512},\"HYPEUSDT\":{\"p50\":16961997.463,\"p99\":16968861.411},\"LINKUSDT\":{\"p50\":16964456.857,\"p99\":16969054.793},\"NEARUSDT\":{\"p50\":16962251.433,\"p99\":16968954.87},\"SOLUSDT\":{\"p50\":16964201.028,\"p99\":16969048.989},\"STRKUSDT\":{\"p50\":16960537.994,\"p99\":16968707.548},\"TAOUSDT\":{\"p50\":16964231.196,\"p99\":16969041.383},\"XRPUSDT\":{\"p50\":16964134.287,\"p99\":16969047.684},\"ZECUSDT\":{\"p50\":16964153.291,\"p99\":16969053.241}},\"rt_ns\":1792429883632923821}],\"top_rows\":13610,\"recorded_symbols\":[\"ADAUSDT\",\"BNBUSDT\",\"BTCUSDT\",\"DOGEUSDT\",\"ETHUSDT\",\"HYPEUSDT\",\"LINKUSDT\",\"NEARUSDT\",\"SOLUSDT\",\"STRKUSDT\",\"TAOUSDT\",\"XRPUSDT\",\"ZECUSDT\"],\"task_errors\":[],\"resubscribe_messages\":0,\"connections\":1,\"unexpected_gap_rows\":[],\"missing_symbols\":[],\"handler_errors\":0,\"semantic_errors\":0,\"decode_errors\":0,\"decoded_frames\":360000,\"handled_frames\":360000,\"production_sha256\":\"11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a\",\"bundle_sha256\":\"00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f\",\"scope\":\"all13_captured_pipeline; in-memory receive transport\",\"reserve_guard_reads\":\"/repo/.cache/recorder\",\"temporary_output_filesystem\":{\"path\":\"/tmp/xv-offline-replay-binance-y2izvs5g\",\"device\":98},\"host\":{\"system\":\"Linux\",\"machine\":\"x86_64\"},\"limits\":[\"In-memory receive replay excludes network and WebSocket framing; report is a production pipeline capacity measurement.\",\"Temporary output is on the tempfile filesystem, not necessarily production NVMe; production storage latency is not established by this replay.\",\"Captured quiet-market 10s frame mix is repeated at cascade message rates; an actual cascade can have different message sizes and book depth.\",\"Fresh capture covers all13 NAME_TABLE symbols each venue; full RC-KR4 acceptance also requires live first-day lag and nonzero data.\"],\"rc_kr4_acceptance\":\"INCOMPLETE: transport/storage exclusions and first-day live acceptance remain\",\"arm\":\"baseline\",\"accepted_replay_sha256\":\"500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634\",\"semantic_top_sha256\":\"749400adce00b8c982896680111e78343a49e0872c80066be354dd3a1bcac957\",\"audited_top_calls\":{\"ZECUSDT\":66238,\"XRPUSDT\":23471,\"LINKUSDT\":6796,\"ETHUSDT\":87859,\"ADAUSDT\":12613,\"DOGEUSDT\":18892,\"NEARUSDT\":13943,\"STRKUSDT\":4111,\"BTCUSDT\":73506,\"BNBUSDT\":9604,\"SOLUSDT\":23686,\"TAOUSDT\":5211,\"HYPEUSDT\":14070},\"expected_top_calls\":{\"ADAUSDT\":12613,\"BNBUSDT\":9604,\"BTCUSDT\":73506,\"DOGEUSDT\":18892,\"ETHUSDT\":87859,\"HYPEUSDT\":14070,\"LINKUSDT\":6796,\"NEARUSDT\":13943,\"SOLUSDT\":23686,\"STRKUSDT\":4111,\"TAOUSDT\":5211,\"XRPUSDT\":23471,\"ZECUSDT\":66238},\"terminal_top_calls\":{\"ZECUSDT\":66238,\"XRPUSDT\":23471,\"LINKUSDT\":6796,\"ETHUSDT\":87859,\"ADAUSDT\":12613,\"DOGEUSDT\":18892,\"NEARUSDT\":13943,\"STRKUSDT\":4111,\"BTCUSDT\":73506,\"BNBUSDT\":9604,\"SOLUSDT\":23686,\"TAOUSDT\":5211,\"HYPEUSDT\":14070},\"terminal_partial_window\":null,\"connection_option_checks\":[{\"url_matches\":true,\"options_match\":true,\"real_factory_constructed\":true,\"observed_factory\":false,\"max_queue_high\":16}],\"transport_observer_exercised\":false,\"reserve_guard_state\":{\"paused\":false,\"paused_from_ms\":0,\"checked\":1338.600165654,\"first\":[1278.598778755,594304331776]},\"storage_facts\":{\"temporary_output\":{\"path\":\"/tmp/xv-offline-replay-binance-y2izvs5g/xv/binance\",\"statvfs_ok\":true,\"mountinfo\":{\"mount\":\"/tmp\",\"filesystem\":\"tmpfs\",\"mount_options\":\"rw,nosuid,nodev,noexec,relatime\",\"super_options\":\"rw,size=65536k\"},\"device\":98,\"total_bytes\":67108864,\"available_bytes\":64851968},\"reserve_guard_target\":{\"path\":\"/repo/.cache/recorder\",\"statvfs_ok\":true,\"mountinfo\":{\"mount\":\"/repo/.cache/recorder\",\"filesystem\":\"9p\",\"mount_options\":\"ro,noatime\",\"super_options\":\"rw,aname=drvfs;path=C:\\\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5\"},\"device\":67,\"total_bytes\":999008759808,\"available_bytes\":594303082496}},\"semantic_audit_overhead\":\"Both arms hash each unchanged Sink.top input; this audit overhead is included in CPU/loop measurement.\",\"model_scope\":\"direct-message real production whole pipeline; callback/framing/TLS/network remain unexercised\",\"observation_windows\":[],\"receivedtops_totals\":null,\"problems\":[],\"pipeline_pass\":true,\"full_duration_arm64\":false,\"accepted_inner_cpu_s\":21.15,\"accepted_inner_cpu_cores\":0.176248,\"cpu_measurement_scope\":\"outer replay including adaptation, task/force-sync/executor join, terminal observer/storage audit, JSON readback and temporary-directory cleanup; source/package/bundle loading excluded\",\"real_ws_module_variants\":{\"__init__.py\":{\"sha256\":\"bd01cfe46e2bb4a0d712948564b3e7cbf89d8dba085afe6bffd6c05617625661\",\"observed_variants\":[\"local_observed\"],\"bytes\":7699,\"CRLF\":249,\"LF\":249},\"__main__.py\":{\"sha256\":\"87542982f474f2d3ba4df407bb248a2a04224155d522841128b131e6c561b7f3\",\"observed_variants\":[\"local_observed\"],\"bytes\":67,\"CRLF\":5,\"LF\":5},\"asyncio/__init__.py\":{\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"observed_variants\":[\"local_observed\",\"native_observed\"],\"bytes\":0,\"CRLF\":0,\"LF\":0},\"asyncio/client.py\":{\"sha256\":\"4d84c21188ac74f46e1e5173114604922f315b794d813e90fe23ac897e430ade\",\"observed_variants\":[\"local_observed\"],\"bytes\":31461,\"CRLF\":795,\"LF\":795},\"asyncio/connection.py\":{\"sha256\":\"c3aca0018eefa58877776e71653ba904dd3a1d156b2f6d36c1feec63c8a7b58c\",\"observed_variants\":[\"local_observed\"],\"bytes\":50996,\"CRLF\":1256,\"LF\":1256},\"asyncio/messages.py\":{\"sha256\":\"9d44c84b9aa3ea4d38dc0fedebd8ffe37424952c145ee8436c180c0122505178\",\"observed_variants\":[\"local_observed\"],\"bytes\":11412,\"CRLF\":316,\"LF\":316},\"asyncio/router.py\":{\"sha256\":\"2dc9666b20c5f277a9d9207d1d48cef433483fb7b85ea76dba462f3d2928fcb4\",\"observed_variants\":[\"local_observed\"],\"bytes\":8011,\"CRLF\":228,\"LF\":228},\"asyncio/server.py\":{\"sha256\":\"466aca91cc347eae902817bce0e0ebdfe644f8974ed319154173760182014fab\",\"observed_variants\":[\"local_observed\"],\"bytes\":35357,\"CRLF\":923,\"LF\":923},\"auth.py\":{\"sha256\":\"359eb4ce8135d309256e8047ce3e16a1ff69895074f633b56c39ff28737c65c1\",\"observed_variants\":[\"local_observed\"],\"bytes\":586,\"CRLF\":18,\"LF\":18},\"cli.py\":{\"sha256\":\"7913589bc536fc92cafd9da71b0988d8171752b3f459a25abeb216e06d2867d4\",\"observed_variants\":[\"local_observed\"],\"bytes\":7119,\"CRLF\":227,\"LF\":227},\"client.py\":{\"sha256\":\"b5581a1479ec870ea6189a6bc98dc10e0c6dbe1d376b9803026051113339d417\",\"observed_variants\":[\"local_observed\"],\"bytes\":16587,\"CRLF\":447,\"LF\":447},\"connection.py\":{\"sha256\":\"b88462e63792df35485aaf037040c93e8bacad835322d3ded22a0ac41af684eb\",\"observed_variants\":[\"local_observed\"],\"bytes\":335,\"CRLF\":12,\"LF\":12},\"datastructures.py\":{\"sha256\":\"19f695b1e051970619d9f095264b806efde69b4f88b6d204c4f046a5d325b213\",\"observed_variants\":[\"local_observed\"],\"bytes\":7463,\"CRLF\":225,\"LF\":225},\"exceptions.py\":{\"sha256\":\"ec45a158ca464bb8f23942d32f8f8a77bdb60b253ce433f2db09d327e68e1c17\",\"observed_variants\":[\"local_observed\"],\"bytes\":14847,\"CRLF\":539,\"LF\":539},\"extensions/__init__.py\":{\"sha256\":\"1dd41a4213959024794495512971b95e66fa70ca4084b68a8118a4611cceeb81\",\"observed_variants\":[\"local_observed\"],\"bytes\":102,\"CRLF\":4,\"LF\":4},\"extensions/base.py\":{\"sha256\":\"25ed553011eaeff82aab989db02a8c3c3f3b088ea6ef3a434918ff9422f7ed17\",\"observed_variants\":[\"local_observed\"],\"bytes\":3026,\"CRLF\":123,\"LF\":123},\"extensions/permessage_deflate.py\":{\"sha256\":\"1e813c772759dc683312ff5668e78b57047c10636e476adedaad807f2115b37c\",\"observed_variants\":[\"local_observed\"],\"bytes\":27284,\"CRLF\":715,\"LF\":715},\"frames.py\":{\"sha256\":\"72455441a27556d7e8f9d64ec4e06e8d2ee3691723cef8cc333240ef8fe6259d\",\"observed_variants\":[\"local_observed\"],\"bytes\":18049,\"CRLF\":563,\"LF\":563},\"headers.py\":{\"sha256\":\"d9715b504d01cc421fb41476292db281e491218ccf07e6beab7e637dd719d4c0\",\"observed_variants\":[\"local_observed\"],\"bytes\":16632,\"CRLF\":586,\"LF\":586},\"http11.py\":{\"sha256\":\"681ade14a00a4028d759065da882f024732bd40e2300ab95c17d460cae06b095\",\"observed_variants\":[\"local_observed\"],\"bytes\":18738,\"CRLF\":493,\"LF\":493},\"imports.py\":{\"sha256\":\"a05756931ca98ff762baa9de46e0393961172cc43aa40b63fab2aa154e8f99d8\",\"observed_variants\":[\"local_observed\"],\"bytes\":2895,\"CRLF\":100,\"LF\":100},\"legacy/__init__.py\":{\"sha256\":\"552e6644fee84b791709c5d7ec5def3d42e65cf162e1573229b9eff0b935f0c6\",\"observed_variants\":[\"local_observed\"],\"bytes\":287,\"CRLF\":11,\"LF\":11},\"legacy/auth.py\":{\"sha256\":\"c082c8244dbc62c40a99071674f33399d33fd12c3aef876a528d971aac94bc7e\",\"observed_variants\":[\"local_observed\"],\"bytes\":6721,\"CRLF\":190,\"LF\":190},\"legacy/client.py\":{\"sha256\":\"3bb5ca404fc2d27ad35bb489c6ccbcae2290eb4997cebac8c182ee97b3412490\",\"observed_variants\":[\"local_observed\"],\"bytes\":27935,\"CRLF\":709,\"LF\":709},\"legacy/exceptions.py\":{\"sha256\":\"2abbd4108df50d466cde097a33e43e760b129ec317cd4fdb0d1b8753a01c29b7\",\"observed_variants\":[\"local_observed\"],\"bytes\":1995,\"CRLF\":71,\"LF\":71},\"legacy/framing.py\":{\"sha256\":\"851d410734f850c97fd733a6966d6d3e376d7e71d30213debd1158104fbd8ad7\",\"observed_variants\":[\"local_observed\"],\"bytes\":6598,\"CRLF\":224,\"LF\":224},\"legacy/handshake.py\":{\"sha256\":\"091471909f7a4c8816ba83082f48a89788e9e17ee594c03c6ee5f881fa344b01\",\"observed_variants\":[\"local_observed\"],\"bytes\":5443,\"CRLF\":158,\"LF\":158},\"legacy/http.py\":{\"sha256\":\"8b7788f06c6384c2bfc9ddc450d5cd9461f3573180abfb36471ac1bad7ad7f6d\",\"observed_variants\":[\"local_observed\"],\"bytes\":7354,\"CRLF\":203,\"LF\":203},\"legacy/protocol.py\":{\"sha256\":\"a7620b86be67227ad19ca3c312d6ad8156166a6138fc8b4dfe43f4e3f6861f85\",\"observed_variants\":[\"local_observed\"],\"bytes\":65282,\"CRLF\":1637,\"LF\":1637},\"legacy/server.py\":{\"sha256\":\"e347e0b21935493c18ed9e062d598191112ccd05739ce0af9da17f889e8f515c\",\"observed_variants\":[\"local_observed\"],\"bytes\":46016,\"CRLF\":1181,\"LF\":1181},\"protocol.py\":{\"sha256\":\"3ad66833a0e1f291778a3b3d0046ca95449ce00fac6c99ef4d3011924d8269f7\",\"observed_variants\":[\"local_observed\"],\"bytes\":27972,\"CRLF\":768,\"LF\":768},\"proxy.py\":{\"sha256\":\"6aea9e19de47d4b994d5fa68b9aec494a308b5ce7ae5ec1477b76496478acb88\",\"observed_variants\":[\"local_observed\"],\"bytes\":5053,\"CRLF\":149,\"LF\":149},\"server.py\":{\"sha256\":\"675d2d99eb2ac4d8fd2e12a5edc648bf54000899db533057a23adb4e73a759d0\",\"observed_variants\":[\"local_observed\"],\"bytes\":25336,\"CRLF\":657,\"LF\":657},\"streams.py\":{\"sha256\":\"a4fe79fffc569fac6e402b9dd2e0a39c117f6caba5b7fe00948b418ed9c4ecde\",\"observed_variants\":[\"local_observed\"],\"bytes\":4777,\"CRLF\":167,\"LF\":167},\"sync/__init__.py\":{\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"observed_variants\":[\"local_observed\",\"native_observed\"],\"bytes\":0,\"CRLF\":0,\"LF\":0},\"sync/client.py\":{\"sha256\":\"6e68a27ad7d3f1a07aae61cb859ebf51a6e188b7a4ea34f71600d3e9b74b7cb0\",\"observed_variants\":[\"local_observed\"],\"bytes\":41088,\"CRLF\":1116,\"LF\":1116},\"sync/connection.py\":{\"sha256\":\"0602f777ee69b9f2e33a95d492600a474ca9afeec8f080b3153e8dcd1ba5d4ac\",\"observed_variants\":[\"local_observed\"],\"bytes\":50582,\"CRLF\":1256,\"LF\":1256},\"sync/messages.py\":{\"sha256\":\"48a0f570c02b63f0a4876c05c7427ccb2107362328f52a1f25e197d39a9ec05c\",\"observed_variants\":[\"local_observed\"],\"bytes\":13174,\"CRLF\":348,\"LF\":348},\"sync/router.py\":{\"sha256\":\"09160d33f01c0409331e993099dc170212dae46b172f9139bd34818ba62574db\",\"observed_variants\":[\"local_observed\"],\"bytes\":7426,\"CRLF\":214,\"LF\":214},\"sync/server.py\":{\"sha256\":\"58f00b6f23f03a8a276db678b79cda1dfafe716dd9e894f005b0a7d7b66fe2d4\",\"observed_variants\":[\"local_observed\"],\"bytes\":35824,\"CRLF\":942,\"LF\":942},\"sync/utils.py\":{\"sha256\":\"260415c4efcd7105d977c9ba843797a5243fb8de86605f2ef572c767b9acbf79\",\"observed_variants\":[\"local_observed\"],\"bytes\":1152,\"CRLF\":45,\"LF\":45},\"trio/__init__.py\":{\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"observed_variants\":[\"local_observed\",\"native_observed\"],\"bytes\":0,\"CRLF\":0,\"LF\":0},\"trio/client.py\":{\"sha256\":\"a74957f02542a14dc4a0f300c86d8c1ddd5c4bb1ef53554773639ac0fe26bb74\",\"observed_variants\":[\"local_observed\"],\"bytes\":31056,\"CRLF\":800,\"LF\":800},\"trio/connection.py\":{\"sha256\":\"3baf491157818d17cf2464f7c84b00e7df7ecc1dc56f4ca625f322bb3f14f601\",\"observed_variants\":[\"local_observed\"],\"bytes\":50503,\"CRLF\":1255,\"LF\":1255},\"trio/messages.py\":{\"sha256\":\"26f8a48ccffec97fdc88956c9768d956c02902ed2712f9575121200ab402e09e\",\"observed_variants\":[\"local_observed\"],\"bytes\":10767,\"CRLF\":291,\"LF\":291},\"trio/router.py\":{\"sha256\":\"5eb52cc4788dfbaa98fb400716890aaf3b41a7d15c49158604dde8167ffc7612\",\"observed_variants\":[\"local_observed\"],\"bytes\":7403,\"CRLF\":207,\"LF\":207},\"trio/server.py\":{\"sha256\":\"32ac1b3aaaa0e1474988ef2d55ebf5ad758dfad014be014b87d8e81f574353a2\",\"observed_variants\":[\"local_observed\"],\"bytes\":26595,\"CRLF\":661,\"LF\":661},\"trio/utils.py\":{\"sha256\":\"38260cefa3642aadf684a9aed42f4b89b36b510eaca40045c331d5402d9015c1\",\"observed_variants\":[\"local_observed\"],\"bytes\":992,\"CRLF\":36,\"LF\":36},\"typing.py\":{\"sha256\":\"bda5ea8befde85f958205bc44da4e3a7fed041a59054b50d4909eefc9f44e420\",\"observed_variants\":[\"local_observed\"],\"bytes\":1913,\"CRLF\":73,\"LF\":73},\"uri.py\":{\"sha256\":\"a61c063be6a02441ae4c538af17cc2be33f5d77d8d887d7229d6b15e239e5415\",\"observed_variants\":[\"local_observed\"],\"bytes\":3174,\"CRLF\":106,\"LF\":106},\"utils.py\":{\"sha256\":\"0ec2ec5234f58544965e366be5ad60331cbe89c53275c5d02fc78e9f4470a22e\",\"observed_variants\":[\"local_observed\"],\"bytes\":2098,\"CRLF\":76,\"LF\":76},\"version.py\":{\"sha256\":\"c2b049a0901c0cbe27e6a1588ff3c9332c724c3f14f734ebef2d366c9262f4e5\",\"observed_variants\":[\"local_observed\"],\"bytes\":3294,\"CRLF\":92,\"LF\":92}},\"short_control_only\":false}\n",
+        "utf8_valid": true
+      },
+      "stderr": {
+        "bytes_seen": 0,
+        "bytes_kept": 0,
+        "kept_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false,
+        "drain_complete": true,
+        "read_error": null,
+        "text": "",
+        "utf8_valid": true
+      },
+      "finished_utc": "2026-10-19T17:11:33.880533+00:00"
+    },
+    {
+      "purpose": "cleanup-presence-baseline",
+      "argv": [
+        "docker",
+        "--host",
+        "npipe:////./pipe/dockerDesktopLinuxEngine",
+        "container",
+        "ls",
+        "-a",
+        "--filter",
+        "name=crypto-xv-obspaced-20261019t170927-ee43ca257d9c-baseline",
+        "--format",
+        "{{.ID}}"
+      ],
+      "timeout_s": 15,
+      "started_utc": "2026-10-19T17:11:33.886467+00:00",
+      "status": "FINISHED",
+      "timeout": false,
+      "output_overflow": false,
+      "exception": null,
+      "exit_code": 0,
+      "stdout": {
+        "bytes_seen": 0,
+        "bytes_kept": 0,
+        "kept_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false,
+        "drain_complete": true,
+        "read_error": null,
+        "text": "",
+        "utf8_valid": true
+      },
+      "stderr": {
+        "bytes_seen": 0,
+        "bytes_kept": 0,
+        "kept_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false,
+        "drain_complete": true,
+        "read_error": null,
+        "text": "",
+        "utf8_valid": true
+      },
+      "finished_utc": "2026-10-19T17:11:34.012601+00:00"
+    },
+    {
+      "purpose": "preflight-name-observed",
+      "argv": [
+        "docker",
+        "--host",
+        "npipe:////./pipe/dockerDesktopLinuxEngine",
+        "container",
+        "ls",
+        "-a",
+        "--filter",
+        "name=crypto-xv-obspaced-20261019t170927-ee43ca257d9c-observed",
+        "--format",
+        "{{.ID}}"
+      ],
+      "timeout_s": 15,
+      "started_utc": "2026-10-19T17:11:34.384513+00:00",
+      "status": "FINISHED",
+      "timeout": false,
+      "output_overflow": false,
+      "exception": null,
+      "exit_code": 0,
+      "stdout": {
+        "bytes_seen": 0,
+        "bytes_kept": 0,
+        "kept_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false,
+        "drain_complete": true,
+        "read_error": null,
+        "text": "",
+        "utf8_valid": true
+      },
+      "stderr": {
+        "bytes_seen": 0,
+        "bytes_kept": 0,
+        "kept_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_stream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false,
+        "drain_complete": true,
+        "read_error": null,
+        "text": "",
+        "utf8_valid": true
+      },
+      "finished_utc": "2026-10-19T17:11:34.506842+00:00"
+    },
+    {
+      "purpose": "measurement-observed",
+      "argv": [
+        "docker",
+        "--host",
+        "npipe:////./pipe/dockerDesktopLinuxEngine",
+        "run",
+        "--rm",
+        "--name",
+        "crypto-xv-obspaced-20261019t170927-ee43ca257d9c-observed",
+        "--label",
+        "crypto.xv.obspaced.owner=20261019T170927-ee43ca257d9c",
+        "--label",
+        "crypto.xv.obspaced.arm=observed",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder,dst=/repo/.cache/recorder,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics,dst=/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\websockets,dst=/vendor/websockets,readonly",
+        "--tmpfs",
+        "/tmp:rw,noexec,nosuid,size=64m",
+        "--workdir",
+        "/repo",
+        "--env",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/xv_observed_replay.py",
+        "--arm",
+        "observed",
+        "--source",
+        "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/xv_tops.py",
+        "--frames",
+        "/repo/.cache/recorder/xv_replay_frames.json",
+        "--seconds",
+        "120",
+        "--guard-root",
+        "/repo/.cache/recorder"
+      ],
+      "timeout_s": 180,
+      "started_utc": "2026-10-19T17:11:34.517463+00:00",
       "status": "STARTING",
       "timeout": false,
       "output_overflow": false,
@@ -432,6 +598,1934 @@
         "baseline",
         "--source",
         "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/baseline-xv_tops.py",
+        "--frames",
+        "/repo/.cache/recorder/xv_replay_frames.json",
+        "--seconds",
+        "120",
+        "--guard-root",
+        "/repo/.cache/recorder"
+      ],
+      "cleanup": {
+        "name": "crypto-xv-obspaced-20261019t170927-ee43ca257d9c-baseline",
+        "owner_label_required": "20261019T170927-ee43ca257d9c",
+        "confirmed_absent": true
+      },
+      "protocol_errors": [],
+      "action_index": 7,
+      "result": {
+        "venue": "binance",
+        "duration_s": 120.0,
+        "target_frames_s": 3000,
+        "frames_required": 360000,
+        "frames_processed": 360000,
+        "elapsed_s": 120.001196,
+        "measured_frames_s": 2999.97,
+        "cpu_s": 21.2,
+        "cpu_cores": 0.176665,
+        "loop_windows": 13,
+        "loop_p99_ms": 1.5627860000131475,
+        "full_interval_lag_windows": [
+          {
+            "window": 0,
+            "samples": 935,
+            "p99_ms": 1.4644829998269413,
+            "max_ms": 3.710115999856498
+          },
+          {
+            "window": 1,
+            "samples": 936,
+            "p99_ms": 1.4885240000148767,
+            "max_ms": 2.311210999996547
+          },
+          {
+            "window": 2,
+            "samples": 932,
+            "p99_ms": 1.5627860000131475,
+            "max_ms": 1.7531230000622597
+          },
+          {
+            "window": 3,
+            "samples": 933,
+            "p99_ms": 1.4861459999247015,
+            "max_ms": 1.867909999864423
+          },
+          {
+            "window": 4,
+            "samples": 937,
+            "p99_ms": 1.5040550001594963,
+            "max_ms": 2.3769100000572507
+          },
+          {
+            "window": 5,
+            "samples": 934,
+            "p99_ms": 1.5244109999821374,
+            "max_ms": 2.8757820000373613
+          },
+          {
+            "window": 6,
+            "samples": 936,
+            "p99_ms": 1.4552860000003418,
+            "max_ms": 3.423758999806523
+          },
+          {
+            "window": 7,
+            "samples": 933,
+            "p99_ms": 1.4875760000359148,
+            "max_ms": 4.795169000080932
+          },
+          {
+            "window": 8,
+            "samples": 931,
+            "p99_ms": 1.5010320000692443,
+            "max_ms": 2.9012960001091415
+          },
+          {
+            "window": 9,
+            "samples": 937,
+            "p99_ms": 1.4155280000431956,
+            "max_ms": 4.1431540000667155
+          },
+          {
+            "window": 10,
+            "samples": 938,
+            "p99_ms": 1.4348130000507806,
+            "max_ms": 3.2482199999230943
+          },
+          {
+            "window": 11,
+            "samples": 938,
+            "p99_ms": 1.4531980000265319,
+            "max_ms": 4.203945999952339
+          },
+          {
+            "window": 12,
+            "samples": 1,
+            "p99_ms": 0.823744999925111,
+            "max_ms": 0.823744999925111
+          }
+        ],
+        "lag_terminal_sample_after_delivery": true,
+        "lag_rows": [
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.462,
+            "loop_max_ms": 3.676,
+            "frames": 29999,
+            "cpu_s": 1.69,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16863514.579,
+                "p99": 16872622.531
+              },
+              "BNBUSDT": {
+                "p50": 16863755.275,
+                "p99": 16872578.166
+              },
+              "BTCUSDT": {
+                "p50": 16863490.494,
+                "p99": 16872607.961
+              },
+              "DOGEUSDT": {
+                "p50": 16863407.467,
+                "p99": 16872595.677
+              },
+              "ETHUSDT": {
+                "p50": 16863389.793,
+                "p99": 16872579.21
+              },
+              "HYPEUSDT": {
+                "p50": 16863054.931,
+                "p99": 16872356.4
+              },
+              "LINKUSDT": {
+                "p50": 16863606.084,
+                "p99": 16872592.991
+              },
+              "NEARUSDT": {
+                "p50": 16863063.074,
+                "p99": 16872528.252
+              },
+              "SOLUSDT": {
+                "p50": 16863704.486,
+                "p99": 16872586.667
+              },
+              "STRKUSDT": {
+                "p50": 16863067.706,
+                "p99": 16867678.477
+              },
+              "TAOUSDT": {
+                "p50": 16863433.188,
+                "p99": 16872579.558
+              },
+              "XRPUSDT": {
+                "p50": 16863382.434,
+                "p99": 16872586.04
+              },
+              "ZECUSDT": {
+                "p50": 16863397.158,
+                "p99": 16872591.035
+              }
+            },
+            "rt_ns": 1792429783572076840
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.503,
+            "loop_max_ms": 2.309,
+            "frames": 30029,
+            "cpu_s": 1.69,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16874442.56,
+                "p99": 16881808.875
+              },
+              "BNBUSDT": {
+                "p50": 16874606.521,
+                "p99": 16881765.206
+              },
+              "BTCUSDT": {
+                "p50": 16872964.438,
+                "p99": 16881798.125
+              },
+              "DOGEUSDT": {
+                "p50": 16872914.145,
+                "p99": 16881781.874
+              },
+              "ETHUSDT": {
+                "p50": 16872863.531,
+                "p99": 16881764.716
+              },
+              "HYPEUSDT": {
+                "p50": 16872400.887,
+                "p99": 16881583.951
+              },
+              "LINKUSDT": {
+                "p50": 16874963.456,
+                "p99": 16881779.241
+              },
+              "NEARUSDT": {
+                "p50": 16872600.218,
+                "p99": 16881678.74
+              },
+              "SOLUSDT": {
+                "p50": 16873131.565,
+                "p99": 16881773.176
+              },
+              "STRKUSDT": {
+                "p50": 16872450.926,
+                "p99": 16881432.368
+              },
+              "TAOUSDT": {
+                "p50": 16873056.029,
+                "p99": 16881766.413
+              },
+              "XRPUSDT": {
+                "p50": 16872988.378,
+                "p99": 16881772.04
+              },
+              "ZECUSDT": {
+                "p50": 16872992.407,
+                "p99": 16881777.011
+              }
+            },
+            "rt_ns": 1792429793581798281
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.549,
+            "loop_max_ms": 1.726,
+            "frames": 30029,
+            "cpu_s": 1.96,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16885754.556,
+                "p99": 16890996.411
+              },
+              "BNBUSDT": {
+                "p50": 16886035.228,
+                "p99": 16890953.235
+              },
+              "BTCUSDT": {
+                "p50": 16882214.688,
+                "p99": 16890986.426
+              },
+              "DOGEUSDT": {
+                "p50": 16882409.312,
+                "p99": 16890969.897
+              },
+              "ETHUSDT": {
+                "p50": 16882226.285,
+                "p99": 16890950.521
+              },
+              "HYPEUSDT": {
+                "p50": 16882241.3,
+                "p99": 16890770.202
+              },
+              "LINKUSDT": {
+                "p50": 16885527.77,
+                "p99": 16890966.761
+              },
+              "NEARUSDT": {
+                "p50": 16882110.848,
+                "p99": 16890866.462
+              },
+              "SOLUSDT": {
+                "p50": 16885344.666,
+                "p99": 16890960.499
+              },
+              "STRKUSDT": {
+                "p50": 16881944.975,
+                "p99": 16890619.957
+              },
+              "TAOUSDT": {
+                "p50": 16883598.537,
+                "p99": 16890953.318
+              },
+              "XRPUSDT": {
+                "p50": 16882292.821,
+                "p99": 16890959.625
+              },
+              "ZECUSDT": {
+                "p50": 16882342.092,
+                "p99": 16890963.892
+              }
+            },
+            "rt_ns": 1792429803591248849
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.431,
+            "loop_max_ms": 1.857,
+            "frames": 30028,
+            "cpu_s": 1.82,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16895522.715,
+                "p99": 16900183.476
+              },
+              "BNBUSDT": {
+                "p50": 16895227.669,
+                "p99": 16900139.624
+              },
+              "BTCUSDT": {
+                "p50": 16891632.443,
+                "p99": 16900168.429
+              },
+              "DOGEUSDT": {
+                "p50": 16892352.205,
+                "p99": 16900156.181
+              },
+              "ETHUSDT": {
+                "p50": 16891498.574,
+                "p99": 16900140.078
+              },
+              "HYPEUSDT": {
+                "p50": 16891790.104,
+                "p99": 16899960.069
+              },
+              "LINKUSDT": {
+                "p50": 16895475.369,
+                "p99": 16900153.699
+              },
+              "NEARUSDT": {
+                "p50": 16891448.29,
+                "p99": 16900053.78
+              },
+              "SOLUSDT": {
+                "p50": 16895271.268,
+                "p99": 16900148.478
+              },
+              "STRKUSDT": {
+                "p50": 16891430.214,
+                "p99": 16899806.847
+              },
+              "TAOUSDT": {
+                "p50": 16894493.98,
+                "p99": 16900141.144
+              },
+              "XRPUSDT": {
+                "p50": 16891642.274,
+                "p99": 16900146.981
+              },
+              "ZECUSDT": {
+                "p50": 16892814.968,
+                "p99": 16900151.966
+              }
+            },
+            "rt_ns": 1792429813599041006
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.467,
+            "loop_max_ms": 2.377,
+            "frames": 30011,
+            "cpu_s": 1.72,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16904740.192,
+                "p99": 16909369.819
+              },
+              "BNBUSDT": {
+                "p50": 16904418.996,
+                "p99": 16909325.646
+              },
+              "BTCUSDT": {
+                "p50": 16904635.689,
+                "p99": 16909358.157
+              },
+              "DOGEUSDT": {
+                "p50": 16904405.733,
+                "p99": 16909342.101
+              },
+              "ETHUSDT": {
+                "p50": 16900797.388,
+                "p99": 16909322.969
+              },
+              "HYPEUSDT": {
+                "p50": 16901211.218,
+                "p99": 16909146.099
+              },
+              "LINKUSDT": {
+                "p50": 16904745.345,
+                "p99": 16909339.838
+              },
+              "NEARUSDT": {
+                "p50": 16901829.264,
+                "p99": 16909239.743
+              },
+              "SOLUSDT": {
+                "p50": 16904484.833,
+                "p99": 16909334.085
+              },
+              "STRKUSDT": {
+                "p50": 16900656.052,
+                "p99": 16908992.889
+              },
+              "TAOUSDT": {
+                "p50": 16904515.844,
+                "p99": 16909327.112
+              },
+              "XRPUSDT": {
+                "p50": 16902672.766,
+                "p99": 16909332.554
+              },
+              "ZECUSDT": {
+                "p50": 16903723.367,
+                "p99": 16909337.942
+              }
+            },
+            "rt_ns": 1792429823601770030
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.518,
+            "loop_max_ms": 1.818,
+            "frames": 30020,
+            "cpu_s": 1.85,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16913932.073,
+                "p99": 16922890.337
+              },
+              "BNBUSDT": {
+                "p50": 16914086.258,
+                "p99": 16922886.5
+              },
+              "BTCUSDT": {
+                "p50": 16913903.673,
+                "p99": 16922899.414
+              },
+              "DOGEUSDT": {
+                "p50": 16913779.527,
+                "p99": 16918556.718
+              },
+              "ETHUSDT": {
+                "p50": 16913619.635,
+                "p99": 16918535.346
+              },
+              "HYPEUSDT": {
+                "p50": 16912114.463,
+                "p99": 16918388.281
+              },
+              "LINKUSDT": {
+                "p50": 16913930.676,
+                "p99": 16922794.174
+              },
+              "NEARUSDT": {
+                "p50": 16912904.417,
+                "p99": 16918517.924
+              },
+              "SOLUSDT": {
+                "p50": 16914025.065,
+                "p99": 16922889.436
+              },
+              "STRKUSDT": {
+                "p50": 16911155.62,
+                "p99": 16918205.879
+              },
+              "TAOUSDT": {
+                "p50": 16913704.14,
+                "p99": 16922891.909
+              },
+              "XRPUSDT": {
+                "p50": 16913680.612,
+                "p99": 16922888.271
+              },
+              "ZECUSDT": {
+                "p50": 16913632.468,
+                "p99": 16922873.015
+              }
+            },
+            "rt_ns": 1792429833608747375
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.454,
+            "loop_max_ms": 2.154,
+            "frames": 30010,
+            "cpu_s": 1.78,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16923498.896,
+                "p99": 16932337.344
+              },
+              "BNBUSDT": {
+                "p50": 16924151.898,
+                "p99": 16932293.884
+              },
+              "BTCUSDT": {
+                "p50": 16923342.833,
+                "p99": 16932323.343
+              },
+              "DOGEUSDT": {
+                "p50": 16923162.909,
+                "p99": 16932310.227
+              },
+              "ETHUSDT": {
+                "p50": 16923223.213,
+                "p99": 16932293.462
+              },
+              "HYPEUSDT": {
+                "p50": 16922810.064,
+                "p99": 16932114.911
+              },
+              "LINKUSDT": {
+                "p50": 16923418.525,
+                "p99": 16932307.778
+              },
+              "NEARUSDT": {
+                "p50": 16922809.871,
+                "p99": 16932207.549
+              },
+              "SOLUSDT": {
+                "p50": 16923476.492,
+                "p99": 16932302.145
+              },
+              "STRKUSDT": {
+                "p50": 16922807.237,
+                "p99": 16931960.361
+              },
+              "TAOUSDT": {
+                "p50": 16923364.025,
+                "p99": 16932295.174
+              },
+              "XRPUSDT": {
+                "p50": 16923321.765,
+                "p99": 16932300.848
+              },
+              "ZECUSDT": {
+                "p50": 16923363.426,
+                "p99": 16932305.489
+              }
+            },
+            "rt_ns": 1792429843613280198
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.463,
+            "loop_max_ms": 1.769,
+            "frames": 30002,
+            "cpu_s": 1.85,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16935871.21,
+                "p99": 16941523.715
+              },
+              "BNBUSDT": {
+                "p50": 16936127.944,
+                "p99": 16941478.961
+              },
+              "BTCUSDT": {
+                "p50": 16932706.569,
+                "p99": 16941511.705
+              },
+              "DOGEUSDT": {
+                "p50": 16932807.065,
+                "p99": 16941496.094
+              },
+              "ETHUSDT": {
+                "p50": 16932652.741,
+                "p99": 16941479.507
+              },
+              "HYPEUSDT": {
+                "p50": 16932712.855,
+                "p99": 16941298.456
+              },
+              "LINKUSDT": {
+                "p50": 16934791.039,
+                "p99": 16941493.416
+              },
+              "NEARUSDT": {
+                "p50": 16932497.964,
+                "p99": 16941392.864
+              },
+              "SOLUSDT": {
+                "p50": 16933941.624,
+                "p99": 16941487.365
+              },
+              "STRKUSDT": {
+                "p50": 16932416.527,
+                "p99": 16941146.044
+              },
+              "TAOUSDT": {
+                "p50": 16932935.642,
+                "p99": 16941480.587
+              },
+              "XRPUSDT": {
+                "p50": 16932745.985,
+                "p99": 16941486.698
+              },
+              "ZECUSDT": {
+                "p50": 16932752.213,
+                "p99": 16941491.232
+              }
+            },
+            "rt_ns": 1792429853610455454
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.468,
+            "loop_max_ms": 1.597,
+            "frames": 30016,
+            "cpu_s": 1.94,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16945858.041,
+                "p99": 16950710.75
+              },
+              "BNBUSDT": {
+                "p50": 16945752.493,
+                "p99": 16950667.637
+              },
+              "BTCUSDT": {
+                "p50": 16941997.331,
+                "p99": 16950699.182
+              },
+              "DOGEUSDT": {
+                "p50": 16942171.439,
+                "p99": 16950683.59
+              },
+              "ETHUSDT": {
+                "p50": 16941954.334,
+                "p99": 16950665.015
+              },
+              "HYPEUSDT": {
+                "p50": 16942010.329,
+                "p99": 16950486.399
+              },
+              "LINKUSDT": {
+                "p50": 16945913.652,
+                "p99": 16950681.059
+              },
+              "NEARUSDT": {
+                "p50": 16941882.337,
+                "p99": 16950581.21
+              },
+              "SOLUSDT": {
+                "p50": 16945788.058,
+                "p99": 16950675.46
+              },
+              "STRKUSDT": {
+                "p50": 16941659.734,
+                "p99": 16950333.607
+              },
+              "TAOUSDT": {
+                "p50": 16943629.662,
+                "p99": 16950667.756
+              },
+              "XRPUSDT": {
+                "p50": 16942035.931,
+                "p99": 16950673.732
+              },
+              "ZECUSDT": {
+                "p50": 16942159.105,
+                "p99": 16950679.031
+              }
+            },
+            "rt_ns": 1792429863616774939
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.405,
+            "loop_max_ms": 1.888,
+            "frames": 30028,
+            "cpu_s": 1.49,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16955261.526,
+                "p99": 16959898.15
+              },
+              "BNBUSDT": {
+                "p50": 16954944.486,
+                "p99": 16959855.074
+              },
+              "BTCUSDT": {
+                "p50": 16955017.963,
+                "p99": 16959882.685
+              },
+              "DOGEUSDT": {
+                "p50": 16954033.795,
+                "p99": 16959871.126
+              },
+              "ETHUSDT": {
+                "p50": 16951241.512,
+                "p99": 16959853.784
+              },
+              "HYPEUSDT": {
+                "p50": 16951603.519,
+                "p99": 16959674.092
+              },
+              "LINKUSDT": {
+                "p50": 16955212.633,
+                "p99": 16959868.742
+              },
+              "NEARUSDT": {
+                "p50": 16951229.738,
+                "p99": 16959768.424
+              },
+              "SOLUSDT": {
+                "p50": 16954991.71,
+                "p99": 16959862.661
+              },
+              "STRKUSDT": {
+                "p50": 16951146.621,
+                "p99": 16959521.467
+              },
+              "TAOUSDT": {
+                "p50": 16955040.228,
+                "p99": 16959855.195
+              },
+              "XRPUSDT": {
+                "p50": 16952232.344,
+                "p99": 16959860.893
+              },
+              "ZECUSDT": {
+                "p50": 16952722.77,
+                "p99": 16959866.656
+              }
+            },
+            "rt_ns": 1792429873625253074
+          },
+          {
+            "lag": "binance",
+            "loop_p99_ms": 1.417,
+            "loop_max_ms": 1.733,
+            "frames": 30020,
+            "cpu_s": 1.62,
+            "symbols": {
+              "ADAUSDT": {
+                "p50": 16964457.636,
+                "p99": 16969085.411
+              },
+              "BNBUSDT": {
+                "p50": 16964148.755,
+                "p99": 16969041.345
+              },
+              "BTCUSDT": {
+                "p50": 16964408.901,
+                "p99": 16969073.648
+              },
+              "DOGEUSDT": {
+                "p50": 16964318.541,
+                "p99": 16969057.24
+              },
+              "ETHUSDT": {
+                "p50": 16960549.906,
+                "p99": 16969038.512
+              },
+              "HYPEUSDT": {
+                "p50": 16961997.463,
+                "p99": 16968861.411
+              },
+              "LINKUSDT": {
+                "p50": 16964456.857,
+                "p99": 16969054.793
+              },
+              "NEARUSDT": {
+                "p50": 16962251.433,
+                "p99": 16968954.87
+              },
+              "SOLUSDT": {
+                "p50": 16964201.028,
+                "p99": 16969048.989
+              },
+              "STRKUSDT": {
+                "p50": 16960537.994,
+                "p99": 16968707.548
+              },
+              "TAOUSDT": {
+                "p50": 16964231.196,
+                "p99": 16969041.383
+              },
+              "XRPUSDT": {
+                "p50": 16964134.287,
+                "p99": 16969047.684
+              },
+              "ZECUSDT": {
+                "p50": 16964153.291,
+                "p99": 16969053.241
+              }
+            },
+            "rt_ns": 1792429883632923821
+          }
+        ],
+        "top_rows": 13610,
+        "recorded_symbols": [
+          "ADAUSDT",
+          "BNBUSDT",
+          "BTCUSDT",
+          "DOGEUSDT",
+          "ETHUSDT",
+          "HYPEUSDT",
+          "LINKUSDT",
+          "NEARUSDT",
+          "SOLUSDT",
+          "STRKUSDT",
+          "TAOUSDT",
+          "XRPUSDT",
+          "ZECUSDT"
+        ],
+        "task_errors": [],
+        "resubscribe_messages": 0,
+        "connections": 1,
+        "unexpected_gap_rows": [],
+        "missing_symbols": [],
+        "handler_errors": 0,
+        "semantic_errors": 0,
+        "decode_errors": 0,
+        "decoded_frames": 360000,
+        "handled_frames": 360000,
+        "production_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+        "bundle_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+        "scope": "all13_captured_pipeline; in-memory receive transport",
+        "reserve_guard_reads": "/repo/.cache/recorder",
+        "temporary_output_filesystem": {
+          "path": "/tmp/xv-offline-replay-binance-y2izvs5g",
+          "device": 98
+        },
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64"
+        },
+        "limits": [
+          "In-memory receive replay excludes network and WebSocket framing; report is a production pipeline capacity measurement.",
+          "Temporary output is on the tempfile filesystem, not necessarily production NVMe; production storage latency is not established by this replay.",
+          "Captured quiet-market 10s frame mix is repeated at cascade message rates; an actual cascade can have different message sizes and book depth.",
+          "Fresh capture covers all13 NAME_TABLE symbols each venue; full RC-KR4 acceptance also requires live first-day lag and nonzero data."
+        ],
+        "rc_kr4_acceptance": "INCOMPLETE: transport/storage exclusions and first-day live acceptance remain",
+        "arm": "baseline",
+        "accepted_replay_sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+        "semantic_top_sha256": "749400adce00b8c982896680111e78343a49e0872c80066be354dd3a1bcac957",
+        "audited_top_calls": {
+          "ZECUSDT": 66238,
+          "XRPUSDT": 23471,
+          "LINKUSDT": 6796,
+          "ETHUSDT": 87859,
+          "ADAUSDT": 12613,
+          "DOGEUSDT": 18892,
+          "NEARUSDT": 13943,
+          "STRKUSDT": 4111,
+          "BTCUSDT": 73506,
+          "BNBUSDT": 9604,
+          "SOLUSDT": 23686,
+          "TAOUSDT": 5211,
+          "HYPEUSDT": 14070
+        },
+        "expected_top_calls": {
+          "ADAUSDT": 12613,
+          "BNBUSDT": 9604,
+          "BTCUSDT": 73506,
+          "DOGEUSDT": 18892,
+          "ETHUSDT": 87859,
+          "HYPEUSDT": 14070,
+          "LINKUSDT": 6796,
+          "NEARUSDT": 13943,
+          "SOLUSDT": 23686,
+          "STRKUSDT": 4111,
+          "TAOUSDT": 5211,
+          "XRPUSDT": 23471,
+          "ZECUSDT": 66238
+        },
+        "terminal_top_calls": {
+          "ZECUSDT": 66238,
+          "XRPUSDT": 23471,
+          "LINKUSDT": 6796,
+          "ETHUSDT": 87859,
+          "ADAUSDT": 12613,
+          "DOGEUSDT": 18892,
+          "NEARUSDT": 13943,
+          "STRKUSDT": 4111,
+          "BTCUSDT": 73506,
+          "BNBUSDT": 9604,
+          "SOLUSDT": 23686,
+          "TAOUSDT": 5211,
+          "HYPEUSDT": 14070
+        },
+        "terminal_partial_window": null,
+        "connection_option_checks": [
+          {
+            "url_matches": true,
+            "options_match": true,
+            "real_factory_constructed": true,
+            "observed_factory": false,
+            "max_queue_high": 16
+          }
+        ],
+        "transport_observer_exercised": false,
+        "reserve_guard_state": {
+          "paused": false,
+          "paused_from_ms": 0,
+          "checked": 1338.600165654,
+          "first": [
+            1278.598778755,
+            594304331776
+          ]
+        },
+        "storage_facts": {
+          "temporary_output": {
+            "path": "/tmp/xv-offline-replay-binance-y2izvs5g/xv/binance",
+            "statvfs_ok": true,
+            "mountinfo": {
+              "mount": "/tmp",
+              "filesystem": "tmpfs",
+              "mount_options": "rw,nosuid,nodev,noexec,relatime",
+              "super_options": "rw,size=65536k"
+            },
+            "device": 98,
+            "total_bytes": 67108864,
+            "available_bytes": 64851968
+          },
+          "reserve_guard_target": {
+            "path": "/repo/.cache/recorder",
+            "statvfs_ok": true,
+            "mountinfo": {
+              "mount": "/repo/.cache/recorder",
+              "filesystem": "9p",
+              "mount_options": "ro,noatime",
+              "super_options": "rw,aname=drvfs;path=C:\\;uid=0;gid=0;metadata;symlinkroot=/mnt/host/,cache=5,access=client,msize=65536,trans=fd,rfd=5,wfd=5"
+            },
+            "device": 67,
+            "total_bytes": 999008759808,
+            "available_bytes": 594303082496
+          }
+        },
+        "semantic_audit_overhead": "Both arms hash each unchanged Sink.top input; this audit overhead is included in CPU/loop measurement.",
+        "model_scope": "direct-message real production whole pipeline; callback/framing/TLS/network remain unexercised",
+        "observation_windows": [],
+        "receivedtops_totals": null,
+        "problems": [],
+        "pipeline_pass": true,
+        "full_duration_arm64": false,
+        "accepted_inner_cpu_s": 21.15,
+        "accepted_inner_cpu_cores": 0.176248,
+        "cpu_measurement_scope": "outer replay including adaptation, task/force-sync/executor join, terminal observer/storage audit, JSON readback and temporary-directory cleanup; source/package/bundle loading excluded",
+        "real_ws_module_variants": {
+          "__init__.py": {
+            "sha256": "bd01cfe46e2bb4a0d712948564b3e7cbf89d8dba085afe6bffd6c05617625661",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 7699,
+            "CRLF": 249,
+            "LF": 249
+          },
+          "__main__.py": {
+            "sha256": "87542982f474f2d3ba4df407bb248a2a04224155d522841128b131e6c561b7f3",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 67,
+            "CRLF": 5,
+            "LF": 5
+          },
+          "asyncio/__init__.py": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "observed_variants": [
+              "local_observed",
+              "native_observed"
+            ],
+            "bytes": 0,
+            "CRLF": 0,
+            "LF": 0
+          },
+          "asyncio/client.py": {
+            "sha256": "4d84c21188ac74f46e1e5173114604922f315b794d813e90fe23ac897e430ade",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 31461,
+            "CRLF": 795,
+            "LF": 795
+          },
+          "asyncio/connection.py": {
+            "sha256": "c3aca0018eefa58877776e71653ba904dd3a1d156b2f6d36c1feec63c8a7b58c",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 50996,
+            "CRLF": 1256,
+            "LF": 1256
+          },
+          "asyncio/messages.py": {
+            "sha256": "9d44c84b9aa3ea4d38dc0fedebd8ffe37424952c145ee8436c180c0122505178",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 11412,
+            "CRLF": 316,
+            "LF": 316
+          },
+          "asyncio/router.py": {
+            "sha256": "2dc9666b20c5f277a9d9207d1d48cef433483fb7b85ea76dba462f3d2928fcb4",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 8011,
+            "CRLF": 228,
+            "LF": 228
+          },
+          "asyncio/server.py": {
+            "sha256": "466aca91cc347eae902817bce0e0ebdfe644f8974ed319154173760182014fab",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 35357,
+            "CRLF": 923,
+            "LF": 923
+          },
+          "auth.py": {
+            "sha256": "359eb4ce8135d309256e8047ce3e16a1ff69895074f633b56c39ff28737c65c1",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 586,
+            "CRLF": 18,
+            "LF": 18
+          },
+          "cli.py": {
+            "sha256": "7913589bc536fc92cafd9da71b0988d8171752b3f459a25abeb216e06d2867d4",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 7119,
+            "CRLF": 227,
+            "LF": 227
+          },
+          "client.py": {
+            "sha256": "b5581a1479ec870ea6189a6bc98dc10e0c6dbe1d376b9803026051113339d417",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 16587,
+            "CRLF": 447,
+            "LF": 447
+          },
+          "connection.py": {
+            "sha256": "b88462e63792df35485aaf037040c93e8bacad835322d3ded22a0ac41af684eb",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 335,
+            "CRLF": 12,
+            "LF": 12
+          },
+          "datastructures.py": {
+            "sha256": "19f695b1e051970619d9f095264b806efde69b4f88b6d204c4f046a5d325b213",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 7463,
+            "CRLF": 225,
+            "LF": 225
+          },
+          "exceptions.py": {
+            "sha256": "ec45a158ca464bb8f23942d32f8f8a77bdb60b253ce433f2db09d327e68e1c17",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 14847,
+            "CRLF": 539,
+            "LF": 539
+          },
+          "extensions/__init__.py": {
+            "sha256": "1dd41a4213959024794495512971b95e66fa70ca4084b68a8118a4611cceeb81",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 102,
+            "CRLF": 4,
+            "LF": 4
+          },
+          "extensions/base.py": {
+            "sha256": "25ed553011eaeff82aab989db02a8c3c3f3b088ea6ef3a434918ff9422f7ed17",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 3026,
+            "CRLF": 123,
+            "LF": 123
+          },
+          "extensions/permessage_deflate.py": {
+            "sha256": "1e813c772759dc683312ff5668e78b57047c10636e476adedaad807f2115b37c",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 27284,
+            "CRLF": 715,
+            "LF": 715
+          },
+          "frames.py": {
+            "sha256": "72455441a27556d7e8f9d64ec4e06e8d2ee3691723cef8cc333240ef8fe6259d",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 18049,
+            "CRLF": 563,
+            "LF": 563
+          },
+          "headers.py": {
+            "sha256": "d9715b504d01cc421fb41476292db281e491218ccf07e6beab7e637dd719d4c0",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 16632,
+            "CRLF": 586,
+            "LF": 586
+          },
+          "http11.py": {
+            "sha256": "681ade14a00a4028d759065da882f024732bd40e2300ab95c17d460cae06b095",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 18738,
+            "CRLF": 493,
+            "LF": 493
+          },
+          "imports.py": {
+            "sha256": "a05756931ca98ff762baa9de46e0393961172cc43aa40b63fab2aa154e8f99d8",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 2895,
+            "CRLF": 100,
+            "LF": 100
+          },
+          "legacy/__init__.py": {
+            "sha256": "552e6644fee84b791709c5d7ec5def3d42e65cf162e1573229b9eff0b935f0c6",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 287,
+            "CRLF": 11,
+            "LF": 11
+          },
+          "legacy/auth.py": {
+            "sha256": "c082c8244dbc62c40a99071674f33399d33fd12c3aef876a528d971aac94bc7e",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 6721,
+            "CRLF": 190,
+            "LF": 190
+          },
+          "legacy/client.py": {
+            "sha256": "3bb5ca404fc2d27ad35bb489c6ccbcae2290eb4997cebac8c182ee97b3412490",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 27935,
+            "CRLF": 709,
+            "LF": 709
+          },
+          "legacy/exceptions.py": {
+            "sha256": "2abbd4108df50d466cde097a33e43e760b129ec317cd4fdb0d1b8753a01c29b7",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 1995,
+            "CRLF": 71,
+            "LF": 71
+          },
+          "legacy/framing.py": {
+            "sha256": "851d410734f850c97fd733a6966d6d3e376d7e71d30213debd1158104fbd8ad7",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 6598,
+            "CRLF": 224,
+            "LF": 224
+          },
+          "legacy/handshake.py": {
+            "sha256": "091471909f7a4c8816ba83082f48a89788e9e17ee594c03c6ee5f881fa344b01",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 5443,
+            "CRLF": 158,
+            "LF": 158
+          },
+          "legacy/http.py": {
+            "sha256": "8b7788f06c6384c2bfc9ddc450d5cd9461f3573180abfb36471ac1bad7ad7f6d",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 7354,
+            "CRLF": 203,
+            "LF": 203
+          },
+          "legacy/protocol.py": {
+            "sha256": "a7620b86be67227ad19ca3c312d6ad8156166a6138fc8b4dfe43f4e3f6861f85",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 65282,
+            "CRLF": 1637,
+            "LF": 1637
+          },
+          "legacy/server.py": {
+            "sha256": "e347e0b21935493c18ed9e062d598191112ccd05739ce0af9da17f889e8f515c",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 46016,
+            "CRLF": 1181,
+            "LF": 1181
+          },
+          "protocol.py": {
+            "sha256": "3ad66833a0e1f291778a3b3d0046ca95449ce00fac6c99ef4d3011924d8269f7",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 27972,
+            "CRLF": 768,
+            "LF": 768
+          },
+          "proxy.py": {
+            "sha256": "6aea9e19de47d4b994d5fa68b9aec494a308b5ce7ae5ec1477b76496478acb88",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 5053,
+            "CRLF": 149,
+            "LF": 149
+          },
+          "server.py": {
+            "sha256": "675d2d99eb2ac4d8fd2e12a5edc648bf54000899db533057a23adb4e73a759d0",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 25336,
+            "CRLF": 657,
+            "LF": 657
+          },
+          "streams.py": {
+            "sha256": "a4fe79fffc569fac6e402b9dd2e0a39c117f6caba5b7fe00948b418ed9c4ecde",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 4777,
+            "CRLF": 167,
+            "LF": 167
+          },
+          "sync/__init__.py": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "observed_variants": [
+              "local_observed",
+              "native_observed"
+            ],
+            "bytes": 0,
+            "CRLF": 0,
+            "LF": 0
+          },
+          "sync/client.py": {
+            "sha256": "6e68a27ad7d3f1a07aae61cb859ebf51a6e188b7a4ea34f71600d3e9b74b7cb0",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 41088,
+            "CRLF": 1116,
+            "LF": 1116
+          },
+          "sync/connection.py": {
+            "sha256": "0602f777ee69b9f2e33a95d492600a474ca9afeec8f080b3153e8dcd1ba5d4ac",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 50582,
+            "CRLF": 1256,
+            "LF": 1256
+          },
+          "sync/messages.py": {
+            "sha256": "48a0f570c02b63f0a4876c05c7427ccb2107362328f52a1f25e197d39a9ec05c",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 13174,
+            "CRLF": 348,
+            "LF": 348
+          },
+          "sync/router.py": {
+            "sha256": "09160d33f01c0409331e993099dc170212dae46b172f9139bd34818ba62574db",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 7426,
+            "CRLF": 214,
+            "LF": 214
+          },
+          "sync/server.py": {
+            "sha256": "58f00b6f23f03a8a276db678b79cda1dfafe716dd9e894f005b0a7d7b66fe2d4",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 35824,
+            "CRLF": 942,
+            "LF": 942
+          },
+          "sync/utils.py": {
+            "sha256": "260415c4efcd7105d977c9ba843797a5243fb8de86605f2ef572c767b9acbf79",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 1152,
+            "CRLF": 45,
+            "LF": 45
+          },
+          "trio/__init__.py": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "observed_variants": [
+              "local_observed",
+              "native_observed"
+            ],
+            "bytes": 0,
+            "CRLF": 0,
+            "LF": 0
+          },
+          "trio/client.py": {
+            "sha256": "a74957f02542a14dc4a0f300c86d8c1ddd5c4bb1ef53554773639ac0fe26bb74",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 31056,
+            "CRLF": 800,
+            "LF": 800
+          },
+          "trio/connection.py": {
+            "sha256": "3baf491157818d17cf2464f7c84b00e7df7ecc1dc56f4ca625f322bb3f14f601",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 50503,
+            "CRLF": 1255,
+            "LF": 1255
+          },
+          "trio/messages.py": {
+            "sha256": "26f8a48ccffec97fdc88956c9768d956c02902ed2712f9575121200ab402e09e",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 10767,
+            "CRLF": 291,
+            "LF": 291
+          },
+          "trio/router.py": {
+            "sha256": "5eb52cc4788dfbaa98fb400716890aaf3b41a7d15c49158604dde8167ffc7612",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 7403,
+            "CRLF": 207,
+            "LF": 207
+          },
+          "trio/server.py": {
+            "sha256": "32ac1b3aaaa0e1474988ef2d55ebf5ad758dfad014be014b87d8e81f574353a2",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 26595,
+            "CRLF": 661,
+            "LF": 661
+          },
+          "trio/utils.py": {
+            "sha256": "38260cefa3642aadf684a9aed42f4b89b36b510eaca40045c331d5402d9015c1",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 992,
+            "CRLF": 36,
+            "LF": 36
+          },
+          "typing.py": {
+            "sha256": "bda5ea8befde85f958205bc44da4e3a7fed041a59054b50d4909eefc9f44e420",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 1913,
+            "CRLF": 73,
+            "LF": 73
+          },
+          "uri.py": {
+            "sha256": "a61c063be6a02441ae4c538af17cc2be33f5d77d8d887d7229d6b15e239e5415",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 3174,
+            "CRLF": 106,
+            "LF": 106
+          },
+          "utils.py": {
+            "sha256": "0ec2ec5234f58544965e366be5ad60331cbe89c53275c5d02fc78e9f4470a22e",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 2098,
+            "CRLF": 76,
+            "LF": 76
+          },
+          "version.py": {
+            "sha256": "c2b049a0901c0cbe27e6a1588ff3c9332c724c3f14f734ebef2d366c9262f4e5",
+            "observed_variants": [
+              "local_observed"
+            ],
+            "bytes": 3294,
+            "CRLF": 92,
+            "LF": 92
+          }
+        },
+        "short_control_only": false
+      },
+      "classification": "PASS_LOCAL_SCOPED",
+      "after": {
+        "inputs": {
+          ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\xv_observed_replay.py": {
+            "sha256": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
+            "bytes": 18254
+          },
+          ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\test_xv_observed_replay.py": {
+            "sha256": "67862f9cf95f82e40a536de4395c83a323206a398464d185cf5ee43f6df6dd7f",
+            "bytes": 12367
+          },
+          ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\run_whole_pipeline_checks.py": {
+            "sha256": "a44b321e5bdfe3b79a037901a61769a5fef53902185662f89caaa6ce25db9a38",
+            "bytes": 3696
+          },
+          ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\baseline-xv_tops.py": {
+            "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+            "bytes": 93632
+          },
+          ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\xv_tops.py": {
+            "sha256": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d",
+            "bytes": 104228
+          },
+          ".cache\\recorder\\xv_tops.py": {
+            "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+            "bytes": 93632
+          },
+          ".cache\\recorder\\xv_replay.py": {
+            "sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+            "bytes": 18983
+          },
+          ".cache\\recorder\\xv_replay_frames.json": {
+            "sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+            "bytes": 11712436
+          },
+          ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\websockets_callback_model.py": {
+            "sha256": "58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855",
+            "bytes": 25238
+          },
+          ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\run_paced_pipeline.py": {
+            "sha256": "e2bc58631aefa020650beac70d13ae19bbb475278a60afc9f0c6f84b7e3156c9",
+            "bytes": 35404
+          }
+        },
+        "canonical": {
+          ".cache/okx-check/kraken_key_check.py": {
+            "sha256": "05bfc3b87fbc4b17fc61724e0b08215ef7f34f01a93da1d3d58c030a2c9b5b59",
+            "bytes": 67144
+          },
+          ".cache/venues/restart-venues.sh": {
+            "sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+            "bytes": 8551
+          },
+          ".cache/venues/start-venues.sh": {
+            "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+            "bytes": 2622
+          },
+          ".cache/venues/venues.enabled": {
+            "sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+            "bytes": 17
+          },
+          ".cache/venues/venues.py": {
+            "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+            "bytes": 127374
+          },
+          ".cache/recorder/restart-recorder.sh": {
+            "sha256": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee",
+            "bytes": 9230
+          },
+          ".cache/recorder/start-recorder.sh": {
+            "sha256": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a",
+            "bytes": 2800
+          },
+          ".cache/recorder/tape_recorder.py": {
+            "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+            "bytes": 76596
+          },
+          ".cache/recorder/xv_tops.py": {
+            "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+            "bytes": 93632
+          },
+          ".cache/recorder/xv_replay_frames.json": {
+            "sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+            "bytes": 11712436
+          },
+          ".cache/recorder/xv_replay.py": {
+            "sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+            "bytes": 18983
+          },
+          ".cache/recorder/xv_split_replay.py": {
+            "sha256": "a4550e2bf0d12fde53c083bcb12e075f653945bc763d44f226fe3bd201093a61",
+            "bytes": 27743
+          },
+          ".cache/sync-router/manifest.json": {
+            "sha256": "5801a9aa075ed7283c8f0b726e10c30a5e5be0712e7850480b6dae45ee96328a",
+            "bytes": 6039
+          }
+        },
+        "vendor52": {
+          "__init__.py": {
+            "sha256": "bd01cfe46e2bb4a0d712948564b3e7cbf89d8dba085afe6bffd6c05617625661",
+            "bytes": 7699,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "__main__.py": {
+            "sha256": "87542982f474f2d3ba4df407bb248a2a04224155d522841128b131e6c561b7f3",
+            "bytes": 67,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "asyncio/__init__.py": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0,
+            "literal_variant_matches": [
+              "local_observed",
+              "native_observed"
+            ]
+          },
+          "asyncio/client.py": {
+            "sha256": "4d84c21188ac74f46e1e5173114604922f315b794d813e90fe23ac897e430ade",
+            "bytes": 31461,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "asyncio/connection.py": {
+            "sha256": "c3aca0018eefa58877776e71653ba904dd3a1d156b2f6d36c1feec63c8a7b58c",
+            "bytes": 50996,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "asyncio/messages.py": {
+            "sha256": "9d44c84b9aa3ea4d38dc0fedebd8ffe37424952c145ee8436c180c0122505178",
+            "bytes": 11412,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "asyncio/router.py": {
+            "sha256": "2dc9666b20c5f277a9d9207d1d48cef433483fb7b85ea76dba462f3d2928fcb4",
+            "bytes": 8011,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "asyncio/server.py": {
+            "sha256": "466aca91cc347eae902817bce0e0ebdfe644f8974ed319154173760182014fab",
+            "bytes": 35357,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "auth.py": {
+            "sha256": "359eb4ce8135d309256e8047ce3e16a1ff69895074f633b56c39ff28737c65c1",
+            "bytes": 586,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "cli.py": {
+            "sha256": "7913589bc536fc92cafd9da71b0988d8171752b3f459a25abeb216e06d2867d4",
+            "bytes": 7119,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "client.py": {
+            "sha256": "b5581a1479ec870ea6189a6bc98dc10e0c6dbe1d376b9803026051113339d417",
+            "bytes": 16587,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "connection.py": {
+            "sha256": "b88462e63792df35485aaf037040c93e8bacad835322d3ded22a0ac41af684eb",
+            "bytes": 335,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "datastructures.py": {
+            "sha256": "19f695b1e051970619d9f095264b806efde69b4f88b6d204c4f046a5d325b213",
+            "bytes": 7463,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "exceptions.py": {
+            "sha256": "ec45a158ca464bb8f23942d32f8f8a77bdb60b253ce433f2db09d327e68e1c17",
+            "bytes": 14847,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "extensions/__init__.py": {
+            "sha256": "1dd41a4213959024794495512971b95e66fa70ca4084b68a8118a4611cceeb81",
+            "bytes": 102,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "extensions/base.py": {
+            "sha256": "25ed553011eaeff82aab989db02a8c3c3f3b088ea6ef3a434918ff9422f7ed17",
+            "bytes": 3026,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "extensions/permessage_deflate.py": {
+            "sha256": "1e813c772759dc683312ff5668e78b57047c10636e476adedaad807f2115b37c",
+            "bytes": 27284,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "frames.py": {
+            "sha256": "72455441a27556d7e8f9d64ec4e06e8d2ee3691723cef8cc333240ef8fe6259d",
+            "bytes": 18049,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "headers.py": {
+            "sha256": "d9715b504d01cc421fb41476292db281e491218ccf07e6beab7e637dd719d4c0",
+            "bytes": 16632,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "http11.py": {
+            "sha256": "681ade14a00a4028d759065da882f024732bd40e2300ab95c17d460cae06b095",
+            "bytes": 18738,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "imports.py": {
+            "sha256": "a05756931ca98ff762baa9de46e0393961172cc43aa40b63fab2aa154e8f99d8",
+            "bytes": 2895,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/__init__.py": {
+            "sha256": "552e6644fee84b791709c5d7ec5def3d42e65cf162e1573229b9eff0b935f0c6",
+            "bytes": 287,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/auth.py": {
+            "sha256": "c082c8244dbc62c40a99071674f33399d33fd12c3aef876a528d971aac94bc7e",
+            "bytes": 6721,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/client.py": {
+            "sha256": "3bb5ca404fc2d27ad35bb489c6ccbcae2290eb4997cebac8c182ee97b3412490",
+            "bytes": 27935,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/exceptions.py": {
+            "sha256": "2abbd4108df50d466cde097a33e43e760b129ec317cd4fdb0d1b8753a01c29b7",
+            "bytes": 1995,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/framing.py": {
+            "sha256": "851d410734f850c97fd733a6966d6d3e376d7e71d30213debd1158104fbd8ad7",
+            "bytes": 6598,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/handshake.py": {
+            "sha256": "091471909f7a4c8816ba83082f48a89788e9e17ee594c03c6ee5f881fa344b01",
+            "bytes": 5443,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/http.py": {
+            "sha256": "8b7788f06c6384c2bfc9ddc450d5cd9461f3573180abfb36471ac1bad7ad7f6d",
+            "bytes": 7354,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/protocol.py": {
+            "sha256": "a7620b86be67227ad19ca3c312d6ad8156166a6138fc8b4dfe43f4e3f6861f85",
+            "bytes": 65282,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "legacy/server.py": {
+            "sha256": "e347e0b21935493c18ed9e062d598191112ccd05739ce0af9da17f889e8f515c",
+            "bytes": 46016,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "protocol.py": {
+            "sha256": "3ad66833a0e1f291778a3b3d0046ca95449ce00fac6c99ef4d3011924d8269f7",
+            "bytes": 27972,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "proxy.py": {
+            "sha256": "6aea9e19de47d4b994d5fa68b9aec494a308b5ce7ae5ec1477b76496478acb88",
+            "bytes": 5053,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "server.py": {
+            "sha256": "675d2d99eb2ac4d8fd2e12a5edc648bf54000899db533057a23adb4e73a759d0",
+            "bytes": 25336,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "streams.py": {
+            "sha256": "a4fe79fffc569fac6e402b9dd2e0a39c117f6caba5b7fe00948b418ed9c4ecde",
+            "bytes": 4777,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "sync/__init__.py": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0,
+            "literal_variant_matches": [
+              "local_observed",
+              "native_observed"
+            ]
+          },
+          "sync/client.py": {
+            "sha256": "6e68a27ad7d3f1a07aae61cb859ebf51a6e188b7a4ea34f71600d3e9b74b7cb0",
+            "bytes": 41088,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "sync/connection.py": {
+            "sha256": "0602f777ee69b9f2e33a95d492600a474ca9afeec8f080b3153e8dcd1ba5d4ac",
+            "bytes": 50582,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "sync/messages.py": {
+            "sha256": "48a0f570c02b63f0a4876c05c7427ccb2107362328f52a1f25e197d39a9ec05c",
+            "bytes": 13174,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "sync/router.py": {
+            "sha256": "09160d33f01c0409331e993099dc170212dae46b172f9139bd34818ba62574db",
+            "bytes": 7426,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "sync/server.py": {
+            "sha256": "58f00b6f23f03a8a276db678b79cda1dfafe716dd9e894f005b0a7d7b66fe2d4",
+            "bytes": 35824,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "sync/utils.py": {
+            "sha256": "260415c4efcd7105d977c9ba843797a5243fb8de86605f2ef572c767b9acbf79",
+            "bytes": 1152,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "trio/__init__.py": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0,
+            "literal_variant_matches": [
+              "local_observed",
+              "native_observed"
+            ]
+          },
+          "trio/client.py": {
+            "sha256": "a74957f02542a14dc4a0f300c86d8c1ddd5c4bb1ef53554773639ac0fe26bb74",
+            "bytes": 31056,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "trio/connection.py": {
+            "sha256": "3baf491157818d17cf2464f7c84b00e7df7ecc1dc56f4ca625f322bb3f14f601",
+            "bytes": 50503,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "trio/messages.py": {
+            "sha256": "26f8a48ccffec97fdc88956c9768d956c02902ed2712f9575121200ab402e09e",
+            "bytes": 10767,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "trio/router.py": {
+            "sha256": "5eb52cc4788dfbaa98fb400716890aaf3b41a7d15c49158604dde8167ffc7612",
+            "bytes": 7403,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "trio/server.py": {
+            "sha256": "32ac1b3aaaa0e1474988ef2d55ebf5ad758dfad014be014b87d8e81f574353a2",
+            "bytes": 26595,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "trio/utils.py": {
+            "sha256": "38260cefa3642aadf684a9aed42f4b89b36b510eaca40045c331d5402d9015c1",
+            "bytes": 992,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "typing.py": {
+            "sha256": "bda5ea8befde85f958205bc44da4e3a7fed041a59054b50d4909eefc9f44e420",
+            "bytes": 1913,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "uri.py": {
+            "sha256": "a61c063be6a02441ae4c538af17cc2be33f5d77d8d887d7229d6b15e239e5415",
+            "bytes": 3174,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "utils.py": {
+            "sha256": "0ec2ec5234f58544965e366be5ad60331cbe89c53275c5d02fc78e9f4470a22e",
+            "bytes": 2098,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          },
+          "version.py": {
+            "sha256": "c2b049a0901c0cbe27e6a1588ff3c9332c724c3f14f734ebef2d366c9262f4e5",
+            "bytes": 3294,
+            "literal_variant_matches": [
+              "local_observed"
+            ]
+          }
+        },
+        "vendor_total_bytes": 796476,
+        "manifest_auto_deploy": true,
+        "snapshot_errors": []
+      },
+      "inputs_canonical_vendor_unchanged": true
+    },
+    {
+      "arm": "observed",
+      "argv": [
+        "docker",
+        "--host",
+        "npipe:////./pipe/dockerDesktopLinuxEngine",
+        "run",
+        "--rm",
+        "--name",
+        "crypto-xv-obspaced-20261019t170927-ee43ca257d9c-observed",
+        "--label",
+        "crypto.xv.obspaced.owner=20261019T170927-ee43ca257d9c",
+        "--label",
+        "crypto.xv.obspaced.arm=observed",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder,dst=/repo/.cache/recorder,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics,dst=/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\websockets,dst=/vendor/websockets,readonly",
+        "--tmpfs",
+        "/tmp:rw,noexec,nosuid,size=64m",
+        "--workdir",
+        "/repo",
+        "--env",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/xv_observed_replay.py",
+        "--arm",
+        "observed",
+        "--source",
+        "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/xv_tops.py",
         "--frames",
         "/repo/.cache/recorder/xv_replay_frames.json",
         "--seconds",

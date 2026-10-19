@@ -1,0 +1,23 @@
+unused-function-argument: Unused function argument: `args`
+   --> tests\unit\risk\test_cash_memory.py:284:15
+    |
+282 |     unit = _close(repo, case)
+283 |
+284 |     def bomb(*args: Any, **kwargs: Any) -> Any:
+    |               ^^^^
+285 |         raise AssertionError("minimal exit attempted entry cash collection")
+    |
+
+unused-function-argument: Unused function argument: `kwargs`
+   --> tests\unit\risk\test_cash_memory.py:284:28
+    |
+282 |     unit = _close(repo, case)
+283 |
+284 |     def bomb(*args: Any, **kwargs: Any) -> Any:
+    |                            ^^^^^^
+285 |         raise AssertionError("minimal exit attempted entry cash collection")
+    |
+
+Found 2 errors.
+
+STDERR

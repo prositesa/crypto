@@ -1,0 +1,209 @@
+line-too-long: Line too long (118 > 100)
+   --> tests\unit\risk\test_cash_memory.py:105:101
+    |
+103 |     assert new.e_usd == new.v_usd == Fraction(2_499_249, 10_000)
+104 |     assert Fraction(500) + new.v_usd <= 750
+105 |     assert Fraction(first.cash.requirement.native_amount) + Fraction(new.native_amount) == Fraction(7_501_749, 10_000)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+106 |     before, snapshot = repo._root, _snapshot(repo)
+107 |     result = repo.commit(unit)
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\risk\test_cash_memory.py:142:101
+    |
+140 |     assert len(cash.prior_holds) == 1
+141 |     assert len(snapshot.cash_holds) == len(snapshot.ledger.items) == 2
+142 |     assert sum((Fraction(view.native_amount) for view in snapshot.cash_holds), Fraction(0)) == cash.total_native
+    |                                                                                                     ^^^^^^^^^^^^
+143 |     assert snapshot.stamp == receipt.after
+144 |     assert repo.lookup(unit.request) == receipt
+    |
+
+line-too-long: Line too long (132 > 100)
+   --> tests\unit\risk\test_cash_memory.py:183:101
+    |
+181 |         if changed == "fee_timestamp":
+182 |             fee = raw.fees[0]
+183 |             inputs = raw.model_copy(update={"fees": (fee.model_copy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}), *raw.fees[1:])})
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+184 |         else:
+185 |             account = raw.accounts[0]
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\risk\test_cash_memory.py:186:101
+    |
+184 |         else:
+185 |             account = raw.accounts[0]
+186 |             pools = tuple(pool.model_copy(update={"available_balance": D("1001.5")}) for pool in account.pools)
+    |                                                                                                     ^^^^^^^^^^^
+187 |             inputs = raw.model_copy(update={"accounts": (account.model_copy(update={"pools": pools}),)})
+188 |         inputs = RiskInputs.model_validate(plain_object(inputs)).canonical_snapshot()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\risk\test_cash_memory.py:187:101
+    |
+185 |             account = raw.accounts[0]
+186 |             pools = tuple(pool.model_copy(update={"available_balance": D("1001.5")}) for pool in account.pools)
+187 |             inputs = raw.model_copy(update={"accounts": (account.model_copy(update={"pools": pools}),)})
+    |                                                                                                     ^^^^
+188 |         inputs = RiskInputs.model_validate(plain_object(inputs)).canonical_snapshot()
+189 |         case = case[0], inputs, *case[2:]
+    |
+
+line-too-long: Line too long (143 > 100)
+   --> tests\unit\risk\test_cash_memory.py:204:101
+    |
+202 | …not produced by a prior
+203 | …ot manufacture authority.
+204 | …, quantity=D(".01"), entry_price=D(100), stop_price=D(99), margin=D(1), trade_ref=None)
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+205 | …tionSpec(old, case[3].scope)).ledger
+206 | …
+    |
+
+line-too-long: Line too long (151 > 100)
+   --> tests\unit\risk\test_cash_memory.py:207:101
+    |
+205 | …Spec(old, case[3].scope)).ledger
+206 | …
+207 | …model_copy(update={"reservations": reservation_views(ledger).views}))).canonical_snapshot()
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+208 | …
+209 | …
+    |
+
+unused-function-argument: Unused function argument: `args`
+   --> tests\unit\risk\test_cash_memory.py:261:15
+    |
+259 |     unit = _close(repo, case)
+260 |
+261 |     def bomb(*args: Any, **kwargs: Any) -> Any:
+    |               ^^^^
+262 |         raise AssertionError("minimal exit attempted entry cash collection")
+    |
+
+unused-function-argument: Unused function argument: `kwargs`
+   --> tests\unit\risk\test_cash_memory.py:261:28
+    |
+259 |     unit = _close(repo, case)
+260 |
+261 |     def bomb(*args: Any, **kwargs: Any) -> Any:
+    |                            ^^^^^^
+262 |         raise AssertionError("minimal exit attempted entry cash collection")
+    |
+
+line-too-long: Line too long (146 > 100)
+   --> tests\unit\risk\test_cash_memory.py:285:101
+    |
+283 | …
+284 | …
+285 | …opy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}), *raw.fees[1:])}).canonical_snapshot()
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+286 | …
+287 | …
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\unit\risk\test_cash_memory.py:320:101
+    |
+318 | …000.5"), identity=1)
+319 | …
+320 | …cktest[3]), ledgers=(empty_ledger(RiskBook.PAPER), empty_ledger(RiskBook.BACKTEST)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+321 | …
+322 | …est)), Committed)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_cash_memory.py:370:101
+    |
+369 | @pytest.mark.parametrize("unit_kind", ["inverse", "linear-contract"])
+370 | def test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units(unit_kind: str) -> None:
+    |                                                                                                     ^
+371 |     # The OKX helper explicitly models domain-active TRADING with captured CV=.01;
+372 |     # this is not proof of live adapter status normalization or official cost rows.
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\risk\test_cash_memory.py:387:101
+    |
+385 |     account = case[1].account(source.venue_id)
+386 |     assert account is not None
+387 |     pool = next(row for row in account.pools if row.venue is source.venue and row.asset == source.margin_asset)
+    |                                                                                                     ^^^^^^^^^^^
+388 |     assert cash.available_native == pool.available_balance
+389 |     assert cash.held_native == 0
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\risk\test_cash_memory.py:413:101
+    |
+411 |     pools = (
+412 |         make_pool(wallet_balance=D(9000), margin_balance=D(9000), available_balance=D(9000)),
+413 |         make_pool(venue=coin.venue, asset="BTC", wallet_balance=D(".01"), margin_balance=D(".01"), available_balance=D(".01")),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+414 |     )
+415 |     case = family_case(primary, price=D(100_000), notional=D(100), extra_specs=(extra,), pools=pools)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_cash_memory.py:415:101
+    |
+413 |         make_pool(venue=coin.venue, asset="BTC", wallet_balance=D(".01"), margin_balance=D(".01"), available_balance=D(".01")),
+414 |     )
+415 |     case = family_case(primary, price=D(100_000), notional=D(100), extra_specs=(extra,), pools=pools)
+    |                                                                                                     ^
+416 |     inputs = RiskInputs.model_validate(plain_object(case[1].model_copy(update={
+417 |         "fees": tuple(make_fees(spec.symbol, spec.venue) for spec in case[1].instruments),
+    |
+
+line-too-long: Line too long (149 > 100)
+   --> tests\unit\risk\test_cash_memory.py:439:101
+    |
+437 | …s, still fresh and
+438 | …ape epoch validation.
+439 | … row.as_of_utc_ns - 1}) if row.venue is ContractVenue.COIN_M else row for row in raw.fees)
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+440 | …
+441 | …el_copy(update={
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\unit\risk\test_cash_memory.py:483:101
+    |
+481 | …on_id, event).ledger
+482 | …
+483 | …Kind.TERMINAL, "terminal", binding, Fraction(0 if phase == "zero" else 2), "b" * 64)
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+484 | …vation_id, terminal).ledger
+485 | …
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\risk\test_cash_memory.py:486:101
+    |
+484 |         ledger = confirm_terminal(ledger, held.reservation_id, terminal).ledger
+485 |         if phase == "conflict":
+486 |             event = ReservationEvent(ReservationEventKind.FILL, "late", binding, Fraction(3), "c" * 64)
+    |                                                                                                     ^^^
+487 |             ledger = apply_fill(ledger, held.reservation_id, event).ledger
+488 |             assert ledger.items[0].conflicts
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> tests\unit\risk\test_cash_memory.py:498:101
+    |
+496 |     assert unit.context is not None
+497 |     installed = reserve(ledger, unit.reservation_spec).ledger
+498 |     arithmetic = memory_store._cash_for(shadow_root, unit.request, unit.expected, unit.context, unit.records[-1], installed)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+499 |     assert isinstance(arithmetic, memory_store.CashPublication)
+500 |     assert arithmetic.held_native == (Fraction(2001, 4) if positive else Fraction(0))
+    |
+
+Found 20 errors (1 fixed, 19 remaining).
+
+STDERR

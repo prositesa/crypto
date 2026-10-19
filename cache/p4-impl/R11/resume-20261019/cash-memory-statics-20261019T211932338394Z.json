@@ -1,0 +1,63 @@
+{
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--fix",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py"
+      ],
+      "exit": 1,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-statics-20261019T211932338394Z-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-statics-20261019T211932338394Z-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py"
+      ],
+      "exit": 1,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-statics-20261019T211932338394Z-2.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py"
+      ],
+      "exit": 1,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-statics-20261019T211932338394Z-3.log"
+    }
+  ],
+  "pins": {
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    "tests/unit/risk/test_cash_memory.py": "4f1f8f13dd0b97a309fada2974f3d94daafdb820141cfb98bd9db0d691e59d7a"
+  }
+}

@@ -1,0 +1,11 @@
+tests\unit\risk\test_cash_memory.py:167: error: No overload variant of "__radd__" of "Fraction" matches argument type "None"  [operator]
+tests\unit\risk\test_cash_memory.py:167: note: Possible overload variants:
+tests\unit\risk\test_cash_memory.py:167: note:     def __radd__(b, int | Fraction, /) -> Fraction
+tests\unit\risk\test_cash_memory.py:167: note:     def __radd__(b, float, /) -> float
+tests\unit\risk\test_cash_memory.py:167: note:     def __radd__(b, complex, /) -> complex
+tests\unit\risk\test_cash_memory.py:167: note: Left operand is of type "Fraction | None"
+tests\unit\risk\test_cash_memory.py:167: error: Argument 1 to "Fraction" has incompatible type "Decimal | None"; expected "float | Decimal | str"  [arg-type]
+tests\unit\risk\test_cash_memory.py:373: error: Module "trader.risk.memory_store" does not explicitly export attribute "opening_cash_requirement_from_context"  [attr-defined]
+Found 3 errors in 1 file (checked 2 source files)
+
+STDERR

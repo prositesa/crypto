@@ -1,0 +1,505 @@
+"""Mandatory captured-source cash admission in the existing atomic memory commit.
+
+All executable baselines are real evaluator/verifier/v2 results on explicitly
+modeled accounts. A cash refusal publishes nothing; it is not a v2-replayed
+rejection, durable restoration, fresh-source certificate or LIVE permission.
+"""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import fields, replace
+from decimal import Decimal
+from fractions import Fraction
+from threading import Event
+from types import MappingProxyType
+from typing import Any
+
+import pytest
+
+from tests.unit.risk.test_memory_store import (
+    _close,
+    _close_case,
+    _fee_boundary_case,
+    _fee_boundary_unit,
+    _native_ledger,
+    _repo,
+    _snapshot,
+    _unit,
+)
+from tests.unit.risk import test_memory_store as fixtures
+from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
+from tests.unit.risk.input_support import make_fees, make_pool, make_reservation
+from tests.unit.risk.test_reservation_factory import _case as family_factory_case
+from trader.risk import memory_store
+from trader.risk.cash import OpeningCashRequirement, opening_cash_requirement_from_context
+from trader.risk.memory_store import (
+    CashBudgetRejected,
+    Committed,
+    DecisionReceipt,
+    EvaluationRequest,
+    MemoryRiskRepository,
+    PreparedDecision,
+    Stale,
+)
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import plain_object
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationSpec,
+    apply_fill,
+    confirm_terminal,
+    empty_ledger,
+    mark_dispatched,
+    mark_unknown,
+    reservation_views,
+    reserve,
+)
+from trader_domain.risk_verify import verify_approval
+
+D = Decimal
+
+
+def _cash(unit: PreparedDecision) -> OpeningCashRequirement:
+    assert unit.context is not None
+    return opening_cash_requirement_from_context(
+        unit.context.context_bytes,
+        expected_context_hash=unit.context.context_hash,
+        expected_release_sha256=unit.context.release_sha256,
+        expected_record_bytes=unit.records[-1].to_json().encode("ascii"),
+    )
+
+
+def _unchanged(
+    repo: MemoryRiskRepository, before: Any, unit: PreparedDecision
+) -> None:
+    assert repo._root is before
+    assert repo.lookup(unit.request) is None
+    assert repo.load_context(unit.records[-1].record_hash) is None
+
+
+def _first_receipt(repo: MemoryRiskRepository, available: Decimal) -> DecisionReceipt:
+    case = _fee_boundary_case("BTC", available=available, identity=1)
+    receipt = repo.lookup(EvaluationRequest(case[0]))
+    assert receipt is not None
+    assert receipt.cash is not None
+    return receipt
+
+
+def test_real_750_legacy_approval_is_cash_refused_without_any_publication() -> None:
+    repo, unit, case = _fee_boundary_unit(D(750))
+    assert unit.answer.approval is not None
+    assert unit.answer.approval.quantity == D("2.498")
+    assert unit.answer.approval.target_leverage == 1
+    assert verify_approval(*case, unit.answer)
+    first = _first_receipt(repo, D(750))
+    assert first.cash is not None
+    new = _cash(unit)
+    assert first.cash.requirement.native_amount == D("500.25")
+    assert new.e_usd == new.v_usd == Fraction(2_499_249, 10_000)
+    assert Fraction(500) + new.v_usd <= 750
+    assert Fraction(first.cash.requirement.native_amount) + Fraction(new.native_amount) == Fraction(7_501_749, 10_000)
+    before, snapshot = repo._root, _snapshot(repo)
+    result = repo.commit(unit)
+    assert isinstance(result, CashBudgetRejected)
+    assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+    assert result.held_native is not None
+    assert result.new_native is not None
+    assert result.available_native == D(750)
+    assert result.held_native == Fraction(2001, 4)
+    assert result.new_native == D("249.9249")
+    assert result.baseline_record_hash == unit.records[-1].record_hash
+    assert not hasattr(result, "answer")
+    assert not hasattr(result, "approval")
+    assert not hasattr(result, "reservation_spec")
+    assert _snapshot(repo) == snapshot
+    _unchanged(repo, before, unit)
+
+
+def test_two_nonzero_fees_equality_installs_cash_context_and_ledger_once() -> None:
+    repo, unit, case = _fee_boundary_unit(D("1000.5"))
+    assert verify_approval(*case, unit.answer)
+    baseline = canonical_bytes(plain_object(unit.answer))
+    before = _snapshot(repo)
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    assert not result.duplicate
+    receipt, snapshot = result.receipt, _snapshot(repo)
+    cash = receipt.cash
+    assert cash is not None
+    assert cash.before == before.stamp
+    assert cash.baseline_record_hash == receipt.records[-1].record_hash
+    assert cash.available_native == D("1000.5")
+    assert cash.held_native == Fraction(2001, 4)
+    assert cash.requirement.native_amount == D("500.25")
+    assert cash.total_native == Fraction(2001, 2)
+    assert len(cash.prior_holds) == 1
+    assert len(snapshot.cash_holds) == len(snapshot.ledger.items) == 2
+    assert sum((Fraction(view.native_amount) for view in snapshot.cash_holds), Fraction(0)) == cash.total_native
+    assert snapshot.stamp == receipt.after
+    assert repo.lookup(unit.request) == receipt
+    anchor = repo.load_context(cash.baseline_record_hash)
+    assert anchor is not None
+    assert anchor.context_bytes == cash.requirement.context_bytes
+    assert anchor.record_bytes == cash.requirement.expected_record_bytes
+    assert canonical_bytes(plain_object(receipt.answer)) == baseline
+    # The unchanged baseline v2 answer is APPROVED, not a fabricated cash refusal.
+    assert receipt.answer.approval is not None
+
+
+def test_former_both_nonzero_tiny_positive_is_honestly_now_cash_refused() -> None:
+    repo, unit, case = _fee_boundary_unit(D("1000.25000001"))
+    assert unit.answer.approval is not None
+    assert unit.answer.approval.quantity == D(5)
+    assert verify_approval(*case, unit.answer)
+    assert _cash(unit).native_amount == D("500.25")
+    before = repo._root
+    result = repo.commit(unit)
+    assert isinstance(result, CashBudgetRejected)
+    assert result.reason is RiskCode.INSUFFICIENT_MARGIN
+    assert result.held_native + Fraction(result.new_native) == Fraction(2001, 2)
+    _unchanged(repo, before, unit)
+
+
+@pytest.mark.parametrize("changed", ["fee_timestamp", "available", "release"])
+def test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold(
+    changed: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, _, case = _fee_boundary_unit(D("1000.5"))
+    if changed == "release":
+        # A supplied fixture release is valid v2 evidence but differs from the
+        # prior hold's epoch. No production policy/default is patched.
+        with monkeypatch.context() as patch:
+            patch.setattr(fixtures, "RELEASE", "e" * 64)
+            unit = _unit(repo, case)
+    else:
+        raw = case[1]
+        if changed == "fee_timestamp":
+            fee = raw.fees[0]
+            inputs = raw.model_copy(update={"fees": (fee.model_copy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}), *raw.fees[1:])})
+        else:
+            account = raw.accounts[0]
+            pools = tuple(pool.model_copy(update={"available_balance": D("1001.5")}) for pool in account.pools)
+            inputs = raw.model_copy(update={"accounts": (account.model_copy(update={"pools": pools}),)})
+        inputs = RiskInputs.model_validate(plain_object(inputs)).canonical_snapshot()
+        case = case[0], inputs, *case[2:]
+        unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    assert verify_approval(*case, unit.answer)
+    before = repo._root
+    result = repo.commit(unit)
+    assert isinstance(result, CashBudgetRejected)
+    assert result.reason == "SOURCE_CHANGED"
+    _unchanged(repo, before, unit)
+
+
+def test_positive_seed_with_complete_truthful_projection_cannot_invent_owner_proof() -> None:
+    case = _fee_boundary_case("ETH", available=D("1000.5"), identity=2)
+    # This genuine H1 item is supplied at construction, not produced by a prior
+    # local commit; even a full baseline projection cannot manufacture authority.
+    old = make_reservation(reservation_id="unknown-cash", quantity=D(".01"), entry_price=D(100), stop_price=D(99), margin=D(1), trade_ref=None)
+    ledger = reserve(empty_ledger(case[0].book), ReservationSpec(old, case[3].scope)).ledger
+    repo = _repo(case, ledger)
+    inputs = RiskInputs.model_validate(plain_object(case[1].model_copy(update={"reservations": reservation_views(ledger).views}))).canonical_snapshot()
+    case = case[0], inputs, *case[2:]
+    unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    assert verify_approval(*case, unit.answer)
+    before = repo._root
+    result = repo.commit(unit)
+    assert isinstance(result, CashBudgetRejected)
+    assert result.reason == "SOURCE_CHANGED"
+    assert not _snapshot(repo).cash_holds
+    _unchanged(repo, before, unit)
+
+
+def test_duplicate_ignores_stale_or_corrupted_candidate_cash_and_never_charges_twice() -> None:
+    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    root, snapshot = repo._root, _snapshot(repo)
+    forged = replace(unit, context=None, reservation_spec=None)
+    duplicate = repo.commit(forged)
+    assert isinstance(duplicate, Committed)
+    assert duplicate.duplicate
+    assert duplicate.receipt == result.receipt
+    assert repo._root is root
+    assert _snapshot(repo) == snapshot
+    assert len(snapshot.cash_holds) == 2
+
+
+def test_cash_evidence_and_views_never_alias_private_owner_budget() -> None:
+    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    receipt, snapshot = result.receipt, _snapshot(repo)
+    assert receipt.cash is not None
+    original = repo.lookup(unit.request)
+    assert original is not None
+    object.__setattr__(receipt.cash.held_native, "_numerator", 0)
+    object.__setattr__(receipt.cash.requirement.reservation_spec.original, "margin", D(1))
+    object.__setattr__(receipt.cash.requirement.paying_pool, "asset", "BTC")
+    object.__setattr__(snapshot.cash_holds[0], "native_amount", D(0))
+    object.__setattr__(snapshot.cash_holds[1].paying_pool, "asset", "BTC")
+    assert repo.lookup(unit.request) == original
+    fresh = _snapshot(repo)
+    assert [view.native_amount for view in fresh.cash_holds] == [D("500.25"), D("500.25")]
+    assert all(view.paying_pool.asset == "USDT" for view in fresh.cash_holds)
+
+
+def test_minimal_exit_with_uncovered_nonterminating_seed_collects_no_cash(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case = _close_case()
+    repo = _repo(case, _native_ledger())
+    unit = _close(repo, case)
+
+    def bomb(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("minimal exit attempted entry cash collection")
+
+    monkeypatch.setattr(memory_store, "opening_cash_requirement_from_context", bomb)
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    assert result.receipt.cash is None
+    assert not _snapshot(repo).cash_holds
+
+
+def test_prepared_decision_gains_no_cash_flag_field_or_alternate_commit() -> None:
+    assert [field.name for field in fields(PreparedDecision)] == [
+        "request", "expected", "answer", "state_updates", "records", "context",
+        "reservation_spec", "proposed_ledger",
+    ]
+    assert not hasattr(MemoryRiskRepository, "commit_cash")
+
+
+def test_prepared_cash_refusal_loses_to_same_original_concurrent_commit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo, success, case = _fee_boundary_unit(D("1000.5"))
+    raw = case[1]
+    fee = raw.fees[0]
+    changed = raw.model_copy(update={"fees": (fee.model_copy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}), *raw.fees[1:])}).canonical_snapshot()
+    refusal = _unit(repo, (case[0], changed, *case[2:]))
+    assert refusal.request == success.request
+    assert verify_approval(case[0], changed, *case[2:], refusal.answer)
+    prepared, committed = Event(), Event()
+    original = MemoryRiskRepository._prepare
+
+    def prepare(*args: Any) -> Any:
+        result = original(*args)
+        if args[1] is refusal:
+            assert isinstance(result[1], CashBudgetRejected)
+            prepared.set()
+            assert committed.wait(timeout=30)
+        return result
+
+    monkeypatch.setattr(MemoryRiskRepository, "_prepare", staticmethod(prepare))
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        pending = executor.submit(repo.commit, refusal)
+        assert prepared.wait(timeout=30)
+        try:
+            winner = repo.commit(success)
+            assert isinstance(winner, Committed)
+        finally:
+            committed.set()
+        duplicate = pending.result(timeout=30)
+    assert isinstance(duplicate, Committed)
+    assert duplicate.duplicate
+    assert duplicate.receipt == winner.receipt
+    assert _snapshot(repo).stamp.revision == 2
+    assert len(_snapshot(repo).cash_holds) == 2
+
+
+def test_cash_preparation_respects_shared_head_cas_after_other_book_commits() -> None:
+    first = _fee_boundary_case("BTC", available=D("1000.5"), identity=1)
+    backtest = _close_case(RiskBook.BACKTEST)
+    repo = MemoryRiskRepository(states=(first[3], backtest[3]), ledgers=(empty_ledger(RiskBook.PAPER), empty_ledger(RiskBook.BACKTEST)))
+    entry = _unit(repo, first)
+    assert isinstance(repo.commit(_close(repo, backtest)), Committed)
+    before = repo._root
+    result = repo.commit(entry)
+    assert isinstance(result, Stale)
+    assert result.current.revision == entry.expected.revision
+    assert repo._root is before
+    assert not _snapshot(repo).cash_holds
+
+
+def test_every_novel_entry_derives_cash_from_owned_bytes_and_exact_three_anchors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
+    assert unit.context is not None
+    calls: list[tuple[bytes, dict[str, Any]]] = []
+    original = memory_store.opening_cash_requirement_from_context
+
+    def observed(data: bytes, **anchors: Any) -> OpeningCashRequirement:
+        calls.append((data, dict(anchors)))
+        return original(data, **anchors)
+
+    monkeypatch.setattr(memory_store, "opening_cash_requirement_from_context", observed)
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    expected = (
+        unit.context.context_bytes,
+        {
+            "expected_context_hash": unit.context.context_hash,
+            "expected_release_sha256": unit.context.release_sha256,
+            "expected_record_bytes": unit.records[-1].to_json().encode("ascii"),
+        },
+    )
+    assert expected in calls
+    assert result.receipt.cash is not None
+    prior = result.receipt.cash.prior_holds[0]
+    anchor = repo.load_context(prior.record_hash)
+    assert anchor is not None
+    assert (
+        anchor.context_bytes,
+        {
+            "expected_context_hash": anchor.context_hash,
+            "expected_release_sha256": anchor.release_sha256,
+            "expected_record_bytes": anchor.record_bytes,
+        },
+    ) in calls
+
+
+@pytest.mark.parametrize("unit_kind", ["inverse", "linear-contract"])
+def test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units(unit_kind: str) -> None:
+    # The OKX helper explicitly models domain-active TRADING with captured CV=.01;
+    # this is not proof of live adapter status normalization or official cost rows.
+    case = family_factory_case(unit=unit_kind)
+    repo = _repo(case)
+    unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    before = canonical_bytes(plain_object(case[1]))
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    cash = result.receipt.cash
+    assert cash is not None
+    requirement = cash.requirement
+    source = case[1].instrument(unit.answer.approval.key)
+    assert source is not None
+    account = case[1].account(source.venue_id)
+    assert account is not None
+    pool = next(row for row in account.pools if row.venue is source.venue and row.asset == source.margin_asset)
+    assert cash.available_native == pool.available_balance
+    assert cash.held_native == 0
+    assert cash.total_native == Fraction(requirement.native_amount)
+    assert requirement.paying_pool.asset == pool.asset
+    assert requirement.reservation_spec.original.quantity == unit.answer.approval.quantity
+    if unit_kind == "inverse":
+        assert requirement.paying_pool.asset == "BTC"
+        assert requirement.collateral_usd_price == D(100_000)
+        assert requirement.native_amount == D(".001")
+        assert cash.available_native == D(".01")
+        assert requirement.e_usd == requirement.v_usd == 100
+    else:
+        assert source.contract_value == D(".01")
+        assert requirement.reservation_spec.original.quantity == D(100)
+        assert requirement.native_amount == D(100)
+    assert canonical_bytes(plain_object(case[1])) == before
+
+
+def _mixed_pool_case(*, inverse: bool, identity: int) -> FamilyCase:
+    """Complete modeled own account with real quantity/fee rules for both segments."""
+    linear = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+    coin = family_spec("BTC", ContractFamily.COIN_M_PERPETUAL)
+    primary, extra = (coin, linear) if inverse else (linear, coin)
+    pools = (
+        make_pool(wallet_balance=D(9000), margin_balance=D(9000), available_balance=D(9000)),
+        make_pool(venue=coin.venue, asset="BTC", wallet_balance=D(".01"), margin_balance=D(".01"), available_balance=D(".01")),
+    )
+    case = family_case(primary, price=D(100_000), notional=D(100), extra_specs=(extra,), pools=pools)
+    inputs = RiskInputs.model_validate(plain_object(case[1].model_copy(update={
+        "fees": tuple(make_fees(spec.symbol, spec.venue) for spec in case[1].instruments),
+    }))).canonical_snapshot()
+    # Different symbols already bind distinct intent IDs; fixed distinct IDs are
+    # supplied explicitly, never allocated by the repository/producer.
+    return case[0], inputs, *case[2:5], replace(case[5], reservation_id=f"mixed-{identity}")
+
+
+@pytest.mark.parametrize("changed_other_pool_epoch", [False, True])
+def test_other_pool_is_not_charged_but_its_positive_epoch_is_still_required(
+    *, changed_other_pool_epoch: bool
+) -> None:
+    first = _mixed_pool_case(inverse=True, identity=1)
+    repo = _repo(first)
+    first_result = repo.commit(_unit(repo, first))
+    assert isinstance(first_result, Committed)
+    assert first_result.receipt.cash is not None
+    assert first_result.receipt.cash.requirement.paying_pool.segment is ContractVenue.COIN_M
+    second = _mixed_pool_case(inverse=False, identity=2)
+    raw = second[1]
+    if changed_other_pool_epoch:
+        # Only the OTHER pool's COIN-M fee timestamp changes, still fresh and
+        # independently acceptable to core. It must not escape epoch validation.
+        rows = tuple(row.model_copy(update={"as_of_utc_ns": row.as_of_utc_ns - 1}) if row.venue is ContractVenue.COIN_M else row for row in raw.fees)
+        raw = raw.model_copy(update={"fees": rows})
+    inputs = RiskInputs.model_validate(plain_object(raw.model_copy(update={
+        "reservations": reservation_views(_snapshot(repo).ledger).views,
+    }))).canonical_snapshot()
+    case = second[0], inputs, second[2], _snapshot(repo).states[0], second[4], second[5]
+    unit = _unit(repo, case)
+    assert unit.answer.approval is not None
+    assert verify_approval(*case, unit.answer)
+    before = repo._root
+    result = repo.commit(unit)
+    if changed_other_pool_epoch:
+        assert isinstance(result, CashBudgetRejected)
+        assert result.reason == "SOURCE_CHANGED"
+        _unchanged(repo, before, unit)
+    else:
+        assert isinstance(result, Committed)
+        cash = result.receipt.cash
+        assert cash is not None
+        assert cash.requirement.paying_pool.segment is ContractVenue.USD_M
+        assert cash.held_native == 0  # BTC liability is never added to native USDT.
+        assert cash.total_native == Fraction(cash.requirement.native_amount)
+        assert cash.available_native == D(9000)
+        assert len(cash.prior_holds) == 1
+        assert cash.prior_holds[0].paying_pool.asset == "BTC"
+
+
+@pytest.mark.parametrize("phase", ["partial", "terminal", "unknown", "conflict", "zero"])
+def test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash(phase: str) -> None:
+    """Private arithmetic control, NOT a nonexistent public lifecycle commit API."""
+    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
+    root = repo._root
+    book = root.books[RiskBook.PAPER]
+    held = book.ledger.items[0].spec.original
+    binding = OrderBinding(held.book, held.key, held.trade_ref, "cash-lifecycle")
+    sent = ReservationEvent(ReservationEventKind.DISPATCH, "sent", binding, None, "a" * 64)
+    ledger = mark_dispatched(book.ledger, held.reservation_id, sent).ledger
+    if phase == "partial":
+        event = ReservationEvent(ReservationEventKind.FILL, "fill", binding, Fraction(2), "b" * 64)
+        ledger = apply_fill(ledger, held.reservation_id, event).ledger
+    elif phase == "unknown":
+        event = ReservationEvent(ReservationEventKind.UNKNOWN, "unknown", binding, None, "b" * 64)
+        ledger = mark_unknown(ledger, held.reservation_id, event).ledger
+    else:
+        terminal = ReservationEvent(ReservationEventKind.TERMINAL, "terminal", binding, Fraction(0 if phase == "zero" else 2), "b" * 64)
+        ledger = confirm_terminal(ledger, held.reservation_id, terminal).ledger
+        if phase == "conflict":
+            event = ReservationEvent(ReservationEventKind.FILL, "late", binding, Fraction(3), "c" * 64)
+            ledger = apply_fill(ledger, held.reservation_id, event).ledger
+            assert ledger.items[0].conflicts
+    positive = phase != "zero"
+    assert (ledger.items[0].retained_units > 0) is positive
+    shadow_book = replace(book, ledger=ledger)
+    shadow_root = replace(root, books=MappingProxyType({**root.books, RiskBook.PAPER: shadow_book}))
+    views = memory_store._cash_views(shadow_book)
+    assert [view.native_amount for view in views] == ([D("500.25")] if positive else [])
+    assert unit.reservation_spec is not None
+    assert unit.context is not None
+    installed = reserve(ledger, unit.reservation_spec).ledger
+    arithmetic = memory_store._cash_for(shadow_root, unit.request, unit.expected, unit.context, unit.records[-1], installed)
+    assert isinstance(arithmetic, memory_store.CashPublication)
+    assert arithmetic.held_native == (Fraction(2001, 4) if positive else Fraction(0))
+    assert arithmetic.total_native == arithmetic.held_native + Fraction(D("500.25"))
+    # Only shadow arguments reached private arithmetic. The owner/public indexes
+    # were NEVER replaced, and public unresolved-increase checks were not waived.
+    assert repo._root is root
+    assert repo.lookup(unit.request) is None

@@ -1,0 +1,15 @@
+plan: cache/recorder/restart-recorder.sh -> trader@172.31.0.2:/data/recorder/restart-recorder.sh (0755)
+plan: cache/recorder/start-recorder.sh -> trader@172.31.0.2:/data/recorder/start-recorder.sh (0755)
+plan: cache/recorder/xv_tops.py -> trader@172.31.0.2:/data/recorder/xv_tops.py (0644)
+plan: cache/recorder/xv_replay.py -> trader@172.31.0.2:/data/recorder/xv_replay.py (0644)
+plan: cache/recorder/xv_split_replay.py -> trader@172.31.0.2:/data/recorder/xv_split_replay.py (0644)
+restart_recorder: deployed to /data/recorder/restart-recorder.sh
+start_recorder: deployed to /data/recorder/start-recorder.sh
+xv_tops: deployed to /data/recorder/xv_tops.py
+xv_replay: deployed to /data/recorder/xv_replay.py
+xv_split_replay: check failed (SELFTEST: FAIL split replay: simultaneous short fixture only; native120s acceptance not established); rolled back
+sync win-naji: main at d7223ac7
+code: integrated nothing; pushed nothing; wip 0; backup 4
+state: up 2, down 0, conflicts 0, skipped 3024
+router: reachable, drift 6 files
+skipped: 1336 excluded suffix, 780 possible secret (private key), 466 excluded directory, 347 possible secret (secret assignment), 90 secret name, 2 case collision, 1 too large, 1 symlink, 1 secret directory

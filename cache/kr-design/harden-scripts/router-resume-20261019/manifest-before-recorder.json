@@ -1,0 +1,121 @@
+{
+ "auto_deploy": false,
+ "entries": [
+  {
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/home/trader/kraken_key_check.py",
+    "--selftest"
+   ],
+   "dst": "/home/trader/kraken_key_check.py",
+   "mode": "0644",
+   "name": "kraken_key_check",
+   "restart": null,
+   "src": "cache/okx-check/kraken_key_check.py",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "-B",
+     "-m",
+     "unittest",
+     "discover",
+     "-s",
+     "tests",
+     "-t",
+     "."
+    ],
+    "cwd": "cache/okx-check"
+   }
+  },
+  {
+   "name": "restart_venues",
+   "src": "cache/venues/restart-venues.sh",
+   "dst": "/data/archive/restart-venues.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/archive/restart-venues.sh"
+   ],
+   "restart": null
+  },
+  {
+   "name": "start_venues",
+   "src": "cache/venues/start-venues.sh",
+   "dst": "/data/archive/start-venues.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/archive/start-venues.sh"
+   ],
+   "restart": null
+  },
+  {
+   "name": "venues_enabled",
+   "src": "cache/venues/venues.enabled",
+   "dst": "/data/archive/venues.enabled",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": null,
+   "restart": null
+  },
+  {
+   "name": "venues",
+   "src": "cache/venues/venues.py",
+   "dst": "/data/archive/venues.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/archive/venues.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
+  }
+ ],
+ "format": 1,
+ "host": "trader@172.31.0.2",
+ "identity": "~/.ssh/trader_vps_ed25519",
+ "inventory_roots": [
+  "/home/trader",
+  "/data"
+ ],
+ "port": 22
+}

@@ -1,0 +1,82 @@
+{
+  "status": "PURE_PRODUCER_FOCUSED_WINDOWS_CLOSED_LINUX_PENDING",
+  "pins": {
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "tests/unit/risk/test_cash_requirement.py": "79da98d3816f9394a37b0e3c0cd8d19e5e57867f4a0a9e9e8ac82f1233558632",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+  },
+  "windows_evidence": {
+    "original": "cash-windows-20261019T210312011002Z.json",
+    "original_result": "27 PASS,5 FAIL; all actual failures retained",
+    "affected": "cash-affected-20261019T210420262891Z.json",
+    "affected_result": "5 PASS3.70s; only failed nodes rerun",
+    "latest_case_union": "32 PASS across original27 unchanged cases +5 repaired cases; NOT a final full32 run",
+    "post_retry_test_delta": "native_amount tamper branch restored original D(1); changed collateral-only remains D(2), matching affected retry; formatter only otherwise"
+  },
+  "statics": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "tests/unit/risk/test_cash_requirement.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-final-statics-20261019T210513582560Z-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_cash_requirement.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-final-statics-20261019T210513582560Z-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_cash_requirement.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-final-statics-20261019T210513582560Z-2.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "tests/unit/risk/test_cash_requirement.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\cash-final-statics-20261019T210513582560Z-3.log"
+    }
+  ],
+  "source_statics": "cash-statics-20261019T210244886657Z.json; strict source/Ruff/format PASS",
+  "test_mypy_scope": "strict local new test with follow-imports=silent; imported frozen test_reservation_factory has six preserved prior annotations errors under normal follow, not edited",
+  "limitations": [
+    "No cash admission fence/sidecar install/authority/lifecycle or memory integration",
+    "No complete R11/LIVE/financial capacity acceptance",
+    "Bybit/OKX lack authenticated cost rows; OKX test TRADING is explicitly MODELED",
+    "Repeated pure public replay/factory evaluation has no performance proof",
+    "Actual Linux verification is parent-owned and pending"
+  ],
+  "review_history": "cash-history/read-alias-finding/manifest.json; exact recovered old f865/251 source-read finding, no fabricated RED"
+}

@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "pytest",
+    "tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence",
+    "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[collateral_usd_price]",
+    "tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec",
+    "-q",
+    "--basetemp",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-tmp-20261019T210420262891Z",
+    "--junitxml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-affected-20261019T210420262891Z.xml"
+  ],
+  "exit": 0,
+  "infra": null,
+  "elapsed_s": 4.978267899990897,
+  "before": {
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "tests/unit/risk/test_cash_requirement.py": "309478acd9ae63835a6c8c5b201d4c730b6417f7d1662f8799970259e53de43e"
+  },
+  "after": {
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "tests/unit/risk/test_cash_requirement.py": "309478acd9ae63835a6c8c5b201d4c730b6417f7d1662f8799970259e53de43e"
+  }
+}

@@ -19,6 +19,7 @@ from tests.unit.risk import test_memory_store as fixtures
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import make_fees, make_pool, make_reservation
 from tests.unit.risk.test_memory_store import (
+    _clock_config,
     _close,
     _close_case,
     _fee_boundary_case,
@@ -355,6 +356,7 @@ def test_cash_preparation_respects_shared_head_cas_after_other_book_commits() ->
     repo = MemoryRiskRepository(
         states=(first[3], backtest[3]),
         ledgers=(empty_ledger(RiskBook.PAPER), empty_ledger(RiskBook.BACKTEST)),
+        clock_config=_clock_config(),
     )
     entry = _unit(repo, first)
     assert isinstance(repo.commit(_close(repo, backtest)), Committed)

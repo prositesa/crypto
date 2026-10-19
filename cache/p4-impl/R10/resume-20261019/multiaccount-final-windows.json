@@ -1,0 +1,85 @@
+{
+  "scope": "Changed R10 D2 fixture file only; no whole R10 acceptance",
+  "started_utc": "2026-10-19T15:01:08.178034+00:00",
+  "finished_utc": "2026-10-19T15:01:19.237028+00:00",
+  "hashes_before": {
+    "tests/unit/risk/test_r10_gate_contracts.py": "c6650c2f77387190d2d4dc594b7a2c0c69e57b085c15c69cd3966dcf6bf52024",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+  },
+  "hashes_after": {
+    "tests/unit/risk/test_r10_gate_contracts.py": "c6650c2f77387190d2d4dc594b7a2c0c69e57b085c15c69cd3966dcf6bf52024",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+  },
+  "files_unchanged": true,
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/unit/risk/test_r10_gate_contracts.py",
+        "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\multiaccount-final-windows.xml"
+      ],
+      "exit_code": 1,
+      "stdout": "..........F.F........................................                    [100%]\n================================== FAILURES ===================================\n_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[cluster_members] _\n\npermutation = 'cluster_members'\n\n    @pytest.mark.parametrize(\n        \"permutation\",\n        [\n            \"accounts\",\n            \"venue_operating\",\n            \"instruments\",\n            \"markets\",\n            \"fees\",\n            \"brackets\",\n            \"coin_mappings\",\n            \"reservations\",\n            \"pools\",\n            \"positions\",\n            \"cluster_members\",\n            \"clusters\",\n            \"combined\",\n        ],\n    )\n    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(\n        permutation: str,\n    ) -> None:\n        case = _multi_account_case()\n        before = approved_case(case)\n        outer = (\n            \"accounts\",\n            \"venue_operating\",\n            \"instruments\",\n            \"markets\",\n            \"fees\",\n            \"brackets\",\n            \"coin_mappings\",\n            \"reservations\",\n        )\n        inputs, policy, derived = case[1], case[5], case[4]\n        selected: tuple[str, ...]\n        if permutation in (*outer, \"combined\"):\n            selected = outer if permutation == \"combined\" else (permutation,)\n            inputs = inputs.model_copy(\n                update={field: tuple(reversed(getattr(inputs, field))) for field in selected}\n            )\n        if permutation in {\"pools\", \"positions\", \"combined\"}:\n            selected = (\"pools\", \"positions\") if permutation == \"combined\" else (permutation,)\n            inputs = inputs.model_copy(\n                update={\n                    \"accounts\": tuple(\n                        account.model_copy(\n                            update={\n                                field: tuple(reversed(getattr(account, field))) for field in selected\n                            }\n                        )\n                        for account in inputs.accounts\n                    )\n                }\n            )\n        if permutation in {\"cluster_members\", \"clusters\", \"combined\"}:\n            groups = policy.book_terms.clusters\n            if permutation in {\"cluster_members\", \"combined\"}:\n                groups = tuple(tuple(reversed(group)) for group in groups)\n            if permutation in {\"clusters\", \"combined\"}:\n                groups = tuple(reversed(groups))\n            policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))\n        if permutation == \"combined\":\n            policy = replace(\n                policy,\n                funding=tuple(reversed(policy.funding)),\n                book_terms=replace(\n                    policy.book_terms,\n                    stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),\n                ),\n            )\n            derived = replace(derived, instruments=tuple(reversed(derived.instruments)))\n        permuted = case[0], inputs, case[2], case[3], derived, policy\n        assert policy.guard is case[5].guard\n        assert policy.guard_origin is case[5].guard_origin\n        assert content_hash(inputs) == content_hash(case[1])\n        assert policy.policy_hash == case[5].policy_hash\n        assert derived.derived_hash == case[4].derived_hash\n>       fresh = approved_case(permuted)\n                ^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\unit\\risk\\test_r10_gate_contracts.py:446: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...59858ca227447a10f233dcb071811f33', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))\n\n    def approved_case(case: FamilyCase) -> GateAnswer:\n        \"\"\"Prove every gate and the full verifier-backed positive control are open.\"\"\"\n        intent, inputs, limits, state, _, policy = case\n        report = evaluate_gates(intent, inputs, limits, state, policy)\n        assert report.open, report.codes\n        assert report.codes == ()\n        answer = evaluate(*case)\n>       assert answer.verdict.decision in {\n            VerdictDecision.APPROVED,\n            VerdictDecision.APPROVED_CLIPPED,\n        }, answer.verdict.reason_codes\nE       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)\n\ntests\\unit\\risk\\gate_support.py:54: AssertionError\n_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined] _\n\npermutation = 'combined'\n\n    @pytest.mark.parametrize(\n        \"permutation\",\n        [\n            \"accounts\",\n            \"venue_operating\",\n            \"instruments\",\n            \"markets\",\n            \"fees\",\n            \"brackets\",\n            \"coin_mappings\",\n            \"reservations\",\n            \"pools\",\n            \"positions\",\n            \"cluster_members\",\n            \"clusters\",\n            \"combined\",\n        ],\n    )\n    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(\n        permutation: str,\n    ) -> None:\n        case = _multi_account_case()\n        before = approved_case(case)\n        outer = (\n            \"accounts\",\n            \"venue_operating\",\n            \"instruments\",\n            \"markets\",\n            \"fees\",\n            \"brackets\",\n            \"coin_mappings\",\n            \"reservations\",\n        )\n        inputs, policy, derived = case[1], case[5], case[4]\n        selected: tuple[str, ...]\n        if permutation in (*outer, \"combined\"):\n            selected = outer if permutation == \"combined\" else (permutation,)\n            inputs = inputs.model_copy(\n                update={field: tuple(reversed(getattr(inputs, field))) for field in selected}\n            )\n        if permutation in {\"pools\", \"positions\", \"combined\"}:\n            selected = (\"pools\", \"positions\") if permutation == \"combined\" else (permutation,)\n            inputs = inputs.model_copy(\n                update={\n                    \"accounts\": tuple(\n                        account.model_copy(\n                            update={\n                                field: tuple(reversed(getattr(account, field))) for field in selected\n                            }\n                        )\n                        for account in inputs.accounts\n                    )\n                }\n            )\n        if permutation in {\"cluster_members\", \"clusters\", \"combined\"}:\n            groups = policy.book_terms.clusters\n            if permutation in {\"cluster_members\", \"combined\"}:\n                groups = tuple(tuple(reversed(group)) for group in groups)\n            if permutation in {\"clusters\", \"combined\"}:\n                groups = tuple(reversed(groups))\n            policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))\n        if permutation == \"combined\":\n            policy = replace(\n                policy,\n                funding=tuple(reversed(policy.funding)),\n                book_terms=replace(\n                    policy.book_terms,\n                    stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),\n                ),\n            )\n            derived = replace(derived, instruments=tuple(reversed(derived.instruments)))\n        permuted = case[0], inputs, case[2], case[3], derived, policy\n        assert policy.guard is case[5].guard\n        assert policy.guard_origin is case[5].guard_origin\n        assert content_hash(inputs) == content_hash(case[1])\n        assert policy.policy_hash == case[5].policy_hash\n        assert derived.derived_hash == case[4].derived_hash\n>       fresh = approved_case(permuted)\n                ^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\unit\\risk\\test_r10_gate_contracts.py:446: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ncase = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...59858ca227447a10f233dcb071811f33', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None)))\n\n    def approved_case(case: FamilyCase) -> GateAnswer:\n        \"\"\"Prove every gate and the full verifier-backed positive control are open.\"\"\"\n        intent, inputs, limits, state, _, policy = case\n        report = evaluate_gates(intent, inputs, limits, state, policy)\n        assert report.open, report.codes\n        assert report.codes == ()\n        answer = evaluate(*case)\n>       assert answer.verdict.decision in {\n            VerdictDecision.APPROVED,\n            VerdictDecision.APPROVED_CLIPPED,\n        }, answer.verdict.reason_codes\nE       AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)\n\ntests\\unit\\risk\\gate_support.py:54: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[cluster_members]\nFAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]\n2 failed, 51 passed in 8.92s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_r10_gate_contracts.py"
+      ],
+      "exit_code": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_r10_gate_contracts.py:141:5\n    |\n140 | def _virtual_multi_account(inputs: RiskInputs, policy: EvaluationPolicy) -> PaperAccount:\n141 |     assert policy.ceiling is not None and policy.guard is not None\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n142 |     # This is a conservative OWN virtual close ledger, not copied GuardFacts.\n143 |     # At the99 stop, the unchanged .002 slip allowance gives98.802. The\n    |\nhelp: Break down assertion into multiple parts\n    |\n140 | def _virtual_multi_account(inputs: RiskInputs, policy: EvaluationPolicy) -> PaperAccount:\n    -     assert policy.ceiling is not None and policy.guard is not None\n141 +     assert policy.ceiling is not None\n142 +     assert policy.guard is not None\n143 |     # This is a conservative OWN virtual close ledger, not copied GuardFacts.\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_r10_gate_contracts.py:260:5\n    |\n258 |     )\n259 |     assert terms.clusters == ((\"BTC\", \"ETH\"), (\"XRP\",))\n260 |     assert policy.ceiling is not None and policy.guard is not None\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n261 |     virtual = _virtual_multi_account(inputs, policy)\n262 |     guard, origin = paper_guard_snapshot(\n    |\nhelp: Break down assertion into multiple parts\n    |\n259 |     assert terms.clusters == ((\"BTC\", \"ETH\"), (\"XRP\",))\n    -     assert policy.ceiling is not None and policy.guard is not None\n260 +     assert policy.ceiling is not None\n261 +     assert policy.guard is not None\n262 |     virtual = _virtual_multi_account(inputs, policy)\n    |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_r10_gate_contracts.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/risk/test_r10_gate_contracts.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -62,5 +62,99 @@
     "errors": "0",
     "time": "1.053"
   },
-  "routine_checks_rerun": false
+  "routine_checks_rerun": false,
+  "review": {
+    "benchmark_disposition": "No concrete blocker for the stated display-only fixed-snapshot boundary claim.",
+    "benchmark_scope": [
+      "The existing approved_case helper requires open gates, executable approval and independent verify_approval; this is not a rejection-only/vacuous invariance test.",
+      "Twelve cases cover four benchmark states and three displayed profit values. Unknown attributes are deliberately injected through model_copy into extra=forbid RiskInputs, and actual canonical input/state data stays unchanged.",
+      "The test compares the complete GateAnswer canonical representation, a sealed RiskCheckRecord at the same timestamp/genesis predecessor, and exact prior object reuse identity.",
+      "Actual outcomes, equity, NAV, day-loss and source provenance are held fixed, not dropped from the canonical payload. The positive fixture is flat; this does not prove invariance to changing real economic history, nor should it.",
+      "This covers the L0 display-field boundary. It does not establish portal/producer wiring or every whole-program P7 requirement; changing actual economic state is permitted to change provenance and risk decisions."
+    ],
+    "r9_reuse": {
+      "accepted_checkpoint": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
+      "acceptance_receipt": ".cache/p4-impl/R9/acceptance-review.json",
+      "acceptance_receipt_sha256": "0102131935a4b891d6c9c78fb008d8066d71198ec1f7acf279c404364965980a",
+      "gate": ".cache/linux-gate/P4-R9/run-0002",
+      "status": "historically GREEN/ACCEPTED, counters and historical failures retained in original receipts",
+      "all_seven_reviewed_component_tests_match_accepted_lf_source": true
+    },
+    "reusable_decimal_controls": [
+      {
+        "test": "tests/unit/risk/test_risk_math_golden.py::test_a_hostile_global_decimal_context_changes_nothing",
+        "lines": [
+          1748,
+          1862
+        ],
+        "scope": "prec5 ROUND_UP battery reconstructs and calls arithmetic including >5significant-digit/high-price linear and inverse PnL/notional/margin/funding/liquidation, grid rounding and combined entries; compares complete repr results. It is component arithmetic, not full risk_evaluate approval."
+      },
+      {
+        "test": "tests/unit/risk/test_inputs.py::test_the_depth_in_the_band_of_a_captured_book_matches_a_fraction_oracle",
+        "lines": [
+          690,
+          720
+        ],
+        "scope": "Captured BTC linear, inverse and thin-book depth construction under hostile context with independent Fraction oracle. Top/spread comparison also has a hostile-context control at647\u2013660."
+      },
+      {
+        "test": "tests/unit/risk/test_protection_approval.py::test_managed_take_profits_are_step_tick_aligned_and_never_overclose",
+        "lines": [
+          231,
+          241
+        ],
+        "scope": "Managed approval construction/verification with two .015 TPs at90000 under prec2, plus overclose/step/tick negatives. TP objects are preconstructed; this is not full engine entry/management evaluation under hostile context."
+      },
+      {
+        "test": "tests/unit/risk/test_ceilings.py",
+        "lines": [
+          315,
+          337
+        ],
+        "scope": "Tiny1e-8 USD fence boundary computed under prec2 with exact expected equality."
+      },
+      {
+        "test": "tests/unit/risk/test_stats.py::test_a_hostile_global_decimal_context_changes_nothing",
+        "lines": [
+          1234,
+          1252
+        ],
+        "scope": "Vol/CVaR/stress/quantization component outputs compare under prec5 ROUND_UP; input series/scenarios are prebuilt."
+      },
+      {
+        "test": "tests/unit/risk/test_state.py",
+        "lines": [
+          40,
+          53,
+          199,
+          207
+        ],
+        "scope": "NAV fund/withdraw and exact total-loss threshold under prec2; independent Fraction facts/commands."
+      },
+      {
+        "test": "tests/unit/risk/test_r9_contracts.py::test_attached_protection_can_tighten_but_cannot_loosen_its_declared_stop",
+        "lines": [
+          197,
+          211
+        ],
+        "scope": "BUY/SELL protected approval re-seal/verify controls under prec5; the base approval is constructed before entering hostile context."
+      }
+    ],
+    "current_full_pipeline_d4": {
+      "test": "tests/unit/risk/test_r10_gate_contracts.py::test_actual_construction_and_approval_are_independent_of_a_hostile_decimal_context",
+      "lines": [
+        748,
+        755
+      ],
+      "scope": "Actual _approved_case construction inside prec6 ROUND_UP/Emin-9/Emax9, full approval fingerprint comparison and ambient restoration. Current positive fixture uses linear100USD prices and ordinary grids."
+    },
+    "concrete_remaining_full_pipeline_categories": [
+      "Construct a complete high-price approved fixture with >ambient significant digits inside the hostile context, then evaluate, independently verify, and compare complete sealed approval/verdict/check-record bytes against the outside-context result.",
+      "Do the same for a real inverse entry fixture, including coin collateral, contract_size and integer contract grid. Inverse component arithmetic is already covered; the full constructor/evaluator/verifier path is not.",
+      "Use genuinely small quantity/price grids that stress more than ambient significant digits, while keeping the request above the captured minimum notional and obtaining an executable positive approval.",
+      "Use multiple TPs in a complete entry/management fixture and verify exact TP allocation/step/tick/total semantics and complete final output under hostile construction. Reuse existing protection component evidence; do not present it as full evaluation."
+    ],
+    "fixture_caution": "family_support.family_case performs ambient Decimal division D(1000)/price for default inverse coin pools and price*.99/1.01 before evaluation (lines146\u2013160). A hostile high-price inverse case built by that helper can round/fail its own exact-equity assertion before production is called. Use explicit valid literal/Fraction-derived economic fixtures, not a fixture-rounding failure as a production finding.",
+    "checks": "Read-only source/AST/receipt and accepted-commit byte identity review only; no pytest, authoritative gate, native benchmark or router command rerun."
+  }
 }

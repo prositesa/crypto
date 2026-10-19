@@ -1,0 +1,559 @@
+{
+  "image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "inputs": {
+    "websockets_callback_model.py": "042a2126e0867dcb42a9438b413bffd782a01627e667b646187a2560a19370dd",
+    "test_websockets_callback_model.py": "8174d493f83464f8c1b6b00fb49a48d69626ae61de8c32baa00650a31e8a084d"
+  },
+  "runs": [
+    {
+      "name": "focused",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder,dst=/repo/.cache/recorder,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics,dst=/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\websockets,dst=/vendor/websockets,readonly",
+        "--tmpfs",
+        "/tmp:rw,noexec,nosuid,size=64m",
+        "--workdir",
+        "/repo",
+        "--env",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/test_websockets_callback_model.py",
+        "-v"
+      ],
+      "started_rt_ns": 1792421113889117700,
+      "finished_rt_ns": 1792421116817172300,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_actual_receive_payload_loss_negative_fails_semantic_audit (__main__.CallbackModelTests.test_actual_receive_payload_loss_negative_fails_semantic_audit) ... ok\ntest_capture_hash_and_bounds_and_offline_readonly_guards (__main__.CallbackModelTests.test_capture_hash_and_bounds_and_offline_readonly_guards) ... ok\ntest_real_callback_split_frames_count_order_flowcontrol_and_due_timer (__main__.CallbackModelTests.test_real_callback_split_frames_count_order_flowcontrol_and_due_timer) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 1.889s\n\nOK\n"
+    },
+    {
+      "name": "full-model",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder,dst=/repo/.cache/recorder,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics,dst=/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\websockets,dst=/vendor/websockets,readonly",
+        "--tmpfs",
+        "/tmp:rw,noexec,nosuid,size=64m",
+        "--workdir",
+        "/repo",
+        "--env",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/websockets_callback_model.py",
+        "--repeat",
+        "3"
+      ],
+      "started_rt_ns": 1792421116817768600,
+      "finished_rt_ns": 1792421118822110000,
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "empty_callback_control_ms": {
+          "callback_wall_ms": {
+            "n": 100,
+            "median": 0.0004885,
+            "p99": 0.002973,
+            "max": 0.004797
+          },
+          "callback_cpu_ms": {
+            "n": 100,
+            "median": 0.0007930000000000001,
+            "p99": 0.00345,
+            "max": 0.005596
+          },
+          "due_timer_dispatch_ms": {
+            "n": 100,
+            "median": 0.003153,
+            "p99": 0.012898,
+            "max": 0.026166
+          },
+          "due_timer_task_wake_ms": {
+            "n": 100,
+            "median": 0.004716,
+            "p99": 0.016533,
+            "max": 0.033432
+          }
+        },
+        "cases": [
+          {
+            "model_chunk_bytes": 4096,
+            "wire_bytes": 2847669,
+            "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+            "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+            "trials": [
+              {
+                "iteration": 0,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 696,
+                "largest_callback_bytes": 4096,
+                "max_queued_frames_after_callback": 21,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 695,
+                "resume_reading_calls": 695,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.048382999,
+                "cpu_s": 0.048377908
+              },
+              {
+                "iteration": 1,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 696,
+                "largest_callback_bytes": 4096,
+                "max_queued_frames_after_callback": 21,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 695,
+                "resume_reading_calls": 695,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.047129323,
+                "cpu_s": 0.047129415
+              },
+              {
+                "iteration": 2,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 696,
+                "largest_callback_bytes": 4096,
+                "max_queued_frames_after_callback": 21,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 695,
+                "resume_reading_calls": 695,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.047182659,
+                "cpu_s": 0.047182185
+              }
+            ],
+            "statistics_ms": {
+              "callback_wall_ms": {
+                "n": 2088,
+                "median": 0.0394545,
+                "p99": 0.083733,
+                "max": 0.163669
+              },
+              "callback_cpu_ms": {
+                "n": 2088,
+                "median": 0.039819,
+                "p99": 0.08528,
+                "max": 0.164566
+              },
+              "due_timer_dispatch_ms": {
+                "n": 2088,
+                "median": 0.0431915,
+                "p99": 0.094006,
+                "max": 0.172916
+              },
+              "due_timer_task_wake_ms": {
+                "n": 2088,
+                "median": 0.0453295,
+                "p99": 0.101186,
+                "max": 0.177317
+              }
+            }
+          },
+          {
+            "model_chunk_bytes": 16384,
+            "wire_bytes": 2847669,
+            "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+            "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+            "trials": [
+              {
+                "iteration": 0,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 174,
+                "largest_callback_bytes": 16384,
+                "max_queued_frames_after_callback": 80,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 174,
+                "resume_reading_calls": 174,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.04093516,
+                "cpu_s": 0.040936129
+              },
+              {
+                "iteration": 1,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 174,
+                "largest_callback_bytes": 16384,
+                "max_queued_frames_after_callback": 80,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 174,
+                "resume_reading_calls": 174,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.039757407,
+                "cpu_s": 0.039757199
+              },
+              {
+                "iteration": 2,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 174,
+                "largest_callback_bytes": 16384,
+                "max_queued_frames_after_callback": 80,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 174,
+                "resume_reading_calls": 174,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.040752925,
+                "cpu_s": 0.040752696
+              }
+            ],
+            "statistics_ms": {
+              "callback_wall_ms": {
+                "n": 522,
+                "median": 0.1506785,
+                "p99": 0.230254,
+                "max": 0.395094
+              },
+              "callback_cpu_ms": {
+                "n": 522,
+                "median": 0.15108100000000002,
+                "p99": 0.230979,
+                "max": 0.39772
+              },
+              "due_timer_dispatch_ms": {
+                "n": 522,
+                "median": 0.15531450000000002,
+                "p99": 0.240254,
+                "max": 0.43249
+              },
+              "due_timer_task_wake_ms": {
+                "n": 522,
+                "median": 0.15775050000000002,
+                "p99": 0.246967,
+                "max": 0.446634
+              }
+            }
+          },
+          {
+            "model_chunk_bytes": 65536,
+            "wire_bytes": 2847669,
+            "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+            "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+            "trials": [
+              {
+                "iteration": 0,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 44,
+                "largest_callback_bytes": 65536,
+                "max_queued_frames_after_callback": 319,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 44,
+                "resume_reading_calls": 44,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.038044354,
+                "cpu_s": 0.038044418
+              },
+              {
+                "iteration": 1,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 44,
+                "largest_callback_bytes": 65536,
+                "max_queued_frames_after_callback": 319,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 44,
+                "resume_reading_calls": 44,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.039049203,
+                "cpu_s": 0.039048885
+              },
+              {
+                "iteration": 2,
+                "frames_expected": 13781,
+                "frames_received": 13781,
+                "payload_order_exact": true,
+                "callbacks": 44,
+                "largest_callback_bytes": 65536,
+                "max_queued_frames_after_callback": 319,
+                "queue_high": 16,
+                "queue_low": 4,
+                "pause_reading_calls": 44,
+                "resume_reading_calls": 44,
+                "unexpected_writes": 0,
+                "elapsed_s": 0.038759522,
+                "cpu_s": 0.038759836
+              }
+            ],
+            "statistics_ms": {
+              "callback_wall_ms": {
+                "n": 132,
+                "median": 0.5996060000000001,
+                "p99": 0.829255,
+                "max": 1.169172
+              },
+              "callback_cpu_ms": {
+                "n": 132,
+                "median": 0.600331,
+                "p99": 0.831802,
+                "max": 1.169884
+              },
+              "due_timer_dispatch_ms": {
+                "n": 132,
+                "median": 0.6075385,
+                "p99": 0.85514,
+                "max": 1.179104
+              },
+              "due_timer_task_wake_ms": {
+                "n": 132,
+                "median": 0.611256,
+                "p99": 0.86197,
+                "max": 1.18362
+              }
+            }
+          }
+        ],
+        "schema": "websockets17-callback-model-v1",
+        "started_rt_ns": 1792421118081315335,
+        "finished_rt_ns": 1792421118519062685,
+        "probe_cpu_s": 0.437722813,
+        "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+        "platform": {
+          "system": "Linux",
+          "release": "6.6.87.2-microsoft-standard-WSL2"
+        },
+        "machine": "x86_64",
+        "source_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+        "frame_bundle_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+        "ws_version": "17.2",
+        "ws_python_module_pins": {
+          "__init__.py": "bd01cfe46e2bb4a0d712948564b3e7cbf89d8dba085afe6bffd6c05617625661",
+          "__main__.py": "87542982f474f2d3ba4df407bb248a2a04224155d522841128b131e6c561b7f3",
+          "asyncio/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "asyncio/client.py": "4d84c21188ac74f46e1e5173114604922f315b794d813e90fe23ac897e430ade",
+          "asyncio/connection.py": "c3aca0018eefa58877776e71653ba904dd3a1d156b2f6d36c1feec63c8a7b58c",
+          "asyncio/messages.py": "9d44c84b9aa3ea4d38dc0fedebd8ffe37424952c145ee8436c180c0122505178",
+          "asyncio/router.py": "2dc9666b20c5f277a9d9207d1d48cef433483fb7b85ea76dba462f3d2928fcb4",
+          "asyncio/server.py": "466aca91cc347eae902817bce0e0ebdfe644f8974ed319154173760182014fab",
+          "auth.py": "359eb4ce8135d309256e8047ce3e16a1ff69895074f633b56c39ff28737c65c1",
+          "cli.py": "7913589bc536fc92cafd9da71b0988d8171752b3f459a25abeb216e06d2867d4",
+          "client.py": "b5581a1479ec870ea6189a6bc98dc10e0c6dbe1d376b9803026051113339d417",
+          "connection.py": "b88462e63792df35485aaf037040c93e8bacad835322d3ded22a0ac41af684eb",
+          "datastructures.py": "19f695b1e051970619d9f095264b806efde69b4f88b6d204c4f046a5d325b213",
+          "exceptions.py": "ec45a158ca464bb8f23942d32f8f8a77bdb60b253ce433f2db09d327e68e1c17",
+          "extensions/__init__.py": "1dd41a4213959024794495512971b95e66fa70ca4084b68a8118a4611cceeb81",
+          "extensions/base.py": "25ed553011eaeff82aab989db02a8c3c3f3b088ea6ef3a434918ff9422f7ed17",
+          "extensions/permessage_deflate.py": "1e813c772759dc683312ff5668e78b57047c10636e476adedaad807f2115b37c",
+          "frames.py": "72455441a27556d7e8f9d64ec4e06e8d2ee3691723cef8cc333240ef8fe6259d",
+          "headers.py": "d9715b504d01cc421fb41476292db281e491218ccf07e6beab7e637dd719d4c0",
+          "http11.py": "681ade14a00a4028d759065da882f024732bd40e2300ab95c17d460cae06b095",
+          "imports.py": "a05756931ca98ff762baa9de46e0393961172cc43aa40b63fab2aa154e8f99d8",
+          "legacy/__init__.py": "552e6644fee84b791709c5d7ec5def3d42e65cf162e1573229b9eff0b935f0c6",
+          "legacy/auth.py": "c082c8244dbc62c40a99071674f33399d33fd12c3aef876a528d971aac94bc7e",
+          "legacy/client.py": "3bb5ca404fc2d27ad35bb489c6ccbcae2290eb4997cebac8c182ee97b3412490",
+          "legacy/exceptions.py": "2abbd4108df50d466cde097a33e43e760b129ec317cd4fdb0d1b8753a01c29b7",
+          "legacy/framing.py": "851d410734f850c97fd733a6966d6d3e376d7e71d30213debd1158104fbd8ad7",
+          "legacy/handshake.py": "091471909f7a4c8816ba83082f48a89788e9e17ee594c03c6ee5f881fa344b01",
+          "legacy/http.py": "8b7788f06c6384c2bfc9ddc450d5cd9461f3573180abfb36471ac1bad7ad7f6d",
+          "legacy/protocol.py": "a7620b86be67227ad19ca3c312d6ad8156166a6138fc8b4dfe43f4e3f6861f85",
+          "legacy/server.py": "e347e0b21935493c18ed9e062d598191112ccd05739ce0af9da17f889e8f515c",
+          "protocol.py": "3ad66833a0e1f291778a3b3d0046ca95449ce00fac6c99ef4d3011924d8269f7",
+          "proxy.py": "6aea9e19de47d4b994d5fa68b9aec494a308b5ce7ae5ec1477b76496478acb88",
+          "server.py": "675d2d99eb2ac4d8fd2e12a5edc648bf54000899db533057a23adb4e73a759d0",
+          "streams.py": "a4fe79fffc569fac6e402b9dd2e0a39c117f6caba5b7fe00948b418ed9c4ecde",
+          "sync/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sync/client.py": "6e68a27ad7d3f1a07aae61cb859ebf51a6e188b7a4ea34f71600d3e9b74b7cb0",
+          "sync/connection.py": "0602f777ee69b9f2e33a95d492600a474ca9afeec8f080b3153e8dcd1ba5d4ac",
+          "sync/messages.py": "48a0f570c02b63f0a4876c05c7427ccb2107362328f52a1f25e197d39a9ec05c",
+          "sync/router.py": "09160d33f01c0409331e993099dc170212dae46b172f9139bd34818ba62574db",
+          "sync/server.py": "58f00b6f23f03a8a276db678b79cda1dfafe716dd9e894f005b0a7d7b66fe2d4",
+          "sync/utils.py": "260415c4efcd7105d977c9ba843797a5243fb8de86605f2ef572c767b9acbf79",
+          "trio/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "trio/client.py": "a74957f02542a14dc4a0f300c86d8c1ddd5c4bb1ef53554773639ac0fe26bb74",
+          "trio/connection.py": "3baf491157818d17cf2464f7c84b00e7df7ecc1dc56f4ca625f322bb3f14f601",
+          "trio/messages.py": "26f8a48ccffec97fdc88956c9768d956c02902ed2712f9575121200ab402e09e",
+          "trio/router.py": "5eb52cc4788dfbaa98fb400716890aaf3b41a7d15c49158604dde8167ffc7612",
+          "trio/server.py": "32ac1b3aaaa0e1474988ef2d55ebf5ad758dfad014be014b87d8e81f574353a2",
+          "trio/utils.py": "38260cefa3642aadf684a9aed42f4b89b36b510eaca40045c331d5402d9015c1",
+          "typing.py": "bda5ea8befde85f958205bc44da4e3a7fed041a59054b50d4909eefc9f44e420",
+          "uri.py": "a61c063be6a02441ae4c538af17cc2be33f5d77d8d887d7229d6b15e239e5415",
+          "utils.py": "0ec2ec5234f58544965e366be5ad60331cbe89c53275c5d02fc78e9f4470a22e",
+          "version.py": "c2b049a0901c0cbe27e6a1588ff3c9332c724c3f14f734ebef2d366c9262f4e5"
+        },
+        "loaded_websockets_modules": {
+          "websockets": {
+            "file": "/vendor/websockets/__init__.py",
+            "bytes": 7699,
+            "sha256": "bd01cfe46e2bb4a0d712948564b3e7cbf89d8dba085afe6bffd6c05617625661"
+          },
+          "websockets.asyncio": {
+            "file": "/vendor/websockets/asyncio/__init__.py",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "websockets.asyncio.client": {
+            "file": "/vendor/websockets/asyncio/client.py",
+            "bytes": 31461,
+            "sha256": "4d84c21188ac74f46e1e5173114604922f315b794d813e90fe23ac897e430ade"
+          },
+          "websockets.asyncio.connection": {
+            "file": "/vendor/websockets/asyncio/connection.py",
+            "bytes": 50996,
+            "sha256": "c3aca0018eefa58877776e71653ba904dd3a1d156b2f6d36c1feec63c8a7b58c"
+          },
+          "websockets.asyncio.messages": {
+            "file": "/vendor/websockets/asyncio/messages.py",
+            "bytes": 11412,
+            "sha256": "9d44c84b9aa3ea4d38dc0fedebd8ffe37424952c145ee8436c180c0122505178"
+          },
+          "websockets.client": {
+            "file": "/vendor/websockets/client.py",
+            "bytes": 16587,
+            "sha256": "b5581a1479ec870ea6189a6bc98dc10e0c6dbe1d376b9803026051113339d417"
+          },
+          "websockets.datastructures": {
+            "file": "/vendor/websockets/datastructures.py",
+            "bytes": 7463,
+            "sha256": "19f695b1e051970619d9f095264b806efde69b4f88b6d204c4f046a5d325b213"
+          },
+          "websockets.exceptions": {
+            "file": "/vendor/websockets/exceptions.py",
+            "bytes": 14847,
+            "sha256": "ec45a158ca464bb8f23942d32f8f8a77bdb60b253ce433f2db09d327e68e1c17"
+          },
+          "websockets.extensions": {
+            "file": "/vendor/websockets/extensions/__init__.py",
+            "bytes": 102,
+            "sha256": "1dd41a4213959024794495512971b95e66fa70ca4084b68a8118a4611cceeb81"
+          },
+          "websockets.extensions.base": {
+            "file": "/vendor/websockets/extensions/base.py",
+            "bytes": 3026,
+            "sha256": "25ed553011eaeff82aab989db02a8c3c3f3b088ea6ef3a434918ff9422f7ed17"
+          },
+          "websockets.extensions.permessage_deflate": {
+            "file": "/vendor/websockets/extensions/permessage_deflate.py",
+            "bytes": 27284,
+            "sha256": "1e813c772759dc683312ff5668e78b57047c10636e476adedaad807f2115b37c"
+          },
+          "websockets.frames": {
+            "file": "/vendor/websockets/frames.py",
+            "bytes": 18049,
+            "sha256": "72455441a27556d7e8f9d64ec4e06e8d2ee3691723cef8cc333240ef8fe6259d"
+          },
+          "websockets.headers": {
+            "file": "/vendor/websockets/headers.py",
+            "bytes": 16632,
+            "sha256": "d9715b504d01cc421fb41476292db281e491218ccf07e6beab7e637dd719d4c0"
+          },
+          "websockets.http11": {
+            "file": "/vendor/websockets/http11.py",
+            "bytes": 18738,
+            "sha256": "681ade14a00a4028d759065da882f024732bd40e2300ab95c17d460cae06b095"
+          },
+          "websockets.imports": {
+            "file": "/vendor/websockets/imports.py",
+            "bytes": 2895,
+            "sha256": "a05756931ca98ff762baa9de46e0393961172cc43aa40b63fab2aa154e8f99d8"
+          },
+          "websockets.protocol": {
+            "file": "/vendor/websockets/protocol.py",
+            "bytes": 27972,
+            "sha256": "3ad66833a0e1f291778a3b3d0046ca95449ce00fac6c99ef4d3011924d8269f7"
+          },
+          "websockets.proxy": {
+            "file": "/vendor/websockets/proxy.py",
+            "bytes": 5053,
+            "sha256": "6aea9e19de47d4b994d5fa68b9aec494a308b5ce7ae5ec1477b76496478acb88"
+          },
+          "websockets.streams": {
+            "file": "/vendor/websockets/streams.py",
+            "bytes": 4777,
+            "sha256": "a4fe79fffc569fac6e402b9dd2e0a39c117f6caba5b7fe00948b418ed9c4ecde"
+          },
+          "websockets.typing": {
+            "file": "/vendor/websockets/typing.py",
+            "bytes": 1913,
+            "sha256": "bda5ea8befde85f958205bc44da4e3a7fed041a59054b50d4909eefc9f44e420"
+          },
+          "websockets.uri": {
+            "file": "/vendor/websockets/uri.py",
+            "bytes": 3174,
+            "sha256": "a61c063be6a02441ae4c538af17cc2be33f5d77d8d887d7229d6b15e239e5415"
+          },
+          "websockets.utils": {
+            "file": "/vendor/websockets/utils.py",
+            "bytes": 2098,
+            "sha256": "0ec2ec5234f58544965e366be5ad60331cbe89c53275c5d02fc78e9f4470a22e"
+          },
+          "websockets.version": {
+            "file": "/vendor/websockets/version.py",
+            "bytes": 3294,
+            "sha256": "c2b049a0901c0cbe27e6a1588ff3c9332c724c3f14f734ebef2d366c9262f4e5"
+          }
+        },
+        "source_ws_options": {
+          "open_timeout": 20,
+          "close_timeout": 5,
+          "max_size": 4194304,
+          "ping_interval": 20,
+          "ping_timeout": 20,
+          "compression": null
+        },
+        "model": {
+          "data": "unchanged genuine captured Binance UTF-8 text messages",
+          "framing": "modelled one unmasked FIN TEXT frame per captured message; no compression",
+          "chunk_sizes_are_live_observations": false,
+          "maximum_chunk_bytes": 65536,
+          "timer": "already-due call_at timer armed immediately before each synchronous callback",
+          "consumer": "actual recv drains all completed messages between callbacks",
+          "http_upgrade": "bypassed by initial OPEN state and response marker",
+          "runtime_guards": "audit denies socket connection/bind/DNS, subprocesses and writable file opens"
+        },
+        "limitations": [
+          "No live socket/TLS chunk distribution, transport scheduling, TLS decryption or network measured.",
+          "No production JSON parsing, feed logic, Sink/DayFile/fsync or application receive yield16 measured.",
+          "No per-message wire fragmentation observed; reconstruction is an explicitly modelled framing.",
+          "Timers are deliberately due before each callback; this models displacement, not live10ms sampler phase.",
+          "Fake transport models only flowcontrol calls; all complete queued messages drained before next modelled callback.",
+          "Local architecture and CPU differ from router unless this reviewed script is executed there.",
+          "No live causality or acceptance result follows from these measurements; all retained live RED evidence remains."
+        ]
+      }
+    }
+  ]
+}

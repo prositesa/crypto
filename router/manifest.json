@@ -267,8 +267,8 @@
     "/data/recorder/venv/bin/python",
     "-I",
     "-B",
-    "/data/recorder/xv_split_replay.py",
-    "--selftest"
+    "-c",
+    "import json,pathlib,subprocess,sys\npaths={n:pathlib.Path('/tmp/crypto-xv-counter-selftest.'+n) for n in ('stdout','stderr')}\nif any(p.exists() for p in paths.values()):raise RuntimeError('preserve previous counter diagnostic')\np=subprocess.run([sys.executable,'-I','-B','/data/recorder/xv_split_replay.py','--selftest'],capture_output=True,text=True,timeout=90)\nfor n,target in paths.items():\n with target.open('x',encoding='utf-8') as f:f.write(getattr(p,n))\nlines=[x for x in p.stdout.splitlines() if x.startswith('{')]\nif lines:\n r=json.loads(lines[0]); summary={'exit':p.returncode,'problems':r.get('problems'),'errors':r.get('errors'),'workers':{w:{k:v.get(k) for k in ('problems','cpu_cores','loop_p99_ms','received','frames_required')} for w,v in r.get('workers',{}).items()}}\nelse:summary={'exit':p.returncode,'stderr':p.stderr[-300:]}\nprint(json.dumps(summary,separators=(',',':')))\nsys.exit(p.returncode)\n"
    ],
    "restart": null
   }

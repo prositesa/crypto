@@ -1,0 +1,112 @@
+{
+  "schema": "binance-observability-whole-pipeline-readiness-v1",
+  "status": "SHADOW_FOCUSED_LINUX_PASS_FROZEN_FOR_ROOT_REVIEW",
+  "authorized_design": {
+    "path": "whole-pipeline-control-design.json",
+    "sha256": "bd353220992d9f9aced47cf91401eadc8c607b76482758ca5239bd037a4afe12"
+  },
+  "files": {
+    "xv_observed_replay.py": {
+      "sha256": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
+      "bytes": 18254
+    },
+    "test_xv_observed_replay.py": {
+      "sha256": "67862f9cf95f82e40a536de4395c83a323206a398464d185cf5ee43f6df6dd7f",
+      "bytes": 12367
+    },
+    "run_whole_pipeline_checks.py": {
+      "sha256": "a44b321e5bdfe3b79a037901a61769a5fef53902185662f89caaa6ce25db9a38",
+      "bytes": 3696
+    },
+    "xv_tops.py": {
+      "sha256": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d",
+      "bytes": 104228
+    },
+    "baseline-xv_tops.py": {
+      "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+      "bytes": 93632
+    },
+    "whole-pipeline-controls-20261019T160201799230Z.json": {
+      "sha256": "305f6a51500ad1a8e3fcc32b5aac96db85a28aa5b76e497c57c01bdd613c5a16",
+      "bytes": 6180
+    },
+    "whole-pipeline-controls-20261019T160344937741Z.json": {
+      "sha256": "944f97e3763cb149b71763b1295dce5d7efe60a9975c6362fe2a9caa969e5b4b",
+      "bytes": 5324
+    },
+    "whole-pipeline-controls-20261019T160508349577Z.json": {
+      "sha256": "022ace257b07e8de488ef2451145b08b6acf105dd4857317f32c2ff0d7b02973",
+      "bytes": 5324
+    }
+  },
+  "reuse": {
+    "accepted_replay": {
+      "path": ".cache/recorder/xv_replay.py",
+      "sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634"
+    },
+    "capture_bundle": {
+      "path": ".cache/recorder/xv_replay_frames.json",
+      "sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
+    },
+    "actual_websockets_loader": {
+      "path": "../websockets_callback_model.py",
+      "sha256": "58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855"
+    },
+    "unchanged": "Accepted ReplaySocket, offline names, decode/AuditedFeed audits, expected_symbol, actual run_venue/feed/Sink/DayFile/flusher/maintenance/lag_reporter, terminal independent sleeper and original assess function remain reused. Exact AST equality proves decode and AuditedFeed unchanged; sampler and wire identity are asserted.",
+    "adaptation": "Only six validated AST sites: selected AuditedSink base, independent pre-super top-input digest, optional shared observation argument, real17.2 checked fake-connect, terminal snapshot after join/close and result extension. The original production187 bytes are never edited."
+  },
+  "checks": {
+    "final": {
+      "receipt": "whole-pipeline-controls-20261019T160508349577Z.json",
+      "sha256": "022ace257b07e8de488ef2451145b08b6acf105dd4857317f32c2ff0d7b02973",
+      "result": "10/10 PASS in2.698s pinned Python3.14-slim-trixie Linux; inputs and four canonical source/helper hashes unchanged"
+    },
+    "intermediate": {
+      "receipt": "whole-pipeline-controls-20261019T160344937741Z.json",
+      "result": "10/10 PASS before conservative outer CPU boundary addition"
+    },
+    "retained_first_failure": {
+      "receipt": "whole-pipeline-controls-20261019T160201799230Z.json",
+      "result": "9PASS/1FAIL in2.737s. Unsuitable raw class bytecode proof sees Python3.14 implicit __firstlineno__ constants after source extraction. Replaced only with exact semantic AST equality excluding attributes; no production behavior or performance predicate changed."
+    },
+    "covered": [
+      "Actual real DayFile/readback, all13 publication,360 exact raw frames and independent semantic-input digest equality across baseline and observed arms; temporary output deleted.",
+      "Real17.2 public connect constructor/factory validates exact production URL/options, supported observed subclass, extension=None, max_size, ping/close settings and default max_queue16; no network/callback executed.",
+      "Two or more actual production lag windows plus a nonempty terminal partial; all known-symbol totals equal independent pre-Sink counts. Deleting a window or a terminal count fails recomputed accounting.",
+      "Actual decode corrupt-frame continuation is rejected; actual feed semantic omission and missing book readback fail.",
+      "Actual production disconnect/reconnect reaches the ReplaySocket second-entry guard and fails with task/gap/connection evidence.",
+      "Injected observer clock fault preserves frame/semantic output but invalidates metrics; caught production flusher OSError remains visible in diagnostic errors and fails.",
+      "Unknown real guard filesystem is not accepted as merely unpaused.",
+      "Terminal sampler omission, lost readback coverage and original strict CPU/lag/elapsed boundaries have negative controls."
+    ]
+  },
+  "acceptance": {
+    "full_duration_s": 120,
+    "rate_raw_messages_s": 3000,
+    "required_raw_messages": 360000,
+    "elapsed_max_s": 120.05,
+    "cpu_cores_max": 0.7,
+    "loop_p99_max_ms": 20,
+    "cpu_scope": "Original accepted inner CPU fields are retained. Gate CPU conservatively uses outer replay CPU through adaptation, force-sync/task/executor join, terminal observer/storage audit, JSON readback and temporary-directory deletion, divided by unchanged delivery elapsed. Source/package/bundle loading and result receipt serialization are excluded. Both arms use identical accounting.",
+    "integrity": "All required decoded raw messages, exact expected semantic top-call counts, all13 actual published names, one connection, no unexpected gaps/handler/decode/task/flush errors; observation windows valid with zero diag_errors/unknown-symbol counts and exact persisted+terminal conservation.",
+    "sampler": "Unchanged maximum of actual production lag-row p99 and every independent10ms window including terminal tail; actual lag rows mandatory at120s.",
+    "result": "NOT_RUN: no10s diagnostic, no120s/native pipeline, no capacity/live acceptance"
+  },
+  "scope": [
+    "CLI always uses the full pinned genuine clip. Focused0.12s controls use an explicitly labelled non-contiguous first-per-symbol genuine13-frame subset, without editing raw payloads, to exercise coverage/errors; this subset cannot make a capacity claim.",
+    "The two-report functional control shortens reporter cadence only in its test monkeypatch; CLI preserves accepted report cadence and all original production constants.",
+    "Direct-message replay excludes framing/TLS/network and transport observer is explicitly unexercised/zero. It cannot be added arithmetically to the completed callback-only native model or explain real live chunks.",
+    "Reserve guard reads its real source ROOT read-only unless an explicit reported guard-root is supplied. Local controls use the read-only repository filesystem, not a fake statvfs; defaults/reserve/durability are unchanged.",
+    "Temporary filesystem mount/statvfs/device facts and unknowns are reported. /tmp storage/cache differs from production NVMe, so passing cannot establish production storage behavior.",
+    "Per-top semantic hashing is independent benchmark audit overhead included in both arms, not product observability overhead alone.",
+    "Retained live Binance failures and heavy102700–132288frames/10s remain unresolved; a3000/s scoped pass cannot start24h/60day acceptance.",
+    "No canonical/manifest/auto-deploy edit, router call, staging/deployment, vendor change, extra source copy, network, live PID/lock/log access or native writes were performed."
+  ],
+  "commands": {
+    "focused_local": "C:/Python314/python.exe -I .cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/run_whole_pipeline_checks.py",
+    "future_observed_process_example": "python -I -B xv_observed_replay.py --arm observed --source xv_tops.py --frames <exact pinned xv_replay_frames.json> --seconds120 --guard-root /data/tape",
+    "future_baseline_process_example": "python -I -B xv_observed_replay.py --arm baseline --source baseline-xv_tops.py --frames <exact pinned xv_replay_frames.json> --seconds120 --guard-root /data/tape",
+    "warning": "Examples are review inputs, not commands already executed or permission for native execution. Each arm needs a fresh process and parent-approved isolation/helper. No native helper or deployment entry has been created."
+  },
+  "next": "Root review of frozen harness/tests/helper and the conservative CPU-boundary clarification. Hold all10s/120s/native work and all staging/deployment until explicit root review/authorization."
+}

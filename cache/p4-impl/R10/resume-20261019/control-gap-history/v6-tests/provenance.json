@@ -1,0 +1,12 @@
+{
+  "scope": "Preserve exact v6 tests before authorized two narrow coverage repairs; no mutant execution",
+  "catalogue_sha256": "489a5e29abc80606a616b4aae2609d0cbdea49f27e306cbfbc76213afff37059",
+  "pins": {
+    "tests/unit/risk/test_verify_gates.py": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+    "tests/unit/risk/test_r10_gate_contracts.py": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563"
+  },
+  "gaps": {
+    "R10-FUTURE-V": "Selected max-age +/-1 never reaches negative quality age.",
+    "R10-BRAKE-TIE": "Existing permutation retains equal-encoding relative order."
+  }
+}

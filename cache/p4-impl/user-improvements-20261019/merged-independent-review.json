@@ -1,0 +1,140 @@
+{
+  "schema": "numbered-improvements-merged-independent-review-v1",
+  "reviewer": "/root/venues_review",
+  "date": "2026-10-19",
+  "status": "CLOSED_NO_REMAINING_ANNEX_OR_MERGE_REVIEW_BLOCKER",
+  "reviewed_hashes": {
+    "docs/spec/decision-quality-requirements-2026-10-19.md": "f3bac8edd48074529ad76664bc15d45c5eba89d29170c01df0c4c22d461638ae",
+    "integration-audit.json": "a895267bea2d3778076886a76d962783f13c4a9bbb08e94e5f5f84b6f9fa3ce2",
+    "history/integration-audit-initial-cd3f6656.json": "cd3f66565429729b0d613cdc1fb5eca643860e4176b006209d76113407ccd3b5",
+    "merged-reference-corrections.json": "9121e2c1914905b192b9a8aeeb0fae39bc0bbce60b77c62be8013b2c7c5873bd",
+    "audit-001-060.json": "4abd0a34304d12089bb47c33d913a629c7200eaf0931ce43577751d47402b559",
+    "audit-061-120.json": "ce3906e9bbb1edef85a3aeaed19f8742528f50965f11ae5607cf0ed157fe4c0a",
+    "audit-121-180.json": "8b9441684c8b849a57cf0d342e87001fd5acf14c6fa60ba7ccf6765662a72f9f",
+    "requested.tsv": "6639153033f642f117e11cbc28782424488ae4a98a5839f3a008a3ada6d7158c"
+  },
+  "coverage": {
+    "normalized_groups": 179,
+    "annex_numbered_rows": 179,
+    "annex_acceptance_rows": 179,
+    "integration_rows": 179,
+    "unprovided_ids": [
+      36
+    ],
+    "invented_ids": [],
+    "duplicate_row_ids": [],
+    "changed_requirement_text": [],
+    "changed_source_original_rows": [],
+    "changed_existing_merge_row_fields_after_errata": [],
+    "empty_missing_acceptance": [],
+    "counts": {
+      "PARTIAL": 113,
+      "planned-only": 57,
+      "missing": 9
+    },
+    "direct_whole_group_acceptance": 0,
+    "planned_status_normalization": "Ten PLANNED_ONLY source labels normalize to planned-only; no semantic status change."
+  },
+  "references": {
+    "scope": "Snapshot references remain historical. File/line bounds do not prove semantic relevance. This review does not endorse every raw historical reference as direct feature evidence.",
+    "corrected_irrelevant_pairs": 28,
+    "corrected_ids": [
+      136,
+      139,
+      144,
+      147,
+      150,
+      154,
+      158,
+      162,
+      165,
+      167,
+      170,
+      173,
+      175,
+      180
+    ],
+    "accepted_exclusions_exactly_match_overlay": true,
+    "accepted_references_injected": [],
+    "source_audits_immutable": true,
+    "original_row_and_reference_fields_preserved": true,
+    "retained179_kelly": true
+  },
+  "critical_read_findings": [
+    {
+      "ids": [
+        98,
+        132,
+        172
+      ],
+      "result": "No factual blocker",
+      "refs": [
+        "src/trader_domain/risk_sizing.py:1145",
+        "src/trader_domain/risk_evaluate.py:1347",
+        "tests/unit/risk/test_sizing.py:852",
+        "tests/unit/risk/test_sizing.py:871",
+        "tests/unit/risk/test_engine_final_controls.py:177",
+        "tests/unit/risk/test_engine_final_controls.py:190",
+        ".cache/p4-design/PLAN.md:1612"
+      ],
+      "meaning": "Actual ADD price-geometry predicate rejects strict loss side against combined entry, held entry, or proposed add price against held entry; side is mirrored, inverse entry harmonic, equality allowed. This is not a generic net-after-funding/fee loss definition or an ordinary-dip CLOSE rule. A6 protects holding ordinary dips, not adding through this veto."
+    },
+    {
+      "ids": [
+        66
+      ],
+      "result": "Unresolved behavior honestly retained as missing",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1621",
+        "docs/spec/decision-quality-requirements-2026-10-19.md:280"
+      ],
+      "meaning": "New aggregate open-unrealized-loss policy requires explicit authority/base/valuation/scope/value/release/execution design against old A7 per-venue trip rule. No threshold, default or existing implementation is invented."
+    },
+    {
+      "ids": [
+        86
+      ],
+      "result": "Separate unfinished count contract retained",
+      "refs": [
+        "docs/spec/decision-quality-requirements-2026-10-19.md:281"
+      ],
+      "meaning": "Global count and cluster notional/open-risk exposure caps are not a correlated-cluster position-count policy. Pending/reserved and same-coin identities/equality need meaningful acceptance."
+    },
+    {
+      "ids": [
+        95,
+        147
+      ],
+      "result": "Execution-only m_symbol meaning preserved",
+      "refs": [
+        ".cache/learning-design/PLAN.md:287",
+        ".cache/learning-design/PLAN.md:466",
+        "docs/spec/decision-quality-requirements-2026-10-19.md:282"
+      ],
+      "meaning": "Skill ranking and drawdown contribution are separate pending attribution/validated allocation contracts. Ranking/review or a separately governed bounded factor are design alternatives, not completed features or a silent PnL-driven reinterpretation of m_symbol."
+    },
+    {
+      "ids": [
+        1,
+        15,
+        75
+      ],
+      "result": "Current quorum/Portfolio gap correctly described",
+      "refs": [
+        "src/trader_domain/brain_ensemble.py:1129",
+        "src/trader_domain/brain_ensemble.py:1322",
+        "tests/unit/brain/test_ensemble.py:796",
+        "tests/unit/brain/test_ensemble.py:804"
+      ],
+      "meaning": "Current quorum accepts FINAL+RISK+one BULL/BEAR; DiscussionOutcome votes omit PORTFOLIO. Missing mandatory review prevents new risk; a validated clip means after completed review, not replacement for an unavailable mandatory role. Advisory opinions remain distinct from authoritative RiskEngine veto."
+    }
+  ],
+  "duplicate_and_phase_review": "Shared-mechanism groups retain all179 separate normalized obligations, original source rows, owning phases, related IDs and nonempty missing acceptance. Broad overlap is not unconditional equivalence. Existing phase gates and approved early-kernel boundaries remain.",
+  "remaining_blockers": [],
+  "tests_executed": 0,
+  "product_or_docs_edits": 0,
+  "router_operations": 0,
+  "feature_implementation_acceptance": false,
+  "r10_accepted": false,
+  "r11_accepted": false
+}

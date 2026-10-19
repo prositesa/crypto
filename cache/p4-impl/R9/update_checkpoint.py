@@ -8,14 +8,16 @@ if '--memory' in sys.argv:
     memory = Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory')
     latest = '''LATEST 2026-10-19 (ACTIVE sequential R9 continuation): original win-naji/main,
 same Codex session 01a152f4-fc87-7002-8889-bb65035d810f/shared memory.
-R8 native Docker GREEN reused. R9 source checkpoint c997e462 is on GitHub.
+R8 native Docker GREEN reused. R9 source checkpoint0e51dc8c is confirmed on GitHub.
 Full Docker P4-R9/run-0001 finished RED: each leg21509passed/6failed/3collect/
 115skipped. New findings: decimal_key8args, formatting, four VEN-1 branches.
 Mutation run-0002 completed142:86killed/55survived/1infra (M02-051 hang),
 byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept.
-Freeze released: reviewed lint/venue fixes and separate boundary/guard/budget
-tests are being applied and checked. Next: update selectors/proofs, pin new
-snapshot, rerun residual mutants and full Docker. Read HANDOFF/verification.json.
+Reviewed lint/enum fixes and126 new boundary/guard/budget/final-control cases
+are applied and pass focused pytest/Ruff/strict mypy. Global Ruff/format pass.
+RUNNING: full Docker P4-R9/run-0002, session2051, on0e51dc8c. Source/tests
+FROZEN again. Mutation selectors/proofs updated and NEW pinned snapshot being
+prepared for residual review. Read HANDOFF/verification.json; no R9 acceptance.
 R10 debt proved through virtual PaperAccount producer: own persisted latches/
 drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
@@ -48,15 +50,22 @@ else:
     data = json.loads(path.read_text(encoding='utf-8'))
     result = json.loads((review / 'mutations/run-0002/results.json').read_text(encoding='utf-8'))
     gate = json.loads((root / '.cache/linux-gate/P4-R9/run-0001/summary.json').read_text(encoding='utf-8'))
-    data['authoritative_gate'] = {'status':'RED','run':'.cache/linux-gate/P4-R9/run-0001',
+    prior_gate = {'status':'RED','run':'.cache/linux-gate/P4-R9/run-0001',
         'head':gate['head'],'counts':gate['counts'],'findings':gate['findings']}
+    data['authoritative_gate_history'] = [prior_gate]
+    data['authoritative_gate'] = {'status':'RUNNING','run':'.cache/linux-gate/P4-R9/run-0002',
+        'head':'0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a','shell_session':2051}
     data['mutations'] = {'status':'NEEDS_REVIEW','run':'.cache/p4-impl/R9/mutations/run-0002',
         'unique_bundles':142,'acceptance_complete':False,'summary':result['summary'],
         'snapshot_sources_restored':result['snapshot_sources_restored'],
         'canonical_sources_unchanged_during_run':result['canonical_sources_unchanged_during_run'],
         'non_killed':[item['id'] for item in result['results'] if item['status'] != 'killed']}
-    data['current_delta'] = 'Both frozen verifications finished. Reviewed lint/architecture fixes and strengthening tests now being applied; full RED retained.'
-    data['next_step'] = 'Validate applied fixes/tests; update selectors/equivalence proofs; pin NEW mutation snapshot, rerun residuals and authoritative full Docker. Never alter ledger/scanners/product bounds to pass.'
+    data['current_delta'] = 'Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.'
+    data['next_step'] = 'Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.'
+    data['integration_checkpoint'] = '0e51dc8c'
+    data['new_test_cases'] = {'budget_controls':43,'final_controls':9,'boundaries':39,'mutation_guards':35,
+        'total':126,'native_checks':'focused pytest/Ruff/strict mypy PASS; global Ruff/format PASS',
+        'architecture_note':'VEN-1 real-tree check PASS; one unrelated native Windows fcntl import failure retained'}
     data['config_fix_checks'] = {'lint_types':'PASS','pytest_passed':1113,
         'initial_temp_setup_errors':3,'retried_only_errors_passed':3,
         'junit':['lint-fix-regression.xml','lint-fix-temp-retry.xml']}

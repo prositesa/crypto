@@ -11,14 +11,16 @@ metadata:
 ## Current R9 verification checkpoint (2026-10-19, Codex win-naji)
 LATEST 2026-10-19 (ACTIVE sequential R9 continuation): original win-naji/main,
 same Codex session 01a152f4-fc87-7002-8889-bb65035d810f/shared memory.
-R8 native Docker GREEN reused. R9 source checkpoint c997e462 is on GitHub.
+R8 native Docker GREEN reused. R9 source checkpoint0e51dc8c is confirmed on GitHub.
 Full Docker P4-R9/run-0001 finished RED: each leg21509passed/6failed/3collect/
 115skipped. New findings: decimal_key8args, formatting, four VEN-1 branches.
 Mutation run-0002 completed142:86killed/55survived/1infra (M02-051 hang),
 byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept.
-Freeze released: reviewed lint/venue fixes and separate boundary/guard/budget
-tests are being applied and checked. Next: update selectors/proofs, pin new
-snapshot, rerun residual mutants and full Docker. Read HANDOFF/verification.json.
+Reviewed lint/enum fixes and126 new boundary/guard/budget/final-control cases
+are applied and pass focused pytest/Ruff/strict mypy. Global Ruff/format pass.
+RUNNING: full Docker P4-R9/run-0002, session2051, on0e51dc8c. Source/tests
+FROZEN again. Mutation selectors/proofs updated and NEW pinned snapshot being
+prepared for residual review. Read HANDOFF/verification.json; no R9 acceptance.
 R10 debt proved through virtual PaperAccount producer: own persisted latches/
 drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.

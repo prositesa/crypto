@@ -19,8 +19,20 @@ byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept
 Reviewed lint/enum fixes and126 new boundary/guard/budget/final-control cases
 are applied and pass focused pytest/Ruff/strict mypy. Global Ruff/format pass.
 RUNNING: full Docker P4-R9/run-0002, session2051, on0e51dc8c. Source/tests
-FROZEN again. Mutation selectors/proofs updated and NEW pinned snapshot being
-prepared for residual review. Read HANDOFF/verification.json; no R9 acceptance.
+FROZEN again. Mutation run-0003, session35988, is RUNNING ALL142 identities
+after validated selector updates, no anchor gaps. Read HANDOFF/verification.json;
+no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
+still executed; never credit equivalent survivors as assertion kills. PLAN340
+requires Linux-native mutation legB: Windows runs are focused evidence only.
+RUNNING Linux ALL142: .cache/p4-impl/R9/linux-mutations/run-0002, session78403,
+bundle-0003. Linuxrun1 is INFRA before any baseline/mutation: original runner
+loaded from shallow /harness failed its parents[3] import; fixed by copying the
+UNCHANGED runner to its original depth in private /work. Priorreceipt preserved.
+bundle-0002 was separately prepared but NEVER launched. Fixed
+catalogue7dbb77d3... changes only M035's missing existing impact-test selector.
+Native run0003 finished129kills/13survivors (12proofs+M035selectiongap), restored
+and canonical unchanged. Linux must prove130genuinekills+12explicit equivalents,
+runtime/locks/profile/restoration; driver completion alone is not acceptance.
 R10 debt proved through virtual PaperAccount producer: own persisted latches/
 drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.

@@ -1,0 +1,13 @@
+F......                                                                  [100%]
+=================================== FAILURES ===================================
+__________ test_position_stress_clips_at_the_lowest_feasible_leverage __________
+tests/unit/risk/test_engine_budget_caps.py:137: in test_position_stress_clips_at_the_lowest_feasible_leverage
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests/unit/risk/test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='0a2f335c4a23dedfa5e43c16131cabbc3e51dc7625d59ebac6644f72bcc9e6e2', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='d8bf41e7906fc73bc1b11c0f219960876130dfc07808ce243d52471c925c00f1', derived_hash='f09922ca604c889fffa5dc0b9bc7599ac553e9150f125cd87eb0b7076c59b02e', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage
+1 failed, 6 passed in 0.49s

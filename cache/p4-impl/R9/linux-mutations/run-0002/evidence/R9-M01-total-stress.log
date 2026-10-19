@@ -1,0 +1,22 @@
+.FF....                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0] _
+tests/unit/risk/test_engine_budget_caps.py:164: in test_total_stress_reservations_consume_the_leverage_free_book_budget
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests/unit/risk/test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='23ddb86170c8c9523dbb0ecd045a7f352bdb6ab44cdecb846aac8c1a0a3b96f6', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='319fc8eedd4ccdcb80bfb3b081fb4829aa36d99263de1580811e275fa433184d', derived_hash='f09922ca604c889fffa5dc0b9bc7599ac553e9150f125cd87eb0b7076c59b02e', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+_ test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1] _
+tests/unit/risk/test_engine_budget_caps.py:164: in test_total_stress_reservations_consume_the_leverage_free_book_budget
+    _assert_clipped(case, answer, quantity, RiskCode.LIMIT_STRESS_LOSS)
+tests/unit/risk/test_engine_budget_caps.py:66: in _assert_clipped
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='23ddb86170c8c9523dbb0ecd045a7f352bdb6ab44cdecb846aac8c1a0a3b96f6', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='1cb8fce95552ee31ca5737cce6adc82c7ba3eef5efb95f4e042c2261d5f7ae3c', derived_hash='f09922ca604c889fffa5dc0b9bc7599ac553e9150f125cd87eb0b7076c59b02e', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0]
+FAILED tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1]
+2 failed, 5 passed in 0.54s

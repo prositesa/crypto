@@ -21,8 +21,11 @@ after validated selector updates, no anchor gaps. Read HANDOFF/verification.json
 no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
 still executed; never credit equivalent survivors as assertion kills. PLAN340
 requires Linux-native mutation legB: Windows runs are focused evidence only.
-RUNNING Linux ALL142: .cache/p4-impl/R9/linux-mutations/run-0001, session67297,
-bundle-0001 (bundle-0002 was separately prepared but NEVER launched). Fixed
+RUNNING Linux ALL142: .cache/p4-impl/R9/linux-mutations/run-0002, session78403,
+bundle-0003. Linuxrun1 is INFRA before any baseline/mutation: original runner
+loaded from shallow /harness failed its parents[3] import; fixed by copying the
+UNCHANGED runner to its original depth in private /work. Priorreceipt preserved.
+bundle-0002 was separately prepared but NEVER launched. Fixed
 catalogue7dbb77d3... changes only M035's missing existing impact-test selector.
 Native run0003 finished129kills/13survivors (12proofs+M035selectiongap), restored
 and canonical unchanged. Linux must prove130genuinekills+12explicit equivalents,
@@ -79,8 +82,10 @@ else:
     data['mutations']['scope'] = 'NATIVE Windows focused evidence only. PLAN340 Linux-native mutation leg B remains mandatory; cache driver being prepared. Do not close R9 from native runs plus full gate alone.'
     data['mutations']['selector_gap'] = 'Run0003 M02-035 unexpectedly survived after narrowing selectors; original run0002 killed it. Restore the existing measured-impact test selector in NEW Linux catalogue, preserve old receipt.'
     data['mutations']['summary'] = current.get('summary')
-    data['linux_mutations'] = {'status':'RUNNING','run':'.cache/p4-impl/R9/linux-mutations/run-0001',
-        'shell_session':67297,'bundle':'.cache/p4-impl/R9/linux-mutation-bundles/bundle-0001',
+    data['linux_mutation_history'] = [{'status':'INFRA_BEFORE_TESTS','run':'.cache/p4-impl/R9/linux-mutations/run-0001',
+        'baseline_count':0,'mutation_count':0,'reason':'Runner imported from shallow /harness hit parents[3] IndexError; fixed by unchanged runner at its original depth in private /work. Canonical unchanged; all prior receipt/bundle bytes preserved.'}]
+    data['linux_mutations'] = {'status':'RUNNING','run':'.cache/p4-impl/R9/linux-mutations/run-0002',
+        'shell_session':78403,'bundle':'.cache/p4-impl/R9/linux-mutation-bundles/bundle-0003',
         'catalogue_sha256':'7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793',
         'selection':'ALL142 exact IDs/edits/hash bundles; only M035 selector corrected versus native3',
         'image_id':'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba',

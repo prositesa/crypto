@@ -186,13 +186,22 @@
   ],
   "linux_mutations": {
     "status": "RUNNING",
-    "run": ".cache/p4-impl/R9/linux-mutations/run-0001",
-    "shell_session": 67297,
-    "bundle": ".cache/p4-impl/R9/linux-mutation-bundles/bundle-0001",
+    "run": ".cache/p4-impl/R9/linux-mutations/run-0002",
+    "shell_session": 78403,
+    "bundle": ".cache/p4-impl/R9/linux-mutation-bundles/bundle-0003",
     "catalogue_sha256": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
     "selection": "ALL142 exact IDs/edits/hash bundles; only M035 selector corrected versus native3",
     "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
     "settings": "Linux Python3.14.8; offline pinned locks; leg B hashseed1/LC_ALL=C; actual Hypothesisgate500; uid1000/networknone",
     "acceptance_complete": false
-  }
+  },
+  "linux_mutation_history": [
+    {
+      "status": "INFRA_BEFORE_TESTS",
+      "run": ".cache/p4-impl/R9/linux-mutations/run-0001",
+      "baseline_count": 0,
+      "mutation_count": 0,
+      "reason": "Runner imported from shallow /harness hit parents[3] IndexError; fixed by unchanged runner at its original depth in private /work. Canonical unchanged; all prior receipt/bundle bytes preserved."
+    }
+  ]
 }

@@ -29,17 +29,17 @@ PRODUCTION = REPO / ".cache/recorder/xv_tops.py"
 
 class ReplayChecks(unittest.TestCase):
     def test_bundle_identity_and_each_frame_hash(self):
-        bundle = replay.load_bundle(WORK / "xv_replay_frames.json.gz")
+        bundle = replay.load_bundle(WORK / "xv_replay_frames.json")
         self.assertEqual({v: len(d["frames"]) for v, d in bundle["venues"].items()},
                          {"binance": 13781, "bybit": 1144, "okx": 1515, "kraken": 15528})
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "tampered.json"
-            path.write_bytes((WORK / "xv_replay_frames.json.gz").read_bytes() + b" ")
+            path.write_bytes((WORK / "xv_replay_frames.json").read_bytes() + b" ")
             with self.assertRaisesRegex(ValueError, "SHA256"):
                 replay.load_bundle(path)
 
     def test_original_capture_provenance_and_raw_frames(self):
-        bundle = replay.load_bundle(WORK / "xv_replay_frames.json.gz")
+        bundle = replay.load_bundle(WORK / "xv_replay_frames.json")
         for venue, entry in bundle["venues"].items():
             source = REPO / entry["source"]["path"]
             self.assertEqual(replay.digest(source.read_bytes()), entry["source"]["sha256"])
@@ -52,7 +52,7 @@ class ReplayChecks(unittest.TestCase):
 
     def test_four_production_pipelines_all_frames_nonzero_top_and_cleanup(self):
         xv = replay.load_production(PRODUCTION)
-        bundle = replay.load_bundle(WORK / "xv_replay_frames.json.gz")
+        bundle = replay.load_bundle(WORK / "xv_replay_frames.json")
         old_root, connect = xv.ROOT, xv.websockets.connect
         with mock.patch.object(xv, "take_lock", side_effect=AssertionError("live lock")), \
              mock.patch.object(xv.urllib.request, "urlopen", side_effect=AssertionError("network")):
@@ -71,7 +71,7 @@ class ReplayChecks(unittest.TestCase):
 
     def test_corrupted_production_frames_and_sequence_gap_do_not_pass(self):
         xv = replay.load_production(PRODUCTION)
-        bundle = replay.load_bundle(WORK / "xv_replay_frames.json.gz")
+        bundle = replay.load_bundle(WORK / "xv_replay_frames.json")
         broken = json.loads(json.dumps(bundle))
         # Actual production decode receives malformed data, rather than an artificial assess(dict).
         broken["venues"]["binance"]["frames"][0]["raw"] = "not JSON"
@@ -119,7 +119,7 @@ class ReplayChecks(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             result = replay.main(["--selftest", "--production", str(PRODUCTION),
-                                  "--frames", str(WORK / "xv_replay_frames.json.gz")])
+                                  "--frames", str(WORK / "xv_replay_frames.json")])
         self.assertEqual(result, 0)
         self.assertIn("SELFTEST: PASS", output.getvalue())
 

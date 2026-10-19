@@ -1,5 +1,7 @@
 # Independent replay harness audit — 2026-10-19
 
+Publication update: the gzip candidate below is historical because the existing sync suffix filter excludes .gz. Root requested a plain JSON bundle within the existing 25 MiB limit. Plain-format candidate review and actual sync-state byte verification are pending; the historical hashes below are not the current deployment receipt.
+
 Decision: CLEARED for the scoped offline router capacity measurement. No outstanding code-review blocker or failed focused check remains in the frozen candidate below. This clearance is not RC-KR4 acceptance. No original recorder/venues source was changed or existing broad suite rerun by this audit.
 
 ## Frozen artifacts reviewed

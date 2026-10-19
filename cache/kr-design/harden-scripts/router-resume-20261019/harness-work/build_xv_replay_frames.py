@@ -1,5 +1,4 @@
-"""Reproduce the deterministic gzip replay bundle from the fresh all-symbol public capture."""
-import gzip
+"""Reproduce the plain JSON replay bundle from the fresh all-symbol public capture."""
 import hashlib
 import json
 from pathlib import Path
@@ -36,10 +35,9 @@ def build():
                               "Captured quiet-market 10s frame mix is repeated at cascade message rates; an actual cascade can have different message sizes and book depth.",
                               "Fresh capture covers all13 NAME_TABLE symbols each venue; full RC-KR4 acceptance also requires live first-day lag and nonzero data."]}
     raw = (json.dumps(bundle, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
-    packed = gzip.compress(raw, compresslevel=9, mtime=0)
-    out = HERE / "xv_replay_frames.json.gz"
-    out.write_bytes(packed)
-    print(json.dumps({"path": str(out), "sha256": sha(packed), "bytes": len(packed), "uncompressed_bytes": len(raw),
+    out = HERE / "xv_replay_frames.json"
+    out.write_bytes(raw)
+    print(json.dumps({"path": str(out), "sha256": sha(raw), "bytes": len(raw),
                       "frames": {venue: len(data["frames"]) for venue, data in venues.items()}}))
 
 

@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import gzip
 import hashlib
 import importlib.util
 import json
@@ -25,7 +24,7 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 SOURCE_SHA256 = "46b6253f9fb9d96ce8c0cb5a1af0280675322e27ec53c104973e24ba2f3a3859"
-BUNDLE_SHA256 = "dfca72ce17749d046877624c2f3ea9bc73a4a61baacc8e6d1872b5d316ebe172"
+BUNDLE_SHA256 = "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
 RATES = {"binance": 3000, "bybit": 3000, "okx": 3000, "kraken": 6000}
 
 
@@ -37,7 +36,7 @@ def load_bundle(path: Path) -> dict:
     data = path.read_bytes()
     if digest(data) != BUNDLE_SHA256:
         raise ValueError("captured frame bundle SHA256 differs from reviewed bundle")
-    bundle = json.loads(gzip.decompress(data))
+    bundle = json.loads(data)
     if bundle.get("schema") != 2 or set(bundle.get("venues", {})) != set(RATES):
         raise ValueError("wrong capture bundle schema or venues")
     for venue, entry in bundle["venues"].items():
@@ -331,7 +330,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--venue", choices=[*RATES, "all"], default="all")
     parser.add_argument("--seconds", type=float, default=120)
-    parser.add_argument("--frames", type=Path, default=HERE / "xv_replay_frames.json.gz")
+    parser.add_argument("--frames", type=Path, default=HERE / "xv_replay_frames.json")
     parser.add_argument("--production", type=Path, default=HERE / "xv_tops.py")
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--frames-selftest", action="store_true")

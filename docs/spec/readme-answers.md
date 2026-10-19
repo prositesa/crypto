@@ -299,3 +299,10 @@ through existing plan tasks as session usage permits. Commit and synchronize com
 checkpoints and preserve unfinished work/precise handoffs in the existing shared files.
 No new checkout, independent lane or provider memory. Existing development gates, secret
 handling and explicit GO LIVE requirements remain in force; this is build authorization.
+
+## 2026-10-19 — Hold router deployment until the user is connected at home
+
+The user will notify this chat when he is home and connected to the router. Prepare and
+verify any pending router files, but defer deployment until that notification. Continue
+publishing code, evidence, handoffs and the SAME existing shared memory to GitHub meanwhile.
+This changes deployment timing, not product rules or the required sync deploy checks.

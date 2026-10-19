@@ -150,6 +150,11 @@ class RiskCode(StrEnum):
     ROUTE_NO_ELIGIBLE_VENUE = "RISK.ROUTE_NO_ELIGIBLE_VENUE"
     ROUTE_DISLOCATED = "RISK.ROUTE_DISLOCATED"
     VENUE_STATE_UNKNOWN = "NTC.VENUE_STATE_UNKNOWN"
+    # Phase 4 plan amendments 8 and 9, appended without moving earlier catalogue members.
+    GUARD_UNAVAILABLE = "NTC.GUARD_UNAVAILABLE"
+    GUARD_BLOCKED = "NTC.GUARD_BLOCKED"
+    CEILING_HEADROOM = "RISK.CEILING_HEADROOM"
+    LIMIT_COIN_COLLATERAL = "RISK.LIMIT_COIN_COLLATERAL"
 
     @property
     def domain(self) -> CodeDomain:
@@ -194,6 +199,8 @@ _REJECT_OR_CLIP: Final = frozenset(
         RiskCode.LIMIT_MARGIN_BUDGET,
         RiskCode.VOLUME_TOO_LOW,
         RiskCode.DEPTH_TOO_THIN,
+        RiskCode.CEILING_HEADROOM,
+        RiskCode.LIMIT_COIN_COLLATERAL,
     }
 )
 _INFORMATION: Final = frozenset({RiskCode.SIZE_CLIPPED, RiskCode.DUPLICATE_INTENT})
@@ -332,5 +339,9 @@ _MESSAGES: Final = MappingProxyType(
         RiskCode.ROUTE_NO_ELIGIBLE_VENUE: "No exchange is eligible for this entry.",
         RiskCode.ROUTE_DISLOCATED: "The price on this exchange is too far from the signal price.",
         RiskCode.VENUE_STATE_UNKNOWN: "The state of this exchange account is not known.",
+        RiskCode.GUARD_UNAVAILABLE: "The guard snapshot is unavailable or too old.",
+        RiskCode.GUARD_BLOCKED: "The guard blocks new entries.",
+        RiskCode.CEILING_HEADROOM: "The guard headroom limit applies.",
+        RiskCode.LIMIT_COIN_COLLATERAL: "The separate coin collateral allowance applies.",
     }
 )

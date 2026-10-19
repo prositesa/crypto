@@ -34,14 +34,14 @@ from trader_domain.exchange_models import PositionDirection
 from trader_domain.guard_wire import (
     AuthorityKind,
     AuthoritySide,
+    CeilingKey,
     CeilingView,
     GlobalSteps,
-    PermissionState,
+    GuardFacts,
     PositionFact,
     RegisteredAuthority,
+    VenueGuardFacts,
     VenueSteps,
-    VenueSwitch,
-    VenueSwitchState,
     decode,
     encode,
 )
@@ -69,6 +69,8 @@ from trader_domain.risk_inputs import (
     CoinMatch,
     FundingSample,
     GuardLeverageBound,
+    GuardOrigin,
+    GuardSource,
     LiveAuthorization,
     RiskInputs,
     VenueActivationFacts,
@@ -252,7 +254,7 @@ def _case() -> tuple[
         venue_terms=None,
         engine_version="p4-r9",
         gate_policy=GatePolicy(
-            instrument_max_age_ns=10_000_000_000,
+            instrument_max_age_ns=120_000_000_000,
             depth_snapshot_max_age_ns=10_000_000_000,
             operating_max_age_ns=10_000_000_000,
             fee_max_age_ns=10_000_000_000,
@@ -379,6 +381,7 @@ def _management_case() -> tuple[
         policy_hash=policy.policy_hash,
         reservation_id=None,
         valid_until_utc_ns=answer.verdict.valid_until_utc_ns,
+        gates=evaluate_gates(intent, inputs, limits, current, policy),
     )
     protection = ApprovedProtectionIntent(
         intent_id=intent.intent_id,
@@ -598,16 +601,45 @@ def test_live_consent_binds_ceiling_hash_instead_of_current_working_limits() -> 
         update={"source": BracketSource.SIGNED_READ, "as_of_utc_ns": NOW_UTC_NS}
     )
     bound_hash = canonical_sha256(table.model_dump())
+    # An explicit synthetic safe-box client response, separate from the virtual producer.
     facts = replace(
-        policy.guard.venues[VenueId.BINANCE],
-        unrestored=False,
-        venue_switch=VenueSwitch(state=VenueSwitchState.STARTED, reason=None),
-        withdrawal_permission=PermissionState.OFF,
+        decode(VenueGuardFacts, wire.encode(samples.venue_guard_facts(quiet=True))),
+        equity_guard_usd=D(10000),
+        day_start_equity_usd=D(10000),
+        hwm_nav=D(1),
+        nav_units=D(10000),
+        headroom_daily_usd=D(1000),
+        headroom_drawdown_usd=D(1500),
+        headroom_fast_usd=D(200),
+        funding_reserve_usd=D(0),
+        permission_read_at_ns=NOW_UTC_NS,
     )
-    snapshot = replace(policy.guard, live_on=True, halt=False, venues={VenueId.BINANCE: facts})
+    snapshot = replace(
+        decode(GuardFacts, wire.encode(samples.guard_facts())),
+        venues={VenueId.BINANCE: facts},
+        headroom_total_usd=D(4000),
+        headroom_fast_total_usd=D(200),
+        open_count=0,
+        human_resumes=(),
+        registered_authorities={},
+        gap_exposure_usd=D(0),
+        headroom_gap_usd=D(4000),
+        release_suspect=None,
+        ceiling_set_sha256=policy.ceiling.sha256,
+        consent_id=LVA_ID,
+        facts_seq=policy.guard.facts_seq,
+        as_of_ns=NOW_UTC_NS,
+    )
     policy = replace(
         policy,
         guard=snapshot,
+        guard_origin=GuardOrigin(
+            book=RiskBook.LIVE,
+            source=GuardSource.SBOX_CLIENT,
+            virtual_account_hash=None,
+            canary_source=CanarySource.SBOX_LAST,
+            canary_other_venues=None,
+        ),
         guard_leverage=policy.guard_leverage.model_copy(update={"bracket_sha256": bound_hash}),
     )
     operating = inputs.venue_operating[0].model_copy(update={"live_lock_passed": True})
@@ -634,6 +666,7 @@ def test_live_consent_binds_ceiling_hash_instead_of_current_working_limits() -> 
                 "book": RiskBook.LIVE,
                 "inputs_hash": canonical_sha256(inputs.model_dump()),
                 "policy_hash": policy.policy_hash,
+                "gates": evaluate_gates(intent, inputs, limits, current, policy),
             }
         )
         provenance = answer.approval.provenance.model_copy(
@@ -860,8 +893,14 @@ def test_funding_intervals_and_payload_instrument_identity_are_required() -> Non
 def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget() -> None:
     intent, inputs, limits, current, derived, policy, answer = _case()
     assert policy.guard is not None
+    assert policy.ceiling is not None
     assert answer.approval is not None
     assert answer.approval.provenance is not None
+    assert answer.verdict.approved_notional_usd is not None
+    assert inputs.markets[0].mark is not None
+    index = inputs.markets[0].mark.index_price
+    equity = D(100000)
+    current = state(equity=equity, now_ns=NOW_UTC_NS)
     inverse = make_coin_m_spec()
     coin = make_pool(
         venue=ContractVenue.COIN_M,
@@ -870,7 +909,13 @@ def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget()
         margin_balance=D("0.2"),
         available_balance=D("0.2"),
     )
-    account = inputs.accounts[0].model_copy(update={"pools": (*inputs.accounts[0].pools, coin)})
+    stable_balance = equity - coin.wallet_balance * index
+    stable = make_pool(
+        wallet_balance=stable_balance,
+        margin_balance=stable_balance,
+        available_balance=stable_balance,
+    )
+    account = inputs.accounts[0].model_copy(update={"pools": (stable, coin)})
     reserve = make_reservation(
         symbol=inverse.symbol,
         venue=inverse.venue,
@@ -888,7 +933,7 @@ def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget()
             "markets": (*inputs.markets, make_market(inverse.symbol, inverse.venue)),
             "reservations": (reserve,),
         }
-    )
+    ).canonical_snapshot()
     derived = replace(
         derived,
         instruments=(
@@ -909,26 +954,68 @@ def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget()
             ),
         ),
     )
-    assert inputs.markets[0].mark is not None
     # The undispatched inverse LONG lowers the pool's worst stop to 60,000.
-    # Its K is over $4,500, far beyond the $49 trade budget; its own W is only ~$38.
-    k = D("0.2") * (inputs.markets[0].mark.index_price - D(60000)) * D("1.002")
+    # Its K is over $4,500, far beyond the $490 trade budget; its own W is only ~$38.
+    k = D("0.2") * (index - D(60000)) * D("1.002")
     assert k > D(4000)
     snapshot = policy.guard
     assert snapshot is not None
-    for total, expected in ((D(10000), True), (k / 2, False)):
-        changed = replace(snapshot, headroom_total_usd=total)
-        policy = replace(policy, guard=changed)
+    steps = PaperSteps(
+        venues={VenueId.BINANCE: snapshot.venues[VenueId.BINANCE].steps}, fast=snapshot.steps
+    )
+    total_loss = policy.ceiling.values[CeilingKey.TOTAL_LOSS]
+    assert isinstance(total_loss, D)
+    for facts_seq, (total, expected) in enumerate(((D(10000), True), (k / 2, False)), start=2):
+        # Historical reference capital controls the lifetime-loss headroom. The
+        # undispatched reservation stays outside the published virtual account.
+        changed, origin = paper_guard_snapshot(
+            PaperAccount(
+                book=RiskBook.PAPER,
+                venues=(
+                    PaperVenueAccount(
+                        venue=VenueId.BINANCE,
+                        pools=tuple(
+                            PaperPool(
+                                pool_id=f"{pool.venue.value}:{pool.asset}",
+                                wallet_balance=pool.wallet_balance,
+                                margin_balance=pool.margin_balance,
+                                usd_price=index if pool.asset == "BTC" else D(1),
+                                coin_collateral=pool.asset == "BTC",
+                            )
+                            for pool in account.pools
+                        ),
+                        positions=(),
+                        pending_entries=(),
+                        day_start_equity_usd=equity,
+                        hwm_nav=D(1),
+                        nav_units=equity,
+                        reference_capital_usd=(equity - total) / (1 - total_loss),
+                        fast_realized_pnl_usd=D(0),
+                    ),
+                ),
+                as_of_ns=NOW_UTC_NS,
+                facts_seq=facts_seq,
+            ),
+            policy.ceiling,
+            steps,
+            None,
+            canary_source=CanarySource.UNAVAILABLE,
+            canary_other_venues=None,
+        )
+        policy = replace(policy, guard=changed, guard_origin=origin)
         verdict = answer.verdict.model_copy(
             update={
                 "inputs_hash": canonical_sha256(inputs.model_dump()),
                 "derived_hash": derived.derived_hash,
                 "policy_hash": policy.policy_hash,
+                "approved_notional_fraction": answer.verdict.approved_notional_usd / equity,
+                "gates": evaluate_gates(intent, inputs, limits, current, policy),
             }
         )
         provenance = answer.approval.provenance.model_copy(
             update={
                 "guard_snapshot_sha256": sha256(encode(changed)).hexdigest(),
+                "guard_facts_seq": changed.facts_seq,
             }
         )
         approval = answer.approval.model_copy(

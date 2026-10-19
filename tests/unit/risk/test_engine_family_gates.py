@@ -192,7 +192,7 @@ def test_unknown_and_ambiguous_tradfi_sessions_are_closed(kind: str) -> None:
     elif kind == "gap":
         sessions = (regular.model_copy(update={"start_ms": now + 1}),)
     else:
-        sessions = (regular, regular.model_copy(update={"end_ms": now + 1000}))
+        sessions = (regular.model_copy(update={"end_ms": now + 1000}), regular)
     market = market.model_copy(
         update={
             "sessions": sessions,

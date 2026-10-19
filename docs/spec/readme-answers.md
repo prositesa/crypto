@@ -372,3 +372,28 @@ Champion/Challenger promotion. Complete existing in-progress phase gates and rep
 the observed bottleneck first; the request does not waive testing, authorize real-money
 experimentation or replace router-only Linux operation. Examples such as three losses,
 three-to-five repeats or several hours are not chosen numeric production defaults.
+
+## 2026-10-19 — Scrutinize additional bot advice, Polymarket and the CPI narrative
+
+The user asks to compare the supplied third-party advice with actual implemented code,
+identify useful possible additions, examine the alleged193k Polymarket profit and the
+last-two-minutes BTC5m strategy, and scrutinize the pasted CPI essay. This is scrutiny
+and research within the SAME ongoing project; the existing179-group implementation
+request continues in its owning phases. A feature name, collector, plan or library is
+not evidence of an integrated strategy, profitable execution or accepted live service.
+
+Preserve findings/source pins in `.cache/p4-impl/user-advice-20261019/`: foundations
+and data-strategy source audits, primary-source fact-check and independent read review.
+Separate mathematical examples from backtests and unverified profit anecdotes. The
+current product scope remains Binance/Bybit/OKX/Kraken futures with router-only Linux
+runtime. Evaluating Polymarket does not add binary contracts, an execution adapter,
+wallet/DeFi transfers or live-money experimentation. Suggested packages are candidates
+for evidence-based Lab work, not an instruction to install them or adopt RL automatically.
+
+The advice's20% is a fee-to-expected-profit ratio,70% is API limit utilization and10M
+is24h USD volume;2–5x leverage and a2x-cost profit condition are also proposals.
+None becomes a new production default. Correct a shorthand audit misinterpretation
+in the same existing artifact, preserve its original bytes, and do not record unrelated
+20%drawdown/70%confidence/10minute cooldown claims as the user's decisions. Existing
+governed limits, hard vetoes, validation/promotion, secret handling and explicit LIVE
+requirements remain; no claim of guaranteed growth or returns is adopted.

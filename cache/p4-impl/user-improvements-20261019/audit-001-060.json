@@ -4,687 +4,7 @@
   "captured_utc": "2026-10-19T15:41:48.045031+00:00",
   "request_sha256": "6639153033f642f117e11cbc28782424488ae4a98a5839f3a008a3ada6d7158c",
   "scope": "Read-only001-060 audit, absent036 preserved; no tests rerun, provider/router operations or product changes.",
-  "draft": true,
-  "anchors": {
-    "critique": {
-      "path": "src/trader_domain/brain_outputs.py",
-      "line": 749,
-      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
-      "kind": "implementation",
-      "note": "Required assumptions/counterevidence/wrong-thesis/overconfidence/loss-revenge fields; schema is not semantic review."
-    },
-    "decision": {
-      "path": "src/trader_domain/brain_outputs.py",
-      "line": 849,
-      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
-      "kind": "implementation",
-      "note": "Typed conditional decision, reasons, bull/bear, confidence and requested sizing."
-    },
-    "advice": {
-      "path": "src/trader_domain/brain_outputs.py",
-      "line": 664,
-      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
-      "kind": "implementation",
-      "note": "Counterevidence, scenarios, objection and portfolio-effect contracts."
-    },
-    "trigger": {
-      "path": "src/trader_domain/brain_outputs.py",
-      "line": 795,
-      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
-      "kind": "implementation",
-      "note": "Closed price/volume/BTC/funding/time-window grammar; no runtime trigger runner."
-    },
-    "ensemble": {
-      "path": "src/trader_domain/brain_ensemble.py",
-      "line": 1129,
-      "sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8",
-      "kind": "implementation",
-      "note": "Pure required-role/quorum logic."
-    },
-    "veto": {
-      "path": "src/trader_domain/brain_ensemble.py",
-      "line": 1182,
-      "sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8",
-      "kind": "implementation",
-      "note": "Advisory Risk veto distinct from deterministic Risk Engine."
-    },
-    "debateout": {
-      "path": "src/trader_domain/brain_ensemble.py",
-      "line": 1257,
-      "sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8",
-      "kind": "implementation",
-      "note": "Role votes and veto provenance retained in pure outcome."
-    },
-    "calibration": {
-      "path": "src/trader_domain/brain_calibration.py",
-      "line": 303,
-      "sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
-      "kind": "implementation",
-      "note": "Evidence-gated pure calibration; identity/prior when unsupported."
-    },
-    "skill": {
-      "path": "src/trader_domain/brain_weights.py",
-      "line": 395,
-      "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
-      "kind": "implementation",
-      "note": "Pure provider skill weights, exclusion and bounded updates."
-    },
-    "score": {
-      "path": "src/trader_domain/brain_scoring.py",
-      "line": 626,
-      "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
-      "kind": "implementation",
-      "note": "Stated-versus-realized confidence on resolved rows."
-    },
-    "regime": {
-      "path": "src/trader_domain/brain_targets.py",
-      "line": 242,
-      "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
-      "kind": "implementation",
-      "note": "Trend UP/RANGE/DOWN crossed with volatility; not full regime engine."
-    },
-    "labels": {
-      "path": "src/trader_domain/brain_targets.py",
-      "line": 886,
-      "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
-      "kind": "implementation",
-      "note": "Hypothetical barrier labels with gap/late/no-lookahead rules; not actual fills."
-    },
-    "quality": {
-      "path": "src/trader_domain/market_quality.py",
-      "line": 2167,
-      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
-      "kind": "implementation",
-      "note": "Quality gate necessary but insufficient for risk/depth acceptance."
-    },
-    "qualitystruct": {
-      "path": "src/trader_domain/market_quality.py",
-      "line": 1693,
-      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
-      "kind": "implementation",
-      "note": "Cross-source consistency/outlier checks, not spoofing inference."
-    },
-    "orderbook": {
-      "path": "src/trader_domain/order_book.py",
-      "line": 116,
-      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
-      "kind": "implementation",
-      "note": "Sequence/snapshot join and DESYNC machinery."
-    },
-    "correlation": {
-      "path": "src/trader_domain/risk_stats.py",
-      "line": 799,
-      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
-      "kind": "implementation",
-      "note": "Conservative aligned correlation and missing-data groups."
-    },
-    "cvar": {
-      "path": "src/trader_domain/risk_stats.py",
-      "line": 1234,
-      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
-      "kind": "implementation",
-      "note": "Aggregate conservative CVaR budget math."
-    },
-    "stress": {
-      "path": "src/trader_domain/risk_stats.py",
-      "line": 1465,
-      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
-      "kind": "implementation",
-      "note": "Current-book stress loss; not strategy-promotion crash campaign."
-    },
-    "beta": {
-      "path": "src/trader_domain/risk_stats.py",
-      "line": 735,
-      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
-      "kind": "implementation",
-      "note": "Pure beta; no strategy alpha/net-return attribution pipeline."
-    },
-    "kelly": {
-      "path": "src/trader_domain/risk_sizing.py",
-      "line": 412,
-      "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
-      "kind": "implementation",
-      "note": "Net-R evidence ladder, downward clamp and bounded periodic increase."
-    },
-    "lcb": {
-      "path": "src/trader_domain/risk_sizing.py",
-      "line": 307,
-      "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
-      "kind": "implementation",
-      "note": "Closed-net-R lower-bound sizing, not candidate uncertainty model."
-    },
-    "brakes": {
-      "path": "src/trader_domain/risk_sizing.py",
-      "line": 522,
-      "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
-      "kind": "implementation",
-      "note": "Loss-streak/day/drawdown/resume brakes."
-    },
-    "riskfraction": {
-      "path": "src/trader_domain/risk_sizing.py",
-      "line": 606,
-      "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
-      "kind": "implementation",
-      "note": "Requested/Kelly/hard cap minimum times non-increasing factors."
-    },
-    "reentry": {
-      "path": "src/trader_domain/risk_sizing.py",
-      "line": 1108,
-      "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
-      "kind": "implementation",
-      "note": "Loss-window size cap, not changed-market-condition requirement."
-    },
-    "add": {
-      "path": "src/trader_domain/risk_sizing.py",
-      "line": 1145,
-      "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
-      "kind": "implementation",
-      "note": "Loss-side ADD refusal, not confirmation-based staged-entry policy."
-    },
-    "cost": {
-      "path": "src/trader_domain/risk_sizing.py",
-      "line": 696,
-      "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
-      "kind": "implementation",
-      "note": "Fee/stop sanity math, not full net EV/opportunity-cost model."
-    },
-    "liqsize": {
-      "path": "src/trader_domain/risk_evaluate.py",
-      "line": 2158,
-      "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
-      "kind": "implementation",
-      "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
-    },
-    "funding": {
-      "path": "src/trader_domain/risk_ceilings.py",
-      "line": 343,
-      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
-      "kind": "implementation",
-      "note": "Projected funding coverage fence; no holding-policy exit."
-    },
-    "gates": {
-      "path": "src/trader_domain/risk_evaluate.py",
-      "line": 1105,
-      "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
-      "kind": "implementation",
-      "note": "Pure required quality/source/account/guard/session admission."
-    },
-    "rawconfidence": {
-      "path": "src/trader_domain/risk_intent.py",
-      "line": 332,
-      "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
-      "kind": "implementation",
-      "note": "Raw confidence intentionally never used as measured sizing evidence."
-    },
-    "riskstate": {
-      "path": "src/trader_domain/risk_state.py",
-      "line": 89,
-      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
-      "kind": "implementation",
-      "note": "Loss/outage/AI/exchange/liquidation/user trip categories."
-    },
-    "trips": {
-      "path": "src/trader_domain/risk_state.py",
-      "line": 817,
-      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
-      "kind": "implementation",
-      "note": "Pure transition/kill-command generation, not order execution."
-    },
-    "reduce": {
-      "path": "src/trader_domain/risk_state.py",
-      "line": 426,
-      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
-      "kind": "implementation",
-      "note": "Trips block increases without blocking necessary reductions."
-    },
-    "record": {
-      "path": "src/trader_domain/risk_records.py",
-      "line": 404,
-      "sha256": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
-      "kind": "implementation",
-      "note": "Sealed intent/verdict record; durable integration remains R11."
-    },
-    "changes": {
-      "path": "src/trader_domain/risk_records.py",
-      "line": 282,
-      "sha256": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
-      "kind": "implementation",
-      "note": "Limit-change schema, not full executed-policy/outcome lifecycle."
-    },
-    "book": {
-      "path": "src/trader_domain/risk_intent.py",
-      "line": 131,
-      "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
-      "kind": "implementation",
-      "note": "Distinct book enum, not runtime accounting/performance separation."
-    },
-    "livecap": {
-      "path": "src/trader_domain/risk_book.py",
-      "line": 479,
-      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
-      "kind": "implementation",
-      "note": "Controlled-LIVE capital-base cap, not promotion/authorization controller."
-    },
-    "execstub": {
-      "path": "src/trader/execution/__init__.py",
-      "line": 4,
-      "sha256": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9",
-      "kind": "missing_runtime_boundary",
-      "note": "Execution/OMS/Guard docstring-only skeleton."
-    },
-    "intelstub": {
-      "path": "src/trader/intel/__init__.py",
-      "line": 4,
-      "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
-      "kind": "missing_runtime_boundary",
-      "note": "Intel/OppEngine docstring-only package."
-    },
-    "learnstub": {
-      "path": "src/trader/learn/__init__.py",
-      "line": 4,
-      "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
-      "kind": "missing_runtime_boundary",
-      "note": "Learn/LabCtl/Promo docstring-only skeleton."
-    },
-    "labstub": {
-      "path": "src/trader_lab/__init__.py",
-      "line": 4,
-      "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24",
-      "kind": "missing_runtime_boundary",
-      "note": "Lab worker docstring-only skeleton."
-    },
-    "paperstub": {
-      "path": "src/trader/adapters/paper/__init__.py",
-      "line": 4,
-      "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
-      "kind": "missing_runtime_boundary",
-      "note": "PaperBroker skeleton; historical SHADOW wording adds no mode."
-    },
-    "agentstub": {
-      "path": "src/trader/agent/__init__.py",
-      "line": 4,
-      "sha256": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
-      "kind": "missing_runtime_boundary",
-      "note": "Scheduler/provider/router runtime skeleton."
-    },
-    "providerstub": {
-      "path": "src/trader_harness/providers/claude/__init__.py",
-      "line": 4,
-      "sha256": "896ed903a264bad8196d43e7a802029b11ec289da17c3435563b654005c8ccf5",
-      "kind": "missing_runtime_boundary",
-      "note": "Actual provider remains skeleton; parsers do not prove integration."
-    },
-    "learnplan": {
-      "path": ".cache/learning-design/PLAN.md",
-      "line": 1346,
-      "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
-      "kind": "plan_only",
-      "note": "Planned memory/autopsy/lessons/reports, not executable proof."
-    },
-    "adaptplan": {
-      "path": ".cache/learning-design/PLAN.md",
-      "line": 1171,
-      "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
-      "kind": "plan_only",
-      "note": "Planned regime/execution/symbol decay watch."
-    },
-    "promoplan": {
-      "path": ".cache/learning-design/PLAN.md",
-      "line": 1417,
-      "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
-      "kind": "plan_only",
-      "note": "Planned promotion; new return AND drawdown requirement must amend old tolerance."
-    },
-    "shadowplan": {
-      "path": ".cache/learning-design/PLAN.md",
-      "line": 1272,
-      "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
-      "kind": "plan_only",
-      "note": "Planned no-money shadow comparison under PAPER infrastructure."
-    },
-    "regimeplan": {
-      "path": ".cache/p10-design/PLAN.md",
-      "line": 1226,
-      "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
-      "kind": "plan_only",
-      "note": "Planned broad features/regime/ranking."
-    },
-    "manageplan": {
-      "path": ".cache/p10-design/PLAN.md",
-      "line": 1920,
-      "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
-      "kind": "plan_only",
-      "note": "Planned position/funding/protection management."
-    },
-    "execplan": {
-      "path": ".cache/p5-design/PLAN.md",
-      "line": 1505,
-      "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
-      "kind": "plan_only",
-      "note": "Planned order tools/slippage/failover."
-    },
-    "paperplan": {
-      "path": ".cache/p5-design/PLAN.md",
-      "line": 1540,
-      "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
-      "kind": "plan_only",
-      "note": "Planned realistic paper fills/fees/rejects/latency."
-    },
-    "labplan": {
-      "path": ".cache/p12-design/PLAN.md",
-      "line": 1108,
-      "sha256": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
-      "kind": "plan_only",
-      "note": "Planned walk-forward/cost/stress/regime validation."
-    },
-    "tquality": {
-      "path": "tests/unit/domain/test_market_quality_rules.py",
-      "line": 773,
-      "sha256": "1a8fd4132cc379f2f2bec6bd022221c0c58655e6a58d6fbfa5c5ef8c8fefbd97",
-      "kind": "test_source_read_not_rerun",
-      "note": "Immediate structural-fault control."
-    },
-    "tqualityout": {
-      "path": "tests/unit/domain/test_market_quality_rules.py",
-      "line": 870,
-      "sha256": "1a8fd4132cc379f2f2bec6bd022221c0c58655e6a58d6fbfa5c5ef8c8fefbd97",
-      "kind": "test_source_read_not_rerun",
-      "note": "Source-outlier attribution control."
-    },
-    "tgate": {
-      "path": "tests/integration/risk/test_replay_gates.py",
-      "line": 245,
-      "sha256": "4edf7fd646069e07498d9541173aea357f3dca29f8e730d200fee0c4fe6c7708",
-      "kind": "test_source_read_not_rerun",
-      "note": "Real Phase3 judgment-time integration forbids lookahead."
-    },
-    "toutput": {
-      "path": "tests/unit/brain/test_outputs.py",
-      "line": 864,
-      "sha256": "541af944e8713e2b01e9ad090b3bd385455e421d9669e13095b9d4dd6c05580a",
-      "kind": "test_source_read_not_rerun",
-      "note": "Schema/pack grounding."
-    },
-    "tveto": {
-      "path": "tests/unit/brain/test_ensemble.py",
-      "line": 873,
-      "sha256": "261a9e54396edc9f84fdaaa2d246f98abf30b94b946890bd258a9d4853608ccf",
-      "kind": "test_source_read_not_rerun",
-      "note": "Direct advisory veto."
-    },
-    "tquorum": {
-      "path": "tests/unit/brain/test_ensemble.py",
-      "line": 783,
-      "sha256": "261a9e54396edc9f84fdaaa2d246f98abf30b94b946890bd258a9d4853608ccf",
-      "kind": "test_source_read_not_rerun",
-      "note": "Missing mandatory role gives no decision."
-    },
-    "tregime": {
-      "path": "tests/unit/brain/test_targets.py",
-      "line": 130,
-      "sha256": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6",
-      "kind": "test_source_read_not_rerun",
-      "note": "Existing literal v0 regime cases."
-    },
-    "tlabel": {
-      "path": "tests/unit/brain/test_targets.py",
-      "line": 579,
-      "sha256": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6",
-      "kind": "test_source_read_not_rerun",
-      "note": "Gapped hypothetical path remains void."
-    },
-    "tcal": {
-      "path": "tests/unit/brain/test_calibration.py",
-      "line": 149,
-      "sha256": "c88ead26f52dc542054ff4823eff359f6da37c409041a940c198069a7c8128a0",
-      "kind": "test_source_read_not_rerun",
-      "note": "Calibration identity control."
-    },
-    "tweight": {
-      "path": "tests/unit/brain/test_weights.py",
-      "line": 158,
-      "sha256": "fa8de0e964f6013f8626ce79fa5f5f1948728afad3ec5fffb7865cd4e89fd9a5",
-      "kind": "test_source_read_not_rerun",
-      "note": "Skill-exclusion control."
-    },
-    "tcorr": {
-      "path": "tests/unit/risk/test_portfolio_correlation.py",
-      "line": 96,
-      "sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec",
-      "kind": "test_source_read_not_rerun",
-      "note": "Fifth correlated position rejection."
-    },
-    "tliq": {
-      "path": "tests/unit/risk/test_engine_execution_caps.py",
-      "line": 342,
-      "sha256": "5cf2d6caf1b077fb2b31d372f0a02a2a224d3a84ee40edec049c80e282b230b4",
-      "kind": "test_source_read_not_rerun",
-      "note": "Measured impact only lowers size."
-    },
-    "tkelly": {
-      "path": "tests/unit/risk/test_sizing.py",
-      "line": 319,
-      "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
-      "kind": "test_source_read_not_rerun",
-      "note": "Bounded evidence-based growth."
-    },
-    "tnoedge": {
-      "path": "tests/unit/risk/test_sizing.py",
-      "line": 256,
-      "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
-      "kind": "test_source_read_not_rerun",
-      "note": "No-edge LIVE refusal."
-    },
-    "treentry": {
-      "path": "tests/unit/risk/test_sizing.py",
-      "line": 821,
-      "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
-      "kind": "test_source_read_not_rerun",
-      "note": "Loss re-entry cap."
-    },
-    "tstop": {
-      "path": "tests/unit/risk/test_engine_rules.py",
-      "line": 55,
-      "sha256": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
-      "kind": "test_source_read_not_rerun",
-      "note": "Protection remains available without entry analytics."
-    },
-    "ttrip": {
-      "path": "tests/unit/risk/test_kill_switch.py",
-      "line": 56,
-      "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
-      "kind": "test_source_read_not_rerun",
-      "note": "Trips allow reductions, block increases."
-    },
-    "trecord": {
-      "path": "tests/unit/risk/test_records.py",
-      "line": 227,
-      "sha256": "2c43e94b54c5c6b6157a9af9424a98e9e6b00e98d51dab0e92875223ff4f4e49",
-      "kind": "test_source_read_not_rerun",
-      "note": "Tampered audit record breaks integrity."
-    }
-  },
-  "requirements": {
-    "001": "Each decision has measurable confidence, primary reasons and explicit assumptions; mandatory pre-entry self-critique checks data sufficiency, bias and opposing scenario; retain the alternative decision; refuse critical missing data; expose and use Bull/Bear/Risk/Portfolio disagreement.",
-    "002": "Stronger spike/gap/broken-book/fake-update filtering; regimes cover trend, volatility, liquidity, correlation and liquidation pressure; explicitly weighted volume/flow/derivatives/funding/open-interest confirmation; continuously score source quality and downweight weak sources; per-symbol24h liquidity map.",
-    "003": "Measure actual versus expected slippage per trade; defer/cancel entry after sudden spread/depth deterioration; choose Market/Limit/IOC by current conditions; treat rejects/exchange latency as risk; realistic Paper/Lab fees, funding, slippage and partial rejects.",
-    "004": "Correlation-aware risk allocation; survival sizing after loss runs; risk-adjusted return, maximum drawdown, time-under-water and funding-drag evaluation; explicit aggregate risk budget; moderate-growth versus capital-protection posture driven by performance/regime.",
-    "005": "Honest autopsy of recurring errors and missed opportunities; retrieve similar lessons before final entry; require after-cost/funding walk-forward edge for promotion; Champion/Challenger must improve return and drawdown; store falsified hypotheses.",
-    "006": "Separate Backtest/Paper/Live results; expectancy, profit factor, Sharpe/Sortino, drawdown, recovery and after-cost/funding edge dashboard; reject/downweight strategies below minimum net expectancy; test stability across regimes and reject lucky-window promotion.",
-    "007": "Survive internet interruption, client sleep and data delay while protecting positions; continuously expose data/connection/position/protection health; circuit breakers for extreme volatility, broken data, repeated errors and liquidations; quickly detect unprotected positions; explicit tested emergency paths.",
-    "008": "Diverse opportunity candidates; research current liquidation/funding-chase/thin-liquidity failure patterns; systematic Lab experiments before promotion; controlled policy A/B instead of random changes.",
-    "009": "Explain entry, size and exit after execution; dashboard confidence/regime/risk/slippage/funding/linked lessons; audit every policy/limit change and later outcome; clean manual stop/reduce/cancel without state corruption.",
-    "010": "Suggested execution priority: net-cost/funding evaluation; execution/slippage; regime detection; mandatory reusable lessons; circuit breakers/resilience; correlation allocation; stricter Champion/Challenger promotion.",
-    "011": "Choose the best execution window within a signal; avoid imminent high-impact events absent demonstrated event edge; learn24h timing performance per strategy from liquidity/volatility.",
-    "012": "Do not treat correlated trades as independent; calculate effective correlation-adjusted risk; reduce size for common direction/factor concentration.",
-    "013": "Separate short-hours/days market memory from long event/funding-pattern memory; retrieve comparable historical states and outcomes.",
-    "014": "Reject cosmetic confidence with poor data, edge consumed by fees/funding/slippage, or high randomness; record every refusal and reason for learning.",
-    "015": "Bear must attack the thesis with strong counterarguments before entry; failed adversarial review leads to NO_TRADE or smaller permitted size.",
-    "016": "Quantify uncertainty; high uncertainty reduces size, waits for confirmation or returns NO_TRADE.",
-    "017": "Separate directional, mean-reversion, liquidity/execution, event/news, statistical and funding edge classes with distinct rules and evaluation.",
-    "018": "Layered partial targets, protection, momentum-expiry, regime and funding exits; learn whether early exits helped or lost opportunity.",
-    "019": "Conservative dynamic allocation rises only after stable performance, falls quickly after deterioration and retains a growth ceiling.",
-    "020": "Detect behavioral drift such as excessive trading, unusual sizes or new loss patterns; alert/reduce activity.",
-    "021": "Allocate only a very small risk slice to new micro-experiments; retain the rest for validated policies; gradual promotion requires observed success.",
-    "022": "Immediate per-trade decision/execution/slippage/funding/plan review plus deeper grouped review; lessons become future rules or warnings.",
-    "023": "Use multiple officially available model providers; detect provider deterioration or changed behavior and reduce dependence.",
-    "024": "Predefine partial/full stops for data decay, rejects, slippage drift, repeated logic errors and extreme liquidations; stop proactively.",
-    "025": "Operating priority is survival first, honest measurement second, growth third; reject improvements that violate that order.",
-    "026": "Size reflects signal quality, current liquidity and expected slippage, always inside hard limits.",
-    "027": "Manage trade sequences: tighten entry/reduce size after loss runs; prevent excessive size/confidence after win runs; three losses is an example, not a chosen constant.",
-    "028": "Detect noisy directionless24h conditions; reduce/stop activity; distinguish useful volatility from randomness.",
-    "029": "Numerically price uncertainty into size and the minimum required expected edge.",
-    "030": "Monitor continuing net expectancy after costs/funding; reduce allocation or review a decaying edge.",
-    "031": "Evaluate entry and continued holding separately; exit when the thesis disappears or funding destroys viability.",
-    "032": "Before entry include fees, expected funding, expected slippage and opportunity cost; refuse insufficient net edge.",
-    "033": "Prevent rapid arbitrary re-entry after a loss; allow only on materially changed conditions.",
-    "034": "Classify entry, exit, execution and data errors separately, with distinct remedies.",
-    "035": "Regime selects trend-only or range-only strategies; prohibit mismatched tools without evidence.",
-    "037": "Stress promotion candidates against price gaps, vanished liquidity, funding shocks, loss runs and liquidation waves.",
-    "038": "After NO_TRADE or exit, record counterfactual opposite-action outcomes without risking capital, for bias-aware learning.",
-    "039": "Start with permitted base conviction; add only after further independent confirmations, rather than one-shot concentration.",
-    "040": "Increase caution after unusually strong performance; prevent post-profit overconfidence.",
-    "041": "Composite visible health covers data, execution, edge, behavior and risk; low health activates defensive posture.",
-    "042": "Identify anomalous/nonrepresentative/noisy periods unsuitable for policy learning; prevent harmful updates from them.",
-    "043": "Accumulate confirmations over time and multiple timeframes before declaring a signal mature.",
-    "044": "Per-symbol dynamic24h liquidity cost affects entry rejection and sizing.",
-    "045": "Detect structural breaks; temporarily suspend stale strategies and require reassessment.",
-    "046": "Maintain a live opposing scenario for each open trade; prepare exit when it outweighs the hold thesis.",
-    "047": "Separate market-beta returns from genuine alpha; reduce strategies dependent only on a rising market.",
-    "048": "Context-specific memories for trend, volatility, liquidation, funding and weak-liquidity regimes.",
-    "049": "Measure both forgone winners and losses avoided by refusals; balance overcaution and greed from data.",
-    "050": "Funding exposure affects entry and continued holding; reduce/exit when funding is no longer viable.",
-    "051": "Detect revenge trading, profit chasing and unjustified size increases; impose temporary cooling.",
-    "052": "Evaluate early/late entry and exit timing per strategy and improve systematically.",
-    "053": "Seek genuinely low-correlated strategies/symbols and independent edge sources.",
-    "054": "Reject policies fragile to realistic delayed information, including minutes of delay.",
-    "055": "Promotion proceeds Lab, sufficient Paper, very small qualified Live, then evidence-based expansion; explicit kill criteria at every stage.",
-    "056": "Detect AI-provider risk/refusal/confidence behavioral drift; downweight or tighten acceptance.",
-    "057": "Evaluate directional, liquidity, funding, correlation, execution and data risk together.",
-    "058": "Orderly withdrawal reduces size, closes weaker positions first, retains protection and then stops.",
-    "059": "Compare deployed policy with a no-money shadow policy before replacing it.",
-    "060": "Every complexity increase must demonstrate net-cost improvement; remove additions without benefit.",
-    "061": "Periodically assess liquidity, funding, upcoming events and allowed risk; set aggressive/normal/defensive posture within hard limits.",
-    "062": "Bound decision/model/data resource consumption; resource exhaustion or excess low-quality decisions triggers economical activity with higher selectivity.",
-    "063": "Detect synchronized signals caused by one common factor; avoid fake diversification.",
-    "064": "Each signal has a lifetime; delay or changed context invalidates stale opportunities before execution.",
-    "065": "Immediately review discipline after major moves, liquidation or funding changes and retain event-linked lessons.",
-    "066": "Explicit aggregate open unrealized-loss ceiling triggers orderly reduction, even if individual positions are within their stops.",
-    "067": "Distinguish planned gains from lucky news/liquidation windfalls; lucky gains are weak promotion evidence.",
-    "068": "Require demonstrated improvement before admitting a new rule/model; reject unsupported complexity.",
-    "069": "Persistent slippage deterioration signals execution/market risk and triggers smaller size, different order style or less activity.",
-    "070": "Per-symbol behavior profile records movement, misleading signals, levels, liquidations and funding for decisions.",
-    "071": "Test policies under deliberately incomplete data; avoid dependence on perfect data while refusing critically missing inputs.",
-    "072": "Time-based exit frees capital when expected movement fails to arrive within its strategy window.",
-    "073": "Measure both hesitation-related missed opportunities and premature weak entries; calibrate thresholds from evidence.",
-    "074": "Do not rapidly scale a newly successful strategy; exceptional early success requires additional observation.",
-    "075": "Monitor poor repeated final decisions that disregard Risk/Bear; adjust advisory weighting/consensus without overriding hard Risk veto.",
-    "076": "Map historical weak contexts such as poor liquidity, extreme funding/volatility/correlation and major events; tighten/reduce accordingly.",
-    "077": "Methodical portfolio risk rebalancing corrects drift without uncontrolled position growth.",
-    "078": "Track each open trade hypothesis; immediately review a falsified premise even before stop price.",
-    "079": "Separate research-only operation collects/tests without trading after losses or unexplained markets.",
-    "080": "Keep only improvements that improve net performance, reduce failure probability or stabilize behavior; prefer few effective ideas.",
-    "081": "Per-symbol historically weak-liquidity hours require smaller size/stricter entry; expand only as depth/execution stability improves.",
-    "082": "Detect rapidly disappearing/repeated bait liquidity and reduce reliance on unreliable displayed depth.",
-    "083": "Hold decisions account for imminent funding, event and violent-move risk separately from entry.",
-    "084": "Temporarily suspend a repeatedly losing scenario; three-to-five repeats is an example, not a fixed production threshold.",
-    "085": "Match order aggressiveness/speed to signal urgency and liquidity; avoid unnecessary aggressive execution.",
-    "086": "Cap the number of correlated positions even when every individual trade meets its limit.",
-    "087": "Evaluate whether partial exits improve total return; learn scale-out policy rather than blindly fixing it.",
-    "088": "Continuously compare Paper versus Live slippage/reject/funding/timing behavior; reduce/recalibrate material divergence.",
-    "089": "Cancel/modify stale pending orders after their decision context changes.",
-    "090": "Per-trade execution-quality score covers price, latency, slippage and plan compliance; repeated poor execution lowers symbol/order-style confidence.",
-    "091": "Explicit gap/jump/liquidation rules determine stop handling and full thesis reassessment.",
-    "092": "Require stronger net edge and less activity when volatility, thin liquidity, funding or liquidations make mistakes costlier.",
-    "093": "Record near-entry opportunities blocked by one condition and evaluate whether the filter saved losses or missed winners.",
-    "094": "After a configurable win sequence apply stricter size/entry review; prevent inflated confidence.",
-    "095": "Prioritize symbols with demonstrated system skill; downweight or safely test weaker ones.",
-    "096": "Regularly simulate data outages, order delay, mass rejects, violent moves and funding jumps; measure orderly emergency behavior.",
-    "097": "Respect simultaneous short/medium temporal risk budgets, including recent24–72h consumption.",
-    "098": "ADD requires stricter admission than initial entry for losing or winning positions; never compound a bad trade into catastrophe.",
-    "099": "Continuously score health of the original trade reason; missing rationale favors exit even if price has not hit a stop.",
-    "100": "Periodic honest operational review states successes, drift, next controlled changes and frozen policies.",
-    "101": "Before holding through the next funding event, assess its expected cost versus edge; reduce/exit/refuse when costly.",
-    "102": "Detect funding-chase price moves driven by extreme funding and avoid blindly following the crowd.",
-    "103": "Per-symbol hourly liquidity/depth map drives size and entry conditions.",
-    "104": "Use price/open-interest expansion or contraction as confirming/refuting context.",
-    "105": "Early accelerating liquidation pressure raises caution, reduces size or defers entry.",
-    "106": "Recently listed symbols receive smaller size, stricter admission and longer observation until mature.",
-    "107": "Keep directional and funding strategies distinct with separate rules and performance attribution.",
-    "108": "Extreme volatility automatically reduces aggregate allowed exposure inside hard limits.",
-    "109": "Track cumulative position funding versus achieved price return and revisit superficially profitable but net-losing holds.",
-    "110": "Measure stress correlation, not just calm averages; allocate for correlated downside.",
-    "111": "Sudden spread widening has explicit wait/IOC/cancel rules based on order safety and validity.",
-    "112": "Immediate post-liquidation-wave autopsy assesses discipline, slippage and poor signals.",
-    "113": "Cap the speed of exposure growth on any symbol despite strong recent performance.",
-    "114": "Separate strategy performance in calm and violent regimes; reject unrepresentative promotion.",
-    "115": "Use reliable executable-depth measures rather than blindly trusting immediately cancellable displayed orders.",
-    "116": "For longer holds account for several upcoming funding cycles, with explicit uncertainty.",
-    "117": "Detect excessive low-quality signals during noise and reduce activity.",
-    "118": "Stress strategies on historical extreme positive/negative funding before promotion.",
-    "119": "Attribute signal quality separately from execution quality so each failure receives the correct remedy.",
-    "120": "Data, protection, restraint and review operate continuously24/7 without relying on a daily market close.",
-    "121": "After liquidation, require stronger evidence before treating the first rebound as reversal; reduce false-recovery entries.",
-    "122": "Treat persistent positive/negative funding as explicit thesis context or reduce prolonged exposure.",
-    "123": "Evaluate signals net of expected slippage, spread and near funding; reject weak net opportunities early.",
-    "124": "Pending orders have maximum lifetimes tied to signal and liquidity; cancel expired context.",
-    "125": "After listing/index/structural news changes, closely monitor the symbol and do not assume old behavior remains valid.",
-    "126": "Track volatility risk independently from directional notional exposure.",
-    "127": "Rapid repricing has explicit ADD/protection-only/temporary-freeze rules.",
-    "128": "Backtest validation includes realistic outages and data gaps; do not trust idealized clean histories alone.",
-    "129": "Detect crowded ideas/directions/symbols and increase caution against correlated liquidation risk.",
-    "130": "Use event-aware entry/holding/size policies before, during and after high-impact news without blindly chasing it.",
-    "131": "Review stagnant positions consuming time/funding/attention with a criterion separate from stop/target.",
-    "132": "Poor initial execution immediately tightens ADD admission.",
-    "133": "Detect persistent portfolio dependence on one or two leader symbols despite nominal symbol variety.",
-    "134": "Simulate emergency exit with all symbols adverse and collapsed depth; measure exit time, cost and orderly recovery.",
-    "135": "Match holding horizon to persistent versus short violent moves.",
-    "136": "Repeated thesis failures downweight/freeze the strategy even if superficial rules still pass.",
-    "137": "Weight confirmations by source/factor independence and discount duplicated information.",
-    "138": "Low-relative-volume symbols have lower exposure ceilings and stricter execution constraints.",
-    "139": "Rank strategies by realized net funding-adjusted quality, rather than pre-funding return.",
-    "140": "No scaling of size/symbols/strategies during noisy or unstable performance; require evidence of stability.",
-    "141": "Detect strong price movement unsupported by volume, sustained flow or reliable depth; refuse/reduce hollow signals.",
-    "142": "Treat simultaneous proximity to liquidation across positions as portfolio risk; reduce aggregate size/defer entry.",
-    "143": "Directional entry against strong funding needs sufficient additional net edge or refusal.",
-    "144": "Repeated slippage/reject/latency problems trigger temporary less-aggressive execution, independently from signal count.",
-    "145": "Reassess formerly profitable positions that now consume funding/time without progress; past gains do not justify indefinite holding.",
-    "146": "Funding jumps trigger explicit temporary entry/holding shock rules.",
-    "147": "Measure each symbol's contribution to aggregate drawdown and downweight/review persistently negative contributors.",
-    "148": "Prevent contradictory entry/exit/hedge pending orders on a symbol; reconcile the intended state before submitting more.",
-    "149": "Stress near-one correlation to expose fragile diversification before promotion.",
-    "150": "Temporarily downweight exhausted repetitive signals after recent failure/weakening until statistically justified recovery.",
-    "151": "Separate directional admission from sizing; valid direction can still require small size due to liquidity/funding/correlation.",
-    "152": "Monitor realized versus expected volatility and reassess stops, size and holding on material persistent divergence.",
-    "153": "For closely spaced funding events evaluate cumulative expected cost across the near sequence.",
-    "154": "Flag strategies dependent on a narrow single regime and constrain their general portfolio allocation.",
-    "155": "Evidence-based partial exits may secure risk while retaining a still-valid incompletely realized thesis.",
-    "156": "Include capital efficiency and forgone cleaner opportunities when reviewing long stagnant holds.",
-    "157": "Repeated broken local structures require stricter entry and fewer unverified technical assumptions.",
-    "158": "Evaluate crypto weekday/weekend stability separately without overgeneralizing a favorable subset.",
-    "159": "Early alert on same-direction/common-factor concentration before losses materialize.",
-    "160": "Do not grow size/add symbols/activate strategies during noise, unexplained drawdown or poor execution; expand only under demonstrated stability.",
-    "161": "After a crash require persistent volume/flow/structure confirmation before treating the first rebound as recovery.",
-    "162": "Audit trading concentrated in a few hours for real edge versus operational/time bias.",
-    "163": "Model portfolio liquidation-chain risk when several positions have similar small liquidation distance.",
-    "164": "Weak/opposing order flow lowers conviction or refuses a technical entry.",
-    "165": "Isolate lucky execution-window effects from genuine thesis quality before promotion.",
-    "166": "Signals should survive sufficient distinct observations before entry; minimum evidence/lifetime is strategy-specific, not a new guessed global delay.",
-    "167": "Detect systematically premature profitable exits and adjust validated holding policy rather than celebrating all gains.",
-    "168": "Symbols with unstable spreads have stricter entry/exit execution constraints and lower size ceilings.",
-    "169": "Explicitly reconcile conflicting short/medium horizon theses on the same underlying before orders.",
-    "170": "Measure strategy capital employed and holding time relative to achieved net return.",
-    "171": "Persistent thinning depth or wider spread during a position raises protection priority.",
-    "172": "ADD far from original thesis entry region needs a new independent rationale rather than disguising price chasing.",
-    "173": "Attribute loss-avoidance skill separately from profitable-opportunity capture; expansion depends on demonstrated source of value.",
-    "174": "Excess clustered major decisions can trigger evidence-based temporary cooling to avoid correlated errors.",
-    "175": "Downweight symbols with good Paper results but persistently poor real fills/rejects/funding.",
-    "176": "Expected funding cost grows with holding horizon; longer horizons require sufficient net edge.",
-    "177": "Measure common-factor concentration such as broad market risk, dollar liquidity and sector, beyond symbol names.",
-    "178": "Stress stop-distance realism under sharp moves and gaps before accepting a policy.",
-    "179": "Rare opportunities with insufficient samples receive conservative confidence/size; rarity is not quality evidence.",
-    "180": "Fix the actual data/execution/concentration/funding bottleneck before increasing signals or activity."
-  },
+  "draft": false,
   "rows": [
     {
       "id": "001",
@@ -696,15 +16,6 @@
         10,
         14,
         17
-      ],
-      "master_sections": [
-        11,
-        16,
-        17,
-        55,
-        63,
-        71,
-        72
       ],
       "components": [
         {
@@ -826,7 +137,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 1105,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Pure required quality/source/account/guard/session admission."
             },
@@ -877,7 +188,51 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Raw AI confidence remains recorded-never-sized. Measurable means evidence/horizon/calibration, not raw confidence risk authority. Advisory Risk cannot override deterministic Risk.",
       "missing_acceptance": "Real decision pipeline must reject unsupported required evidence, retain alternative and dissent and distinguish calibrated from raw confidence; urgent protection stays available.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 36,
+          "section": 11,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 51,
+          "section": 16,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 54,
+          "section": 17,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 192,
+          "section": 63,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 216,
+          "section": 71,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 219,
+          "section": 72,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "002",
@@ -888,11 +243,6 @@
         4,
         10,
         14
-      ],
-      "master_sections": [
-        12,
-        14,
-        55
       ],
       "components": [
         {
@@ -979,7 +329,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 2158,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
             }
@@ -1003,7 +353,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Fault/capture replays must prove causal fake/gap detection, full regimes and independent-factor weighting, honest source reliability and a map affecting entry/size without stale-data credit.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 39,
+          "section": 12,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 45,
+          "section": 14,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "003",
@@ -1016,13 +386,6 @@
         13,
         14
       ],
-      "master_sections": [
-        18,
-        19,
-        55,
-        75,
-        76
-      ],
       "components": [
         {
           "component": "Pretrade slippage/depth cap",
@@ -1031,7 +394,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 2158,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
             },
@@ -1129,7 +492,39 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Bind planned reference, arrival and fills; reconcile partial/rejects and demonstrate wait/cancel behavior plus emergency exits. Paper-vs-wire differential must use realistic costs/funding/latency.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 57,
+          "section": 18,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 60,
+          "section": 19,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 228,
+          "section": 75,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 231,
+          "section": 76,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "004",
@@ -1140,13 +535,6 @@
         14,
         16,
         17
-      ],
-      "master_sections": [
-        25,
-        43,
-        44,
-        45,
-        46
       ],
       "components": [
         {
@@ -1274,7 +662,39 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Portfolio integration must preserve correlation stress budgets, reduce after deterioration and show net risk-adjusted/drawdown-duration/funding metrics; posture never raises hard ceilings.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 132,
+          "section": 43,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 138,
+          "section": 45,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 141,
+          "section": 46,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "005",
@@ -1285,15 +705,6 @@
         14,
         15,
         16
-      ],
-      "master_sections": [
-        28,
-        29,
-        31,
-        34,
-        35,
-        37,
-        41
       ],
       "components": [
         {
@@ -1364,7 +775,51 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "New return AND drawdown condition is stronger than old plan no-worse-than10% tolerances; those tolerances alone cannot satisfy the new request.",
       "missing_acceptance": "Retrieve causal comparable lessons before decisions, retain failed hypotheses and held-out net walk-forward evidence. Paired promotion must improve return AND drawdown; retain lucky-window refusals.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 87,
+          "section": 28,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 90,
+          "section": 29,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 96,
+          "section": 31,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 105,
+          "section": 34,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 108,
+          "section": 35,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 114,
+          "section": 37,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 126,
+          "section": 41,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "006",
@@ -1377,13 +832,6 @@
         14,
         16,
         17
-      ],
-      "master_sections": [
-        35,
-        36,
-        37,
-        51,
-        53
       ],
       "components": [
         {
@@ -1458,7 +906,39 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Never mix book results; signed fee/funding/slippage goldens must produce correct net metrics and reject low-edge/single-lucky-regime promotion.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 108,
+          "section": 35,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 111,
+          "section": 36,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 114,
+          "section": 37,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 156,
+          "section": 51,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 162,
+          "section": 53,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "007",
@@ -1470,14 +950,6 @@
         5,
         19,
         17
-      ],
-      "master_sections": [
-        1,
-        24,
-        54,
-        55,
-        65,
-        66
       ],
       "components": [
         {
@@ -1564,7 +1036,45 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Linux-only router amendment supersedes PC dependency. Client sleep must not stop runtime; no Windows product component or chat automation is implied.",
       "missing_acceptance": "Real-kill/outage/router-restart tests must reconcile exchange truth, avoid duplicate orders, detect unprotected partial fills and retain exchange stops while refusing new risk.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 5,
+          "section": 1,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 75,
+          "section": 24,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 165,
+          "section": 54,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 198,
+          "section": 65,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 201,
+          "section": 66,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "008",
@@ -1576,12 +1086,6 @@
         14,
         15,
         16
-      ],
-      "master_sections": [
-        15,
-        33,
-        34,
-        38
       ],
       "components": [
         {
@@ -1640,7 +1144,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Versioned liquidation/funding/thin-liquidity hypotheses need reproducible Lab and paired no-money/Paper holdout tests with costs and retained failures before promotion.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 48,
+          "section": 15,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 102,
+          "section": 33,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 105,
+          "section": 34,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 117,
+          "section": 38,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "009",
@@ -1652,13 +1182,6 @@
         11,
         14,
         17
-      ],
-      "master_sections": [
-        23,
-        47,
-        62,
-        63,
-        64
       ],
       "components": [
         {
@@ -1758,7 +1281,39 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Fill-linked entry/size/exit reasons and policy outcomes must roundtrip. Manual operations under partials/restart must preserve ownership/protection and never corrupt state.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 72,
+          "section": 23,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 144,
+          "section": 47,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 189,
+          "section": 62,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 192,
+          "section": 63,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 195,
+          "section": 64,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "010",
@@ -1770,10 +1325,6 @@
         10,
         14,
         16
-      ],
-      "master_sections": [
-        84,
-        85
       ],
       "components": [
         {
@@ -1811,7 +1362,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Item10 is suggested priority; item180 prioritizes actual bottlenecks. Preserve unfinished Phase4 gates/dependencies rather than jump ahead.",
       "missing_acceptance": "Track cost, execution, regime, lessons, resilience, correlation and promotion with owning gates, while first resolving actual current bottlenecks.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 255,
+          "section": 84,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 258,
+          "section": 85,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "011",
@@ -1821,11 +1386,6 @@
         10,
         11,
         14
-      ],
-      "master_sections": [
-        13,
-        15,
-        74
       ],
       "components": [
         {
@@ -1891,7 +1451,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Causal event/liquidity replay must choose a still-valid window and disclose unavailable event evidence; held-out after-cost benefit required, no hindsight.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 42,
+          "section": 13,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 48,
+          "section": 15,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 225,
+          "section": 74,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "012",
@@ -1900,10 +1480,6 @@
       "owning_phases": [
         4,
         10
-      ],
-      "master_sections": [
-        25,
-        43
       ],
       "components": [
         {
@@ -1948,7 +1524,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Current-input portfolio integration must clip/reject correlated entries, resist hedge/alias/missing-rho credit and surface common-factor concentration before dispatch.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 132,
+          "section": 43,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "013",
@@ -1956,11 +1546,6 @@
       "status": "PLANNED_ONLY",
       "owning_phases": [
         14
-      ],
-      "master_sections": [
-        40,
-        41,
-        47
       ],
       "components": [
         {
@@ -1994,7 +1579,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Fixed fixtures must retrieve causal comparable short/long lessons with age/validation/provenance; no future outcome leakage.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 123,
+          "section": 40,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 126,
+          "section": 41,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 144,
+          "section": 47,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "014",
@@ -2006,12 +1611,6 @@
         9,
         10,
         14
-      ],
-      "master_sections": [
-        15,
-        55,
-        71,
-        72
       ],
       "components": [
         {
@@ -2028,7 +1627,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 1105,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Pure required quality/source/account/guard/session admission."
             },
@@ -2083,7 +1682,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "High raw confidence with bad required data or negative net edge must reject with stable reasons; refusal outcomes feed labeled learning without hypothetical-profit credit.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 48,
+          "section": 15,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 216,
+          "section": 71,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 219,
+          "section": 72,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "015",
@@ -2092,11 +1717,6 @@
       "owning_phases": [
         9,
         10
-      ],
-      "master_sections": [
-        16,
-        17,
-        71
       ],
       "components": [
         {
@@ -2165,7 +1785,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Advisory Risk relief never relieves independent deterministic Risk veto. Review may tighten entry, not block urgent protection.",
       "missing_acceptance": "Applicable risk-increasing entry requires real Bear attack or explicit NO_TRADE/validated clip; retain dissent and preserve emergency protection when analytics are absent.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 51,
+          "section": 16,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 54,
+          "section": 17,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 216,
+          "section": 71,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "016",
@@ -2175,11 +1815,6 @@
         4,
         9,
         10
-      ],
-      "master_sections": [
-        42,
-        44,
-        72
       ],
       "components": [
         {
@@ -2220,7 +1855,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Same thesis with poorer evidence must wait/refuse or only reduce size. Missing uncertainty must remain unavailable, never a fabricated confidence.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 129,
+          "section": 42,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 219,
+          "section": 72,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "017",
@@ -2231,11 +1886,6 @@
         12,
         14,
         15
-      ],
-      "master_sections": [
-        33,
-        34,
-        36
       ],
       "components": [
         {
@@ -2276,7 +1926,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Versioned class registry needs distinct causal rules/costs/horizons and separated net attribution; reject invalid cross-class reuse.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 102,
+          "section": 33,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 105,
+          "section": 34,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 111,
+          "section": 36,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "018",
@@ -2287,12 +1957,6 @@
         5,
         11,
         14
-      ],
-      "master_sections": [
-        22,
-        23,
-        24,
-        30
       ],
       "components": [
         {
@@ -2363,7 +2027,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Actual partial/TP replay must conserve quantity, never widen stops, preserve urgent exits and compare causal net hold-vs-exit outcomes.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 69,
+          "section": 22,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 72,
+          "section": 23,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 75,
+          "section": 24,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 93,
+          "section": 30,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "019",
@@ -2373,10 +2063,6 @@
         4,
         14,
         16
-      ],
-      "master_sections": [
-        44,
-        45
       ],
       "components": [
         {
@@ -2422,7 +2108,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Runtime sequence must prove evidence-only bounded increases, immediate deterioration decreases and no capacity/hard-limit breach across restart/concurrency.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 138,
+          "section": 45,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "020",
@@ -2431,11 +2131,6 @@
       "owning_phases": [
         4,
         14
-      ],
-      "master_sections": [
-        9,
-        39,
-        44
       ],
       "components": [
         {
@@ -2482,7 +2177,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Causal excessive-trading/size/new-loss traces must trigger validated auditable downshift, without treating ordinary recent profit as evidence of edge.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 30,
+          "section": 9,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 120,
+          "section": 39,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "021",
@@ -2494,10 +2209,6 @@
         13,
         15,
         16
-      ],
-      "master_sections": [
-        52,
-        53
       ],
       "components": [
         {
@@ -2567,7 +2278,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Tiny experimental size does not authorize unvalidated real-money learning. Item55/M52 require Lab/Paper evidence and existing LIVE authorization first.",
       "missing_acceptance": "Separate no-money experiments; later explicitly authorized tiny LIVE sleeves must preserve aggregate limits. Stage kill criteria and observed success precede expansion.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 159,
+          "section": 52,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 162,
+          "section": 53,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "022",
@@ -2576,12 +2301,6 @@
       "owning_phases": [
         5,
         14
-      ],
-      "master_sections": [
-        29,
-        30,
-        47,
-        49
       ],
       "components": [
         {
@@ -2625,7 +2344,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Partial/close/funding fixtures must emit linked immediate review then grouped evidence; distinguish signal/execution/data causes and retrieve only validated causal lessons.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 90,
+          "section": 29,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 93,
+          "section": 30,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 144,
+          "section": 47,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 150,
+          "section": 49,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "023",
@@ -2637,13 +2382,6 @@
         8,
         9,
         14
-      ],
-      "master_sections": [
-        4,
-        5,
-        9,
-        48,
-        67
       ],
       "components": [
         {
@@ -2717,7 +2455,39 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Official integrations must fail over honestly with required-role/quota/health evidence; planted provider deterioration reduces dependence without invented answers or consensus.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 15,
+          "section": 4,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 18,
+          "section": 5,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 30,
+          "section": 9,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 147,
+          "section": 48,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 204,
+          "section": 67,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "024",
@@ -2728,10 +2498,6 @@
         4,
         5,
         19
-      ],
-      "master_sections": [
-        54,
-        55
       ],
       "components": [
         {
@@ -2806,7 +2572,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Fault sequences must show early partial/full stops, protection/reduction availability, actual reconciliation and evidence-gated resume; retain bad outcomes.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 165,
+          "section": 54,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "025",
@@ -2817,14 +2597,6 @@
         5,
         14,
         16
-      ],
-      "master_sections": [
-        10,
-        25,
-        26,
-        52,
-        55,
-        87
       ],
       "components": [
         {
@@ -2872,7 +2644,45 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "All future allocation/learning/execution changes preserve hard limits and honest unavailable evidence; reject profitable-looking changes that weaken survival or measurement.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 33,
+          "section": 10,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 81,
+          "section": 26,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 159,
+          "section": 52,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 264,
+          "section": 87,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "026",
@@ -2882,11 +2692,6 @@
         4,
         10
       ],
-      "master_sections": [
-        25,
-        44,
-        45
-      ],
       "components": [
         {
           "component": "Liquidity/impact/hard-bounded size",
@@ -2895,7 +2700,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 2158,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
             },
@@ -2930,7 +2735,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Worse executable depth/impact/evidence must never raise size; current hard ceilings and source-freshness gates bound every approved quantity.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 138,
+          "section": 45,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "027",
@@ -2939,10 +2764,6 @@
       "owning_phases": [
         4,
         14
-      ],
-      "master_sections": [
-        26,
-        44
       ],
       "components": [
         {
@@ -3000,7 +2821,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Three losses is explicitly an example. Do not replace configured thresholds without evidence/user-approved settings.",
       "missing_acceptance": "Loss/win sequences tighten under documented policy, including net funding loss/breakeven/book isolation and restart. No guessed three-loss constant.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 81,
+          "section": 26,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "028",
@@ -3010,11 +2845,6 @@
         9,
         10,
         14
-      ],
-      "master_sections": [
-        14,
-        15,
-        39
       ],
       "components": [
         {
@@ -3050,7 +2880,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Out-of-sample noisy versus useful-volatility histories must drive lower activity causally; do not equate volatility with randomness.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 45,
+          "section": 14,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 48,
+          "section": 15,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 120,
+          "section": 39,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "029",
@@ -3060,11 +2910,6 @@
         4,
         9,
         10
-      ],
-      "master_sections": [
-        42,
-        44,
-        72
       ],
       "components": [
         {
@@ -3107,7 +2952,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Holding market/cost fixed, worse uncertainty support must lower size or raise edge requirement/wait/refuse; disclose horizon/sample support and never size raw confidence.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 129,
+          "section": 42,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 219,
+          "section": 72,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "030",
@@ -3117,11 +2982,6 @@
         4,
         14,
         16
-      ],
-      "master_sections": [
-        39,
-        40,
-        44
       ],
       "components": [
         {
@@ -3164,7 +3024,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Realized net outcome stream must lower allocation on decaying edge, survive restart and require independent validation to restore.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 120,
+          "section": 39,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 123,
+          "section": 40,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "031",
@@ -3174,10 +3054,6 @@
         4,
         11
       ],
-      "master_sections": [
-        22,
-        23
-      ],
       "components": [
         {
           "component": "Entry versus protective action contracts",
@@ -3186,7 +3062,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 1105,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Pure required quality/source/account/guard/session admission."
             },
@@ -3215,7 +3091,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Open-position replay must reevaluate hold viability independently of entry and produce bounded exits while preserving exchange-side protection.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 69,
+          "section": 22,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 72,
+          "section": 23,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "032",
@@ -3226,11 +3116,6 @@
         5,
         10,
         12
-      ],
-      "master_sections": [
-        15,
-        25,
-        75
       ],
       "components": [
         {
@@ -3254,7 +3139,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 2158,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
             }
@@ -3298,7 +3183,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Signed fee/funding/slippage goldens must reject gross-positive/net-negative entries, avoid double-counted spread/cost and disclose opportunity-cost horizon/assumptions.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 48,
+          "section": 15,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 228,
+          "section": 75,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "033",
@@ -3307,10 +3212,6 @@
       "owning_phases": [
         4,
         10
-      ],
-      "master_sections": [
-        26,
-        44
       ],
       "components": [
         {
@@ -3344,7 +3245,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Unchanged post-loss thesis/context must wait/refuse under versioned policy; genuinely changed context qualifies only within freshness/no-martingale limits.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 81,
+          "section": 26,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "034",
@@ -3354,10 +3269,6 @@
         4,
         5,
         14
-      ],
-      "master_sections": [
-        29,
-        47
       ],
       "components": [
         {
@@ -3392,7 +3303,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Equal-PnL counterexamples with different causes must receive different evidenced remedies; unknown causality remains unknown.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 90,
+          "section": 29,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 144,
+          "section": 47,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "035",
@@ -3402,12 +3327,6 @@
         9,
         10,
         15
-      ],
-      "master_sections": [
-        14,
-        33,
-        36,
-        39
       ],
       "components": [
         {
@@ -3443,7 +3362,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Trend/range strategies run only in validated regimes; UNKNOWN/unsupported regimes refuse new risk unless a versioned evidence-backed exception qualifies.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 45,
+          "section": 14,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 102,
+          "section": 33,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 111,
+          "section": 36,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 120,
+          "section": 39,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "037",
@@ -3454,11 +3399,6 @@
         12,
         15,
         16
-      ],
-      "master_sections": [
-        35,
-        37,
-        42
       ],
       "components": [
         {
@@ -3525,7 +3465,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Retain held-out net candidate results across gap/depth/funding/loss-run/liquidation stresses and reject fragility; never change limits to turn RED into GREEN.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 108,
+          "section": 35,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 114,
+          "section": 37,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 129,
+          "section": 42,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "038",
@@ -3534,10 +3494,6 @@
       "owning_phases": [
         9,
         14
-      ],
-      "master_sections": [
-        31,
-        32
       ],
       "components": [
         {
@@ -3593,7 +3549,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Record causal foregone actions with stated costs/fills/unknown or void history; simulations never count as real PnL or certain historical fills.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 96,
+          "section": 31,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 99,
+          "section": 32,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "039",
@@ -3603,11 +3573,6 @@
         4,
         10,
         11
-      ],
-      "master_sections": [
-        22,
-        25,
-        26
       ],
       "components": [
         {
@@ -3643,7 +3608,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "ADD requires fresh independent rationale, current budget/authority; duplicate evidence cannot increase conviction; preserve quantity and no-averaging-down through partials.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 69,
+          "section": 22,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 81,
+          "section": 26,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "040",
@@ -3652,10 +3637,6 @@
       "owning_phases": [
         4,
         14
-      ],
-      "master_sections": [
-        44,
-        45
       ],
       "components": [
         {
@@ -3692,7 +3673,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Lucky windfalls/win streaks cannot rapidly scale size; documented evidence selects caution without guessed win counts or delaying safety exits.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 138,
+          "section": 45,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "041",
@@ -3704,12 +3699,6 @@
         5,
         14,
         17
-      ],
-      "master_sections": [
-        5,
-        54,
-        55,
-        62
       ],
       "components": [
         {
@@ -3745,7 +3734,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Composite health must expose age/unknowns, prevent healthy averages masking critical failures and prove defensive activity under bad health.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 18,
+          "section": 5,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 165,
+          "section": 54,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 189,
+          "section": 62,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "042",
@@ -3756,12 +3771,6 @@
         9,
         12,
         14
-      ],
-      "master_sections": [
-        35,
-        40,
-        42,
-        73
       ],
       "components": [
         {
@@ -3805,7 +3814,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Training/promotion must separately flag/evaluate noisy/nonrepresentative windows; exclusions cannot cherry-pick losses or erase unfavorable regimes.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 108,
+          "section": 35,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 123,
+          "section": 40,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 129,
+          "section": 42,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 222,
+          "section": 73,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "043",
@@ -3815,11 +3850,6 @@
         3,
         9,
         10
-      ],
-      "master_sections": [
-        13,
-        15,
-        16
       ],
       "components": [
         {
@@ -3857,7 +3887,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Duplicate/out-of-order/forming-bar replay must enforce causal independent configured confirmations, signal expiry and no guessed global delay.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 42,
+          "section": 13,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 48,
+          "section": 15,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 51,
+          "section": 16,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "044",
@@ -3869,11 +3919,6 @@
         10,
         14
       ],
-      "master_sections": [
-        12,
-        15,
-        25
-      ],
       "components": [
         {
           "component": "Current24h volume/depth/impact sizing",
@@ -3882,7 +3927,7 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 2158,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
             },
@@ -3909,7 +3954,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Current depth plus causal per-symbol hour map must affect refusal/size; missing/stale maps explicit, old liquid hours cannot authorize current thin conditions.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 39,
+          "section": 12,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 48,
+          "section": 15,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "045",
@@ -3919,10 +3984,6 @@
         9,
         10,
         14
-      ],
-      "master_sections": [
-        39,
-        40
       ],
       "components": [
         {
@@ -3980,7 +4041,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Planted structural break must causally suspend/downweight old policy, retain history and require independent reassessment/Paper evidence to reactivate.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 120,
+          "section": 39,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 123,
+          "section": 40,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "046",
@@ -3989,11 +4064,6 @@
       "owning_phases": [
         9,
         11
-      ],
-      "master_sections": [
-        16,
-        22,
-        23
       ],
       "components": [
         {
@@ -4029,7 +4099,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Update opposing scenario with current sourced evidence and prepare safe exit when dominant; absent analysis never blocks mandatory protection/reduction.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 51,
+          "section": 16,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 69,
+          "section": 22,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 72,
+          "section": 23,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "047",
@@ -4040,11 +4130,6 @@
         12,
         14,
         16
-      ],
-      "master_sections": [
-        37,
-        43,
-        44
       ],
       "components": [
         {
@@ -4074,7 +4159,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Benchmark-matched net returns must distinguish rising-market luck from alpha and reduce dependent allocation without removing real economic provenance from hashes.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 114,
+          "section": 37,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 132,
+          "section": 43,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "048",
@@ -4082,11 +4187,6 @@
       "status": "PLANNED_ONLY",
       "owning_phases": [
         14
-      ],
-      "master_sections": [
-        40,
-        41,
-        47
       ],
       "components": [
         {
@@ -4120,7 +4220,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Fixed contexts retrieve distinct relevant age/validation/source-linked lessons; future/irrelevant/unvalidated memory cannot qualify as entry evidence.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 123,
+          "section": 40,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 126,
+          "section": 41,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 144,
+          "section": 47,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "049",
@@ -4129,10 +4249,6 @@
       "owning_phases": [
         9,
         14
-      ],
-      "master_sections": [
-        31,
-        32
       ],
       "components": [
         {
@@ -4166,7 +4282,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Refusal corpus must show both missed wins and avoided losses with uncertain execution/cost assumptions and held-out bias-aware updates; no simulated real-profit credit.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 96,
+          "section": 31,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 99,
+          "section": 32,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "050",
@@ -4175,11 +4305,6 @@
       "owning_phases": [
         4,
         11
-      ],
-      "master_sections": [
-        22,
-        23,
-        25
       ],
       "components": [
         {
@@ -4215,7 +4340,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Signed upcoming/accrued funding across horizon must trigger validated reduce/exit on gross-positive net-costly holds while protective orders remain.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 69,
+          "section": 22,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 72,
+          "section": 23,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "051",
@@ -4225,10 +4370,6 @@
         4,
         10,
         14
-      ],
-      "master_sections": [
-        26,
-        44
       ],
       "components": [
         {
@@ -4278,7 +4419,21 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Unjustified size/frequency escalation after wins/losses triggers documented cooling/downshift with honest cause and no guessed constant; safety reductions remain available.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 81,
+          "section": 26,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "052",
@@ -4287,11 +4442,6 @@
       "owning_phases": [
         11,
         14
-      ],
-      "master_sections": [
-        29,
-        30,
-        47
       ],
       "components": [
         {
@@ -4338,7 +4488,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Compare causal timing alternatives under identical fees/funding/fill assumptions, separate lucky execution windows and require held-out net improvement with safe stop/exit invariants.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 90,
+          "section": 29,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 93,
+          "section": 30,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 144,
+          "section": 47,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "053",
@@ -4349,11 +4519,6 @@
         10,
         15,
         16
-      ],
-      "master_sections": [
-        33,
-        43,
-        44
       ],
       "components": [
         {
@@ -4399,7 +4564,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Independence evidence survives stress/crowding and symbol-alias traps; all sleeves stay within CVaR/capacity/hard limits.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 102,
+          "section": 33,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 132,
+          "section": 43,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "054",
@@ -4411,11 +4596,6 @@
         9,
         12,
         16
-      ],
-      "master_sections": [
-        35,
-        55,
-        75
       ],
       "components": [
         {
@@ -4479,7 +4659,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Time-shift real availability by realistic seconds/minutes without future leakage; reject fragile policies rather than fake-freshen timestamps.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 108,
+          "section": 35,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 228,
+          "section": 75,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "055",
@@ -4491,12 +4691,6 @@
         13,
         15,
         16
-      ],
-      "master_sections": [
-        34,
-        37,
-        52,
-        53
       ],
       "components": [
         {
@@ -4570,7 +4764,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "This request chooses no fixed Paper duration/sample count. Documented validated criteria and explicit LIVE activation remain; examples/old defaults are not acceptance evidence.",
       "missing_acceptance": "Durably bind stages to current validated net evidence and kill criteria; expansion requires observed success and existing LIVE authorization; failed stages never self-promote.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 105,
+          "section": 34,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 114,
+          "section": 37,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 159,
+          "section": 52,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 162,
+          "section": 53,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "056",
@@ -4579,12 +4799,6 @@
       "owning_phases": [
         9,
         14
-      ],
-      "master_sections": [
-        9,
-        48,
-        67,
-        72
       ],
       "components": [
         {
@@ -4633,7 +4847,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Controlled provider behavior shift causes evidence-based downweight/tighter admission, preserving mandatory roles and deterministic Risk veto.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 30,
+          "section": 9,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 147,
+          "section": 48,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 204,
+          "section": 67,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 219,
+          "section": 72,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "057",
@@ -4645,13 +4885,6 @@
         10,
         11
       ],
-      "master_sections": [
-        12,
-        25,
-        43,
-        44,
-        55
-      ],
       "components": [
         {
           "component": "Joint deterministic risk primitives",
@@ -4660,14 +4893,14 @@
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 1105,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Pure required quality/source/account/guard/session admission."
             },
             {
               "path": "src/trader_domain/risk_evaluate.py",
               "line": 2158,
-              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
               "kind": "implementation",
               "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
             },
@@ -4718,7 +4951,39 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Single current pipeline snapshot combines all risks without stale/mismatched producer credit; adverse change cannot raise allowed exposure and dispatch is independently verified.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 39,
+          "section": 12,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 78,
+          "section": 25,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 132,
+          "section": 43,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 135,
+          "section": 44,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 168,
+          "section": 55,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "058",
@@ -4729,12 +4994,6 @@
         5,
         11,
         19
-      ],
-      "master_sections": [
-        24,
-        54,
-        65,
-        66
       ],
       "components": [
         {
@@ -4783,7 +5042,33 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Adverse portfolio/partials/rejects/restart must withdraw in execution-safe risk-reducing order, retain/verify protection and never double-close/flip. Weakest-first is conditional on actual safety.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 75,
+          "section": 24,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 165,
+          "section": 54,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 198,
+          "section": 65,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 201,
+          "section": 66,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "059",
@@ -4793,11 +5078,6 @@
         13,
         14,
         16
-      ],
-      "master_sections": [
-        34,
-        37,
-        53
       ],
       "components": [
         {
@@ -4839,7 +5119,27 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Shadow comparison is no-money PAPER infrastructure, not a new SHADOW execution book or bypass of staged LIVE.",
       "missing_acceptance": "Same-time current/challenger traces share availability/cost/fill assumptions, submit no real orders and require robust net/drawdown evidence before versioned replacement.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 105,
+          "section": 34,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 114,
+          "section": 37,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 162,
+          "section": 53,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     },
     {
       "id": "060",
@@ -4850,12 +5150,6 @@
         14,
         15,
         16
-      ],
-      "master_sections": [
-        35,
-        37,
-        42,
-        87
       ],
       "components": [
         {
@@ -4896,7 +5190,95 @@
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
       "conflict_and_resolution": "Item80 also accepts reduced failure probability/stability. Merge60/68/80 as net benefit OR measured resilience, never profit-only removal of essential safety.",
       "missing_acceptance": "Paired held-out tests must attribute net improvement or measured resilience/stability benefit, retain negatives and safely retire ineffective additions without removing protection.",
-      "checks_rerun": false
+      "checks_rerun": false,
+      "specification_references": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 108,
+          "section": 35,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 114,
+          "section": 37,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 129,
+          "section": 42,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        },
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 264,
+          "section": 87,
+          "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+        }
+      ]
     }
-  ]
+  ],
+  "readback_refresh": {
+    "path": "src/trader_domain/risk_evaluate.py",
+    "before": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+    "after": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "observed_delta": "_GateRun.withdrawal renamed permission_states and corresponding self call only; audit admission/liquidity behavior descriptions unchanged. No claim of a new test baseline."
+  },
+  "counts": {
+    "PARTIAL": 49,
+    "PLANNED_ONLY": 10
+  },
+  "status_semantics": {
+    "PARTIAL": "At least one narrow existing component exists; entire grouped behavior/runtime/acceptance incomplete.",
+    "PLANNED_ONLY": "Requested executable mechanism absent from inspected tree; plans/adjacent scaffolding do not satisfy it.",
+    "IMPLEMENTED_PURE_COMPONENT": "Narrow code component only; no whole-row/deployed/gate-green/end-to-end claim.",
+    "MISSING": "Specific grouped obligation not found."
+  },
+  "test_evidence_scope": "Existing test-source controls read, not rerun. No whole-gate or current runtime GREEN claimed. No provider/router operation. Current R10 and later phase integration remain unfinished; original unfavorable receipts retained.",
+  "snapshot_readback_unchanged": true,
+  "audited_source_test_plan_files": 40,
+  "source_test_plan_sha256": {
+    "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src/trader_domain/brain_ensemble.py": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8",
+    "src/trader_domain/brain_calibration.py": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+    "src/trader_domain/brain_weights.py": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+    "src/trader_domain/brain_scoring.py": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+    "src/trader_domain/brain_targets.py": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_sizing.py": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_intent.py": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader/execution/__init__.py": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9",
+    "src/trader/intel/__init__.py": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+    "src/trader/learn/__init__.py": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+    "src/trader_lab/__init__.py": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24",
+    "src/trader/adapters/paper/__init__.py": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+    "src/trader/agent/__init__.py": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+    "src/trader_harness/providers/claude/__init__.py": "896ed903a264bad8196d43e7a802029b11ec289da17c3435563b654005c8ccf5",
+    ".cache/learning-design/PLAN.md": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+    ".cache/p10-design/PLAN.md": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+    ".cache/p5-design/PLAN.md": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
+    ".cache/p12-design/PLAN.md": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
+    "tests/unit/domain/test_market_quality_rules.py": "1a8fd4132cc379f2f2bec6bd022221c0c58655e6a58d6fbfa5c5ef8c8fefbd97",
+    "tests/integration/risk/test_replay_gates.py": "4edf7fd646069e07498d9541173aea357f3dca29f8e730d200fee0c4fe6c7708",
+    "tests/unit/brain/test_outputs.py": "541af944e8713e2b01e9ad090b3bd385455e421d9669e13095b9d4dd6c05580a",
+    "tests/unit/brain/test_ensemble.py": "261a9e54396edc9f84fdaaa2d246f98abf30b94b946890bd258a9d4853608ccf",
+    "tests/unit/brain/test_targets.py": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6",
+    "tests/unit/brain/test_calibration.py": "c88ead26f52dc542054ff4823eff359f6da37c409041a940c198069a7c8128a0",
+    "tests/unit/brain/test_weights.py": "fa8de0e964f6013f8626ce79fa5f5f1948728afad3ec5fffb7865cd4e89fd9a5",
+    "tests/unit/risk/test_portfolio_correlation.py": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec",
+    "tests/unit/risk/test_engine_execution_caps.py": "5cf2d6caf1b077fb2b31d372f0a02a2a224d3a84ee40edec049c80e282b230b4",
+    "tests/unit/risk/test_sizing.py": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "tests/unit/risk/test_engine_rules.py": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+    "tests/unit/risk/test_kill_switch.py": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "tests/unit/risk/test_records.py": "2c43e94b54c5c6b6157a9af9424a98e9e6b00e98d51dab0e92875223ff4f4e49"
+  },
+  "implementation_boundary": "Execution/OMS/reconciliation, provider orchestration, ongoing holding manager, learning memory, Lab/Paper, promotion and complete dashboard remain future runtime. Pure schemas/statistics/approvals do not establish these features."
 }

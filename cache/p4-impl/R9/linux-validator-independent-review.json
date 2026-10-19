@@ -4,12 +4,12 @@
   "reviewer": "Codex subagent /root/docker_gate_audit, same canonical task and checkout",
   "source_checkpoint": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
   "validator_path": ".cache/p4-impl/R9/review_linux_mutations.py",
-  "validator_sha256": "85a680f12766f3a9950394e85b502cf8c2418fb832c8360d3d6599d12095cbb7",
-  "status": "VALIDATOR_SCHEMA_REVIEWED_FINAL_EXECUTION_RECEIPTS_PENDING",
+  "validator_sha256": "0acbbd0cc44b671bff09ea55ae6476454fd3d8a41c00dd5cef0f7edc2df3a109",
+  "status": "VALIDATOR_SCHEMA_REVIEWED_FINAL_VALIDATOR_REPORT_OBSERVED",
   "no_remaining_schema_blocker_found": true,
   "mutation_acceptance_complete": false,
   "r9_acceptance_complete": false,
-  "acceptance_limitation": "This attests the reviewed validator predicates and partial actual receipts only. It grants neither Linux mutation acceptance nor R9 acceptance. Full finished Linux results, per-case proofs, final source restoration, summary and host receipt must all pass the validator; the separate full authoritative Docker gate must also be combined by root.",
+  "acceptance_limitation": "This independent attestation reviews the validator schema and the narrow root aggregation identity fix. It does not itself grant mutation/R9 acceptance. The finished Linux validator report is now observed ACCEPTED with130 genuine kills and12 no-credit equivalents, but root must combine its pinned finished receipts with the authoritative full Docker GREEN and durable handoff. Historical native M035 remains a selector-gap survivor and is closed only by the identical corrected Linux counterexample, never by rewriting old receipts.",
   "reviewed_execution": {
     "run_dir": ".cache/p4-impl/R9/linux-mutations/run-0002",
     "bundle_dir": ".cache/p4-impl/R9/linux-mutation-bundles/bundle-0003",
@@ -115,5 +115,50 @@
   },
   "parent_report_not_independently_reexecuted": {
     "full_gate": "Parent reported P4-R9/run-0002 GREEN,21636 passed per leg; this attestation does not recompute or combine that gate acceptance."
+  },
+  "prior_validator_sha256": "85a680f12766f3a9950394e85b502cf8c2418fb832c8360d3d6599d12095cbb7",
+  "prior_attestation_sha256": "c14329b2bf871b3eb9788c3a3ae59328da7d921d12c9ae088ae95d60fd64a641",
+  "original_partial_review_status": "VALIDATOR_SCHEMA_REVIEWED_FINAL_EXECUTION_RECEIPTS_PENDING",
+  "validator_update_review": {
+    "change": "One added historical M035 JUnit SHA256 constant and a non-None/hash-equality conjunct; every other byte matches the previously reviewed validator after removing those additions.",
+    "reconstructed_prior_validator_sha256": "85a680f12766f3a9950394e85b502cf8c2418fb832c8360d3d6599d12095cbb7",
+    "exact_prior_hash_match": true,
+    "historical_junit_pinned_sha256": "2816b5a511eb6772c20225b83bb947f24c51db1c839aa6864052bb59c5508987",
+    "classification": "strict evidence hardening; no behavioral relaxation",
+    "broader_checks_rerun": false
+  },
+  "final_validator_report_observed": {
+    "path": ".cache/p4-impl/R9/linux-mutation-review.json",
+    "sha256": "10e3c77ddf98b77aea9d6d443d23bc17f5e6c985e98194d6d77e5523fd8aa078",
+    "validator_sha256": "0acbbd0cc44b671bff09ea55ae6476454fd3d8a41c00dd5cef0f7edc2df3a109",
+    "status": "ACCEPTED",
+    "executed_count": 142,
+    "mutation_summary": {
+      "killed": 130,
+      "survived": 12
+    },
+    "equivalents_credited_as_kills": 0,
+    "failed_checks": [],
+    "observation_scope": "Read the finished accepted validator report; did not rerun mutation tests or rewrite any receipt. Overall R9 acceptance remains root integration responsibility."
+  },
+  "root_aggregate_delta_review": {
+    "path": ".cache/p4-impl/R9/review_acceptance.py",
+    "sha256": "6c9c38080fdee49ec9c5e34cadee5d1c465d778483f6a8542e43007437547da2",
+    "finding": "The original full-anchor equality falsely rejected four unchanged mutations because their enclosing function includes the enum-only architecture fix.",
+    "reviewed_fix": "Compare exact142 original/current ID sets, source path, and ordered difflib.ndiff deleted/added lines of the mutation itself. The strict Linux validator separately pins current native3 full old/new anchors and all source/mutant/bundle hashes.",
+    "independent_read_only_crosscheck": {
+      "all142_id_path_actual_deltas_identical": true,
+      "only_context_changed_ids": [
+        "R9-M02-046",
+        "R9-M02-047",
+        "R9-M02-048",
+        "R9-M02-049"
+      ],
+      "context_change": "margin_model.value == \"OKX_SWAP\" -> margin_model is MarginModel.OKX_SWAP",
+      "same_original_and_mutant_context_change": true,
+      "same_function_headers": true
+    },
+    "scope": "Valid for these pinned catalogues; no mutation comparison was weakened by discarding any actual deleted/added mutation line.",
+    "no_blocker_found": true
   }
 }

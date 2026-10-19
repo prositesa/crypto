@@ -27,7 +27,7 @@
       "scope": "native focused only; not authoritative full Docker"
     }
   ],
-  "status": "INCOMPLETE",
+  "status": "DONE",
   "authoritative_gate": {
     "status": "GREEN",
     "run": ".cache/linux-gate/P4-R9/run-0002",
@@ -60,15 +60,15 @@
       "mutation-equivalences.json",
       "guard-mutation-equivalences.json"
     ],
-    "scope": "NATIVE Windows focused evidence only. PLAN340 Linux-native mutation leg B remains mandatory; cache driver being prepared. Do not close R9 from native runs plus full gate alone.",
+    "scope": "Historical NATIVE Windows focused evidence only; do not rewrite129/13. Final accepted Linux evidence is separately pinned.",
     "selector_gap": "Run0003 M02-035 unexpectedly survived after narrowing selectors; original run0002 killed it. Restore the existing measured-impact test selector in NEW Linux catalogue, preserve old receipt.",
     "summary": {
       "killed": 129,
       "survived": 13
     }
   },
-  "current_delta": "Full Docker run0002 GREEN at0e51dc8c,21636passes/leg and ledger-exact. First RED retained. Linux ALL142 mutationrun0002 is running; production/tests frozen. Native3 is focused evidence only.",
-  "next_step": "Wait for existing Linux142 mutationrun0002, review every result/runtime/hash/restoration/proof, combine with existing Docker GREEN before R9 acceptance. Reuse full gate; then update claim/commit/sync and continue R10. Never alter ledger/scanners/product bounds to pass.",
+  "current_delta": "R9 COMPLETE at0e51dc8c: full Docker GREEN21636/leg and reviewed Linux142=130 genuine kills+12 proved equivalents, no kill credit. All original failed/RED/INFRA/native selector-gap receipts preserved. Source freeze released; next same task R10.",
+  "next_step": "Continue R10 raw gates/source-aware virtual guard/determinism/P3-P7-P8/replay and independent verification in the same claim. Read existing R10 cache maps; do not repeat R8/R9 GREEN receipts.",
   "router": "DEFERRED until user explicitly confirms home connection; auto_deploy=false",
   "shared_memory": "existing Claude memory mirrored in sync-state:claude-memory; no provider store",
   "integration_checkpoint": "0e51dc8c",
@@ -199,7 +199,7 @@
     }
   ],
   "linux_mutations": {
-    "status": "RUNNING",
+    "status": "ACCEPTED",
     "run": ".cache/p4-impl/R9/linux-mutations/run-0002",
     "shell_session": 78403,
     "bundle": ".cache/p4-impl/R9/linux-mutation-bundles/bundle-0003",
@@ -207,7 +207,13 @@
     "selection": "ALL142 exact IDs/edits/hash bundles; only M035 selector corrected versus native3",
     "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
     "settings": "Linux Python3.14.8; offline pinned locks; leg B hashseed1/LC_ALL=C; actual Hypothesisgate500; uid1000/networknone",
-    "acceptance_complete": false
+    "acceptance_complete": true,
+    "summary": {
+      "killed": 130,
+      "survived": 12
+    },
+    "equivalents_credited_as_kills": 0,
+    "review_checks": 5619
   },
   "linux_mutation_history": [
     {
@@ -217,5 +223,16 @@
       "mutation_count": 0,
       "reason": "Runner imported from shallow /harness hit parents[3] IndexError; fixed by unchanged runner at its original depth in private /work. Canonical unchanged; all prior receipt/bundle bytes preserved."
     }
-  ]
+  ],
+  "complete": true,
+  "not_done": [],
+  "source_frozen": false,
+  "next_task": "P4-R10",
+  "acceptance_review": {
+    "path": ".cache/p4-impl/R9/acceptance-review.json",
+    "sha256": "0102131935a4b891d6c9c78fb008d8066d71198ec1f7acf279c404364965980a",
+    "status": "ACCEPTED",
+    "failed_checks": [],
+    "scope": "R9 only; chunk B/Phase4/project incomplete"
+  }
 }

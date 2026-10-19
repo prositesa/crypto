@@ -8,6 +8,7 @@ import pathlib
 import struct
 import time
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -64,6 +65,33 @@ class SplitChecks(unittest.TestCase):
                         {"event": "subscribed", "feed": "book", "product_ids": ["PF_ETHUSD", "PF_SOLUSD"]}):
             with self.assertRaises(ValueError):
                 h.owner(message, self.groups)
+
+    def test_network_audit_refuses_production_connect_bind_dns(self):
+        for event in ("socket.connect", "socket.bind", "socket.sendto", "socket.getaddrinfo"):
+            with self.assertRaisesRegex(RuntimeError, "network"):
+                h.deny_network(event, ())
+        h.deny_network("open", ())
+
+    def test_early_child_error_preserves_cause_and_no_unbound_epoch(self):
+        ctx = mock.Mock()
+        def pipe(**kwargs):
+            receiver, sender = mock.Mock(), mock.Mock()
+            receiver.poll.return_value = True
+            receiver.recv.return_value = {"kind": "error", "text": "controlled pre-ready failure"}
+            return receiver, sender
+        def process(**kwargs):
+            proc = mock.Mock()
+            proc.is_alive.return_value = False
+            proc.exitcode = 0
+            return proc
+        ctx.Pipe.side_effect = pipe
+        ctx.Process.side_effect = process
+        with mock.patch.object(h, "load_production", return_value=SimpleNamespace(KRAKEN_WORKERS=self.groups)), \
+             mock.patch.object(h.multiprocessing, "get_context", return_value=ctx):
+            result = h.run_group(PRODUCTION, FRAMES, .12)
+        self.assertFalse(result["pipeline_pass"])
+        self.assertIsNone(result["epoch_ns"])
+        self.assertIn("controlled pre-ready failure", str(result["errors"]))
 
     def good_record(self, worker, route):
         return {"worker": worker, "seconds": 120, "frames_required": len(route["indices"][worker]),

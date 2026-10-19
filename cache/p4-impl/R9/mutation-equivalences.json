@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "snapshot": "mutations/run-0002",
+  "scope": "Only reviewed algebraic or unreachable comparison equivalences; untested comparisons are not included.",
+  "canonical_sources_unchanged": true,
+  "entries": [
+    {
+      "id": "R9-M02-014",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "sign_partition",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "mutant_source_sha256": "3fe36c694824c2f536fa2307021989233b326976bf659d604164a0d9c7932659",
+      "domain": "All inputs reaching _instrument_context; self.sign is assigned by _sign.",
+      "argument": "_sign returns exactly integer +1 for LONG and -1 otherwise. It can never return zero, so >0 and >=0 choose the same tick-rounding branch.",
+      "precondition_references": [
+        "risk_evaluate._sign",
+        "risk_evaluate._EntryCase._instrument_context"
+      ],
+      "changed_lines": [
+        "-                 _exact(moved), spec.tick, TickRounding.DOWN if self.sign > 0 else TickRounding.UP",
+        "+                 _exact(moved), spec.tick, TickRounding.DOWN if self.sign >= 0 else TickRounding.UP"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-020",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "unreachable_zero_movement",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "mutant_source_sha256": "6729b22321169b10c3ecd8bb8f0863992d2d00faad9b320ef445b9a931554293",
+      "domain": "Validated ADD inputs that reach _add_risk_quantity, positive contract units and entry/stop prices, nonnegative slippage.",
+      "argument": "_instrument_context has already required side*(P-S_att)>0. Attachment tightens the raw stop, so side*(P-S_raw)>0. Adverse slippage cannot lower this signed loss. Linear new_move is that positive loss times positive scale; inverse new_move is positive CS*side*(1-S_exit/P). The changed equality new_move=0 is unreachable.",
+      "precondition_references": [
+        "risk_evaluate._EntryCase._instrument_context",
+        "risk_evaluate._EntryCase._add_risk_terms",
+        "risk_money.stop_toward_entry"
+      ],
+      "changed_lines": [
+        "-         _require(new_move > 0 and new_cost >= 0)",
+        "+         _require(new_move >= 0 and new_cost >= 0)"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-042",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "sign_partition",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "mutant_source_sha256": "996b585e01561d86ca72f1b8ea342c3244b58e137f5ed2f1dcd65dd7c06b4a6d",
+      "domain": "All inputs reaching _liquidity_quantity; self.sign is assigned by _sign.",
+      "argument": "_sign returns exactly +1 or -1. Zero cannot occur, so >0 and >=0 select the same depth side.",
+      "precondition_references": [
+        "risk_evaluate._sign",
+        "risk_evaluate._EntryCase._liquidity_quantity"
+      ],
+      "changed_lines": [
+        "-             liquidity.depth.ask_notional if self.sign > 0 else liquidity.depth.bid_notional",
+        "+             liquidity.depth.ask_notional if self.sign >= 0 else liquidity.depth.bid_notional"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-044",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "dominated_conjunct",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "source_sha256": "88724966522509951c3ce3c5e5a3d071c2bc1703f9eef71dbcbca7b1bf4557d7",
+      "mutant_source_sha256": "98590bd6e7267d06215f6899df482a3cb243a80c6811705fcbaa628d97102f3d",
+      "domain": "Validated limits with BufferRatio>1, positive prices, stop_toward_entry attachment, reached positive-price liquidation branch.",
+      "argument": "The changed predicate differs only when LP equals the attached stop. Then actual downward-rounded distance is at most d_att. Attachment gives d_att<=d_raw; adverse stop slippage plus upward rounding gives d_slip>=d_raw>0. Requirement is at least (B+1)*d_slip, with validated B>1, hence requirement>d_att. The later distance>=requirement conjunct is false in both versions. If the raw stop is not loss-side to the reference, stop_distance_fraction already raises before this conjunction.",
+      "precondition_references": [
+        "risk_limits.BufferRatio",
+        "risk_sizing.stop_distance_fraction",
+        "risk_sizing.liquidation_requirement",
+        "risk_money.stop_toward_entry",
+        "risk_evaluate._EntryCase._liquidation"
+      ],
+      "changed_lines": [
+        "-                 and self.sign * (Fraction(self.stop) - Fraction(estimate.price)) > 0",
+        "+                 and self.sign * (Fraction(self.stop) - Fraction(estimate.price)) >= 0"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-071",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "zero_room_floor",
+      "path": "src/trader_domain/risk_book.py",
+      "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "a2d24a9e517ada93063dc63cf99c998bbded492ecceb08a74d0959a7412c51d0",
+      "domain": "Finite _room operands, with positive unit_use after its early return and positive step from CapCandidate.",
+      "argument": "The changed branch differs only at room=0. floor(0/unit_use/step)=0 for the strictly positive denominator, exactly the original else value. All CapHeadroom fields therefore match.",
+      "precondition_references": [
+        "risk_book.CapCandidate.__post_init__",
+        "risk_book._room"
+      ],
+      "changed_lines": [
+        "-     count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0",
+        "+     count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room >= 0 else 0"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-072",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "zero_net_room_identity",
+      "path": "src/trader_domain/risk_book.py",
+      "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "f0d1f597962bab375eb848ce65fa0a0f42c99a9d188f83fe85f10f818d247489",
+      "domain": "Finite _net_room operands with nonzero candidate delta after its early return.",
+      "argument": "The changed direction predicate differs only at net=0 and negative candidate delta. Both branch amounts are limit+abs(0)=limit-abs(0)=limit. No direction flag is returned; all remaining operations and fields are identical.",
+      "precondition_references": [
+        "risk_book._net_room"
+      ],
+      "changed_lines": [
+        "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+        "+     against = (net >= 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-073",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "zero_delta_early_return",
+      "path": "src/trader_domain/risk_book.py",
+      "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "cd753d5aad1cbd84a5022e304303b61202801fd67a5bd3a98393c5f5cd9d3603",
+      "domain": "Finite _net_room operands.",
+      "argument": "The changed predicate differs only at candidate.unit.delta=0, but unit=abs(delta)=0 returns a complete CapHeadroom before this predicate is evaluated.",
+      "precondition_references": [
+        "risk_book._net_room"
+      ],
+      "changed_lines": [
+        "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+        "+     against = (net > 0 >= candidate.unit.delta) or (net < 0 < candidate.unit.delta)"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-074",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "zero_net_room_identity",
+      "path": "src/trader_domain/risk_book.py",
+      "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "e7878554201076931d4c01e7a949d2852679bc572ca8a025e1b216f644ab3aa0",
+      "domain": "Finite _net_room operands with nonzero candidate delta after its early return.",
+      "argument": "The changed direction predicate differs only at net=0 and positive candidate delta. Both branch amounts are limit+abs(0)=limit-abs(0)=limit, and no direction flag is returned. All fields match.",
+      "precondition_references": [
+        "risk_book._net_room"
+      ],
+      "changed_lines": [
+        "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+        "+     against = (net > 0 > candidate.unit.delta) or (net <= 0 < candidate.unit.delta)"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-075",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "zero_delta_early_return",
+      "path": "src/trader_domain/risk_book.py",
+      "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "a078bd1aae5c696fc6a8851509f7be80370d086669e30f10b45cef5759d911bd",
+      "domain": "Finite _net_room operands.",
+      "argument": "The changed predicate differs only at candidate.unit.delta=0, but unit=abs(delta)=0 causes the earlier return before the comparison.",
+      "precondition_references": [
+        "risk_book._net_room"
+      ],
+      "changed_lines": [
+        "-     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)",
+        "+     against = (net > 0 > candidate.unit.delta) or (net < 0 <= candidate.unit.delta)"
+      ],
+      "credited_as_killed": false
+    },
+    {
+      "id": "R9-M02-076",
+      "classification": "equivalent_on_valid_input_domain",
+      "proof_kind": "zero_room_floor",
+      "path": "src/trader_domain/risk_book.py",
+      "source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "mutant_source_sha256": "54712b147300041509145118812424b421550dda93e9d56c79b74cc362b4dde1",
+      "domain": "Finite _net_room operands with positive unit=abs(delta) after its early return, and positive validated candidate.step.",
+      "argument": "The changed branch differs only at room=0. The mutated floor(0/unit/candidate.step)=0 equals the original else value exactly. All fields match.",
+      "precondition_references": [
+        "risk_book.CapCandidate.__post_init__",
+        "risk_book._net_room"
+      ],
+      "changed_lines": [
+        "-     count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room > 0 else 0",
+        "+     count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room >= 0 else 0"
+      ],
+      "credited_as_killed": false
+    }
+  ],
+  "explicit_non_equivalents": [
+    {
+      "id": "R9-M02-018",
+      "reason": "Post-brake budget may be zero while held movement is profitable and both costs are zero; no strictly-positive-budget proof applies. Public zero-budget regression added."
+    },
+    {
+      "id": "R9-M02-032",
+      "reason": "Zero collateral is reachable and tiny independent A9 allowance can bind the mutated >= branch."
+    },
+    {
+      "id": "R9-M02-037",
+      "reason": "PriceImpact uses NotNegative; zero is accepted and the mutated >= branch divides by zero."
+    },
+    {
+      "id": "R9-M02-051",
+      "reason": "Inclusive while enters the converged interval without progress; deterministic delegated-fence progress test detects the repeated real candidate."
+    }
+  ]
+}

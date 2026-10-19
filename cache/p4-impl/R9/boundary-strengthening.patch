@@ -2,7 +2,7 @@ diff --git a/tests/unit/risk/test_engine_boundaries.py b/tests/unit/risk/test_en
 new file mode 100644
 --- /dev/null
 +++ b/tests/unit/risk/test_engine_boundaries.py
-@@ -0,0 +1,433 @@
+@@ -0,0 +1,455 @@
 +"""Exact R9 boundaries: independent raw fixtures, inclusive limits and refusal batches.
 +
 +Drafted against mutation run-0002. Cases exercise the public evaluator; they
@@ -23,7 +23,7 @@ new file mode 100644
 +from trader_domain.contract_family import ContractFamily, ContractVenue
 +from trader_domain.exchange_models import MarginType
 +from trader_domain.risk_codes import RiskCode, catalogue_order
-+from trader_domain.risk_evaluate import check_setting_change, evaluate
++from trader_domain.risk_evaluate import _EntryCase, check_setting_change, evaluate
 +from trader_domain.risk_inputs import PriceImpact, VolumeSample
 +from trader_domain.risk_intent import TradeIntent
 +from trader_domain.risk_ports import GateAnswer
@@ -436,3 +436,25 @@ new file mode 100644
 +    answer = evaluate(intent, inputs, limits, state, derived, policy)
 +    assert answer.verdict.reason_codes == (RiskCode.SIZE_BELOW_MINIMUM,)
 +    assert answer.approval is None
++
++
++def test_quantity_search_never_revisits_a_candidate_at_one_leverage(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = _EntryCase._fences
++    visited: set[tuple[Decimal, int]] = set()
++
++    def observe(case: _EntryCase, quantity: Decimal, leverage: int) -> None:
++        candidate = quantity, leverage
++        # Search shrinks an integer interval after every real evaluation.
++        # A repeated point means no progress, rather than another cap value.
++        assert candidate not in visited, "quantity search revisited a converged interval"
++        visited.add(candidate)
++        original(case, quantity, leverage)
++
++    monkeypatch.setattr(_EntryCase, "_fences", observe)
++    answer = _approved(_case())
++    assert answer.approval is not None
++    assert answer.approval.quantity == D(1)
++    assert answer.approval.target_leverage == 1
++    assert visited

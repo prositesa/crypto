@@ -203,6 +203,37 @@ def test_unjudged_book_requires_a_fresh_depth_sample(depth_kind: str) -> None:
     assert not _verified(_resealed(case, inputs=case[1].model_copy(update={"markets": (market,)})))
 
 
+@pytest.mark.parametrize("age_ns", [4_999_999_999, 5_000_000_000, 5_000_000_001])
+def test_unjudged_depth_gate_age_is_independent_of_longer_economic_age(age_ns: int) -> None:
+    original = _case()
+    assert original[5].gate_policy is not None
+    assert original[5].book_terms.max_price_age_ns == 10_000_000_000
+    policy = replace(
+        original[5],
+        gate_policy=replace(original[5].gate_policy, depth_snapshot_max_age_ns=5_000_000_000),
+    )
+    case: Case = (*original[:5], policy, evaluate(*original[:5], policy))
+    assert _verified(case)
+    market = case[1].markets[0]
+    depth = market.liquidity.depth
+    assert depth is not None
+    depth = depth.model_copy(update={"as_of_utc_ns": case[1].now_utc_ns - age_ns})
+    judged = market.model_copy(
+        update={
+            "quality": market.quality.model_copy(update={"book_judged": True}),
+            "liquidity": market.liquidity.model_copy(update={"depth": depth}),
+        }
+    )
+    # The exact same depth passes the independent economic checks throughout.
+    judged_inputs = case[1].model_copy(update={"markets": (judged,)})
+    assert _verified(_resealed(case, inputs=judged_inputs))
+    unjudged = judged.model_copy(
+        update={"quality": judged.quality.model_copy(update={"book_judged": False})}
+    )
+    inputs = case[1].model_copy(update={"markets": (unjudged,)})
+    assert _verified(_resealed(case, inputs=inputs)) is (age_ns <= 5_000_000_000)
+
+
 @pytest.mark.parametrize(
     ("field", "value"),
     [

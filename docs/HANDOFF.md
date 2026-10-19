@@ -32,6 +32,63 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- LATEST ~16:44UTC, SAME claim/session/main: authoritative P4-R10/run-0002 GREEN
+  at immutable12337caf, actual imageb04f0459/Python3.14.8,21950PASS/5knownFAIL/
+  115SKIP/3knowncollect perleg, no new ledger entries or weaker limits. R10 itself
+  NOTaccepted: immutablev7 catalogue99fec7bb/bundle0002d18e4b73 run0002 has46GREEN
+  same-selector baselines,54automatic kill candidates/2SURVIVORS/2proved equivalents
+  zero credit. Canonical896 unchanged/private fullinventory restored. Root first29
+  readreviewe3b7dd8 accepts24; independentlast29review36fb2a11 accepts28behavioral+
+  1public retained-encoding normal-form only. M93 monetary candidate reaches an
+  approved_case CALC_FAILURE prerequisite, not its full literal oracle: zero primary
+  credit pending direct control (independent79b2c74a). Thus53accepted,3unresolved,
+  2equivalents; no all56/phaseacceptance claim. Originalrun0001 INFRA failedbefore
+  anybaseline/mutant at/work/.claude; savedbundle0001 unchanged. Actualboundedprobe
+  ce959c13 proves /work,/scratch root0755 failUID1000 write; explicit1777 succeeds.
+  Reviewedaf9f4a34 hostonly localtmpfs subclass repairs3mount options, keeps UID1000/
+  networknone/readonlysource. No canonical gate/source/test weakening.
+
+  Twoactual survivors: M33-V selected rawdepth10s == independent economic10s, so
+  other veto masked deletion; M35-GLOBAL-E Phase3 copied global ABNORMAL into symbol
+  quality, masking omission ofglobal path. Root now changed ONLY4TESTmodules:
+  verify_gates e80d37e8 adds actualapproved raw5/economic10 ±1ns boundaries plus SAME
+  depth judged-bookpositive; engine_gates3a20812e adds separately produced healthy
+  Symbol/currentglobalNTC exact raw/public propagation. Existing records eb3274bb
+  adds one literal monetaryDecimal beyondbinary64; standalonegolden6566c541 now
+  rebuilds typed fullrecord withoriginalcoords and compares unchanged4015bytes.
+  Focusedfourmodules233LinuxPASS15.88s/zeroerror-skip/667stable; Ruff/format/strict
+  mypy4PASS, staticsreceipt recordsactualtools without rerun. Recorder independent
+  readreview CLOSED6a240a41 onexactfinalpins; NOproduction edits. Next checkpoint/sync, v8
+  reference/selector refresh and source/AST proof reusing53unchanged accepted
+  executions; new immutable bundle baseline+run ONLY3unresolved rows. Then final
+  currenttree fullgate required beforeR10accepted/R11product. Cache-onlyR11design
+  61132b5a/d2d450a9 ready forrootreview: guard ports/H-1/atomic context-audit-reserve
+  and dispatched guardcoverage contracts absent, not magically implemented.
+
+  User added long third-party bot/RL/alternative-data advice, Polymarket193k story,
+  final2min5m strategy and CPI essay: requested scrutiny/currentcode comparison,
+  not automatic package/venue/constant adoption. Existing179implementation request
+  continues. .cache/p4-impl/user-advice-20261019/ has13foundation+21data source audits,
+  primary-source26claim fact-check664a5efe and independentreview971b2dd6. Useful
+  risk/cost/data foundations are tested, most Intel/execution/Lab/learning/live
+  integrations unfinished; Linux sealed vault migration NOTdone (legacyWindows
+  backend remains, noWindowsinstallation required). Raw4venue recorder !=4venue
+  trading or fullheatmap/OIfeature pipeline. NoPolymarketadapter/binarysettlement.
+  Exact193kprofit lacks identifiedwallet/cost/flowproof. Illustrative paired100shares
+  eachask.49 atpublishedcrypto fee.07: gross2 minusfees3.49860 = -1.49860 beforeother
+  friction; notbacktest. q.98 binaryloss.98 cancels49grosswins. Current5m example
+  references Chainlink60sTWAP, notgenericBinanceclose. CPI14Oct08:30Eastern/12:30UTC
+  calendar verified, quoted tomorrow stale19Oct; exactprices/IV/OIessay snapshots
+  NOTindependentlyverified, one48hevent cannot proveCPIirrelevance. Proposed20%means
+  fee/expectedprofitratio,70%APIutilization,10MUSD24hvolume; none adopted. Corrected
+  foundations audit in place1bdf89ad; initial shorthandmisinterpretation retained
+  inhistory, never treated as userinstructions.
+
+  Observer187 remainsSHADOWONLY/canonicalrouter11f AUTOtrue. Wholepipeline260b/6786/
+  a44b functional10PASS retained; root fullread no localpipelineblocker. Newbounded
+  LOCAL paced2arm supervisor c87bc46c+readiness is SOURCEONLY, not prepared/executed;
+  rootmustreadallbeforeany120s. Noobserverstage/native/deploy orlive20msacceptance.
+
 - LATEST integrated-request checkpoint, SAME claim: complete179-group read audit is
   integrated in docs/spec/decision-quality-requirements-2026-10-19.md (4ea86e33):
   113PARTIAL/57planned-only/9specificmissing/0whole-groupacceptance. Original skips36;
@@ -1136,7 +1193,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R10 and same user's numbered-improvement integration. R9 DONE at0e51dc8c: Docker GREEN21636/leg and Linux142 accepted130kills+12equivalents/no credit. R10 D6/D7 committed/reviewed, D2/D4 fixes reviewed141PASS. First wholegateRED retained; all11newpytest failures repaired with reviewed256+128focusedPASS, no weakerlimits/gates. Final2direct controls independently reviewed120PASS; v7catalog99fec7bb58rows frozen before wholegate2/immutable mutationrun; NONE executed atcheckpoint.179request audit113PARTIAL/57planned/9missing/0complete, explicitduplicates/conflicts/acceptance mapped. R10 NOTaccepted, R11productNOTstarted, chunkB/projectunfinished. Exact source/evidence/nextstep in Now; no new lane/checkout/memory. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R10 and same user's179improvement implementation/advice scrutiny. R9 DONE0e51dc8c21636/leg+130kills/12eq. R10 wholegate2GREEN21950/leg knownledgeronly at12337caf; v7actual46baselines/54candidatekills/2survivors/2eq.53primary accepted, M33V/M35Global/M93directcontrols now233focusedPASS/statics4PASS, independentclosure/v8only3retest/finalcurrenttreegate next.179audit113PARTIAL/57planned/9missing/0wholegroupsaccepted; new26claimfactcheck+13/21sourceaudits complete, no newvenue/libs/constants/live authorization. R10 NOTaccepted, R11productNOTstarted, chunkB/projectunfinished; exactsource/evidence/nextstep inNow. Samecheckout/claim/memory. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji`, Codex session `01a15413-2b0a-7552-9ff4-1858db01f3cc`, same router-first claim | Counter-only source11fcb86e DEPLOYED14:42UTC, six processes recording. All12 installed hashes match; dry-run empty; normal restart metadata and auto_deploy=true restored. Actual1607s same-PID health interval and TWO600s nonzero reports per worker PASS. LIVE still RED:4BN22.609–24.292ms on newPID fullledger; priorRED and first native split-toolFAIL retained, no24h/60dayclock. ARM callback model plausible mechanism only; BN callback/flush/per-symbol observer SHADOW under review, not deployed. Canonical frozen; privateKraken NOT_CONNECTED. Evidence `.cache/kr-design/harden-scripts/router-resume-20261019/`. |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

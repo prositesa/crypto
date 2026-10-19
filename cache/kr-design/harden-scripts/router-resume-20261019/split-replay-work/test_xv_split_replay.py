@@ -74,13 +74,13 @@ class SplitChecks(unittest.TestCase):
                 "task_errors": [], "unexpected_gaps": [], "missing_symbols": [], "foreign_symbols": [], "foreign_worker_rows": 0,
                 "recorded_symbols": list(self.groups[worker]), "top_rows": 1, "cpu_cores": .7,
                 "lag_windows": [{"p99_ms": 20}], "loop_p99_ms": 20,
-                "terminal_sample_after_interval_and_delivery": True, "lag_rows": [{"loop_p99_ms": 20}],
+                "terminal_sample_after_interval_and_delivery": True, "lag_rows": [{"loop_p99_ms": 20}] * 11,
                 "full_duration_arm64": True, "index_rows": 1 if worker == h.MAJORS else 0,
                 "problems": [], "pipeline_pass": True}
 
     def test_parent_recomputes_guards_and_rejects_child_forged_pass(self):
         route = h.plan(self.bundle, self.groups, 120)
-        result = {"epoch_ns": 1000000000, "deadline_ns": 121000000000, "errors": [],
+        result = {"epoch_ns": 1000000000, "deadline_ns": 121000000000, "errors": [], "child_exit_codes": dict.fromkeys(h.WORKERS, 0),
                   "workers": {w: self.good_record(w, route) for w in h.WORKERS}}
         self.assertEqual(h.assess_group(result, route), [])
         for key, value in (("received", 1), ("decoded", 1), ("semantic_errors", 1),
@@ -95,6 +95,14 @@ class SplitChecks(unittest.TestCase):
                 self.assertTrue(h.assess_group(bad, route))
         bad = copy.deepcopy(result)
         bad["workers"][h.OTHER]["index_rows"] = 1
+        self.assertTrue(h.assess_group(bad, route))
+        bad = copy.deepcopy(result)
+        indices = list(route["indices"][h.MAJORS])
+        indices[0] = indices[1]  # same total count: one genuine index omitted and another duplicated
+        bad["workers"][h.MAJORS]["index_sha256"] = hashlib.sha256(b"".join(struct.pack(">Q", i) for i in indices)).hexdigest()
+        self.assertTrue(h.assess_group(bad, route))
+        bad = copy.deepcopy(result)
+        bad["child_exit_codes"][h.OTHER] = 7
         self.assertTrue(h.assess_group(bad, route))
 
     def exercise(self, bundle=None, mutate=None):
@@ -153,6 +161,23 @@ class SplitChecks(unittest.TestCase):
             result = asyncio.run(h.replay_worker(xv, self.bundle, h.MAJORS, .12, channel, channel))
         self.assertGreater(result["semantic_errors"], 0)
         self.assertEqual(result["index_rows"], 0)
+        self.assertFalse(result["pipeline_pass"])
+
+    def test_actual_dropped_book_handler_is_a_semantic_failure(self):
+        xv = h.load_production(PRODUCTION)
+        real = xv.KrakenFeed.handle
+        dropped_once = False
+        def dropped(self, message, rt_ns, sink):
+            nonlocal dropped_once
+            if not dropped_once and message.get("feed") == "book" and message.get("product_id") in self.symbols:
+                dropped_once = True
+                return []
+            return real(self, message, rt_ns, sink)
+        channel = Channel(.12)
+        with mock.patch.object(xv.KrakenFeed, "handle", dropped):
+            result = asyncio.run(h.replay_worker(xv, self.bundle, h.MAJORS, .12, channel, channel))
+        self.assertTrue(dropped_once)
+        self.assertGreater(result["semantic_errors"], 0)
         self.assertFalse(result["pipeline_pass"])
 
 

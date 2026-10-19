@@ -213,7 +213,7 @@ def assess_worker(result):
         failures.append("terminal partial interval was omitted")
     if result["completed_ns"] > result["deadline_ns"] + 50_000_000 or result["started_ns"] > result["epoch_ns"] + 50_000_000:
         failures.append("common120s interval/rate not sustained")
-    if result["seconds"] == 120 and (not result["lag_rows"] or not result["full_duration_arm64"]):
+    if result["seconds"] == 120 and (len(result["lag_rows"]) < 11 or not result["full_duration_arm64"]):
         failures.append("native arm64 production lag evidence missing")
     if result["worker"] == MAJORS and not result["index_rows"]:
         failures.append("FX owner wrote no index")
@@ -290,14 +290,15 @@ async def replay_worker(xv, bundle, worker, seconds, channel, control, supplied_
             started_ns = time.perf_counter_ns()
             cpu_start = xv.cpu_seconds()  # after the common-epoch wait; no startup/preparation CPU hidden in rate
             sampler = asyncio.create_task(full_interval_lag(sampler_finished, samples))
-            tasks = [asyncio.create_task(xv.lag_reporter(sink, "kraken", stop := asyncio.Event())),
-                     asyncio.create_task(xv.flusher(sink, stop)),
-                     asyncio.create_task(xv.maintenance(files, sink, "kraken", stop, worker=worker)),
-                     asyncio.create_task(xv.run_venue("kraken", OfflineNames(symbols), sink, stop, xv.now_ms(), worker=worker))]
+            tasks = [asyncio.create_task(xv.lag_reporter(sink, "kraken", stop := asyncio.Event()), name="production-lag"),
+                     asyncio.create_task(xv.flusher(sink, stop), name="production-flusher"),
+                     asyncio.create_task(xv.maintenance(files, sink, "kraken", stop, worker=worker), name="production-maintenance"),
+                     asyncio.create_task(xv.run_venue("kraken", OfflineNames(symbols), sink, stop, xv.now_ms(), worker=worker), name="production-run")]
             await asyncio.wait_for(wire.finished.wait(), timeout=seconds + 15)
             await wait_until(deadline_ns)
             sampler_finished.set()
             await sampler
+            early_tasks = [task.get_name() for task in tasks if task.done()]
         finally:
             if tasks:
                 stop.set()
@@ -320,6 +321,7 @@ async def replay_worker(xv, bundle, worker, seconds, channel, control, supplied_
         measured = [{"window": key, "samples": len(values), "p99_ms": xv.percentile(values, 99), "max_ms": max(values)} for key, values in sorted(windows.items())]
         recorded = {row["symbol"] for row in rows if "bid" in row}
         errors = [f"{type(item).__name__}: {item}" for item in task_results if isinstance(item, BaseException) and not isinstance(item, asyncio.CancelledError)]
+        errors.extend(f"{name}: completed before replay stop" for name in early_tasks)
         processed = sum(row["frames"] for row in lag) + xv.LAG_FRAMES.get("kraken", 0)
         expected_subs = original_feed(sorted(layout[worker]), index_symbol=INDEX if worker == MAJORS else None).subscribe_messages()
         result = {"worker": worker, "pid": __import__("os").getpid(), "seconds": seconds,
@@ -368,6 +370,8 @@ def assess_group(result, route):
     records = result.get("workers", {})
     if set(records) != set(WORKERS) or result.get("errors"):
         return ["missing worker or child failure"]
+    if result.get("child_exit_codes") != dict.fromkeys(WORKERS, 0):
+        failures.append("a child exited unsuccessfully after reporting")
     for worker, record in records.items():
         if assess_worker(record) or record["problems"] or not record["pipeline_pass"]:
             failures.append(f"{worker}: worker failed")
@@ -393,6 +397,8 @@ def run_group(production, frames, seconds=120):
     route = plan(bundle, xv.KRAKEN_WORKERS, seconds)
     ctx = multiprocessing.get_context("spawn")
     children, reports, controls, ready, results, errors = {}, {}, {}, {}, {}, []
+    epoch_ns = deadline_ns = None
+    exit_codes = {}
     try:
         for worker in WORKERS:
             receiver, sender = ctx.Pipe(duplex=False)
@@ -422,17 +428,23 @@ def run_group(production, frames, seconds=120):
                 errors.append(message)
             else:
                 results[worker] = message["result"]
+    except (RuntimeError, ValueError, EOFError) as exc:
+        errors.append({"phase": "readiness-or-result", "type": type(exc).__name__, "text": str(exc)})
     finally:
-        for proc in children.values():
+        for worker, proc in children.items():
             proc.join(timeout=2)
             if proc.is_alive():
                 proc.terminate()
                 proc.join()
+            exit_codes[worker] = proc.exitcode
+            if proc.exitcode != 0:
+                errors.append({"worker": worker, "exit_code": proc.exitcode})
         for channel in [*reports.values(), *controls.values()]:
             channel.close()
     result = {"schema": 1, "seconds": seconds, "aggregate_rate": RATE, "aggregate_required": route["target"],
               "epoch_ns": epoch_ns, "deadline_ns": deadline_ns, "clock": "shared host perf_counter_ns",
               "ready": ready, "workers": results, "errors": errors,
+              "child_exit_codes": exit_codes,
               "routing": {"cycle_length": len(route["routes"]), "cycle_route_sha256": route["route_sha256"],
                           "algorithm": "global index i selects original clip[i%cycle]; due=epoch+(i+1)/6000; owner(product), non-product controls=majors",
                           "products": {w: list(v) for w, v in xv.KRAKEN_WORKERS.items()},

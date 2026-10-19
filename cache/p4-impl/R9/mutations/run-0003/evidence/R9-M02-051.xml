@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.484" timestamp="2026-10-19T13:00:02.613153+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_engine_boundaries" name="test_quantity_search_never_revisits_a_candidate_at_one_leverage" time="0.011"><failure message="AssertionError: quantity search revisited a converged interval&#10;assert (Decimal('1.000'), 1) not in {(Decimal('1.000'), 1)}">tests\unit\risk\test_engine_boundaries.py:451: in test_quantity_search_never_revisits_a_candidate_at_one_leverage
+    answer = _approved(_case())
+             ^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_boundaries.py:43: in _approved
+    answer = evaluate(*case)
+             ^^^^^^^^^^^^^^^
+src\trader_domain\risk_evaluate.py:529: in evaluate
+    return _entry(intent, inputs, limits, state, derived, policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_domain\risk_evaluate.py:2291: in _entry
+    return case.answer(case.search())
+                       ^^^^^^^^^^^^^
+src\trader_domain\risk_evaluate.py:1960: in search
+    self._fences(quantity, leverage)
+tests\unit\risk\test_engine_boundaries.py:446: in observe
+    assert candidate not in visited, "quantity search revisited a converged interval"
+E   AssertionError: quantity search revisited a converged interval
+E   assert (Decimal('1.000'), 1) not in {(Decimal('1.000'), 1)}</failure></testcase></testsuite></testsuites>

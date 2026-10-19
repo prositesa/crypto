@@ -1,0 +1,20 @@
+........................................................................ [ 59%]
+..................................FF.............                        [100%]
+================================== FAILURES ===================================
+_ test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False] _
+tests\unit\risk\test_families.py:369: in test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,)
+E   AssertionError: assert (<RiskCode.LI...T_LEVERAGE'>,) == (<RiskCode.LI...ION_BUFFER'>,)
+E     
+E     At index 0 diff: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>
+E     Use -v to get more diff
+_ test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True] _
+tests\unit\risk\test_families.py:363: in test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3845be8e9efc49bb2286bd4ecdc5d085faa659d97847d0f05ca90a5e740468d9'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]
+FAILED tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True]
+2 failed, 119 passed in 2.44s

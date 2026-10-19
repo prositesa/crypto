@@ -32,6 +32,32 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- ROUTER VERIFIED UPDATE 2026-10-19 13:50UTC, SAME claim/source99d986e0:
+  reviewed split replay9bce6643 DEPLOYED via synchronizer, mandatory13focused checks
+  and actual native10s selfcheck PASS60000=31113+28887. Exact first cold maxima58/73ms
+  remain in evidence; p991.631/1.784ms and CPU.250/.251 pass. Only selftest duration
+  changed from0.12 to10s (same production lag window), all thresholds/cold costs/samples
+  retained, >=1 actual lag row now required. Original0.12s failures remain RED.
+  Native first-strptime38.975ms vs warm0.059ms substantiates a cold cost; executor5.7ms
+  alone does not explain it. No prewarming applied. Review tests/native-selftest-review.md.
+  ACTUAL NATIVE simultaneous120s Kraken PASS720000=375069+344931, CPU.25025/.24725core,
+  aggregate.4975, p991.771/1.79688ms, exact index routes and13disjoint+oneFX, bothchild0.
+  Evidence arm64-split-replay/current-split-0001/. New-source Binance native120s PASS
+  360k/120.001174s,.239581core,p991.41818ms; Bybit PASS360k/120.001049s,.270081,p991.45512.
+  OKX native120s RUNNING root44086; do not overlap another router load.
+  IMPORTANT: fixed-prefix and full new-PID lag ledger at13:44 COMPLETE, same5PIDs and
+  source99 verified, all required books+singleFX observed. Binance10 retained unflagged
+  p99 violations21.5–26.7ms across13:32–13:43 prove this is not merely startup; others0.
+  Coverage scans book JSON until presence established, not every later book schema;
+  every candidate lag/index is retained. Evidence diagnostics/{exact-after-split,
+  full-new-process-ledger}.json; no full24h/RC-KR4 or60dayclock acceptance.
+  Next narrow candidate87ed3190 (shadow diagnostics/binance-yield-work ONLY) chooses
+  yield16 for Binance while other paths keep64; deterministic due-timer/no-loss controls
+  and independent review pending. Do not stage/restart until currentOKX benchmark ends.
+  After clearance: source-only update plus pin-only harness updates through sync deploy,
+  fresh Binance native/live verification and all-worker10min/full-lag check. SameR10
+  ed4a33f8 fixture checkpoint unchanged; auto-deploy stays held during unfinished staging.
+
 - ROUTER SPLIT LIVE, SAME claim, 2026-10-19 13:32UTC: synchronizer successfully
   installed reviewed helper/start/xv source99d986e0 and baseline harness819951b2.
   Six recognized live processes, own EX locks/two-holder SH legacy gate,13 disjoint

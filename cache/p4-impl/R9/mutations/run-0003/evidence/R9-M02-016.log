@@ -1,0 +1,15 @@
+................F....................................................... [ 59%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+________ test_input_freshness_includes_the_exact_age_limit[0-funding] _________
+tests\unit\risk\test_engine_boundaries.py:204: in test_input_freshness_includes_the_exact_age_limit
+    answer = _approved(case)
+             ^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_boundaries.py:44: in _approved
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='e1fac69201dd6e7978913736d5c43238d841ca529b09991f3f32d133c1e23863'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-funding]
+1 failed, 120 passed in 2.61s

@@ -7,6 +7,40 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-19T23:16:27.352740+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Qualitybatch source1626e31e/eb5575f1/adb14e67+newtest9de54b91 implemented AFTER4ac
+claim+sync, API21388cc3/bd2+rootb675/all14pins+compat70bcfe47. STOREonlycapture,
+WHOLEoldMarketViewAST exact5reads;31publisher+40state oldfuncbytes/ASTexact/root462c.
+ActualfullrowsinclEXCLUDED/LISTING_UNKNOWN/originalsnapshotrecord/admission/
+requirements/SHOWNinputs/provisional/final/global andM0/laterU/estimate. UTCjudgment
+ALWAYSNone, oldsplitfloor+clockcalls retained; oldsince/nullabletimes unchanged.
+Strictcomplete20nativeContractRecordfields BEFOREmodel_validate/repair,noJSON,
+Decimalencodingpreserved; separateprivate/legacy/outwardgraphs. Actualstored IS
+PassResultidentitykept. PrivatewriterbeforeM0/allcopies+2shells THEN controlcompare/
+oneswap; anydisconnectinclEMPTY/unrelated, invalidation/listingABA/direct/nested
+pass can'tresurrectprovenance. Reentrantchanged=>legacyresult+provenanceNone;
+directpartial/unknownlegacyneverupgrades; equalrefresh/ordinaryticksdon'tretime.
+FIRSTONLYWindows271PASS2.79s=76new+195old8modules, wrapper0/noerror/fail/skip/deselect.
+FIRSTONLYLinux274PASS35.28s=same271+3exactarch. Root5463fb8e ALL917beforeafterCURRENT
+exact23:14:48.984794UTC+peer23:15:15.075134UTC BEFOREHFedit;11Win/12Linuxpins/origins,
+actual3.14.6/3.14.8/gate500/-B/privatefreshpaths/b04UID1000networknoneRO. Win0e8de92
+receipt7357fa24/XML751348b1/identityed15c700; Linux038ee620 LR1d9a4f70/importsd2b1/
+XML7bff5d1f, exactowned717e423e92d3 exit0/noOOM/rawinspect+rm0. Source/test3statics
+PASS(source--no-incremental,testnormalcache); firstsource3style/2typing+formatRED,
+test16style/4typing+formatRED/intermediate1regexstyleRED andgenuinedraftsretained.
+ReadfixesONLY: misplaceddisconnectblock, originalnativechecks, oldfive-view/identity,
+ListingPydanticfixture/actualstaleSETTLINGunknown/modelvalidatehooks/Decimalencoding.
+No runtimeRED/rerun/norepeatclock/StageA/cash. No limit/economic/replaychange.
+All3sources+newtestFROZEN. No rawfact/hysteresis/proofrollback/thread/sourcecurrentness
+or ENTRYauthority. Copiedfailedwriterdoesn'tundoactualreentrantcontrol; afterstore
+memo failuremayfollowrealpublication. Actual SAMErootlock/publiccaptures/private
+clockprobe+install+ALLwriterhooksNEXT; estimatepure, asyncmeasure recordsbeforereturn;
+externaladapter/ctlaliasesnotauthority. Commonvirtualledger/correctedqualityUTC/
+full69INCLUDES18P/initialUPPERBarClockStageA/engine/recheck/lifecycle/durability/full
+R11gate+mutationsunfinished. Stateproducermap6b09/0736 correctsloopmonref(old8820/
+ebdpreserved); countversiondebtunchanged. Clockplaneab64pubexactretained. Last4ac
+normalsync routerreachable5drift,no newhealth/deploy. UntilactualcapACTIVE,sameclaim.
+
 CURRENT 2026-10-19T22:55:57.841030+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
 Clockplan eab63569 publication64/64EXACT main eab/sync-stateed2ac323 incl SAME2notes,
 source/tests/genuinefirstdrafts/rootb38 FIRST94Win/98Linux/finalpeer05dc+9e73.

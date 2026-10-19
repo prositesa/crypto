@@ -43,7 +43,7 @@ def inventory(root: Path) -> dict[str, str]:
     done = subprocess.run(
         ["git", "-c", "core.fsmonitor=false", "-c", f"safe.directory={root}",
          "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-        cwd=root, capture_output=True, check=False,
+        cwd=root, capture_output=True, check=False, timeout=60,
     )
     if done.returncode:
         raise ValueError("Cannot enumerate complete canonical Git inventory: " + done.stderr.decode("utf-8", "replace"))

@@ -134,7 +134,8 @@ def run(args) -> int:
     if before != bundle["canonical_sha256"]:
         raise ValueError("Canonical whole-project inventory changed since preparation")
     validate_catalogue((bundle_path / "catalogue.json").read_bytes(), bundle["catalogue_sha256"], ROOT)
-    done = subprocess.run(["docker", "image", "inspect", args.image_id], capture_output=True, text=True, check=False)
+    done = subprocess.run(["docker", "image", "inspect", args.image_id], capture_output=True,
+                          text=True, check=False, timeout=30)
     if done.returncode:
         raise ValueError("Existing image unavailable; no pull/build fallback")
     images = json.loads(done.stdout)

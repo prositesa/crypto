@@ -72,6 +72,19 @@ def main() -> int:
         raise ValueError("Private snapshot does not match complete immutable inventory")
     gate = load("r10_pinned_linux_gate", WORK / "scripts/linux_gate.py")
     classifier = load("r10_pinned_r9_classifier", HARNESS / "r9_classifier.py")
+
+    def private_inventory() -> dict[str, str]:
+        result = {}
+        for current, folders, files in WORK.walk(top_down=True):
+            folders[:] = sorted(set(folders) - gate.PRUNED_DIRECTORIES)
+            for name in sorted(files):
+                path = current / name
+                if path.is_symlink() or not path.is_file():
+                    raise ValueError("Unexpected linked/nonregular private input")
+                result[path.relative_to(WORK).as_posix()] = sha(path.read_bytes())
+        return result
+
+    private_base = None
     env = gate.child_environment({
         **gate.LEG_ENVIRONMENTS["B"], "LC_ALL": "C", "PYTHONHASHSEED": "1",
         "PYTHONDONTWRITEBYTECODE": "1", "HYPOTHESIS_PROFILE": "gate",
@@ -170,6 +183,10 @@ def main() -> int:
             checkpoint()
             if step["exit"] != 0:
                 raise ValueError("Offline image preparation failed: " + label)
+        if any(sha(inside(WORK, path).read_bytes()) != digest for path, digest in before.items()):
+            raise ValueError("Offline install altered frozen canonical inputs")
+        private_base = private_inventory()
+        report["private_postinstall_original_sha256"] = private_base
         report["status"] = "running_focused_baselines"
         # Every unique runnable selector set passes before ANY source mutation.
         groups = {tuple(sorted(row["tests"])) for row in rows if row["status"] != EQUIVALENT}
@@ -179,6 +196,8 @@ def main() -> int:
             baseline["status"] = classify(baseline, None)
             report["baselines"][ident] = baseline
             checkpoint()
+            if private_inventory() != private_base:
+                raise ValueError("A baseline changed private source/test/fixture inventory")
             if baseline["status"] != "passed":
                 report["status"] = "baseline_failed_no_mutants_run"
                 return 1
@@ -211,7 +230,7 @@ def main() -> int:
             if not entry["byte_exact_restored"]:
                 raise ValueError("Private mutation restoration failed")
             # All non-target source/tests/fixtures must still match the frozen tree.
-            if any(sha(inside(WORK, path).read_bytes()) != digest for path, digest in before.items()):
+            if private_inventory() != private_base:
                 raise ValueError("Private original inventory changed beyond the single edit")
             entry["automatic_candidate_only"] = entry["status"] == "killed"
             report["results"].append(entry)
@@ -229,6 +248,8 @@ def main() -> int:
             inside(WORK, path).write_bytes(raw)
         report["private_original_sha256_restored"] = all(
             sha(inside(WORK, path).read_bytes()) == digest for path, digest in before.items())
+        if private_base is not None:
+            report["private_original_sha256_restored"] &= private_inventory() == private_base
         try:
             after = inventory(SOURCE)
             report["canonical_sha256_after"] = after

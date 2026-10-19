@@ -13,7 +13,7 @@
       "fact": "Native Python3.14.8 source uses256KiB individual selector/TLS reads, while TLS copied-read loop may join several reads before dispatch.256KiB is not a true callback upper bound."
     },
     {
-      "receipt": "Root verified full source11f ledger,14:58UTC report",
+      "receipt": "../report-counter-full-interval-1.json",
       "fact": "Four retained unflagged Binance22.609\u201324.292ms failures14:45\u201314:46. Heavy windows102700/112917/132288frames per10s used8.66/9.10/9.95CPU seconds. Other workers had0violations;839s Binance average .398core is not acceptance."
     }
   ],
@@ -26,7 +26,7 @@
     "instrumentation_faults": "Observer-side ordinary exceptions must not suppress or replace protocol/flush behavior; increment a fixed observer_faults counter and mark the diagnostic incomplete. The delegate still runs exactly once. Exception/cancellation preservation is a tested contract, not permission to swallow delegate errors.",
     "flusher": "At existing flusher() call site, time the existing sink.flush(now_ns()) only when the sink carries observations, record in finally, then preserve existing OSError log throttle and existing sleep cadence. This includes pending-row writes/reserve/rotation/file flush/possible fsync. Do not call flush/sync/fsync again, change frequency or alter force semantics.",
     "lag_attachment": "At the existing10s lag boundary, snapshot/reset the stable observation object alongside existing frame-window reset and attach optional diag_v1 to the Binance lag row. Existing lag fields, percentile arithmetic, flagging and sink.lag handling remain unchanged. Other venues produce their existing shape.",
-    "window_boundary": "All collection happens on the same event-loop thread. Snapshot has no await. Record explicit observation start/end perf_counter_ns and window index. Align normal windows to lag-window reset; retain a fixed bootstrap-discarded counter if any callbacks/top calls preceded first lag initialization, rather than silently claiming they were measured.",
+    "window_boundary": "All collection happens on the same event-loop thread. Snapshot has no await. Record explicit observation start/end perf_counter_ns and window index. Preserve all observations from object creation, including any first-window prefix before lag initialization; mark that first-window prefix explicitly instead of discarding startup events. Subsequent resets align with normal lag boundaries.",
     "reconnect": "One process observation object spans reconnects without accumulating connection objects. Callback phase count response_absent_at_entry identifies HTTP-upgrade/transition callbacks; do not silently discard startup/reconnect work. Those bytes are plaintext delivered to the WebSocket connection, not physical network/TLS byte counts."
   },
   "diag_v1_schema": {
@@ -57,7 +57,7 @@
     "received_top_calls": "Exactly13literal NAME_TABLE Binance keys, integer counts before change filter/conflation and reserve guard",
     "unexpected_top_symbol_calls": "int; never store or emit an unknown symbol string",
     "observer_faults": "int; nonzero means diagnostic incomplete",
-    "bootstrap_discarded": "fixed callback/top counters if an initial prefix falls outside the lag initialization boundary"
+    "first_window_includes_initialization_prefix": "bool; explicit observation start retains all startup callbacks/top calls, even if preceding legacy LAG_FRAMES initialization"
   },
   "count_meanings": [
     "received_top_calls counts semantic feed-to-Sink.top invocations, including repeated same-state updates and reserve-paused offers. It is not written/conflated row count, transport frame count or per-symbol network byte volume.",
@@ -79,7 +79,7 @@
     "Delegate return sentinel, escaped ValueError and CancelledError identity preserved; observer update fault cannot bypass/de-duplicate the delegate or replace its exception. No payload leak in diagnostics.",
     "Actual Binance feed with ordinary Sink vs ObservedBinanceSink: identical semantic raw top/gap rows and outputs before additive lag diagnostic, all13counted, repeated/conflated/None-exchange-ts/reserve-paused top invocations counted before offering, unknown symbols never extend stored keys.",
     "Existing flusher success/OSError/cancellation paths call original flush exactly once with original timestamp/cadence. Instrumentation introduces no extra flush/sync/fsync/await. New fixed timing sample is emitted once even on error.",
-    "Lag schema control preserves every old field/value under deterministic clocks, adds diag_v1 only when observation enabled, reports fault/bootstrap scope honestly, and proves no stats/list/key growth over repeated windows.",
+    "Lag schema control preserves every old field/value under deterministic clocks, adds diag_v1 only when observation enabled, reports fault/startup-prefix scope honestly, and proves no stats/list/key growth over repeated windows.",
     "Update pure production --selftest with meaningful fixed-counter/shape/reset controls only; no network/locks/live files. Mandatory existing Linux wrapper +new affected tests; reuse unchanged prior source receipts."
   ],
   "overhead_and_live_validation": [

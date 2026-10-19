@@ -93,3 +93,22 @@ Current Ruff/format/strict mypy PASS. A full53 rerun on Windows and pinned Linux
 is pending the root-owned cluster fix; the two RED expectations remain intact.
 This note is not whole R10 acceptance and makes no unsupported aggregate or
 BYBIT-entry claim.
+
+## Root cluster fix and current verification
+
+Root fixed only cluster membership alignment plus its gate_codes docstring in
+evaluator8c373e7a754c016f168740a928e0fec017adfa61ea5aa3f61507332bd4b81739.
+The independent narrow review is cluster-alignment-independent-review.md.
+Ceilingsccbf797a is independently proven import-order-only by complete non-import
+AST equality. The frozen918 test then reports53PASS8.68s and all static tools
+PASS in multiaccount-final-windows.json/.xml with unchanged watched hashes.
+
+multiaccount-final-linux.json/.xml reports52PASS plus one D3 import-bootstrap
+INFRA failure, not a product assertion: unlike the real linux_gate editable
+installation, this pinned dependency-image invocation bootstrapped sys.path only
+in the parent; its no-I child could not import trader_safebox. All14 new D2 tests
+passed on Linux. The prepared corrected child invocation exports the repository
+PYTHONPATH, preserving all seed/module/full-byte expectations. No test edit was
+made. Its next attempt stopped at the explicit8c hash guard before Docker because
+root had begun D4 changes (evaluatorbac6b2f1). Await root's D4 freeze before any
+repin/rerun; no mixed-source or full53 Linux PASS is claimed.

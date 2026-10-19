@@ -10,18 +10,19 @@ from tests.unit.risk.family_support import family_case, family_spec
 from tests.unit.risk.input_support import NOW_UTC_NS, make_position
 from tests.unit.risk.test_verify_independence import _case
 from trader_domain.canonical_json import canonical_sha256
-from trader_domain.contract_family import ContractFamily
+from trader_domain.contract_family import ContractFamily, SessionGroup
 from trader_domain.guard_wire import encode
+from trader_domain.market_models import SessionType
 from trader_domain.market_quality import DataState, GlobalState
 from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, evaluate
-from trader_domain.risk_inputs import CoinMatch, IntegrityFact, RiskInputs
+from trader_domain.risk_inputs import CoinMatch, IntegrityFact, RiskInputs, SessionSegment
 from trader_domain.risk_intent import TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_state import RiskState
 from trader_domain.risk_verdict import GateReport
 from trader_domain.risk_verify import verify_approval
-from trader_domain.venues import venue_of
+from trader_domain.venues import VenueId, venue_of
 
 type Case = tuple[
     TradeIntent, RiskInputs, RiskLimitSet, RiskState, DerivedInputs, EvaluationPolicy, GateAnswer
@@ -332,3 +333,121 @@ def test_duplicate_keyed_rows_are_revalidated_before_independent_gates() -> None
     assert _verified(case)
     inputs = case[1].model_copy(update={"accounts": (*case[1].accounts, case[1].accounts[0])})
     assert not _verified(_resealed(case, inputs=inputs))
+
+
+@pytest.mark.parametrize("other_venue", [VenueId.BYBIT, VenueId.OKX])
+@pytest.mark.parametrize("permission", [False, None, True])
+def test_foreign_p5_withdrawal_detection_is_a_global_raw_veto(
+    other_venue: VenueId, permission: bool | None
+) -> None:
+    case = _case()
+    assert _verified(case)
+    other = case[1].venue_operating[0].model_copy(
+        update={
+            "venue_id": other_venue,
+            "withdrawal_permission_detected": permission,
+            # An unrelated venue's outage is still local. Only positive withdrawal
+            # detection globally vetoes the otherwise healthy candidate.
+            "network_down": True,
+        }
+    )
+    inputs = case[1].model_copy(update={"venue_operating": (*case[1].venue_operating, other)})
+    assert _verified(_resealed(case, inputs=inputs)) is (permission is not True)
+
+
+def _tradfi_case() -> Case:
+    raw = family_case(family_spec("XAU", ContractFamily.TRADIFI_PERPETUAL), price=D(100))
+    case = (*raw, evaluate(*raw))
+    assert _verified(case)
+    return case
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "continuous",
+        "missing_horizon",
+        "gap",
+        "overlap",
+        "wrong_group",
+        "unknown_future",
+        "closed_future",
+        "unknown_current",
+        "closed_current",
+        "overlap_inside_long_current",
+    ],
+)
+def test_tradfi_needs_known_unique_open_coverage_through_the_horizon(kind: str) -> None:
+    case = _tradfi_case()
+    spec, market = case[1].instruments[0], case[1].markets[0]
+    now = case[1].now_utc_ns // 1_000_000
+    horizon = now + case[2].tradfi_pre_close_cutoff_s * 1000
+    first = SessionSegment(
+        group=spec.session_group,
+        session_type=SessionType.REGULAR,
+        start_ms=now - 86_400_000,
+        end_ms=now + 900_000,
+    )
+    following = SessionSegment(
+        group=spec.session_group,
+        session_type=SessionType.REGULAR,
+        start_ms=first.end_ms,
+        end_ms=horizon + 1,
+    )
+    if kind == "missing_horizon":
+        sessions = (first,)
+    elif kind in {"unknown_current", "closed_current"}:
+        sessions = (
+            first.model_copy(
+                update={
+                    "end_ms": horizon + 1,
+                    "session_type": (
+                        SessionType.UNKNOWN if kind == "unknown_current" else SessionType.NO_TRADING
+                    ),
+                }
+            ),
+        )
+    elif kind == "overlap_inside_long_current":
+        sessions = (first.model_copy(update={"end_ms": horizon + 1}), following)
+    else:
+        changes: dict[str, object] = {}
+        if kind == "gap":
+            changes["start_ms"] = following.start_ms + 1
+        elif kind == "overlap":
+            changes["start_ms"] = following.start_ms - 1
+        elif kind == "wrong_group":
+            changes["group"] = SessionGroup.EQUITY
+        elif kind == "unknown_future":
+            changes["session_type"] = SessionType.UNKNOWN
+        elif kind == "closed_future":
+            changes["session_type"] = SessionType.NO_TRADING
+        sessions = (first, following.model_copy(update=changes))
+    inputs = case[1].model_copy(
+        update={"markets": (market.model_copy(update={"sessions": sessions}),)}
+    )
+    assert _verified(_resealed(case, inputs=inputs)) is (kind == "continuous")
+
+
+@pytest.mark.parametrize(
+    ("offset_ns", "allowed"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]
+)
+def test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality(
+    offset_ns: int, *, allowed: bool
+) -> None:
+    case = _tradfi_case()
+    spec, market = case[1].instruments[0], case[1].markets[0]
+    now = case[1].now_utc_ns
+    close = now // 1_000_000 + case[2].tradfi_pre_close_cutoff_s * 1000 + 1
+    session = SessionSegment(
+        group=spec.session_group,
+        session_type=SessionType.REGULAR,
+        start_ms=now // 1_000_000 - 86_400_000,
+        end_ms=close,
+    )
+    inputs = case[1].model_copy(
+        update={
+            "now_utc_ns": now + offset_ns,
+            "markets": (market.model_copy(update={"sessions": (session,)}),),
+        }
+    )
+    assert _verified(_resealed(case, inputs=inputs)) is allowed

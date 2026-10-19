@@ -281,3 +281,11 @@ while unfinished edits are still snapshotted. Consolidation discovers current re
 CRYPTO Copilot copies, preserves every readable byte, and refuses deletion on incomplete
 inventory or unmerged committed work. This is implementation of the existing decision,
 not a new product/trading rule. Copilot client worktree-mode configuration remains separate.
+
+## 2026-10-19 — Resume the pending laptop Docker verification
+
+User: "يلا كمل وخلص شغل الدوكر المعلق". Resume the SAME paused task in original
+C:/Users/NSDAA/CRYPTO on win-naji and complete its missing authoritative Docker R8 gate.
+Reuse saved source/review/mutation evidence and the existing pinned image. Record and fix
+actual findings without relaxing the store checks, ledger or product limits. This resumes
+Docker verification after consolidation; it creates no new task lane, checkout or memory.

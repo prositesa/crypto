@@ -1,0 +1,126 @@
+{
+  "canonical_source_edits": 0,
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_r10_mutation_controls.py"
+      ],
+      "exit_code": 0,
+      "finished_utc": "2026-10-19T14:57:38.793096+00:00",
+      "label": "ruff",
+      "log": "mutation-controls-final-ruff.log",
+      "started_utc": "2026-10-19T14:57:38.713016+00:00",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_r10_mutation_controls.py"
+      ],
+      "exit_code": 0,
+      "finished_utc": "2026-10-19T14:57:38.882237+00:00",
+      "label": "format",
+      "log": "mutation-controls-final-format.log",
+      "started_utc": "2026-10-19T14:57:38.793570+00:00",
+      "stderr": "",
+      "stdout": "1 file already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/risk/test_r10_mutation_controls.py"
+      ],
+      "exit_code": 0,
+      "finished_utc": "2026-10-19T14:57:39.307796+00:00",
+      "label": "mypy",
+      "log": "mutation-controls-final-mypy.log",
+      "started_utc": "2026-10-19T14:57:38.883951+00:00",
+      "stderr": "",
+      "stdout": "Success: no issues found in 1 source file\n"
+    },
+    {
+      "command": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--pull=never",
+        "--tmpfs",
+        "/tmp",
+        "-e",
+        "HYPOTHESIS_PROFILE=gate",
+        "-e",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "-v",
+        "C:\\Users\\NSDAA\\CRYPTO:/repo:ro",
+        "-v",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019:/evidence:rw",
+        "-w",
+        "/repo",
+        "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "/opt/venv/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys;from pathlib import Path;sys.path[:0]=['/repo','/repo/src'];from trader_domain import risk_evaluate,risk_verify,risk_replay;assert all(Path(m.__file__).resolve()==Path('/repo/src/trader_domain')/(m.__name__.split('.')[-1]+'.py') for m in (risk_evaluate,risk_verify,risk_replay));import pytest;raise SystemExit(pytest.main(['-q','-p','no:cacheprovider','tests/unit/risk/test_r10_mutation_controls.py','--junitxml=/evidence/mutation-controls-final.xml']))"
+      ],
+      "exit_code": 0,
+      "finished_utc": "2026-10-19T14:57:46.912918+00:00",
+      "label": "linux",
+      "log": "mutation-controls-final-linux.log",
+      "started_utc": "2026-10-19T14:57:39.308290+00:00",
+      "stderr": "",
+      "stdout": ".........................                                                [100%]\n25 passed in 3.04s\n"
+    }
+  ],
+  "complete": true,
+  "hashes_after": {
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "src/trader_domain/risk_replay.py": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_verdict.py": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "tests/unit/risk/input_support.py": "a365ac8aed592c61da5ddb01532cfcab6b7d4f34070af16dfa90819127ea7d24",
+    "tests/unit/risk/test_r10_mutation_controls.py": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+  },
+  "hashes_before": {
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "src/trader_domain/risk_replay.py": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_verdict.py": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "tests/unit/risk/input_support.py": "a365ac8aed592c61da5ddb01532cfcab6b7d4f34070af16dfa90819127ea7d24",
+    "tests/unit/risk/test_r10_mutation_controls.py": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+  },
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "mutants_executed": 0,
+  "scope": "Only new direct R10 controls, no mutation batch or full phase gate",
+  "watched_files_unchanged": true
+}

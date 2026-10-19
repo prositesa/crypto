@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p4-impl\R10\resume-20261019\diagnose_multiaccount.py", line 25, in traced_verify
+    risk_verify._Check(intent, inputs, limits, state, derived, policy, answer).run()
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\src\trader_domain\risk_verify.py", line 422, in __init__
+    self._configure(intent, inputs, limits, state, derived, policy, answer)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\src\trader_domain\risk_verify.py", line 456, in _configure
+    _require(own is not None)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\src\trader_domain\risk_verify.py", line 78, in _require
+    raise ValueError("independent approval constraint failed")
+ValueError: independent approval constraint failed
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p4-impl\R10\resume-20261019\diagnose_multiaccount.py", line 32, in <module>
+    _multi_account_case()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\tests\unit\risk\test_r10_gate_contracts.py", line 326, in _multi_account_case
+    prior = approved_case((earlier, prior_inputs, limits, state, derived, prior_policy))
+  File "C:\Users\NSDAA\CRYPTO\tests\unit\risk\gate_support.py", line 54, in approved_case
+    assert answer.verdict.decision in {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    }, answer.verdict.reason_codes
+    ^
+AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)

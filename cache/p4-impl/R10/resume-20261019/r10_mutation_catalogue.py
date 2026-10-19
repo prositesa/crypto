@@ -29,6 +29,7 @@ CONTRACTS = "tests/unit/risk/test_r10_gate_contracts.py"
 GOLDEN = "tests/unit/risk/test_r10_record_golden.py"
 REPLAY = "src/trader_domain/risk_replay.py"
 REPLAY_TESTS = "tests/unit/risk/test_r10_replay_context.py"
+CONTROLS = "tests/unit/risk/test_r10_mutation_controls.py"
 
 
 def sha(value: bytes) -> str:
@@ -399,22 +400,86 @@ def build() -> dict[str, object]:
         add(ident, requirement, requirement, REPLAY, scope, old, new,
             [selector(REPLAY_TESTS, name)], oracle=oracle, missing_control=missing)
 
+    # V3: the ten previously pending controls now have a focused green baseline.
+    # None of these edits has been executed as a mutant. Two floor-now edits are
+    # equivalent on this schema and are deliberately excluded from kill claims.
+    direct = {
+        "R10-M43-SCHEMA": ["test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"],
+        "R10-HELD-E": ["test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing"],
+        "R10-DELIVERY-CLOCK-E": ["test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock"],
+        "R10-SESSION-GAP-E": ["test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group"],
+        "R10-SESSION-NS-E": ["test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"],
+        "R10-SOURCE-E": ["test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive"],
+        "R10-CANARY-UNAVAILABLE-E": ["test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot"],
+        "R10-CANARY-PAUSE-E": ["test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue"],
+        "R10-P5-GLOBAL-E": [
+            "test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+            "test_p5_unknown_permission_is_still_a_local_candidate_veto",
+        ],
+        "R10-D7-METHOD-KEYSET": ["test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"],
+    }
+    raw_controls = (ROOT / CONTROLS).read_bytes()
+    control_names = {node.name for node in ast.parse(raw_controls).body if isinstance(node, ast.FunctionDef)}
+    watched[CONTROLS] = raw_controls
+    for row in entries:
+        if row["id"] in direct:
+            names = direct[row["id"]]
+            if not set(names) <= control_names:
+                raise ValueError("Missing new direct control: " + str(row["id"]))
+            row["previous_tests"] = row["tests"]
+            row["tests"] = [selector(CONTROLS, name) for name in names]
+            row["resolved_direct_control_obligation"] = row["missing_control"]
+            row["missing_control"] = None
+            row["status"] = "STATIC_READY_NOT_RUN"
+        if row["id"] in {"R10-SESSION-NS-E", "R10-SESSION-NS-V"}:
+            row["status"] = "PROVEN_EQUIVALENT_VALID_SCHEMA"
+            row["equivalence_proof"] = (
+                "SessionSegment start_ms/end_ms are integer TimeMs and preclose cutoff is integer Count seconds. "
+                "For n=now_ns, q=floor(n/1000000), r=n/1000000-q in[0,1), and every integer endpoint e "
+                "and integer cutoff c, e>q+r+c iff e>q+c, and e<=q+r+c iff e<=q+c. "
+                "The same identities preserve current/future selection and first-segment start inclusion. "
+                "After a segment is seen, covered_until/covered is an integer end_ms, so subsequent equality "
+                "and strict horizon comparisons remain unchanged. With no segment, both reject. "
+                "Therefore replacing the rational moment by its millisecond floor changes no admitted or "
+                "refused valid schedule in either implementation. Do not count these as assertion kills. "
+                "The separate >= horizon mutants are reachable and the explicit one-ns controls pin that boundary."
+            )
+    equality = next(row for row in entries if row["id"] == "R10-SESSION-EQUALITY-E")
+    equality["tests"].append(selector(CONTROLS, "test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"))
+    receipt_path = HERE / "mutation-controls-final.json"
+    receipt_raw = receipt_path.read_bytes()
+    receipt = json.loads(receipt_raw)
+    if not receipt["complete"] or not receipt["watched_files_unchanged"]:
+        raise ValueError("Focused new controls are not a complete unchanged green baseline")
+    for name, digest in receipt["hashes_after"].items():
+        if name in watched and sha(watched[name]) != digest:
+            raise ValueError("Focused baseline bytes changed: " + name)
+
     inventory = {path: sha(raw) for path, raw in sorted(watched.items())}
     if any((ROOT / path).read_bytes() != raw for path, raw in watched.items()):
         raise ValueError("Source/test changed during design capture; do not publish mixed snapshot")
     return {
-        "schema": "r10-mutation-design-v1",
+        "schema": "r10-mutation-design-v3",
         "status": "DESIGN_ONLY_NOT_EXECUTED",
         "owner": "/root/router_tests, same canonical R10 claim",
         "canonical_write_operations": 0,
         "mutant_execution_count": 0,
         "gate_execution_count": 0,
         "baseline_green_claim": False,
+        "new_controls_focused_baseline": {
+            "scope": "Only the new25 direct controls, not a mutation/broad gate acceptance",
+            "receipt": receipt_path.relative_to(ROOT).as_posix(),
+            "receipt_sha256": sha(receipt_raw),
+            "test_sha256": sha(raw_controls),
+            "linux": "25PASS3.04s; zero failures/errors/skips; pinned offline image",
+            "statics": "new-file Ruff/format/strict mypy PASS",
+        },
         "existing_r9_acceptance": "Retained independently; not rerun and not counted as new R10 kills.",
         "source_and_selected_test_sha256": inventory,
         "entry_count": len(entries),
         "static_ready_count": sum(row["status"] == "STATIC_READY_NOT_RUN" for row in entries),
         "needs_direct_control_count": sum(row["status"] == "NEEDS_DIRECT_CONTROL" for row in entries),
+        "proven_equivalent_valid_schema_count": sum(row["status"] == "PROVEN_EQUIVALENT_VALID_SCHEMA" for row in entries),
         "all_entries_unique_scoped_edit_and_in_memory_compile": True,
         "execution_protocol": [
             "Wait for root's current final source/test checkpoint; rebuild and review hash deltas, including the new frozen D7 codec.",
@@ -430,18 +495,18 @@ def build() -> dict[str, object]:
             "Before/after canonical inventory SHA must match; retain source, mutant SHA, selectors, exact command/env/image, full stdout/JUnit and reasoned disposition.",
         ],
         "open_design_obligations": [
-            "P7 display-only benchmark/daily-PnL envelope must be distinguished from actual hashed outcome PnL; never remove actual economic provenance to force invariance.",
+            "M43 structural schema/rejected-extra boundary now has a direct control. Root owns separate P7 display-only benchmark/daily-PnL invariance; never remove actual economic provenance to force invariance.",
             "D2 full approved multi-account/cross-segment fixture is still distinct from existing structural normalization proof.",
             "D4 current hostile-context full approval uses one linear fixture; add high-price inverse/small grids/multiple TP constructor controls if required by final design.",
-            "D7 now has eight exact codec edits against independently reviewed fc13032f/current5cd1fec1; read back external hash, chronology and all guards in final execution receipts. Method namespace isolation still needs a direct extra-namespace control.",
-            "A8 direct positive/negative source, virtual persisted fast/rest, unavailable/active-canary, PAUSE/TRADE_AT_CAP and LIVE withdrawal-generation cases must be mapped to current final tests before closure.",
+            "D7 now has eight exact codec edits against independently reviewed fc13032f/current5cd1fec1; external hash, chronology and complete guards remain required. New policy/derived unrelated-namespace controls isolate the exact method keyset guard from the permissive registry factory.",
+            "New source/canary/P5 controls use genuine owned producer positives and explicit negative-only metadata faults. Remaining virtual persisted fast/rest and LIVE withdrawal-generation scope must still map to final tests before whole-R10 closure.",
         ],
         "mutants": entries,
     }
 
 
 if __name__ == "__main__":
-    target = HERE / "r10-mutation-catalogue-design-v2.json"
+    target = HERE / "r10-mutation-catalogue-design-v3.json"
     payload = build()
     with target.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(payload, stream, indent=2, sort_keys=True)

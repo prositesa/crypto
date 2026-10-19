@@ -1,0 +1,50 @@
+{
+  "utc": "2026-10-19T22:46:42.321588+00:00",
+  "scope": "Actual clock scalar plan and paired-read prerequisite, not full R11 acceptance",
+  "linux": {
+    "folder": "clock-plan-linux-19f6a3de721940c2a62767fb9b928aeb",
+    "tests": 98,
+    "by_module": {
+      "tests/unit/clock/test_clock_plan.py": 85,
+      "tests/unit/domain/test_clock.py": 9,
+      "tests/architecture/test_tripwires.py": 4
+    },
+    "all915_before_after_current_exact": true,
+    "all5_actual_origins_exact": true,
+    "owned_container": "15841a778f722f8286e913af8e1cd27bfd7cf2a253599b39ba90b71db8b58afe",
+    "actual_raw_cleanup_verified": true
+  },
+  "windows": {
+    "folder": "clock-plan-windows-b24c63a865cc429888718a25ea393417",
+    "tests": 94,
+    "all4_actual_origins_and_pins_exact": true,
+    "command_exit0": true,
+    "no_deselection": true,
+    "unique_fresh_paths": true
+  },
+  "linux_equals_complete_windows_plus_exact4_architecture": true,
+  "expected": {
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+    "src/trader_domain/clock.py": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+    "tests/unit/clock/test_clock_plan.py": "6c929d0312be26d641dee9264b417e59622bab1e8ddab231e33d25d379ef3e49",
+    "tests/unit/domain/test_clock.py": "4a3452310f1065f139878ac26a8ff432ea083a0a3beaa8ca367755e48d8b508f",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "proof_sha256": {
+    "clock-plan-linux-19f6a3de721940c2a62767fb9b928aeb/receipt.json": "d4dca3adf72239be4a7509ba7399b61dd4e3e59f3c109fce073f8e1f14fb3dbb",
+    "clock-plan-linux-19f6a3de721940c2a62767fb9b928aeb/imports.json": "5ff255591328118747d017da7d1fb9be01ef3c34ef113689dc37d3e6da7e0f4f",
+    "clock-plan-linux-19f6a3de721940c2a62767fb9b928aeb/tests.xml": "6ad6ab73a7be8fdb99cc9a978deafdeee82742b996cb4d07dc27b8f9a03721e0",
+    "clock-plan-linux-19f6a3de721940c2a62767fb9b928aeb/container.json": "d9bddf13cc9c6f8983ae97a975c1a7f4eff631d2d82784987c4d5de92a9e091e",
+    "clock-plan-linux-19f6a3de721940c2a62767fb9b928aeb/run.log": "86d16706bdb38a93c2fa6be91466b393b355277b934237b515aa297d97a15583",
+    "clock-plan-linux-19f6a3de721940c2a62767fb9b928aeb/cleanup-inspect-15841a778f72.json": "326c49697fc390a91ad1ab1fdcb9a611e93414654bd58aff9a7a40ab415367bb",
+    "clock-plan-windows-b24c63a865cc429888718a25ea393417/receipt.json": "5673b7b1e6ded23a5c773730aff7a4f74519acf10046371465bd3b572cef70dc",
+    "clock-plan-windows-b24c63a865cc429888718a25ea393417/identity.json": "88a80c0d0dd83e639c716a7370227237feaf03a411897b409e0af87def5522f1",
+    "clock-plan-windows-b24c63a865cc429888718a25ea393417/collection.json": "be51de0f4fd2c7c83fdf43387b594c193baa74f9896ca7d9d0eaba790ea85b2e",
+    "clock-plan-windows-b24c63a865cc429888718a25ea393417/tests.xml": "05a111321a58bae2294242fa43f47ee08bfe6c002d9ab71d23f9638cd20b49df",
+    "clock-plan-windows-b24c63a865cc429888718a25ea393417/stdout.txt": "12d41db6e318ce5d2d8a2c6c6286a40b6dd73be7cf5431123e209f3d8dbf9fb3",
+    "clock-plan-windows-b24c63a865cc429888718a25ea393417/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clock-plan-windows-b24c63a865cc429888718a25ea393417/child.py": "1d3a5d7b2e89468d68bcfdf1ad825f980b3da0653e62ccd04164e0ebf4f66f25"
+  },
+  "phase_acceptance": false,
+  "source_owner_or_entry_authority": false
+}

@@ -150,6 +150,9 @@ def main(request):
         samples.append(sample)
         if not sample['identity_ok']:
             complete=False;stop_reason='PID exited or start_ticks changed';break
+    if complete:
+        remaining=start+DURATION_NS-time.monotonic_ns()
+        if remaining>0:time.sleep(remaining/1e9)
     sampling_cpu=time.process_time_ns()-sampling_cpu_start
     stopped=time.monotonic_ns(); wall_stop=time.time_ns()
     after_stat=raw.stat(); final_end=after_stat.st_size

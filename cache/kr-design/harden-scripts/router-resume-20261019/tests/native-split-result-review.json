@@ -1,0 +1,63 @@
+{
+  "receipt": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\arm64-split-replay\\current-split-0001\\result.json",
+  "receipt_sha256": "ad5fb712339b225e8c0cc902f32c270f88a00213be2378a57f1719d3421aea38",
+  "checks": {
+    "source_pin": true,
+    "bundle_pin": true,
+    "120s_6000_720000": true,
+    "common120s_clock": true,
+    "child_exit_codes": true,
+    "group_clean": true,
+    "route_cycle": true,
+    "kraken-btc-eth/counts": true,
+    "kraken-btc-eth/indices": true,
+    "kraken-btc-eth/clock": true,
+    "kraken-btc-eth/coverage": true,
+    "kraken-btc-eth/FX": true,
+    "kraken-btc-eth/semantics": true,
+    "kraken-btc-eth/cpu": true,
+    "kraken-btc-eth/lag": true,
+    "kraken-other/counts": true,
+    "kraken-other/indices": true,
+    "kraken-other/clock": true,
+    "kraken-other/coverage": true,
+    "kraken-other/FX": true,
+    "kraken-other/semantics": true,
+    "kraken-other/cpu": true,
+    "kraken-other/lag": true,
+    "aggregate_cpu": true
+  },
+  "all_checks_pass": true,
+  "workers": {
+    "kraken-btc-eth": {
+      "frames": 375069,
+      "index_sha256": "db28b46b87abcd0d794ace775cf627c6dd31cc29dd451bb2393f329da18dedd7",
+      "cpu_cores": 0.25025000000000003,
+      "p99_ms": 1.771,
+      "production_lag_rows": 11,
+      "independent_windows": 13,
+      "independent_samples": 11137,
+      "independent_max_ms": 67.534395,
+      "production_max_ms": 67.43,
+      "start_late_ms": 0.870118,
+      "complete_vs_deadline_ms": -1.479476,
+      "terminal_sample": true
+    },
+    "kraken-other": {
+      "frames": 344931,
+      "index_sha256": "e678c5ea0295f800cdf976601b67c4bb787324e400e65ee0b35726dcefeb795b",
+      "cpu_cores": 0.24725000000000003,
+      "p99_ms": 1.79688,
+      "production_lag_rows": 11,
+      "independent_windows": 13,
+      "independent_samples": 11072,
+      "independent_max_ms": 74.146562,
+      "production_max_ms": 74.035,
+      "start_late_ms": 0.956344,
+      "complete_vs_deadline_ms": 0.245135,
+      "terminal_sample": true
+    }
+  },
+  "aggregate_cpu_cores": 0.4975,
+  "scope": "Native simultaneous Kraken pipeline120s PASS only; live24h and Binance failures remain separate"
+}

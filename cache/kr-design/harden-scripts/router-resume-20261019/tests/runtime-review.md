@@ -40,3 +40,13 @@ Full RC-KR4 acceptance remains INCOMPLETE even after a corrected OKX scoped pass
 | okx.json | e0413257a689748c3ac487e494a28d245d010dee36e2f17f085e59bc47eb553b |
 | kraken.json | 9ced0bb6748bc971091c650b2f0ab5dd64cb39fe63f5437d608cdedcdf682d33 |
 | receipt.json | d955178ca8205ab7efb951ce7d81ddfe8d54f6c7b2c5170c5e72ed4ed772ff2e |
+
+## Subsequent native split proof, source99
+
+Independently verified `arm64-split-replay/current-split-0001/result.json` SHA256 `ad5fb712339b225e8c0cc902f32c270f88a00213be2378a57f1719d3421aea38`; machine-readable checks are in `tests/native-split-result-review.json`. This is a separate native120s simultaneous pipeline PASS, preserving every prior failed receipt and live observation.
+
+Without importing the harness, recomputed the original720,000 global indices from the exact pinned genuine frame bundle00b256 and literal thirteen-product partition. Majors375,069 indices SHA `db28b46b87abcd0d794ace775cf627c6dd31cc29dd451bb2393f329da18dedd7`; other344,931 SHA `e678c5ea0295f800cdf976601b67c4bb787324e400e65ee0b35726dcefeb795b`. Both match receipt/ready/routing/expected/processed digests; all counts and exact2+11 book coverage match, one FX owner, no foreign-worker rows, unexpected gaps or semantic/task/control errors.
+
+Shared epoch/deadline spans exactly120s. Start lateness0.870118/0.956344ms; final processing relative to deadline-1.479476/+0.245135ms, within the fixed50ms tolerance. Both children exit0, report nativearm64true,11 real production lag rows,13 independent sampler windows including terminal partial interval, and terminal sample after delivery/deadline. Per-worker CPU0.25025/0.24725core, aggregate0.4975. Maximum p99 over all production/sampler windows1.771/1.79688ms. Cold maxima remain67.534395/74.146562ms independent and67.430/74.035ms production; they were not discarded or substituted with warm measurements.
+
+This closes the source99 split's native scoped120s pipeline proof. Binance live unflagged failures, other pending source/replay work and complete first24h live acceptance remain separate. No accepted60-day clock starts from this replay alone. No router calls or reruns were performed by this independent review.

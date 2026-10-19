@@ -9,6 +9,10 @@ metadata:
 ---
 
 ## Latest verified state: sequential R9 continuation, 2026-10-19
+CURRENT AUDIT AFTER the 233-pass snapshot: confirmed RK46 ADD whole-trade budget,
+G9 signed-X credit, non-terminating inverse held delta and published K baseline gaps.
+Authors fixing these with new regressions before Docker/mutation freeze; prior passes
+do not accept those cases. G9 loss/funding positive increments must clamp separately.
 
 - Same win-naji/main/Codex session and existing shared memory; user wants full
   sequential build through usage with GitHub checkpoints. R8 native Docker GREEN

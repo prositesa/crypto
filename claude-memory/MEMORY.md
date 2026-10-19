@@ -3,6 +3,10 @@
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
 LATEST 2026-10-19 (ACTIVE sequential R9 continuation): same original win-naji
+CURRENT AUDIT AFTER the 233-pass snapshot: confirmed RK46 ADD whole-trade budget,
+G9 signed-X credit, non-terminating inverse held delta and published K baseline gaps.
+Authors fixing these with new regressions before Docker/mutation freeze; prior passes
+do not accept those cases. G9 loss/funding positive increments must clamp separately.
 checkout/main/session and shared memory. R8 Docker GREEN accepted, not repeated.
 R9 checkpoints 96e808ee and 702bc008 explicitly pushed; THIS SAME memory and router
 manifest were compared byte-for-byte with origin/sync-state and match. Router

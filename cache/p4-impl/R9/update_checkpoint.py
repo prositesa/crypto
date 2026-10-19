@@ -19,7 +19,10 @@ RUNNING: full Docker P4-R9/run-0002, session2051, on0e51dc8c. Source/tests
 FROZEN again. Mutation run-0003, session35988, is RUNNING ALL142 identities
 after validated selector updates, no anchor gaps. Read HANDOFF/verification.json;
 no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
-still executed; never credit equivalent survivors as assertion kills.
+still executed; never credit equivalent survivors as assertion kills. PLAN340
+requires Linux-native mutation legB: Windows runs are focused evidence only.
+A cache-only pinned Docker driver is being prepared for ALL142, with fresh
+canonical snapshot/locked dependencies/legB profile and exact restore proofs.
 R10 debt proved through virtual PaperAccount producer: own persisted latches/
 drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
@@ -69,6 +72,8 @@ else:
         'selection':'ALL142; same literal edits/IDs, new base snapshot after enum fix and126 new cases',
         'observed_done':len(current['results']),
         'equivalence_proofs':['mutation-equivalences.json','guard-mutation-equivalences.json']}
+    data['mutations']['scope'] = 'NATIVE Windows focused evidence only. PLAN340 Linux-native mutation leg B remains mandatory; cache driver being prepared. Do not close R9 from native runs plus full gate alone.'
+    data['mutations']['selector_gap'] = 'Run0003 M02-035 unexpectedly survived after narrowing selectors; original run0002 killed it. Restore the existing measured-impact test selector in NEW Linux catalogue, preserve old receipt.'
     data['current_delta'] = 'Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.'
     data['next_step'] = 'Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.'
     data['integration_checkpoint'] = '0e51dc8c'

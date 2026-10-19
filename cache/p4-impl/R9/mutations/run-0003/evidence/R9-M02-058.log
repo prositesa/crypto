@@ -1,0 +1,21 @@
+.................................F...................F.................. [ 59%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+_______ test_exact_minimum_quantity_and_notional_are_admissible[market] _______
+tests\unit\risk\test_engine_boundaries.py:307: in test_exact_minimum_quantity_and_notional_are_admissible
+    answer = _approved(case)
+             ^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_boundaries.py:44: in _approved
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+______ test_market_entry_is_converted_to_a_priced_provenance_bound_limit ______
+tests\unit\risk\test_engine_rules.py:173: in test_market_entry_is_converted_to_a_priced_provenance_bound_limit
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_exact_minimum_quantity_and_notional_are_admissible[market]
+FAILED tests/unit/risk/test_engine_rules.py::test_market_entry_is_converted_to_a_priced_provenance_bound_limit
+2 failed, 119 passed in 2.64s

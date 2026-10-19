@@ -1,0 +1,12 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_management_verifier_catches_an_injected_producer_that_forgets_a_brake __
+tests\unit\risk\test_engine_final_controls.py:102: in test_management_verifier_catches_an_injected_producer_that_forgets_a_brake
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+E   AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E    +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...on.MOVE_PROTECTION: 'MOVE_PROTECTION'>, policy_hash='cb212efd14623326b10313cac0aa883dc696929522a869a0abf43cb8e6d58576').decision
+E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...on.MOVE_PROTECTION: 'MOVE_PROTECTION'>, policy_hash='cb212efd14623326b10313cac0aa883dc696929522a869a0abf43cb8e6d58576') = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...acba850bf1f51591677dd20240a9f1033'), approval_hash='c1e12c87158de906f32b5b1a6249ac26f01dba56811e1794cdbb0527de372bc8')).verdict
+E    +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_final_controls.py::test_management_verifier_catches_an_injected_producer_that_forgets_a_brake
+1 failed in 0.41s

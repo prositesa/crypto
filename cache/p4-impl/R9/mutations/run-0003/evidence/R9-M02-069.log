@@ -1,0 +1,17 @@
+................................F....................F.................. [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+________ test_guard_gap_budget_includes_exact_margin_plus_fee_boundary ________
+tests\unit\risk\test_engine_mutation_guards.py:344: in test_guard_gap_budget_includes_exact_margin_plus_fee_boundary
+    assert result.allowed
+E   AssertionError: assert False
+E    +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('98.11760000'), budget_usd=Decimal('98.11760000')).allowed
+_____ test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves _____
+tests\unit\risk\test_ceilings.py:417: in test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves
+    assert result.allowed
+E   AssertionError: assert False
+E    +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('20.24000000'), budget_usd=Decimal('20.24000000')).allowed
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_gap_budget_includes_exact_margin_plus_fee_boundary
+FAILED tests/unit/risk/test_ceilings.py::test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves
+2 failed, 71 passed in 1.13s

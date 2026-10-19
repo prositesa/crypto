@@ -1,0 +1,54 @@
+............................FF.F..............FFFF...................... [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980] _
+tests\unit\risk\test_engine_mutation_guards.py:283: in test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='29d8d2615310d694c1f6bf87edf72cb3924e335bbed5de91deca659b13984da3'), approval=None, protection_approval=None).approval
+_ test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979] _
+tests\unit\risk\test_engine_mutation_guards.py:283: in test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99e38ed9bc9c6e79be23cf5d9161f0a02c1fa4f3b707f2ddf1ba6978fcf536bd'), approval=None, protection_approval=None).approval
+_________ test_guard_unified_leverage_allows_its_exact_integer_bound __________
+tests\unit\risk\test_engine_mutation_guards.py:326: in test_guard_unified_leverage_allows_its_exact_integer_bound
+    assert fence_leverage(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceLeverageResult(max_leverage=21, allowed=False).allowed
+E    +    where FenceLeverageResult(max_leverage=21, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=50, ceiling_l_max=50, target_leverage=21))
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21] _
+tests\unit\risk\test_ceilings.py:362: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceLeverageResult(max_leverage=21, allowed=False).allowed
+E    +    where FenceLeverageResult(max_leverage=21, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.005-39] _
+tests\unit\risk\test_ceilings.py:362: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceLeverageResult(max_leverage=39, allowed=False).allowed
+E    +    where FenceLeverageResult(max_leverage=39, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=39))
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.7-.011-42] _
+tests\unit\risk\test_ceilings.py:362: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceLeverageResult(max_leverage=42, allowed=False).allowed
+E    +    where FenceLeverageResult(max_leverage=42, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.7'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.011'), guard_l_max=125, ceiling_l_max=125, target_leverage=42))
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.051-13] _
+tests\unit\risk\test_ceilings.py:362: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceLeverageResult(max_leverage=13, allowed=False).allowed
+E    +    where FenceLeverageResult(max_leverage=13, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.051'), guard_l_max=125, ceiling_l_max=125, target_leverage=13))
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_unified_leverage_allows_its_exact_integer_bound
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.005-39]
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.7-.011-42]
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.051-13]
+7 failed, 66 passed in 1.26s

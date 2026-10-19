@@ -1,0 +1,70 @@
+....................................F...............................F..F [ 59%]
+.F....................................FFF..FF....                        [100%]
+================================== FAILURES ===================================
+__ test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive ___
+tests\unit\risk\test_engine_boundaries.py:399: in test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de361d604bbeff5e2475d67da5ae8b404d93f44851b3b65a52ebc1fab26120d9'), approval=None, protection_approval=None).protection_approval
+____ test_widened_protection_keeps_the_whole_position_and_creates_no_entry ____
+tests\unit\risk\test_engine_rules.py:326: in test_widened_protection_keeps_the_whole_position_and_creates_no_entry
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8').decision
+E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+______________ test_management_dry_run_has_no_executable_payload ______________
+tests\unit\risk\test_engine_rules.py:353: in test_management_dry_run_has_no_executable_payload
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d').decision
+E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter _
+tests\unit\risk\test_engine_rules.py:394: in test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter
+    assert answer.protection_approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8'), approval=None, protection_approval=None).protection_approval
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False] _
+tests\unit\risk\test_families.py:486: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.LI..._PER_TRADE'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-3-True] _
+tests\unit\risk\test_families.py:481: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3bc8f06ced759e567433e842776651770ae700850e57c47354a89126a89675c0'), approval=None, protection_approval=None).protection_approval
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True] _
+tests\unit\risk\test_families.py:481: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='186c9a17c9ff22b9d2ab0cff2ed04daea79eeffe42779845155103b8913e5ff0'), approval=None, protection_approval=None).protection_approval
+_ test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0] _
+tests\unit\risk\test_families.py:623: in test_inverse_non_round_held_delta_per_unit_allows_whole_position_management
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8e102389c43ff389c4e6c85c0fa6220f7e1e00912a4f1f151030c9b3f4a574e5'), approval=None, protection_approval=None).protection_approval
+_ test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1] _
+tests\unit\risk\test_families.py:623: in test_inverse_non_round_held_delta_per_unit_allows_whole_position_management
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='bc7de79d4b5855e619383c4aebd467ddea68d268aac827dcb80008b6133ae327'), approval=None, protection_approval=None).protection_approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive
+FAILED tests/unit/risk/test_engine_rules.py::test_widened_protection_keeps_the_whole_position_and_creates_no_entry
+FAILED tests/unit/risk/test_engine_rules.py::test_management_dry_run_has_no_executable_payload
+FAILED tests/unit/risk/test_engine_rules.py::test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-3-True]
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True]
+FAILED tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]
+FAILED tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]
+9 failed, 112 passed in 2.59s

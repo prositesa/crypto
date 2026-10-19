@@ -1,0 +1,91 @@
+FFF..FFF..FFF.....................F................F.................... [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-daily] _
+tests\unit\risk\test_engine_mutation_guards.py:120: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval.quantity == D(".980")
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='f3438ec0f30c8778b14452d0a7f68ca850313a36d...2acba850bf1f51591677dd20240a9f1033'), approval_hash='ea5554d0a51cbc37383ba3f8de3a29a96528baf07f998b042425ce9ab8a6d722').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='f3438ec0f30c8778b14452d0a7f68ca850313a36d...2acba850bf1f51591677dd20240a9f1033'), approval_hash='ea5554d0a51cbc37383ba3f8de3a29a96528baf07f998b042425ce9ab8a6d722') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='ea5554d0a51cbc37383ba3f8de3a29a96528baf07f998b042425ce9ab8a6d722'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-drawdown] _
+tests\unit\risk\test_engine_mutation_guards.py:120: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval.quantity == D(".980")
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='fd2e6c36d6d159cc49b7af1699ce7c6713047b0f9...2acba850bf1f51591677dd20240a9f1033'), approval_hash='16e81963add2227de49b751cfe9d3c69bd4285fd168ad1d5b245da6c97c567ff').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='fd2e6c36d6d159cc49b7af1699ce7c6713047b0f9...2acba850bf1f51591677dd20240a9f1033'), approval_hash='16e81963add2227de49b751cfe9d3c69bd4285fd168ad1d5b245da6c97c567ff') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='16e81963add2227de49b751cfe9d3c69bd4285fd168ad1d5b245da6c97c567ff'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-total] _
+tests\unit\risk\test_engine_mutation_guards.py:120: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval.quantity == D(".980")
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b6ef136e2f053c14248547b644d10c7c54155a7da...2acba850bf1f51591677dd20240a9f1033'), approval_hash='422de825b748d3aa383c497f1cad4bc781e1aefc4f81bcffa673a70eec59a445').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b6ef136e2f053c14248547b644d10c7c54155a7da...2acba850bf1f51591677dd20240a9f1033'), approval_hash='422de825b748d3aa383c497f1cad4bc781e1aefc4f81bcffa673a70eec59a445') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='422de825b748d3aa383c497f1cad4bc781e1aefc4f81bcffa673a70eec59a445'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-daily] _
+tests\unit\risk\test_engine_mutation_guards.py:120: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval.quantity == D(".980")
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='a1e8d4ee370cc6c8cd9fe6ce60cc86dc60d32bc7b...2acba850bf1f51591677dd20240a9f1033'), approval_hash='b5aea46b8fc2836482997d9d5732b4971da41f97763121a154168a635fffac25').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='a1e8d4ee370cc6c8cd9fe6ce60cc86dc60d32bc7b...2acba850bf1f51591677dd20240a9f1033'), approval_hash='b5aea46b8fc2836482997d9d5732b4971da41f97763121a154168a635fffac25') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='b5aea46b8fc2836482997d9d5732b4971da41f97763121a154168a635fffac25'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-drawdown] _
+tests\unit\risk\test_engine_mutation_guards.py:120: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval.quantity == D(".980")
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='11a5c227e7a8689343abf435a601da0a2ba2d5e77...2acba850bf1f51591677dd20240a9f1033'), approval_hash='df07b5bd7de40aee5f2ae588654b09b63bc4c773f2325a993363f5645c1fede1').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='11a5c227e7a8689343abf435a601da0a2ba2d5e77...2acba850bf1f51591677dd20240a9f1033'), approval_hash='df07b5bd7de40aee5f2ae588654b09b63bc4c773f2325a993363f5645c1fede1') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='df07b5bd7de40aee5f2ae588654b09b63bc4c773f2325a993363f5645c1fede1'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-total] _
+tests\unit\risk\test_engine_mutation_guards.py:120: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval.quantity == D(".980")
+E   AssertionError: assert Decimal('0.979') == Decimal('0.980')
+E    +  where Decimal('0.979') = ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8d1174c9dd24eab543fd62e00480ebf628cb93e22...2acba850bf1f51591677dd20240a9f1033'), approval_hash='fbc1bda5af0bd51ef2c36259d3d124cc97d5c3847965ac89b2800209162df72b').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='8d1174c9dd24eab543fd62e00480ebf628cb93e22...2acba850bf1f51591677dd20240a9f1033'), approval_hash='fbc1bda5af0bd51ef2c36259d3d124cc97d5c3847965ac89b2800209162df72b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='fbc1bda5af0bd51ef2c36259d3d124cc97d5c3847965ac89b2800209162df72b'), protection_approval=None).approval
+E    +  and   Decimal('0.980') = D('.980')
+___ test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[daily] ___
+tests\unit\risk\test_engine_mutation_guards.py:160: in test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality
+    assert fence_headroom(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('1.29105200'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10).allowed
+E    +    where FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('1.29105200'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.291052'), next_funding_usd=Decimal('0'), daily_usd=Decimal('1.3174'), drawdown_u..., canary_open_count=0, canary_max_positions=10, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+_ test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[drawdown] __
+tests\unit\risk\test_engine_mutation_guards.py:160: in test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality
+    assert fence_headroom(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('1.29105200'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10).allowed
+E    +    where FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('1.29105200'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.291052'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=..., canary_open_count=0, canary_max_positions=10, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+___ test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[total] ___
+tests\unit\risk\test_engine_mutation_guards.py:160: in test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality
+    assert fence_headroom(case).allowed
+E   AssertionError: assert False
+E    +  where False = FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('1.29105200'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10).allowed
+E    +    where FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('1.29105200'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.291052'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=..., canary_open_count=0, canary_max_positions=10, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+____ test_g9_loss_credit_and_next_funding_are_clamped_separately[.9-.635] _____
+tests\unit\risk\test_engine_mutation_guards.py:411: in test_g9_loss_credit_and_next_funding_are_clamped_separately
+    assert answer.approval.quantity == D(quantity)
+E   AssertionError: assert Decimal('0.634') == Decimal('0.635')
+E    +  where Decimal('0.634') = ApprovedOrderIntent(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', verdict_hash='29c7dd4a43a6304303f0088f4f99514c19bb49284...2acba850bf1f51591677dd20240a9f1033'), approval_hash='eda657851b4c0320a978a1362561befabef4b10c2d5c81cd5acb0d34f9bae331').quantity
+E    +    where ApprovedOrderIntent(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', verdict_hash='29c7dd4a43a6304303f0088f4f99514c19bb49284...2acba850bf1f51591677dd20240a9f1033'), approval_hash='eda657851b4c0320a978a1362561befabef4b10c2d5c81cd5acb0d34f9bae331') = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='eda657851b4c0320a978a1362561befabef4b10c2d5c81cd5acb0d34f9bae331'), protection_approval=None).approval
+E    +  and   Decimal('0.635') = D('.635')
+____ test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w _____
+tests\unit\risk\test_ceilings.py:389: in test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w
+    assert fence_headroom(replace(case, collateral_increment_usd=D("5.8"))).allowed
+E   AssertionError: assert False
+E    +  where False = FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=2).allowed
+E    +    where FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=2) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(... canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('5.8')))
+E    +      where FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(... canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('5.8')) = replace(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')), collateral_increment_usd=Decimal('5.8'))
+E    +        where Decimal('5.8') = D('5.8')
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-daily]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-drawdown]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-daily]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-drawdown]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[daily]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[drawdown]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_g9_loss_credit_and_next_funding_are_clamped_separately[.9-.635]
+FAILED tests/unit/risk/test_ceilings.py::test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w
+11 failed, 62 passed in 1.32s

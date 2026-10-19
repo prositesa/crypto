@@ -1,0 +1,23 @@
+..................F....F                                                 [100%]
+================================== FAILURES ===================================
+_ test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[False] _
+tests\unit\risk\test_engine_execution_caps.py:375: in test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision
+    _assert_quantity(case, ".750", RiskCode.INSUFFICIENT_MARGIN if pool_binds else None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750] _
+tests\unit\risk\test_engine_execution_caps.py:418: in test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed
+    answer = _assert_quantity(case, expected, RiskCode.LIMIT_POSITION_NOTIONAL)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[False]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750]
+2 failed, 22 passed in 0.95s

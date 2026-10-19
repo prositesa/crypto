@@ -41,11 +41,13 @@
     "acceptance_complete": false,
     "shell_session": 35988,
     "selection": "ALL142; same literal edits/IDs, new base snapshot after enum fix and126 new cases",
-    "observed_done": 13,
+    "observed_done": 111,
     "equivalence_proofs": [
       "mutation-equivalences.json",
       "guard-mutation-equivalences.json"
-    ]
+    ],
+    "scope": "NATIVE Windows focused evidence only. PLAN340 Linux-native mutation leg B remains mandatory; cache driver being prepared. Do not close R9 from native runs plus full gate alone.",
+    "selector_gap": "Run0003 M02-035 unexpectedly survived after narrowing selectors; original run0002 killed it. Restore the existing measured-impact test selector in NEW Linux catalogue, preserve old receipt."
   },
   "current_delta": "Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.",
   "next_step": "Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.",

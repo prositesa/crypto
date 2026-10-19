@@ -1,0 +1,12 @@
+....................................F................................... [ 59%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+__ test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive ___
+tests\unit\risk\test_engine_boundaries.py:399: in test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de361d604bbeff5e2475d67da5ae8b404d93f44851b3b65a52ebc1fab26120d9'), approval=None, protection_approval=None).protection_approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive
+1 failed, 120 passed in 2.52s

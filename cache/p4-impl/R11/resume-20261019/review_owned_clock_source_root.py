@@ -72,7 +72,7 @@ controller_line = ast.parse("self._clock_controller = OwnedClockController(self,
 assert sum(dump(node) == dump(copy_line) for node in init.body) == 1
 assert sum(dump(node) == dump(controller_line) for node in init.body) == 1
 init.body = [node for node in init.body if dump(node) not in {dump(copy_line), dump(controller_line)}]
-initial = next(node for node in init.body if isinstance(node, ast.Assign) and dump(node.targets[0]) == dump(ast.parse("self._root", mode="eval").body))
+initial = next(node for node in init.body if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Attribute) and node.targets[0].attr == "_root" and isinstance(node.targets[0].value, ast.Name) and node.targets[0].value.id == "self")
 assert isinstance(initial.value, ast.Call) and isinstance(initial.value.func, ast.Name) and initial.value.func.id == "_Root"
 expected_leaf = ast.parse("_OwnedClock(configured.source, _new_clock_snapshot(policy=configured.policy, samples=(), invalidated=False))", mode="eval").body
 assert len(initial.value.args) == 6 and dump(initial.value.args[-1]) == dump(expected_leaf)

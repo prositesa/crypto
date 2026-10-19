@@ -3,14 +3,17 @@
 One injected instance owns the book admission locks and the shared audit head.
 It publishes one private root after all validation and copying. It does not
 implement recheck replacement, lifecycle ingestion, settlement or source authority.
-It consumes the pure reservation producer without granting allocation, dispatch
-or opening-cash-hold authority.
+Every novel ENTRY also needs its full opening cash at captured original financial
+facts, held atomically with H1. This is no proof those facts remain fresh at final
+publication: governing producers, clock and temporal evidence are still missing.
+It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
 from asyncio import Lock as AdmissionLock
 from collections.abc import Mapping
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, fields, is_dataclass
+from decimal import Decimal
 from fractions import Fraction
 from math import gcd
 from threading import Lock
@@ -19,11 +22,17 @@ from typing import Literal
 
 from pydantic import BaseModel, TypeAdapter
 
+from trader.risk.cash import (
+    OpeningCashRequirement,
+    PayingPool,
+    opening_cash_requirement_from_context,
+)
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.risk_book import RiskScope
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import Count, ReservationView
 from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer, RiskStoreError
@@ -86,12 +95,25 @@ class AdmissionStamp:
 
 
 @dataclass(frozen=True, slots=True)
+class CashHoldView:
+    """Detached summary of an owned positive hold; never a way to import authority."""
+
+    reservation_id: str
+    record_hash: str
+    context_hash: str
+    release_sha256: str
+    paying_pool: PayingPool
+    native_amount: Decimal
+
+
+@dataclass(frozen=True, slots=True)
 class BookSnapshot:
-    """Detached scope states and the single complete book ledger."""
+    """One detached ledger and owned cash views; missing positive IDs are unproven."""
 
     stamp: AdmissionStamp
     states: tuple[RiskState, ...]
     ledger: ReservationLedger
+    cash_holds: tuple[CashHoldView, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +141,19 @@ class PreparedDecision:
 
 
 @dataclass(frozen=True, slots=True)
+class CashPublication:
+    """Supplemental captured-budget evidence, not part of baseline v2 replay."""
+
+    before: AdmissionStamp
+    baseline_record_hash: str
+    requirement: OpeningCashRequirement
+    prior_holds: tuple[CashHoldView, ...]
+    available_native: Decimal
+    held_native: Fraction
+    total_native: Fraction
+
+
+@dataclass(frozen=True, slots=True)
 class DecisionReceipt:
     """The original committed result. Retry never renews its TTL or coordinates."""
 
@@ -131,6 +166,7 @@ class DecisionReceipt:
     context: ContextBinding | None
     states_after: tuple[RiskState, ...]
     ledger_after: ReservationLedger
+    cash: CashPublication | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +185,25 @@ class Stale:
 
 
 @dataclass(frozen=True, slots=True)
+class CashBudgetRejected:
+    """No publication or executable payload; future engine owns honest refusal audit.
+
+    SOURCE_CHANGED denotes an unsupported financial epoch or missing owner
+    history, not a RiskCode. Refusals are not cached as committed decisions.
+    """
+
+    request: EvaluationRequest
+    current: AdmissionStamp
+    reason: RiskCode | Literal["SOURCE_CHANGED"]
+    detail: str
+    paying_pool: PayingPool | None
+    available_native: Decimal | None
+    held_native: Fraction | None
+    new_native: Decimal | None
+    baseline_record_hash: str
+
+
+@dataclass(frozen=True, slots=True)
 class AnchoredDecision:
     """Independent references read from the committed index, not the context."""
 
@@ -159,10 +214,18 @@ class AnchoredDecision:
 
 
 @dataclass(frozen=True, slots=True)
+class _CashHold:
+    record_hash: str
+    requirement: OpeningCashRequirement
+    after: AdmissionStamp
+
+
+@dataclass(frozen=True, slots=True)
 class _Book:
     revision: int
     states: tuple[RiskState, ...]
     ledger: ReservationLedger
+    cash_holds: tuple[_CashHold, ...]
 
 
 @dataclass(frozen=True, slots=True)

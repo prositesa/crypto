@@ -1,0 +1,165 @@
+{
+  "schema": "r11-cash-publication-contract-v1",
+  "status": "ROOT_ADOPTED_DIRECTION_CONCRETE_CACHE_CONTRACT_REVIEW_REQUIRED_NO_IMPLEMENTATION",
+  "owner": "/root/venues_review",
+  "activity": {
+    "source_or_test_edits": 0,
+    "product_imports_or_execution": 0,
+    "git_sync_docker_router_calls": 0,
+    "cache_contract_pair_only": true
+  },
+  "scope": "Supplemental mandatory APPLICATION publication fence and owner-bound cash sidecar. Historical required RiskInputs/ReservationView and v1/v2 answer/record wire/replay semantics remain unchanged. No LIVE opening-cost/settlement/source-auth/completeR11 claim.",
+  "root_adopted": [
+    "Native H=ceil_existing_native_quantum(max(actual E USD budget, independently computed V USD budget)/original collateral USD index I).",
+    "Keep original native initial margin and G9g unchanged; no RiskInputs default/legacy cash-aware selector.",
+    "Same actual private root/CAS holds all original contexts, full H1 graph, cash sidecars, baseline audit and additive cash publication association.",
+    "Current application cannot publish an executable increase without this supplemental fence. Historical v2 alone does not replay the cash predicate.",
+    "Public E accessor factors unchanged risk_book._pool_cost; cap_candidate delegates with no dummy unit_loss. Independent V factors its own unchanged quantity-level expression, without calling E."
+  ],
+  "source_pins_observed_at_contract_write": {
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "bytes": 61847
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "bytes": 94362
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+      "bytes": 30818
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    }
+  },
+  "actual_diagnostic_evidence": {
+    "receipt_sha256": "2fe853f2266df85c3b0b31b76736f209c2544508708fa65f308411643d067bda",
+    "script_sha256": "5b9cc09a32b79bc025c049eb263fff26378245ce43d85cf56555931d9cd66a0c",
+    "reviewed_preexecution_sha256": "3e5852360c526e6b1d59745d3b027f6b9b9478ae629ca46d739556668afd315c",
+    "first_executed_sha256": "887a8385cdf85f22a3c7c7014a29d2dffd75d17291ffa0e6a67adb689aec206e",
+    "first_attempt": "JSON_ABSENT from diagnostic bytes serialization: retained INFRA, no numeric credit.",
+    "corrected_attempt": "Lossless bytes_hex only; complete raw receipt retained but global completeFALSE.",
+    "independent_stdlib_fraction_recomputation_from_stored_originals": [
+      {
+        "available": "750",
+        "sum_E": "7501749/10000",
+        "sum_V": "7501749/10000",
+        "sum_selected": "7501749/10000",
+        "legacy_firstIM_second_requirement": "7499249/10000",
+        "arm_complete": true,
+        "second_commit_present": true
+      },
+      {
+        "available": "2001/2",
+        "sum_E": "2001/2",
+        "sum_V": "2001/2",
+        "sum_selected": "2001/2",
+        "legacy_firstIM_second_requirement": "4001/4",
+        "arm_complete": false,
+        "second_commit_present": false
+      }
+    ],
+    "meaning": "750 arm genuinely evaluated/independently verified/V2/factory/committed twice; modeled E/V and selected-L sum750.1749 exceeds750 while pendingIM500+candidate249.9249 fits. Equality1000.5 genuine pure pipeline reaches full approval/factory but second commit fails ExactDecimal parsing0E-8 in memory_store._model207. No full equality commit or completeGREEN claimed.",
+    "scope": "PAPER Binance USDM BASE LIMIT LONG with modeled available balances, real current pure APIs, no actual exchange cash/fees/orders assertion."
+  },
+  "public_L0_seams_PROPOSED": {
+    "E": {
+      "module": "trader_domain.risk_book",
+      "signature": "pool_cost_per_unit_usd(inputs: RiskInputs, spec: InstrumentRiskSpec, terms: BookTerms, *, side: PositionDirection, order_kind: OrderKind, entry_price: Decimal) -> Decimal",
+      "units": "Return existing ceilUSD8 per-native-unit leverage1 cost plus nonnegative actual original taker fee. E=Fraction(actual approval.quantity)*Fraction(result).",
+      "implementation": "Rename/factor existing _pool_cost body unchanged; cap_candidate uses same public accessor. Preserve original K MARKET versus LIMIT and original approved worst P. No fake unit_loss, alternate sizing run or app private import."
+    },
+    "V": {
+      "module": "trader_domain.risk_verify",
+      "signature": "approval_pool_requirement_usd(*, spec: InstrumentRiskSpec, quantity: Decimal, entry_price: Decimal, side: PositionDirection, mark_price: Decimal, last_price: Decimal | None, nonnegative_taker_fee_rate: Decimal, collateral_usd_price: Decimal) -> Fraction",
+      "units": "Return exact full approved quantity USD requirement. q uses original BASE/CONTRACT_LINEAR/CONTRACT_INVERSE units; P/mark/last are original same-key prices; I is USD per one native margin asset. Every argument required, no default. None last is the actual optional raw fact; Binance requires it as before.",
+      "implementation": "Factor ONLY existing independent _pool amount expression; original _pool retains its own source freshness/available-margin logic and calls this public helper. The helper must not call E, cost_to_open, risk_book, evaluator sizing or an extra whole Verifier. Exact Decimal validation then Fraction and existing independent ceil8; preserve all original model branches.",
+      "binding": "Public arithmetic is not source authority. The verified-context producer establishes exact same spec/q/P/side, current original mark/last/fee/I/freshness. Clamp original raw taker to max(raw,0), retain original signed fee wire, never credit rebate.",
+      "literal_differences": [
+        "A_V=P for LONG, else max(P,mark,last*2003/2000), preserving actual verifier behavior after original MARKET becomes approved LIMIT.",
+        "Existing Binance non-inverse branch, literally: V=ceil8(q*A_V+q*max(0,-s*(mark-P)))+F*q*A_V. Do not insert CV or change quantity semantics in this extraction; genuine current Binance linear specs use BASE.",
+        "Inverse N=q*CS: V=I*ceil8(N/min(A_V,mark)+N*max(0,-s*(1/P-1/mark)))+F*N.",
+        "Existing non-Binance branch: V=face(q,P)*(1+F), where face is q*P BASE, q*CS inverse, q*CV*P CONTRACT_LINEAR. This is a modeled budget assumption, not a documented LIVE cash row.",
+        "E uses original K and per-unit rounding then q; V uses approved P/direction and total-quantity rounding. Do not assert E==V."
+      ]
+    },
+    "I": {
+      "source": "Use original public risk_book.coin_prices selection (freshest index, lower value at tie) and existing stable-USD identity classification, preserving independently existing verifier selection. I is required positive finite source evidence. No inference from rounded USD balance/notional, no default1 for coin.",
+      "bounded_rule": "Producer must establish that both existing conversion selections identify the same actual original I; otherwise close as unsupported. Stable1 is permitted only by existing explicit stable asset rule, not missing data."
+    }
+  },
+  "application_models_PROPOSED": {
+    "OpeningCashRequirement": "Strict detached original ReservationSpec, paying PoolKey(book,venue_id,segment,margin_asset), original native q/P/IM, exact E/V/I/H, original financial projection, and actual validated ContextBinding(bytes, independently supplied expected H2/release/final cited record bytes). Three copied hash strings are not a requirement or authority.",
+    "CashHold": "Owner-internal retained requirement/full original spec/context/record, plus its original immutable publication association. Key is the actual H1 reservation identity; never a second order ID or mutable balance.",
+    "CashPublicationCertificate": "Versioned additive application evidence: exact baseline H2 and cited-record hash/bytes reference, full new spec identity, exact private prior H1+cash root association, raw paying balance A, canonical full financial projection, all original charged holds, E/V/I/H and exact inequality result, actual owned source/publication association. It contains proposed hold amount/identity but not the new sidecar own certificate hash, avoiding cycles.",
+    "CashBudgetRejected": "Nonexecutable data for budget excess/incomplete prior evidence/changed financial source/unsupported conversion/stale owner root. It has no approval or ReservationSpec authority. Future engine must produce its correct existing NIF/refusal and audit; it must never return the baseline v2 approval or present a hand-written cash refusal as a v2-replayed answer."
+  },
+  "proposed_public_application_API": [
+    "opening_cash_requirement_from_context(data: bytes, *, expected_context_hash: Sha256Hex, expected_release_sha256: Sha256Hex, expected_record_bytes: bytes) -> OpeningCashRequirement: reconstruct/replay exactly the externally anchored actual v2; require real non-dry ENTRY/increasing approval, independent verifier and full factory spec; compute E/V/I/H only from those stored originals.",
+    "Owner.prepare_cash_publication(owned_base_handle, requirement) -> PreparedCashPublication | CashBudgetRejected: outside lock validate detached originals, full H1 spec equality, exact full prior holdings/context provenance, financial epoch rule and inequality. A caller-created equal hash/certificate cannot replace the private base handle.",
+    "Owner.publish_prepared(...) -> existing receipt | CashBudgetRejected: duplicate ORIGINAL request first, then SAME book revision/audit head/governing-source/private H1+cash root CAS and final temporal proof; install one prebuilt immutable graph. No heavy evaluator/provider/hash/serialization under lock; final-clock evidence exception follows separately adopted source contract."
+  ],
+  "exact_cash_accounting": {
+    "native_formula": "H=ceilQ(max(E,V)/I) with integer/Fraction ceiling at existing native MONEY_QUANTUM; finite Decimal constructed without ambient rounding. I>0, H>0 for real positive entry.",
+    "pool": "A is the actual original native available_balance from matching own account pool. For this new cash predicate require sum(full retained H native in that same PoolKey)+new H<=A. Exact equality is accepted by the cash predicate.",
+    "no_double_debit": "Do not feed A-sumH into the old core, which would subtract initial margin again. Core evaluates original raw AccountState and remains its independent baseline gate; supplemental cash starts again from original A and charges full H once. Native IM/G9g are unchanged separate metrics.",
+    "initial_unknown": "Empty validated H1 needs no prior holds. Every positive retained H1 item needs actual owner-retained full requirement/context/record and matching full spec. Initial injected/RESTORED/imported hold without that evidence closes new increases, never assumes zero or IM-only.",
+    "lifecycle": "Retain full original H while exact H1 retained_units>0, including partial/terminal-positive/UNKNOWN/conflicts. No proportional recomputation from projected q. Dispatched/conflict/pending coverage admission blocks remain unchanged. Only actual validated H1 zero/allowed undispatched expiry may remove; no terminal-filled==reconciled or aggregate/facts_seq coverage inference.",
+    "retry": "Duplicate original full intent returns original receipt before CAS/epoch checks; no TTL/amount renewal. It is historical recovery, not fresh dispatch authority."
+  },
+  "initial_financial_epoch_rule_ADOPT_FOR_FIRST_BOUNDED_SLICE": {
+    "selection": "Conservative exact-source fence, not repricing. A retained prior hold is usable only if current owner-collected financial projection equals its stored originals exactly and originals remain fresh at current publication time. If any value or timestamp differs, new increase closes; never use old H as arbitrary future-market coverage.",
+    "finite_projection": "Canonical detached exact arrays of accounts, instruments, markets, fees, brackets and coin_mappings, plus original BookTerms and exact release identity. Include raw account available/wallet/margin/positions/working/history-source facts and raw mark/index/last/fee/spec/filter/bracket values AND their original timestamps. Use RiskInputs canonical semantic ordering; exclude only current now_utc_ns, local reservations and candidate-specific intent/reservation IDs. Guard/ceiling/permissions/limits still require their separate full current source-owner/gate binding.",
+    "conservatism": "This deliberately closes on ordinary fresh quote/account updates, favorable changes, new unrelated financial rows, changed BookTerms or release. It may support only a short same-snapshot sequential window. It is a pure correctness prerequisite, not a usable real-time collector/runtime claim or an automatic reprice policy.",
+    "failure": "Changed/missing/unrepresentable projection returns nonexecutable CashBudgetRejected with exact evidence. No automatic overwrite/revaluation of prior holds, no restamping original timestamps. Valid reductions bypass this fence.",
+    "future_work": "Finite conservative repricing requires re-verification of every full original pending intent/spec under CURRENT raw source facts and same publication owner/CAS, full native old/new liability association and correlated actual balance coverage. Do not silently add it in this slice."
+  },
+  "acyclic_publication_and_refusal": {
+    "success": "Original H2->baseline cited record->full ReservationSpec->new cash requirement/certificate->new sidecar. Certificate references prior private root and new amount/identity, never its own final hash. Atomically retain baseline record/context, actual certificate/result, new H1 item/sidecar and state/chain/index in one owner root. Externally anchor final application association later through authorized repository; no selfhash authority.",
+    "rejection": "Pure baseline approved v2 is retained only as input evidence, not a final executable publication. No H1/cash reserve and no executable increase may publish. Future engine must construct/audit its honest REJECTED result (budget maps existing LIMIT_MARGIN_BUDGET if adopted; structural/source failures keep existing appropriate refusal, root owns mapping). Do not alter v2 expected answer or claim its cited_record bytes match the later app refusal. Current reserve-only MemoryRiskRepository lacks this new typed app bundle and must not smuggle an orphan audit kind through its existing validator.",
+    "safety": "Genuine approved reduction/minimal emergency path skips entry context/source/cash collection and long admission lease. Ordinary audit or safety-channel failure must preserve reduction semantics with real fault reporting; no fabricated durable evidence."
+  },
+  "smallest_file_ownership_PROPOSAL": [
+    "L0 risk_book.py: expose unchanged E accessor, existing call delegates; focused math selectors.",
+    "L0 risk_verify.py: expose independent unchanged V expression, _pool delegates without losing freshness or availability checks; direct exact-unit/rounding oracles.",
+    "NEW trader/risk/cash.py +NEW focused test_cash_publication.py: strict pure requirement/certificate/rejection and producer, no I/O.",
+    "Later separately claimed memory_store.py/test_memory_store.py: same-root sidecar/publication integration after queued0E-8 copy repair is frozen/reviewed. No concurrent edits.",
+    "Actual source owner/collector/engine and final temporal/publication association remain separately assigned; unsupported entry production stays closed."
+  ],
+  "meaningful_tests_REQUIRED_NOT_RUN": [
+    "Current750 modeled genuine two-entry reproduced with actual verify/V2/factory; supplemental fence rejects second unchanged full candidate, publishes no second hold/entry. Independent exact total E/V750.1749>750 and IM-only loophole retained as historical RED.",
+    "Exact1000.5 native equality publishes after0E-8 copy repair; actual one quantity step above is refused by cash predicate while all original gates remain genuinely nonbinding. No replacement fake GateAnswer.",
+    "E original MARKET vs V approved LIMIT, both sides, inverse CS and contract-linear CV!=1, taker rebate no credit, per-unit versus full-q ceiling, hostile Decimal, exact coin I conversion and missing/conflicting index refuse. Bybit/OKX modeled-only label.",
+    "Whole original raw financial projection unchanged accepts; one mark/last/index/fee/spec/bracket/account value OR timestamp change, favorable change, new financial row, release/BookTerms change refuses without hold replacement. Semantic collection reorder preserves equivalence.",
+    "Any positive retained H1 without actual full owner provenance closes; forged ID/hash/amount/sourceprojection/full-spec margin fails; partial/terminalpositive/UNKNOWN/conflict retain full original cash.",
+    "Concurrent same-root preparations cannot both spend one base; CAS/source writer wins leave no partial artifacts; duplicate beforeCAS returns exact historical receipt with no amount/TTL renewal.",
+    "No double debit: original raw A stays byte-identical; old core margin check and new cash predicate each start from actual A; no fake AccountState overlay.",
+    "Literal historical v1/v2/ReservationView bytes and replay unchanged; app certificate does not become a claimed v2 expected answer. Reduction succeeds independently of all entry-cash/source and ordinary audit failure."
+  ],
+  "remaining_root_choices": [
+    "Approve exact named signatures and last_price required-but-nullable primitive for non-Binance; Binance missing last still refuses.",
+    "Adopt the stated exact full financial projection fence for the initial bounded slice; do not claim runtime usability or repricing.",
+    "Assign final app audit/refusal association and correct existing NIF mapping; no new economic reason code or v2 rewrite.",
+    "Measured release/source producer authentication, correlated per-order real balance handoff and durable recovery remain later obligations."
+  ],
+  "not_accepted": [
+    "No new product code/tests run by reviewer.",
+    "No cash fence implementation/current engine enforcement/fullR11/real venue cash acceptance.",
+    "Actual raw diagnostic globalcompleteFALSE and0E-8 product failure remain explicit."
+  ],
+  "markdown_sha256": "9c9b6526e4c477595516a2625bd966e93582724d474986232f38540cd6cc92cf"
+}

@@ -1,0 +1,40 @@
+{
+  "pins": {
+    "src/trader/risk/memory_store.py": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "tests/unit/risk/test_memory_store.py": "f35228c7c8679259059b3cc4c1c6ae97bd00a54303a348644418d9f829fd5b4c"
+  },
+  "runs": [
+    {
+      "label": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "mypy_reuse": "memory-decimal-statics-20261019T204150294823Z.json strict2PASS; only test assert A and B split into assertA/assertB after that"
+}

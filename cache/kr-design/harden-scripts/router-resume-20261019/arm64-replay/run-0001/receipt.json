@@ -1,0 +1,23 @@
+{
+  "command": [
+    "ssh",
+    "-i",
+    "C:\\Users\\NSDAA\\.ssh\\trader_vps_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ServerAliveInterval=15",
+    "-o",
+    "ServerAliveCountMax=3",
+    "--",
+    "trader@172.31.0.2",
+    "/data/recorder/venv/bin/python -I -B /data/recorder/xv_replay.py --venue all"
+  ],
+  "started_utc": "2026-10-19T12:48:25.343610+00:00",
+  "results": [],
+  "parse_errors": []
+}

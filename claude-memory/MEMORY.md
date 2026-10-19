@@ -5,6 +5,44 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT21:10UTC supersedes older status below. SAME original project/claim/memory.
+Checkpoint75bc26c1 pure cash requirements added, NOT actual cash admission fence.
+E b4491f11/7f98cbf9 exposes original per-unit leverage1 cost byexact2name rename.
+V b0fd73f5/d611754b extracts independent original full-q budget, never callsE.
+Producer e328b38c/79da98d3 actualstrictv2+3external anchors/fullfactory retains
+spec/pool/E/V/actualI/nativeH=ceilExistingQuantum(max(E,V)/I)/originalbytes.
+NativeIM/G9g unchanged, no rebatecredit or coin1 fallback. Full6financialarrays+
+BookTerms+release INCLUDINGtimestamps exact; direct-constructor aliasfinding fixed
+before runtime by freshactualgraph retention. Independent bounded reviews closed.
+ONE actual Linux130PASS23.13s/0fail/error/skip,909canonical before/after/current
+exact,12pins+6prod/6testactualorigins,3.14.8/b04/UID1000/networknone/ROrepo/
+freshcache/gate500/ownedcleanup0/rawinspect. cash-requirement-linux-003d00d9
+receipt22347e52;root-evidence441a288a proves exact130collected/XML and126unique
+Windowslatestcases+4oldcontrols. WindowsE71latestunion (69prior+2repair,original
+4DTOFAIL/2impossiblecasesremoved),V23PASS,producer32latestunion(27prior+5repair,
+original5fixtureFAIL). No false freshfinalWindowsmodulepass;allrawREDkept.
+Ruff/format/strictsourcePASS;producerlocalstrict test usesfollow-imports=silent,
+unchanged importedfactorytest6annotations debt explicit, not fulltestgraphGREEN.
+Previous memoryDecimalcopy checkpointd51f8906 b477/f352 actual3RED->11WindowsPASS/
+16LinuxPASS9.43s retained, no fullmodule/diagnostic repeat. Finalindependentmemory
+reviewaa806609/14c05a49 includes actualLinux;earlierrootefaf3eae reviewedprior71bf
+version before livingreviewupdate, preserve historical references honestly.
+NEW SEPARATE countutilization displaybug: prior1+newq5 reports6/zero though actual
+book/Vcount2. Gatecorrect; do not enshrine bad displayedzero. Futurefixture retarget
+real monetaryzeroA1000.25 withBTCfee0/ETHfee.0005 inBOTHsamecompletefinancialepochs.
+Actualdiagnostic2fe853f2 staysglobalFALSE,750arm genuinelybothcommitted modeled
+750.1749>750by.1749;1000.5secondcommitoldcodecodecRED,nowregressionfixed notrewritten.
+NEXT concrete mandatorycashpublicationAPIreview, thenexactclaim/sync beforecode.
+DeriveINSIDEexistingcommit,PreparedDecisionunchanged,nooptionalcallerflag/DTO or
+legacycommitescape. PrivatefullHinside sameH1/rootCAS,chargeonceperpositivehold;
+unknownownerhistory/changedexactepochcloses. CashshortfallnonexecINSUFFICIENT_MARGIN,
+SOURCE_CHANGEDunsupportedepochnotfakev2rejection,no partialaudit/H1publication.
+BudgetcapturedoriginalfactsONLY;oldT0replay/exactbytesdonotproveallpriorsources
+freshatnewpublication. Actualgoverningsourceowner/clock/temporalcompiler/final
+linearization/engine/recheck/lifecycle/durability/fullR11gate+mutationsNOTDONE.
+All6purecashpaths andmemorypairfrozenpendingnextclaim;rootdocs/SAME2memory/sync,
+recorder/routercache-onlyAPI+fixtureprep,venuesindependentreview. No R11deploy.
+Usercontinuousuntilcap active;sameClaude2memoryfiles updatedINPLACE,no newlane.
 CURRENT20:38UTC supersedes older status below. SAME project/claim/actualmemory.
 Checkpoint63aead0f clock prerequisite source46565821/testab4808e6 implemented:
 required detached ClockOffsetSnapshot ownsvalidatedpolicy+sampleoriginals, pure

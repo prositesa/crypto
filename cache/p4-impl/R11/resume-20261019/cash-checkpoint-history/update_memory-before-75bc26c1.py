@@ -1,0 +1,405 @@
+"""Update the SAME existing shared Claude memory in place, with reread conflict protection."""
+from __future__ import annotations
+from pathlib import Path
+import os
+
+MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
+NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
+01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
+user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT20:38UTC supersedes older status below. SAME project/claim/actualmemory.
+Checkpoint63aead0f clock prerequisite source46565821/testab4808e6 implemented:
+required detached ClockOffsetSnapshot ownsvalidatedpolicy+sampleoriginals, pure
+project(suppliedhostUTC,mono) returns exact selected sample/estimate/readings.
+ONE shared unchanged estimation math; original mono->UTC then sample selection,
+age/skew/alarm/uncertainty edges and corrected/signing extraUTC preserved.
+No anchored-mono replacement/source auth/producer hooks/finalclock admissionclaim.
+Windows149PASS, explicit2existingasync exclusions; ONE Linux155PASS27.25s=
+151clock+4architecture,0fail/error/skip,all905canonicalinputs unchanged/5pins+
+actualimports/Python3.14.8/b04/UID1000/networknone/freshpycache/gate500/ownedrm0.
+Rawcleanupinspect retained. Root exact151IDs=149Windows+declared2async.
+clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c receiptbcb617ee; root
+finalevidence9892d2b7; source/teststrictmypy+Ruff+format2PASS. Originalstatic16Ruff/
+1mypy were fixedbeforeactualruntime. Independentreviewd5789003/b6b2b991 CLOSED
+no bounded blocker; nofullR11gate/mutations/runtime/deploymentacceptance.
+Selective51criticalobjects earlierpublishedEXACT main e0fe819a/sync-statec45c631a,
+publicationproofCD1F2604 includesSAME2actualmemory; no universalcacheclaim.
+Actual boundedcashdiagnostic full2fe853f2 exposes MODELED PAPER Binance LIMIT
+LONG750available: firstq5/L1 IM500 vs cost500.25; secondq2.498/L1 cost249.9249,
+fullretainedfirstincluded, BOTHactualindependentverify/v2/factory/atomiccommit.
+Sum750.1749>750 by0.1749, legacyfirstIM+nextcost749.9249<=750. No actualexchange/
+LIVEclaim. Equality1000.5actualE+verify+factory positive but secondatomiccommit
+FAILS validtypedDecimal0E-8 headroom JSONrevalidation. WholepacketFALSE; run1
+JSON_ABSENTbytes-serializationINFRA and correctedrun2rawproofkeptseparately.
+NEXT CLAIM63aead0f synced: recorder_review ONLYmemory_store.py+test_memory_store.py
+narrowcopyrepair, genuineequalityRED thenexistingpubliccanonicalDecimalJSON from
+validatedmodel_dump(warnings=error), strict rawshapechecks unchanged. Neverexpand
+ExactDecimalgrammar/changefinanciallimits/legacyseals orforgestringacceptance.
+Rootclockpairfrozen, venues_review independentrepair/cashcontract, router_tests
+exactcache-onlytemporalpredicateinventory. Adoptednextcashdirection: mandatory
+applicationpublicationfence+ownerboundsidecar, nativecashH coversactualE/V once,
+marginstaysIM and v1/v2historicaleconomicsunchanged. Concretecashcertificate,
+priorsource-repricing/initialunknownholds/coverageauthority remainunimplemented;
+no optionaldefaultRiskInputsfield/callerlegacytoggle/fakeavailablebalance.
+Usercontinuousworkuntilcap stillactive; no routinepermission/newlane/checkout/
+provider-memory. ExactHANDOFF/commit/sync beforeanyactualpause. Routerlastsync
+reachableknown5drift, no newR11deploy orhealthclock. All180/advice179rows retained.
+PRIOR20:14UTC supersedes older status below: SAME canonical project and memory.
+User requests continuous work until usage cap; no new checkout/branch/provider memory.
+Code checkpoint e0fe819a5d4cb18793de86dd52d516dda8827677; spread repair b0b55864.
+R11 IN PROGRESS, no full gate/mutations or runtime acceptance. Added reserve-only
+nondurable MemoryRiskRepository source5e4913a8/test93039af1 and pure verified entry
+factoryf5e121d4/testd08e97f6. Atomic root holds records/context/scoped states/complete
+H1 ledger/request receipts; exact retry before CAS returns original result without
+renewal. Full installed spec including native initial margin equals producer from
+canonical v2+3external anchors; original raw stop/worst price/native quantity/TTL.
+Local prestate/base reservations and pending/conflict obligations enforced. Strict
+public wire copies+raw shape/key types, exact Fraction preservation, existing legacy
+verdict.to_record projection. Minimal safety reduction bypasses entry lease/full
+context/projection, actual Linux case passes. No durable RESTORED/source/dispatch
+or complete financial-cap authority inferred from memory CAS.
+ONE actual Linux74PASS18.53s(49memory22factory3selectedspread),0fail/error/skip;
+all904canonical inputs unchanged/8exact external pins+actual imports, Python3.14.8/
+b04/x86_64/UID1000/gate500/private fresh pycache/ownedcleanup0. R11resume receipt
+memory-store-linux-3b96964f348d42d4a4b5910d97238b60/receipt.json4cfdd543.
+Exact74staticAST/collection/JUnit sets verified by root+peer, reconciliation33072168.
+Windows ordered11XML universe73latestPASS+1explicit async startupINFRA, NOT74PASS
+or a final whole-suite rerun. Actual faulthandler in socketpair/Proactor init before
+coroutine; same unchanged safety test passes Linux. Original42FAIL/1PASS, later
+39PASS/8FAIL, targeted9PASS2.37s, fixture/staticRED and incomplete180s partial-pipe
+gap retained at original paths. Root owned-UUID queries found no active child.
+Source5e/f5 architecture3PASS; Ruff/format and strictmypy actual final files PASS.
+Real inherited hostile Decimal spread defect not waived: risk_inputs0b5e2830 uses
+existing explicit context for TWO*BPS in BOTH methods, inputstest53fdfdda. New2RED
+before repair retained; selected4PASS1.04s includes actual publicfactory hostile.
+No algebra/limit/boundary/codec change. Captured OKX raw live remains refused;
+positive contract-unit fixture explicitly MODELED TRADING, no adapter/runtime claim.
+Final independent memoryreview ab7d3310/ab75a6a6 and factory9677d095/f668d1f0 closed
+no bounded blocker. Root final-evidence d5617677/1573a396 includes exact raw links.
+NEXT same R11: router_tests source-read-contract cache; recorder_review opening-
+cash-hold-contract cache; venues_review independent integration review. Root must
+read/adopt concrete contracts before new code. Real source publication/transition
+authority, actual collector/engine/admission, full cash+fee joint-cap, recheck
+replacement/lifecycle/settlement/guard coverage and durable P5 remain unfinished.
+Router lastsync reachable/known5drift; no R11 deployment/health acceptance. SAME2
+actual Claude memory files only, prefix/suffix bytes preserved by existing updater.
+Previous v2/H1/citation/R10 evidence stays reusable; no completed checks repeated
+without source change or demonstrated concern. User180/advice annex remains179rows
+(skip36), original113partial/57planned/9specificmissing snapshot, no whole-group
+promotion claimed. No unverified profit/RL/library/newvenue/LIVE permission adopted.
+PRIOR18:46UTC checkpoint is historical where superseded above.
+PureContextV2 added existingrisk_replayfb496bfb/testb18d94cb, v1all20ASTd8c6d89a/
+oldliteral4015B34ed528f unchanged. Exactouter2/nested1, originalnullablecanonical
+supplierwires separatefrompolicy, completeexpectedanswer/hash/sealedpayloadkind+
+hash andexplicitopaquereleaseSHA. Capture/cited_record pureactualstored-evaluation/
+completeanswercompare/binding+independentverify; replayrequires3externalanchors
+H2/release/fullcanonicalrecordbytes. WrongH/releasebeforeeval, fullrecordbytecompare,
+noresultrecordincontext/noselfanchor/defaultrelease/measuredartifact/dispatchclaim.
+Windowsfirst103cases101PASS/1messageregexFAIL/1tmp_pathsetupERROR, preserved; only
+affected3canonical+initiallyunrunchild4PASS3.93s underprojectcachetemp, fbsourceunchanged.
+Uniqueunion103PASS, NOTsecondfullsuite/firstGREEN. Ruffformat2PASS/strictmypy1PASS.
+Finalreview63873510/6a4e5a49CLOSED source+Windows+Linux limited; prior47814/a7ac
+actualpublishedblobs recoveredSHAexactfromsync-state095b27e1 intoexistingcache
+context-v2-history/windows-review-47814, noreconstruction. ONEactualLinux3.14.8/b04/x86_64 sixmodules
+181PASS23.43s(58v2+42v1+3golden+55cites+5gates+18vol),0failerror skip/all900inputs
+unchanged/9exactpins+origins/gate500/privatefreshpycache/ownedcleanup0. Receipt
+context-v2-linux-2a0dcdfe60da4815b95ad4a3468b7428/receipt.json7d91e672. Rootreadback
+complete, noR11fullgate/mutations/app/sourceauth/durable/deploymentacceptance.
+Useragainasks180+adviceintegrated: docs2308d58b truthfulall179normalized+179status
+rowsunchanged/skip36/original113partial57planned9missing snapshotnotnewacceptance.
+Advice13foundation21data26claims mappedbyphase, nounverifiedprofit/RLsupremacy/
+newvenue/library/threshold/liveexperimentadoption. AllworkSAMEcanonicalrepo/memory.
+NEXTreviewedatomicmemorycontracte3e7d8d/f97a8f6d+concreteAPIdraft; FIRSTreserve(spec)
+orunchangedledgeronly, recomputekerneltransitionagainstCAS notrawledgeroverwrite.
+Exactoriginalrequestretryreturnsoriginalreceipt; changedcontentconflicts. Nofake
+recheckreplacement/deletion/symbol-wideexclusion/RESTOREDdurablebaseline. Shared
+bookrevision/scopedstates/oneledger/sharedaudithead/atomiccontext-record-state-
+reserve-IDpublicationpendingimplementation. Realengine/sourcevaluetokens/coverage/
+lifecycle/recheck/safetyreductions/P5durability remainexplicit. Sameactual2Claude
+files only; .codexappglobaltools unchanged. Lastsyncrouterreachable/known5drift,
+nofreshhealth/deployacceptance. OldR10/H1/citationchecksreused. Sourcecheckpoint
+c0d57709pushedclean; selective33objectsALL EXACT atmainc0d57709/state85f53a9c,
+context-v2-checkpoint-c0d57709-publication.json400bb951. IncludesactualSAME2memory,
+source2/HF/readme/179annex+boundedtest/review/historyproofs. APIcacheproposal
+atomic-memory-api.json/.md read; originalrequest(book,intentID)+canonicalfullintent
+content/originalreceipt-beforeCAS adopted. FactoryfromApprovedOrderIntent totruthful
+ReservationSpec absent, remainsassignednextbeforeengineintegration; nofinancial
+authorizationfrommemoryatomicity. No firstmemorysourceimplementationyet. ExactNEXT
+settletypes/errors andsourceownership, thenreserve-onlynondurablesinkfocusedproofs;
+minimalvalidsafetyreductionsbypassfullcontextcollection. Originalhistoricalmemorybytesuntouched.
+PRIOR18:14UTC checkpoint below is historical where superseded above.
+R11 remainsINPROGRESS: optionalcheck-record refs nowimplementedONLYenvelope/helper,
+risk_records2eb44a64/risk_verdict16f377f4/test_check_citationsc9280248. Independent
+optional ceiling_set_sha256/guard_facts_sha256/facts_seq/decision_context_sha256;
+Noneomitted/real0retained/strictlowerhex64+nonnegativeint, nopair/fullcontext or
+inference/authorityclaim. Futureapp/v2mustbindactualrawsupplier/provenance.
+Windows3.14.6 ONE152PASS1.12s+strictmypy2PASS/Ruffformat3PASS; firstlintREDpreserved,
+comment-onlyfinalhelper ASTequals executed7d48, exactoldbytes saved. Linux3.14.8/
+b04/x86_64 ONE217PASS15.70s/6modules/0failerror skip,899beforeafterexact/8import
+pins/gate500/freshprivatepycache/exactownedcleanup0. ReceiptR11resume/citations-
+linux-7c78ee299abc43018bee88cd67ba09d6/receipt.json557431a7. First464aprepytest
+DockeraccessINFRA retained; genericerrornotmissingimageproof. Defaultprobeactual
+namedpipepermissiondenied; approvedaccessfoundexactimage thenunchanged78a6helper
+passed, nopull/install. V1replayfc13032f/literal4015B34ed528f/H1+ports unchanged.
+NoR11fullgate/mutations/app/durable/producer/deployclaim. NEXTstrictContextv2
+contract33871314citationmatrix+context-v2-contract; preservev1, originalnullable
+supplierwires separatefrompolicy, fullactualexpectedanswer+externalrecordbytes,
+acyclicH2->recordH/mandatoryexternalreleaseSHA. OpaquereleaseSHAexplicitnodefault,
+actualmeasuredproducer/artifactretention remainscomposition/P5 debt. Atomicrepo,
+bookwideCAS/uncertaineffects/valueboundreadtokens/uncoveredholds/safeexitsfollow.
+UsermemoryquestionverifiedAGAIN: sameactual2Claude files,no.codexprojectmemory;
+secondary6proofALL EXACTmaincd8abee6/state6b0d5400, dc817d4b, including2memory+
+archive/cause/26proof/HFthen. LatestcompletedsyncrouterSSHtimedout,nofreshhealth.
+Memoryupdateruseswrite_bytes so untouchedoriginalnewlinesarenotexpandedonWindows;
+nohistoricalformatnormalization/newmemorypath. Readmeff3renewalauthorityunchanged.
+PRIOR17:42UTC checkpoint below is historical where superseded above.
+R10 ACCEPTED at665bbc6e, gate3GREEN21955/leg+56acceptedmutationrows(55behavioral/
+audit+1publicnormalform),2eqZERO;53inherited+3freshprimary, knownledgerunchanged.
+Finalevidence0c8476c1/830bb953 explicitlyseparatesgate1finishingHEAD908fromactual
+667sourceprovenance. R11 INPROGRESS, NOTaccepted: ONLYnewpureH-1kernel
+risk_reservations.py5b07b332/test_reservations.py811adddc +read-onlyA8portsfd4fa644.
+Immutablebookledger, exactnativeunits, originalfullmargin, inclusiveUNDISPATCHED
+expiry; sent/UNKNOWNneverTTL-free; confirmedterminalreleasesONLYunfilled, keeps
+filledpendingrealreconciliation. ConflictsfullNhold/perorderbinding/nofakeguardACK.
+blocks_new_increases isREQUIREDfutureappintegration, not alreadyenforced bykernel.
+FinalWindows3.14.6:53PASS.50s/statics3PASS; actualLinux3.14.8/b04:53PASS2.42s,
+0fail/error/skip,898before/afterexact/import+gateprofileproof/ownedcleanup0.
+R11resume h1-linux-a45212e821a2441f8ac1c5a47a987f95/receipt.json and
+h1-windows-focused-repaired.json. Prior50GREENsource9fb7/testa9a4 kept. Peerfound
+pairedfloor/prefix-erasureknown5->4 whilefullNsafe; actual2RED/1positive kept.
+Repairedeveryeventconflictmandatoryprefixinc0+exactfloorproofincludingNone,
+specconflictsno witness. Oldbytesreverse-reconstructed/SHAverifiedh1-history with
+honestrecoveryreceipt. Rootfullreadcomplete; independentpeerCLOSED e09960afJSON/
+16b84d42MD onexactfinal3hashes, noblockerforlimitedslice.
+NoR11fullgate/mutations/app/deploy/durability/fullH1claim. NEXT: settlepartial/
+missingguardcitations/value-boundreadtokens; legacycompatibleoptionalrecordcites,
+strictacyclicContextv2withoutv1change, atomiccontext/audit/state/reserve/IDrepo,
+book-wideCAS+sharedaudithead, idempotent/indeterminatecommitconservatism; wire
+uncovereddispatchblockandunblockedreductions. RealguardACK/filltransfer/virtual
+settlement/durableproducer/recovery/MV14/Krakenstilldebt. Nochosennumericnewpolicy.
+ONELOCALobserverAB2x120PASS receipt047afc59/reviewce322a46: each360000/13symbols,
+exactsemantics749400ad, CPU.176665/.171249,p991.562786/1.559535ms. ActualCPython
+3.14.8Linuxx86_64/ws17.2, all3containersabsent, canonical13/vendor52unchanged.
+Notstatisticalimprovement/nativeARM/NVMe/TLS/live20msacceptance; canonical11f/
+autoTRUEunchanged, observer187SHADOW, heavyLIVE REDstillopen. Nativevalidation/
+syncmanagedstagingnext; ownlock+autohold BEFOREanycanonicalrouterchange.
+Useragainreaffirmed SAMEClaude index+linkednote, ff3dceaedecisionpushed,20exactat
+8b6df39apriorproof; fresh26objects ALLEXACTmaina382ff7a/state12625015, receipt
+d3c905cc includescurrentcode/HF/readme+SAME2Claudefiles+R10/H1/advice/observer.
+Two rawLinuxrequests excludedONLYtokenassignmentpattern on provenpublicDocker
+ownernonces, NOTauthsecrets; originalsunmodified. Exact3877bytes eachrecovered/
+SHAverifiedfromR11resume/h1-history/public-docker-requests-archive.json c92a3f1b,
+transparentHEXbecauseZIPsuffixexcluded; cause7e79395c. No secretruleweakening.
+Next publish/verifyonlynewarchive+thischangedHF/memorysubset; don'trerun26or53.
+Singleold179
+auditpublicationmismatchCLOSEDc3d90ba7 followup, oldevidencepreserved. No.codex
+projectmemory/secondcheckout/renamedfiles; app-globaltoolconfigurationunchanged.
+LATEST17:10UTC: R10 ACCEPTED at665bbc6e. AuthoritativeP4-R10/run0003 GREEN actual
+Python3.14.8Linux/imageb04f0459:21955PASS/5knownFAIL/115SKIP/3knowncollect perleg,
+zero new findings/unchangedledger/locks. Finalv8catalog894ce726/reuseproof167fb661:
+56accepted runnable=55behavioral/audit+1publicnumbernormalform(BRAKE-TIE),2math
+equivalentsZEROcredit.53unchanged actualoldexecutions inherited, NOTnewruns at665;
+3freshONLY M33V/M35GLOBAL/M93 actual6/2/10GREENbaselines/directprimarykills,
+bundle34240ac1b/independentreviewe46d2249. No retrocredit foroldM93CALCprerequisite.
+Canonical896frozen throughoutgate3/mutants, nowfreezeLIFTED. HistoricalRED/INFRA/
+survivor receipts kept. Final .cache/p4-impl/R10/resume-20261019/r10-final-evidence.
+R11 NEXT andNOTaccepted/productNOTstarted: settleH-1purelifecycle, missingguard/
+ceilingports, atomiccontext-audit-state-reserve andperorderdispatchedcoverage.
+User AGAINreaffirmed SAMEClaude memory when.codex toolpathsvisible. Actualmemory
+isTHIS existingMEMORY.md+project_ai-trader-desktop.md atC:/Users/NSDAA/.claude/
+projects/C--Users-NSDAA-CRYPTO/memory/, originalprojectC:/Users/NSDAA/CRYPTO.
+NoCodex/Gemini projectmemory/secondcheckout/renamedhandoff. Toolconfigurationunder
+.codexisappglobal, donotrelocate/delete. Verified20exactpayload/memoryobjects
+atsync-statef7b79d7b beforethisupdate. Reaffirmationreadme-answerssamecheckpoint.
+Observer187SHADOWonly/canonical11f/autoTRUEunchanged; localpaced supervisorNOW
+e2bc5863 withliteral-dotlocalnamedpipe andactualsameimageCPython/vendorpreflight,
+4purecontrolsPASSzeroPopen; independentreview4cc905c2CLOSED. OneLOCAL2x120run
+authorizedaftergate3finished, resultpending. No native/staging/deploy/live20msaccept.
+DETAILED PRIOR CHECKPOINT PROVENANCE BELOW is historical where superseded above.
+NEW user asks integrate supplied1–180 improvements if absent, deduplicate and check
+conflicts.179numbered groups (originalskips36; first1–9 multicomponent;10priority).
+Normalized .cache/p4-impl/user-improvements-20261019/requested.tsv66391530 mirrored
+into tracked docs/spec/decision-quality-requirements-2026-10-19.md; readme-answers
+records authorization.908bb728 preserves request+boundaries+formatfix, not a claim
+that179features are coded. SAMEclaim read-onlyauditowners router_tests001–060,
+recorder_review061–120, venues_review121–180; eachowns auditrange.json/.md there.
+Audit COMPLETE all179:113PARTIAL/57planned/9specificmissing/0wholegroupaccepted.
+Root integrated allnumbered requirements+missingacceptance/sharedmechanisms/phase
+ownership in SAMEannex4ea86e33. Canonicalintegration-audit.json a895267b applies
+explicit9121e2c1 errata excluding28irrelevantKellyrefs/14rows, oldcd3bytes retained
+inhistoryandall3sourceaudits unchanged. Independentmergedreview CLOSED; exactADD
+geometry/equalitywording finalreadback.066openlossbudgetvsoldA7,086clusterCOUNT,
+095/147skill-DDattribution remain explicit newcontracts/nochosenthreshold. New
+quorum/Portfolio/semanticcritique/alternative gaps confirmed, notimplemented.
+Checkpoint9d281ed9 commitsmap+reviewed3fixture repairs; root4contractfixes4d18c809.
+Do not claim requirementdocs/audit implement179features; continueactualphasework.
+HardRiskveto/limits/sourcecriticalfailclosed/explicitLIVE andphasegates remain.
+Do not invent production constants from examples, fakecalibratedconfidence or a
+newexecutionbook forshadow/research postures; no real-moneyexperiment authorization.
+User REAFFIRMED Linux/router-only runtime: services/state/web portal on CCR2116,
+laptop canonical source/tests/sync are development/preservation only. Phase20 Linux
+service deployment/updates/ten-step web wizard; NO Windows installer/runtime/tray.
+Existing2026-10-15 amendments already binding; corrected misleading active doc labels.
+R8/R9 accepted receipts reused; entire product unfinished, never claim all deployed.
+Healthy RC-KR2 archive unchanged/running; bulk incomplete. Public recorder on router;
+private Kraken NOT_CONNECTED. Original behavior153venues+199recorder Linux PASS.
+Split99d986e0 deployed13:31UTC: six processes, own EX locks + two SH legacy holders,
+separate files/summaries, oneFX, scoped gaps/max-tail, majors-only legacy maintenance,
+shutdownexecutorjoin. Starter9/restart11/migration4 Linux PASS; pre-split bytes retained.
+Current source11fcb86e DEPLOYED14:42UTC via sync deploy: exactly one report-counter
+in-place reset line from87ed3190 (Binance-only yield16, other paths64 unchanged).
+Start10c11650/restart22ac2325 unchanged. Baseline500c869f/splita4550e2b pin-only tools;
+all12 installed hashes match, final dry-run empty. Auto_deploy=TRUE and
+normal restart metadata RESTORED. Canonical payloads FROZEN; shadow future work,
+root must hold auto before staging. Unrelated backup age>1800 proved predeploy.
+Source11f canonical220run=200PASS/20knownbehavior-skips;10+13 pin controls PASS;
+source17 nativechecks passed. Split first identical10s toolcheck FAILED, rolled
+backtoolalone; fullfailuremetricsunavailable, summaryREDretained. Captured retry
+PASS60k/10s, CPU.268/.252,p99fullwindow~1.8/1.7ms, tail1sample16.9/2.06ms and
+cold60/74msmax retained. NO invented transientcause/thresholdwaiver. Source87 native
+BN120s PASS360k/.242665core/p991.352ms retained, not rerun/relabelled. Source99 previous
+BN/BY/OK native360k/120 and simultaneousKR720k/120 PASS, CPU~.25,p99<1.8ms;
+do not relabel old receipts as source11f measurements. One-line report does not run
+in those10/120sbenchmarks; no latency or feed behavior repair claimed.
+Original OKX ACK-audit RED and split.12s cold RED retained; narrow harness repairs
+reviewed without threshold/data/cold-cost waivers. First-strptime39ms cost retained.
+LIVE87 STILL RED: fullPIDledger14:30 retains9 Binance unflagged20.4–24.111ms, heavy85–88k
+frames/10s CPU7.6–7.8s; others0. No first24h/RC-KR4 acceptance/60day clock.
+Readonly30s/20ms exact-PID proc1500samples complete,.03283core observer. Two raw-FD
+blocking fsync calls caught, but all3covered lower-load lag windows passed; duration/
+RED causal attribution UNPROVED. No ptrace/kernel/source changes. Full ledger scan
+retains every lag/index; later book validation bounded to required coverage.
+Separate telemetry bug: report replaces COUNTS list while receiver retains oldalias.
+One-line11f in-place reset reviewed/deployed, same-connection second-report control
+fails old87, candidate2PASS incl no-receiver. Actual1607s same-PID health interval
+and TWO600s nonzero frames/kB/tops reports perworker PASS15:11UTC. Current11f fullPID
+ledger14:58 STILL RED:4BN22.609–24.292ms, up132288frames/10s and9.95CPU seconds;
+bounded snapshot17.516ms cannot erase earlier windows. Others0, no live acceptance.
+R10 fixturecheckpoint4a33f8 reused. Verifier0bfd20fb/test974e434e global positiveP5
+veto+continuous known-open exact TradFi horizon:79focused PASS, independent39825
+interval-oracle cases0mismatch. Evaluator session closure and canonical unnamed
+multiplier multiset preserve duplicates/Decimal encodings;34familyPASS. Genuine .576
+oracle corrected minnotional fixture failure without changing limits. Retimed synthetic
+own guard/origin atomic; actualPhase3 UTC/quality age preserved:5integrationPASS,
+helper7711231a/test4edf7fd6 +statics PASS. Reviewedcheckpoint631d8689, D6d5e60420
+literal4015Bgolden34ed528f/testf1929990:3PASS+statics. D7a01acdae sourcefc13032f/
+test5cd1fec1:42PASS exactLinux+Windows/statics, independentreviewCLOSED; contextv1
+all6originals+prestate/fullstats/policy+originalwire/auditcoords/externalSHA, isolated
+childstored-only completeanswer+recordbyteequal. Legacysealsunchanged, R11durable
+context-auditlink/releaseretention remain. Final reviewed R10 component Linux run
+141PASS24.51s, nofail/error/skip;667canonical source/test/riskfixture hashes unchanged.
+D2contracts918a358e53cases includes authentic OWN2account/2segment held positions,
+two real prior ADD approvals/reserves and2membercluster. First51PASS/2RED revealed
+innercluster order comparison; evaluatorbac6b2f1 now compares frozenset membership,
+independently reviewed. Earlier52PASS/1D3 importbootstrap INFRA retained; final141
+properPYTHONPATH proves no-I seedchildren without weakening tests. Bybit rawTrading
+normalization/missingOKX aggregateaccount remain MV2 debt, no fake thirdaccount.
+D4numeric084c3018 first4genuineRED found ambient TPshare/approvedTPquantity sums and
+inverse abs(Decimal) traps. Fixed exactFraction sums in intente68b736e/verdict9d94d1dd
+and delta.copy_abs in evaluatorbac6; ceilingsccbf797a importorderonly. Six fulltyped
+construction/approval/overclose tests reviewed;197numeric+schemas+protectionPASS,
+rootstaticsPASS. P7display-only78e6b06012PASS; actualeconomics stay fixed+hashed.
+Directcontrols659142e725LinuxPASS. All included final141. Checkpoint423c88f0
+published,20payload/memoryobjects exact atsync-state1418e2e;908bb728request+helper
+format pushed,20exact ate5567c99. FullP4-R10/run0001 RED24newfindings:2Ruff plus
+11newpytestcases/leg;21937PASS16FAIL115SKIP3knowncollect/leg. Sixvaultmypy and5old
+pytestfails/3collect remain unchangedledgerdebt. PreserveRED. Actual667hashes read
+insideBOTHlivegatecontainers exactlymatched original141snapshot, oldhelpera4dee0,
+noannex; gate-run0001-actual-snapshot-provenance.json. Summaryhead908atfinish is
+NOTcopiedtreeidentity. Format7ec helperASTequal; root4d18c809 makes2RiskInputs
+projectionsREQUIRED andfixtureexplicitunknowns, renamespurepermission_states and
+addsD3UTF8; independentASTreviewCLOSED,256LinuxPASS36.58s/667stable/statics4PASS.
+Separate3oldfixture repairs reviewed+committed9d281ed9: depthmin(book10s,raw5s),
+independent syntheticSBOXwireLIVEfacts+freshACTIVE (neverretagPAPER), missingdepth
+exactBOTHraw/publiccodes.128LinuxPASS7.61s/667stable/statics3PASS, all7oldfailedIDs
+covered. No gates/limits/numericaloracles weakened. Fullgate2 nowGREEN asbelow.
+V6catalog489a5e2958rows/279pins nowhistorical: primaryrubric found2realcontrolgaps
+BEFOREanyrun. FinalTESTonly verify_gates43d65738/contracts8009951d addunmasked
+resealedfuturequalitynow+1 andapproved.576 opposite.8/.80ties/min50/57.6USD.
+Bothfullmodules120LinuxPASS20.80s/667stable, statics2PASS; independentfinalreview
+CLOSED71e33ab9. Tie-only difference publicretainedencodingnormalform, notfinancial
+outputchange. Finalv7catalog99fec7bb SAME58rows/56runnable+2eq/279pins; only2test
+pins/selectorschanged, no prod/localmutationedits. Authoritativefullgate2run0002
+GREEN at12337caf:21950PASS/5knownFAIL/115SKIP/3knowncollect perleg; actualb04image,
+no newledger/limitwaiver. R10NOTaccepted: v7actualrun0002 bundle0002d18e4b73 has46
+greenbaselines/54automatickills/2survivors/2equivalents0credit,896canonicalunchanged/
+privatefullinventoryrestored. Rootfirst29e3b7dd8 accepts24; last29peer36fb2a11 accepts
+28behavioral+1publicnormalform only. M93golden stopsatCALCprerequisite,notliteralgolden:
+zero primarycredit independent79b2c74a. Thus53accepted/3unresolved/2eq. Original
+run0001INFRA EACCES /work/.claude beforeanybaseline/mutant kept; actualprobece959
+originalwork/scratchroot0755 vs explicit1777 allwriteUID1000. Reviewedaf9hostONLY
+3tmpfsmodeoptions keepssourceRO/networknone/UID1000; bundle0001unchanged.
+RootfourTESTcontrols e80d37e8/3a20812e/eb3274bb/6566c541: genuine raw5/economic10
+same-depthjudgedpositive isolatesM33V; separatelyproducedhealthySymbol/currentglobal
+NTC isolatesM35GLOBAL (oldglobalcodepropagatedtosymbol); longDecimalexactliteral+
+fulltypedgoldenrecordrebuild forM93. Fourfullmodules233LinuxPASS15.88s/667stable,
+Ruff/format/strictmypy4PASS, independentfinalreviewCLOSED6a240a41. No productionchange.
+Nextcheckpoint/sync,v8finalpins/selectors+ASTreuseproof for53unchangedexecutions,
+newimmutablebaseline/run ONLY3unresolved, finalcurrenttreewholegate beforeR10accept.
+R11productNOTstarted; cache-onlydesign61132b5a/d2d450a9 showsactualmissingguard/H-1/
+atomiccontext-audit-reserve/dispatchedguardcoverage dependencies, notimplementations.
+NoANYtracked/HANDOFF editsduringmutationrun. Fourfileignored runner nowhostaf9,
+commonce66/innere0be/pytestcb6b; processgroupcleanup/strictwalk/privatepyc proofs retained.
+Useradditionalthirdpartybotadvice/Polymarket193k/final2min5m/CPI asksreadscrutinyand
+currentcode comparison; previous179implementationcontinues. Existingcacheuser-advice-
+20261019 holds13foundationaudit1bdf89ad/21dataauditb2d5fac1/26primaryfactcheck664a5efe/
+independent971b2dd6. Puretestedrisk/datafoundations !=liveexecution/Lab/Intel/learning;
+LinuxsealedvaultNOTdone, legacyWindowsbackendleftforLX/P5, noWindowsinstallerneeded.
+Rawrecorderscollectactualtops/tape/OI/funding/liquidations !=completeintegratedfeatures.
+NoPolymarketbinaryadapter/ledger;193knoidentifiedwallet/fill/flow/costproof. Example
+100sharesbothask.49: published.07fee=>gross2-fees3.49860=-1.49860, notbacktest;
+q.98loss.98 erases49grosswins. Current5mexampleChainlink60sTWAPnotBinancecandle.
+CPI14Oct08:30Eastern12:30UTCcalendarverified; 'tomorrow' stale19Oct, exactotherprices/
+IV/OIessayunverified. One48heventcannotproveCPIirrelevant.20%fee/expectedprofit,
+70%APIutilization,10MUSD24hvolume areunadoptedproposals; correctedinitialshorthand
+audit inSAMEfiles, originalbyteshistory, nevernewuserthresholds. NoRL/lib/data
+subscription/Polymarketexecution/DeFi/transfer/training/livepermissionfromreview.
+Native readonly real17.2 callbackmodel aarch64 PASS13781messages x3 each4/16/64/256KiB,
+p99 .356/1.291/5.085/19.979ms,256KiB due-task20.073ms/queue1270. Only model, not real
+livechunks orcausalproof; actualstdlibTLSreadloop may aggregate beyond256KiB.
+Firstnative pinrefusal kept;52modules canonicalLF proved, only2 exact observed raw
+variants accepted, onebytealtered refuses. BN-only bounded callback/flush/13receivedtop
+observer candidate1879524f SHADOW ONLY:10real17.2 tests+18selftestsPASS; localpaired
+AB/BA parser model exactmessages, measured ratios1.0355/1.0196/1.0101/.9922 are noisy
+scopeonly, excludeTOP/flush/fullJSON. Independentsource/testreview CLOSED noblocker.
+AuthorizedreadonlyARM model16runs220496exactmessages allvalid;15:25:48.481–54.998UTC,
+CPUmeanoverhead .94/1.25/1.06/.21percent (two pairs, notguarantee).256KiB callback
+baseline/observedp99~20.1–20.4ms; integrityONLY/no20msacceptance/livecause. Receipt
+ea0c3a8a. Fullpath SHADOWharness260b73e9/tests67862f9c/helpera44b321e FROZEN;
+10LinuxfunctionalPASS2.698s receipt022ace25 afteroriginal9PASS/1unsuitablebytecode
+proofFAIL retained; fixedASTcomparisononly. Reusesexactacceptedreplay500c logic,
+observedSink+terminalconservation; outerCPUincludesreadback/tempcleanup, original
+innerCPUretained, original .7/20/120/120.05 intact. Rootfullreadno localpipelineblocker;
+newLOCALpaced2armsupervisor c87bc46c/readiness SOURCEONLY notprepared/executed;
+rootmustreadall488linesbefore120s. No10s/120s/native/staging/deploy. AutoTRUE/canonical11f frozen; holdsharedlock+auto
+beforestage. R11cache-onlydesign resumed, R11productNOTSTARTEDuntilR10acceptance.
+EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
+and docs/HANDOFF.md. /data ext4 NVMe755GB available; on-disk reserve count unverified.
+Same existing memory/sync-state mapping only; preserve all earlier RED/INFRA/history.
+
+"""
+
+def update(path: Path, marker: str) -> None:
+    original = path.read_bytes()
+    text=original.decode("utf-8")
+    assert marker in text
+    header=NOTE.splitlines()[0]
+    if header in text:
+        start=text.index(header)
+        end=text.index(marker,start)
+        text=text[:start]+NOTE+text[end:]
+    else:
+        text=text.replace(marker,NOTE+marker,1)
+    tmp=path.with_name(path.name+".router-update.tmp")
+    # Preserve all untouched original bytes, including existing newline sequences.
+    tmp.write_bytes(text.encode("utf-8"))
+    if path.read_bytes()!=original:
+        tmp.unlink()
+        raise RuntimeError(f"concurrent memory edit: {path.name}")
+    os.replace(tmp,path)
+    print(f"updated existing {path.name}")
+
+def main() -> None:
+    update(MEMORY/"MEMORY.md","LATEST 2026-10-19 (USER-REQUESTED PAUSE during R10):")
+    update(MEMORY/"project_ai-trader-desktop.md","## Current R10 paused checkpoint")
+if __name__=="__main__": main()

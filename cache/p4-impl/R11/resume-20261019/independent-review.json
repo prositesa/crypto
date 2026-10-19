@@ -1,0 +1,176 @@
+{
+  "schema": "r11-application-independent-design-read-review-v1",
+  "reviewer": "/root/recorder_review",
+  "written_utc": "2026-10-19T16:52:44.550463+00:00",
+  "status": "COHERENT_DESIGN_DIRECTION_EXPLICIT_CONTRACT_DECISIONS_REQUIRED_BEFORE_CODING",
+  "design": {
+    "md_sha256": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+    "json_sha256": "d2d450a99ef2c8eebb6924430b9642feb2e9901df91dd0ef76b8cde4939bef6e",
+    "all_source_snapshot_pins_match": true,
+    "snapshot_files": 24
+  },
+  "read_scope": "Frozen design, whole risk_ports, relevant actual state/replay/reservation/book/guard/provenance bodies and PLAN R11/H1/A6-A9, relevant RK11-14/INV20/Security9.2 clauses. Not a whole repository audit.",
+  "implementation_clearance": false,
+  "r10_accepted": false,
+  "r11_accepted": false,
+  "contract_decisions": [
+    {
+      "id": "R11-C1",
+      "priority": "P1_BEFORE_DISPATCH_INTEGRATION",
+      "area": "dispatched guard coverage",
+      "refs": [
+        "src/trader_domain/risk_evaluate.py:1931",
+        "src/trader_domain/guard_wire.py:475",
+        "src/trader_domain/guard_wire.py:559",
+        ".cache/p4-impl/R11/resume-20261019/application-design.md:87"
+      ],
+      "finding": "Current dispatched flag skips local fence charge, but aggregate guard pending count/time/sequence does not acknowledge a particular reservation or remaining risk/gap charge.",
+      "smallest_safe_resolution": "Keep local possible commitment; close further increases while coverage unresolved unless a separately reviewed exact correlation/overlay contract exists. Preserve reductions. Do not mutate cited wire facts or mislabel transmitted reservations.",
+      "control": "Dispatch before guard update; newer unrelated pending count; UNKNOWN past TTL; partial fill; prove no released headroom/omitted commitment."
+    },
+    {
+      "id": "R11-C2",
+      "priority": "P1_BEFORE_ADMISSION_IMPLEMENTATION",
+      "area": "mutex/repository scope",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1123",
+        "docs/RISK_PORTFOLIO.md:66",
+        "src/trader_domain/risk_state.py:360",
+        "src/trader_domain/risk_ports.py:213",
+        "src/trader_domain/risk_ports.py:249"
+      ],
+      "finding": "Scope-state storage key cannot serve as the sole admission CAS key when caps and reservations compete across venues. Per-instance asyncio locks cannot establish shared/cross-process ownership.",
+      "smallest_safe_resolution": "One admission owner/book revision across venue scopes plus actual shared-chain lock/head CAS. All relevant lifecycle/reduction publishers increment dependencies; short chain lock never encloses collection/dispatch.",
+      "control": "Different venues/two engine instances and cross-book shared chain writer; stalled entry collection cannot block a valid reduction."
+    },
+    {
+      "id": "R11-C3",
+      "priority": "P1_BEFORE_COMMIT_PORT_IMPLEMENTATION",
+      "area": "atomic commit and ambiguous caller outcome",
+      "refs": [
+        ".cache/p4-impl/R11/resume-20261019/application-design.md:59",
+        ".cache/p4-impl/R11/resume-20261019/application-design.md:65",
+        "src/trader_domain/risk_ports.py:203",
+        "src/trader_domain/risk_ports.py:243"
+      ],
+      "finding": "Interrupted commit response/cancellation does not prove no commitment; a guarantee of no reservation after every error is too strong without outcome semantics.",
+      "smallest_safe_resolution": "Typed committed/definitely-not-committed-or-conflict/indeterminate states; stable full-content operation key and exact prior recheck linkage; conservative hold until lookup/reconciliation, no second reservation.",
+      "control": "Failure at each publication boundary; committed lost response; cancellation during commit; same key/different bytes; stale recovered approval must still pass current gates/TTL before dispatch."
+    },
+    {
+      "id": "R11-C4",
+      "priority": "P2_SCHEMA_DECISION_BEFORE_CODING",
+      "area": "A8 guard citations and legacy wire compatibility",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1777",
+        "src/trader_domain/risk_records.py:404",
+        "src/trader_domain/risk_verdict.py:193",
+        "src/trader_domain/risk_verdict.py:365",
+        "src/trader_domain/risk_replay.py:432"
+      ],
+      "finding": "PLAN names three check-record guard fields; current legacy record/verdict lacks them. The proposed context association needs an explicit approved compatibility mapping.",
+      "smallest_safe_resolution": "New versioned anchored association explicitly names original ceiling_set_sha256/guard_facts_sha256/facts_seq with complete record/context/approval/release/book/scope binding; preserve legacy sealed bytes.",
+      "control": "Alter each citation/record coordinate/scope/release/context hash and reject; mutable self-hash lookup cannot establish expected hash."
+    }
+  ],
+  "minimum_additive_contract": {
+    "preserve": [
+      "Existing RiskGate signatures/GateAnswer invariants",
+      "RiskStore/AuditSink legacy signatures",
+      "RiskCheckRecord and historical approval bytes",
+      "Pure evaluator/verifier/state responsibility"
+    ],
+    "read_providers": [
+      "CeilingSource.ceilings()->CeilingView",
+      "GuardFactsSource.facts()->GuardFacts",
+      "GuardUnavailable",
+      "Typed producer for existing GuardLeverageBound if consumed"
+    ],
+    "repository_operations": [
+      "truthful is_durable",
+      "immutable scoped snapshot including shared book-admission revision",
+      "idempotent committed decision lookup",
+      "atomic compare-and-append DecisionCommit with explicit outcome",
+      "exact context bytes plus independently anchored association retrieval"
+    ],
+    "atomic_payload": [
+      "expected book revision/audit head",
+      "producer value-bound read tokens",
+      "ordered transition/check records",
+      "original context bytes/hash when representable",
+      "anchored association and guard citations",
+      "exact answer and full request/idempotency linkage",
+      "state/reservation/event-ID deltas",
+      "scenario references",
+      "post-commit owner outbox"
+    ],
+    "pure_H1_missing": true,
+    "current_application_source_files": [
+      "src/trader/risk/__init__.py"
+    ],
+    "memory_scope": "Atomic non-durable facade only; no restored durable account or production storage claim.",
+    "unavailable_future_adapters": "Inject read bundles/fakes for Phase4 contract proof; missing real LIVE source closes increases. R11 does not implement future registry/OMS/signer."
+  },
+  "emergency_failure_contract": {
+    "increase": "Reject/no capability on audit/required commit failure; preserve conservative possible commitment on indeterminate outcome.",
+    "reduction": "Actual own-object/reduce-only semantics required; valid reduction bypasses entry collection and long book lock. Attempt ordinary/emergency audit and fault report without allowing those failures or an unbounded wait to suppress the reducing answer.",
+    "privilege_boundary": "Risk decision is not exchange completion or permission to set code-owned P5 safety_exit on an ordinary AI request.",
+    "refs": [
+      "src/trader_domain/risk_evaluate.py:561",
+      "docs/GLOSSARY.md:363",
+      "docs/SECURITY.md:305",
+      "docs/SECURITY.md:306",
+      "docs/SECURITY.md:311"
+    ],
+    "production_debt": "P5/Security genuine EmergencyJournal durability/merge/dispatch/reconciliation, not satisfied by Phase4 spies."
+  },
+  "authority_preserved": {
+    "A6_A7": "Governed working-limit mechanism retained; later ceilings/resume and per-venue stops prevail. No aggregate daily/drawdown/streak/velocity contagion revived.",
+    "A8": "Source-correct independent safe-box fences; no safe-box imports/signing or fabricated permission generation.",
+    "A9": "Collateral remains measured/E_mark/guard K; only authorized cap treatment differs.",
+    "new_request_066": "OPEN unrealized-loss budget remains separately unresolved; no threshold/default or controller added.",
+    "dry_run": "No allocator/audit/context/scenario/state/expiry/outcome/served-ID side effects.",
+    "D7": "Original complete fresh-decision context only; minimal safety/refusal and prior transcript not falsely advertised as supported."
+  },
+  "evidence_sha256": {
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    ".cache/mv-design/PLAN.md": "99521d2a029fb9fa862dc1e9b0a813a5361094e8256125aa0d8d8f318a182089",
+    ".cache/kr-design/PLAN.md": "ca86046416f8085f4cd62b1915a684861c1cada492d2c8a7152e19cf51607506",
+    ".cache/p4-impl/R10/determinism-design.md": "290ecfb25d0529bacf57b0623ede54e0a9908894622bba6bbeeac211f26f268b",
+    ".cache/p4-impl/R10/gate-integration-map.md": "c0debf5a49ca109b1b6820f864459f0917ca9163a15522a6dc14ea6a94b0be7b",
+    "docs/spec/RULES-PRECEDENCE.md": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+    "docs/spec/decision-quality-requirements-2026-10-19.md": "4ea86e339d50a34c7417b8d92de3d415dab20050e8ef13e735f04ae13bd5be36",
+    ".cache/p4-impl/user-improvements-20261019/integration-audit.json": "a895267bea2d3778076886a76d962783f13c4a9bbb08e94e5f5f84b6f9fa3ce2",
+    "src/trader_domain/risk_ports.py": "50b5bb3b2477f30136cc56003bc7783f6d65940fb319e3edecaa3cfdcd0fb9f3",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_inputs.py": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+    "src/trader_domain/risk_replay.py": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/guard_wire.py": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader_domain/risk_verdict.py": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "src/trader_domain/clock.py": "c0fc1e34215effaad3c28deb5d4c74ad58c84f1adb618ded2d994ce83450d200",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "docs/RISK_PORTFOLIO.md": "653cb929474220951819fd19332cbc6c53c69c90b70fbaeea9aa2f42cbbb2617",
+    "docs/GLOSSARY.md": "b0679845f3351138c2e0ae97f60713cb79e56c14a3428a679ea73a92120813f4"
+  },
+  "additional_read_source_sha256": {
+    "docs/SECURITY.md": "b6e85a7078f230817fe24c36ae16330785d7fce37314da004daae9995567b479"
+  },
+  "activity": {
+    "product_edits": 0,
+    "test_edits": 0,
+    "test_runs": 0,
+    "mutant_runs": 0,
+    "router_calls": 0,
+    "source_changes": 0,
+    "sync_operations": 0,
+    "cache_review_files_written": 2
+  },
+  "next": "Root settles four narrow contracts after R10 acceptance; then explicit ownership/implementation authorization. No implementation or runtime acceptance from this review.",
+  "review_md_sha256": "bab02f90176743458269b5430ac0e8a8171e1932ef5f5ca40f0d7938f86baba9"
+}

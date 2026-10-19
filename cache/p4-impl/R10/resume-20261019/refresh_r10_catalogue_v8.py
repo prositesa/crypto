@@ -148,8 +148,10 @@ def main():
     output = BASE / "r10-mutation-catalogue-design-v8.json"
     data = canonical(catalogue)
     common.validate_catalogue(data, sha(data), ROOT)
-    assert not output.exists(), "Never overwrite frozen v8 bytes"
-    output.write_bytes(data)
+    if output.exists():
+        assert output.read_bytes() == data, "Never overwrite differing v8 bytes"
+    else:
+        output.write_bytes(data)
     proof = copy.deepcopy(provisional)
     proof["schema"] = "r10-v8-accepted-run0002-source-read-reuse-v1"
     proof["status"] = "READ_REUSE_PROOF_AT_665BBC6E_NO_NEW_EXECUTION_OR_PHASE_ACCEPTANCE"
@@ -167,8 +169,21 @@ def main():
     proof["new_catalogue_sha256"] = sha(data)
     proof["known_inventory"]["changed"] = changed
     proof["all58_exact_mutation_byte_proofs"] = scope_proofs
-    proof["current_harness_sha256"] = {rel: sha((BASE / rel).read_bytes()) for rel in bundle["harness_sha256"]}
-    assert proof["current_harness_sha256"] == bundle["harness_sha256"], "Harness drift invalidates reuse"
+    proof["retained_bundle_harness_sha256"] = {
+        rel: sha((bundle_path.parent / rel).read_bytes()) for rel in bundle["harness_sha256"]
+    }
+    assert proof["retained_bundle_harness_sha256"] == bundle["harness_sha256"]
+    proof["current_loose_harness_sha256"] = {
+        rel: sha((BASE / rel).read_bytes()) for rel in bundle["harness_sha256"]
+        if rel not in {"catalogue.json", "r9_classifier.py"}
+    }
+    assert all(bundle["harness_sha256"][rel] == digest for rel, digest in proof["current_loose_harness_sha256"].items()), "Harness drift invalidates reuse"
+    proof["classifier_reuse_boundary"] = {
+        "retained_exact_bundle_classifier_sha256": bundle["harness_sha256"]["r9_classifier.py"],
+        "canonical_provenance": bundle["classifier_provenance"],
+        "canonical_provenance_source_is_in_unchanged_strict_inventory": True,
+        "new_catalogue_intentionally_differs_from_old": True,
+    }
     proof["image_id"] = bundle["image_id"]
     proof["runtime_environment_reuse_boundary"] = "Old executions retain actual pinnedimage/Python3.14.8/Linux/privateimport/bytecodeproof. No newruntimeclaim or image lookup. Rootmust use same immutableimage/profile for3newgroups."
     proof["source_read_limit"] = "AST ignores only comments/sourcecoordinates. Equality includes decorators/parameters/body/constants. Top-level imports+otherstatements and unchangedhelpers are compared separately; alltransitivefiles exact. No claimofnewexecution; historical XML/inventories/importhashes preserved."

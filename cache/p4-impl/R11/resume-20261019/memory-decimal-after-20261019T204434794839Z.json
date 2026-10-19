@@ -1,0 +1,30 @@
+{
+  "scope": "Authorized affected11 only: new3typedpositive+3scientifictextforgery+existingrawshape4+nonstringkey1; no fullmodule/diagnostic/fullgate",
+  "before": {
+    "src/trader/risk/memory_store.py": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "tests/unit/risk/test_memory_store.py": "f35228c7c8679259059b3cc4c1c6ae97bd00a54303a348644418d9f829fd5b4c"
+  },
+  "after": {
+    "src/trader/risk/memory_store.py": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "tests/unit/risk/test_memory_store.py": "f35228c7c8679259059b3cc4c1c6ae97bd00a54303a348644418d9f829fd5b4c"
+  },
+  "stable": true,
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "pytest",
+    "tests/unit/risk/test_memory_store.py::test_real_sequential_boundary_publishes_typed_decimal_utilization",
+    "tests/unit/risk/test_memory_store.py::test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_strenum_json_key_normalization",
+    "-q",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-decimal-tmp-20261019T204434794839Z",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-decimal-after-20261019T204434794839Z.xml"
+  ],
+  "exit_code": 0,
+  "elapsed_s": 6.721571500005666,
+  "stdout": "...........                                                              [100%]\n11 passed in 5.30s\n",
+  "stderr": "",
+  "history": ".cache\\p4-impl\\R11\\resume-20261019\\memory-decimal-history\\after-20261019T204434794839Z"
+}

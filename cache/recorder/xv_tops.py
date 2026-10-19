@@ -1260,6 +1260,7 @@ async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_fr
         return
     feed = worker_feed(worker, symbols) if worker is not None else FEEDS[venue](symbols)
     counts = COUNTS.setdefault(venue, [0, 0])
+    yield_every = 16 if venue == "binance" else 64
     sink.open_gap(venue, None, start_from_ms, "start")
     backoff = RECONNECT_FIRST_S
     while not stop.is_set():
@@ -1282,7 +1283,7 @@ async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_fr
                         # recv() can complete synchronously from websockets' ready queue. Bound
                         # that burst so flusher/lag/shutdown tasks progress even for control,
                         # malformed or rejected frames whose continue paths skip feed handling.
-                        if received_since_yield >= 64:
+                        if received_since_yield >= yield_every:
                             received_since_yield = 0
                             await asyncio.sleep(0)
                             if stop.is_set():

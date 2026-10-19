@@ -14,7 +14,7 @@ TEST = "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/split-repla
 
 def main():
     pairs = [(RECORDER / "xv_split_replay.py", RESUME / "split-replay-work/xv_split_replay.py"),
-             (RECORDER / "xv_tops.py", RESUME / "split-work/xv_tops.py"),
+             (RECORDER / "xv_tops.py", RESUME / "diagnostics/binance-yield-work/xv_tops.py"),
              (RECORDER / "xv_replay_frames.json", RESUME / "harness-work/xv_replay_frames.json")]
     for staged, reviewed in pairs:
         try:

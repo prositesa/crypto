@@ -13,6 +13,9 @@ targets = {
     'cache/p4-impl/R9/verification.json': root / '.cache/p4-impl/R9/verification.json',
     'cache/p4-impl/R9/mutation-equivalences.json': root / '.cache/p4-impl/R9/mutation-equivalences.json',
     'cache/p4-impl/R9/guard-mutation-equivalences.json': root / '.cache/p4-impl/R9/guard-mutation-equivalences.json',
+    'cache/p4-impl/R9/acceptance-review.json': root / '.cache/p4-impl/R9/acceptance-review.json',
+    'cache/p4-impl/R9/linux-mutation-review.json': root / '.cache/p4-impl/R9/linux-mutation-review.json',
+    'cache/linux-gate/P4-R9/run-0002/summary.json': root / '.cache/linux-gate/P4-R9/run-0002/summary.json',
 }
 rows = []
 for name, path in targets.items():

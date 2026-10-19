@@ -9,31 +9,21 @@ metadata:
 ---
 
 ## Current R9 verification checkpoint (2026-10-19, Codex win-naji)
-LATEST 2026-10-19 (ACTIVE sequential R9 continuation): original win-naji/main,
+LATEST 2026-10-19 (R9 COMPLETE; sequential R10 continuation): original win-naji/main,
 same Codex session 01a152f4-fc87-7002-8889-bb65035d810f/shared memory.
 R8 native Docker GREEN reused. R9 source checkpoint0e51dc8c is confirmed on GitHub.
-Full Docker P4-R9/run-0001 finished RED: each leg21509passed/6failed/3collect/
-115skipped. New findings: decimal_key8args, formatting, four VEN-1 branches.
-Mutation run-0002 completed142:86killed/55survived/1infra (M02-051 hang),
-byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept.
-Reviewed lint/enum fixes and126 new boundary/guard/budget/final-control cases
-are applied and pass focused pytest/Ruff/strict mypy. Global Ruff/format pass.
 Full Docker P4-R9/run-0002 is GREEN on0e51dc8c: each leg21636passed/5 ledger
-failures/3 ledger collection errors/115 ledger skips, no new findings. Source/tests
-remain FROZEN for Linux mutations. Native run-0003 FINISHED ALL142 after selector
-updates,129kills/13survivors; no anchor gaps. Read HANDOFF/verification.json;
-no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
-still executed; never credit equivalent survivors as assertion kills. PLAN340
-requires Linux-native mutation legB: Windows runs are focused evidence only.
-RUNNING Linux ALL142: .cache/p4-impl/R9/linux-mutations/run-0002, session78403,
-bundle-0003. Linuxrun1 is INFRA before any baseline/mutation: original runner
-loaded from shallow /harness failed its parents[3] import; fixed by copying the
-UNCHANGED runner to its original depth in private /work. Priorreceipt preserved.
-bundle-0002 was separately prepared but NEVER launched. Fixed
-catalogue7dbb77d3... changes only M035's missing existing impact-test selector.
-Native run0003 finished129kills/13survivors (12proofs+M035selectiongap), restored
-and canonical unchanged. Linux must prove130genuinekills+12explicit equivalents,
-runtime/locks/profile/restoration; driver completion alone is not acceptance.
+failures/3 ledger collection errors/115 ledger skips, no new findings.
+Linux ALL142 run-0002 FINISHED:130 genuine assertion kills,12 mathematically
+reviewed equivalents with ZERO kill credit. All baselines/runtime/locks/installed
+pins/gate500/import/inventory/restore proofs pass; Linux review5619checks PASS.
+Root acceptance-review.json ACCEPTED, no failed checks, independent review saved.
+R9 source freeze released after preservation. Native129/13 selector gap atM035
+is retained honestly; identical M035 killed in Linux by its existing impact test.
+Prior Docker RED/native failures/Linux adapter INFRA receipts all retained.
+ACTIVE NEXT: R10 raw gates, source-aware virtual guard, determinism/P3/P7/P8,
+replay and independent gate verification. Same chunk-B claim, no new lane/memory.
+R10 maps/design/test-plan are in .cache/p4-impl/R10; read before implementation.
 R10 debt proved through virtual PaperAccount producer: own persisted latches/
 drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.

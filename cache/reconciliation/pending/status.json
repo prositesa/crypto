@@ -1,9 +1,9 @@
 {
   "status": "PARTIAL_UNREVIEWED_DO_NOT_AUTO_APPLY",
   "R9": {
-    "status": "RECOVERED_IN_MAIN_VERIFICATION_PENDING_DO_NOT_REAPPLY",
+    "status": "RECOVERED_IN_MAIN_R9_ACCEPTED_DO_NOT_REAPPLY",
     "recovered_checkpoints": ["96e808ee", "702bc008", "363b93a9", "c997e462", "0e51dc8c"],
-    "note": "Original patch retained as historical recovery bytes. Reviewed/recovered in the original checkout; full R9 gate/mutation acceptance remains pending. Read current HANDOFF and .cache/p4-impl/R9/verification.json.",
+    "note": "Original patch retained as historical recovery bytes. R9 accepted at0e51dc8c: full Docker GREEN and reviewed Linux142=130 genuine kills+12 proved equivalents. Next R10 in the same claim. Read current HANDOFF and .cache/p4-impl/R9/verification.json; do not reapply this historical patch.",
     "base": "a1c45ec19a0685557e563ccc71e4b9666e8e6602",
     "files": 13,
     "patch": "R9.patch"

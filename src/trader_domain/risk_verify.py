@@ -134,6 +134,11 @@ class _RawGates:
             and global_facts.audit_ok is True
             and global_facts.malformed_ai_response is False
         )
+        _require(
+            not any(
+                row.withdrawal_permission_detected is True for row in self.inputs.venue_operating
+            )
+        )
         facts = _known(self.inputs.operating_of(self.venue))
         _require(self._fresh(facts.as_of_utc_ns, self.gates.operating_max_age_ns))
         _require(
@@ -275,11 +280,31 @@ class _RawGates:
     def _session(self, spec: InstrumentRiskSpec, market: MarketFacts) -> None:
         _require(spec.session_group is not SessionGroup.NONE)
         _require(self._fresh(_known(market.sessions_as_of_utc_ns), self.gates.schedule_max_age_ns))
-        moment = self.inputs.now_utc_ns // 1_000_000
-        segments = [row for row in _known(market.sessions) if row.start_ms <= moment < row.end_ms]
-        _require(len(segments) == 1 and segments[0].group is spec.session_group)
-        if not self.limits.tradfi_closed_session_entries:
-            _require(segments[0].session_type is not SessionType.NO_TRADING)
+        moment = Fraction(self.inputs.now_utc_ns, 1_000_000)
+        horizon = moment + self.limits.tradfi_pre_close_cutoff_s * 1000
+        relevant = [
+            row
+            for row in _known(market.sessions)
+            if row.end_ms > moment and row.start_ms <= horizon
+        ]
+        _require(bool(relevant))
+        covered = moment
+        for index, segment in enumerate(relevant):
+            _require(segment.start_ms <= covered if index == 0 else segment.start_ms == covered)
+            _require(segment.group is spec.session_group)
+            _require(
+                segment.session_type
+                in {
+                    SessionType.PRE_MARKET,
+                    SessionType.REGULAR,
+                    SessionType.AFTER_MARKET,
+                    SessionType.OVERNIGHT,
+                }
+            )
+            covered = Fraction(segment.end_ms)
+        # The cutoff itself must still be inside known open coverage. Equality
+        # means the next instant is unknown/closed and cannot authorize entry.
+        _require(covered > horizon)
 
     def _guard(self) -> None:
         origin, guard = _known(self.policy.guard_origin), _known(self.policy.guard)

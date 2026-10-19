@@ -1,0 +1,61 @@
+{
+  "status": "PAUSED_BY_USER",
+  "task": "P4-R10",
+  "accepted": false,
+  "machine": "win-naji",
+  "session": "01a152f4-fc87-7002-8889-bb65035d810f",
+  "checkout": "C:\\Users\\NSDAA\\CRYPTO",
+  "branch": "main",
+  "running_jobs": [],
+  "prior_head": "9502c3b7ac3966910ebe2601cb2adb6cc5ae3ec6",
+  "source_files_sha256": {
+    "docs/HANDOFF.md": "ae3f721314b71c8b95a419dabaf10363973102198b601c4c2ceeb839149fead6",
+    "docs/spec/readme-answers.md": "804fe3504b5519517418da99f25953f129fbec2b0a0d71d97712bb7e03af741c",
+    "src/trader_domain/risk_ceilings.py": "eb0c09bb31c96a30da7cfd2646827fa3f674594fb523ee0b5eb87786f0c50102",
+    "src/trader_domain/risk_evaluate.py": "803bf18f98444bd8f080261a07064d8e2f8d9684d3cf7634503b9dab6b82d936",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_verdict.py": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+    "src/trader_domain/risk_verify.py": "3d227559ab9a984ed9c1aa310b67824aef9af87f7f5a4d9e73934cb0997af616",
+    "tests/unit/risk/engine_support.py": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d",
+    "tests/unit/risk/family_support.py": "03f67d26dd5129f04541bd486d733f6359c9c797d363cc7f983dc2cb08207e19",
+    "tests/unit/risk/gate_support.py": "dc00a04c4f75bd1ccc5c0d0331b3ab92a5d8a2ef4878166ab1451b09839d3e2a",
+    "tests/unit/risk/test_engine_family_gates.py": "fd3e184cd5b96336ecea1eae31f9067126bb312c20a8997749379c5d18c8314f",
+    "tests/unit/risk/test_engine_gate_properties.py": "ebf808cc31756c2640c9c2f49cf31b0d39d2194d2c8c59df4d527de2540975be",
+    "tests/unit/risk/test_engine_gates.py": "2d477f08fd2412e5c46206605dba8d96f2d0067087e765d28e4daee8b56c891e",
+    "tests/unit/risk/test_verify_gates.py": "2d29e3b6c0d5655f973d1f240ccdc2b976f5c55915527a12dc6e3d70c0218788",
+    "tests/unit/risk/test_verify_independence.py": "90e2cffa522a999aabe178011e01bf289363dd49ed22f3350a8d57e237358446"
+  },
+  "verification": {
+    "r8": "ACCEPTED; reuse Docker run-0003",
+    "r9": "ACCEPTED at0e51dc8c; reuse Docker run-0002 and Linux142 reviewed run-0002",
+    "r10_first_verifier": {
+      "junit": "verifier-first.xml",
+      "failed": 58,
+      "passed": 1,
+      "cause": "Positive _case receives closed raw GateReport then constructs APPROVED; diagnose real codes",
+      "covers_latest_root_fixture_edits": false
+    },
+    "r10_full_gate": "NOT_RUN",
+    "r10_mutations": "NOT_RUN",
+    "r10_replay": "NOT_IMPLEMENTED",
+    "root_latest_fixture_upgrade": "NOT_TESTED",
+    "static": "Component passes described in HANDOFF; ceiling unsorted imports known, latest verifier fixture not lint/type rerun"
+  },
+  "next_step": "Read HANDOFF Now, finish positive fixtures/source contracts, inspect actual raw gate codes; one baseline then focused R10 tests. Do not weaken gates or fabricate good facts.",
+  "remaining": [
+    "verifier global P5 withdrawal True",
+    "verifier continuous TradFi open horizon",
+    "retimed_entry_case with real rebuilt virtual origin",
+    "replay integration",
+    "normalization/hash/determinism contracts",
+    "remaining held-quality/metadata/source controls",
+    "R10 mutation catalogue and Docker gate",
+    "R11/SI1/MV2/Kraken integration debt"
+  ],
+  "router": {
+    "auto_deploy": false,
+    "deployed": false,
+    "resume_condition": "User explicitly confirms home/connected; normal deploy checks"
+  },
+  "memory": "Existing Claude MEMORY.md and project_ai-trader-desktop.md IN PLACE, same sync-state:claude-memory mapping"
+}

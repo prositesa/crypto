@@ -2,26 +2,32 @@
 - [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
-LATEST 2026-10-19 (R9 COMPLETE; sequential R10 continuation): original win-naji/main,
-same Codex session 01a152f4-fc87-7002-8889-bb65035d810f/shared memory.
-R8 native Docker GREEN reused. R9 source checkpoint0e51dc8c is confirmed on GitHub.
-Full Docker P4-R9/run-0002 is GREEN on0e51dc8c: each leg21636passed/5 ledger
-failures/3 ledger collection errors/115 ledger skips, no new findings.
-Linux ALL142 run-0002 FINISHED:130 genuine assertion kills,12 mathematically
-reviewed equivalents with ZERO kill credit. All baselines/runtime/locks/installed
-pins/gate500/import/inventory/restore proofs pass; Linux review5619checks PASS.
-Root acceptance-review.json ACCEPTED, no failed checks, independent review saved.
-R9 source freeze released after preservation. Native129/13 selector gap atM035
-is retained honestly; identical M035 killed in Linux by its existing impact test.
-Prior Docker RED/native failures/Linux adapter INFRA receipts all retained.
-ACTIVE NEXT: R10 raw gates, source-aware virtual guard, determinism/P3/P7/P8,
-replay and independent gate verification. Same chunk-B claim, no new lane/memory.
-R10 maps/design/test-plan are in .cache/p4-impl/R10; read before implementation.
-R10 debt proved through virtual PaperAccount producer: own persisted latches/
-drawdown rest need virtual gates; regression-only cache patch saved for R10.
-Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
-Router auto_deploy=false until user explicitly says home/connected. No deployment
-or live activation. SI1 virtual settlement and R11 integration debts remain explicit.
+LATEST 2026-10-19 (USER-REQUESTED PAUSE during R10): same original win-naji/main,
+Codex session 01a152f4-fc87-7002-8889-bb65035d810f, same chunk-B claim/shared memory.
+User is returning home and will reconnect. All helpers stopped, no long jobs running.
+R8/R9 COMPLETE, accepted receipts reused: R8 Docker21172/leg; R9 source0e51dc8c,
+Docker21636/leg and Linux142=130 genuine kills+12 proved equivalents/no kill credit.
+Prior RED/INFRA/native selector-gap receipts retained. Whole project incomplete.
+R10 DRAFT ONLY: raw evaluator gates, independent verifier, GateReport, canonical
+keyed input rows/consumption, GuardOrigin/activation/mapping facts, atomic virtual
+paper_guard_snapshot -> (GuardFacts,GuardOrigin), canonical full PaperAccount hash.
+Root just upgraded entry_case/family_case with explicit test GatePolicy/mappings/
+atomic origin; final fixture edits NOT tested. New gate/property/family/verifier tests
+are preserved. Static component checks passed except known unsorted ceiling imports;
+verifier last fixture edit had format only. FIRST verifier pytest58FAILED/1PASSED:
+_case attempts APPROVED with a CLOSED gate report; no R10 GREEN or acceptance.
+NEXT after resume: inspect actual evaluate_gates codes, finish real positive fixtures
+(including management/LIVE/additional mappings), run one baseline then focused tests.
+Verifier still needs global P5 withdrawal-True closure and continuous TradFi open
+horizon past preclose cutoff. retimed_entry_case NOT implemented, replay integration
+NOT created. Rebuild all raw metadata and own virtual guard/origin at replay UTC;
+keep original quality judgment times. Then contract/hash/determinism/mutation/gate.
+No valid current-generation withdrawal exception producer exists: ON fails closed;
+do not infer validity from latest read time. R11/SI1/MV2/Kraken debts remain explicit.
+Read latest docs/HANDOFF.md Now and .cache/p4-impl/R10/pause-checkpoint.json before
+resuming. Source/docs main; evidence/THIS existing memory sync-state. No new lane,
+checkout or provider memory. Router auto_deploy=false until explicit home/connected
+notice and normal deploy checks. No router payload/deploy or real-money activation.
 
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
 index and linked notes, never a separate provider memory.

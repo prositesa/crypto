@@ -1,0 +1,189 @@
+{
+  "schema": "r10-quality-test-plan-v1",
+  "status": "READ_ONLY_DESIGN_NOT_IMPLEMENTED_OR_VERIFIED",
+  "owner": "/root/r9_fence_audit",
+  "context": "Same-task R10 preparation while R9 production/tests are frozen. This document changes no canonical source, fixture or test and records no new test success.",
+  "scope": ["P3 aggregate quality and adversarial projections", "risk-reducing inverse property", "raw account/operating/instrument/session fixtures", "weekend replay integration and stored-derived replay boundary"],
+  "coordination": {
+    "gates_and_source_policy": ".cache/p4-impl/R10/gate-integration-map.md",
+    "determinism": ".cache/p4-impl/R10/determinism-design.md",
+    "implementation_must_wait_for": "Root acceptance of R9 gate and explicit release of frozen production/tests"
+  },
+  "spec": {
+    "quality": ".cache/p4-design/PLAN.md:181-186 D-16: recompute state/global entry gate, reject excluded/provisional/old verdict, require fresh depth when book_judged is False, candidate AND every held symbol",
+    "session": ".cache/p4-design/PLAN.md:188-194 D-17: NO_TRADING/unknown closed, pre-close entry cutoff and session multiplier",
+    "r10": ".cache/p4-design/PLAN.md:1043-1109 R10 gates, P3, inverse, families, mutation obligations",
+    "integrity_exception": ".cache/p4-design/PLAN.md:1548 Amendment 2: integrity gate blocks entries only, never REDUCE/CLOSE/protective moves",
+    "authority_and_paper": ".cache/p4-design/PLAN.md:1555-1560 and 1762-1769: authority registration/margin, book-specific guard source and inverse with guard unavailable",
+    "freshness_registry": ["risk.inv.verdict_max_age_ms=3000", "data.max_age_ms.depth_snapshot=5000", "data.max_age_ms.instrument_spec=3600000", "recon.account_max_age_ms=10000"],
+    "interpretation_boundaries": [
+      "D-16 calls depth younger than the maximum; registry documents at most that old. Test exact depth equality after root adopts one interpretation; preserve both surrounding cases.",
+      "The R10 example says inside 48 h delivery cutoff; record exact-cutoff equality from the adopted policy rather than inferring it from English within.",
+      "The exact code for book_judged=False without fresh depth needs the gate-code map. Do not invent an NTC code or permit full-chain LIQUIDITY_UNKNOWN to conceal a skipped quality gate.",
+      "Amendment 2 market-integrity protective exemption is specific. Generic widening protection is risk-increasing and follows the full R9/R10 chain under the adopted management contract."
+    ]
+  },
+  "builders": {
+    "genuine_quality": [
+      "tests/unit/domain/quality_support.py:65 verdict(kind,state,reasons,hold_ms,since) constructs a validated InputVerdict with status_of(state).",
+      "tests/unit/domain/quality_support.py:94 make_global uses aggregate_global with all six global kinds unless deliberately omitted.",
+      "tests/unit/domain/quality_support.py:105 symbol_verdict uses aggregate_symbol with all six symbol kinds, requirements and an explicit GlobalVerdict. It always passes Admission.SCORED: do not use a non-TRADING record alone to claim genuine exclusion.",
+      "Call aggregate_symbol(record, Admission.EXCLUDED, ...) for genuine exclusion; global_verdict=None produces provisional; omit a required input for genuine UNKNOWN.",
+      "Projection is SymbolQuality.of(verdict,venue=segment,as_of_utc_ns=converted_verdict_time) and GlobalQuality.of(global,as_of_utc_ns=converted_global_time). Never stamp now onto an old verdict."
+    ],
+    "genuine_global_cases": {
+      "OK": "make_global()",
+      "DEGRADED": "make_global(verdict(InputKind.LOOP_LAG, DataState.LAGGING))",
+      "NO_TRADE": "make_global(verdict(InputKind.RECONNECTS, DataState.STALE))",
+      "UNKNOWN": "make_global(verdict(InputKind.RESUME, DataState.UNKNOWN))"
+    },
+    "independent_expected_gate": {
+      "symbol_allowed": ["FRESH", "QUIET", "LAGGING"],
+      "global_allowed": ["OK", "DEGRADED"],
+      "additional_required": ["not excluded", "not provisional", "non-future age within adopted verdict maximum", "fresh valid depth when book not judged", "same requirements for every held symbol"],
+      "oracle_rule": "Expected approval comes from explicit allowed sets and independently computed ages. Do not call entry_gate_open/evaluate_gates to calculate the test expectation. Genuine aggregate may raise the own state to global.symbol_floor, so assert the resulting state separately."
+    },
+    "baseline_risk": [
+      "Reuse tests/unit/risk/family_support.py:114 family_case and its explicit round-price virtual account/derived inputs, or root's entry_case, with valid registry limits and all non-target caps demonstrably open.",
+      "For another symbol/segment build a matching ContractRecord, InstrumentRiskSpec, MarketFacts, FeeRates, BracketTable, quality key, pool and held-position key. Do not reuse a BTCUSDT quality projection as ETH/COIN-M quality.",
+      "Public evaluate/decide must invoke the new gate computation. A pre-filled empty EvaluationPolicy.gate_codes from the R9 seam is not evidence that R10 gates are integrated."
+    ],
+    "depth": [
+      "Use risk_inputs.depth_sample on ordered positive raw bid/ask levels. Inverse notional is contracts*contract_size; OKX swap is contracts*contract_value*price; ordinary is quantity*price.",
+      "A valid fresh lower-bound sample with bid_complete=False or ask_complete=False remains usable and conservative; do not add an unsupported completeness=True gate.",
+      "tests/unit/risk/test_inputs.py:732 uses the captured BTCUSDT 100-level book, both completeness flags False. Reuse this real positive control rather than fabricating a complete sample.",
+      "Empty/crossed raw book yields None. DepthSample has no raw-level provenance seal; testing a forged numeric DepthSample cannot prove it was actually built from raw levels.",
+      "DepthSource.depth(key) and MarketHub.depth_snapshot(symbol,limit) already exist. The latter returns DepthRead with taken_mono_ns, not a UTC DepthSample; R11 composition is still required, not a nonexistent market/risk_view.py module."
+    ]
+  },
+  "quality_cases": [
+    {
+      "id": "Q01-real-10x4",
+      "inputs": "Every DataState on a critical MARK or PRICE InputVerdict crossed with the four genuine global builders; aggregate_symbol then project.",
+      "expected": "APPROVED or APPROVED_CLIPPED only when the independently defined allowed state/global sets and all extra D-16 conditions hold. FRESH/QUIET/LAGGING with OK and DEGRADED need positive controls.",
+      "kills": ["M31 UNKNOWN accepted", "M34 global ignored"],
+      "isolation": "For global-ignored specifically choose NO_TRADE produced by RECONNECTS with own symbol FRESH. Global UNKNOWN itself floors the symbol UNKNOWN and can mask the defect."
+    },
+    {
+      "id": "Q02-forged-open-flag",
+      "inputs": "First build genuine STALE and UNKNOWN projections, then explicitly label a fault injection that copies only gate_open=True. Paired FRESH projection with gate_open=False.",
+      "expected": "Bad states reject despite True. FRESH/OK with all other facts valid approves despite False, proving the cached boolean is informational both ways.",
+      "kills": ["M30 gate_open trusted"]
+    },
+    {
+      "id": "Q03-admission-and-missing",
+      "inputs": "Actual aggregate_symbol with Admission.EXCLUDED; global=None provisional; omitted critical kind; Admission.LISTING_UNKNOWN. Also requirements.book=False/candles=False with failed noncritical inputs.",
+      "expected": "Excluded/provisional/missing-critical/listing-unknown reject. Noncritical BOOK/CANDLES failure does not itself close the aggregate gate; a fresh external depth is still required when book_judged=False.",
+      "caveat": "The symbol_verdict helper always uses Admission.SCORED; it does not derive admission from status."
+    },
+    {
+      "id": "Q04-quality-age",
+      "inputs": "Candidate and GlobalQuality timestamps at now, max-1ns, max, max+1ns, now+1ns with max=3000ms, plus independently stale held symbol/global projections.",
+      "expected": "D-16 verdict age <= maximum passes at equality; max+1ns and future timestamps fail closed. Current evaluator time is RiskInputs.now_utc_ns, never the host clock or a synthetic conversion of test milliseconds.",
+      "kills": ["M32 verdict age ignored", "only candidate quality checked"]
+    },
+    {
+      "id": "Q05-external-depth",
+      "inputs": "Genuine aggregate with SymbolRequirements(book=False,candles=True), FRESH/OK; liquidity.depth None, valid fresh complete sample, valid fresh incomplete lower-bound sample, stale sample, future sample, and age around 5000ms. Keep symbol/global quality fresh within 3000ms independently.",
+      "expected": "Fresh external depth permits the book-unjudged positive controls. Missing/stale/future depth blocks the quality requirement under the adopted code mapping. Exact 5000ms equality awaits the recorded interpretation.",
+      "kills": ["M33 book_judged False accepted without fresh sample"],
+      "anti_masking": "Full evaluate may already reject None as RISK.LIQUIDITY_UNKNOWN. Also assert the narrow evaluate_gates result or its explicit gate reason so that merely retaining the R9 sizing failure cannot make M33 vacuously pass."
+    },
+    {
+      "id": "Q06-held-symbol-and-venue",
+      "inputs": "Fresh BTC candidate plus real held ETH with independent valid accounting/derived inputs. Only ETH quality is STALE/old/excluded/book-unjudged-no-depth. Add same symbol on another segment to demonstrate keyed facts.",
+      "expected": "The candidate cannot enter while any relevant held symbol fails D-16. Facts of the same symbol on another segment do not stand in for the held key.",
+      "kills": ["only candidate quality checked"]
+    },
+    {
+      "id": "Q07-ntc-verbatim",
+      "inputs": "Genuine separate failing critical MARK STALE, BOOK GAP, PRICE INVALID and measured LATENCY failure, distributed between candidate/held/global. Use measured latency reasons for ABNORMAL_LATENCY; an UNKNOWN unmeasured latency maps to STALE_MARKET_DATA instead.",
+      "expected": "Exact deterministic union of the emitted genuine NTC codes, including global and held codes; no code is omitted or substituted. Pin examples to actual aggregate outputs and independently specify the expected code set.",
+      "kills": ["M35 NTC dropped"]
+    }
+  ],
+  "raw_fact_cases": [
+    {
+      "id": "A01-account",
+      "fields": ["AccountState.as_of_utc_ns", "venue_id", "durable", "reconciled", "pools", "positions", "working_entries", "modes.one_way", "modes.single_asset_ok", "modes.trading_locked"],
+      "builder": "AccountModes.of_flags(hedge_mode, multi_assets_margin, api_trading_locked) or make_modes; AccountState enforces one venue and distinct pool/position/order keys.",
+      "expected": "Healthy true/true/false modes pass; hedge or multi-asset modes and their None unknowns reject ACCOUNT_MODE_UNSUPPORTED. API lock and unknown lock fail closed under the adopted exchange restriction code. Unreconciled gives NTC.RECONCILIATION_PENDING. Age max=10000ms passes, max+1ns rejects CALC_FAILURE; future is not healthy. Test persisted restored state separately from a fresh virtual baseline."
+    },
+    {
+      "id": "A02-operating",
+      "fields": ["OperatingFacts.ai_available", "db_ok", "audit_ok", "malformed_ai_response", "VenueOperatingFacts.network_down", "exchange_degraded", "exchange_inconsistent", "reconciliation", "unknown_position_symbols", "clock_usable", "withdrawal_permission_detected", "live_lock_passed"],
+      "expected": "Parameterize one concrete bad field at a time against the healthy raw baseline and assert its exact NTC. None is unknown/failing. Use CLEAN/PENDING/FAILED/None explicitly for reconciliation. An unknown position matches segment+symbol+venue; another venue's fact does not become the candidate venue's fact.",
+      "scope": "Guard withdrawal/canary source arbitration belongs to the companion gates map; preserve P4 withdrawal_permission_detected as an independently effective source."
+    },
+    {
+      "id": "I01-family-and-status",
+      "fields": ["InstrumentRiskSpec.family", "status_raw", "position_control_side", "base_asset", "quote_asset", "margin_asset", "contract_size", "contract_value", "quantity_unit"],
+      "expected": "UNKNOWN family and disallowed known family reject. TRADING positive control; PRE_DELIVERING, SETTLING, PENDING_TRADING and unknown status block entries while reductions remain valid. LONG/SHORT position controls block their documented entry direction; an unfamiliar control string is fail-closed for both.",
+      "controls": "COIN-M pays margin from its own BTC/ETH coin pool; USDC perpetual pays USDC, with a wrong-pool negative control. Keep ordinary/inverse/swap quantity-unit schemas valid; existing R9 tests already cover detailed sizing."
+    },
+    {
+      "id": "I02-data-prerequisites",
+      "fields": ["spec.as_of_utc_ns", "bracket table/hash/admissibility", "fees", "MarketFacts.mark", "mark.index_price", "mark.funding_rate", "mark.next_funding_ms", "FundingSample.predicted_rate", "FundingSample.last_rate"],
+      "expected": "Stale spec, absent or inadmissible bracket, absent fees or mark reject CALC_FAILURE per the adopted map. Perpetual funding None is schema-valid but unavailable. Delivery funding_rate=None with next_funding_ms=0 is a normal positive control, not a missing-funding error.",
+      "schema_caveat": "MarkSample.index_price and mark_price are Positive; None/NaN is not a valid constructor input. Missing mark=None is normal absent producer data; invalid index/NaN is separate explicitly labelled model_copy fault injection. FundingSample requires both signed observed rates. Do not replace absent predicted funding with mark.funding_rate."
+    },
+    {
+      "id": "I03-delivery-clock",
+      "fields": ["family=CRYPTO_QUARTERLY", "delivery_ms", "RiskInputs.now_utc_ns"],
+      "inputs": "Captured BTCUSDT_261225 spec with delivery=2026-12-25 08:00 UTC; now at delivery minus 172800s plus/minus 1ms and exact boundary, and after delivery.",
+      "expected": "Inside 48h and after delivery reject; outside approves with otherwise fresh inputs. Pin exact equality to adopted rule. Move injected now while keeping host wall clock constant and vice versa.",
+      "kills": ["delivery cutoff computed from host clock"]
+    },
+    {
+      "id": "I04-tradfi-session",
+      "fields": ["spec.underlying_kind/sub_types", "session_group", "MarketFacts.sessions", "sessions_as_of_utc_ns", "SessionSegment.group/session_type/start_ms/end_ms"],
+      "builder": "parse_trading_schedule on tests/unit/binance_market/rest_data/trading_schedule.json, not a hand-set SESSION_CLOSED flag. Captured 2026-10-10 08:10 UTC is NO_TRADING for all six groups; tests/unit/binance_market/test_parse_market_rest.py:499 already establishes that fact.",
+      "expected": "Captured Saturday rejects entries. Explicit regular segment positive control. None/empty/no-containing-segment/overlap is unknown and closed; start is inclusive, end exclusive. Test pre-close cutoff and its adjacent timepoints against the adopted equality; within 3600s of a transition uses m_session=0.5 as documented, with far-from-transition 1 control. Preserve segment order, never sort all fixture lists generically.",
+      "kills": ["M36 session rule ignored"]
+    }
+  ],
+  "inverse_property": {
+    "target": "Third and final allowed Phase4 property file tests/unit/risk/test_engine_gate_properties.py, with deterministic supporting family examples in test_families.py.",
+    "valid_intents": ["REDUCE with quantity <= exact held quantity and valid OMS/order reference", "CLOSE of the exact held position", "MOVE_PROTECTION that actually tightens, with valid held stop, side and trade_ref"],
+    "poison_environment": ["Every active NTC code", "Every persisted trip/latch", "Guard facts unavailable", "No registered brain authority", "Missing statistics/DerivedInputs", "Missing market mark", "Explicitly fault-injected NaN mark/index to prove no read on reduction path"],
+    "expected": "Each valid risk-reducing intent remains APPROVED with the appropriate reduction behavior and no new risk reservation. The test must first prove the same poisoned environment rejects an actual entry. Invalid quantities, wrong trade references, or a move that widens are not valid inverse controls.",
+    "management_boundary": "A widening MOVE_PROTECTION is risk-increasing and receives ApprovedProtectionIntent only after the full chain. It must not accidentally gain the reduction bypass; use paired true-tightening/widening raw stops for both sides.",
+    "kills": ["M37 a reduction blocked", "guard unavailable blocks reductions", "authority gate incorrectly applied to reductions"]
+  },
+  "replay": {
+    "target": "tests/integration/risk/test_replay_gate.py",
+    "real_entry_points": ["tests/integration/marketdata/recording.py:334 load_recording('weekend')", "tests/integration/marketdata/replay.py:153 Replay", "Replay.play()/run()", "Trace.of(symbol,since,until)", "Replay Action callbacks for time-aligned projection", "MarketHub.view verdict/global_verdict/book", "MarketHub.depth_snapshot(symbol,limit)"],
+    "capture": "weekend.json.gz, captured Saturday 2026-10-10 08:05-08:12 UTC; approximately 78 seconds with fstream/dstream public/market feeds and raw listing/snapshot fixtures.",
+    "schedule": [
+      "Reuse a single real replay fixture for selected healthy/proven-failure sample times instead of rerunning the completed Phase3 fault matrix.",
+      "At each chosen Action/sample time project that time's actual symbol/global verdicts with the paired ManualClock UTC/monotonic readings. Retain their original judgment times and key/segment. Do not project the replay's final book/verdict backward over every earlier trace second.",
+      "For fresh-depth fallback read the actual book or request depth at the chosen replay time, then run depth_sample on those raw ordered levels. DepthRead.age_ns clamps future differences to zero; do not treat that helper as proof that a future UTC projection is admissible.",
+      "Use real replay fault adapters stop_symbol/freeze_marks/crossed_book/cut_socket/late_events to establish one quality rejection and one restoration case, with no synthetic final quality flags in the integration test.",
+      "For TradFi use the captured schedule and genuine TRADING instrument while the underlying is closed, so SESSION_CLOSED is distinguishable from SYMBOL_NOT_ACTIVE; paired crypto at the same injected moment remains quality-eligible.",
+      "A 78-second recording cannot supply 720 hourly/180 daily histories. For a narrow gate test call the actual evaluate_gates integration. For full decide approval provide separately stored valid closed-bar DerivedInputs and all other fresh prerequisites, clearly labelled, rather than claiming short replay generated full R9 statistics.",
+      "Use a sane stop positive control; the known quiet replay stop 22.60 against the cost example 82.76 is STOP_TOO_TIGHT and cannot establish successful gate integration."
+    ],
+    "d7_stored_replay": "Deserialize the originally stored quantized DerivedInputs, scenarios, matrix and method with exact original risk state/policy/input context. Never rebuild statistics/aggregation from current market data. Replay ordering of candles, session intervals, scenario day rows and depth levels is semantic and must remain intact.",
+    "determinism_cross_reference": "The companion determinism plan owns P8/D1-D7. Closed outcomes require adopted order (closed_utc_ns,trade_ref); current reentry_clip/verifier use only closed_utc_ns, so tied loss/breakeven permutations cannot be claimed equivalent without resolving that ordering gap."
+  },
+  "execution_after_unfreeze": {
+    "order": ["Implement/agree gate API and policy freshness fields with source owner", "Build independent positive baseline through public evaluation", "Add deterministic boundary cases and third property file", "Add one real time-aligned replay integration", "Focused native pytest with JUnit, Ruff and strict project mypy for owned changes", "Run targeted mutation controls for the listed gate obligations", "Root handles combined gate and GitHub synchronization"],
+    "anti_vacuity": ["Always pair refusal with an otherwise-identical valid positive control", "Show only the targeted gate changes or isolate its returned code", "Keep both aggregate-produced and explicitly forged cases", "Do not use monkeypatched cap arithmetic or expected values calculated by the implementation under test", "CODE_EXAMPLES must match the final emitted code set after the code map is adopted"],
+    "checks_run_for_this_plan": []
+  },
+  "source_sha256": {
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    "src/trader_domain/risk_inputs.py": "04a81311839e119b7bf07d39a3da317e3ad35a7dbb3d4df71f50a750bad052f1",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/risk_ports.py": "50b5bb3b2477f30136cc56003bc7783f6d65940fb319e3edecaa3cfdcd0fb9f3",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader/marketdata/session.py": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+    "tests/unit/domain/quality_support.py": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8",
+    "tests/unit/risk/input_support.py": "a365ac8aed592c61da5ddb01532cfcab6b7d4f34070af16dfa90819127ea7d24",
+    "tests/unit/risk/family_support.py": "eb70e31e8196f3119719f0a16bedbf56113a795943f2a7353eb64b16b473f8ee",
+    "tests/integration/marketdata/replay.py": "d0c9b2601a7047d3441a443e4f49dbda29a2dc7d7e0745399aa216367773dbac",
+    "tests/integration/marketdata/recording.py": "23756ce90d64928105841dee63b80b3506ca9cf285c10dcafdb580d02335ed80",
+    "tests/integration/marketdata/data/weekend.json.gz": "49e48b440eccde529d1c72ebaece4105f505595e21b70c0cae5d5569b8399bb9",
+    "tests/unit/binance_market/rest_data/trading_schedule.json": "6414c7d7ff96493176466e75176755e282d3a85c59c46b27dc7ea0ab3921692a"
+  }
+}

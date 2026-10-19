@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="1" skipped="0" tests="103" time="9.735" timestamp="2026-10-19T21:37:57.301306+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline" time="0.008" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_genuine_complete_answers_and_all_citations_replay_exactly[entry]" time="0.175" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_genuine_complete_answers_and_all_citations_replay_exactly[clipped]" time="0.178" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_genuine_complete_answers_and_all_citations_replay_exactly[protection]" time="0.148" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_genuine_complete_answers_and_all_citations_replay_exactly[dry-entry]" time="0.144" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_genuine_complete_answers_and_all_citations_replay_exactly[dry-protection]" time="0.122" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[missing-ceiling]" time="0.059" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[missing-guard]" time="0.056" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[mismatch]" time="0.075" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[bad-id]" time="0.072" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[negative-seq]" time="0.131" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_zero_sequence_is_a_real_citation_and_no_verifier_stamp_is_added_to_dry_results" time="0.154" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_executable_publication_requires_the_exact_original_suppliers[missing-ceiling]" time="0.053" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_executable_publication_requires_the_exact_original_suppliers[missing-guard]" time="0.051" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_executable_publication_requires_the_exact_original_suppliers[guard-bytes]" time="0.054" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_executable_publication_requires_the_exact_original_suppliers[ceiling-bytes]" time="0.054" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_capture_and_resealed_context_cannot_publish_a_fabricated_complete_answer[verdict]" time="0.207" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_capture_and_resealed_context_cannot_publish_a_fabricated_complete_answer[approval]" time="0.217" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_wrong_external_context_or_release_is_refused_before_evaluation[context]" time="0.107" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_wrong_external_context_or_release_is_refused_before_evaluation[release]" time="0.113" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_publishing_bound_positive_still_requires_independent_verification[entry]" time="0.187" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_publishing_bound_positive_still_requires_independent_verification[protection]" time="0.156" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[at_utc_ns]" time="0.137" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[prev_hash]" time="0.135" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[book]" time="0.132" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[intent_id]" time="0.130" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[intent]" time="0.131" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[verdict]" time="0.131" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[ceiling_set_sha256]" time="0.130" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[guard_facts_sha256]" time="0.132" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[facts_seq]" time="0.132" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_independently_resealed_external_record_must_match_every_coordinate_and_citation[decision_context_sha256]" time="0.128" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_resealed_changed_context_coordinates_cannot_reuse_the_original_external_record[record_at_utc_ns]" time="0.164" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_resealed_changed_context_coordinates_cannot_reuse_the_original_external_record[record_prev_hash]" time="0.157" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[version]" time="0.068" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[bool]" time="0.068" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[float]" time="0.064" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[numeric-string]" time="0.068" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[nested-version]" time="0.069" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[extra]" time="0.068" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[cycle]" time="0.070" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[kind]" time="0.071" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[hash]" time="0.074" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_rehashed_structurally_invalid_context_still_fails[noncanonical-wire]" time="0.069" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_nullable_v2_fields_are_required_not_silently_defaulted[original_ceiling_wire]" time="0.068" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_nullable_v2_fields_are_required_not_silently_defaulted[original_guard_wire]" time="0.070" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_nullable_v2_fields_are_required_not_silently_defaulted[expected_answer]" time="0.069" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_nullable_v2_fields_are_required_not_silently_defaulted[expected_payload_sha256]" time="0.069" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_nullable_v2_fields_are_required_not_silently_defaulted[release_sha256]" time="0.071" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_nested_model_copy_forgery_is_revalidated_before_any_record_can_escape" time="0.064" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[context-space]" time="0.108" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[record-space]" time="0.110" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[duplicate-context-key]" time="0.103"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'duplicate|canonical'&#10;  Actual message: 'a key occurs twice in one object'">noncanonical = 'duplicate-context-key'
+
+    @pytest.mark.parametrize("noncanonical", ["context-space", "record-space", "duplicate-context-key"])
+    def test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization(
+        noncanonical: str,
+    ) -&gt; None:
+        context = _capture(_case())
+        record = context.cited_record().to_json().encode("ascii")
+        if noncanonical == "record-space":
+            with pytest.raises(ValueError, match="canonical"):
+                context.replay(
+                    expected_context_hash=context.context_hash,
+                    expected_release_sha256=_RELEASE,
+                    expected_record_bytes=b" " + record,
+                )
+        else:
+            data = b" " + context.to_bytes()
+            if noncanonical == "duplicate-context-key":
+                data = b'{"context_hash":"' + _OTHER.encode() + b'",' + context.to_bytes()[1:]
+&gt;           with pytest.raises(ValueError, match="duplicate|canonical"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'duplicate|canonical'
+E             Actual message: 'a key occurs twice in one object'
+
+tests\unit\risk\test_r11_context_v2.py:532: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_replay_requires_all_three_explicit_external_anchors" time="0.054" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_each_external_anchor_is_mandatory_even_with_the_other_two[expected_context_hash]" time="0.081" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_each_external_anchor_is_mandatory_even_with_the_other_two[expected_release_sha256]" time="0.081" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_each_external_anchor_is_mandatory_even_with_the_other_two[expected_record_bytes]" time="0.081" /><testcase classname="tests.unit.risk.test_r11_context_v2" name="test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof" time="0.023"><error message="failed on setup with &quot;OSError: could not create numbered dir with prefix pytest- in C:\Users\NSDAA\AppData\Local\Packages\sandbox.{efb84bdc-bd2b-4b1b-a366-93119f28d2b5}\AC\Temp\pytest-of-NSDAA after 10 tries&quot;">cls = &lt;class '_pytest.runner.CallInfo'&gt;
+func = &lt;function call_and_report.&lt;locals&gt;.&lt;lambda&gt; at 0x00000249B884B1C0&gt;
+when = 'setup'
+reraise = (&lt;class '_pytest.outcomes.Exit'&gt;, &lt;class 'KeyboardInterrupt'&gt;)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -&gt; CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+&gt;           result: TResult | None = func()
+                                     ^^^^^^
+
+.venv\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\_pytest\runner.py:250: in &lt;lambda&gt;
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\pluggy\_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\pluggy\_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\logging.py:858: in pytest_runtest_setup
+    yield
+.venv\Lib\site-packages\_pytest\capture.py:895: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+.venv\Lib\site-packages\_pytest\runner.py:170: in pytest_runtest_setup
+    item.session._setupstate.setup(item)
+.venv\Lib\site-packages\_pytest\runner.py:536: in setup
+    col.setup()
+.venv\Lib\site-packages\_pytest\python.py:1710: in setup
+    self._request._fillfixtures()
+.venv\Lib\site-packages\_pytest\fixtures.py:806: in _fillfixtures
+    item.funcargs[argname] = self.getfixturevalue(argname)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\fixtures.py:630: in getfixturevalue
+    fixturedef = self._get_active_fixturedef(argname)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\fixtures.py:726: in _get_active_fixturedef
+    fixturedef.execute(request=subrequest)
+.venv\Lib\site-packages\_pytest\fixtures.py:1232: in execute
+    result: FixtureValue = ihook.pytest_fixture_setup(
+.venv\Lib\site-packages\pluggy\_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\pluggy\_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\pluggy\_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\pluggy\_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+.venv\Lib\site-packages\_pytest\setuponly.py:36: in pytest_fixture_setup
+    return (yield)
+            ^^^^^
+.venv\Lib\site-packages\_pytest\fixtures.py:1328: in pytest_fixture_setup
+    result = call_fixture_func(fixturefunc, request, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\fixtures.py:998: in call_fixture_func
+    fixture_result = next(generator)
+                     ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:300: in tmp_path
+    path = _mk_tmp(request, tmp_path_factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:287: in _mk_tmp
+    return factory.mktemp(name, numbered=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:213: in getbasetemp
+    basetemp = make_numbered_dir_with_cleanup(
+.venv\Lib\site-packages\_pytest\pathlib.py:420: in make_numbered_dir_with_cleanup
+    raise e
+.venv\Lib\site-packages\_pytest\pathlib.py:401: in make_numbered_dir_with_cleanup
+    p = make_numbered_dir(root, prefix, mode)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = WindowsPath('C:/Users/NSDAA/AppData/Local/Packages/sandbox.{efb84bdc-bd2b-4b1b-a366-93119f28d2b5}/AC/Temp/pytest-of-NSDAA')
+prefix = 'pytest-', mode = 448
+
+    def make_numbered_dir(root: Path, prefix: str, mode: int = 0o700) -&gt; Path:
+        """Create a directory with an increased number as suffix for the given prefix."""
+        for i in range(10):
+            # try up to 10 times to create the directory
+            max_existing = max(map(parse_num, find_suffixes(root, prefix)), default=-1)
+            new_number = max_existing + 1
+            new_path = root.joinpath(f"{prefix}{new_number}")
+            try:
+                new_path.mkdir(mode=mode)
+            except Exception:
+                pass
+            else:
+                _force_symlink(root, prefix + "current", new_path)
+                return new_path
+        else:
+&gt;           raise OSError(
+                "could not create numbered dir with prefix "
+                f"{prefix} in {root} after 10 tries"
+            )
+E           OSError: could not create numbered dir with prefix pytest- in C:\Users\NSDAA\AppData\Local\Packages\sandbox.{efb84bdc-bd2b-4b1b-a366-93119f28d2b5}\AC\Temp\pytest-of-NSDAA after 10 tries
+
+.venv\Lib\site-packages\_pytest\pathlib.py:239: OSError</error></testcase><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_deserialized_full_context_replays_identical_answer_and_complete_audit_record" time="0.099" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction" time="0.039" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_fresh_isolated_child_replays_only_stored_bytes_with_no_fixture_or_stage_a" time="0.664" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_method_stores_every_declared_key_and_reconstructs_ewma_only_from_half_life" time="0.030" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_forged_source_ewma_is_rejected_before_the_derived_float_is_omitted" time="0.006" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[gate_policy]" time="0.062" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[guard_origin]" time="0.092" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[guard]" time="0.058" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[ceiling]" time="0.059" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[guard_leverage]" time="0.064" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_family_specific_stored_originals_replay_the_complete_verified_positive[COIN_M_PERPETUAL]" time="0.093" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_family_specific_stored_originals_replay_the_complete_verified_positive[QUARTERLY_DELIVERY]" time="0.101" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_family_specific_stored_originals_replay_the_complete_verified_positive[COIN_M_DELIVERY]" time="0.094" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_family_specific_stored_originals_replay_the_complete_verified_positive[TRADIFI_PERPETUAL]" time="0.094" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state" time="0.127" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[readings]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[floored]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[atr_bars]" time="0.026" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[policy]" time="0.038" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[limits]" time="0.039" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[intent]" time="0.038" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[now]" time="0.038" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[audit_time]" time="0.038" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[audit_head]" time="0.038" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity" time="0.031" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[version]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[bool_version]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[extra]" time="0.026" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_policy]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_method]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_method]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_pair]" time="0.029" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_stress]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[backward_days]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[scenario_hash]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_volatility]" time="0.030" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[noncanonical_guard]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[hash]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[external_hash]" time="0.035" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[whitespace]" time="0.042" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[duplicate_key]" time="0.030" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[float]" time="0.024" /><testcase classname="tests.unit.risk.test_r10_record_golden" name="test_literal_golden_has_independently_pinned_file_and_record_body_hashes" time="0.001" /><testcase classname="tests.unit.risk.test_r10_record_golden" name="test_current_complete_approved_check_record_matches_every_literal_golden_byte" time="0.020" /><testcase classname="tests.unit.risk.test_r10_record_golden" name="test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict" time="0.003" /></testsuite></testsuites>

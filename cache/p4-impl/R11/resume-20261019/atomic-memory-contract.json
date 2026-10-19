@@ -1,0 +1,290 @@
+{
+  "schema": "phase4-atomic-memory-repository-preparatory-contract-v1",
+  "status": "PROPOSAL_ONLY_ROOT_REVIEW_REQUIRED_NO_SOURCE_OR_TEST_IMPLEMENTATION",
+  "scope": "Memory-only atomic publication of context bytes, final audit records, scoped RiskState, one book-wide ReservationLedger and IDs. No complete H1/R11, source producer, live, authentication, durable or phase acceptance claim.",
+  "source_pins": {
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_state.py": {
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+      "bytes": 50124
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "bytes": 81370
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "bytes": 61847
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "bytes": 94362
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "bytes": 10416
+    },
+    "src/trader/store/store.py": {
+      "sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "bytes": 18321
+    },
+    "src/trader/store/connection.py": {
+      "sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "bytes": 20632
+    },
+    "tests/unit/risk/fakes.py": {
+      "sha256": "847cea8df6a551575cab92f79b93e4e94f3da00b98b022cfee5bad596aae9945",
+      "bytes": 8682
+    },
+    "tests/unit/risk/test_reservations.py": {
+      "sha256": "811adddc9053e4851ba1dcb3eb52834bd7ddf5fe36735314a096346a2404aff9",
+      "bytes": 24403
+    },
+    "tests/unit/risk/test_inputs.py": {
+      "sha256": "c094250ea7435eecb332ec966abd2f54b4f7049cdaa81ccd69a76f3adacb70a8",
+      "bytes": 46021
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "7b7525653b0a9fd6f38238376212a778ecf98ef325668d93e6a5e8fee3dd322f",
+      "bytes": 110377
+    },
+    "docs/RISK_PORTFOLIO.md": {
+      "sha256": "653cb929474220951819fd19332cbc6c53c69c90b70fbaeea9aa2f42cbbb2617",
+      "bytes": 80701
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    },
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
+      "bytes": 182096
+    },
+    ".cache/p4-impl/R11/resume-20261019/application-design.md": {
+      "sha256": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+      "bytes": 36878
+    },
+    ".cache/p4-impl/R11/resume-20261019/application-design.json": {
+      "sha256": "d2d450a99ef2c8eebb6924430b9642feb2e9901df91dd0ef76b8cde4939bef6e",
+      "bytes": 22213
+    },
+    ".cache/p4-impl/R11/resume-20261019/h1-contract.md": {
+      "sha256": "40e07f00938045f4e2fd1bd0449234e616953f70db87d59c689422998b273cbd",
+      "bytes": 13166
+    },
+    ".cache/p4-impl/R11/resume-20261019/h1-contract.json": {
+      "sha256": "1777a4fe59383e759f44f5aaddbf6778222d377fa987225334da014bc1ca8175",
+      "bytes": 13233
+    },
+    ".cache/p4-impl/R11/resume-20261019/context-v2-contract.md": {
+      "sha256": "ffbfa48a5a76ec68bb1a521d01ea6beb6010a9db19599d139cfb713c363521d2",
+      "bytes": 25858
+    },
+    ".cache/p4-impl/R11/resume-20261019/context-v2-contract.json": {
+      "sha256": "ee28841fdf7fa7f109abcd945479f6b38f4137018c33de5a4da49473b1f8a959",
+      "bytes": 22374
+    }
+  },
+  "pin_scope": "Exact explicitly read inputs at preparation time. Independently owned risk_replay v2 remains work in progress; its observed source pin is not its future implementation freeze. HANDOFF/readme-answers/annex are not pinned here; root's later docs-only2308d58b edits are not claimed equal to historical docs.",
+  "actual_contracts": [
+    {
+      "ref": "src/trader_domain/risk_ports.py:238",
+      "fact": "RiskStore is book-only and separate AuditSink278 offers one head/append. No batch CAS, context, ledger or cross-port atomic publication exists."
+    },
+    {
+      "ref": "tests/unit/risk/fakes.py:155",
+      "fact": "Existing test memory store directly retains/returns caller JSON; audit fake192 retains caller record graphs. These are not immutable atomic implementations."
+    },
+    {
+      "ref": "src/trader_domain/risk_state.py:360",
+      "fact": "State is book+RiskScope; H1 ledger at risk_reservations.py200 is one per book across venue items. Scope histories must not overwrite, and aggregate must not duplicate ledger ownership."
+    },
+    {
+      "ref": "src/trader_domain/risk_state.py:1098",
+      "fact": "Existing to_record/transition_records1157 produce sealed state/event records. from_record1110 promotes non-UNRESTORED status to RESTORED and is not an ordinary copy operation."
+    },
+    {
+      "ref": "src/trader_domain/risk_reservations.py:1",
+      "fact": "Full native quantity/full original margin remain held through dispatch/UNKNOWN/fill; terminal partial retains filled exposure pending real reconciliation. No guard ACK, fill-transfer, settlement, I/O or restoration API exists."
+    },
+    {
+      "ref": "src/trader_domain/risk_reservations.py:293",
+      "fact": "Exact nonnegative reduced Fraction; strict integer numerator/denominator, positive denominator,1024bit existing work bound. Decimal projection722 refuses nonterminating/out-of-bounds values."
+    },
+    {
+      "ref": "src/trader_domain/risk_records.py:87",
+      "fact": "plain/canonical encoder supports neither Fraction nor arbitrary H1 dataclasses. No ledger wire codec exists. Existing state Rational(line128) is not a newly approved H1 codec."
+    },
+    {
+      "ref": "src/trader/store/connection.py:386",
+      "fact": "Existing SQLite BEGIN IMMEDIATE/rollback infrastructure is not a risk repository. Source search found no concrete R11 RiskStore/AuditSink/atomic unit; P5 E4 repositories/migrations remain planned."
+    },
+    {
+      "ref": ".cache/p4-design/PLAN.md:1121",
+      "fact": "Requires book-wide admission, audit before effect, both audit-failure rules, dry-run no writes and explicitly nondurable memory/UNRESTORED for durable accounts."
+    }
+  ],
+  "smallest_owner": "One composition-created repository/coordinator authority owns all book snapshots and one audit chain. Every related engine facade/venue shares it. Different memory objects/processes are different worlds, not coordinated accounts.",
+  "minimal_api": [
+    {
+      "name": "coordinator.admission(book)",
+      "contract": "Shared async book-entry lease across venues/instances. Reductions bypass this long collector lease."
+    },
+    {
+      "name": "repository.read(book)",
+      "contract": "Detached BookSnapshot(admission_revision, states_by_scope, exactly_one_ledger, shared_audit_head) from one root. Missing is explicit, not fabricated FRESH/RESTORED."
+    },
+    {
+      "name": "repository.lookup(operation_id)",
+      "contract": "Detached committed receipt or explicit absence. Caller checks original request content. Old committed approval still needs ordinary dispatch recheck."
+    },
+    {
+      "name": "repository.commit(prepared_unit)",
+      "contract": "Synchronous compare-and-publish; committed receipt or explicit CAS/content/indeterminate failure. No executable success from a tentative candidate."
+    },
+    {
+      "name": "repository.load_context(record_hash)",
+      "contract": "Separately committed expected H2/release plus exact context/final-record bytes; never derive independent expectations from whichever context blob was found."
+    },
+    {
+      "name": "repository.is_durable()",
+      "contract": "Always False; Phase4 memory sink only."
+    }
+  ],
+  "prepared_unit": {
+    "identity": "One caller-owned operation ID, exact original request content, book/intent/operation kind and explicit prior-operation identity for recheck. No allocator or new ID generator is invented.",
+    "cas": "Expected book-wide admission revision and shared audit head from a coherent read. Every relevant same-book state/ledger/ID change advances admission revision. H1 ledger.revision remains its separate lifecycle revision.",
+    "audit": "Nonempty ordered existing sealed-record bytes; first.prev_hash=expected head, every next link exact. For a decision, state-transition records precede the final cited check record. No independently visible append-then-save sequence.",
+    "context": "Full-v2 decisions retain exact context bytes, independently stored H2/release, final record hash/bytes; final record is in this batch and cites H2. H2 precedes final-record H and external association, with no hash cycle or legacy seal rewrite.",
+    "state": "Complete revalidated replacements for declared(book,scope) slots only; preserve sibling scopes. Audited transitions carry matching existing state-record bytes.",
+    "ledger": "Exactly one proposed typed ledger for this book: all originals, exact quantities/margin, fixed order bindings, events, conflicts/witnesses/prefixes, expiry tombstones. No duplicate aggregate ledger or fabricated covered/settled state.",
+    "ids_result": "Request/content->receipt, intent/reservation identity index and complete event/content witnesses retained atomically with full result/command descriptions. This is not a delivered durable outbox.",
+    "ownership": "Every component is detached and privately owned before publication; no caller graph handles installed or returned. No new Fraction wire codec."
+  },
+  "dataflow": [
+    "Inject the same coordinator into all related engines. New risk takes the shared book lease; a reduction does not wait for it.",
+    "Read the entire book ledger and exact scope states. Collect/freeze original sources outside the short audit lock; compute pure transitions and actual evaluate/independent verification on copies. Memory does not supply authoritative tokens or check a financial cap itself.",
+    "Build existing transition records from the observed head, then the v2 context/cited final record with those actual coordinates, outside the global lock. V2 is separately owned work, not implemented by this proposal.",
+    "Detach/revalidate the whole candidate and construct the replacement root before publication. All fallible component work occurs here.",
+    "Under one short publication lock shared by every audit writer/book: check already committed operation key/content, expected book revision and shared head/internal root generation. No await, source read, evaluate, callback, notification or injectable failure hook under this lock.",
+    "On CAS mismatch publish nothing. Rebuild coordinates/context/record outside the lock, recollect/re-evaluate changed governing inputs; never patch only prev_hash on an old captured context.",
+    "Publish one complete private root pointer containing audit/head, associations, scoped states, ledger and IDs/receipt. Only then return executable success from that receipt.",
+    "Response loss/cancellation after publication recovers the same operation/IDs/hold. All normal writers including reductions/later lifecycle callbacks use the same short head-CAS authority without taking the stalled collector lease.",
+    "Actual application still enforces source freshness/governing versions, dispatch recheck, retry/time budget and reduction scheduling. A short CAS alone proves none of those and invents no numeric threshold."
+  ],
+  "copy_fraction_rules": [
+    "Frozen Pydantic/dataclasses are insufficient; nested dictionaries and model_copy can bypass checks, and H1 tests forge Fraction internals. Revalidate detached raw fields rather than trusting model_validate(existing_instance). Do not expose internal handles.",
+    "Keep exact canonical context/audit/answer bytes using existing encoders. Preserve RiskState.status during memory copies; do not call from_record merely to clone and accidentally label restored.",
+    "Reconstruct the complete existing H1 typed graph from detached fields and fresh strict Fraction numerator/denominator values, preserving event order and all conflict/witness/prefix metadata. Existing constructors revalidate. This is a memory copy, not a new schema.",
+    "Do not float/string/pickle/round Fractions or reuse state.Rational as an unreviewed H1 codec.1/3 stays exact internally and existing projection fails explicitly. Future P5 ledger serialization needs separate reviewed preservation of current1024bit/gcd/strict-type rules.",
+    "Caller/subsequent-read mutations cannot alter a stored ledger or sealed bytes. Paired witness erasure and forged nested values fail before publication."
+  ],
+  "idempotency": [
+    "One operation key names one prepared logical effect. Exact committed retries return one original receipt/batch/reservation with no revision or audit growth. Different complete content under a committed key refuses, never overwrites.",
+    "An independent(book,intent_id) admission index prevents duplicate entries with a fresh reservation ID; H1 itself deduplicates only reservation_id. Legitimate recheck replacement needs an explicit parent/old reservation and separately approved transition, not all-symbol removal.",
+    "Preserve H1 namespace(reservation_id,kind,event_id). Exact event duplicate is a no-op; conflicting content remains the existing conservative fault transition/full hold/block, never discarded as retry. State outcome/flow/resume IDs need complete original-content witnesses; outcomes_seen alone cannot detect altered historical content.",
+    "A no-commit CAS failure may be rebuilt under the explicit retry policy. Once committed, re-gathering different data is not an identical lost-response retry. No reservation release or second allocation follows an indeterminate response."
+  ],
+  "failures": [
+    {
+      "point": "Any pre-publication validation/construction/CAS failure",
+      "result": "Previous root unchanged; no half records/context/state/ledger/ID or executable success."
+    },
+    {
+      "point": "Publication succeeded then response lost/cancelled",
+      "result": "All components remain committed. Lookup same key; do not label outcome definitely NOT_COMMITTED or free possible exposure."
+    },
+    {
+      "point": "Possible send and repository outcome unavailable/indeterminate",
+      "result": "Retain whole possible commitment/block increases until authoritative reconciliation; TTL/response absence/aggregate pending cannot clear DISPATCHED or UNKNOWN."
+    },
+    {
+      "point": "Entry audit/context/state commit unavailable",
+      "result": "Existing application audit/store failure mapping produces validated rejection/no executable payload and reports fault; no new RiskCode or favorable fallback."
+    },
+    {
+      "point": "Valid reduction normal audit unavailable",
+      "result": "Application preserves valid reducing answer and separately reports/attempts real P5 safety channel; memory does not fabricate EmergencyJournal durability or successful normal commit."
+    },
+    {
+      "point": "Process loss",
+      "result": "Memory lookup/history gone. A real durable account remains UNRESTORED pending genuine P5 recovery; empty memory is not evidence no send happened."
+    }
+  ],
+  "legacy_boundary": "Leave current protocols unchanged. Legacy reader may bind one immutable scope and validate scope on load. Independent legacy save/append must not bypass the new atomic authority for approved effects; no claim those calls become transactional.",
+  "kernel_boundary": "Use accepted H1 only on copies. WholeN/fullmargin through ambiguity/fill; terminal q>0 keeps q/fullmargin until real reconciliation. blocks_new_increases is mandatory application enforcement because evaluator1935 skips dispatched guard reservations. No ACK/settlement/transfer/TTL shortcut.",
+  "counterexamples_for_later_authorized_tests_not_run": [
+    "Two same-book engine facades/venues read r: stale second commit loses. Application re-evaluates against winner's ledger using actual evaluator/verifier; CAS alone is not the joint-budget oracle.",
+    "Two books read one audit head: only one stale-head batch commits, loser rebuilds its context/record outside lock; no lost cross-book audit row.",
+    "Two scope histories survive under one book while exactly one ledger is shared; no book-slot overwrite or duplicated aggregate exposure.",
+    "Submitted/returned nested JSON/model/Fraction mutation cannot alter stored root, seals or next reads.",
+    "Fault at any pre-swap component yields all-or-none state; spy sees no successful answer before full publication.",
+    "Post-swap lost response yields one committed receipt/hold/IDs, never a second reservation.",
+    "Different content under same request/event key cannot overwrite; kernel conflicts keep full hold and witness history.",
+    "Dispatch/UNKNOWN remains TTL-immune; fills/terminal partial retain exact quantities and full margin; terminal0 requires genuine bound evidence.",
+    "Internal1/3 survives copy and projection fails rather than rounding or disappearing exposure.",
+    "Stalled entry collector does not gate reduction's short audit-CAS attempt; audit failure preserves reducing answer and reports fault.",
+    "Durable fake remains UNRESTORED despite valid placeholder hashes; wrong/orphan context-record-release association fails before success."
+  ],
+  "unresolved_root_decisions": [
+    {
+      "id": "O1",
+      "decision": "Approve exact unit/receipt/error types and file ownership after final v2 API. Prefer planned trader/risk/memory_store.py; any additive port uses bytes/hash metadata, no risk_ports->risk_replay circular import."
+    },
+    {
+      "id": "O2",
+      "decision": "Operation ID allocation and recheck parent/reservation replacement semantics. H1 has no replacement/removal/settlement API; repository cannot invent one."
+    },
+    {
+      "id": "O3",
+      "decision": "Audit linkage for standalone lifecycle updates and future full ledger codec. Existing record types do not encode H1 Fraction/event/conflict graph. Memory retains it atomically but cannot claim audit-only rebuild/new record kind/schema acceptance."
+    },
+    {
+      "id": "O4",
+      "decision": "Actual value-bound source tokens/generations and entry retry/time budget are application/producer work; memory CAS is local publication only."
+    },
+    {
+      "id": "O5",
+      "decision": "Real per-order guard coverage/reconciled fill transfer/virtual settlement and P5 tx1/outbox/emergency/durable recovery remain separate. Keep conservative holds/block flag until accepted contracts exist."
+    },
+    {
+      "id": "O6",
+      "decision": "Release measurement/artifact retention/execution verification and durable independent association remain composition/P5, not opaque supplied-hash equality."
+    }
+  ],
+  "historical_design_precision": "application-design.md originally described guard ports/H1 as absent; actual accepted source supersedes that history. Its85 partial-fill transfer is a future integration goal, not permission to release current H1 holds. Old R10-unaccepted wording is not current status.",
+  "operations": {
+    "product_test_edits": 0,
+    "tests_benchmarks": 0,
+    "docker": 0,
+    "git_sync": 0,
+    "router": 0,
+    "product_imports": 0
+  },
+  "read_snapshot_utc": "2026-10-19T18:37:56.229500+00:00",
+  "durability_enforcement": "Memory never initializes or accepts a purported RESTORED durable-account admission baseline as authority. Durable=true actual accounts stay UNRESTORED; reject unsupported restored-baseline publication rather than silently rewrite it. Historical stored contexts are evidence, not admission authority. Genuine P5 recovery requires its separately durable implementation.",
+  "dry_run": "Read detached snapshots only. No commit, new operation/reservation/event ID, audit/context/index write, expiry/state publication or consumed-history mutation. No memory CAS proves dry-run equivalence without actual application tests."
+}

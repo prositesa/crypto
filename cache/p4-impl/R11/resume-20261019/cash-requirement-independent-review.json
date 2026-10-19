@@ -1,0 +1,214 @@
+{
+  "schema": "r11-cash-requirement-independent-review-v1",
+  "owner": "/root/venues_review",
+  "status": "CLOSED_NO_BLOCKER_PURE_REQUIREMENT_SOURCE_WINDOWS_UNION",
+  "blocking_findings": [],
+  "pins": {
+    "source": {
+      "path": "src/trader/risk/cash.py",
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+      "bytes": 10978
+    },
+    "final_test": {
+      "path": "tests/unit/risk/test_cash_requirement.py",
+      "sha256": "79da98d3816f9394a37b0e3c0cd8d19e5e57867f4a0a9e9e8ac82f1233558632",
+      "bytes": 17583
+    },
+    "read_alias_history_source": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-history/read-alias-finding/cash.py",
+      "sha256": "f8657769de8d47dc7da74a0f51315ebaea5bb39bbc46f93da12b2d4ac1ba6563",
+      "bytes": 10426
+    },
+    "read_alias_history_test": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-history/read-alias-finding/test_cash_requirement.py",
+      "sha256": "25194db43a809abdaf5d8533a88bb7e7566f71c03b868a18528955a86f99b094",
+      "bytes": 14707
+    }
+  },
+  "source_checks": [
+    "All3 external anchors mandatory/no self fallback; exact public v2 and actual factory reused.",
+    "Original q/P/K/side/fee/mark/last/index and paying pool bind E/V/native max ceiling; no IM/G9g change.",
+    "All6 raw financial arrays+BookTerms+release+timestamps retained; no balance/source/time/ID overlay.",
+    "Original strict DTO validation precedes comparison then ownership transfer to fresh rederived7-field graph.",
+    "No memory_store import cycle or source/time/network I/O."
+  ],
+  "alias_finding": {
+    "observed_source": "f8657769de8d47dc7da74a0f51315ebaea5bb39bbc46f93da12b2d4ac1ba6563",
+    "status": "CLOSED_BEFORE_RUNTIME",
+    "no_fabricated_RED": true,
+    "honest_history_manifest": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-history/read-alias-finding/manifest.json",
+      "sha256": "310303d282a9fa0179de74c402a7807e95848f1f5a190369016adee2fed30a94",
+      "bytes": 576
+    },
+    "direct_replace_controls": true
+  },
+  "windows_evidence": {
+    "first": {
+      "receipt": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-windows-20261019T210312011002Z.json",
+        "sha256": "94304c85a9b16dfe44d575737cb2eae52fdb4bacce1627f3e263f7778d3e9fd8",
+        "bytes": 2542
+      },
+      "xml": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-windows-20261019T210312011002Z.xml",
+        "sha256": "5d9a6732c02cef2b53747b2ee22c15b8cac0eef9c908a7f51d63361edb6bfd5e",
+        "bytes": 13318
+      },
+      "nodeids": {
+        "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[base-LONG]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[base-SHORT]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[inverse-LONG]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[inverse-SHORT]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[linear-contract-LONG]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[750-2.498-750.1749]": false,
+        "tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[1000.5-5-1000.5]": false,
+        "tests/unit/risk/test_cash_requirement.py::test_original_market_and_approved_limit_keep_distinct_e_and_v": true,
+        "tests/unit/risk/test_cash_requirement.py::test_raw_rebates_stay_in_projection_without_cash_credit": true,
+        "tests/unit/risk/test_cash_requirement.py::test_projection_preserves_all_six_original_arrays_terms_release_and_timestamps": true,
+        "tests/unit/risk/test_cash_requirement.py::test_public_factory_is_independent_of_hostile_decimal_context": true,
+        "tests/unit/risk/test_cash_requirement.py::test_each_external_anchor_is_mandatory_and_not_replaced_by_context[expected_context_hash]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_each_external_anchor_is_mandatory_and_not_replaced_by_context[expected_release_sha256]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_each_external_anchor_is_mandatory_and_not_replaced_by_context[expected_record_bytes]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[e_usd]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[v_usd]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[native_amount]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[collateral_usd_price]": false,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[financial_projection]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[reservation_spec]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[paying_pool]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[e_usd]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[v_usd]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[native_amount]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[context_bytes]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[expected_context_hash]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_dry_or_unbound_entry_cannot_produce_cash_requirement": true,
+        "tests/unit/risk/test_cash_requirement.py::test_paying_pool_rejects_enum_strings_instead_of_coercing_them": true,
+        "tests/unit/risk/test_cash_requirement.py::test_actual_refusal_and_protection_are_not_entry_cash[rejected]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_actual_refusal_and_protection_are_not_entry_cash[protection]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[direct]": false,
+        "tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[replace]": false
+      },
+      "pass": 27,
+      "fail": 5,
+      "error": 0,
+      "skip": 0,
+      "exit": 1,
+      "pins": {
+        "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+        "tests/unit/risk/test_cash_requirement.py": "7c28699ed715f3c19db613e73c4bab844ba49801cdc9ba87699b8b2ba9d96455",
+        "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+        "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+        "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+        "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+        "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+      },
+      "before_after_exact": true
+    },
+    "affected": {
+      "receipt": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-affected-20261019T210420262891Z.json",
+        "sha256": "3a3fb114723f54a0f9344b21b09d4220dded684a22c33491a4068cc33fdc7145",
+        "bytes": 1300
+      },
+      "xml": {
+        "path": ".cache/p4-impl/R11/resume-20261019/cash-affected-20261019T210420262891Z.xml",
+        "sha256": "4543d1a3978592e76bc6c0c80218f6971e5453a369b9a2d97f12272a0221fb91",
+        "bytes": 1059
+      },
+      "nodeids": {
+        "tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[750-2.498-750.1749]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[1000.5-5-1000.5]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[collateral_usd_price]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[direct]": true,
+        "tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[replace]": true
+      },
+      "pass": 5,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "exit": 0,
+      "pins": {
+        "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+        "tests/unit/risk/test_cash_requirement.py": "309478acd9ae63835a6c8c5b201d4c730b6417f7d1662f8799970259e53de43e"
+      },
+      "before_after_exact": true
+    }
+  },
+  "current_latest_per_node": {
+    "count": 32,
+    "all_pass": true,
+    "nodeids": [
+      "tests/unit/risk/test_cash_requirement.py::test_actual_refusal_and_protection_are_not_entry_cash[protection]",
+      "tests/unit/risk/test_cash_requirement.py::test_actual_refusal_and_protection_are_not_entry_cash[rejected]",
+      "tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[direct]",
+      "tests/unit/risk/test_cash_requirement.py::test_checked_dto_detaches_caller_fraction_and_nested_spec[replace]",
+      "tests/unit/risk/test_cash_requirement.py::test_dry_or_unbound_entry_cannot_produce_cash_requirement",
+      "tests/unit/risk/test_cash_requirement.py::test_each_external_anchor_is_mandatory_and_not_replaced_by_context[expected_context_hash]",
+      "tests/unit/risk/test_cash_requirement.py::test_each_external_anchor_is_mandatory_and_not_replaced_by_context[expected_record_bytes]",
+      "tests/unit/risk/test_cash_requirement.py::test_each_external_anchor_is_mandatory_and_not_replaced_by_context[expected_release_sha256]",
+      "tests/unit/risk/test_cash_requirement.py::test_original_market_and_approved_limit_keep_distinct_e_and_v",
+      "tests/unit/risk/test_cash_requirement.py::test_paying_pool_rejects_enum_strings_instead_of_coercing_them",
+      "tests/unit/risk/test_cash_requirement.py::test_projection_preserves_all_six_original_arrays_terms_release_and_timestamps",
+      "tests/unit/risk/test_cash_requirement.py::test_public_factory_is_independent_of_hostile_decimal_context",
+      "tests/unit/risk/test_cash_requirement.py::test_raw_rebates_stay_in_projection_without_cash_credit",
+      "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[base-LONG]",
+      "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[base-SHORT]",
+      "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[inverse-LONG]",
+      "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[inverse-SHORT]",
+      "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[linear-contract-LONG]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[collateral_usd_price]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[e_usd]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[financial_projection]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[native_amount]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[paying_pool]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[reservation_spec]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirement_rejects_tampered_derived_values_and_nested_identity[v_usd]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[1000.5-5-1000.5]",
+      "tests/unit/risk/test_cash_requirement.py::test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence[750-2.498-750.1749]",
+      "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[context_bytes]",
+      "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[e_usd]",
+      "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[expected_context_hash]",
+      "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[native_amount]",
+      "tests/unit/risk/test_cash_requirement.py::test_strict_value_types_are_not_coerced[v_usd]"
+    ],
+    "post_retry_restoration": "native_amount tamper1 restored original successful semantics; collateral-only remains tested2; other5 repairs exactly tested.",
+    "single_full_final_run_claim": false
+  },
+  "statics": {
+    "source_receipt": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-statics-20261019T210244886657Z.json",
+      "sha256": "cc37a53173e4825eb9c91991d92553e0c8d49673543718e1e13fed9b8c53719d",
+      "bytes": 2499
+    },
+    "freeze_summary": {
+      "path": ".cache/p4-impl/R11/resume-20261019/cash-requirement-final-freeze.json",
+      "sha256": "9c4683f7c5dd5b6825fdf1e62200dd211347e47e1bf6720f1d958fef6b06a372",
+      "bytes": 3714
+    },
+    "test_mypy": "strict local with follow-imports=silent; unchanged imported test_reservation_factory6 annotation debt explicitly remains",
+    "no_full_strict_test_graph_claim": true
+  },
+  "Linux": "PENDING_ROOT_OWNED_SINGLE_JOINT_FOCUSED_RUN",
+  "helper_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/check_cash_requirement_linux.py",
+    "sha256": "d0cbabe255fb7f8b2a71c23db84ec79336d0679ccb2a9d16fabd651899fea012",
+    "full234_lines_read": true,
+    "no_blocker_found": true,
+    "909inventory_6production_6test_pins": true,
+    "actual_node_inventory_reconciliation_required_after_run": true
+  },
+  "limits": [
+    "Pure requirements only; no mandatory cash fence or actual owner sidecar publication.",
+    "No source/release authentication, real cash coverage, repricing, durable recovery, LIVE or completeR11 acceptance.",
+    "Modeled OKX TRADING/Bybit economics are not actual adapter or authenticated LIVE cost rows.",
+    "Repeated pure replay/factory evaluation has no performance claim."
+  ],
+  "activity": {
+    "product_imports_tests": 0,
+    "tracked_edits": 0,
+    "Git_sync_Docker_router_calls": 0,
+    "cache_review_pair_only": true
+  },
+  "markdown_sha256": "db757c813ad8fd7aa1fba14a81481ea07f07771ab7c7a8dba729f6b5eadba68e"
+}

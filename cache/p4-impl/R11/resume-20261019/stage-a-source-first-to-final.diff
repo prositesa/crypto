@@ -1,0 +1,105 @@
+--- stage-a-first-4569cc48.py
++++ stage_a.py
+@@ -65,7 +65,10 @@
+ def _decimal(value: Decimal) -> Decimal:
+     if type(value) is not Decimal or not value.is_finite():
+         raise ValueError("an original number must be a finite native Decimal")
+-    return Decimal(value.as_tuple())
++    parts = value.as_tuple()
++    if not isinstance(parts.exponent, int):
++        raise TypeError("an original Decimal must have a finite exponent")
++    return Decimal((parts.sign, parts.digits, parts.exponent))
+ 
+ 
+ def _method(value: RiskMethod) -> RiskMethod:
+@@ -174,10 +177,9 @@
+                 completeness_1h=_completeness(item.completeness_1h),
+             )
+         )
+-    if (
+-        len({item.coin for item in copied}) != len(copied)
+-        or len({item.key for item in copied}) != len(copied)
+-    ):
++    if len({item.coin for item in copied}) != len(copied) or len(
++        {item.key for item in copied}
++    ) != len(copied):
+         raise ValueError("original series cannot repeat a coin or instrument")
+     return tuple(copied)
+ 
+@@ -186,11 +188,13 @@
+     value: Mapping[InstrumentKey, tuple[Candle, ...]], timeframe: Timeframe
+ ) -> tuple[DecisionBars, ...]:
+     if not isinstance(value, Mapping):
+-        raise ValueError("decision bars require an original mapping")
++        raise TypeError("decision bars require an original mapping")
+     copied: list[DecisionBars] = []
+     for key, bars in value.items():
+         owned_key, owned_bars = _key(key), _bars(bars)
+-        if any(bar.symbol != owned_key.symbol or bar.timeframe is not timeframe for bar in owned_bars):
++        if any(
++            bar.symbol != owned_key.symbol or bar.timeframe is not timeframe for bar in owned_bars
++        ):
+             raise ValueError("every mapped bar must match its original key and decision timeframe")
+         copied.append(DecisionBars(key=owned_key, bars=owned_bars))
+     if len({row.key for row in copied}) != len(copied):
+@@ -198,17 +202,21 @@
+     return tuple(copied)
+ 
+ 
+-def _clock(value: BarClock) -> BarClock:
++def _clock(value: BarClock, timeframe: Timeframe) -> BarClock:
+     if (
+         type(value) is not BarClock
+         or type(value.exchange_now_ms) is not int
+         or type(value.uncertainty_ms) is not int
+     ):
+         raise ValueError("the original BarClock must contain exact integer readings")
+-    return BarClock(exchange_now_ms=value.exchange_now_ms, uncertainty_ms=value.uncertainty_ms)
+-
+-
+-def capture_stage_a_from_context(
++    copied = BarClock(exchange_now_ms=value.exchange_now_ms, uncertainty_ms=value.uncertainty_ms)
++    # Reuse the public clock/candle value-domain checks even if an empty input
++    # would never ask a statistics kernel to consume this clock.
++    copied.last_closed(timeframe)
++    return copied
++
++
++def capture_stage_a_from_context(  # noqa: PLR0913 - required external anchors and originals
+     context_bytes: bytes,
+     *,
+     expected_context_hash: str,
+@@ -231,11 +239,16 @@
+         raise ValueError("Stage A association requires actual canonical stored bytes")
+     if type(timeframe) is not Timeframe:
+         raise ValueError("an exact original decision Timeframe is required")
+-    owned_method = _method(method)
+-    owned_series = _series(series)
+-    owned_rows = _decision_rows(decision_bars, timeframe)
+-    owned_clock = _clock(bar_clock)
+-    context = DecisionContextV2.from_bytes(context_bytes, expected_context_hash=expected_context_hash)
++    try:
++        owned_method = _method(method)
++        owned_series = _series(series)
++        owned_rows = _decision_rows(decision_bars, timeframe)
++        owned_clock = _clock(bar_clock, timeframe)
++    except AttributeError as exc:
++        raise ValueError("the Stage A original graph has missing fields") from exc
++    context = DecisionContextV2.from_bytes(
++        context_bytes, expected_context_hash=expected_context_hash
++    )
+     context.replay(
+         expected_context_hash=expected_context_hash,
+         expected_release_sha256=expected_release_sha256,
+@@ -243,7 +256,10 @@
+     )
+     original = context.payload.decision
+     expected = original.derived.restore()
+-    if owned_method != original.policy.method.restore() or owned_method != expected.cvar_model.method:
++    if (
++        owned_method != original.policy.method.restore()
++        or owned_method != expected.cvar_model.method
++    ):
+         raise ValueError("actual Stage A method differs from stored policy or full derived method")
+     if parse_timeframe(original.intent.timeframe) is not timeframe:
+         raise ValueError("actual Stage A timeframe differs from its same-evaluation context")

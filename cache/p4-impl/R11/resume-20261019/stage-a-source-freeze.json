@@ -1,0 +1,37 @@
+{
+  "status": "SOURCE_FROZEN_OWN_STATICS_PASS_RUNTIME_NOT_RUN",
+  "source_path": "src\\trader\\risk\\stage_a.py",
+  "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+  "bytes": 12115,
+  "first_sha256": "4569cc48722a23ab7900973dbc1230adb9eac00a25b8145927fb3d80e3d86823",
+  "all10_frozen_sources_still_exact": {
+    "src/trader_domain/risk_evaluate.py": true,
+    "src/trader_domain/risk_stats.py": true,
+    "src/trader_domain/risk_limits.py": true,
+    "src/trader_domain/risk_inputs.py": true,
+    "src/trader_domain/candles.py": true,
+    "src/trader_domain/risk_replay.py": true,
+    "src/trader_domain/risk_records.py": true,
+    "src/trader_domain/clock.py": true,
+    "src/trader/risk/cash.py": true,
+    "src/trader/risk/memory_store.py": true
+  },
+  "derive_call_count": 1,
+  "changes_after_first": [
+    "formatting/targeted required9-arg public API lint annotation",
+    "explicit finite Decimal exponent tuple typing and TypeError for impossible noninteger exponent",
+    "Mapping structural type error uses TypeError",
+    "actual copied BarClock.last_closed(actual timeframe) reuses public native value-domain validation even on empty series",
+    "missing original attribute copying rejects ValueError at new factory boundary"
+  ],
+  "preserved_initial_raw": "stage-a-statics-first.json",
+  "preserved_repair_raw": "stage-a-statics-repair-first.json",
+  "final_statics": "stage-a-statics-final.json",
+  "final_statics_all_exit0": true,
+  "changed_tracked_source_paths": [
+    "src/trader/risk/stage_a.py"
+  ],
+  "runtime_calls": 0,
+  "tests": 0,
+  "scope": "Preparatory originals-to-full-derived arithmetic association only; no source/clock/auth/entry/publication/R11 completion"
+}

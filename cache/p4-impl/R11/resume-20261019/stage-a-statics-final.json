@@ -1,0 +1,41 @@
+{
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff check src/trader/risk/stage_a.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff format --check src/trader/risk/stage_a.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --no-incremental src/trader/risk/stage_a.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "c107f5",
+        "wall_time_seconds": 0.7797843,
+        "exit_code": 0,
+        "original_token_count": 30,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "98efb5",
+        "wall_time_seconds": 0.7901665,
+        "exit_code": 0,
+        "original_token_count": 31,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n1 file already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "c5e824",
+        "wall_time_seconds": 2.7147075000000003,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 1 source file\r\n"
+      }
+    }
+  ],
+  "source_sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+  "passed": true
+}

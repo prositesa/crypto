@@ -1,0 +1,78 @@
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_stage_a.py:194:19
+    |
+193 |
+    - def _changed_bars(
+    -     original: _Fixture, bars: Mapping[InstrumentKey, tuple[Candle, ...]]
+    - ) -> _Fixture:
+194 + def _changed_bars(original: _Fixture, bars: Mapping[InstrumentKey, tuple[Candle, ...]]) -> _Fixture:
+195 |     """Recompute actual statistics and actual decision for changed bar originals."""
+--------------------------------------------------------------------------------
+297 |     )
+    -     assert replace(changed, cvar_model=replace(changed.cvar_model, method=make_method())) == (
+    -         original.case[4]
+298 +     assert (
+299 +         replace(changed, cvar_model=replace(changed.cvar_model, method=make_method()))
+300 +         == (original.case[4])
+301 |     )
+--------------------------------------------------------------------------------
+353 |                 open_time_ms=last - (len(rows) - 1 - index) * other.milliseconds,
+    -                 close_time_ms=last - (len(rows) - 1 - index) * other.milliseconds
+354 +                 close_time_ms=last
+355 +                 - (len(rows) - 1 - index) * other.milliseconds
+356 |                 + other.milliseconds
+--------------------------------------------------------------------------------
+475 |                 "method-string": ("stats_timeframe", "1h"),
+    -                 "method-float": ("ewma_lambda", .5),
+476 +                 "method-float": ("ewma_lambda", 0.5),
+477 |                 "method-decimal-float": ("ewma_lambda", D(str(method.ewma_lambda))),
+--------------------------------------------------------------------------------
+524 |     [
+    -         "series-list", "series-missing", "series-family-string", "series-underlying-string",
+    -         "series-tuple-list", "key-string-enum", "clock-bool", "clock-negative", "clock-missing",
+    -         "timeframe-string", "mapping-list", "method-missing", "method-extra", "method-bool",
+    -         "method-string", "method-float", "method-decimal-float", "coverage-missing",
+    -         "coverage-extra", "coverage-bool", "bar-missing", "bar-string-decimal", "bar-bool-int",
+    -         "bar-float-decimal", "bar-string-enum",
+525 +         "series-list",
+526 +         "series-missing",
+527 +         "series-family-string",
+528 +         "series-underlying-string",
+529 +         "series-tuple-list",
+530 +         "key-string-enum",
+531 +         "clock-bool",
+532 +         "clock-negative",
+533 +         "clock-missing",
+534 +         "timeframe-string",
+535 +         "mapping-list",
+536 +         "method-missing",
+537 +         "method-extra",
+538 +         "method-bool",
+539 +         "method-string",
+540 +         "method-float",
+541 +         "method-decimal-float",
+542 +         "coverage-missing",
+543 +         "coverage-extra",
+544 +         "coverage-bool",
+545 +         "bar-missing",
+546 +         "bar-string-decimal",
+547 +         "bar-bool-int",
+548 +         "bar-float-decimal",
+549 +         "bar-string-enum",
+550 |     ],
+--------------------------------------------------------------------------------
+619 |     decision = {k: (replace(rows[0]), *rows[1:]) for k, rows in original.decision_bars.items()}
+    -     first = _capture(original, series=series, method=method, bar_clock=clock, decision_bars=decision)
+    -     second = _capture(original, series=series, method=method, bar_clock=clock, decision_bars=decision)
+620 +     first = _capture(
+621 +         original, series=series, method=method, bar_clock=clock, decision_bars=decision
+622 +     )
+623 +     second = _capture(
+624 +         original, series=series, method=method, bar_clock=clock, decision_bars=decision
+625 +     )
+626 |     object.__setattr__(hourly[0], "volume", D(999))
+    |
+
+1 file would be reformatted
+
+STDERR

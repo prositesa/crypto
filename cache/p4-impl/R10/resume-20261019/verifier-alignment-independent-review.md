@@ -1,0 +1,13 @@
+Independent narrow review by recorder_review, 2026-10-19. No implementation blocker or false approval found in the two requested verifier changes.
+
+Reviewed source SHA256: `src/trader_domain/risk_verify.py` = `0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660`; reviewed test version `tests/unit/risk/test_verify_gates.py` = `974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567`.
+
+The positive P5 withdrawal veto examines every venue operating row before any book-specific branch. `verify_approval` first revalidates the canonical snapshot, so forged truthy non-booleans or duplicate venue rows cannot bypass it. Other venues' false/unknown flags and local outages do not become a global veto; the candidate's own operating row still must explicitly satisfy its existing checks. The resealed test candidates meaningfully exercise raw facts rather than trusting evaluator reports.
+
+The session method relies on the existing revalidated MarketFacts contract of sorted, valid intervals from one group. It requires unique contiguous matching open coverage from the exact rational current nanosecond through the cutoff, excluding UNKNOWN and NO_TRADING. Gaps, overlaps, missing current/future coverage and end equality refuse. A segment starting exactly at the horizon is included, correctly requiring the cutoff instant itself to remain open and unambiguous. The nanosecond boundary tests repair the executable deadline as well as seals, avoiding an unrelated expiry rejection.
+
+Independent additional check: extracted the actual `_session` AST without importing the evaluator and compared it with an independent interval oracle at every relevant endpoint/midpoint. 39,825 combinations of sorted valid intervals, integer/fractional current moments, and open/UNKNOWN/closed labels produced zero mismatches. This is a pure interval-logic check; fresh inputs were supplied explicitly. The owner's reported 79 verifier/independence checks were reused, not rerun by this reviewer.
+
+Nonblocking test improvement sent to the owner: the new `wrong_group` case mixes groups, which canonical MarketFacts validation already rejects before `_session`. A homogeneous schedule whose every segment uses the same wrong group would directly pin the verifier's own matching-group check. The current implementation already rejects it.
+
+This review does not close the unchanged evaluator's known UNKNOWN/future-continuity and exact-time alignment debt. A candidate created by that evaluator may still be refused by the stronger independent verifier. No source, tests, memory, HANDOFF, synchronizer, or router changes were made by this reviewer.

@@ -162,12 +162,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label")
     parser.add_argument("--full-ledger", action="store_true")
+    parser.add_argument("--anchor", type=Path, default=ANCHOR)
     args = parser.parse_args(argv)
     if not args.label.replace("-", "").isalnum() or len(args.label) > 64:
         parser.error("short alphanumeric/hyphen label required")
     destination = HERE / (args.label + ".json")
     if destination.exists():parser.error("receipt already exists")
-    anchor_raw = ANCHOR.read_bytes()
+    anchor_raw = args.anchor.read_bytes()
     anchor = json.loads(anchor_raw)
     request = {"day": anchor["day"], "anchor_at_utc": anchor["at_utc"], "full": args.full_ledger, "workers": {}}
     for owner, worker in anchor["workers"].items():

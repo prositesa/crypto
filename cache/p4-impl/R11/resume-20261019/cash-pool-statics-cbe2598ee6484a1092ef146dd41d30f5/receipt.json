@@ -1,0 +1,67 @@
+{
+  "status": "statics",
+  "files_before": {
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "tests/unit/risk/test_cash_pool_cost.py": {
+      "sha256": "e67b072a79a636a208d5eb2629c4fb251655f3f706a47d29d72351916d17ec70",
+      "bytes": 10791
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader_domain/risk_book.py",
+        "tests/unit/risk/test_cash_pool_cost.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file reformatted, 1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/risk_book.py",
+        "tests/unit/risk/test_cash_pool_cost.py"
+      ],
+      "exit_code": 1,
+      "stdout": "too-many-positional-arguments: Too many positional arguments (9 > 7)\n  --> tests\\unit\\risk\\test_cash_pool_cost.py:47:5\n   |\n47 | def _oracle(  # noqa: PLR0913 - explicit independent source operands, not production helpers\n   |     ^^^^^^^\n48 |     row: str,\n49 |     spec: InstrumentRiskSpec,\n   |\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n  --> tests\\unit\\risk\\test_cash_pool_cost.py:85:33\n   |\n85 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n86 | @pytest.mark.parametrize(\"side\", (PositionDirection.LONG, PositionDirection.SHORT))\n87 | @pytest.mark.parametrize(\"kind\", (OrderKind.MARKET, OrderKind.LIMIT))\n   |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n  --> tests\\unit\\risk\\test_cash_pool_cost.py:86:34\n   |\n85 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n86 | @pytest.mark.parametrize(\"side\", (PositionDirection.LONG, PositionDirection.SHORT))\n   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n87 | @pytest.mark.parametrize(\"kind\", (OrderKind.MARKET, OrderKind.LIMIT))\n88 | @pytest.mark.parametrize(\"entry\", (Decimal(90), Decimal(110)))\n   |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n  --> tests\\unit\\risk\\test_cash_pool_cost.py:87:34\n   |\n85 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n86 | @pytest.mark.parametrize(\"side\", (PositionDirection.LONG, PositionDirection.SHORT))\n87 | @pytest.mark.parametrize(\"kind\", (OrderKind.MARKET, OrderKind.LIMIT))\n   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n88 | @pytest.mark.parametrize(\"entry\", (Decimal(90), Decimal(110)))\n89 | def test_native_one_unit_cost_matches_independent_fraction_oracle(\n   |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n  --> tests\\unit\\risk\\test_cash_pool_cost.py:88:35\n   |\n86 | @pytest.mark.parametrize(\"side\", (PositionDirection.LONG, PositionDirection.SHORT))\n87 | @pytest.mark.parametrize(\"kind\", (OrderKind.MARKET, OrderKind.LIMIT))\n88 | @pytest.mark.parametrize(\"entry\", (Decimal(90), Decimal(110)))\n   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n89 | def test_native_one_unit_cost_matches_independent_fraction_oracle(\n90 |     row: str, side: PositionDirection, kind: OrderKind, entry: Decimal\n   |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:104:34\n    |\n104 | @pytest.mark.parametrize(\"side\", (PositionDirection.LONG, PositionDirection.SHORT))\n    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n105 | def test_original_market_kind_does_not_become_a_limit_at_the_candidate_price(\n106 |     side: PositionDirection,\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:126:33\n    |\n126 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n127 | @pytest.mark.parametrize(\"taker\", (Decimal(0), Decimal(\"-0.001\")))\n128 | def test_zero_and_rebate_fees_do_not_credit_opening_cost(row: str, taker: Decimal) -> None:\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:127:35\n    |\n126 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n127 | @pytest.mark.parametrize(\"taker\", (Decimal(0), Decimal(\"-0.001\")))\n    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n128 | def test_zero_and_rebate_fees_do_not_credit_opening_cost(row: str, taker: Decimal) -> None:\n129 |     spec = _spec(row)\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:176:33\n    |\n176 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n177 | @pytest.mark.parametrize(\"rounding\", (ROUND_DOWN, ROUND_UP))\n178 | def test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context(\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:177:38\n    |\n176 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n177 | @pytest.mark.parametrize(\"rounding\", (ROUND_DOWN, ROUND_UP))\n    |                                      ^^^^^^^^^^^^^^^^^^^^^^\n178 | def test_per_unit_ceiling_does_not_depend_on_hostile_ambient_decimal_context(\n179 |     row: str, rounding: str\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:220:33\n    |\n220 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\", \"bybit\", \"okx\"))\n    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n221 | def test_missing_actual_fee_row_is_a_calc_failure(row: str) -> None:\n222 |     spec = _spec(row)\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:248:33\n    |\n248 | @pytest.mark.parametrize(\"row\", (\"usdm\", \"coinm\"))\n    |                                 ^^^^^^^^^^^^^^^^^\n249 | @pytest.mark.parametrize(\n250 |     \"missing\",\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\risk\\test_cash_pool_cost.py:251:5\n    |\n249 |   @pytest.mark.parametrize(\n250 |       \"missing\",\n251 | /     (\n252 | |         \"market\",\n253 | |         \"mark\",\n254 | |         \"last\",\n255 | |         \"last_asof\",\n256 | |         \"stale_mark\",\n257 | |         \"future_mark\",\n258 | |         \"stale_last\",\n259 | |         \"future_last\",\n260 | |     ),\n    | |_____^\n261 |   )\n262 |   def test_binance_actual_price_sources_are_required_and_fresh(row: str, missing: str) -> None:\n    |\nhelp: Use `list` for parameter values\n\nFound 13 errors.\nNo fixes available (12 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_domain/risk_book.py",
+        "tests/unit/risk/test_cash_pool_cost.py"
+      ],
+      "exit_code": 1,
+      "stdout": "tests\\unit\\risk\\test_cash_pool_cost.py:64: error: Unsupported operand types for + (\"int\" and \"SupportsDunderLT[Any]\")  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:64: error: Unsupported operand types for + (\"int\" and \"SupportsDunderGT[Any]\")  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:64: note: Right operand is of type \"SupportsDunderLT[Any] | SupportsDunderGT[Any]\"\ntests\\unit\\risk\\test_cash_pool_cost.py:79: error: No overload variant of \"__mul__\" of \"Fraction\" matches argument type \"SupportsDunderLT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:79: note: Possible overload variants:\ntests\\unit\\risk\\test_cash_pool_cost.py:79: note:     def __mul__(a, int | Fraction, /) -> Fraction\ntests\\unit\\risk\\test_cash_pool_cost.py:79: note:     def __mul__(a, float, /) -> float\ntests\\unit\\risk\\test_cash_pool_cost.py:79: note:     def __mul__(a, complex, /) -> complex\ntests\\unit\\risk\\test_cash_pool_cost.py:79: error: No overload variant of \"__mul__\" of \"Fraction\" matches argument type \"SupportsDunderGT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:79: note: Right operand is of type \"SupportsDunderLT[Any] | SupportsDunderGT[Any]\"\ntests\\unit\\risk\\test_cash_pool_cost.py:80: error: No overload variant of \"__rmul__\" of \"Fraction\" matches argument type \"SupportsDunderLT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:80: note: Possible overload variants:\ntests\\unit\\risk\\test_cash_pool_cost.py:80: note:     def __rmul__(b, int | Fraction, /) -> Fraction\ntests\\unit\\risk\\test_cash_pool_cost.py:80: note:     def __rmul__(b, float, /) -> float\ntests\\unit\\risk\\test_cash_pool_cost.py:80: note:     def __rmul__(b, complex, /) -> complex\ntests\\unit\\risk\\test_cash_pool_cost.py:80: error: No overload variant of \"__rmul__\" of \"Fraction\" matches argument type \"SupportsDunderGT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:80: note: Left operand is of type \"SupportsDunderLT[Any] | SupportsDunderGT[Any]\"\ntests\\unit\\risk\\test_cash_pool_cost.py:82: error: No overload variant of \"__add__\" of \"Fraction\" matches argument type \"SupportsDunderLT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note: Possible overload variants:\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note:     def __add__(a, int | Fraction, /) -> Fraction\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note:     def __add__(a, float, /) -> float\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note:     def __add__(a, complex, /) -> complex\ntests\\unit\\risk\\test_cash_pool_cost.py:82: error: No overload variant of \"__add__\" of \"Fraction\" matches argument type \"SupportsDunderGT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note: Right operand is of type \"SupportsDunderLT[Any] | SupportsDunderGT[Any]\"\ntests\\unit\\risk\\test_cash_pool_cost.py:82: error: No overload variant of \"__rmul__\" of \"Fraction\" matches argument type \"SupportsDunderLT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note:     def __rmul__(b, int | Fraction, /) -> Fraction\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note:     def __rmul__(b, float, /) -> float\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note:     def __rmul__(b, complex, /) -> complex\ntests\\unit\\risk\\test_cash_pool_cost.py:82: error: No overload variant of \"__rmul__\" of \"Fraction\" matches argument type \"SupportsDunderGT[Any]\"  [operator]\ntests\\unit\\risk\\test_cash_pool_cost.py:82: note: Left operand is of type \"SupportsDunderLT[Any] | SupportsDunderGT[Any]\"\ntests\\unit\\risk\\test_cash_pool_cost.py:303: error: Incompatible types in assignment (expression has type \"tuple[MarketFacts]\", variable has type \"tuple[()]\")  [assignment]\nFound 11 errors in 1 file (checked 2 source files)\n",
+      "stderr": ""
+    }
+  ],
+  "files_after": {
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "tests/unit/risk/test_cash_pool_cost.py": {
+      "sha256": "bf29638008b2f4be89f78fdf536ff732c8c553b044138286f012ada3a8c0f847",
+      "bytes": 11606
+    }
+  }
+}

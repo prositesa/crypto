@@ -1,0 +1,78 @@
+{
+  "inverse_perpetual": {
+    "decimal_exception_locations": [
+      {
+        "file": "src\\trader_domain\\guard_wire.py",
+        "line": 850,
+        "function": "_decimal_from",
+        "exception": "InvalidOperation"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 2146,
+        "function": "_caps",
+        "exception": "Rounded"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 2549,
+        "function": "search",
+        "exception": "Rounded"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 2896,
+        "function": "_entry",
+        "exception": "Rounded"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 647,
+        "function": "_evaluate_increasing",
+        "exception": "Rounded"
+      }
+    ],
+    "decision": "REJECTED",
+    "codes": [
+      "RISK.CALC_FAILURE"
+    ]
+  },
+  "inverse_delivery": {
+    "decimal_exception_locations": [
+      {
+        "file": "src\\trader_domain\\guard_wire.py",
+        "line": 850,
+        "function": "_decimal_from",
+        "exception": "InvalidOperation"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 2146,
+        "function": "_caps",
+        "exception": "Rounded"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 2549,
+        "function": "search",
+        "exception": "Rounded"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 2896,
+        "function": "_entry",
+        "exception": "Rounded"
+      },
+      {
+        "file": "src\\trader_domain\\risk_evaluate.py",
+        "line": 647,
+        "function": "_evaluate_increasing",
+        "exception": "Rounded"
+      }
+    ],
+    "decision": "REJECTED",
+    "codes": [
+      "RISK.CALC_FAILURE"
+    ]
+  }
+}

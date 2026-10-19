@@ -1,0 +1,53 @@
+{
+  "scope": "Focused53 R10 D2 contracts on pinned Linux; no full R10 acceptance",
+  "started_utc": "2026-10-19T15:06:29.542176+00:00",
+  "finished_utc": "2026-10-19T15:06:46.482401+00:00",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--pull=never",
+    "--tmpfs",
+    "/tmp",
+    "-e",
+    "HYPOTHESIS_PROFILE=gate",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO:/repo:ro",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019:/evidence:rw",
+    "-w",
+    "/repo",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import sys;sys.path[:0]=['/repo','/repo/src'];import pytest;raise SystemExit(pytest.main(['-q','-p','no:cacheprovider','tests/unit/risk/test_r10_gate_contracts.py','--junitxml=/evidence/multiaccount-final-linux.xml']))"
+  ],
+  "exit_code": 1,
+  "hashes_before": {
+    "tests/unit/risk/test_r10_gate_contracts.py": "918a358e4834947718aa7dc6b832462c0e63ad8aa0fe30fb5d67b75696283979",
+    "src/trader_domain/risk_evaluate.py": "8c373e7a754c016f168740a928e0fec017adfa61ea5aa3f61507332bd4b81739",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+  },
+  "hashes_after": {
+    "tests/unit/risk/test_r10_gate_contracts.py": "918a358e4834947718aa7dc6b832462c0e63ad8aa0fe30fb5d67b75696283979",
+    "src/trader_domain/risk_evaluate.py": "8c373e7a754c016f168740a928e0fec017adfa61ea5aa3f61507332bd4b81739",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_inputs.py": "132b0d8487ca71dff37742c535153892c65062ce6de732fe99ca5d79c2d80ad2",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+  },
+  "files_unchanged": true,
+  "stdout": "....................................................F                    [100%]\n=================================== FAILURES ===================================\n__ test_hash_seeds_in_fresh_unisolated_children_preserve_complete_audit_bytes __\n\n    def test_hash_seeds_in_fresh_unisolated_children_preserve_complete_audit_bytes() -> None:\n        root = Path(__file__).resolve().parents[3]\n        program = \"\"\"\n    import json,os\n    from tests.unit.risk.test_r10_gate_contracts import _approved_case,_fingerprint\n    from trader_domain import risk_evaluate\n    case=_approved_case()\n    print(json.dumps(dict(seed=os.environ['PYTHONHASHSEED'],module=risk_evaluate.__file__,\n                         fingerprint=_fingerprint(case,risk_evaluate.evaluate(*case)))))\n    \"\"\"\n        expected = None\n        for seed in (\"0\", \"1\", \"4242\"):\n            # D3 explicitly requires no -I: its environment flag would discard the seed.\n            child = subprocess.run(\n                [sys.executable, \"-B\", \"-c\", program],\n                cwd=root,\n                env={**os.environ, \"PYTHONHASHSEED\": seed},\n                capture_output=True,\n                text=True,\n                check=False,\n                timeout=60,\n            )\n>           assert child.returncode == 0, child.stderr\nE           AssertionError: Traceback (most recent call last):\nE               File \"<string>\", line 3, in <module>\nE                 from tests.unit.risk.test_r10_gate_contracts import _approved_case,_fingerprint\nE               File \"/repo/tests/unit/risk/test_r10_gate_contracts.py\", line 20, in <module>\nE                 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec\nE               File \"/repo/tests/unit/risk/family_support.py\", line 13, in <module>\nE                 from tests.unit.risk.engine_support import entry_case, mapped_inputs\nE               File \"/repo/tests/unit/risk/engine_support.py\", line 6, in <module>\nE                 from tests.safebox import samples\nE               File \"/repo/tests/safebox/samples.py\", line 13, in <module>\nE                 from trader_safebox import wire\nE             ModuleNotFoundError: No module named 'trader_safebox'\nE             \nE           assert 1 == 0\nE            +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-c', \"\\nimport json,os\\nfrom tests.unit.risk.test_r10_gate_contr... line 13, in <module>\\n    from trader_safebox import wire\\nModuleNotFoundError: No module named \\'trader_safebox\\'\\n').returncode\n\ntests/unit/risk/test_r10_gate_contracts.py:819: AssertionError\n=========================== short test summary info ============================\nFAILED tests/unit/risk/test_r10_gate_contracts.py::test_hash_seeds_in_fresh_unisolated_children_preserve_complete_audit_bytes\n1 failed, 52 passed in 7.93s\n",
+  "stderr": ""
+}

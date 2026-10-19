@@ -1,0 +1,100 @@
+{
+  "schema": "binance-observability-proposal-v1",
+  "status": "DESIGN_ONLY_NOT_IMPLEMENTED",
+  "baseline_source_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+  "purpose": "Measure actual Binance plaintext data_received callback batch size/duration, synchronous flusher-call duration and per-symbol received top load before choosing a performance or sharding change.",
+  "evidence": [
+    {
+      "receipt": "../websockets-callback-native-20261019T145704855726Z.json",
+      "fact": "Root-reviewed native17.2 model: all13781framesx3/trial exactly preserved; model4/16/64/256KiB callback p99 .356/1.291/5.085/19.979ms,256KiB due-task20.073ms and1270queuedframes. This is modelled size, not observed live chunks or causality."
+    },
+    {
+      "receipt": "../callback-stdlib-native-20261019T145415334171Z.json",
+      "fact": "Native Python3.14.8 source uses256KiB individual selector/TLS reads, while TLS copied-read loop may join several reads before dispatch.256KiB is not a true callback upper bound."
+    },
+    {
+      "receipt": "Root verified full source11f ledger,14:58UTC report",
+      "fact": "Four retained unflagged Binance22.609\u201324.292ms failures14:45\u201314:46. Heavy windows102700/112917/132288frames per10s used8.66/9.10/9.95CPU seconds. Other workers had0violations;839s Binance average .398core is not acceptance."
+    }
+  ],
+  "implementation_location": "Shadow only in this observability-work directory after root accepts design; canonical recorder/source/manifest stay frozen with auto_deploy TRUE.",
+  "api": {
+    "window": "One BinanceObservations object per actual Binance process. It owns fixed counters/histograms and exactly13known Binance-symbol keys from NAME_TABLE. Object identity remains stable across reports/reconnections; reset counters in place.",
+    "sink": "New ObservedBinanceSink(Sink) selected only for Binance main(). Its top override increments the fixed symbol counter before delegating exactly once to unchanged Sink.top. Plain Sink and WorkerSink implementations/signatures remain unchanged; existing offline run_venue/FEEDS/Sink API continues to work.",
+    "transport_factory": "Lazy import websockets.asyncio.client.ClientConnection when building the Binance-only observation class, so existing pure stubs/legacy replay imports do not require a new package subtree. Return an inherited constructor class that overrides only data_received. Actual websockets.connect(...,create_connection=ObservedClass,**WS_OPTIONS) uses the supported17.2 factory hook.",
+    "callback_delegation": "data_received receives original bytes object, starts a monotonic nanosecond clock, delegates exactly once to super().data_received(data), and records duration/len(data) in finally. Preserve return and escaped exception/cancellation identity. No byte copies, decode, filtering, awaits, socket changes, payload logging or vendor patches.",
+    "instrumentation_faults": "Observer-side ordinary exceptions must not suppress or replace protocol/flush behavior; increment a fixed observer_faults counter and mark the diagnostic incomplete. The delegate still runs exactly once. Exception/cancellation preservation is a tested contract, not permission to swallow delegate errors.",
+    "flusher": "At existing flusher() call site, time the existing sink.flush(now_ns()) only when the sink carries observations, record in finally, then preserve existing OSError log throttle and existing sleep cadence. This includes pending-row writes/reserve/rotation/file flush/possible fsync. Do not call flush/sync/fsync again, change frequency or alter force semantics.",
+    "lag_attachment": "At the existing10s lag boundary, snapshot/reset the stable observation object alongside existing frame-window reset and attach optional diag_v1 to the Binance lag row. Existing lag fields, percentile arithmetic, flagging and sink.lag handling remain unchanged. Other venues produce their existing shape.",
+    "window_boundary": "All collection happens on the same event-loop thread. Snapshot has no await. Record explicit observation start/end perf_counter_ns and window index. Align normal windows to lag-window reset; retain a fixed bootstrap-discarded counter if any callbacks/top calls preceded first lag initialization, rather than silently claiming they were measured.",
+    "reconnect": "One process observation object spans reconnects without accumulating connection objects. Callback phase count response_absent_at_entry identifies HTTP-upgrade/transition callbacks; do not silently discard startup/reconnect work. Those bytes are plaintext delivered to the WebSocket connection, not physical network/TLS byte counts."
+  },
+  "diag_v1_schema": {
+    "version": 1,
+    "window_index": "int",
+    "window_start_mono_ns": "int",
+    "window_end_mono_ns": "int",
+    "callback": {
+      "calls": "int",
+      "bytes_sum": "int",
+      "bytes_max": "int",
+      "wall_ns_sum": "int",
+      "wall_ns_max": "int",
+      "escaped_errors": "int",
+      "response_absent_at_entry_calls": "int",
+      "bytes_hist_counts": "fixed5counts for <=4/16/64/256KiB plus overflow",
+      "wall_ns_hist_counts": "fixed11counts for <=.1/.25/.5/1/2/5/10/20/50/100ms plus overflow",
+      "slowest": "one fixed record: start_mono_ns,end_mono_ns,bytes"
+    },
+    "flusher": {
+      "calls": "int",
+      "errors": "int",
+      "wall_ns_sum": "int",
+      "wall_ns_max": "int",
+      "wall_ns_hist_counts": "same fixed11duration buckets",
+      "slowest": "one fixed record: start_mono_ns,end_mono_ns,error_bool"
+    },
+    "received_top_calls": "Exactly13literal NAME_TABLE Binance keys, integer counts before change filter/conflation and reserve guard",
+    "unexpected_top_symbol_calls": "int; never store or emit an unknown symbol string",
+    "observer_faults": "int; nonzero means diagnostic incomplete",
+    "bootstrap_discarded": "fixed callback/top counters if an initial prefix falls outside the lag initialization boundary"
+  },
+  "count_meanings": [
+    "received_top_calls counts semantic feed-to-Sink.top invocations, including repeated same-state updates and reserve-paused offers. It is not written/conflated row count, transport frame count or per-symbol network byte volume.",
+    "Transport callbacks may contain fragmented/multiple messages, control frames and HTTP upgrade transitions. No per-symbol attribution is attempted before real feed parsing.",
+    "No exact diagnostic percentile is claimed from histograms. Persist literal bucket edges and counts with exact max/sum/call counts. Existing exact loop p99 remains authoritative.",
+    "A lag row blocked by reserve guard/write errors follows existing behavior; no new unbounded retry queue is added. Missing windows do not become continuous/24h evidence."
+  ],
+  "bounds_and_overhead": [
+    "New live storage is constant-size: fixed13symbol counters, fixed histograms/scalars and one slowest-event record per category. No per-callback/per-frame list, dynamic symbol keys, payload strings, source bytes or accumulated connection references.",
+    "Callbacks require two monotonic clock reads, fixed counter updates and bounded histogram selection. Each semantic top adds one fixed dictionary lookup/increment before original Sink.top. Each flusher call adds two clocks and bounded counters. No CPU/process/thread timing clock added per callback in the initial proposal.",
+    "One bounded additive JSON diagnostic per10s existing lag row; test serialized size using large realistic counters. Report measured bytes/day estimate and benchmark CPU overhead. Do not assume negligible overhead in nearly saturated heavy windows.",
+    "Plain Sink/WorkerSink hot paths retain original bodies. Select observed sink only for actual Binance main(); existing historical/offline APIs default to ordinary Sink.",
+    "Counters/histograms reset in place to avoid recreating the stale-reference report bug fixed in11f."
+  ],
+  "focused_test_strategy": [
+    "Exact deterministic clock controls for byte/duration bucket boundaries and overflow (>256KiB supported), sums/maxima/error counts, fixed13symbols+unknown counter, stable object identity/reset across two consecutive report windows and reconnects.",
+    "Real installed17.2 public connect factory constructed without awaiting/opening a socket; verify inherited constructor receives unchanged max_size/max_queue16-low4/compressionNone/ping/timeouts and every non-Binance path retains original kwargs.",
+    "Real ClientProtocol(OPEN)+ClientConnection+FakeTransport framing controls using genuine text payloads: base vs observed deliver exactly identical ordered messages, writes and flowcontrol. Count delegate calls and assert original data object identity.",
+    "Delegate return sentinel, escaped ValueError and CancelledError identity preserved; observer update fault cannot bypass/de-duplicate the delegate or replace its exception. No payload leak in diagnostics.",
+    "Actual Binance feed with ordinary Sink vs ObservedBinanceSink: identical semantic raw top/gap rows and outputs before additive lag diagnostic, all13counted, repeated/conflated/None-exchange-ts/reserve-paused top invocations counted before offering, unknown symbols never extend stored keys.",
+    "Existing flusher success/OSError/cancellation paths call original flush exactly once with original timestamp/cadence. Instrumentation introduces no extra flush/sync/fsync/await. New fixed timing sample is emitted once even on error.",
+    "Lag schema control preserves every old field/value under deterministic clocks, adds diag_v1 only when observation enabled, reports fault/bootstrap scope honestly, and proves no stats/list/key growth over repeated windows.",
+    "Update pure production --selftest with meaningful fixed-counter/shape/reset controls only; no network/locks/live files. Mandatory existing Linux wrapper +new affected tests; reuse unchanged prior source receipts."
+  ],
+  "overhead_and_live_validation": [
+    "Paired offline Linux real17.2 base/observed parser+Assembler cases4/16/64/256KiB, exact same genuine13781messages and ordering; alternate AB/BA trial ordering to expose cold/order effects. Record total CPU and callback/timer distributions, not an unreviewed overhead waiver.",
+    "Parent-reviewed ARM stdin version after local controls: same bounded fakeTransport model, no source file copy/network/live locks or paths. Report instrumented-vs-base absolute/relative CPU and duration overhead with modeled-chunk and TLS exclusions.",
+    "Native paced Binance3000msg/s120s under unchanged .7core/20ms thresholds also needs the observed Sink/flusher path enabled; existing replay with ordinary Sink would exclude its new overhead. Replay still excludes actual framing/network unless specifically modeled.",
+    "Only after root/reviewer closure: root-controlled source-only rollout/pins/mandatory tests/rollback-age proof, then exact newPID/source/locks/current13symbol/source-digests full lag ledger and diagnostic windows, preserving every startup and later violation. No inference from average CPU replaces heavy-window failures.",
+    "Use measured fixed per-symbol received_top_calls to propose balanced sharding if necessary; do not implement a Binance partition in this change."
+  ],
+  "limits": [
+    "Observed callback begins after asyncio SSL work; TLS decryption and SSL aggregation before data_received are excluded, as are callbacks for other protocols.",
+    "Callback and flusher maxima/histograms within a bad lag window support correlation only; a10s aggregate is not proof that a specific call caused a specific delayed timer sample.",
+    "Flusher wall duration is not a direct fsync syscall duration. Long time could include reserve checks, pending writes, rotation, file buffering, scheduler descheduling or fsync; exact syscall timing would be a separately reviewed addition.",
+    "Per-symbol top counts show parsed semantic load distribution, not every malformed/control frame or callback byte split.",
+    "No performance fix, acceptance waiver, 24h/60day clock start, buffer reduction, vendor monkeypatch, rate/payload/filter/threshold/conflation/retention/reserve/durability change is included."
+  ],
+  "approval_needed_for_next_step": "Parent acceptance of this design before creating candidate source/tests. No deployment or canonical edits are authorized by design readiness."
+}

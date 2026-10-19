@@ -24,5 +24,31 @@
     "started_utc": "2026-10-19T12:20:57.262570+00:00",
     "returncode": 0,
     "finished_utc": "2026-10-19T12:21:53.605741+00:00"
+  },
+  {
+    "name": "recorder",
+    "argv": [
+      "docker",
+      "run",
+      "--rm",
+      "--network",
+      "none",
+      "--pull=never",
+      "--tmpfs",
+      "/tmp",
+      "--tmpfs",
+      "/data",
+      "-e",
+      "START_SCRIPT_TEST=1",
+      "-v",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder:/src:ro",
+      "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+      "sh",
+      "-c",
+      "cp -r /src /tmp/w && cd /tmp/w && python -I -B -m unittest discover -v -s tests -t ."
+    ],
+    "started_utc": "2026-10-19T12:21:53.606909+00:00",
+    "returncode": 0,
+    "finished_utc": "2026-10-19T12:24:39.283491+00:00"
   }
 ]

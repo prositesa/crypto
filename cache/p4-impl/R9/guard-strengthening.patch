@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/tests/unit/risk/test_engine_mutation_guards.py
-@@ -0,0 +1,414 @@
+@@ -0,0 +1,416 @@
 +"""Isolated guard budgets and registered-authority boundary counterexamples.
 +
 +All expected monetary bounds use Fraction on explicit raw cash facts. The
@@ -115,8 +115,8 @@
 +    case = _case(cap, request)
 +    # The selected raw headroom is UNIT_W dollars. Discounting it by .98
 +    # permits exactly .980 units; the other four headrooms are 100 dollars.
-+    assert BOUND_Q * UNIT_W == Fraction("1.3174") * FACTOR
-+    assert (BOUND_Q + STEP) * UNIT_W > Fraction("1.3174") * FACTOR
++    assert Fraction("1.3174") * FACTOR == BOUND_Q * UNIT_W
++    assert Fraction("1.3174") * FACTOR < (BOUND_Q + STEP) * UNIT_W
 +    assert Fraction(2) * UNIT_W < Fraction(100) * FACTOR
 +    answer = evaluate(*case)
 +    assert answer.approval is not None, answer.verdict.reason_codes
@@ -171,10 +171,11 @@
 +        _headroom_case("none"),
 +        open_count=0 if canary else 9,
 +        canary_active=canary,
-+        canary_open_count=9 if canary else 0,
++        canary_open_count=0,
++        canary_max_positions=1,
 +    )
 +    assert fence_headroom(case).allowed
-+    full = replace(case, canary_open_count=10) if canary else replace(case, open_count=10)
++    full = replace(case, canary_open_count=1) if canary else replace(case, open_count=10)
 +    assert not fence_headroom(full).allowed
 +
 +
@@ -195,7 +196,8 @@
 +    part: str, age: int, *, allowed: bool
 +) -> None:
 +    intent, inputs, limits, state, derived, policy = _case("none", D(100))
-+    assert policy.guard is not None and policy.guard_leverage is not None
++    assert policy.guard is not None
++    assert policy.guard_leverage is not None
 +    at = inputs.now_utc_ns - age
 +    if part == "guard":
 +        policy = replace(policy, guard=replace(policy.guard, as_of_ns=at))
@@ -222,7 +224,7 @@
 +    intent = make_intent(
 +        entry_price="100",
 +        invalidation_price=None,
-+        sizing={"basis": "NOTIONAL_FRACTION", "value": ".01"},
++        sizing={"basis": "NOTIONAL_FRACTION", "value": "0.01"},
 +        authority_valid_until_utc_ns=expiry,
 +        protection={
 +            "stop": {"trigger_price": "99", "working_type": "MARK_PRICE"},

@@ -1,0 +1,12 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_all_early_failures_are_reported_in_catalogue_order ___________
+tests\unit\risk\test_engine_rules.py:299: in test_all_early_failures_are_reported_in_catalogue_order
+    assert answer.verdict.reason_codes == catalogue_order(expected)
+E   AssertionError: assert (<RiskCode.NO...SK.NO_STOP'>,) == (<RiskCode.NO...OT_RESTORED'>)
+E     
+E     Right contains 4 more items, first extra item: <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_all_early_failures_are_reported_in_catalogue_order
+1 failed in 0.40s

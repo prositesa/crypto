@@ -1953,7 +1953,7 @@ class _EntryCase:
             low, high = 0, count
             chosen: tuple[LiquidationEstimate, Decimal | None, Decimal] | None = None
             last_code: RiskCode | None = None
-            while low <= high:
+            while low < high:
                 midpoint = high if low == 0 and high == count else (low + high + 1) // 2
                 quantity = _down(Fraction(midpoint) * Fraction(self.step), self.step)
                 try:

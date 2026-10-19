@@ -2,7 +2,7 @@ diff --git a/tests/unit/risk/test_engine_boundaries.py b/tests/unit/risk/test_en
 new file mode 100644
 --- /dev/null
 +++ b/tests/unit/risk/test_engine_boundaries.py
-@@ -0,0 +1,418 @@
+@@ -0,0 +1,433 @@
 +"""Exact R9 boundaries: independent raw fixtures, inclusive limits and refusal batches.
 +
 +Drafted against mutation run-0002. Cases exercise the public evaluator; they
@@ -19,6 +19,7 @@ new file mode 100644
 +from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 +from tests.unit.risk.input_support import NOW_UTC_NS, make_pool, make_position
 +from tests.unit.risk.support import TRADE_ID, make_limits
++from trader_domain.canonical_json import canonical_sha256
 +from trader_domain.contract_family import ContractFamily, ContractVenue
 +from trader_domain.exchange_models import MarginType
 +from trader_domain.risk_codes import RiskCode, catalogue_order
@@ -334,6 +335,20 @@ new file mode 100644
 +    case = family_case(
 +        family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100), limits=limits
 +    )
++    intent, inputs, limits, state, derived, policy = case
++    table = inputs.brackets[0]
++    table = table.model_copy(
++        update={"tiers": (table.tiers[0].model_copy(update={"max_leverage": 5}),)}
++    )
++    inputs = inputs.model_copy(update={"brackets": (table,)})
++    assert policy.guard_leverage is not None
++    policy = replace(
++        policy,
++        guard_leverage=policy.guard_leverage.model_copy(
++            update={"bracket_sha256": canonical_sha256(table.model_dump())}
++        ),
++    )
++    case = intent, inputs, limits, state, derived, policy
 +    # L=5 is the only way to fit one full unit into 20 USD of margin.
 +    # LP=(100-20)/(1-.005), rounded toward the position at the .01 tick.
 +    lp = Fraction(ceil(Fraction(80) / Fraction(".995") * 100), 100)

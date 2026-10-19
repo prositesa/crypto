@@ -6,13 +6,13 @@ Frozen SHA256 pins:
 
 | File | SHA256 |
 | --- | --- |
-| `xv_split_replay.py` | `dd7c89c9535dfe9a5497c9887379f1328e5988bb0984584608fc0d6fb7823357` |
-| `test_xv_split_replay.py` | `221fdefe80bb59a7be5c439e29f9f2a2c0932d3322536974016278e1ed3e7305` |
-| `run_local_checks.py` | `d1b2b68f3c367b702ad2d01b284399867eb4cddab8a655f530f8885bf7942875` |
+| `xv_split_replay.py` | `9bce66434ac39a5b0f9ee99a74bcded78fa210f676f8aa5bc854044f831b7d50` |
+| `test_xv_split_replay.py` | `9e0695d895f520c0a4f2fc7704ba6d2d1c83250540d0b896191e192af1c36c3c` |
+| `run_local_checks.py` | `0d42f3e042cdc2009c7020d3c24bf3d276f9e0b3dc1eb8fe5026e3b890538362` |
 | Production `../split-work/xv_tops.py` | `99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a` |
 | Genuine capture `../harness-work/xv_replay_frames.json` | `00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f` |
 
-`router_tests` independently closed review against these pins: no remaining code blocker; native 120-second and live acceptance remain pending. Root's staged Docker wrapper was also reviewed. Preserve the existing baseline harness and its original receipts.
+`router_tests` closed the original `dd7c89...` code review and reviewed the subsequent narrow 10-second selftest design before editing. Final review of the new pins is pending at this checkpoint. Native 120-second and live acceptance remain pending. Preserve the existing baseline harness and its original receipts.
 
 ## Workload and evidence
 
@@ -20,7 +20,9 @@ Two spawned production workers acknowledge readiness before the parent chooses o
 
 The harness executes actual reviewed `run_venue`, `KrakenFeed`, `WorkerSink`, `DayFile`, flusher, maintenance and production lag code against temporary output. It audits actual post-handler sequence state and FX writes, exact counts, outgoing subscriptions, worker metadata, output coverage, task failures and child exit status. Independent 10-ms sampling includes the final partial window; p99 is the maximum of these windows and actual production lag windows. Each worker must stay at or below 0.7 CPU cores and 20-ms p99. Parent reporting includes their combined CPU. CPU measurement starts after the epoch wait and includes post-interval pipeline cleanup conservatively.
 
-`docker-local-checks.json`, `docker-tests.txt` and `docker-smoke.txt` retain commands, versions, pins and results. The focused 11 Linux tests passed in 2.781 seconds. A real simultaneous two-spawn short smoke passed with 720 required/received/processed messages: BTC/ETH 204, other 11 products 516; both child exit codes zero, all 13 actual output symbols and one FX owner. This is behavior evidence with the existing explicit WebSocket API stub versioned 17.2. It does not establish installed-runtime or native arm64 performance acceptance.
+Current `docker-local-checks-10s.json`, `docker-tests-10s.txt` and `docker-smoke-10s.txt` retain commands, pins and results. All 13 focused Linux tests passed in 3.109 seconds. The actual simultaneous two-spawn 10-second smoke passed with 60,000 required/received/processed messages: BTC/ETH 31,113 and other 11 products 28,887, combined CPU 0.284 cores. Both workers wrote actual production lag rows; the new check requires at least one. The 10-second duration matches the production lag window, with all cold initialization, first snapshots, interval/terminal samples, observed maxima and CPU included. Thresholds, exact rate/deadline and all full 120-second guards remain unchanged. No prewarming was introduced.
+
+Historical `docker-local-checks.json`, `docker-tests.txt` and `docker-smoke.txt` preserve the original 11 Linux tests and 720-frame local smoke. The original native 120-ms smoke remains RED in `../native-selftest/attempt2/result.json`, as detailed in `native-failure-review.md`. None of these local API-stub behavior tests establish installed-runtime or native arm64 performance acceptance.
 
 Run the same local isolated Linux checks from the canonical project:
 
@@ -32,9 +34,9 @@ This runner uses the pinned Python 3.14 Docker image, no network, recorder/resum
 
 ## Root staging and native verification
 
-Root has staged the reviewed script byte-identically as `.cache/recorder/xv_split_replay.py`. Focused tests stay at their existing shadow path; the root-owned `.cache/sync-router/docker_split_replay_unittest.py` wrapper checks canonical/shadow byte equality for the harness, production source and capture, then runs all 11 tests from the shadow path in pinned no-network Docker. The deploy entry uses `cache/recorder/xv_split_replay.py` to `/data/recorder/xv_split_replay.py`, mode `0644`, no recorder restart, and that wrapper. Router changes use only `scripts/sync_state.py deploy`; this worker does not copy remote files.
+Root stages the newly reviewed script byte-identically as `.cache/recorder/xv_split_replay.py`. Focused tests stay at their existing shadow path; the root-owned `.cache/sync-router/docker_split_replay_unittest.py` wrapper checks canonical/shadow byte equality for the harness, production source and capture, then runs all 13 tests from the shadow path in pinned no-network Docker. The deploy entry uses `cache/recorder/xv_split_replay.py` to `/data/recorder/xv_split_replay.py`, mode `0644`, no recorder restart, and that wrapper. Router changes use only `scripts/sync_state.py deploy`; this worker does not copy remote files.
 
-The required deploy aftercheck performs the first actual native two-process short smoke with the installed WebSocket 17.2 runtime:
+The required deploy aftercheck performs an actual native two-process 10-second smoke with the installed WebSocket 17.2 runtime:
 
 ```text
 /data/recorder/venv/bin/python -I /data/recorder/xv_split_replay.py --selftest

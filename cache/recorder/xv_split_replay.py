@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE_SHA256 = "99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a"
 BUNDLE_SHA256 = "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
 RATE = 6000
+SELFTEST_SECONDS = 10
 MAJORS = "kraken-btc-eth"
 OTHER = "kraken-other"
 WORKERS = (MAJORS, OTHER)
@@ -228,6 +229,8 @@ def assess_worker(result):
         failures.append("terminal partial interval was omitted")
     if result["completed_ns"] > result["deadline_ns"] + 50_000_000 or result["started_ns"] > result["epoch_ns"] + 50_000_000:
         failures.append("common120s interval/rate not sustained")
+    if result["seconds"] >= SELFTEST_SECONDS and not result["lag_rows"]:
+        failures.append("actual production10s lag window missing")
     if result["seconds"] == 120 and (len(result["lag_rows"]) < 11 or not result["full_duration_arm64"]):
         failures.append("native arm64 production lag evidence missing")
     if result["worker"] == MAJORS and not result["index_rows"]:
@@ -495,10 +498,12 @@ def main(argv=None):
     if not math.isfinite(args.seconds) or not 0 < args.seconds <= 120:
         parser.error("duration must be finite in(0,120]")
     sys.addaudithook(deny_network)
-    result = run_group(args.production.resolve(), args.frames.resolve(), 0.12 if args.selftest else args.seconds)
+    # Match the production lag metric's10s window. Cold startup, first snapshots,
+    # every sample and all CPU/rate/p99/deadline guards remain inside the interval.
+    result = run_group(args.production.resolve(), args.frames.resolve(), SELFTEST_SECONDS if args.selftest else args.seconds)
     print(json.dumps(result, separators=(",", ":")))
     if args.selftest:
-        print("SELFTEST: " + ("PASS" if result["pipeline_pass"] else "FAIL") + " split replay: simultaneous short fixture only; native120s acceptance not established")
+        print("SELFTEST: " + ("PASS" if result["pipeline_pass"] else "FAIL") + " split replay: simultaneous10-second pipeline smoke; native120s acceptance not established")
     return 0 if result["pipeline_pass"] else 1
 
 

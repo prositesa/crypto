@@ -39,6 +39,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from trader_domain.candles import Candle, Timeframe
 from trader_domain.contract_family import SessionGroup
+from trader_domain.risk_ceilings import CeilingView, GuardFacts
 from trader_domain.risk_inputs import (
     AccountState,
     BracketTable,
@@ -78,9 +79,43 @@ class AuditWriteError(Exception):
     ``SYS.AUDIT_WRITE_FAILED`` and no reservation is made (plan task R11, INV-20)."""
 
 
+class GuardUnavailable(Exception):  # noqa: N818 - the public port name in Phase 4 amendment 8
+    """The read-only safe-box producer has no usable view (Phase 4 amendment 8).
+
+    A missing producer never supplies an invented ceiling or favorable guard snapshot.
+    This input failure does not prevent a valid safety reduction.
+    """
+
+
 # ---------------------------------------------------------------------------------------------
 # Input ports
 # ---------------------------------------------------------------------------------------------
+
+
+@runtime_checkable
+class CeilingSource(Protocol):
+    """Read his original safe-box ceiling view (Phase 4 amendment 8, R11).
+
+    This port grants no write or signing authority. The caller validates the returned
+    view's original hash, identity and time; reading it does not renew its freshness.
+    """
+
+    def ceilings(self) -> CeilingView:
+        """Return the original view, or raise GuardUnavailable when none can be read."""
+        ...
+
+
+@runtime_checkable
+class GuardFactsSource(Protocol):
+    """Read the safe box's original per-venue and global facts (amendment 8, R11).
+
+    This interface does not acknowledge an individual dispatched reservation. A sequence
+    or aggregate pending count cannot replace per-order reconciliation or coverage.
+    """
+
+    def facts(self) -> GuardFacts:
+        """Return the original facts, or raise GuardUnavailable when none can be read."""
+        ...
 
 
 @runtime_checkable

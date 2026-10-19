@@ -117,9 +117,12 @@ def main() -> int:
                 os.killpg(process.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-            # Drain/wait for the killed session before restoring source or
-            # starting another case. The outer container timeout remains a bound.
-            stdout, stderr = process.communicate()
+            # Drain/wait before any next edit. If liveness stays uncertain,
+            # abort this entire run/container rather than advance another case.
+            try:
+                stdout, stderr = process.communicate(timeout=10)
+            except subprocess.TimeoutExpired as failure:
+                raise RuntimeError("Killed pytest process group did not drain; aborting run") from failure
             result = {"exit": "timeout", "stdout": stdout, "stderr": stderr,
                       "process_group_killed_and_drained": True}
         result.update(command=argv, seconds=round(time.monotonic() - started, 6))

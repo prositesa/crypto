@@ -1,0 +1,147 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests/unit/risk/engine_support.py:3:1
+   |
+ 1 |   """Explicit one-coin R9 snapshots; no engine arithmetic supplies expected outcomes."""
+ 2 |
+ 3 | / from dataclasses import replace
+ 4 | | from decimal import Decimal
+ 5 | |
+ 6 | | from tests.safebox import samples
+ 7 | | from tests.unit.risk.input_support import NOW_UTC_NS, make_inputs, make_position
+ 8 | | from tests.unit.risk.support import TRADE_ID, make_intent, make_limits, make_method
+ 9 | | from trader_domain.canonical_json import canonical_sha256
+10 | | from trader_domain.exchange_models import PositionDirection
+11 | | from trader_domain.guard_wire import CeilingView, GlobalSteps, PositionFact, VenueSteps, decode
+12 | | from trader_domain.risk_book import BookTerms, RiskScope
+13 | | from trader_domain.risk_ceilings import (
+14 | |     PaperAccount,
+15 | |     PaperPool,
+16 | |     PaperSteps,
+17 | |     PaperVenueAccount,
+18 | |     paper_guard_snapshot,
+19 | | )
+20 | | from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived
+21 | | from trader_domain.risk_inputs import (
+22 | |     CanarySource,
+23 | |     CoinMappingFacts,
+24 | |     CoinMatch,
+25 | |     FundingSample,
+26 | |     GuardLeverageBound,
+27 | |     RiskInputs,
+28 | | )
+29 | | from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
+30 | | from trader_domain.risk_limits import RiskLimitSet
+31 | | from trader_domain.risk_state import RiskState
+32 | | from trader_domain.risk_stats import (
+33 | |     AtrEstimate,
+34 | |     CorrelationMatrix,
+35 | |     CvarModel,
+36 | |     ScenarioSet,
+37 | |     VolEstimate,
+38 | |     VolQuality,
+39 | | )
+40 | | from trader_domain.venues import VenueId
+41 | | from trader_safebox import wire
+   | |_______________________________^
+42 |
+43 |   D = Decimal
+   |
+help: Organize imports
+   |
+19 | )
+   - from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived
+20 + from trader_domain.risk_evaluate import (
+21 +     DerivedInputs,
+22 +     EvaluationPolicy,
+23 +     GatePolicy,
+24 +     InstrumentDerived,
+25 + )
+26 | from trader_domain.risk_inputs import (
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests/unit/risk/engine_support.py:20:101
+   |
+18 |     paper_guard_snapshot,
+19 | )
+20 | from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived
+   |                                                                                                     ^^
+21 | from trader_domain.risk_inputs import (
+22 |     CanarySource,
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+  --> tests/unit/risk/engine_support.py:20:41
+   |
+19 | )
+   - from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived
+20 + from trader_domain.risk_evaluate import (
+21 +     DerivedInputs,
+22 +     EvaluationPolicy,
+23 +     GatePolicy,
+24 +     InstrumentDerived,
+25 + )
+26 | from trader_domain.risk_inputs import (
+   |
+
+1 file would be reformatted, 689 files already formatted
+===== mypy: mypy --strict
+src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]
+src/trader/admin/vault/console.py:79: error: Name "msvcrt" is not defined  [name-defined]
+tests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]
+tests/unit/vault/test_windows_real.py:23: note: Error code "unreachable" not covered by "type: ignore[import-untyped]" comment
+tests/unit/vault/test_windows_real.py:67: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/vault/test_windows_real.py:189: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/vault/test_windows_real.py:211: error: Unused "type: ignore" comment  [unused-ignore]
+Found 6 errors in 2 files (checked 673 source files)
+===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 277 files, 1853 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+AR-P-04: the risk engine imports no other core package and no satellite KEPT
+AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+AR-MV: the three venue adapters do not import each other KEPT
+AR-SB-01: the safe box imports no trader package KEPT
+AR-SB-02: no trader package imports the safe box KEPT
+AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+
+Contracts: 20 kept, 0 broken.
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-19T15:24:41.957227+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 196352, "steps": {"snapshot": {"exit": 0, "seconds": 7.4, "tail": "{\"files\": 896, \"directories\": 113, \"skipped\": 0}", "files": 896, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "ruff-check": {"exit": 1, "seconds": 0.1, "tail": "32 | | from trader_domain.risk_stats import (\n33 | |     AtrEstimate,\n34 | |     CorrelationMatrix,\n35 | |     CvarModel,\n36 | |     ScenarioSet,\n37 | |     VolEstimate,\n38 | |     VolQuality,\n39 | | )\n40 | | from trader_domain.venues import VenueId\n41 | | from trader_safebox import wire\n   | |_______________________________^\n42 |\n43 |   D = Decimal\n   |\nhelp: Organize imports\n   |\n19 | )\n   - from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived\n20 + from trader_domain.risk_evaluate import (\n21 +     DerivedInputs,\n22 +     EvaluationPolicy,\n23 +     GatePolicy,\n24 +     InstrumentDerived,\n25 + )\n26 | from trader_domain.risk_inputs import (\n   |\n\nline-too-long: Line too long (102 > 100)\n  --> tests/unit/risk/engine_support.py:20:101\n   |\n18 |     paper_guard_snapshot,\n19 | )\n20 | from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived\n   |                                                                                                     ^^\n21 | from trader_domain.risk_inputs import (\n22 |     CanarySource,\n   |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option."}, "ruff-format": {"exit": 1, "seconds": 0.0, "tail": "unformatted: File would be reformatted\n  --> tests/unit/risk/engine_support.py:20:41\n   |\n19 | )\n   - from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived\n20 + from trader_domain.risk_evaluate import (\n21 +     DerivedInputs,\n22 +     EvaluationPolicy,\n23 +     GatePolicy,\n24 +     InstrumentDerived,\n25 + )\n26 | from trader_domain.risk_inputs import (\n   |\n\n1 file would be reformatted, 689 files already formatted"}, "mypy": {"exit": 1, "seconds": 3.1, "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 6 errors in 2 files (checked 673 source files)", "errors": [{"file": "src/trader/admin/vault/console.py", "line": 78, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "src/trader/admin/vault/console.py", "line": 79, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 23, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 67, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 189, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 211, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}]}, "lint-imports": {"exit": 0, "seconds": 0.4, "tail": "\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 277 files, 1853 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the three venue adapters do not import each other KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n\nContracts: 20 kept, 0 broken."}, "lock-verify": {"exit": 0, "seconds": 0.3, "tail": "lock files: OK"}}}

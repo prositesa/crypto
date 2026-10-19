@@ -183,8 +183,11 @@ def run(args) -> int:
         inner_error = None
         try:
             candidate = json.loads((output / "results.json").read_bytes())
-            if not isinstance(candidate, dict):
-                raise ValueError("Inner output is not an object")
+            if (not isinstance(candidate, dict) or candidate.get("schema") != "r10-mutation-execution-v1"
+                    or not isinstance(candidate.get("status"), str)
+                    or not isinstance(candidate.get("results"), list)
+                    or not isinstance(candidate.get("baselines"), dict)):
+                raise ValueError("Inner output lacks the required execution-report schema")
             inner = candidate
         except (OSError, ValueError) as failure:
             inner_error = str(failure)
@@ -197,14 +200,16 @@ def run(args) -> int:
                    "mutation_acceptance_complete": False}
         save(output / "host-receipt.json", receipt, exclusive=True)
     print(json.dumps({"run": str(output), "container_exit": receipt["container_exit"],
-                      "canonical_unchanged": unchanged, "inner_status": None if inner is None else inner["status"],
+                      "canonical_unchanged": unchanged, "inner_status": None if inner is None else inner.get("status"),
                       "error": error, "mutation_acceptance_complete": False}, indent=2))
     if (error or not unchanged or result is None or result.timed_out or result.exit_code not in {0, 1} or inner is None
             or not inner.get("canonical_unchanged") or not inner.get("private_original_sha256_restored")):
         return 3
-    if inner["status"] == "baseline_failed_no_mutants_run":
+    if inner.get("status") == "baseline_failed_no_mutants_run":
         return 1
     if result.exit_code != 0:
+        return 3
+    if inner.get("status") != "executed_needs_primary_oracle_review":
         return 3
     # Successful execution still needs independent primary-oracle disposition;
     # survivors/runtime/infra are never silently accepted as phase completion.

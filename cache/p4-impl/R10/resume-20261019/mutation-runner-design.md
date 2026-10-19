@@ -3,7 +3,9 @@
 Files are only in this existing ignored evidence folder. No tracked file was
 changed by the runner task. The four Python files were AST-compiled in memory;
 no prepare subcommand, image inspection, Docker container, focused baseline or
-mutant has been executed. `mutation-runner-static.json` records their hashes.
+mutant has been executed. `mutation-runner-static-repaired.json` records current
+hashes. Initial four-file bytes and evidence are verified in
+`mutation-runner-history/initial-static-0001`.
 
 The current v3 catalogue is historical after the real D2 cluster-order fix.
 Root will freeze the remaining D2/D4/P7 tests, run the authoritative gate and
@@ -40,7 +42,9 @@ explicitly partial selected run; it cannot claim complete catalogue coverage.
 ## Identity and isolation
 
 - Canonical identity means every Git tracked file plus nonignored pending
-  project file, including new tests and docs. Git fsmonitor is disabled for
+  project file, UNION all src/tests fixture bytes even when ignored, including
+  new tests and docs. Generated directories use the exact pinned gate prune
+  policy and bytecode is excluded. Git fsmonitor is disabled for
   inventory commands. Missing/linked/nonregular/submodule inputs and accidental
   credential-file inputs are errors, never an empty inventory. Ignored cache,
   generated state and .git contents are not copied. A tracked HANDOFF/docs edit
@@ -84,6 +88,11 @@ node IDs are recorded and pytest finish/exit identity must be present. Existing
 D3 subprocess tests still run 0/1/4242 without -I and assert their own private
 production module paths.
 
+Before each child, all bytecode files are removed ONLY from private `/work` and
+the zero-bytecode assertion is recorded. The child independently rejects private
+bytecode before importing source modules and after pytest. This closes stale
+same-length/same-second pyc reads that -B/dont_write_bytecode alone do not forbid.
+
 ## Honest result classification
 
 The established R9 JUnit classifier is reused unchanged. The wrapper additionally
@@ -101,6 +110,14 @@ only. Host/container timeouts preserve whatever evidence exists. A failed
 baseline returns RED1; infrastructure/source-identity problems return3. Normal
 execution returns0 only to mean the requested run finished and needs review;
 survivors are still visible. `mutation_acceptance_complete` is always false.
+
+Every command starts a new Linux process session. A per-test timeout kills its
+complete process group and drains/reaps it before restoration or a next edit;
+drain is bounded to ten seconds. Failed kill/drain aborts the entire run/container,
+never another mutant. Mutable results/import checkpoints use atomic same-directory
+replacement. Missing, malformed or incomplete inner-report data cannot suppress
+the independently written host receipt on timeout/error. Immutable artifacts keep
+exclusive creation and never overwrite an existing run's bytes.
 
 ## Scope limits and next action
 

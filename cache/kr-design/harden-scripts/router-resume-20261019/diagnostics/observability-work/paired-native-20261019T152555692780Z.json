@@ -1,0 +1,1958 @@
+{
+  "inputs": {
+    "xv_tops.py": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d",
+    "paired_callback_overhead.py": "24acd225fbfced08afbc58fb8a1bc66c74df360d9e7862306e65d31304a69bbe",
+    "websockets_callback_model.py": "58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855"
+  },
+  "stdin_sha256": "400fa7ba4c6c4e8cbba8ecf07197eddedcbc8608166121568f2894b6b9ca8737",
+  "stdin_bytes": 138011,
+  "helper_sha256": "39c58aa72cbd813162a3b5a91a60afe4bb5afad7ae2e3c95d3fd3781a6e269ab",
+  "schema": "binance-observer-native-overhead-receipt-v1",
+  "argv": [
+    "ssh",
+    "-T",
+    "-i",
+    "C:\\Users\\NSDAA\\.ssh\\trader_vps_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "--",
+    "trader@172.31.0.2",
+    "/data/recorder/venv/bin/python -I -B - --layout router"
+  ],
+  "started_rt_ns": 1792423546766338100,
+  "finished_rt_ns": 1792423555692474600,
+  "ssh_exit_code": 0,
+  "stdout": "{\"runs\":[{\"chunk_bytes\":4096,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":4096,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":696,\"largest_callback_bytes\":4096,\"max_queued_frames_after_callback\":21,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":695,\"resume_reading_calls\":695,\"unexpected_writes\":0,\"elapsed_s\":0.357494499,\"cpu_s\":0.3555998}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":696,\"median\":0.3292175,\"p99\":0.371451,\"max\":0.453863},\"callback_cpu_ms\":{\"n\":696,\"median\":0.33288,\"p99\":0.360213,\"max\":0.458547},\"due_timer_dispatch_ms\":{\"n\":696,\"median\":0.3606505,\"p99\":0.410277,\"max\":0.536875},\"due_timer_task_wake_ms\":{\"n\":696,\"median\":0.3783105,\"p99\":0.42953,\"max\":0.563942}}}},{\"chunk_bytes\":4096,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":4096,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":696,\"largest_callback_bytes\":4096,\"max_queued_frames_after_callback\":21,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":695,\"resume_reading_calls\":695,\"unexpected_writes\":0,\"elapsed_s\":0.358826449,\"cpu_s\":0.357470382}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":696,\"median\":0.334051,\"p99\":0.373063,\"max\":0.412836},\"callback_cpu_ms\":{\"n\":696,\"median\":0.337787,\"p99\":0.362026,\"max\":0.417014},\"due_timer_dispatch_ms\":{\"n\":696,\"median\":0.36545700000000003,\"p99\":0.406783,\"max\":0.467556},\"due_timer_task_wake_ms\":{\"n\":696,\"median\":0.38321700000000003,\"p99\":0.43001,\"max\":0.492902}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225277089060613,\"window_end_mono_ns\":225277538839827,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":696,\"errors\":0,\"wall_ns_sum\":227293387,\"wall_ns_max\":390424,\"wall_ns_hist_counts\":[1,0,695,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":225277198707482,\"end_mono_ns\":225277199097906,\"bytes\":4096},\"bytes_sum\":2847669,\"bytes_max\":4096,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[696,0,0,0,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":4096,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":4096,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":696,\"largest_callback_bytes\":4096,\"max_queued_frames_after_callback\":21,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":695,\"resume_reading_calls\":695,\"unexpected_writes\":0,\"elapsed_s\":0.357339941,\"cpu_s\":0.356373061}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":696,\"median\":0.3338175,\"p99\":0.374811,\"max\":0.414757},\"callback_cpu_ms\":{\"n\":696,\"median\":0.3375135,\"p99\":0.361,\"max\":0.39752},\"due_timer_dispatch_ms\":{\"n\":696,\"median\":0.364757,\"p99\":0.411184,\"max\":0.45049},\"due_timer_task_wake_ms\":{\"n\":696,\"median\":0.3823105,\"p99\":0.43089,\"max\":0.472743}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225277538928093,\"window_end_mono_ns\":225277986422833,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":696,\"errors\":0,\"wall_ns_sum\":226820519,\"wall_ns_max\":404397,\"wall_ns_hist_counts\":[1,0,695,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":225277899696980,\"end_mono_ns\":225277900101377,\"bytes\":4096},\"bytes_sum\":2847669,\"bytes_max\":4096,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[696,0,0,0,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":4096,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":4096,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":696,\"largest_callback_bytes\":4096,\"max_queued_frames_after_callback\":21,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":695,\"resume_reading_calls\":695,\"unexpected_writes\":0,\"elapsed_s\":0.353115147,\"cpu_s\":0.351591233}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":696,\"median\":0.32643049999999996,\"p99\":0.369837,\"max\":0.425237},\"callback_cpu_ms\":{\"n\":696,\"median\":0.3301265,\"p99\":0.35844,\"max\":0.38776},\"due_timer_dispatch_ms\":{\"n\":696,\"median\":0.357537,\"p99\":0.40321,\"max\":0.46061},\"due_timer_task_wake_ms\":{\"n\":696,\"median\":0.374984,\"p99\":0.429063,\"max\":0.481023}}}},{\"chunk_bytes\":16384,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":16384,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":174,\"largest_callback_bytes\":16384,\"max_queued_frames_after_callback\":80,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":174,\"resume_reading_calls\":174,\"unexpected_writes\":0,\"elapsed_s\":0.305933832,\"cpu_s\":0.305009015}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":174,\"median\":1.23979,\"p99\":1.332523,\"max\":1.339322},\"callback_cpu_ms\":{\"n\":174,\"median\":1.2429935,\"p99\":1.296441,\"max\":1.317347},\"due_timer_dispatch_ms\":{\"n\":174,\"median\":1.2744095,\"p99\":1.366203,\"max\":1.373402},\"due_timer_task_wake_ms\":{\"n\":174,\"median\":1.2943224999999998,\"p99\":1.388736,\"max\":1.391509}}}},{\"chunk_bytes\":16384,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":16384,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":174,\"largest_callback_bytes\":16384,\"max_queued_frames_after_callback\":80,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":174,\"resume_reading_calls\":174,\"unexpected_writes\":0,\"elapsed_s\":0.31210609,\"cpu_s\":0.310626394}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":174,\"median\":1.2574494999999999,\"p99\":1.418815,\"max\":1.74056},\"callback_cpu_ms\":{\"n\":174,\"median\":1.260607,\"p99\":1.399599,\"max\":1.414053},\"due_timer_dispatch_ms\":{\"n\":174,\"median\":1.2926495,\"p99\":1.482388,\"max\":1.786519},\"due_timer_task_wake_ms\":{\"n\":174,\"median\":1.3123225,\"p99\":1.504827,\"max\":1.811732}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225278825252014,\"window_end_mono_ns\":225279226785241,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":174,\"errors\":0,\"wall_ns_sum\":219815065,\"wall_ns_max\":1725093,\"wall_ns_hist_counts\":[0,0,0,0,174,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":225279101122473,\"end_mono_ns\":225279102847566,\"bytes\":16384},\"bytes_sum\":2847669,\"bytes_max\":16384,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[0,174,0,0,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":16384,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":16384,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":174,\"largest_callback_bytes\":16384,\"max_queued_frames_after_callback\":80,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":174,\"resume_reading_calls\":174,\"unexpected_writes\":0,\"elapsed_s\":0.309966373,\"cpu_s\":0.30915541}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":174,\"median\":1.2599835000000001,\"p99\":1.346643,\"max\":1.370215},\"callback_cpu_ms\":{\"n\":174,\"median\":1.2632735,\"p99\":1.331186,\"max\":1.37432},\"due_timer_dispatch_ms\":{\"n\":174,\"median\":1.2945630000000001,\"p99\":1.388455,\"max\":1.425255},\"due_timer_task_wake_ms\":{\"n\":174,\"median\":1.3133295,\"p99\":1.409722,\"max\":1.449922}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225279226849161,\"window_end_mono_ns\":225279627572288,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":174,\"errors\":0,\"wall_ns_sum\":218302996,\"wall_ns_max\":1353976,\"wall_ns_hist_counts\":[0,0,0,0,174,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":225279302801646,\"end_mono_ns\":225279304155622,\"bytes\":16384},\"bytes_sum\":2847669,\"bytes_max\":16384,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[0,174,0,0,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":16384,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":16384,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":174,\"largest_callback_bytes\":16384,\"max_queued_frames_after_callback\":80,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":174,\"resume_reading_calls\":174,\"unexpected_writes\":0,\"elapsed_s\":0.307913336,\"cpu_s\":0.307097893}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":174,\"median\":1.2466035,\"p99\":1.328296,\"max\":1.347029},\"callback_cpu_ms\":{\"n\":174,\"median\":1.2492135000000002,\"p99\":1.317027,\"max\":1.332347},\"due_timer_dispatch_ms\":{\"n\":174,\"median\":1.280063,\"p99\":1.380603,\"max\":1.388708},\"due_timer_task_wake_ms\":{\"n\":174,\"median\":1.2986425000000001,\"p99\":1.403029,\"max\":1.410095}}}},{\"chunk_bytes\":65536,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":65536,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":44,\"largest_callback_bytes\":65536,\"max_queued_frames_after_callback\":319,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":44,\"resume_reading_calls\":44,\"unexpected_writes\":0,\"elapsed_s\":0.296626093,\"cpu_s\":0.295847571}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":44,\"median\":4.9321275,\"p99\":5.220079,\"max\":5.220079},\"callback_cpu_ms\":{\"n\":44,\"median\":4.926454,\"p99\":5.178093,\"max\":5.178093},\"due_timer_dispatch_ms\":{\"n\":44,\"median\":4.979487,\"p99\":5.281384,\"max\":5.281384},\"due_timer_task_wake_ms\":{\"n\":44,\"median\":5.0012865,\"p99\":5.307384,\"max\":5.307384}}}},{\"chunk_bytes\":65536,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":65536,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":44,\"largest_callback_bytes\":65536,\"max_queued_frames_after_callback\":319,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":44,\"resume_reading_calls\":44,\"unexpected_writes\":0,\"elapsed_s\":0.298989074,\"cpu_s\":0.298099701}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":44,\"median\":4.97378,\"p99\":5.108599,\"max\":5.108599},\"callback_cpu_ms\":{\"n\":44,\"median\":4.9589125,\"p99\":5.082893,\"max\":5.082893},\"due_timer_dispatch_ms\":{\"n\":44,\"median\":5.01892,\"p99\":5.167026,\"max\":5.167026},\"due_timer_task_wake_ms\":{\"n\":44,\"median\":5.042533000000001,\"p99\":5.192212,\"max\":5.192212}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225280412250396,\"window_end_mono_ns\":225280800780714,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":44,\"errors\":0,\"wall_ns_sum\":215851248,\"wall_ns_max\":5090705,\"wall_ns_hist_counts\":[0,0,0,0,0,33,11,0,0,0,0],\"slowest\":{\"start_mono_ns\":225280487549527,\"end_mono_ns\":225280492640232,\"bytes\":65536},\"bytes_sum\":2847669,\"bytes_max\":65536,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[0,0,44,0,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":65536,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":65536,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":44,\"largest_callback_bytes\":65536,\"max_queued_frames_after_callback\":319,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":44,\"resume_reading_calls\":44,\"unexpected_writes\":0,\"elapsed_s\":0.303647383,\"cpu_s\":0.302401651}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":44,\"median\":5.0336865,\"p99\":5.221238,\"max\":5.221238},\"callback_cpu_ms\":{\"n\":44,\"median\":5.030353,\"p99\":5.194946,\"max\":5.194946},\"due_timer_dispatch_ms\":{\"n\":44,\"median\":5.0834725,\"p99\":5.278011,\"max\":5.278011},\"due_timer_task_wake_ms\":{\"n\":44,\"median\":5.1068525000000005,\"p99\":5.301984,\"max\":5.301984}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225280800844606,\"window_end_mono_ns\":225281194701708,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":44,\"errors\":0,\"wall_ns_sum\":218823624,\"wall_ns_max\":5204052,\"wall_ns_hist_counts\":[0,0,0,0,0,17,27,0,0,0,0],\"slowest\":{\"start_mono_ns\":225281044103233,\"end_mono_ns\":225281049307285,\"bytes\":65536},\"bytes_sum\":2847669,\"bytes_max\":65536,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[0,0,44,0,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":65536,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":65536,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":44,\"largest_callback_bytes\":65536,\"max_queued_frames_after_callback\":319,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":44,\"resume_reading_calls\":44,\"unexpected_writes\":0,\"elapsed_s\":0.299601669,\"cpu_s\":0.298337253}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":44,\"median\":4.9762465,\"p99\":5.229292,\"max\":5.229292},\"callback_cpu_ms\":{\"n\":44,\"median\":4.967654,\"p99\":5.203879,\"max\":5.203879},\"due_timer_dispatch_ms\":{\"n\":44,\"median\":5.027573,\"p99\":5.292024,\"max\":5.292024},\"due_timer_task_wake_ms\":{\"n\":44,\"median\":5.0507065,\"p99\":5.318037,\"max\":5.318037}}}},{\"chunk_bytes\":262144,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":262144,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":11,\"largest_callback_bytes\":262144,\"max_queued_frames_after_callback\":1270,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":11,\"resume_reading_calls\":11,\"unexpected_writes\":0,\"elapsed_s\":0.303492718,\"cpu_s\":0.301460737}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":11,\"median\":20.135706,\"p99\":20.405023,\"max\":20.405023},\"callback_cpu_ms\":{\"n\":11,\"median\":20.029573,\"p99\":20.283347,\"max\":20.283347},\"due_timer_dispatch_ms\":{\"n\":11,\"median\":20.201745,\"p99\":20.471236,\"max\":20.471236},\"due_timer_task_wake_ms\":{\"n\":11,\"median\":20.229784,\"p99\":20.498809,\"max\":20.498809}}}},{\"chunk_bytes\":262144,\"trial\":0,\"order\":[\"base\",\"observed\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":262144,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":11,\"largest_callback_bytes\":262144,\"max_queued_frames_after_callback\":1270,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":11,\"resume_reading_calls\":11,\"unexpected_writes\":0,\"elapsed_s\":0.301843105,\"cpu_s\":0.300804826}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":11,\"median\":20.091039,\"p99\":20.243345,\"max\":20.243345},\"callback_cpu_ms\":{\"n\":11,\"median\":20.044627,\"p99\":20.116948,\"max\":20.116948},\"due_timer_dispatch_ms\":{\"n\":11,\"median\":20.153212,\"p99\":20.306878,\"max\":20.306878},\"due_timer_task_wake_ms\":{\"n\":11,\"median\":20.179039,\"p99\":20.334704,\"max\":20.334704}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225281982295646,\"window_end_mono_ns\":225282374545201,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":11,\"errors\":0,\"wall_ns_sum\":217901535,\"wall_ns_max\":20221518,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,5,6,0,0],\"slowest\":{\"start_mono_ns\":225282086445573,\"end_mono_ns\":225282106667091,\"bytes\":262144},\"bytes_sum\":2847669,\"bytes_max\":262144,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[0,0,0,11,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":262144,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"observed\",\"result\":{\"model_chunk_bytes\":262144,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":11,\"largest_callback_bytes\":262144,\"max_queued_frames_after_callback\":1270,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":11,\"resume_reading_calls\":11,\"unexpected_writes\":0,\"elapsed_s\":0.300341184,\"cpu_s\":0.298953074}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":11,\"median\":19.924081,\"p99\":20.206572,\"max\":20.206572},\"callback_cpu_ms\":{\"n\":11,\"median\":19.863119,\"p99\":20.094815,\"max\":20.094815},\"due_timer_dispatch_ms\":{\"n\":11,\"median\":19.987147,\"p99\":20.282931,\"max\":20.282931},\"due_timer_task_wake_ms\":{\"n\":11,\"median\":20.013293,\"p99\":20.309877,\"max\":20.309877}},\"observation\":{\"version\":1,\"window_index\":0,\"window_start_mono_ns\":225282374609360,\"window_end_mono_ns\":225282766095148,\"first_window_includes_initialization_prefix\":true,\"valid\":true,\"diag_errors\":0,\"bytes_hist_upper_edges\":[4096,16384,65536,262144],\"wall_ns_hist_upper_edges\":[100000,250000,500000,1000000,2000000,5000000,10000000,20000000,50000000,100000000],\"callback\":{\"calls\":11,\"errors\":0,\"wall_ns_sum\":216649546,\"wall_ns_max\":20184092,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,6,5,0,0],\"slowest\":{\"start_mono_ns\":225282507471311,\"end_mono_ns\":225282527655403,\"bytes\":262144},\"bytes_sum\":2847669,\"bytes_max\":262144,\"response_absent_at_entry_calls\":0,\"bytes_hist_counts\":[0,0,0,11,0]},\"flusher\":{\"calls\":0,\"errors\":0,\"wall_ns_sum\":0,\"wall_ns_max\":0,\"wall_ns_hist_counts\":[0,0,0,0,0,0,0,0,0,0,0],\"slowest\":{\"start_mono_ns\":null,\"end_mono_ns\":null,\"error\":false}},\"receivedtops\":{\"BTCUSDT\":0,\"ETHUSDT\":0,\"ZECUSDT\":0,\"SOLUSDT\":0,\"XRPUSDT\":0,\"NEARUSDT\":0,\"HYPEUSDT\":0,\"DOGEUSDT\":0,\"STRKUSDT\":0,\"LINKUSDT\":0,\"BNBUSDT\":0,\"TAOUSDT\":0,\"ADAUSDT\":0},\"unexpected_top_symbol_calls\":0}}},{\"chunk_bytes\":262144,\"trial\":1,\"order\":[\"observed\",\"base\"],\"kind\":\"base\",\"result\":{\"model_chunk_bytes\":262144,\"wire_bytes\":2847669,\"wire_sha256\":\"3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f\",\"payload_sequence_sha256\":\"ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362\",\"trials\":[{\"iteration\":0,\"frames_expected\":13781,\"frames_received\":13781,\"payload_order_exact\":true,\"callbacks\":11,\"largest_callback_bytes\":262144,\"max_queued_frames_after_callback\":1270,\"queue_high\":16,\"queue_low\":4,\"pause_reading_calls\":11,\"resume_reading_calls\":11,\"unexpected_writes\":0,\"elapsed_s\":0.297885763,\"cpu_s\":0.297069522}],\"statistics_ms\":{\"callback_wall_ms\":{\"n\":11,\"median\":19.818362,\"p99\":20.062999,\"max\":20.062999},\"callback_cpu_ms\":{\"n\":11,\"median\":19.78044,\"p99\":19.960334,\"max\":19.960334},\"due_timer_dispatch_ms\":{\"n\":11,\"median\":19.880334,\"p99\":20.127399,\"max\":20.127399},\"due_timer_task_wake_ms\":{\"n\":11,\"median\":19.906,\"p99\":20.154265,\"max\":20.154265}}}}],\"summary\":[{\"chunk_bytes\":4096,\"mean_trial_cpu_s\":{\"base\":0.3535955165,\"observed\":0.3569217215},\"mean_cpu_difference_s\":0.0033262050000000265,\"observed_over_base_cpu_ratio\":1.0094068076227998},{\"chunk_bytes\":16384,\"mean_trial_cpu_s\":{\"base\":0.306053454,\"observed\":0.309890902},\"mean_cpu_difference_s\":0.003837448000000021,\"observed_over_base_cpu_ratio\":1.0125384894365546},{\"chunk_bytes\":65536,\"mean_trial_cpu_s\":{\"base\":0.29709241200000003,\"observed\":0.300250676},\"mean_cpu_difference_s\":0.003158263999999966,\"observed_over_base_cpu_ratio\":1.0106305778014955},{\"chunk_bytes\":262144,\"mean_trial_cpu_s\":{\"base\":0.29926512949999995,\"observed\":0.29987895},\"mean_cpu_difference_s\":0.0006138205000000285,\"observed_over_base_cpu_ratio\":1.002051092624876}],\"schema\":\"binance-observer-paired-callback-model-v1\",\"started_rt_ns\":1792423548481102807,\"finished_rt_ns\":1792423554998283646,\"python\":\"3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]\",\"machine\":\"aarch64\",\"candidate_source_sha256\":\"1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d\",\"baseline_runtime_source_sha256\":\"11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a\",\"callback_model_sha256\":\"58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855\",\"frame_bundle_sha256\":\"00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f\",\"loaded_websockets_modules\":{\"websockets\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/__init__.py\",\"bytes\":7450,\"sha256\":\"ce6042263ec421ae99244403a787487739dfcc025403c756e35fa3ec49be4034\"},\"websockets.asyncio\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/__init__.py\",\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"websockets.asyncio.client\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/client.py\",\"bytes\":30666,\"sha256\":\"581192ec6ae3781ac4968b6ec38e64502ff1acfe38f72ba2a7d4c2066d7216b1\"},\"websockets.asyncio.connection\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py\",\"bytes\":49740,\"sha256\":\"f2eb6ad56371fab33839a7ad2694e4b5610bea839bf92ae1f76e6d0a63f1e346\"},\"websockets.asyncio.messages\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/messages.py\",\"bytes\":11096,\"sha256\":\"bc13ddf7722e2f72c4d0e4b179a202223cefca886de7792687efd9868f9b1b35\"},\"websockets.client\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/client.py\",\"bytes\":16140,\"sha256\":\"eaf4e66220a92297bc794adc98494e63ea0aae21fa394c72a7e846a535af3cc7\"},\"websockets.datastructures\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/datastructures.py\",\"bytes\":7238,\"sha256\":\"5c64efbe015d6527af355fd3ebe2e8f83c66d951f125c80a9789750cd43a7d4f\"},\"websockets.exceptions\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/exceptions.py\",\"bytes\":14308,\"sha256\":\"b69d3f132a907ddec260d3879b102278e1fc11df4f49016dd7c7be0ae45e4ce6\"},\"websockets.extensions\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/extensions/__init__.py\",\"bytes\":98,\"sha256\":\"42466cc5a255965552a75ba1743e6e3c689b75bc7fd3dd46ad555f4b92d7729c\"},\"websockets.extensions.base\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/extensions/base.py\",\"bytes\":2903,\"sha256\":\"24d7f2939e370bb56e3c7d103a86e2a8aa06af38c920b8deeaccf920bbce3e5e\"},\"websockets.extensions.permessage_deflate\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/extensions/permessage_deflate.py\",\"bytes\":26569,\"sha256\":\"d97d5fdd3e47b8e4176d89e61d7f8c937ab5b76d67f94fc585f8d2ea81c189bc\"},\"websockets.frames\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/frames.py\",\"bytes\":17486,\"sha256\":\"62cb106e8c23dbadf19bb5e74006a18dc4650381ddcb5592058b61b1fc7c10fb\"},\"websockets.headers\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/headers.py\",\"bytes\":16046,\"sha256\":\"c909cf963559c15d7f57ea4e49128d2c6feef36ef0142d61ef671c8a88dc43c3\"},\"websockets.http11\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/http11.py\",\"bytes\":18245,\"sha256\":\"b4b56e36f3400f0b7c775ba2e4a305299099313b49e82a9766f7a880b68f6dfd\"},\"websockets.imports\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/imports.py\",\"bytes\":2795,\"sha256\":\"4ff07d4d4987a1c78a310f8f36985d410007d97771031c1240d790120a882e41\"},\"websockets.protocol\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/protocol.py\",\"bytes\":27204,\"sha256\":\"dc7b8204c2d324cc69f491dde49301aad4c5f384ac636f62b871f4cb39ee0ff4\"},\"websockets.proxy\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/proxy.py\",\"bytes\":4904,\"sha256\":\"83276f75aa0972dc7219166e91dd6f2a29aec65e046214f579ef5a3c7aa39193\"},\"websockets.speedups\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/speedups.cpython-314-aarch64-linux-gnu.so\",\"bytes\":224288,\"sha256\":\"8766dcd238faac567e94defefb07510b19750a48585f756b750c058f82439f08\"},\"websockets.streams\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/streams.py\",\"bytes\":4610,\"sha256\":\"ac9ac33522fd872dc42587353c51e3631e2b75dd6f10b0ae6b40b074588737ff\"},\"websockets.typing\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/typing.py\",\"bytes\":1840,\"sha256\":\"72ef3d9ff5d05e7a3f83da8fa459a12db6f39c4f8c2956b3500a30b36bb926a5\"},\"websockets.uri\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/uri.py\",\"bytes\":3068,\"sha256\":\"4cd1600ef343a207c44b0fbbf17f140e487da49174dda7be76e8eda7113c04eb\"},\"websockets.utils\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/utils.py\",\"bytes\":2022,\"sha256\":\"59db6c876a908872eb5d40449e9dcb6ad30b253663076084adb78e16fadd5ef1\"},\"websockets.version\":{\"file\":\"/data/recorder/venv/lib/python3.14/site-packages/websockets/version.py\",\"bytes\":3202,\"sha256\":\"15757e2221681ad967e40fe2e5a612a46bdb4c11a25948114aca2ba4dbfcde1a\"}},\"scope\":\"Two paired AB/BA trials per four modelled4/16/64/256KiB chunks; genuine13781frames per run, original base17.2 callback versus observed delegate. No live socket/network/TLS/file writes.\",\"limitations\":[\"Chunk sizes are modeled; no actual live callback distribution or causal attribution.\",\"Measurement harness timer/recv overhead is shared by both arms; two pairs are not a statistical overhead guarantee.\",\"The model exercises observation callback counters, not the extra receivedtops/flusher/lag JSON costs.\",\"Nativepaced and live validation remain required, with original .7core/20ms thresholds.\"]}\n",
+  "stderr": "",
+  "remote": {
+    "runs": [
+      {
+        "chunk_bytes": 4096,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 4096,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 696,
+              "largest_callback_bytes": 4096,
+              "max_queued_frames_after_callback": 21,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 695,
+              "resume_reading_calls": 695,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.357494499,
+              "cpu_s": 0.3555998
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 696,
+              "median": 0.3292175,
+              "p99": 0.371451,
+              "max": 0.453863
+            },
+            "callback_cpu_ms": {
+              "n": 696,
+              "median": 0.33288,
+              "p99": 0.360213,
+              "max": 0.458547
+            },
+            "due_timer_dispatch_ms": {
+              "n": 696,
+              "median": 0.3606505,
+              "p99": 0.410277,
+              "max": 0.536875
+            },
+            "due_timer_task_wake_ms": {
+              "n": 696,
+              "median": 0.3783105,
+              "p99": 0.42953,
+              "max": 0.563942
+            }
+          }
+        }
+      },
+      {
+        "chunk_bytes": 4096,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 4096,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 696,
+              "largest_callback_bytes": 4096,
+              "max_queued_frames_after_callback": 21,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 695,
+              "resume_reading_calls": 695,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.358826449,
+              "cpu_s": 0.357470382
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 696,
+              "median": 0.334051,
+              "p99": 0.373063,
+              "max": 0.412836
+            },
+            "callback_cpu_ms": {
+              "n": 696,
+              "median": 0.337787,
+              "p99": 0.362026,
+              "max": 0.417014
+            },
+            "due_timer_dispatch_ms": {
+              "n": 696,
+              "median": 0.36545700000000003,
+              "p99": 0.406783,
+              "max": 0.467556
+            },
+            "due_timer_task_wake_ms": {
+              "n": 696,
+              "median": 0.38321700000000003,
+              "p99": 0.43001,
+              "max": 0.492902
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225277089060613,
+            "window_end_mono_ns": 225277538839827,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 696,
+              "errors": 0,
+              "wall_ns_sum": 227293387,
+              "wall_ns_max": 390424,
+              "wall_ns_hist_counts": [
+                1,
+                0,
+                695,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225277198707482,
+                "end_mono_ns": 225277199097906,
+                "bytes": 4096
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 4096,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                696,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 4096,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 4096,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 696,
+              "largest_callback_bytes": 4096,
+              "max_queued_frames_after_callback": 21,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 695,
+              "resume_reading_calls": 695,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.357339941,
+              "cpu_s": 0.356373061
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 696,
+              "median": 0.3338175,
+              "p99": 0.374811,
+              "max": 0.414757
+            },
+            "callback_cpu_ms": {
+              "n": 696,
+              "median": 0.3375135,
+              "p99": 0.361,
+              "max": 0.39752
+            },
+            "due_timer_dispatch_ms": {
+              "n": 696,
+              "median": 0.364757,
+              "p99": 0.411184,
+              "max": 0.45049
+            },
+            "due_timer_task_wake_ms": {
+              "n": 696,
+              "median": 0.3823105,
+              "p99": 0.43089,
+              "max": 0.472743
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225277538928093,
+            "window_end_mono_ns": 225277986422833,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 696,
+              "errors": 0,
+              "wall_ns_sum": 226820519,
+              "wall_ns_max": 404397,
+              "wall_ns_hist_counts": [
+                1,
+                0,
+                695,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225277899696980,
+                "end_mono_ns": 225277900101377,
+                "bytes": 4096
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 4096,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                696,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 4096,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 4096,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 696,
+              "largest_callback_bytes": 4096,
+              "max_queued_frames_after_callback": 21,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 695,
+              "resume_reading_calls": 695,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.353115147,
+              "cpu_s": 0.351591233
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 696,
+              "median": 0.32643049999999996,
+              "p99": 0.369837,
+              "max": 0.425237
+            },
+            "callback_cpu_ms": {
+              "n": 696,
+              "median": 0.3301265,
+              "p99": 0.35844,
+              "max": 0.38776
+            },
+            "due_timer_dispatch_ms": {
+              "n": 696,
+              "median": 0.357537,
+              "p99": 0.40321,
+              "max": 0.46061
+            },
+            "due_timer_task_wake_ms": {
+              "n": 696,
+              "median": 0.374984,
+              "p99": 0.429063,
+              "max": 0.481023
+            }
+          }
+        }
+      },
+      {
+        "chunk_bytes": 16384,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 16384,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 174,
+              "largest_callback_bytes": 16384,
+              "max_queued_frames_after_callback": 80,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 174,
+              "resume_reading_calls": 174,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.305933832,
+              "cpu_s": 0.305009015
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 174,
+              "median": 1.23979,
+              "p99": 1.332523,
+              "max": 1.339322
+            },
+            "callback_cpu_ms": {
+              "n": 174,
+              "median": 1.2429935,
+              "p99": 1.296441,
+              "max": 1.317347
+            },
+            "due_timer_dispatch_ms": {
+              "n": 174,
+              "median": 1.2744095,
+              "p99": 1.366203,
+              "max": 1.373402
+            },
+            "due_timer_task_wake_ms": {
+              "n": 174,
+              "median": 1.2943224999999998,
+              "p99": 1.388736,
+              "max": 1.391509
+            }
+          }
+        }
+      },
+      {
+        "chunk_bytes": 16384,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 16384,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 174,
+              "largest_callback_bytes": 16384,
+              "max_queued_frames_after_callback": 80,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 174,
+              "resume_reading_calls": 174,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.31210609,
+              "cpu_s": 0.310626394
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 174,
+              "median": 1.2574494999999999,
+              "p99": 1.418815,
+              "max": 1.74056
+            },
+            "callback_cpu_ms": {
+              "n": 174,
+              "median": 1.260607,
+              "p99": 1.399599,
+              "max": 1.414053
+            },
+            "due_timer_dispatch_ms": {
+              "n": 174,
+              "median": 1.2926495,
+              "p99": 1.482388,
+              "max": 1.786519
+            },
+            "due_timer_task_wake_ms": {
+              "n": 174,
+              "median": 1.3123225,
+              "p99": 1.504827,
+              "max": 1.811732
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225278825252014,
+            "window_end_mono_ns": 225279226785241,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 174,
+              "errors": 0,
+              "wall_ns_sum": 219815065,
+              "wall_ns_max": 1725093,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                174,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225279101122473,
+                "end_mono_ns": 225279102847566,
+                "bytes": 16384
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 16384,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                0,
+                174,
+                0,
+                0,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 16384,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 16384,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 174,
+              "largest_callback_bytes": 16384,
+              "max_queued_frames_after_callback": 80,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 174,
+              "resume_reading_calls": 174,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.309966373,
+              "cpu_s": 0.30915541
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 174,
+              "median": 1.2599835000000001,
+              "p99": 1.346643,
+              "max": 1.370215
+            },
+            "callback_cpu_ms": {
+              "n": 174,
+              "median": 1.2632735,
+              "p99": 1.331186,
+              "max": 1.37432
+            },
+            "due_timer_dispatch_ms": {
+              "n": 174,
+              "median": 1.2945630000000001,
+              "p99": 1.388455,
+              "max": 1.425255
+            },
+            "due_timer_task_wake_ms": {
+              "n": 174,
+              "median": 1.3133295,
+              "p99": 1.409722,
+              "max": 1.449922
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225279226849161,
+            "window_end_mono_ns": 225279627572288,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 174,
+              "errors": 0,
+              "wall_ns_sum": 218302996,
+              "wall_ns_max": 1353976,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                174,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225279302801646,
+                "end_mono_ns": 225279304155622,
+                "bytes": 16384
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 16384,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                0,
+                174,
+                0,
+                0,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 16384,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 16384,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 174,
+              "largest_callback_bytes": 16384,
+              "max_queued_frames_after_callback": 80,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 174,
+              "resume_reading_calls": 174,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.307913336,
+              "cpu_s": 0.307097893
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 174,
+              "median": 1.2466035,
+              "p99": 1.328296,
+              "max": 1.347029
+            },
+            "callback_cpu_ms": {
+              "n": 174,
+              "median": 1.2492135000000002,
+              "p99": 1.317027,
+              "max": 1.332347
+            },
+            "due_timer_dispatch_ms": {
+              "n": 174,
+              "median": 1.280063,
+              "p99": 1.380603,
+              "max": 1.388708
+            },
+            "due_timer_task_wake_ms": {
+              "n": 174,
+              "median": 1.2986425000000001,
+              "p99": 1.403029,
+              "max": 1.410095
+            }
+          }
+        }
+      },
+      {
+        "chunk_bytes": 65536,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 65536,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 44,
+              "largest_callback_bytes": 65536,
+              "max_queued_frames_after_callback": 319,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 44,
+              "resume_reading_calls": 44,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.296626093,
+              "cpu_s": 0.295847571
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 44,
+              "median": 4.9321275,
+              "p99": 5.220079,
+              "max": 5.220079
+            },
+            "callback_cpu_ms": {
+              "n": 44,
+              "median": 4.926454,
+              "p99": 5.178093,
+              "max": 5.178093
+            },
+            "due_timer_dispatch_ms": {
+              "n": 44,
+              "median": 4.979487,
+              "p99": 5.281384,
+              "max": 5.281384
+            },
+            "due_timer_task_wake_ms": {
+              "n": 44,
+              "median": 5.0012865,
+              "p99": 5.307384,
+              "max": 5.307384
+            }
+          }
+        }
+      },
+      {
+        "chunk_bytes": 65536,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 65536,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 44,
+              "largest_callback_bytes": 65536,
+              "max_queued_frames_after_callback": 319,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 44,
+              "resume_reading_calls": 44,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.298989074,
+              "cpu_s": 0.298099701
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 44,
+              "median": 4.97378,
+              "p99": 5.108599,
+              "max": 5.108599
+            },
+            "callback_cpu_ms": {
+              "n": 44,
+              "median": 4.9589125,
+              "p99": 5.082893,
+              "max": 5.082893
+            },
+            "due_timer_dispatch_ms": {
+              "n": 44,
+              "median": 5.01892,
+              "p99": 5.167026,
+              "max": 5.167026
+            },
+            "due_timer_task_wake_ms": {
+              "n": 44,
+              "median": 5.042533000000001,
+              "p99": 5.192212,
+              "max": 5.192212
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225280412250396,
+            "window_end_mono_ns": 225280800780714,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 44,
+              "errors": 0,
+              "wall_ns_sum": 215851248,
+              "wall_ns_max": 5090705,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                33,
+                11,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225280487549527,
+                "end_mono_ns": 225280492640232,
+                "bytes": 65536
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 65536,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                0,
+                0,
+                44,
+                0,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 65536,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 65536,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 44,
+              "largest_callback_bytes": 65536,
+              "max_queued_frames_after_callback": 319,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 44,
+              "resume_reading_calls": 44,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.303647383,
+              "cpu_s": 0.302401651
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 44,
+              "median": 5.0336865,
+              "p99": 5.221238,
+              "max": 5.221238
+            },
+            "callback_cpu_ms": {
+              "n": 44,
+              "median": 5.030353,
+              "p99": 5.194946,
+              "max": 5.194946
+            },
+            "due_timer_dispatch_ms": {
+              "n": 44,
+              "median": 5.0834725,
+              "p99": 5.278011,
+              "max": 5.278011
+            },
+            "due_timer_task_wake_ms": {
+              "n": 44,
+              "median": 5.1068525000000005,
+              "p99": 5.301984,
+              "max": 5.301984
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225280800844606,
+            "window_end_mono_ns": 225281194701708,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 44,
+              "errors": 0,
+              "wall_ns_sum": 218823624,
+              "wall_ns_max": 5204052,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                17,
+                27,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225281044103233,
+                "end_mono_ns": 225281049307285,
+                "bytes": 65536
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 65536,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                0,
+                0,
+                44,
+                0,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 65536,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 65536,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 44,
+              "largest_callback_bytes": 65536,
+              "max_queued_frames_after_callback": 319,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 44,
+              "resume_reading_calls": 44,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.299601669,
+              "cpu_s": 0.298337253
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 44,
+              "median": 4.9762465,
+              "p99": 5.229292,
+              "max": 5.229292
+            },
+            "callback_cpu_ms": {
+              "n": 44,
+              "median": 4.967654,
+              "p99": 5.203879,
+              "max": 5.203879
+            },
+            "due_timer_dispatch_ms": {
+              "n": 44,
+              "median": 5.027573,
+              "p99": 5.292024,
+              "max": 5.292024
+            },
+            "due_timer_task_wake_ms": {
+              "n": 44,
+              "median": 5.0507065,
+              "p99": 5.318037,
+              "max": 5.318037
+            }
+          }
+        }
+      },
+      {
+        "chunk_bytes": 262144,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 262144,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 11,
+              "largest_callback_bytes": 262144,
+              "max_queued_frames_after_callback": 1270,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 11,
+              "resume_reading_calls": 11,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.303492718,
+              "cpu_s": 0.301460737
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 11,
+              "median": 20.135706,
+              "p99": 20.405023,
+              "max": 20.405023
+            },
+            "callback_cpu_ms": {
+              "n": 11,
+              "median": 20.029573,
+              "p99": 20.283347,
+              "max": 20.283347
+            },
+            "due_timer_dispatch_ms": {
+              "n": 11,
+              "median": 20.201745,
+              "p99": 20.471236,
+              "max": 20.471236
+            },
+            "due_timer_task_wake_ms": {
+              "n": 11,
+              "median": 20.229784,
+              "p99": 20.498809,
+              "max": 20.498809
+            }
+          }
+        }
+      },
+      {
+        "chunk_bytes": 262144,
+        "trial": 0,
+        "order": [
+          "base",
+          "observed"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 262144,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 11,
+              "largest_callback_bytes": 262144,
+              "max_queued_frames_after_callback": 1270,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 11,
+              "resume_reading_calls": 11,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.301843105,
+              "cpu_s": 0.300804826
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 11,
+              "median": 20.091039,
+              "p99": 20.243345,
+              "max": 20.243345
+            },
+            "callback_cpu_ms": {
+              "n": 11,
+              "median": 20.044627,
+              "p99": 20.116948,
+              "max": 20.116948
+            },
+            "due_timer_dispatch_ms": {
+              "n": 11,
+              "median": 20.153212,
+              "p99": 20.306878,
+              "max": 20.306878
+            },
+            "due_timer_task_wake_ms": {
+              "n": 11,
+              "median": 20.179039,
+              "p99": 20.334704,
+              "max": 20.334704
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225281982295646,
+            "window_end_mono_ns": 225282374545201,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 11,
+              "errors": 0,
+              "wall_ns_sum": 217901535,
+              "wall_ns_max": 20221518,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                6,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225282086445573,
+                "end_mono_ns": 225282106667091,
+                "bytes": 262144
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 262144,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                0,
+                0,
+                0,
+                11,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 262144,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "observed",
+        "result": {
+          "model_chunk_bytes": 262144,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 11,
+              "largest_callback_bytes": 262144,
+              "max_queued_frames_after_callback": 1270,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 11,
+              "resume_reading_calls": 11,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.300341184,
+              "cpu_s": 0.298953074
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 11,
+              "median": 19.924081,
+              "p99": 20.206572,
+              "max": 20.206572
+            },
+            "callback_cpu_ms": {
+              "n": 11,
+              "median": 19.863119,
+              "p99": 20.094815,
+              "max": 20.094815
+            },
+            "due_timer_dispatch_ms": {
+              "n": 11,
+              "median": 19.987147,
+              "p99": 20.282931,
+              "max": 20.282931
+            },
+            "due_timer_task_wake_ms": {
+              "n": 11,
+              "median": 20.013293,
+              "p99": 20.309877,
+              "max": 20.309877
+            }
+          },
+          "observation": {
+            "version": 1,
+            "window_index": 0,
+            "window_start_mono_ns": 225282374609360,
+            "window_end_mono_ns": 225282766095148,
+            "first_window_includes_initialization_prefix": true,
+            "valid": true,
+            "diag_errors": 0,
+            "bytes_hist_upper_edges": [
+              4096,
+              16384,
+              65536,
+              262144
+            ],
+            "wall_ns_hist_upper_edges": [
+              100000,
+              250000,
+              500000,
+              1000000,
+              2000000,
+              5000000,
+              10000000,
+              20000000,
+              50000000,
+              100000000
+            ],
+            "callback": {
+              "calls": 11,
+              "errors": 0,
+              "wall_ns_sum": 216649546,
+              "wall_ns_max": 20184092,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                6,
+                5,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": 225282507471311,
+                "end_mono_ns": 225282527655403,
+                "bytes": 262144
+              },
+              "bytes_sum": 2847669,
+              "bytes_max": 262144,
+              "response_absent_at_entry_calls": 0,
+              "bytes_hist_counts": [
+                0,
+                0,
+                0,
+                11,
+                0
+              ]
+            },
+            "flusher": {
+              "calls": 0,
+              "errors": 0,
+              "wall_ns_sum": 0,
+              "wall_ns_max": 0,
+              "wall_ns_hist_counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "slowest": {
+                "start_mono_ns": null,
+                "end_mono_ns": null,
+                "error": false
+              }
+            },
+            "receivedtops": {
+              "BTCUSDT": 0,
+              "ETHUSDT": 0,
+              "ZECUSDT": 0,
+              "SOLUSDT": 0,
+              "XRPUSDT": 0,
+              "NEARUSDT": 0,
+              "HYPEUSDT": 0,
+              "DOGEUSDT": 0,
+              "STRKUSDT": 0,
+              "LINKUSDT": 0,
+              "BNBUSDT": 0,
+              "TAOUSDT": 0,
+              "ADAUSDT": 0
+            },
+            "unexpected_top_symbol_calls": 0
+          }
+        }
+      },
+      {
+        "chunk_bytes": 262144,
+        "trial": 1,
+        "order": [
+          "observed",
+          "base"
+        ],
+        "kind": "base",
+        "result": {
+          "model_chunk_bytes": 262144,
+          "wire_bytes": 2847669,
+          "wire_sha256": "3c7ed2ca9776a34530e0a93529c49010be72455fe7badab54088ef48f4feb30f",
+          "payload_sequence_sha256": "ca672c3ba13f44affc23c36813611c5d78bc2bd42c17e36e40e9d9268c3d0362",
+          "trials": [
+            {
+              "iteration": 0,
+              "frames_expected": 13781,
+              "frames_received": 13781,
+              "payload_order_exact": true,
+              "callbacks": 11,
+              "largest_callback_bytes": 262144,
+              "max_queued_frames_after_callback": 1270,
+              "queue_high": 16,
+              "queue_low": 4,
+              "pause_reading_calls": 11,
+              "resume_reading_calls": 11,
+              "unexpected_writes": 0,
+              "elapsed_s": 0.297885763,
+              "cpu_s": 0.297069522
+            }
+          ],
+          "statistics_ms": {
+            "callback_wall_ms": {
+              "n": 11,
+              "median": 19.818362,
+              "p99": 20.062999,
+              "max": 20.062999
+            },
+            "callback_cpu_ms": {
+              "n": 11,
+              "median": 19.78044,
+              "p99": 19.960334,
+              "max": 19.960334
+            },
+            "due_timer_dispatch_ms": {
+              "n": 11,
+              "median": 19.880334,
+              "p99": 20.127399,
+              "max": 20.127399
+            },
+            "due_timer_task_wake_ms": {
+              "n": 11,
+              "median": 19.906,
+              "p99": 20.154265,
+              "max": 20.154265
+            }
+          }
+        }
+      }
+    ],
+    "summary": [
+      {
+        "chunk_bytes": 4096,
+        "mean_trial_cpu_s": {
+          "base": 0.3535955165,
+          "observed": 0.3569217215
+        },
+        "mean_cpu_difference_s": 0.0033262050000000265,
+        "observed_over_base_cpu_ratio": 1.0094068076227998
+      },
+      {
+        "chunk_bytes": 16384,
+        "mean_trial_cpu_s": {
+          "base": 0.306053454,
+          "observed": 0.309890902
+        },
+        "mean_cpu_difference_s": 0.003837448000000021,
+        "observed_over_base_cpu_ratio": 1.0125384894365546
+      },
+      {
+        "chunk_bytes": 65536,
+        "mean_trial_cpu_s": {
+          "base": 0.29709241200000003,
+          "observed": 0.300250676
+        },
+        "mean_cpu_difference_s": 0.003158263999999966,
+        "observed_over_base_cpu_ratio": 1.0106305778014955
+      },
+      {
+        "chunk_bytes": 262144,
+        "mean_trial_cpu_s": {
+          "base": 0.29926512949999995,
+          "observed": 0.29987895
+        },
+        "mean_cpu_difference_s": 0.0006138205000000285,
+        "observed_over_base_cpu_ratio": 1.002051092624876
+      }
+    ],
+    "schema": "binance-observer-paired-callback-model-v1",
+    "started_rt_ns": 1792423548481102807,
+    "finished_rt_ns": 1792423554998283646,
+    "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+    "machine": "aarch64",
+    "candidate_source_sha256": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d",
+    "baseline_runtime_source_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+    "callback_model_sha256": "58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855",
+    "frame_bundle_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+    "loaded_websockets_modules": {
+      "websockets": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/__init__.py",
+        "bytes": 7450,
+        "sha256": "ce6042263ec421ae99244403a787487739dfcc025403c756e35fa3ec49be4034"
+      },
+      "websockets.asyncio": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/__init__.py",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "websockets.asyncio.client": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/client.py",
+        "bytes": 30666,
+        "sha256": "581192ec6ae3781ac4968b6ec38e64502ff1acfe38f72ba2a7d4c2066d7216b1"
+      },
+      "websockets.asyncio.connection": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/connection.py",
+        "bytes": 49740,
+        "sha256": "f2eb6ad56371fab33839a7ad2694e4b5610bea839bf92ae1f76e6d0a63f1e346"
+      },
+      "websockets.asyncio.messages": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/asyncio/messages.py",
+        "bytes": 11096,
+        "sha256": "bc13ddf7722e2f72c4d0e4b179a202223cefca886de7792687efd9868f9b1b35"
+      },
+      "websockets.client": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/client.py",
+        "bytes": 16140,
+        "sha256": "eaf4e66220a92297bc794adc98494e63ea0aae21fa394c72a7e846a535af3cc7"
+      },
+      "websockets.datastructures": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/datastructures.py",
+        "bytes": 7238,
+        "sha256": "5c64efbe015d6527af355fd3ebe2e8f83c66d951f125c80a9789750cd43a7d4f"
+      },
+      "websockets.exceptions": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/exceptions.py",
+        "bytes": 14308,
+        "sha256": "b69d3f132a907ddec260d3879b102278e1fc11df4f49016dd7c7be0ae45e4ce6"
+      },
+      "websockets.extensions": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/extensions/__init__.py",
+        "bytes": 98,
+        "sha256": "42466cc5a255965552a75ba1743e6e3c689b75bc7fd3dd46ad555f4b92d7729c"
+      },
+      "websockets.extensions.base": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/extensions/base.py",
+        "bytes": 2903,
+        "sha256": "24d7f2939e370bb56e3c7d103a86e2a8aa06af38c920b8deeaccf920bbce3e5e"
+      },
+      "websockets.extensions.permessage_deflate": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/extensions/permessage_deflate.py",
+        "bytes": 26569,
+        "sha256": "d97d5fdd3e47b8e4176d89e61d7f8c937ab5b76d67f94fc585f8d2ea81c189bc"
+      },
+      "websockets.frames": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/frames.py",
+        "bytes": 17486,
+        "sha256": "62cb106e8c23dbadf19bb5e74006a18dc4650381ddcb5592058b61b1fc7c10fb"
+      },
+      "websockets.headers": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/headers.py",
+        "bytes": 16046,
+        "sha256": "c909cf963559c15d7f57ea4e49128d2c6feef36ef0142d61ef671c8a88dc43c3"
+      },
+      "websockets.http11": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/http11.py",
+        "bytes": 18245,
+        "sha256": "b4b56e36f3400f0b7c775ba2e4a305299099313b49e82a9766f7a880b68f6dfd"
+      },
+      "websockets.imports": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/imports.py",
+        "bytes": 2795,
+        "sha256": "4ff07d4d4987a1c78a310f8f36985d410007d97771031c1240d790120a882e41"
+      },
+      "websockets.protocol": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/protocol.py",
+        "bytes": 27204,
+        "sha256": "dc7b8204c2d324cc69f491dde49301aad4c5f384ac636f62b871f4cb39ee0ff4"
+      },
+      "websockets.proxy": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/proxy.py",
+        "bytes": 4904,
+        "sha256": "83276f75aa0972dc7219166e91dd6f2a29aec65e046214f579ef5a3c7aa39193"
+      },
+      "websockets.speedups": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/speedups.cpython-314-aarch64-linux-gnu.so",
+        "bytes": 224288,
+        "sha256": "8766dcd238faac567e94defefb07510b19750a48585f756b750c058f82439f08"
+      },
+      "websockets.streams": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/streams.py",
+        "bytes": 4610,
+        "sha256": "ac9ac33522fd872dc42587353c51e3631e2b75dd6f10b0ae6b40b074588737ff"
+      },
+      "websockets.typing": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/typing.py",
+        "bytes": 1840,
+        "sha256": "72ef3d9ff5d05e7a3f83da8fa459a12db6f39c4f8c2956b3500a30b36bb926a5"
+      },
+      "websockets.uri": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/uri.py",
+        "bytes": 3068,
+        "sha256": "4cd1600ef343a207c44b0fbbf17f140e487da49174dda7be76e8eda7113c04eb"
+      },
+      "websockets.utils": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/utils.py",
+        "bytes": 2022,
+        "sha256": "59db6c876a908872eb5d40449e9dcb6ad30b253663076084adb78e16fadd5ef1"
+      },
+      "websockets.version": {
+        "file": "/data/recorder/venv/lib/python3.14/site-packages/websockets/version.py",
+        "bytes": 3202,
+        "sha256": "15757e2221681ad967e40fe2e5a612a46bdb4c11a25948114aca2ba4dbfcde1a"
+      }
+    },
+    "scope": "Two paired AB/BA trials per four modelled4/16/64/256KiB chunks; genuine13781frames per run, original base17.2 callback versus observed delegate. No live socket/network/TLS/file writes.",
+    "limitations": [
+      "Chunk sizes are modeled; no actual live callback distribution or causal attribution.",
+      "Measurement harness timer/recv overhead is shared by both arms; two pairs are not a statistical overhead guarantee.",
+      "The model exercises observation callback counters, not the extra receivedtops/flusher/lag JSON costs.",
+      "Nativepaced and live validation remain required, with original .7core/20ms thresholds."
+    ]
+  }
+}

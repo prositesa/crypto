@@ -35,7 +35,7 @@ risk-increasing intent (INV-20 lets reductions through).
 
 from typing import Protocol, Self, runtime_checkable
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from trader_domain.candles import Candle, Timeframe
 from trader_domain.contract_family import SessionGroup
@@ -54,6 +54,7 @@ from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_records import ChainedRecord, JsonObject, ScenarioSetRecord
 from trader_domain.risk_verdict import (
     ApprovedOrderIntent,
+    ApprovedProtectionIntent,
     FeasibilityAnswer,
     RiskVerdict,
     VerdictDecision,
@@ -273,19 +274,27 @@ class GateAnswer(BaseModel):
 
     verdict: RiskVerdict
     approval: ApprovedOrderIntent | None
+    protection_approval: ApprovedProtectionIntent | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _approval_of_this_verdict(self) -> Self:
         verdict, approval = self.verdict, self.approval
+        management = self.protection_approval
         executable = (
             verdict.decision is not VerdictDecision.REJECTED
             and verdict.effect is IntentEffect.RISK_INCREASING
             and not verdict.dry_run
         )
-        if executable != (approval is not None):
+        if approval is not None and management is not None:
+            raise ValueError("entry and protection approvals are mutually exclusive")
+        if executable != (approval is not None or management is not None):
             raise ValueError(
                 "an approval comes exactly with an approved entry that is not a dry run"
             )
+        if executable and (verdict.management_action is not None) != (management is not None):
+            raise ValueError("the approval kind does not match this verdict's management action")
         if approval is not None and (
             approval.intent_id != verdict.intent_id
             or approval.book is not verdict.book
@@ -295,6 +304,23 @@ class GateAnswer(BaseModel):
             or approval.valid_until_utc_ns != verdict.valid_until_utc_ns
         ):
             raise ValueError("the approval belongs to another verdict")
+        if management is not None:
+            management.verify()
+            if (
+                management.intent_id != verdict.intent_id
+                or management.book is not verdict.book
+                or management.venue is not verdict.venue
+                or management.verdict_hash != verdict.verdict_hash
+                or management.held_quantity != verdict.approved_quantity
+                or management.held_leverage != verdict.effective_leverage
+                or management.held_margin_type is not verdict.margin_type
+                or management.margin_asset != verdict.margin_asset
+                or management.limit_set_hash != verdict.limit_set_hash
+                or management.inputs_hash != verdict.inputs_hash
+                or management.valid_until_utc_ns != verdict.valid_until_utc_ns
+                or verdict.reservation_id is not None
+            ):
+                raise ValueError("the protection approval belongs to another verdict or position")
         return self
 
 

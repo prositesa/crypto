@@ -1,6 +1,6 @@
 {
   "schema": "phase4-citations-independent-review-v1",
-  "status": "NO_CONCRETE_SOURCE_BLOCKER_WITHIN_LIMITED_ENVELOPE_CONTRACT_LINUX_INFRA_UNRESOLVED",
+  "status": "NO_CONCRETE_BLOCKER_LIMITED_CITATION_ENVELOPE_AND_COMPATIBILITY_217_LINUX_PASS",
   "scope": "Read-only two-source diff and all 55 new parametrized cases. No authority, source completeness, application producer, persistence or phase acceptance claim.",
   "frozen": {
     "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
@@ -40,9 +40,59 @@
     "impact": "Diagnostic fidelity only; no incorrect GREEN, tests or container creation. Original INFRA receipt remains immutable.",
     "change_performed": false
   },
+  "access_diagnosis": {
+    "provenance": "Root separately reported its actual default-sandbox probe and approved-access probe; this reviewer did not execute either probe.",
+    "default_probe": "Permission denied on local npipe dockerDesktopLinuxEngine.",
+    "approved_probe": "Exit0, exact existing sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba.",
+    "classification": "Original generic helper failure was Docker access INFRA, not demonstrated image absence. Original receipt unchanged."
+  },
+  "corrected_access_linux_readback": {
+    "execution_owner": "Root authorized and ran the unchanged helper under approved Docker-pipe access. This reviewer performed no duplicate invocation.",
+    "directory": ".cache/p4-impl/R11/resume-20261019/citations-linux-7c78ee299abc43018bee88cd67ba09d6",
+    "receipt_sha256": "557431a7adb7084a0bf65496116ac52a17d75a377ce9a68dc6351c68d912107a",
+    "imports_sha256": "b1d97c0be04e396bd8dcdd0e07b8764045eefbf07e6276d67fb4ac68fcc1f940",
+    "xml_sha256": "ae32ffecae0de0071e1e0883376495c39c4e3cc7d26d244e34500280cd28651b",
+    "log_sha256": "e8945b8caef8d69504f3910b2cd888fbeeb18d7c413334d29d012cdc22899904",
+    "container_receipt_sha256": "6c1578ba6b16901be96ac27a428ba43e63354b2872f496e186a1c41255c2a3b9",
+    "request_sha256": "070fc5942c18ebf1dee82dc9d0f8547c7757b417ab8457ce7b78e58a66851a21",
+    "started_utc": "2026-10-19T18:12:01.087035+00:00",
+    "finished_utc": "2026-10-19T18:12:28.109349+00:00",
+    "actual_log": "217 passed in 15.70s",
+    "xml_seconds": "15.697",
+    "actual_xml_counts": {"tests": 217, "failures": 0, "errors": 0, "skips": 0},
+    "per_module_collected": {
+      "tests/unit/risk/test_check_citations.py": 55,
+      "tests/unit/risk/test_records.py": 94,
+      "tests/unit/risk/test_r10_record_golden.py": 3,
+      "tests/unit/risk/test_r10_replay_context.py": 42,
+      "tests/integration/risk/test_replay_gates.py": 5,
+      "tests/integration/risk/test_replay_volatility.py": 18
+    },
+    "collection": "217 unique nodeids; exact same test-name multiset as XML; all six selected module paths and hashes verified under /repo.",
+    "runtime": {"python": "3.14.8", "platform": "linux", "machine": "x86_64", "executable": "/opt/venv/bin/python", "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"},
+    "hypothesis": {"max_examples": 500, "derandomize": true, "database_none": true, "deadline_none": true},
+    "all_eight_imports_and_after_hashes_match_external_pins": true,
+    "all_899_within_run_before_after_hashes_equal": true,
+    "pins_file_unchanged": true,
+    "isolation": "Exact b04 image/create request match; network none, pull never, repository read only, temporary private pycache/tmpfs and public owner_run_id metadata.",
+    "cleanup": "Created exact ID40534790ded1798f2b20d618246d3d865a1d127c4e7bc6763b7634b61ba4b92b; source enforces same ID, owner label and image before rm; saved rm exit0 with same ID stdout and empty stderr.",
+    "focused_acceptance": true,
+    "phase_acceptance": false
+  },
+  "unchanged_h1_legacy": {
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "tests/unit/risk/test_reservations.py": "811adddc9053e4851ba1dcb3eb52834bd7ddf5fe36735314a096346a2404aff9",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    ".cache/p4-impl/R11/resume-20261019/check_reservations.py": "5bce2e9d2700953a1a90214533f427ebf2a70fc330eac26f54af630e7a0d31b6"
+  },
+  "initial_review_history": {
+    "citations-review-history/citations-independent-review-initial-infra.json": "26a21634b65babdf1b3cc4cc669fde43e00d35876d5307a4c455e7ca6e477df1",
+    "citations-review-history/citations-independent-review-initial-infra.md": "8733c5dcc567889c5b7e06d698415df4b9d550572a66dcb3261412915fa2fd1c"
+  },
   "limits": [
-    "No raw XML/import proof exists for this failed pre-container attempt; no Linux PASS is claimed.",
-    "Source/read review does not establish source authority, citation completeness, executable context linkage, storage, live execution or Phase4 acceptance.",
-    "No retries, Docker diagnoses, dependency operations or canonical writes were performed after the failed attempt."
+    "No raw XML/import proof exists for the original pre-container INFRA attempt; the 217 PASS claim refers only to the distinct root-run corrected-access directory.",
+    "No general complete H1/R11, producer, citation authority/completeness, application context linkage, storage, live execution, liveness or Phase4 acceptance claim is made.",
+    "The accepted inventory proof is within the frozen run, not a promise that future HANDOFF/doc edits leave every current canonical hash unchanged.",
+    "This reviewer ran one failed pre-container attempt only, then read root's corrected-access result. No additional tests, Docker diagnoses, dependencies or canonical writes were performed."
   ]
 }

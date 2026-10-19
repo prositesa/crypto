@@ -7,7 +7,32 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
-CURRENT17:42UTC supersedes older status below: SAMEClaude memory/repo/claim.
+CURRENT18:14UTC supersedes older status below: SAMEClaude memory/repo/claim.
+R11 remainsINPROGRESS: optionalcheck-record refs nowimplementedONLYenvelope/helper,
+risk_records2eb44a64/risk_verdict16f377f4/test_check_citationsc9280248. Independent
+optional ceiling_set_sha256/guard_facts_sha256/facts_seq/decision_context_sha256;
+Noneomitted/real0retained/strictlowerhex64+nonnegativeint, nopair/fullcontext or
+inference/authorityclaim. Futureapp/v2mustbindactualrawsupplier/provenance.
+Windows3.14.6 ONE152PASS1.12s+strictmypy2PASS/Ruffformat3PASS; firstlintREDpreserved,
+comment-onlyfinalhelper ASTequals executed7d48, exactoldbytes saved. Linux3.14.8/
+b04/x86_64 ONE217PASS15.70s/6modules/0failerror skip,899beforeafterexact/8import
+pins/gate500/freshprivatepycache/exactownedcleanup0. ReceiptR11resume/citations-
+linux-7c78ee299abc43018bee88cd67ba09d6/receipt.json557431a7. First464aprepytest
+DockeraccessINFRA retained; genericerrornotmissingimageproof. Defaultprobeactual
+namedpipepermissiondenied; approvedaccessfoundexactimage thenunchanged78a6helper
+passed, nopull/install. V1replayfc13032f/literal4015B34ed528f/H1+ports unchanged.
+NoR11fullgate/mutations/app/durable/producer/deployclaim. NEXTstrictContextv2
+contract33871314citationmatrix+context-v2-contract; preservev1, originalnullable
+supplierwires separatefrompolicy, fullactualexpectedanswer+externalrecordbytes,
+acyclicH2->recordH/mandatoryexternalreleaseSHA. OpaquereleaseSHAexplicitnodefault,
+actualmeasuredproducer/artifactretention remainscomposition/P5 debt. Atomicrepo,
+bookwideCAS/uncertaineffects/valueboundreadtokens/uncoveredholds/safeexitsfollow.
+UsermemoryquestionverifiedAGAIN: sameactual2Claude files,no.codexprojectmemory;
+secondary6proofALL EXACTmaincd8abee6/state6b0d5400, dc817d4b, including2memory+
+archive/cause/26proof/HFthen. LatestcompletedsyncrouterSSHtimedout,nofreshhealth.
+Memoryupdateruseswrite_bytes so untouchedoriginalnewlinesarenotexpandedonWindows;
+nohistoricalformatnormalization/newmemorypath. Readmeff3renewalauthorityunchanged.
+PRIOR17:42UTC checkpoint below is historical where superseded above.
 R10 ACCEPTED at665bbc6e, gate3GREEN21955/leg+56acceptedmutationrows(55behavioral/
 audit+1publicnormalform),2eqZERO;53inherited+3freshprimary, knownledgerunchanged.
 Finalevidence0c8476c1/830bb953 explicitlyseparatesgate1finishingHEAD908fromactual

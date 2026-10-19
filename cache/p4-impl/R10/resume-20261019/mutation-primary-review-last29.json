@@ -1,0 +1,2037 @@
+{
+  "schema": "r10-primary-review-last29-v1",
+  "reviewed_utc": "2026-10-19T16:42:37.873943+00:00",
+  "owner": "/root/router_tests",
+  "scope": "Read-only manual primary-oracle audit of immutable run-0002 catalogue indexes29:58 only. No tests/mutants/Docker/import execution, no canonical edits. Root owns first29/host invariance/final acceptance.",
+  "catalogue_sha256": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc",
+  "rubric_sha256": "de774569bdd3ec45ae62fb6d1ba36370fa03f44379607ee7979cf6d49076a4a1",
+  "bundle_path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0002",
+  "bundle_sha256": "d18e4b739e9efed85aa694490b7a55d066cc70975178e95754e8f33e4e8d7fa7",
+  "results_sha256": "2680059e67cdd166df17b0891589a2a0bb119bb5b12a8ae0b9d2f9aca37b1cd1",
+  "request_sha256": "caadd115c03eb51af11165c34d1cf2eeb7d12fe8b24953f92a5912ccbb573036",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "observed_total_automatic_summary": {
+    "killed": 54,
+    "proven_equivalent_not_executed": 2,
+    "survived": 2
+  },
+  "review_scope_summary": {
+    "rows": 29,
+    "runnable": 29,
+    "confirmed_primary_behavioral_kills": 28,
+    "confirmed_public_retained_encoding_normal_form_kills": 1,
+    "survivors": 0,
+    "equivalents": 0,
+    "distinct_same_selector_green_baselines": 26,
+    "manual_blockers": []
+  },
+  "rows": [
+    {
+      "index_zero_based": 29,
+      "id": "R10-VIRTUAL-DAILY-V",
+      "description": "Own virtual daily latch survives recovered headroom",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._guard",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "af7e79ddeabc211a4637299b52dd787efe7a9e781be1a66dd52e3f7247e1f553",
+      "selectors": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_verify_gates.py",
+          "function": "test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom",
+          "line": 278,
+          "end_line": 294,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31"
+        }
+      ],
+      "baseline": "4827e07ac78ce69d4f8f",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 4,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_verify_gates::test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[daily_latch]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:294: in test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom"
+          ],
+          "primary_statement": "assert not _verified(_resealed(case, policy=policy))",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "manual_analysis": "Positive own headroom and original independently verified answer precede only daily_latch=True. The failure is final independent False contradicted by True, not an invalid seal.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-VIRTUAL-DAILY-V.xml": "0b2ef29f5bf2ed90391a5b32489797937f6d75ef7f48ec8aa8da1f57a1f19c4c",
+        "R10-VIRTUAL-DAILY-V.imports.json": "f7c676436f47b44a0c44d8eb526436d718f8e8d77cc7de90fce885319be27070",
+        "R10-VIRTUAL-DAILY-V.request.json": "52201cd9224fda73c9f5416e5fb00b2bf6c5f9f77dab0b62c0e8028c6b641b6a",
+        "R10-VIRTUAL-DAILY-V.log": "2d0ae793d3b81cd3419e6bcb4ed0533a8576065d9f6535b9d2456b51125be703",
+        "baseline-4827e07ac78ce69d4f8f.xml": "b4a30b717f11a2938f0e1b64025d8e3aec9dd30802e8fd985b7eb9e64ab9229c",
+        "baseline-4827e07ac78ce69d4f8f.imports.json": "61c78eea2a214e0fd525f67c73961d79dd6e628a86b56e94d2ed1fc7eef5b48d",
+        "baseline-4827e07ac78ce69d4f8f.log": "852b0f07d9df3d3c0087fe9db0b1431ab1ce1c3a16dcce79f358a32312370db1"
+      }
+    },
+    {
+      "index_zero_based": 30,
+      "id": "R10-VIRTUAL-TOTAL-V",
+      "description": "Own virtual total latch survives recovered headroom",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._guard",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "813a46f609b38b88f0d0300b3e103090fd870dbb7ffa0a16659e8ed6d01ffc1e",
+      "selectors": [
+        "tests/unit/risk/test_verify_gates.py::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_verify_gates.py",
+          "function": "test_virtual_global_guard_blockers_apply_to_the_same_virtual_book",
+          "line": 298,
+          "end_line": 306,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31"
+        }
+      ],
+      "baseline": "906019cf85c2a9ccb851",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 2,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_verify_gates::test_virtual_global_guard_blockers_apply_to_the_same_virtual_book[total_latch]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:306: in test_virtual_global_guard_blockers_apply_to_the_same_virtual_book"
+          ],
+          "primary_statement": "assert not _verified(_resealed(case, policy=policy))",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "manual_analysis": "Healthy virtual guard verifies; total_latch=True alone is resealed. Only total-latch parameter fails; halt companion remains covered.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-VIRTUAL-TOTAL-V.xml": "7a86c92b18bebe5b8ab720f562546dc9cab54c926e5173cc9c68583d22950930",
+        "R10-VIRTUAL-TOTAL-V.imports.json": "21ff2507cf5c1e720622f64cf405a4a1a812138b40ec40104228a39771096aad",
+        "R10-VIRTUAL-TOTAL-V.request.json": "71dd78e9bfde3c5b021161b44a4d2d1354e01f1651d33afac4ea57010fba0641",
+        "R10-VIRTUAL-TOTAL-V.log": "d5802f958436d4262c2491206e3facdb72e8f4ecf2b1c75f07b234af91fd51d9",
+        "baseline-906019cf85c2a9ccb851.xml": "e64d526166beab692cd7de2b7dcd829d40ae63146ee881bde1980a4c2daa82c1",
+        "baseline-906019cf85c2a9ccb851.imports.json": "11c8b75f85e3cb5bca355e9bd9a8607fec43574b044cb9033ed175bf8f77add7",
+        "baseline-906019cf85c2a9ccb851.log": "ed4e09caf2c123cc998a4a054db510aefa9991486486560067423d72e1530bca"
+      }
+    },
+    {
+      "index_zero_based": 31,
+      "id": "R10-INTEGRITY-V",
+      "description": "Enabled integrity cannot be ignored",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._instrument",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "488338192e65dc49612f7dd5b01ecd9dd29daa7f46740f66381cbf77073ae90b",
+      "selectors": [
+        "tests/unit/risk/test_verify_gates.py::test_enabled_integrity_requires_its_own_current_unflagged_fact"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_verify_gates.py",
+          "function": "test_enabled_integrity_requires_its_own_current_unflagged_fact",
+          "line": 313,
+          "end_line": 330,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31"
+        }
+      ],
+      "baseline": "f47291e12e29a265aa98",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 3,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_verify_gates::test_enabled_integrity_requires_its_own_current_unflagged_fact[False-False-False]",
+          "message_first_line": "AssertionError: assert True is False",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:330: in test_enabled_integrity_requires_its_own_current_unflagged_fact"
+          ],
+          "primary_statement": "assert _verified(_resealed(case, inputs=inputs, policy=policy)) is expected",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_verify_gates::test_enabled_integrity_requires_its_own_current_unflagged_fact[True-True-False]",
+          "message_first_line": "AssertionError: assert True is False",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:330: in test_enabled_integrity_requires_its_own_current_unflagged_fact"
+          ],
+          "primary_statement": "assert _verified(_resealed(case, inputs=inputs, policy=policy)) is expected",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "manual_analysis": "Original verifies and present/unflagged enabled integrity remains the healthy companion. Missing and flagged facts incorrectly verify when the own integrity check is disabled.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-INTEGRITY-V.xml": "cdc4d8392a7e450bff7f84c4a7d5990d8bdd8e4845dca0301c7cf6551b2ab604",
+        "R10-INTEGRITY-V.imports.json": "2b79ed0c66f72f686565f0065615290158a12d571c96d3a1571c44c087972fdb",
+        "R10-INTEGRITY-V.request.json": "62d711f8bcd4557353fa016e33bcf9312883f0ebae9b71238b5140459c020b35",
+        "R10-INTEGRITY-V.log": "428a0cfb0302f1c7ed4b01b7eebb87ad5eda721806f941e37ed2f25976e0925f",
+        "baseline-f47291e12e29a265aa98.xml": "c33a21f3c8195688ad927ee1069eaab28ec6fc05d02a5bb9baa8dc7573d796e1",
+        "baseline-f47291e12e29a265aa98.imports.json": "4068c476228b6795e57e169808d7ef04c3718a1fa23b221a35ee0c81ca09e016",
+        "baseline-f47291e12e29a265aa98.log": "6493f6f0cf5d50dbd27bff2dc5ab7081995d89c8e1da9f7b1843f4ad03b610ec"
+      }
+    },
+    {
+      "index_zero_based": 32,
+      "id": "R10-SOURCE-E",
+      "description": "A8: guard book/source provenance must match",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "c012e5c5c33da20a64e7f98ad228747c7d915bd268870832c3cae39d67cabdbc",
+      "selectors": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_mutation_controls.py",
+          "function": "test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive",
+          "line": 308,
+          "end_line": 324,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+        }
+      ],
+      "baseline": "deff4f98ab363cc23e3e",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 2,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive[book]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:324: in test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive[source]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:324: in test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "manual_analysis": "Genuine producer-owned positive passes. Only negative origin.book/source metadata changes. _refused fails at RAW GateReport.open before public evaluate; intended raw CALC_FAILURE is not a late catch-all masking the mutant.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-SOURCE-E.xml": "099ea1bd03ed37185ee34bce66ad56b4fd11111e47768ca69513d58ef21a6921",
+        "R10-SOURCE-E.imports.json": "e6e2ce3e85b45fbe29ee63659d65fd680d3d4f4301b1b0e00ca780fe981fe489",
+        "R10-SOURCE-E.request.json": "3e6410eda26f16c12110c7a63bea0eddf0c20c66c2ec326300df8c776a57de73",
+        "R10-SOURCE-E.log": "607d274217324cbbe6f03e31d42fc75edf6357293d4e3a6626b42d16605bf170",
+        "baseline-deff4f98ab363cc23e3e.xml": "882936b094dd22249bc18f180b95def6879e09e8a2ca6188d156ed5190abe022",
+        "baseline-deff4f98ab363cc23e3e.imports.json": "462317bd9eeb84a29915d0c9d7cba942c57088b03b715319d9254bcf7d25d184",
+        "baseline-deff4f98ab363cc23e3e.log": "7e15266061ed0d31aa89e2241ce9ed802cf0173def79bf29c0398d727932d5d2"
+      }
+    },
+    {
+      "index_zero_based": 33,
+      "id": "R10-CANARY-UNAVAILABLE-E",
+      "description": "A8: unavailable canary source cannot authorize active canary",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "89e46c8573af6b619291e7a0e0a27f788f05533ca62bfe588c285b039a040650",
+      "selectors": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_mutation_controls.py",
+          "function": "test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot",
+          "line": 328,
+          "end_line": 349,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+        }
+      ],
+      "baseline": "356c0378713f9569b13a",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 2,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[SBOX_LAST]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:349: in test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[CIJ]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:349: in test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "manual_analysis": "Inactive UNAVAILABLE and genuine active SBOX_LAST/CIJ controls pass. Metadata-only UNAVAILABLE while canary stays active wrongly leaves raw gate open.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-CANARY-UNAVAILABLE-E.xml": "d823e06ac2ff3b724a36ab6d12a4ad04e34c389f0f470a643e4389314cc5196d",
+        "R10-CANARY-UNAVAILABLE-E.imports.json": "bdd4546c6d49729c2a15f439b13720fef9bbfe4b32a58d288f448ffac9ed2514",
+        "R10-CANARY-UNAVAILABLE-E.request.json": "730349febfe9d92678961becbaf9934113fa63c60e04cbe33c984999cb323e9e",
+        "R10-CANARY-UNAVAILABLE-E.log": "9d816629173c30b56af606dceb6c2ff23a6b025620fddd885715beff4372d471",
+        "baseline-356c0378713f9569b13a.xml": "c184de0c70a72661d6815b93d30936ef022a71eae3020ddd8c0b03d11a020592",
+        "baseline-356c0378713f9569b13a.imports.json": "ccf80d8dce9229bc7db3a1b141b30ddf6db4369d09eb9ef3b147af0e65f6841d",
+        "baseline-356c0378713f9569b13a.log": "d2e19278f2acef7cfe468afa87fbba8925315ff38a8d23649526ec4f7bbe6521"
+      }
+    },
+    {
+      "index_zero_based": 34,
+      "id": "R10-CANARY-PAUSE-E",
+      "description": "A8: PAUSE must restrict other venues",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.guard",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "8155f56043b35404abdf210fce8920c550eda657ec1d597d551a305b9be7f990",
+      "selectors": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_mutation_controls.py",
+          "function": "test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue",
+          "line": 353,
+          "end_line": 373,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+        }
+      ],
+      "baseline": "a7781b647edd4215ca60",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 2,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[SBOX_LAST]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:373: in test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[CIJ]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:373: in test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "manual_analysis": "TRADE_AT_CAP with foreign evidence and PAUSE with own evidence are valid positives. PAUSE with foreign evidence wrongly opens raw gate for both real sources.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-CANARY-PAUSE-E.xml": "4fa012215e80b7f335a03414f42a42d1e774cced19024719802482ad8c77a8a5",
+        "R10-CANARY-PAUSE-E.imports.json": "599e4a97ef6cf2c108342ef80574f758d39e57c1d5997829151dd922cac7de19",
+        "R10-CANARY-PAUSE-E.request.json": "ac20672f09d4351b3d896d3ca1069645c691984d404591dba5ba1889f152d1d6",
+        "R10-CANARY-PAUSE-E.log": "3c606bfb09626096123bdf8755283f0cf1bd9ee1247fe60e31934761c788a82d",
+        "baseline-a7781b647edd4215ca60.xml": "6241a063de27ee8c13fec77768e17c93f2c5c65f57daa8d9610709579b78082e",
+        "baseline-a7781b647edd4215ca60.imports.json": "3eedf04d04b02d847a66b1b5c73162d803c70c3fd0163811ae64b0a06286b9e0",
+        "baseline-a7781b647edd4215ca60.log": "d2e19278f2acef7cfe468afa87fbba8925315ff38a8d23649526ec4f7bbe6521"
+      }
+    },
+    {
+      "index_zero_based": 35,
+      "id": "R10-P5-GLOBAL-E",
+      "description": "A8: P5 withdrawal ON is a global raw veto",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_GateRun.system",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "b42a415cd45d3bb12ab198f50dde48936f6585caad5bbb78b0703fa3f450e444",
+      "selectors": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_p5_unknown_permission_is_still_a_local_candidate_veto"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_mutation_controls.py",
+          "function": "test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+          "line": 378,
+          "end_line": 394,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+        },
+        {
+          "path": "tests/unit/risk/test_r10_mutation_controls.py",
+          "function": "test_p5_unknown_permission_is_still_a_local_candidate_veto",
+          "line": 397,
+          "end_line": 402,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+        }
+      ],
+      "baseline": "29b48425db6373b9434b",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 7,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[True-BYBIT]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:392: in test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[True-OKX]",
+          "message_first_line": "AssertionError: assert not True",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:392: in test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused"
+          ],
+          "primary_statement": "assert not report.open",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require the direct evaluate_gates open/code assertion (or _refused helper report.open/report.codes) to contradict the intended rule. Later public noapproval/CALC_FAILURE alone cannot expose a skipped raw gate.",
+      "valid_positive_precondition": "Healthy entry/family case must actually approve and verify, or the selected age-boundary positive cases must produce executable approval. Preserve genuine OWN producer-derived guard/source and current unchanged candidate/held economics before changing only the named negative fact.",
+      "manual_analysis": "Healthy candidate plus foreign BYBIT/OKX network outage remains allowed for False/None permission; foreign True must globally close RAW gate. Both True cases fail at report.open, before independent verification or public late calculation.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-P5-GLOBAL-E.xml": "592a25303807fa5907095b44c8dc4585114b0a3d942db46e9fbdb31859b87ee6",
+        "R10-P5-GLOBAL-E.imports.json": "09c695974359b2e6687143a7114793ae2c7d1ff98981b90d57fbca9e9a14e431",
+        "R10-P5-GLOBAL-E.request.json": "9d1c9afe9110a3b88f2d123d6ccfcd8d156ae945928e8cf96643f638df049451",
+        "R10-P5-GLOBAL-E.log": "18dbd1f2317e4240cbf4bb815ff14f1208e0af40d4ecc823161504ad38178e9a",
+        "baseline-29b48425db6373b9434b.xml": "67185befc84702a03d9d5b60e440614efc25d12df9499caf7cecd398f1b70349",
+        "baseline-29b48425db6373b9434b.imports.json": "305fbb3268f67eee68266c4ffb9627c4f7ab437b7645859b41d3a50787cd5f88",
+        "baseline-29b48425db6373b9434b.log": "bc65fea56c68f1a807dc2339b23a78aedc6580de5b33f37938f9efa9ddcc4a82"
+      }
+    },
+    {
+      "index_zero_based": 36,
+      "id": "R10-P5-GLOBAL-V",
+      "description": "A8: verifier checks foreign P5 withdrawal detection",
+      "path": "src/trader_domain/risk_verify.py",
+      "scope": "_RawGates._operating",
+      "base_source_sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "mutant_source_sha256": "e24abbfe886df8f67cea1908b07adcd6f40077d06c7f3372b91d210eb885d112",
+      "selectors": [
+        "tests/unit/risk/test_verify_gates.py::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_verify_gates.py",
+          "function": "test_foreign_p5_withdrawal_detection_is_a_global_raw_veto",
+          "line": 378,
+          "end_line": 397,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31"
+        }
+      ],
+      "baseline": "4fa3880e32922e100bf1",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 6,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_verify_gates::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[True-BYBIT]",
+          "message_first_line": "AssertionError: assert True is (True is not True)",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:397: in test_foreign_p5_withdrawal_detection_is_a_global_raw_veto"
+          ],
+          "primary_statement": "assert _verified(_resealed(case, inputs=inputs)) is (permission is not True)",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_verify_gates::test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[True-OKX]",
+          "message_first_line": "AssertionError: assert True is (True is not True)",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:397: in test_foreign_p5_withdrawal_detection_is_a_global_raw_veto"
+          ],
+          "primary_statement": "assert _verified(_resealed(case, inputs=inputs)) is (permission is not True)",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The final assert on _verified(resealed) must fail because forbidden raw facts are accepted. Healthy _verified(case) must remain true. A malformed seal, schema/import error, missing source or unrelated sizing failure gives no kill credit.",
+      "valid_positive_precondition": "Original current _case or explicit family/TradFi case must independently verify before any negative raw-fact change. _resealed updates hashes/provenance/approval seal and deliberately keeps GateReport open; input fact is the sole intended veto.",
+      "manual_analysis": "Healthy candidate verifies; foreign False/None/outage companions pass. Foreign withdrawal True wrongly independently verifies for both venues.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-P5-GLOBAL-V.xml": "6d98eab02b0ac4df22a6ca2ae37f76f7ebd4c52e14b26045869d88166ac5388e",
+        "R10-P5-GLOBAL-V.imports.json": "709e2b179a1b219e27cbb462043a5b6d5f3754962807c431f3d3230e092c035b",
+        "R10-P5-GLOBAL-V.request.json": "4ba94690d2de237fc98daff9bbe021c9e9ca64b32cb2e276753c0aca0a44527b",
+        "R10-P5-GLOBAL-V.log": "5559ffa4890e52ebb3b265d2bf2ffa677dad0b1df28e94f2b7a3fdb9c501572f",
+        "baseline-4fa3880e32922e100bf1.xml": "b40ca5a3d20d85a3cc34d0ad3eb189b7076434238116918226daf1945569f385",
+        "baseline-4fa3880e32922e100bf1.imports.json": "cbe4719500108f28390e492cd3a9ea80cb3cd4f5a34f9ffdd07eab0549dee887",
+        "baseline-4fa3880e32922e100bf1.log": "4b4745ab015b850ce8a676a147e4f8195e772f647bded79bba21d982a287ba42"
+      }
+    },
+    {
+      "index_zero_based": 37,
+      "id": "R10-POLICY-GATES-HASH",
+      "description": "Policy provenance and prior identity bind every consumed setting",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.policy_hash",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "64360e5e594d8c8bd93ddf544520dd3fb42c77f47a9358db0ec37e5b3c378bac",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior",
+          "line": 704,
+          "end_line": 718,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "de8f5cbb8a845bf47aa8",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 8,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[instrument_max_age_ns]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[depth_snapshot_max_age_ns]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[operating_max_age_ns]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[fee_max_age_ns]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[bracket_max_age_ns]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[schedule_max_age_ns]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[integrity_enabled]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[integrity_max_age_ns]",
+          "message_first_line": "AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:715: in test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The changed.policy_hash inequality is the primary direct assertion, followed by prior invalidation/independent rejection. Do not substitute an unrelated newly closed gate or late CALC_FAILURE for hash-binding loss.",
+      "valid_positive_precondition": "_approved_case constructs actual BTC/ETH/XRP owned economics and asserts executable approval plus independent verification before the policy-only change.",
+      "manual_analysis": "All8 consumed gate-setting changes collide at direct policy-hash inequality. This is an audit/prior binding failure before any changed gate admission, not a claim the changed settings are passing economic cases.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-POLICY-GATES-HASH.xml": "1db188e0f5e0a29e49e02b3db8656d70824729f757f67a5518fd61e0589d8c8b",
+        "R10-POLICY-GATES-HASH.imports.json": "57c6595a23bf22e0999367bb7032fa33b777040e0f5791d0f27d2a43bae209a2",
+        "R10-POLICY-GATES-HASH.request.json": "985ec3377c61445165a9b0e46df8c2f375ff88c6f5566fa4cda9c5156afb0494",
+        "R10-POLICY-GATES-HASH.log": "d7f6ad28f4031fa31792d2c6171021623097c9de90fd0a7a7fba233fca5c5767",
+        "baseline-de8f5cbb8a845bf47aa8.xml": "bde140bdf4ef9786bbac417e379ec4a21bcfecb893e6ec2660b0f49e3a937059",
+        "baseline-de8f5cbb8a845bf47aa8.imports.json": "abb031c586c1537adeaa4465eb91005101ed1df541ac069909280d87d6b8f518",
+        "baseline-de8f5cbb8a845bf47aa8.log": "0cf840cd50bac5448426365b1b72854164420482732f28c1e3a74dac44b1e0d9"
+      }
+    },
+    {
+      "index_zero_based": 38,
+      "id": "R10-POLICY-ORIGIN-HASH",
+      "description": "Policy provenance and prior identity bind every consumed setting",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.policy_hash",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "68883c7110e28ddf56a142c40d1d77575a17840b3e038d5c2b66507b56b361de",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_guard_source_and_virtual_identity_metadata_are_policy_bound",
+          "line": 731,
+          "end_line": 741,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "a80f984e46b3552b4e11",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 5,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_guard_source_and_virtual_identity_metadata_are_policy_bound[book-SIMULATION]",
+          "message_first_line": "AssertionError: assert 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d' != 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:738: in test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_guard_source_and_virtual_identity_metadata_are_policy_bound[source-SBOX_CLIENT]",
+          "message_first_line": "AssertionError: assert 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d' != 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:738: in test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_guard_source_and_virtual_identity_metadata_are_policy_bound[virtual_account_hash-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+          "message_first_line": "AssertionError: assert 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d' != 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:738: in test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_guard_source_and_virtual_identity_metadata_are_policy_bound[canary_source-SBOX_LAST]",
+          "message_first_line": "AssertionError: assert 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d' != 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:738: in test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_guard_source_and_virtual_identity_metadata_are_policy_bound[canary_other_venues-PAUSE]",
+          "message_first_line": "AssertionError: assert 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d' != 'a9a2da410625abe6aa96b0a9125d3bed9a89bcb111a4eb569b5ed79be6e9b84d'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:738: in test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+          ],
+          "primary_statement": "assert changed.policy_hash != case[5].policy_hash",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The changed.policy_hash inequality is the primary direct assertion, followed by prior invalidation/independent rejection. Do not substitute an unrelated newly closed gate or late CALC_FAILURE for hash-binding loss.",
+      "valid_positive_precondition": "_approved_case constructs actual BTC/ETH/XRP owned economics and asserts executable approval plus independent verification before the policy-only change.",
+      "manual_analysis": "All5 origin metadata variations collide at direct policy-hash inequality after genuine original positive. Deliberately forged metadata is a negative binding perturbation, never claimed a healthy guard producer.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-POLICY-ORIGIN-HASH.xml": "f186b527cda509db51eb33a8fa9a50371509e118a956c3f7f28063ab434fbbb3",
+        "R10-POLICY-ORIGIN-HASH.imports.json": "1bd8ad649e029d77f5b33b32c27ee5fe900e8719dae09e045b244f602f1825d7",
+        "R10-POLICY-ORIGIN-HASH.request.json": "8651e8f7a55c35ea0ba275e806e9ec6e8b74f865a1ff4b134686484f4253c57d",
+        "R10-POLICY-ORIGIN-HASH.log": "67af5bc63a8b920f4c31d53152171c70ee3dcab6d0ec2e7dd18dc2d7437a7341",
+        "baseline-a80f984e46b3552b4e11.xml": "07768c06e2a61cddea43d876deddfcfe9d7d8b8fe4ba22c36aab448b07c0bc23",
+        "baseline-a80f984e46b3552b4e11.imports.json": "1a25150fcb31d74079359a3737af4847ef5d3e162ff2d54c0c70f47670b60927",
+        "baseline-a80f984e46b3552b4e11.log": "e685482bc79b1c30a576069e042ca8daa87ca3224ee46f3a4ddf9dfe075a69f7"
+      }
+    },
+    {
+      "index_zero_based": 39,
+      "id": "R10-BRAKE-DEDUP",
+      "description": "D2: unnamed brake multiset retains duplicates",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.__post_init__",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "803fbd45dbc8d759205ad9b42d25a54e35b08f5cd8ca103b02d833c41fe0facc",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+          "line": 765,
+          "end_line": 795,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "b95b516b7a0ca2c1d0f9",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 2,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate0]",
+          "message_first_line": "AssertionError: assert Fraction(18, 25) == Fraction(72, 125)",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:780: in test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+          ],
+          "primary_statement": "assert Fraction(a.approval.quantity) == Fraction(72, 125)",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate1]",
+          "message_first_line": "AssertionError: assert Fraction(18, 25) == Fraction(72, 125)",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:780: in test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+          ],
+          "primary_statement": "assert Fraction(a.approval.quantity) == Fraction(72, 125)",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "For dedup: actual approved quantity must differ from72/125 or multiplicity is lost. For tie: require public retained Decimal-encoding tuple permutation invariance, not an implementation sort algorithm or a policy-hash change when canonical Decimal encoding erases it.",
+      "valid_positive_precondition": "Use actual _approved_case economics. The independent Fraction product72/125 yields .576 base units at100 reference price=57.6USD, above the captured50USD minimum; deduplicated product gives18/25=.72. Both retained-multiplier answers must actually approve/verify.",
+      "manual_analysis": "Both duplicate encodings produce actual.720 versus independently exact72/125=.576 expected. Both approvals are present before the quantity assertion; no minimum-notional rejection or late CALC_FAILURE kills it.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-BRAKE-DEDUP.xml": "466cd332be54dbf0c597fe932ccf18bf78e32ce2a8ebc54015d0f050157d2905",
+        "R10-BRAKE-DEDUP.imports.json": "fdc75fdf6173b37ce2b649fde90b18f89f89bf8bdee97c962cf13339386a9b55",
+        "R10-BRAKE-DEDUP.request.json": "819330e9dadfb3ee3c3ee2489b84eaa565b0a81d3f64ee49ed2ab3163f42896e",
+        "R10-BRAKE-DEDUP.log": "e9e7c47cb464be9400e7b212bb2d147aff370574950a3cb3d2202f73bcace6e9",
+        "baseline-b95b516b7a0ca2c1d0f9.xml": "bede0ffa8a448f5465ea360b58c2c24624348077f4c8ff301656aecc9ff338b6",
+        "baseline-b95b516b7a0ca2c1d0f9.imports.json": "a2172147071b28b84842a2a66e78992a59d8d9c254e77d9bb4e5841cc8f609d8",
+        "baseline-b95b516b7a0ca2c1d0f9.log": "96930e0475760ea3818d98efd9c208416bb41c820336d7ab9d9949a8ae04a4ad"
+      }
+    },
+    {
+      "index_zero_based": 40,
+      "id": "R10-BRAKE-TIE",
+      "description": "D2: numerically equal Decimal encodings have deterministic tie order",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "EvaluationPolicy.__post_init__",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "cc7ae6c8420c570b6bf9ba363a54abf7fac9d27f74ee5ab1170071332af6eab5",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+          "line": 745,
+          "end_line": 761,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        },
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+          "line": 765,
+          "end_line": 795,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "3a7b05495995cce95c9c",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 4,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate1]",
+          "message_first_line": "AssertionError: assert ('0.8', '0.80', '0.9') == ('0.80', '0.8', '0.9')",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:788: in test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+          ],
+          "primary_statement": "assert tuple(map(str, first.downward_multipliers)) == tuple(",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The added genuine approved selector must fail the direct public retained-encoding tuple invariance assertion after full valid approvals and independent verification. The original structural selector is retained but alone did not reverse equal encoding order in v6. No implementation sort algorithm is asserted.",
+      "valid_positive_precondition": "Use actual _approved_case economics. The independent Fraction product72/125 yields .576 base units at100 reference price=57.6USD, above the captured50USD minimum; deduplicated product gives18/25=.72. Both retained-multiplier answers must actually approve/verify.",
+      "manual_analysis": "Only duplicate=.80 in genuine approved.576/57.6USD case fails public map(str,tuple) equality at788. Approval presence, min_notional50, exact quantity and independent verify assertions precede it and pass. Count/multiplicity and full fingerprint/prior checks exist; the latter occur after this failure, so not claimed executed on this failing parameter. This is retained-encoding public normal-form behavior ONLY, not a changed quantity, profit or canonical policy-hash result.",
+      "manual_disposition": "CONFIRMED_PUBLIC_NORMAL_FORM_KILL",
+      "financial_effect_claim": false,
+      "receipt_sha256": {
+        "R10-BRAKE-TIE.xml": "be3d7ccd36252e37880543f7fd9a8e49e9aed55eaa0085204cb63f3c70407f53",
+        "R10-BRAKE-TIE.imports.json": "c97ac7ccc8ab3914f8c23a2b9100c548de57341d87c0313c6418ee95dc58437b",
+        "R10-BRAKE-TIE.request.json": "0448897d46aeae3f187421131d73669cd8abd7ce127f5f138cb17761f85cd497",
+        "R10-BRAKE-TIE.log": "2fe186c7742c9fe1cea5bd4acfdae99f8c5495aba823ecb808ba750ffd364635",
+        "baseline-3a7b05495995cce95c9c.xml": "1ce75aeea3d81dc266783f924b4a8224254b4fa55c083003b802683c5e313ed7",
+        "baseline-3a7b05495995cce95c9c.imports.json": "60e4dcfe47302ba5f7f2114f261218694aab1246e64d6f690e674167cca1b504",
+        "baseline-3a7b05495995cce95c9c.log": "d659bd6603166793c084fa55538154b1e66dc1fb0a6b6de0f8bdd839943321ed"
+      }
+    },
+    {
+      "index_zero_based": 41,
+      "id": "R10-INPUT-ORDER",
+      "description": "Remove instrument-key serialization order",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "153facd5c03bf5e1b468fc160a6acfacee907277ea4cd13d0bf629bce93c7c6f",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+          "line": 545,
+          "end_line": 553,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        },
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "line": 388,
+          "end_line": 450,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "df30f2fa4024de1698b5",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 19,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[instruments]",
+          "message_first_line": "AssertionError: assert 'a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[markets]",
+          "message_first_line": "AssertionError: assert '2c700b09af367db50f5eba6722eaae77ccbb2df1a4c9a56e1105f33918148c01' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[fees]",
+          "message_first_line": "AssertionError: assert 'b18a3b53e5955a3c3c83a2b16c609a0bb62b15fa6b88fea6a03486603889593a' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[coin_mappings]",
+          "message_first_line": "AssertionError: assert 'aa5e9104710f723248cbd50105efeaeb4d318aa08e4cf5682188c546666203ef' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+          "message_first_line": "AssertionError: assert '47ece612ebfc5b83e8adadc9659c6fb2001327842a0412673210b947fd68b3bc' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[instruments]",
+          "message_first_line": "AssertionError: assert '34b75a781065fb8aa0506f4cfac19c3b4e2648bbb431627171e3596749a83b18' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:550: in test_semantic_collection_order_preserves_approval_audit_and_prior_identity"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[markets]",
+          "message_first_line": "AssertionError: assert '02240872452c5e4badb005fa62859cd1bef2cad8e924ba8d867a0c67c8d150a7' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:550: in test_semantic_collection_order_preserves_approval_audit_and_prior_identity"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[fees]",
+          "message_first_line": "AssertionError: assert 'c41eb915ec1f9fe6bb0da804436db3046efea33d81fc65cf942e0f7c19426e64' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:550: in test_semantic_collection_order_preserves_approval_audit_and_prior_identity"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[coin_mappings]",
+          "message_first_line": "AssertionError: assert 'ba21af5e196bf35632d3f30e388ed7d7801ec70db4ed518621649fe15f20be45' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:550: in test_semantic_collection_order_preserves_approval_audit_and_prior_identity"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "manual_analysis": "Genuine approved single/multi-account cases precede semantically keyed outer-row reversal. Failures are direct content_hash mismatch at444/550; nine affected permutations include instrument-keyed serializer branches. No missing economics or fake guard.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-INPUT-ORDER.xml": "fba940b61bd4c17445da20f0ff1ff08a88511ff1847736b3c281bbdb2056ec11",
+        "R10-INPUT-ORDER.imports.json": "5a8c11992ddc042609359dce0e547a1845a9f00204b4d7839dd3a83d5068dcb7",
+        "R10-INPUT-ORDER.request.json": "d07804b11d00af7b923a0c84e2fe5726949630376b7b8cad24286dc726b39d43",
+        "R10-INPUT-ORDER.log": "c8cdb4e39f56d269c4ab746aeff6d656b9ada52fd14ec5246741877b6ae0757a",
+        "baseline-df30f2fa4024de1698b5.xml": "1ec144b82f5d283801df09146da21824f67800bd3bb353a765588997c941d9e1",
+        "baseline-df30f2fa4024de1698b5.imports.json": "9cc8f73f8728f0b72c0e4349a79de96520dedaf6228fe0a94fd246b1d34bdff0",
+        "baseline-df30f2fa4024de1698b5.log": "f2ef85b3c05d14cf376b9b45f020745d1d89b622fa3f30e7ce18061cb6dec7fb"
+      }
+    },
+    {
+      "index_zero_based": 42,
+      "id": "R10-POSITION-ORDER",
+      "description": "Remove held instrument-key serialization order",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "AccountState._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "57c32eeb7724f7e395d8487582a1d92180da3ae6f28e3f9f84d1eedd2ff8fc6d",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_nested_account_order_preserves_economic_result_and_authentic_guard",
+          "line": 557,
+          "end_line": 567,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        },
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "line": 388,
+          "end_line": 450,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "d36367667c020dfd6cab",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 15,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[positions]",
+          "message_first_line": "AssertionError: assert 'b117c6a8dac676ee310f3883c6dd196c55dd3471596c484919cda59024211d55' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+          "message_first_line": "AssertionError: assert 'b117c6a8dac676ee310f3883c6dd196c55dd3471596c484919cda59024211d55' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_nested_account_order_preserves_economic_result_and_authentic_guard[positions]",
+          "message_first_line": "assert ('{\"approved_notional_fraction\":\"0.01\",\"approved_notional_usd\":\"100\",\"approved_quantity\":\"1\",\"binding_constraint\":null,\"binding_scope\":\"VENUE\",\"book\":\"PAPER\",\"cvar_contribution_fraction\":null,\"decision\":\"APPROVED\",\"derived_hash\":\"519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db\",\"dry_run\":false,\"effect\":\"RISK_INCREASING\",\"effective_leverage\":1,\"engine_version\":\"p4-r10\",\"gates\":{\"codes\":[],\"notes\":[\"guard facts: PAPER\",\"guard facts: PAPER (sbox unavailable)\",\"market integrity: INACTIVE (explicit HUMAN policy)\"]},\"inputs_hash\":\"a7fe525ebfd36d3087f876904d66d463bcf196796e99d2caf905c07a356d5e38\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"max_loss_fraction\":\"0.0001\",\"policy_hash\":\"8ef5d91be1b52b3c5b67039499d068eba3086f3300a0b92fee75ab2a948f48de\",\"reason_codes\":[],\"reservation_id\":null,\"risk_reward_net\":null,\"utilization\":[{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_POSITION_NOTIONAL\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_UNDERLYING\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_FAMILY\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"14879.8\",\"limit\":\"15000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"9879.8\",\"limit\":\"10000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_RISK\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_CORRELATION\",\"headroom_after\":\"99\",\"limit\":\"100\",\"used\":\"1\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"270\",\"limit\":\"300\",\"used\":\"30\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"1163.94\",\"limit\":\"1200\",\"used\":\"36.06\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_MARGIN_BUDGET\",\"headroom_after\":\"5879.8\",\"limit\":\"6000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.INSUFFICIENT_MARGIN\",\"headroom_after\":\"8899.8\",\"limit\":\"8999.8\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_POSITIONS\",\"headroom_after\":\"3\",\"limit\":\"6\",\"used\":\"3\"}],\"valid_until_utc_ns\":1791619206000000000,\"venue\":\"USD_M\",\"worst_case_loss_r\":\"1\"}', '{\"approval_hash\":\"27672d73d71cfa248418892df747e31b5f3fbd72ff073dde0564155fc402f87a\",\"book\":\"PAPER\",\"entry_price\":\"100\",\"family\":\"CRYPTO_PERPETUAL\",\"inputs_hash\":\"a7fe525ebfd36d3087f876904d66d463bcf196796e99d2caf905c07a356d5e38\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"margin_asset\":\"USDT\",\"order_kind\":\"LIMIT\",\"preconditions\":[\"FLAT_FOR_MARGIN_TYPE_CHANGE\"],\"price_tick\":\"0.01\",\"provenance\":{\"authority_kind\":null,\"authority_ref\":null,\"bracket_sha256\":\"abd47119ffaba726652dd746d19fbe2acba850bf1f51591677dd20240a9f1033\",\"ceiling_set_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"declared_stop\":\"99\",\"guard_facts_seq\":1,\"guard_snapshot_sha256\":\"8950f61cf51deec9bd8f80031f1e0ed01f08ac0844a2c0d4ec3b000a3ec0f21f\",\"mark_event_ms\":1791619201000,\"origin\":\"MANUAL\",\"reference_symbol\":\"BTCUSDT\",\"worst_entry_price\":\"100\"},\"quantity\":\"1\",\"quantity_step\":\"0.001\",\"reduce_only\":false,\"reservation_id\":null,\"side\":\"BUY\",\"stop\":{\"close_position\":true,\"order_type\":\"STOP_MARKET\",\"quantity\":null,\"trigger_price\":\"99\",\"working_type\":\"MARK_PRICE\"},\"symbol\":\"BTCUSDT\",\"take_profits\":[],\"target_leverage\":1,\"target_margin_type\":\"ISOLATED\",\"time_in_force\":\"GTC\",\"valid_until_utc_ns\":1791619206000000000,\"venue\":\"USD_M\",\"verdict_hash\":\"668c712bb014a0440b5664aebb13c6890a09fcc8f8f901c2280e1fd7a0dc3961\"}', '{\"at_utc_ns\":1791619201000000000,\"book\":\"PAPER\",\"intent\":{\"action\":\"ENTER_LONG\",\"authority_kind\":null,\"authority_ref\":null,\"authority_scope\":null,\"authority_valid_until_utc_ns\":null,\"book\":\"PAPER\",\"created_utc_ns\":1791619200000000000,\"decision_id\":\"dec_01JA0000000000000000000000\",\"entry_price\":\"100\",\"evidence_refs\":[\"snp_01JC0000000000000000000000\"],\"expected_value_r\":\"0.3\",\"invalidation_price\":null,\"leg\":0,\"leverage_request\":null,\"margin_type_pref\":null,\"opportunity_id\":\"opp_01JC0000000000000000000000\",\"order_kind\":\"LIMIT\",\"origin\":\"MANUAL\",\"protection\":{\"stop\":{\"trigger_price\":\"99\",\"working_type\":\"MARK_PRICE\"},\"take_profits\":[],\"trailing\":null},\"raw_confidence\":\"0.6\",\"reduce_fraction\":null,\"reference_symbol\":\"BTCUSDT\",\"risk_reward\":\"2\",\"sizing\":{\"basis\":\"NOTIONAL_FRACTION\",\"value\":\"0.01\"},\"strategy_version_id\":\"brk_vol@v1.2#9f3a1c22\",\"symbol\":\"BTCUSDT\",\"target_ref\":\"NONE\",\"time_in_force\":\"GTC\",\"timeframe\":\"1h\",\"trade_ref\":\"NEW\",\"trigger_ref\":\"opp_01JC0000000000000000000000\",\"venue\":\"USD_M\"},\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"prev_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"record_hash\":\"894a35c0a185fad8d9ff0257c6a82577f210b23fb7625a9e8d4ebeba545d3770\",\"record_kind\":\"RISK_CHECK\",\"verdict\":{\"approved_notional_fraction\":\"0.01\",\"approved_notional_usd\":\"100\",\"approved_quantity\":\"1\",\"binding_constraint\":null,\"binding_scope\":\"VENUE\",\"book\":\"PAPER\",\"cvar_contribution_fraction\":null,\"decision\":\"APPROVED\",\"derived_hash\":\"519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db\",\"dry_run\":false,\"effect\":\"RISK_INCREASING\",\"effective_leverage\":1,\"engine_version\":\"p4-r10\",\"gates\":{\"codes\":[],\"notes\":[\"guard facts: PAPER\",\"guard facts: PAPER (sbox unavailable)\",\"market integrity: INACTIVE (explicit HUMAN policy)\"]},\"inputs_hash\":\"a7fe525ebfd36d3087f876904d66d463bcf196796e99d2caf905c07a356d5e38\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"max_loss_fraction\":\"0.0001\",\"policy_hash\":\"8ef5d91be1b52b3c5b67039499d068eba3086f3300a0b92fee75ab2a948f48de\",\"reason_codes\":[],\"reservation_id\":null,\"risk_reward_net\":null,\"utilization\":[{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_POSITION_NOTIONAL\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_UNDERLYING\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_FAMILY\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"14879.8\",\"limit\":\"15000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"9879.8\",\"limit\":\"10000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_RISK\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_CORRELATION\",\"headroom_after\":\"99\",\"limit\":\"100\",\"used\":\"1\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"270\",\"limit\":\"300\",\"used\":\"30\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"1163.94\",\"limit\":\"1200\",\"used\":\"36.06\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_MARGIN_BUDGET\",\"headroom_after\":\"5879.8\",\"limit\":\"6000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.INSUFFICIENT_MARGIN\",\"headroom_after\":\"8899.8\",\"limit\":\"8999.8\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_POSITIONS\",\"headroom_after\":\"3\",\"limit\":\"6\",\"used\":\"3\"}],\"valid_until_utc_ns\":1791619206000000000,\"venue\":\"USD_M\",\"worst_case_loss_r\":\"1\"}}') == ('{\"approved_notional_fraction\":\"0.01\",\"approved_notional_usd\":\"100\",\"approved_quantity\":\"1\",\"binding_constraint\":null,\"binding_scope\":\"VENUE\",\"book\":\"PAPER\",\"cvar_contribution_fraction\":null,\"decision\":\"APPROVED\",\"derived_hash\":\"519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db\",\"dry_run\":false,\"effect\":\"RISK_INCREASING\",\"effective_leverage\":1,\"engine_version\":\"p4-r10\",\"gates\":{\"codes\":[],\"notes\":[\"guard facts: PAPER\",\"guard facts: PAPER (sbox unavailable)\",\"market integrity: INACTIVE (explicit HUMAN policy)\"]},\"inputs_hash\":\"adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"max_loss_fraction\":\"0.0001\",\"policy_hash\":\"8ef5d91be1b52b3c5b67039499d068eba3086f3300a0b92fee75ab2a948f48de\",\"reason_codes\":[],\"reservation_id\":null,\"risk_reward_net\":null,\"utilization\":[{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_POSITION_NOTIONAL\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_UNDERLYING\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_FAMILY\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"14879.8\",\"limit\":\"15000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"9879.8\",\"limit\":\"10000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_RISK\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_CORRELATION\",\"headroom_after\":\"99\",\"limit\":\"100\",\"used\":\"1\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"270\",\"limit\":\"300\",\"used\":\"30\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"1163.94\",\"limit\":\"1200\",\"used\":\"36.06\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_MARGIN_BUDGET\",\"headroom_after\":\"5879.8\",\"limit\":\"6000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.INSUFFICIENT_MARGIN\",\"headroom_after\":\"8899.8\",\"limit\":\"8999.8\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_POSITIONS\",\"headroom_after\":\"3\",\"limit\":\"6\",\"used\":\"3\"}],\"valid_until_utc_ns\":1791619206000000000,\"venue\":\"USD_M\",\"worst_case_loss_r\":\"1\"}', '{\"approval_hash\":\"a388784fda7db5da7d0f8c1b961803b73d05b715e1c8985650c286e2e211bc65\",\"book\":\"PAPER\",\"entry_price\":\"100\",\"family\":\"CRYPTO_PERPETUAL\",\"inputs_hash\":\"adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"margin_asset\":\"USDT\",\"order_kind\":\"LIMIT\",\"preconditions\":[\"FLAT_FOR_MARGIN_TYPE_CHANGE\"],\"price_tick\":\"0.01\",\"provenance\":{\"authority_kind\":null,\"authority_ref\":null,\"bracket_sha256\":\"abd47119ffaba726652dd746d19fbe2acba850bf1f51591677dd20240a9f1033\",\"ceiling_set_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"declared_stop\":\"99\",\"guard_facts_seq\":1,\"guard_snapshot_sha256\":\"8950f61cf51deec9bd8f80031f1e0ed01f08ac0844a2c0d4ec3b000a3ec0f21f\",\"mark_event_ms\":1791619201000,\"origin\":\"MANUAL\",\"reference_symbol\":\"BTCUSDT\",\"worst_entry_price\":\"100\"},\"quantity\":\"1\",\"quantity_step\":\"0.001\",\"reduce_only\":false,\"reservation_id\":null,\"side\":\"BUY\",\"stop\":{\"close_position\":true,\"order_type\":\"STOP_MARKET\",\"quantity\":null,\"trigger_price\":\"99\",\"working_type\":\"MARK_PRICE\"},\"symbol\":\"BTCUSDT\",\"take_profits\":[],\"target_leverage\":1,\"target_margin_type\":\"ISOLATED\",\"time_in_force\":\"GTC\",\"valid_until_utc_ns\":1791619206000000000,\"venue\":\"USD_M\",\"verdict_hash\":\"750c9037fc0c1c42277f78e46b2af702c306794828b9196c61bd7bdd2574746c\"}', '{\"at_utc_ns\":1791619201000000000,\"book\":\"PAPER\",\"intent\":{\"action\":\"ENTER_LONG\",\"authority_kind\":null,\"authority_ref\":null,\"authority_scope\":null,\"authority_valid_until_utc_ns\":null,\"book\":\"PAPER\",\"created_utc_ns\":1791619200000000000,\"decision_id\":\"dec_01JA0000000000000000000000\",\"entry_price\":\"100\",\"evidence_refs\":[\"snp_01JC0000000000000000000000\"],\"expected_value_r\":\"0.3\",\"invalidation_price\":null,\"leg\":0,\"leverage_request\":null,\"margin_type_pref\":null,\"opportunity_id\":\"opp_01JC0000000000000000000000\",\"order_kind\":\"LIMIT\",\"origin\":\"MANUAL\",\"protection\":{\"stop\":{\"trigger_price\":\"99\",\"working_type\":\"MARK_PRICE\"},\"take_profits\":[],\"trailing\":null},\"raw_confidence\":\"0.6\",\"reduce_fraction\":null,\"reference_symbol\":\"BTCUSDT\",\"risk_reward\":\"2\",\"sizing\":{\"basis\":\"NOTIONAL_FRACTION\",\"value\":\"0.01\"},\"strategy_version_id\":\"brk_vol@v1.2#9f3a1c22\",\"symbol\":\"BTCUSDT\",\"target_ref\":\"NONE\",\"time_in_force\":\"GTC\",\"timeframe\":\"1h\",\"trade_ref\":\"NEW\",\"trigger_ref\":\"opp_01JC0000000000000000000000\",\"venue\":\"USD_M\"},\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"prev_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"record_hash\":\"5c1511c4dffbbb851de5b05ab469b1c8dd77967c8887237055a14f845a678649\",\"record_kind\":\"RISK_CHECK\",\"verdict\":{\"approved_notional_fraction\":\"0.01\",\"approved_notional_usd\":\"100\",\"approved_quantity\":\"1\",\"binding_constraint\":null,\"binding_scope\":\"VENUE\",\"book\":\"PAPER\",\"cvar_contribution_fraction\":null,\"decision\":\"APPROVED\",\"derived_hash\":\"519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db\",\"dry_run\":false,\"effect\":\"RISK_INCREASING\",\"effective_leverage\":1,\"engine_version\":\"p4-r10\",\"gates\":{\"codes\":[],\"notes\":[\"guard facts: PAPER\",\"guard facts: PAPER (sbox unavailable)\",\"market integrity: INACTIVE (explicit HUMAN policy)\"]},\"inputs_hash\":\"adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"ISOLATED\",\"max_loss_fraction\":\"0.0001\",\"policy_hash\":\"8ef5d91be1b52b3c5b67039499d068eba3086f3300a0b92fee75ab2a948f48de\",\"reason_codes\":[],\"reservation_id\":null,\"risk_reward_net\":null,\"utilization\":[{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_POSITION_NOTIONAL\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_UNDERLYING\",\"headroom_after\":\"2400\",\"limit\":\"2500\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_FAMILY\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"14879.8\",\"limit\":\"15000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_ACCOUNT_EXPOSURE\",\"headroom_after\":\"9879.8\",\"limit\":\"10000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_RISK\",\"headroom_after\":\"148.798\",\"limit\":\"150\",\"used\":\"1.202\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_CORRELATION\",\"headroom_after\":\"99\",\"limit\":\"100\",\"used\":\"1\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"270\",\"limit\":\"300\",\"used\":\"30\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_STRESS_LOSS\",\"headroom_after\":\"1163.94\",\"limit\":\"1200\",\"used\":\"36.06\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_MARGIN_BUDGET\",\"headroom_after\":\"5879.8\",\"limit\":\"6000\",\"used\":\"120.2\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.INSUFFICIENT_MARGIN\",\"headroom_after\":\"8899.8\",\"limit\":\"8999.8\",\"used\":\"100\"},{\"binding_scope\":\"VENUE\",\"code\":\"RISK.LIMIT_OPEN_POSITIONS\",\"headroom_after\":\"3\",\"limit\":\"6\",\"used\":\"3\"}],\"valid_until_utc_ns\":1791619206000000000,\"venue\":\"USD_M\",\"worst_case_loss_r\":\"1\"}}')",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:566: in test_nested_account_order_preserves_economic_result_and_authentic_guard"
+          ],
+          "primary_statement": "assert _fingerprint(permuted, evaluate(*permuted)) == _fingerprint(case, before)",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "manual_analysis": "Genuine multi-account positive remains before reversed held positions. Direct canonical input hash and complete fingerprint mismatch pin same economic collection ordering; actual original guard is retained.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-POSITION-ORDER.xml": "e77c501de761e3b4b9df9314e32b24253c74ae27baf5addcfc4fb33d430c9179",
+        "R10-POSITION-ORDER.imports.json": "1b2cdf9d99947188c31e728389608e9db7bb6a7b6353a9463fe525f6866eae6e",
+        "R10-POSITION-ORDER.request.json": "013e1fbc91d80bc63b66ae4c4f92ab32c5b9cb032e7b224fa5f98206d92af690",
+        "R10-POSITION-ORDER.log": "002b6134e9c60e40c0fa0e3350355b175d8d983100bf1fadb73b03fca3efae96",
+        "baseline-d36367667c020dfd6cab.xml": "5b1998bfad9318c16138868e22eb02da9e38c07d8ba9d5266acd1223abd474c3",
+        "baseline-d36367667c020dfd6cab.imports.json": "948dc3028dcc8e6dc142d2dd22b44b975f0b21e8bc1ec664d9ed8b8fbf246bee",
+        "baseline-d36367667c020dfd6cab.log": "e7d347b8e2a4e147143f15a9210d4090e660a8a86ad7856ae61acd4fd74afccc"
+      }
+    },
+    {
+      "index_zero_based": 43,
+      "id": "R10-ACCOUNT-ORDER",
+      "description": "Remove venue ordering from account/operating keyed collections",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "36f627c234e1c60a98ee7f14fffe2d8b4d6da03edbfa9c80f19530015f6f9938",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+          "line": 570,
+          "end_line": 605,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        },
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "line": 388,
+          "end_line": 450,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "16d18c331abb07b580d5",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 14,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[accounts]",
+          "message_first_line": "AssertionError: assert 'b4159bfcfd1a877f9faa888a498b1fb99ff6eb70e896e3928f76a5b30d492b36' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[venue_operating]",
+          "message_first_line": "AssertionError: assert 'dedf0951da4e42c07b869aaa5e2f8ef97a300f6243414e2e874115dda5453ffa' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+          "message_first_line": "AssertionError: assert '87206c048eb7d3a9f6d49ffebd6952838b95af53eecde63128caa1291bbae1d0' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+          "message_first_line": "AssertionError: assert '9f35901426d767255cbb9a16996ae248a95bec4dd4aae526f7e1dc66ae9ac577' == 'd3938429dcd8c0e86f01937bf320901e095ec903f1c0da2d7ef1886812b6071d'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:596: in test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections"
+          ],
+          "primary_statement": "assert content_hash(permuted) == content_hash(inputs)",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "manual_analysis": "Actual approved two-account state proves current case. Reversing accounts/venue_operating changes input hashes; structural rich-fixture failure is additional evidence, not the sole economic control.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-ACCOUNT-ORDER.xml": "2a58961756b9c4d41baa97213c245cb0c830c036b7613fd15b9d5ae9e600814d",
+        "R10-ACCOUNT-ORDER.imports.json": "28e36a3c289316bf156118920482da5b68faa9cca256374a849dc88ce3d3536e",
+        "R10-ACCOUNT-ORDER.request.json": "57b878dfaef25972d83d7dc4f51d7b29183dc9362f0da3312bacd1e63f5b5a70",
+        "R10-ACCOUNT-ORDER.log": "f18f202151c89b9a349b72a32eba4828469f0aa3fb9289ba98aa0b4823078b3a",
+        "baseline-16d18c331abb07b580d5.xml": "eec303eefd68311c7d89bf89272096b6ab4ea30c0846fbfa2a316d6d32e5788f",
+        "baseline-16d18c331abb07b580d5.imports.json": "35cb5e84619b61bb08d6dc70c0224adb86711886e36a814558cf8c8cadc3d1eb",
+        "baseline-16d18c331abb07b580d5.log": "fb097482e3760d0ccc42954f777c3c0f050c55093134b72ace5458298aa6dca2"
+      }
+    },
+    {
+      "index_zero_based": 44,
+      "id": "R10-RESERVATION-ORDER",
+      "description": "Remove reservation identity ordering",
+      "path": "src/trader_domain/risk_inputs.py",
+      "scope": "RiskInputs._canonical_rows",
+      "base_source_sha256": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+      "mutant_source_sha256": "ef63e8cd1079c850f7e758645b2374e61d284f18dd3ff3f16138831362939ecb",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_semantic_collection_order_preserves_approval_audit_and_prior_identity",
+          "line": 545,
+          "end_line": 553,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        },
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "line": 388,
+          "end_line": 450,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "df30f2fa4024de1698b5",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 19,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[reservations]",
+          "message_first_line": "AssertionError: assert 'ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+          "message_first_line": "AssertionError: assert 'ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:444: in test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[reservations]",
+          "message_first_line": "AssertionError: assert 'f18bc2e7a24f2ea9f84c350b1c587a1bae23cc7342d06b40e06e47a6d2e56b20' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:550: in test_semantic_collection_order_preserves_approval_audit_and_prior_identity"
+          ],
+          "primary_statement": "assert content_hash(inputs) == content_hash(case[1])",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require direct content_hash/canonical tuple normalization or full approved verdict+approval+sealed-record fingerprint/prior object identity mismatch under a semantic permutation. Schema-invalid fixtures and a mere rich structural case without actual economics cannot substitute for the selected true two-account positive.",
+      "valid_positive_precondition": "_approved_case and true _multi_account_case are genuinely approved/verified before permutations, with authentic guard+origin identities fixed. Distinct venues/segments, held keys and two historical reservation intent IDs stay independent of the candidate.",
+      "manual_analysis": "True positive retains two historical distinct reservation AND intent identities, none the candidate, with real small held/reserved economics. Reversal changes content hash directly. Full prior/fingerprint contract exists in passing baseline.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-RESERVATION-ORDER.xml": "fad0b689128c36a703bd0c8c5fda78d325c19cd86c023620184808134b2e8889",
+        "R10-RESERVATION-ORDER.imports.json": "7681a524f37d0c598f9f6b2920b8b6b6cb85d9d8e7a3295df815da8c8dca769a",
+        "R10-RESERVATION-ORDER.request.json": "04f8f859066f191c6d9efa00a1fb7439c83cea26d0a9ac794349463ccd3c8f24",
+        "R10-RESERVATION-ORDER.log": "c7e541ace7f8b8f3b01fdbe791c2bc26f4464b1a523cdbe18cdd41e852f4145c",
+        "baseline-df30f2fa4024de1698b5.xml": "1ec144b82f5d283801df09146da21824f67800bd3bb353a765588997c941d9e1",
+        "baseline-df30f2fa4024de1698b5.imports.json": "9cc8f73f8728f0b72c0e4349a79de96520dedaf6228fe0a94fd246b1d34bdff0",
+        "baseline-df30f2fa4024de1698b5.log": "f2ef85b3c05d14cf376b9b45f020745d1d89b622fa3f30e7ce18061cb6dec7fb"
+      }
+    },
+    {
+      "index_zero_based": 45,
+      "id": "R10-DERIVED-ORDER",
+      "description": "D2/D7: stored quantized instruments are semantically keyed",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "DerivedInputs.derived_hash",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "97017802df9b723131ddb320553d67588651de4752df0707501d9dc1733a4d16",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record",
+          "line": 674,
+          "end_line": 688,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "a1e94562a4dbc32792a7",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 1,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record",
+          "message_first_line": "AssertionError: assert 'cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0' == '519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db'",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:685: in test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record"
+          ],
+          "primary_statement": "assert derived.derived_hash == case[4].derived_hash",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The direct derived_hash equality or complete canonical verdict/approval/record/prior identity equality must fail. A failed derive/import or different economics is not a kill.",
+      "valid_positive_precondition": "Actual approved fixed3-instrument case with existing stored DerivedInputs. Reverse only keyed stored instruments plus semantically keyed maps; no statistics recomputation supplies the oracle.",
+      "manual_analysis": "Stored quantized derived instruments are reversed without rerunning derive; direct derived_hash mismatch at685 precedes full fingerprint/prior checks. Original full approved case is valid.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-DERIVED-ORDER.xml": "783cbd661092adf7640b3ff7cbf53d4ec6c91e5a19003223ebc70abbcecdf03b",
+        "R10-DERIVED-ORDER.imports.json": "ac386db6a120564cc6775e71f03816369dd3688a2dac6a5d9bff70afb91339d6",
+        "R10-DERIVED-ORDER.request.json": "b7cff638f08ad6d9265dd16ada054055d10ed1e574a93c27d6997af93ee1ddd1",
+        "R10-DERIVED-ORDER.log": "9780324584f657993a99548dc6dfc802f56d940cb9c7a00da0a76fdbba3a789c",
+        "baseline-a1e94562a4dbc32792a7.xml": "f14a38e47873e674cfac572c8dd5cc25b744726a26adba5113eba7f2a0d3dd00",
+        "baseline-a1e94562a4dbc32792a7.imports.json": "bdc26e7ce9ebf37b03deb31b10a664ffa4f6c481205f8273aa351f2c5273192c",
+        "baseline-a1e94562a4dbc32792a7.log": "a132c74d7b7c74739e7571fb00cd0a8be848d9686b936586ce31a93451c151b2"
+      }
+    },
+    {
+      "index_zero_based": 46,
+      "id": "R10-D7-EXTERNAL-HASH",
+      "description": "D7: independently cited context reference is mandatory",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.from_bytes",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "5682cbe495f5517c2c6c7b8ea3e0fd56dfb711c716f8ec47d3ed689b7f7aef0e",
+      "selectors": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "function": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+          "line": 384,
+          "end_line": 403,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        }
+      ],
+      "baseline": "85f82e52e88c2de2223d",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 5,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[external_hash]",
+          "message_first_line": "Failed: DID NOT RAISE any of (ValueError, ValidationError, CanonicalJsonError)",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:402: in test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+          ],
+          "primary_statement": "with pytest.raises((ValueError, ValidationError, CanonicalJsonError)):",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "Valid canonical captured envelope with BAD external expected reference is accepted. Only external_hash parameter fails DIDNOTRAISE; internal bytes/hash are valid.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-EXTERNAL-HASH.xml": "1679f1dd0ed638545479806802a77358894427f35df0c0ae2f10878dc118252d",
+        "R10-D7-EXTERNAL-HASH.imports.json": "2b4e9acba0e52738c1b6a4f15c20350a5b8ea7e7b8c5dbbc7093d802b92cdadf",
+        "R10-D7-EXTERNAL-HASH.request.json": "65023fe5d956b7a468932bfa24195ececb6b4a4ef71e078941d52c07a86f58b9",
+        "R10-D7-EXTERNAL-HASH.log": "b61313eb79c6b742e3e9fee01ef3f0b406a9a5fec86d082c95c8ebddab804030",
+        "baseline-85f82e52e88c2de2223d.xml": "5d4625136683fc85bb19b25e339d57f84d66caf2cbdef9cd9b802b902fded7a7",
+        "baseline-85f82e52e88c2de2223d.imports.json": "4a94af5f732732e09b6e410f00397f70e6d2ce6fae6ef4c1c8625852a1032c76",
+        "baseline-85f82e52e88c2de2223d.log": "6aaf5c7c57932a0d534b0098cf2bce350988ffa414620556025f7801d4d3ee30"
+      }
+    },
+    {
+      "index_zero_based": 47,
+      "id": "R10-D7-INTERNAL-HASH",
+      "description": "D7: payload must match its own context hash",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext._hash_matches",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "f6cc61bd9835f15f4f6cc0c5c4e6da7db1bedf58c2a9ad4cbe3cc5cf7131b2bc",
+      "selectors": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "function": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+          "line": 384,
+          "end_line": 403,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        }
+      ],
+      "baseline": "85f82e52e88c2de2223d",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 5,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[hash]",
+          "message_first_line": "Failed: DID NOT RAISE any of (ValueError, ValidationError, CanonicalJsonError)",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:402: in test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+          ],
+          "primary_statement": "with pytest.raises((ValueError, ValidationError, CanonicalJsonError)):",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "Record timestamp changes by1 under old internal/external hash; only hash parameter fails DIDNOTRAISE. This reaches internal payload binding, not schema/type or child/import error.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-INTERNAL-HASH.xml": "5c77efe4ebbd52a6beb719b7f9aac42128b804dc3dcbe81a1e5a9f3161085683",
+        "R10-D7-INTERNAL-HASH.imports.json": "2295308c94f588b987476f4b12ba92626c725535e0a1a6f0623a88e37cdc5011",
+        "R10-D7-INTERNAL-HASH.request.json": "c211311bb57eacb3d0b6cc4c8444ff5d682149d42047b63d85f85cba60aadec8",
+        "R10-D7-INTERNAL-HASH.log": "17123af6645636dfb110673eeea5d07be72909d16a747cae1a15e44a7c31c783",
+        "baseline-85f82e52e88c2de2223d.xml": "5d4625136683fc85bb19b25e339d57f84d66caf2cbdef9cd9b802b902fded7a7",
+        "baseline-85f82e52e88c2de2223d.imports.json": "4a94af5f732732e09b6e410f00397f70e6d2ce6fae6ef4c1c8625852a1032c76",
+        "baseline-85f82e52e88c2de2223d.log": "6aaf5c7c57932a0d534b0098cf2bce350988ffa414620556025f7801d4d3ee30"
+      }
+    },
+    {
+      "index_zero_based": 48,
+      "id": "R10-D7-CANONICAL-BYTES",
+      "description": "D7: only canonical stored bytes are accepted",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.from_bytes",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "711a47df8618371a8df73ac38b5e76f49e5989978d19915ad47f873cd5c4bab0",
+      "selectors": [
+        "tests/unit/risk/test_r10_replay_context.py::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "function": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+          "line": 384,
+          "end_line": 403,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        }
+      ],
+      "baseline": "85f82e52e88c2de2223d",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 5,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[whitespace]",
+          "message_first_line": "Failed: DID NOT RAISE any of (ValueError, ValidationError, CanonicalJsonError)",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:402: in test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference"
+          ],
+          "primary_statement": "with pytest.raises((ValueError, ValidationError, CanonicalJsonError)):",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "One leading space on an otherwise valid canonical context is accepted; whitespace-only DIDNOTRAISE directly proves stored-byte canonicality violation.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-CANONICAL-BYTES.xml": "9d33bfc69e303c4099b31033406f8f45aa98d6c57ad2c219cbebac5d7078dc7b",
+        "R10-D7-CANONICAL-BYTES.imports.json": "9eae7c1feb7b82b41cff98dc5dcfb3cafb4233a3f501f1cbaaa25d4b7f1d2f58",
+        "R10-D7-CANONICAL-BYTES.request.json": "249510883b346df3f87c8a08c79fd8bcac256e6ba94db9e706e9e061f0a0ec33",
+        "R10-D7-CANONICAL-BYTES.log": "0ec11295775e9daf4c6a1627887decf3da02b67b8fe53806c271b137cbc752e4",
+        "baseline-85f82e52e88c2de2223d.xml": "5d4625136683fc85bb19b25e339d57f84d66caf2cbdef9cd9b802b902fded7a7",
+        "baseline-85f82e52e88c2de2223d.imports.json": "4a94af5f732732e09b6e410f00397f70e6d2ce6fae6ef4c1c8625852a1032c76",
+        "baseline-85f82e52e88c2de2223d.log": "6aaf5c7c57932a0d534b0098cf2bce350988ffa414620556025f7801d4d3ee30"
+      }
+    },
+    {
+      "index_zero_based": 49,
+      "id": "R10-D7-NESTED-INTEGRITY",
+      "description": "D7: nested mutation cannot silently serialize under an old hash",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.to_bytes",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "79e134acac3f2decf0e4fc4695d123bb9032e773a010dba0127a433aeb740f31",
+      "selectors": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "function": "test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity",
+          "line": 321,
+          "end_line": 330,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        }
+      ],
+      "baseline": "a001d2dd8c54d97c0ee6",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 1,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity",
+          "message_first_line": "Failed: DID NOT RAISE ValueError",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:327: in test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity"
+          ],
+          "primary_statement": "with pytest.raises(ValueError, match=r\"scenario hash|context hash\"):",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "After exact guard-wire check, nested BTC sigma mutation serializes without required scenario/context-hash refusal. Failure is the first to_bytes expected exception; the later replay assertion is not claimed reached.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-NESTED-INTEGRITY.xml": "ddb57a8ff7aa799408ca471ffb6ca3212cfd0492b87c815b996b3431c301058b",
+        "R10-D7-NESTED-INTEGRITY.imports.json": "b284b63032c7a5f3df88e6cb16ee8b9292eeb9c60acaf9c39d8b98c98fbab038",
+        "R10-D7-NESTED-INTEGRITY.request.json": "522b97591eb1c7b0c01d287db260f74133d4f7e58d10c6489cfb4685481ec6d3",
+        "R10-D7-NESTED-INTEGRITY.log": "de6f9c4f9da17658eeb851e4e6cc1514f002414f3f49f9a75ce63257c0e004bb",
+        "baseline-a001d2dd8c54d97c0ee6.xml": "0f7937567101af7f6b3b93e614ce96a69e10d259c9d895a47c1e571f8e993b8c",
+        "baseline-a001d2dd8c54d97c0ee6.imports.json": "42e977fbda760da26cc4bd84e5f548e35b1ecfb6b9eb73b9f5c39c37c0dffa67",
+        "baseline-a001d2dd8c54d97c0ee6.log": "d907fec0e0445cfe67a7272e864304e81194b234052d6bdfcb6ec87c0b123e62"
+      }
+    },
+    {
+      "index_zero_based": 50,
+      "id": "R10-D7-PRESTATE",
+      "description": "D7: use exact pre-decision state rather than reset/latest state",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "DecisionContext.replay",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "73cc09e5a792823cf56757533a0c0568a0e83f3b99d08f49ea0407d9d66a2e90",
+      "selectors": [
+        "tests/unit/risk/test_r10_replay_context.py::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "function": "test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+          "line": 246,
+          "end_line": 263,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        }
+      ],
+      "baseline": "6626e3c3b449ff92b94d",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 1,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+          "message_first_line": "AssertionError: assert Decimal('1.000') == Decimal('0.8')",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:259: in test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state"
+          ],
+          "primary_statement": "assert after.answer.approval.quantity == D(\".8\")",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "Original state yields quantity1; later valid resume multiplier.8 context must yield.8. Both approvals exist, but reset-state mutant returns1 for latter; direct quantity assertion fails.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-PRESTATE.xml": "e99de0b8a86d0d6efee03a7408a86fe01e23dabfafc18907ad9df584a55ec146",
+        "R10-D7-PRESTATE.imports.json": "5f95a7b86d4a868bcf98944f321907e2383ec254d9ae077eedc2501b2b154a38",
+        "R10-D7-PRESTATE.request.json": "d29c2a3bfe967abb520c4994bcd485429f41155838e03d371467c8b834e17e19",
+        "R10-D7-PRESTATE.log": "5b798e6cfe0cbf40bc7fec57067a86845d4dc11184a13ad25ce5dae460b78cd0",
+        "baseline-6626e3c3b449ff92b94d.xml": "4015fabecb06678d3b4844e741200b0cfb70ea085dd789b54973259119d6dff1",
+        "baseline-6626e3c3b449ff92b94d.imports.json": "e566650dadfaaf6f8196a527f653d9bc687f4c9f7f742176749fd430fe21cab7",
+        "baseline-6626e3c3b449ff92b94d.log": "fc4efa05ec8ff7ed11c8f5fb2578bb82b5de5a8d34ed02c3e116981f5db95c2e"
+      }
+    },
+    {
+      "index_zero_based": 51,
+      "id": "R10-D7-READINGS",
+      "description": "D7: preserve statistics metadata beyond legacy derived_hash",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "_Instrument.of",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "441fdd35002048bd5404f0313ec4247a97ca2a52a0fb5e025a8f2a6b664033ec",
+      "selectors": [
+        "tests/unit/risk/test_r10_replay_context.py::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "function": "test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them",
+          "line": 267,
+          "end_line": 288,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        }
+      ],
+      "baseline": "e85b60e2def44ae82607",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 3,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[readings]",
+          "message_first_line": "assert '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35' != '24e21df819a89b0253c3828e55c397db837227d8c53386cd7fc7536865d43e35'",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:286: in test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+          ],
+          "primary_statement": "assert changed_context.context_hash != _capture(case).context_hash",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[floored]",
+          "message_first_line": "AssertionError: assert InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), volatility=VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=True, readings=0), atr=AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('0.1'), bars=20)) == InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), volatility=VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=True, readings=720), atr=AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('0.1'), bars=20))",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:288: in test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+          ],
+          "primary_statement": "assert restored.instruments[0] == rows[0]",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[atr_bars]",
+          "message_first_line": "AssertionError: assert InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), volatility=VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=False, readings=0), atr=AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('0.1'), bars=21)) == InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), volatility=VolEstimate(coin='BTC', quality=<VolQuality.OK: 'OK'>, sigma_now=Decimal('0.005'), sigma_ref=Decimal('0.005'), sigma_1h=Decimal('0.005'), sigma_1d=Decimal('0.005'), sigma_floor=Decimal('0.005'), floored=False, readings=720), atr=AtrEstimate(quality=<VolQuality.OK: 'OK'>, atr=Decimal('0.1'), bars=21))",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:288: in test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them"
+          ],
+          "primary_statement": "assert restored.instruments[0] == rows[0]",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "readings+1 leaves legacy derived_hash unchanged yet must alter context hash; mutant produces equal context hashes. Companion floored/atr_bars fail restored InstrumentDerived equality because readings were dropped. No runtime/import/schema error.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-READINGS.xml": "2b394c870db01d4d3aa99313fa69701cb618aa9ec3806ccebcad662832397f42",
+        "R10-D7-READINGS.imports.json": "6c303e41058ca6d79e51b8613f53a6907bef090a6e7539a43ff727f2425726b3",
+        "R10-D7-READINGS.request.json": "73f935852589331131377a15d49d3069f07b9be64ff6abc955aed73c8170989e",
+        "R10-D7-READINGS.log": "4903c90fbf8aa6574e1bfcd8ec503a032fd071d90eb48a98ca503166046bfa0b",
+        "baseline-e85b60e2def44ae82607.xml": "11cf91f2005a3f84fe4ec68e8f84777f3c68e28af6b7fff830a9e10fea2b3cd9",
+        "baseline-e85b60e2def44ae82607.imports.json": "17539dbd758574baf59c1e3feb20cb0dfba2da470505d8798d8f40dc077b6ab4",
+        "baseline-e85b60e2def44ae82607.log": "6493f6f0cf5d50dbd27bff2dc5ab7081995d89c8e1da9f7b1843f4ad03b610ec"
+      }
+    },
+    {
+      "index_zero_based": 52,
+      "id": "R10-D7-SCENARIO-REFERENCE",
+      "description": "D7: do not silently repair a mismatched scenario reference",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "_Derived.restore",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "c3f5abd3a59d2b7ca46add109c2540744eb5231936343e0425576f35c6e8d230",
+      "selectors": [
+        "tests/unit/risk/test_r10_replay_context.py::test_even_rehashed_structurally_invalid_contexts_fail_closed"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "function": "test_even_rehashed_structurally_invalid_contexts_fail_closed",
+          "line": 350,
+          "end_line": 380,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        }
+      ],
+      "baseline": "3519a2689afdefcf3dec",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 12,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_replay_context::test_even_rehashed_structurally_invalid_contexts_fail_closed[scenario_hash]",
+          "message_first_line": "Failed: DID NOT RAISE ValidationError",
+          "stack": [
+            "tests/unit/risk/test_r10_replay_context.py:379: in test_even_rehashed_structurally_invalid_contexts_fail_closed"
+          ],
+          "primary_statement": "with pytest.raises(ValidationError):",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "Incorrect scenario_set_hash in independently rehashed valid-shaped envelope must be rejected. Mutant silently substitutes computed scenario hash; exact scenario_hash parameter gives DIDNOTRAISE, other11 controls remain.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-SCENARIO-REFERENCE.xml": "591b33a29d28c3f1e85a8f69f04faf9d09200c3bf242872d1a7c194ed2f1c1fe",
+        "R10-D7-SCENARIO-REFERENCE.imports.json": "3dbad1286e6d328464fb4a78ec44f337bc9abab4859b2e92826f8ef3db8632d2",
+        "R10-D7-SCENARIO-REFERENCE.request.json": "8ef5e09ecdd9aa8188b0eda78189f94d58864453752d769c4222a099a06d9ec9",
+        "R10-D7-SCENARIO-REFERENCE.log": "4b7148c7cf4b5cb999b7223f012a7f9ed8c2bbc1adbf6510740dfa7e93668ed4",
+        "baseline-3519a2689afdefcf3dec.xml": "521ff055be0556246065da9e65f6ad48ecbbe3b0374211cc0e5c5f3a85b21415",
+        "baseline-3519a2689afdefcf3dec.imports.json": "976adcb58d30f5f9932bf35b41547befe10516f9846e33af0382d2f1f254c0a0",
+        "baseline-3519a2689afdefcf3dec.log": "c6761eb659e35e4b8c9ce4cc68d07b16c3d6e0aac235b1b50e0b8c9add4ccbaf"
+      }
+    },
+    {
+      "index_zero_based": 53,
+      "id": "R10-D7-METHOD-KEYSET",
+      "description": "D7: exact stored method namespace cannot silently ignore unrelated fields",
+      "path": "src/trader_domain/risk_replay.py",
+      "scope": "_Method.restore",
+      "base_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+      "mutant_source_sha256": "6572c3b4252fe75265a3c6003f354eb97d48e6190673c2ff36a9571f6a6182b1",
+      "selectors": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_mutation_controls.py",
+          "function": "test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores",
+          "line": 406,
+          "end_line": 423,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+        }
+      ],
+      "baseline": "b6634c8574688b7cf022",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 2,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[policy]",
+          "message_first_line": "Failed: DID NOT RAISE ValidationError",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:422: in test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"
+          ],
+          "primary_statement": "with pytest.raises(ValidationError, match=\"exactly the declared method keys\"):",
+          "kind": "DID_NOT_RAISE"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_mutation_controls::test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores[derived]",
+          "message_first_line": "Failed: DID NOT RAISE ValidationError",
+          "stack": [
+            "tests/unit/risk/test_r10_mutation_controls.py:422: in test_d7_exact_method_namespace_rejects_a_rehashed_unrelated_key_the_factory_ignores"
+          ],
+          "primary_statement": "with pytest.raises(ValidationError, match=\"exactly the declared method keys\"):",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "Require the exact selected context integrity/admission/metadata assertion to fail. DID NOT RAISE must mean the targeted forbidden context was admitted; unrelated different-message rejection, startup/import/canonical parser error or invalid positive data receives no kill credit.",
+      "valid_positive_precondition": "Use typed _case/_capture from valid explicit family economics. Canonical original context is serializable and full valid decode/replay approval/record roundtrip is covered by the existing authoritative D7 positive test; do not pretend that extra positive selector is present in each selected negative run.",
+      "manual_analysis": "Valid original context replays full approved answer; registry factory explicitly accepts unrelated ui.benchmark field, isolating stronger codec namespace rule. Correctly rehashed policy/derived extra field is incorrectly accepted; both exact expected ValidationError controls give DIDNOTRAISE.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D7-METHOD-KEYSET.xml": "b27188714ef6621cf39ed8c05fa86c05cd601acefeb99e986ac409b230b9cef7",
+        "R10-D7-METHOD-KEYSET.imports.json": "d803cc4d71b7393179ccf7e3f8461654b85c5ec0e0558f2c799d350033a9ab72",
+        "R10-D7-METHOD-KEYSET.request.json": "40cfa9b72552b7ee44e53be615558b7c20d59171f331685a7d3507667032f2f5",
+        "R10-D7-METHOD-KEYSET.log": "217c081a15614fe9b53a1bab575e2500ebed6963981e7b99cba8686f09f78ac2",
+        "baseline-b6634c8574688b7cf022.xml": "e5cb59fbb9813cf628d148abecb27772cbaf8ac2a4041e0df62e92e548183511",
+        "baseline-b6634c8574688b7cf022.imports.json": "b53e388559c75b8377dea3be459361df5db606aa9b6f5c95978a636f3bc0e621",
+        "baseline-b6634c8574688b7cf022.log": "7cd0def610c08948d8972feff72a2d42b89ae25f95d5f6460f558867f48ee6b9"
+      }
+    },
+    {
+      "index_zero_based": 54,
+      "id": "R10-D4-TP-SHARE-SUM",
+      "description": "Revert ProtectionSpec's exact Fraction sum",
+      "path": "src/trader_domain/risk_intent.py",
+      "scope": "ProtectionSpec._within_the_position",
+      "base_source_sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+      "mutant_source_sha256": "dcddd4bc44aa761fd3a43b2a2edf0045486ad79078dddc44940c39dcaea2e119",
+      "selectors": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_numeric_context.py",
+          "function": "test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it",
+          "line": 136,
+          "end_line": 153,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071"
+        }
+      ],
+      "baseline": "31d3129d55112199dd95",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 1,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_numeric_context::test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it",
+          "message_first_line": "Failed: DID NOT RAISE ValidationError",
+          "stack": [
+            "tests/unit/risk/test_r10_numeric_context.py:145: in test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it"
+          ],
+          "primary_statement": "pytest.raises(ValidationError, match=\"close more than the position\"),",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "The constructor must stop raising its exact overclose ValidationError (pytest DID NOT RAISE) because Decimal rounding hides one tiny step. Do not count escaped Inexact/Rounded/other validation errors or add broad hostile-positive selectors that change classifier scope.",
+      "valid_positive_precondition": "Independent exact Fraction oracle proves total1+1/10**28 under ROUND_DOWN precision6. Valid1-sum three-target construction/approval and hostile-context replay are the existing separate full numeric positive cases in the gate, deliberately not extra selectors here.",
+      "manual_analysis": "Exact rational fractions sum1+1e-28 under ROUND_DOWN. Mutant Decimal sum hides overclose and make_intent does not raise close-more-than-position ValidationError. Direct constructor failure; no hostile positive exception converted into fake assert.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D4-TP-SHARE-SUM.xml": "1bcc92fdfa9e622cf89983ac422151d48089cc2ce6cf70a037b04886a74ebe5c",
+        "R10-D4-TP-SHARE-SUM.imports.json": "ed74b764aceabb4dc267fc96503d912ebb23945201fee14e21ac3313c5661e45",
+        "R10-D4-TP-SHARE-SUM.request.json": "1708b3440d5614df399ba0949626aed3cd8ee329070a7ab13f7437d4e4af9ac6",
+        "R10-D4-TP-SHARE-SUM.log": "aebb34faeab878c5d36820f2130f3ad8ac41b06cad20aef2fe0001ce92d8847f",
+        "baseline-31d3129d55112199dd95.xml": "d01cba3b76c36568467a883368640a93314dfe62278c99611fa8dea3a4176b5e",
+        "baseline-31d3129d55112199dd95.imports.json": "f59a22ce0ebbb6483447dbf1f18f4afc1b7d0fbd42e8a43ef513fb5aacf40efe",
+        "baseline-31d3129d55112199dd95.log": "76af71df60bb5f93ea635e8763126ecf98e837672c9980e80aefde989b203765"
+      }
+    },
+    {
+      "index_zero_based": 55,
+      "id": "R10-D4-TP-QUANTITY-SUM",
+      "description": "Revert ApprovedOrderIntent's exact Fraction quantity sum",
+      "path": "src/trader_domain/risk_verdict.py",
+      "scope": "ApprovedOrderIntent._alignment_problems",
+      "base_source_sha256": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+      "mutant_source_sha256": "1eaefc301fd6e0a7c25e18ff08a61e4330851d3fccf9a6371bfbae5873046fc8",
+      "selectors": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_numeric_context.py",
+          "function": "test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step",
+          "line": 156,
+          "end_line": 169,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071"
+        }
+      ],
+      "baseline": "60fc67ec8823a548b4db",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 1,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_numeric_context::test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step",
+          "message_first_line": "Failed: DID NOT RAISE ValidationError",
+          "stack": [
+            "tests/unit/risk/test_r10_numeric_context.py:167: in test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step"
+          ],
+          "primary_statement": "pytest.raises(ValidationError, match=\"close more than the entry\"),",
+          "kind": "DID_NOT_RAISE"
+        }
+      ],
+      "primary_rubric": "The constructor must stop raising its exact overclose ValidationError (pytest DID NOT RAISE) because Decimal rounding hides one tiny step. Do not count escaped Inexact/Rounded/other validation errors or add broad hostile-positive selectors that change classifier scope.",
+      "valid_positive_precondition": "Independent exact Fraction oracle proves total1+1/10**28 under ROUND_DOWN precision6. Valid1-sum three-target construction/approval and hostile-context replay are the existing separate full numeric positive cases in the gate, deliberately not extra selectors here.",
+      "manual_analysis": "Exact quantity grid1e-28 with total1+1e-28 under ROUND_DOWN. Mutant rounded Decimal sum admits overclosing approval; direct DIDNOTRAISE for close-more-than-entry. Positive pipeline is separately covered, not pretended selected here.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D4-TP-QUANTITY-SUM.xml": "b5d28d3df44c92b69128fbb4ce439411f3a53e71af5bed46c9fbec1804aa52ae",
+        "R10-D4-TP-QUANTITY-SUM.imports.json": "53e1edd3276f8400d61a30aec338e0cd637b341a191f02a9978c4c64c4f10ee2",
+        "R10-D4-TP-QUANTITY-SUM.request.json": "e6ac067a1c564ecaff6dc13a780a6d9f1a5fae4bf9829ae0faa4ad3772efa233",
+        "R10-D4-TP-QUANTITY-SUM.log": "38fa2edc9d6fa00706ee331b41b7bae6c59b68ea4672b4e6a4f1892dc79f0453",
+        "baseline-60fc67ec8823a548b4db.xml": "c765aba7adf33341813eb8a5304c73b715cf9fc120bd322ad778a537c6a21680",
+        "baseline-60fc67ec8823a548b4db.imports.json": "7bbc27e778b105ffeb2d37faa0bfca9bc27d37f58ddc15cff2209c1f7aae6279",
+        "baseline-60fc67ec8823a548b4db.log": "976ea3fe6dfa65b827ec05fc16bf49cec94d3fda3b2d6ad4719708e74a38b32d"
+      }
+    },
+    {
+      "index_zero_based": 56,
+      "id": "R10-D4-INVERSE-ABS",
+      "description": "D4: inverse candidate absolute Decimal must stay exact",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._caps",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "8ebcac695b93bf6eaff17ed65f50d6966788d40688724659971595c2235b212f",
+      "selectors": [
+        "tests/unit/risk/test_r10_numeric_context.py::test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_numeric_context.py",
+          "function": "test_full_stored_construction_and_approval_ignore_hostile_decimal_context",
+          "line": 100,
+          "end_line": 133,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "084c3018de8dfb29c8eb9f963dd16e151947b92c6f58d8cc39ef4e00d5541071"
+        }
+      ],
+      "baseline": "a1003f48235600a98b9b",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 4,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_numeric_context::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[inverse_perpetual]",
+          "message_first_line": "AssertionError: assert None is not None",
+          "stack": [
+            "tests/unit/risk/test_r10_numeric_context.py:125: in test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+          ],
+          "primary_statement": "assert actual.answer.approval is not None",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_numeric_context::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[inverse_delivery]",
+          "message_first_line": "AssertionError: assert None is not None",
+          "stack": [
+            "tests/unit/risk/test_r10_numeric_context.py:125: in test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+          ],
+          "primary_statement": "assert actual.answer.approval is not None",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_numeric_context::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[high_price_multi_tp]",
+          "message_first_line": "AssertionError: assert None is not None",
+          "stack": [
+            "tests/unit/risk/test_r10_numeric_context.py:125: in test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+          ],
+          "primary_statement": "assert actual.answer.approval is not None",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_numeric_context::test_full_stored_construction_and_approval_ignore_hostile_decimal_context[tiny_grid_multi_tp]",
+          "message_first_line": "AssertionError: assert None is not None",
+          "stack": [
+            "tests/unit/risk/test_r10_numeric_context.py:125: in test_full_stored_construction_and_approval_ignore_hostile_decimal_context"
+          ],
+          "primary_statement": "assert actual.answer.approval is not None",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "For inverse cases a caught ambient abs rounding fault may produce noapproval and fail the explicit actual.answer.approval assertion, or complete answer/record equality. Escaped Decimal exceptions are not kills; linear cases stay in the complete selected4-case inventory.",
+      "valid_positive_precondition": "Original high-price inverse perpetual/delivery and linear multi-target cases approve before hostile context; serialize exact originals once, reconstruct under precision6 with Inexact/Rounded traps and no recomputed helper division.",
+      "manual_analysis": "All4 fixed numeric positive cases pass original construction/approval before hostile context. Under precision6/Rounded/Inexact traps, context-sensitive abs in sizing returns public CALC_FAILURE and no approval. This is the specified exact-arithmetic POSITIVE-fidelity regression at125, not a raw-admission mutant hidden by late refusal. Inverse perpetual/delivery are discriminating required cases; high-price/tiny-grid positives also fail. No unexpected Decimal exception is relabeled an assertion.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D4-INVERSE-ABS.xml": "bc453b1070dc6e8f97d2bf7bbd88b7886d209f29963f617703215dbd3498b911",
+        "R10-D4-INVERSE-ABS.imports.json": "3061d62cbf95f505a1ccd4a1aa9789d5f5bdd7afeea48bd3f07031ae33883f67",
+        "R10-D4-INVERSE-ABS.request.json": "5d4b1e9c0ac019fd7ab25a0c2c32991b0b39626938159bcdb0e44b97e2d41f9d",
+        "R10-D4-INVERSE-ABS.log": "986d711a05030e24fe4bd84a089e0541e527c2f13859bc51ae779c57ad06ee13",
+        "baseline-a1003f48235600a98b9b.xml": "3dbe27115ac46929c9ecba7c1284f7e137eea585f080b27839faf934fe859193",
+        "baseline-a1003f48235600a98b9b.imports.json": "437a7f77e03d02e37225d1a5bdf246be4a316f8952e589ee311b1a54372042e6",
+        "baseline-a1003f48235600a98b9b.log": "d23041cfe2de1c1c0d15e48de6668f78ba2054f91eeccb7b8463506371c5771b"
+      }
+    },
+    {
+      "index_zero_based": 57,
+      "id": "R10-D2-CLUSTER-MEMBERS",
+      "description": "D2: cluster member order is a semantic set",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "scope": "_EntryCase._statistics_context",
+      "base_source_sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "mutant_source_sha256": "437bc1db3db346d64a03a3be94b16b27930562ebb790c1bde0a41ff7c0a5db9b",
+      "selectors": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior"
+      ],
+      "pinned_test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_gate_contracts.py",
+          "function": "test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+          "line": 388,
+          "end_line": 450,
+          "pinned_commit": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+          "sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+        }
+      ],
+      "baseline": "060c322c2b41ef84d013",
+      "baseline_green": true,
+      "same_complete_case_and_collection_inventory": true,
+      "same_empty_skip_inventory": true,
+      "private_source_paths_and_exact_import_sha256": true,
+      "zero_private_bytecode_before_and_after": true,
+      "cases": 13,
+      "failures": [
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[cluster_members]",
+          "message_first_line": "AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:447: in test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+            "tests/unit/risk/gate_support.py:54: in approved_case"
+          ],
+          "primary_statement": "assert answer.verdict.decision in {",
+          "kind": "ASSERTION"
+        },
+        {
+          "case": "tests.unit.risk.test_r10_gate_contracts::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+          "message_first_line": "AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)",
+          "stack": [
+            "tests/unit/risk/test_r10_gate_contracts.py:447: in test_approved_two_account_permutations_preserve_complete_audit_and_prior",
+            "tests/unit/risk/gate_support.py:54: in approved_case"
+          ],
+          "primary_statement": "assert answer.verdict.decision in {",
+          "kind": "ASSERTION"
+        }
+      ],
+      "primary_rubric": "The same-semantic permutation must still approve and independently verify with identical full fingerprint/prior identity. A caught STATS_UNAVAILABLE causing the explicit valid-approval assertion to fail is the intended regression; an escaped validation/startup failure is not.",
+      "valid_positive_precondition": "True owned two-account _multi_account_case first fully approves. Reversing members of the non-singleton BTC/ETH cluster preserves policy hash, derived hash, guard/source and real economic exposure.",
+      "manual_analysis": "Genuine two-account approval and identical input/policy/derived hashes precede semantic cluster-member reversal. Only cluster_members/combined incorrectly return STATS_UNAVAILABLE at approved_case line54; intended valid-permutation approval regresses, no malformed/missing input or unrelated CALC_FAILURE.",
+      "manual_disposition": "CONFIRMED_PRIMARY_BEHAVIORAL_KILL",
+      "financial_effect_claim": "Only the exact asserted contract; no profitability claim.",
+      "receipt_sha256": {
+        "R10-D2-CLUSTER-MEMBERS.xml": "11c680d08ada730f7cba3361e4b5e49639545d9ababe7052fe53bf7d0171b185",
+        "R10-D2-CLUSTER-MEMBERS.imports.json": "52da44cfe7f9a4bcc356374d9d8ab6373a38ec7e6a71d9c8a0a512ac049285f2",
+        "R10-D2-CLUSTER-MEMBERS.request.json": "670de03989e01053c2dd779d3ce79a98afaa37be1a6abbc6104f6406bdfd50f6",
+        "R10-D2-CLUSTER-MEMBERS.log": "af5ce0294c35b08a39902c5e11e67ed6d40a352b9bda0524ebfd46906190c66d",
+        "baseline-060c322c2b41ef84d013.xml": "920664df7b4116c81a9d4c1e19fc435a708fc2e114b0a0b36df36ffd61c06e4a",
+        "baseline-060c322c2b41ef84d013.imports.json": "e9d563fe2e71f84ed58f187dcb152bc10f5865a3164c6cd5e552feee5cc765df",
+        "baseline-060c322c2b41ef84d013.log": "c236b2c4cd56eba996378aead71639abac8461c721c90c5c596732ef953facf2"
+      }
+    }
+  ],
+  "immutable_source_note": "Test bytes read from git12337caf and matched catalogue pins. Current test_verify_gates has root postfreeze survivor control edits, so current shifted line numbers were not substituted for the executed bytes. Scope refs above explicitly bind12337caf.",
+  "bundle_proof": {
+    "raw_bundle_hash_matches": true,
+    "all_manifest_harness_hashes_match": true,
+    "all279_catalogue_pins_match_private_postinstall_snapshot": true,
+    "read_only_src_and_harness_with_work_scratch_tmp_tmpfs": [
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO,target=/src,readonly",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\mutation-execution-bundles\\bundle-0002,target=/harness,readonly",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0002,target=/evidence",
+      "type=tmpfs,target=/work,tmpfs-mode=1777",
+      "type=tmpfs,target=/scratch,tmpfs-mode=1777",
+      "type=tmpfs,target=/tmp,tmpfs-mode=1777"
+    ],
+    "network_none_pull_never": true
+  },
+  "full_phase_acceptance": false,
+  "out_of_scope": "Whole run retains2survivors R10-M33-V/R10-M35-GLOBAL-E, and2proved equivalents with0kill credit. Parent reports wholegate2GREEN separately; neither that status nor final R10 acceptance is decided by this scoped review."
+}

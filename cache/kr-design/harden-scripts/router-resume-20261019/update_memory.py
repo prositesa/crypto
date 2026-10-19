@@ -7,6 +7,40 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-19T23:38:47.029852+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Sourceprerequisites after58cclaim+SYNC/APIa97e/0fe8/root54d7(all13pins):
+clock4991e63c ADD2noninstallprobes only, SAME native start/source/finish/no
+record/invalidate/estimate/rollback; memorye08e883a ADD_capture_root SAMEexisting
+publicationLock/readlookupcontextinitialcommit4captures. All67oldclockfuncBYTE+
+AST/WHOLEoldASTexact, memory4callsreverse+capturestripwholeASTexact/otherfuncs+
+finalCASENTIREtailBYTEexact(rootd9ae/sourceb00f). No config/DTO/economicTTLchange.
+Newtestse189c2e2/fe694336: actualintegeroracle/readorder+legacyparity, actualawait
+suspend/cancel/nativeerror/externalmutation; SAMErealLock/Eventgates/offlockreal
+hooks+nestedreads/historicalroot, genuineCASstaleduplicate/crossbooksafety +full
+winnerroot/allbooks unchanged. Exactoriginalduplicate/minimalreductions real.
+FIRSTONLYWin98PASS41.45s=26+18new+54oldmemory, wrapper0/noerrorfailskip/exact1
+existingProactorDESELECTEDactualnode/notPASS. FIRSTONLYLinux102PASS69.05s=
+same98+exactolddebtcase+3arch; all55oldmemory/no deselect. Winb610eea2/e5befd8b/
+XML4e15929f/identity1cd53dd0; Linux9da22d2f/4109179b/importse45f074a/XML6cb03e00.
+Root5ddb248c all919 preWinfreeze=LinuxbeforeafterCURRENT at 2026-10-19T23:35:39.727549+00:00+
+peer2026-10-19T23:36:14.485795UTC BEFOREHFedit, actual6Linux/5Winorigins/gate500/-I-B/
+freshprivatecache/3.14.6/3.14.8. Ownedc92e71137494 exit0/noOOM/exactrm0,b04UID1000
+networknoneROrepo/rawinspect. Peered0fc28eeb5cfdcbfullrawreadclosed.
+Source3staticsFIRSTPASS/no repair/strictmypy--no-incremental. TestinitialRuff6+
+format1+mypy1RED andgenuinefirstdrafts retained, final3PASSnormalmypycache;
+styletypes+preruntimeMC04/3asyncfinishproofstrengtheningexplicit. No runtimeRED/
+rerun; priorclockplan/quality/StageA/cash NOTrepeated. ALLcurrent4pathsFROZEN.
+No sourceowner/ENTRY/currentness/durable/fullR11acceptance, repo capturedbudget
+ONLY/externallegacyestimatorwriters still possible. NEXT internalownedclockRoot/
+controller explicitconfig/no alias/rawsample, actualprobeCAS/nondroppedinvalidate,
+8fixtureconstructorsinclnegativeexplicit. ALLactualHub/adapter/ctlhooks/appjoin
+later. Compilercca8/2aa5ROOTFULLread/disposition863da7: SINGLEupperBarClock
+Z=T//MS-ceil(u_after/MS)fromstart/bothactualbounds, no counterfactual lower-u
+restriction; NOTcompletecompileradoption. All69INCLUDES18P, realproducer/prelude/
+originalqualityUTC/commonvirtualledger/collector/compiler/engine/recheck/lifecycle/
+durability/fullR11gate+mutations andcountversiondebtunfinished. Routerlast58c
+normalsync reachable5drift/no freshhealth/deploy. UntilactualcapACTIVE/sameclaim.
+
 CURRENT 2026-10-19T23:21:34.918335+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
 Quality0338364c committed+SYNC; selective64/64EXACT main0338364c/sync62d0f523 incl
 SAME2memory/finalpeera746+ef61/root5463 actualFIRST271Windows/ONLY274Linux,917

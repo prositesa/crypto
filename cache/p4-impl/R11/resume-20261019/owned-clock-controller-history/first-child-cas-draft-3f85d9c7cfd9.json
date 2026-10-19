@@ -1,0 +1,195 @@
+{
+  "status": "UNADOPTED_INTERNAL_OWNED_CLOCK_PREREQUISITE_DESIGN_NO_PRODUCT_EDITS",
+  "root_direction": "A prerequisite ONLY remains. No actual ENTRY owner, complete source profile or runtime producer closure is claimed.",
+  "smallest_internal_claim": {
+    "sources": [
+      "src/trader/risk/memory_store.py",
+      "NEW src/trader/risk/clock_source.py"
+    ],
+    "tests": [
+      "NEW focused owned-clock/controller tests",
+      "explicit constructor migrations in existing memory fixtures, exact ownership by later root claim"
+    ],
+    "not_in_claim": [
+      "ClockSync/HubParts/Binance/admin runtime wiring",
+      "clock.py math or old methods",
+      "quality time semantics",
+      "ENTRY engine/complete69/preludes"
+    ],
+    "reason": "This implements a real private clock child on the SAME financial/audit root, bound noninstall measurement, candidate CAS and nondroppable invalidation. The separate all-writer cutset must later be claimed before calling the runtime governed."
+  },
+  "required_constructor": {
+    "signature": "MemoryRiskRepository(*, states:tuple[RiskState,...], ledgers:tuple[ReservationLedger,...], clock_config:OwnedClockConfig)",
+    "config": "OwnedClockConfig(source:VenueId, policy:ClockOffsetPolicy, clock:Clock, time_source:AsyncTimeSource), frozen/slots/kw-only, ALL fields required; actual composition collaborators, not persisted/source-proof DTO.",
+    "rules": [
+      "Source/policy copied strictly from ORIGINAL complete declared policy fields/native float/int types; no defaults/from_values repair.",
+      "No external ClockOffsetEstimator, imported sample history, arbitrary snapshot or raw sample is accepted.",
+      "Keep actual configured clock/time-source private references fixed; create a NEW private prober using explicit copied policy. Never expose prober or mutable policy by alias.",
+      "Construction reads no clock and performs no network; initial owned snapshot is empty/invalidated=False as actual estimator initialization.",
+      "Source/policy/producer replacement unsupported first slice. No optional owner=None, require_sources flag or alternate repository.",
+      "The configured Clock is used only outside publication lock. It is not the final trusted concrete native publication primitive; that later boundary remains missing."
+    ],
+    "empty_books": "Explicit states=(),ledgers=() is already valid and truthfully supports a clock-only diagnostic composition without invented RiskState. It is not a configured risk book/ENTRY engine."
+  },
+  "exact_internal_types": [
+    {
+      "name": "_OwnedClock",
+      "visibility": "private immutable Root child",
+      "fields": {
+        "source": "VenueId",
+        "snapshot": "ClockOffsetSnapshot, strict private detached graph"
+      },
+      "rule": "Fresh identity on every install/invalidation, including equal values; never use public hash/seq as CAS authority."
+    },
+    {
+      "name": "ClockSourceView",
+      "visibility": "public detached inspection",
+      "fields": {
+        "source": "VenueId",
+        "snapshot": "ClockOffsetSnapshot"
+      },
+      "rule": "No setter/import path; source/policy/provider identities are not authenticated by direct DTO construction."
+    },
+    {
+      "name": "ClockProbeInstalled",
+      "fields": {
+        "sample": "detached OffsetSample",
+        "view": "detached ClockSourceView"
+      },
+      "rule": "A measured candidate actually installed; result describes that past publication, not dispatch freshness."
+    },
+    {
+      "name": "ClockProbeStale",
+      "fields": {
+        "sample": "detached valid measured OffsetSample"
+      },
+      "rule": "No install. Never count as accepted/installed. Raw public sample cannot be submitted back."
+    }
+  ],
+  "exact_controller_api": [
+    {
+      "signature": "MemoryRiskRepository.clock_source() -> OwnedClockController",
+      "rule": "Return the ONE controller constructed for that repository/config. All wrappers in later actual composition must share it."
+    },
+    {
+      "signature": "OwnedClockController.capture() -> ClockSourceView",
+      "rule": "Capture actual Root via _capture_root under SAME _publication, detach outside. No time read."
+    },
+    {
+      "signature": "OwnedClockController.estimate() -> OffsetEstimate",
+      "rule": "Capture actual owned clock child, then existing mono-then-UTC reads and public snapshot.project outside lock; preserve current U+offset semantics. No external estimator fallback."
+    },
+    {
+      "signature": "async OwnedClockController.probe_once() -> ClockProbeInstalled | ClockProbeStale",
+      "rule": "NO source/sample/expected-seq supplied by operation caller; use the fixed actual private AsyncTimeSource and new private prober.probe_once_async."
+    },
+    {
+      "signature": "OwnedClockController.invalidate() -> ClockSourceView",
+      "rule": "Synchronous source control; no measurement/entry lock wait and no clock/HTTP calls. Always publish prepared empty invalidated child against latest root references under SAME _publication."
+    }
+  ],
+  "candidate_protocol": [
+    "Capture actual private _OwnedClock predecessor from actual Root under existing lock. No caller token/hash/sequence participates.",
+    "Await actual configured noninstall prober outside all publication/admission locks. Propagate physical source/rejection errors and cancellation; nothing installed.",
+    "Strictly detach valid sample; prepare private next snapshot using EXACT current last sample_count retention and invalidated=False, separate public result copies off-lock.",
+    "Under SAME _publication compare latest.clock IS captured predecessor. If changed return prebuilt ClockProbeStale with no swap.",
+    "If SAME, build ONE constant-size private _Root shell referencing LATEST head/books/receipts/contexts/records and prepared new clock child, then one pointer swap. No graph copies/projection/model/codec/provider/callback inside.",
+    "This clock-child CAS deliberately allows unrelated financial commits while probing and preserves their latest maps/head. Existing financial _prepare must carry base.clock, and its whole-root final CAS then detects any clock publication.",
+    "All allocation/copy failures before swap publish no candidate. A later invalidation/commit does not alter the already returned historical receipt."
+  ],
+  "invalidation_protocol": [
+    "Prepare strict empty invalidated=True snapshot and detached return view from fixed private source/policy outside lock.",
+    "Under SAME lock capture LATEST root and construct only a bounded immutable root shell using latest financial/audit/context references; install invalidated clock child once.",
+    "Never reject known invalidation merely because another book committed. Do not compare a stale full base root and return STALE leaving old clock live.",
+    "Always use a fresh clock child identity, even already invalidated/empty. In-flight old candidate cannot resurrect its samples.",
+    "After authoritative invalidation succeeds, runtime adapters may update lag/counters/scheduling mirrors. Their later failure must not restore old source root.",
+    "If even bounded pre-swap allocation fails, propagate operational failure and do NOT report invalidation succeeded. Full application fault closure/recovery is not fabricated in this prerequisite."
+  ],
+  "lifecycle_and_concurrency": [
+    "No long entry-admission lease for probes; invalidation bypasses any async measurement serialization.",
+    "No automatic CAS rebase/retry/default budget; single probe returns STALE honestly.",
+    "Concurrent actual probes may race: one installs, another becomes STALE. Later runtime controller orchestration may serialize rounds, but first internal slice need not invent that scheduling policy.",
+    "No financial reset, ledger rewrite, clock data in legacy record seal, V2 rewrite or durable codec.",
+    "Exact committed duplicate remains before new source/time reads; minimal valid reductions remain independent of source availability."
+  ],
+  "constructor_migration_sites": [
+    "tests/unit/risk/test_memory_store.py:81 (_repo shared helper)",
+    "tests/unit/risk/test_memory_store.py:491 (latched seed)",
+    "tests/unit/risk/test_memory_store.py:579 (two scopes)",
+    "tests/unit/risk/test_memory_store.py:751 (multiple books)",
+    "tests/unit/risk/test_memory_store.py:784 (durable state)",
+    "tests/unit/risk/test_memory_store.py:792 (unsupported durable validation)",
+    "tests/unit/risk/test_cash_memory.py:355 (cross-book head case)",
+    "tests/unit/risk/test_memory_publication_capture.py:253 (competing commit)"
+  ],
+  "fixture_rules": [
+    "Pass explicit immutable policy/source plus ManualClock and explicit controlled unavailable/scripted AsyncTimeSource in the actual constructor helper(s). Do not import fake REST freshness or installed samples.",
+    "Existing genuine captured-budget approval/cash/minimal-exit fixtures keep economic inputs and expectations unchanged; this slice does not reinterpret them as current app admission.",
+    "Unsupported durable constructor test supplies explicit clock_config before exercising its original state error; do not accidentally pass only via missing-argument TypeError.",
+    "No actual runtime source currently constructs MemoryRiskRepository; constructor migration is exactly these 8 present sites plus future composition."
+  ],
+  "future_clock_sync_report": {
+    "status": "EXACT_PROPOSED_FUTURE_WIRING_NOT_IN_INTERNAL_CLAIM",
+    "type": "OwnedClockRound(attempted:int, installed:int, stale_candidates:int, failed:int, rejected:int, stop:OwnedRoundStop, estimate:OffsetEstimate)",
+    "stop_enum": [
+      "COMPLETE",
+      "SOURCE_ABORT",
+      "OWNER_CHANGED"
+    ],
+    "algebra": "attempted = installed + stale_candidates + failed + rejected. candidates = installed + stale_candidates. An owner change noticed before a new probe may stop with stale_candidates=0 and no phantom attempt.",
+    "semantics": [
+      "No RoundReport.accepted is invented. installed counts actual successful root swaps only; stale candidates are valid measured but unpublished.",
+      "ClockSync.samples_accepted can retain its existing public name but must count installed only; add distinct candidate/stale counters. Never update successful last_round merely for STALE.",
+      "Physical source failures/rejections remain their own counters; do not relabel owner CAS as network or sample-invalid failure.",
+      "Stop an owned round on OWNER_CHANGED rather than retrying a stale candidate as though accepted. Final estimate comes from current owned root, not the candidate.",
+      "Proposed scheduling choice for root: use existing failed-attempt backoff durations for owner-contention stop, with distinct contention counters/cause, no immediate retry/new duration. This engineering choice must be explicitly adopted with real ClockSync wiring; not implemented here.",
+      "BinanceAdapter.server_time_offset preserves public OffsetEstimate return and warm-up/session cleanup; physical no-candidate + last ExchangeReadError rule uses candidates==0, not a fabricated accepted count. STALE is not an ExchangeReadError."
+    ]
+  },
+  "full_actual_writer_cutset": {
+    "status": "LATER_SEPARATE_CLOSED_RUNTIME_CLAIM_REQUIRED",
+    "sources": [
+      "src/trader/marketdata/clock_sync.py: record/invalidate/round/probe and counters",
+      "src/trader/marketdata/session.py: HubParts.estimator, MarketHub wiring, _estimate/_exchange_now and invalidate path",
+      "src/trader/adapters/binance/adapter.py: optional estimator/default creation, RequestSigner clock, on_clock_refused, warm-up round, clock_estimate/_as_of_ns/_info_lag",
+      "src/trader/adapters/binance/market_client.py: exchange_now_from_estimator callback; preserve its proper floor((U+offset)/MS) distinct from Hub split floors",
+      "src/trader/admin/ctl/market_real_wiring.py: creates estimator, on_clock_refused, ExchangeNow source and HubParts",
+      "src/trader/admin/ctl/real_wiring.py: public_adapter264/read_adapter286 instantiate adapters without supplied owned clock",
+      "src/trader/adapters/base/transport/signing.py: existing read-only ExchangeTimeSource protocol can be preserved by a controller facade; no new signing authority"
+    ],
+    "mandatory_migration": "Actual owned composition must require ONE concrete controller/repository in these constructors/factories. No estimator|owner optional union, fallback imported mutable alias or caller flag as proof. Any retained legacy standalone diagnostic path must be explicitly outside the owned runtime, not advertised as closed/all-writer authority.",
+    "test_callers": [
+      "tests/unit/marketdata/test_clock_sync.py:71,372; hubrig.py:616; test_hub_candles.py:124",
+      "tests/integration/marketdata/replay.py:213,228",
+      "tests/unit/binance_read/rig.py:154,232; test_warm_clock_probes.py:62; test_loopback_faults.py:234",
+      "tests/unit/binance_market/rest_support.py:152,202; test_shared_budgets.py:222,249,258,266; test_exchange_now.py",
+      "tests/contract/transport/test_session_clock.py:66; tests/unit/ctl/test_real_wiring.py:403"
+    ],
+    "bootstrapping": "Admin read-only diagnostics may explicitly construct repository with empty books plus configured clock producer; future actual risk application must use its SAME financial repository, not import a clock view from that diagnostic repository.",
+    "authority_limit": "Legacy quality corrected judgment UTC remains None; complete source/prelude/temporal binding and mandatory SAMEcommit current-entry migration still absent even after all clock hooks."
+  },
+  "proof_cases": [
+    "No external estimator/raw sample/snapshot accepted; mutating old HubParts/adapter estimator cannot change private owned clock.",
+    "Private probe actually reads configured source once, old helpers produce actual sample, success/root CAS installation proven.",
+    "Unrelated book commits while probe awaits: child CAS preserves latest finances/head and installs clock, no lost update.",
+    "Actual owner invalidation during probe: STALE candidate never clears invalidation or resurrects old samples.",
+    "Repeated invalidation and clock A->B->A defeat old predecessor; no public hash equality acceptance.",
+    "Invalidate races financial commit and cannot be dropped; latest ledger/cash/audit preserved.",
+    "Source/copy/projection/return construction occurs outside same lock; bounded root shell only inside. Callback reentry before swap cannot publish an obsolete candidate.",
+    "Every failure/cancel before swap leaves actual root unchanged except genuine competing control changes; do not roll back those.",
+    "Public capture/result policy/sample reflection does not alias private state or prober; source ports are not leaked.",
+    "Empty books remain absent and memory nondurable; exact committed recovery and minimal reducing path remain truthful.",
+    "Future owned round proves installed/stale/failure partition and preserves warmup/abort/source errors; no accepted credit for stale."
+  ],
+  "not_claimed": [
+    "root/controller API adopted",
+    "ClockSync/Hub/adapter/admin migrated",
+    "source authentication",
+    "quality corrected judgment UTC",
+    "full69/P01-P18/compiler",
+    "current ENTRY/admission/dispatch",
+    "durability/restoration",
+    "runtime/test acceptance"
+  ],
+  "source_pins": {}
+}

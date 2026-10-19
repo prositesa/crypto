@@ -59,7 +59,7 @@
       "rule": "A measured candidate actually installed; result describes that past publication, not dispatch freshness."
     },
     {
-      "name": "ClockProbeStale",
+      "name": "ClockInstallStale",
       "fields": {
         "sample": "detached valid measured OffsetSample"
       },
@@ -80,7 +80,7 @@
       "rule": "Capture actual owned clock child, then existing mono-then-UTC reads and public snapshot.project outside lock; preserve current U+offset semantics. No external estimator fallback."
     },
     {
-      "signature": "async OwnedClockController.probe_once() -> ClockProbeInstalled | ClockProbeStale",
+      "signature": "async OwnedClockController.probe_once() -> ClockProbeInstalled | ClockInstallStale",
       "rule": "NO source/sample/expected-seq supplied by operation caller; use the fixed actual private AsyncTimeSource and new private prober.probe_once_async."
     },
     {
@@ -89,13 +89,13 @@
     }
   ],
   "candidate_protocol": [
-    "Capture actual private _OwnedClock predecessor from actual Root under existing lock. No caller token/hash/sequence participates.",
-    "Await actual configured noninstall prober outside all publication/admission locks. Propagate physical source/rejection errors and cancellation; nothing installed.",
-    "Strictly detach valid sample; prepare private next snapshot using EXACT current last sample_count retention and invalidated=False, separate public result copies off-lock.",
-    "Under SAME _publication compare latest.clock IS captured predecessor. If changed return prebuilt ClockProbeStale with no swap.",
-    "If SAME, build ONE constant-size private _Root shell referencing LATEST head/books/receipts/contexts/records and prepared new clock child, then one pointer swap. No graph copies/projection/model/codec/provider/callback inside.",
-    "This clock-child CAS deliberately allows unrelated financial commits while probing and preserves their latest maps/head. Existing financial _prepare must carry base.clock, and its whole-root final CAS then detects any clock publication.",
-    "All allocation/copy failures before swap publish no candidate. A later invalidation/commit does not alter the already returned historical receipt."
+    "Capture the actual private WHOLE _Root predecessor using existing _capture_root under SAME _publication. No caller token/hash/sequence participates.",
+    "Await fixed configured noninstall prober.probe_once_async(time_source) outside all publication/admission locks. Propagate original physical source/rejection errors and cancellation. No sample installed, no rollback.",
+    "Strictly detach actual valid sample; prepare next private clock snapshot using captured predecessor clock history and EXACT last sample_count retention, invalidated=False. Prepare complete candidate _Root carrying predecessor financial/head/context/receipt/records references, plus separate public installed/stale results outside lock.",
+    "Under SAME _publication compare self._root IS captured predecessor. Any book, audit, clock or other root pointer change means return prebuilt ClockInstallStale, with NO candidate install and NO automatic rebase/retry.",
+    "If SAME, one pointer swap to the prebuilt candidate root. No allocation/graph copy/projection/model/codec/provider/callback/evaluation inside candidate publication lock.",
+    "Existing financial _prepare carries base.clock into every proposed _Root. Its current whole-root final CAS then detects any clock publication, even when public financial stamp is otherwise unchanged.",
+    "All fallible preparation and return copies precede publication. An actual competing invalidation/commit remains on failure; never roll it back. Returned result documents the historical swap, not subsequent freshness."
   ],
   "invalidation_protocol": [
     "Prepare strict empty invalidated=True snapshot and detached return view from fixed private source/policy outside lock.",
@@ -108,7 +108,7 @@
   "lifecycle_and_concurrency": [
     "No long entry-admission lease for probes; invalidation bypasses any async measurement serialization.",
     "No automatic CAS rebase/retry/default budget; single probe returns STALE honestly.",
-    "Concurrent actual probes may race: one installs, another becomes STALE. Later runtime controller orchestration may serialize rounds, but first internal slice need not invent that scheduling policy.",
+    "Concurrent actual probes race on strict whole predecessor: at most one installs, every changed predecessor is STALE. Later runtime round orchestration may serialize rounds; no policy invented first slice.",
     "No financial reset, ledger rewrite, clock data in legacy record seal, V2 rewrite or durable codec.",
     "Exact committed duplicate remains before new source/time reads; minimal valid reductions remain independent of source availability."
   ],
@@ -120,7 +120,7 @@
     "tests/unit/risk/test_memory_store.py:784 (durable state)",
     "tests/unit/risk/test_memory_store.py:792 (unsupported durable validation)",
     "tests/unit/risk/test_cash_memory.py:355 (cross-book head case)",
-    "tests/unit/risk/test_memory_publication_capture.py:253 (competing commit)"
+    "tests/unit/risk/test_memory_publication_capture.py:258 (competing commit)"
   ],
   "fixture_rules": [
     "Pass explicit immutable policy/source plus ManualClock and explicit controlled unavailable/scripted AsyncTimeSource in the actual constructor helper(s). Do not import fake REST freshness or installed samples.",
@@ -171,15 +171,16 @@
   "proof_cases": [
     "No external estimator/raw sample/snapshot accepted; mutating old HubParts/adapter estimator cannot change private owned clock.",
     "Private probe actually reads configured source once, old helpers produce actual sample, success/root CAS installation proven.",
-    "Unrelated book commits while probe awaits: child CAS preserves latest finances/head and installs clock, no lost update.",
+    "Unrelated book/audit publication while probe awaits: WHOLE root predecessor mismatch returns ClockInstallStale and installs no sample; latest financial records/head retained exactly.",
     "Actual owner invalidation during probe: STALE candidate never clears invalidation or resurrects old samples.",
-    "Repeated invalidation and clock A->B->A defeat old predecessor; no public hash equality acceptance.",
-    "Invalidate races financial commit and cannot be dropped; latest ledger/cash/audit preserved.",
+    "Repeated equal invalidations and clock A->B->A still change actual root identity; no public hash/value equality can revive an old predecessor.",
+    "Invalidate races financial commit: bounded latest-root shell keeps latest ledger/cash/audit and publishes INVALIDATED; stale financial candidate cannot later restore old clock.",
     "Source/copy/projection/return construction occurs outside same lock; bounded root shell only inside. Callback reentry before swap cannot publish an obsolete candidate.",
     "Every failure/cancel before swap leaves actual root unchanged except genuine competing control changes; do not roll back those.",
     "Public capture/result policy/sample reflection does not alias private state or prober; source ports are not leaked.",
     "Empty books remain absent and memory nondurable; exact committed recovery and minimal reducing path remain truthful.",
-    "Future owned round proves installed/stale/failure partition and preserves warmup/abort/source errors; no accepted credit for stale."
+    "Future owned round proves installed/stale/failure partition and preserves warmup/abort/source errors; no accepted credit for stale.",
+    "Two repositories given the same collaborators have separate private probers/histories; caller policy mutation and outward policy/sample/result reflection do not affect either private root."
   ],
   "not_claimed": [
     "root/controller API adopted",
@@ -191,5 +192,122 @@
     "durability/restoration",
     "runtime/test acceptance"
   ],
-  "source_pins": {}
+  "source_pins": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+      "bytes": 41619
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader_domain/venues.py": {
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+      "bytes": 15768
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "src/trader/adapters/binance/adapter.py": {
+      "sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+      "bytes": 33969
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+      "bytes": 27424
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+      "bytes": 15351
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+      "bytes": 14047
+    },
+    "src/trader/adapters/base/transport/signing.py": {
+      "sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+      "bytes": 13172
+    },
+    "src/trader_domain/quality_publication.py": {
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "bytes": 15438
+    },
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+      "bytes": 28110
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+      "bytes": 39331
+    },
+    "src/trader/risk/cash.py": {
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+      "bytes": 10978
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+      "bytes": 36588
+    },
+    "tests/unit/risk/test_cash_memory.py": {
+      "sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+      "bytes": 24106
+    },
+    "tests/unit/risk/test_memory_publication_capture.py": {
+      "sha256": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+      "bytes": 12833
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-api.json": {
+      "sha256": "a97e0dd4dc1679881d02e1b136fce480451330b3f29e7cf13efc4b4c07dd969a",
+      "bytes": 10947
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-api.md": {
+      "sha256": "0fe8d197e424a6dd858cf7a0eb09ac3e175319e887a315b3551a01d222eb6e90",
+      "bytes": 5160
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-root-adoption.json": {
+      "sha256": "54d7f38e2ce15655ffc1cdb650d7cb426be04da0537cbb1732e62b58aa8e0eda",
+      "bytes": 2289
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-root-clock-install-api.json": {
+      "sha256": "a37f4018eba8cd6100d8e1815c496bd5e0b98d2fcec45a2aa14c469aade13869",
+      "bytes": 16571
+    }
+  },
+  "history": {
+    "first_draft": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-history/first-child-cas-draft-3f85d9c7cfd9.json",
+    "sha256": "3f85d9c7cfd93014821615a9674aa3dc388949f088831d4b4ef2f6aa951532f6",
+    "superseded": "Child-only candidate CAS with latest financial composition is DEFERRED, not adopted. Root explicitly chose strict whole-root predecessor CAS for the first internal implementation; no code ran."
+  },
+  "root_engineering_choices": [
+    "STRICT actual whole-Root predecessor CAS for candidate installation. Any financial/audit/clock pointer publication during probe makes it STALE; no automatic rebase/retry.",
+    "Invalidation alone composes a bounded latest-root shell under the SAME lock and cannot be dropped by an unrelated financial commit.",
+    "Required explicit fixed config, never optional owner fallback. The first slice remains INTERNAL prerequisite, not runtime producer closure or ENTRY permission."
+  ],
+  "module_layout": {
+    "src/trader/risk/clock_source.py": "Public required OwnedClockConfig and detached ClockSourceView/ClockProbeInstalled/ClockInstallStale dataclasses ONLY; imports existing domain types. No imported estimator/controller alias or callback protocol framework.",
+    "src/trader/risk/memory_store.py": "Private _OwnedClock, required config initialization and same-Root publication helpers; public OwnedClockController facade holding its actual repository. Define controller here to avoid clock_source -> memory_store circular imports. No separate publisher root/lock.",
+    "export_paths": "Import OwnedClockConfig and result/view DTOs from trader.risk.clock_source; obtain OwnedClockController from MemoryRiskRepository.clock_source(). It has no supported standalone constructor or independent injected install callback.",
+    "bounded_critical_section": "Probe publishes fully prebuilt candidate only. Invalidate may allocate ONE native fixed-field _Root shell under lock using latest immutable references; no arbitrary callback or graph/model/codec work."
+  },
+  "validation_and_errors": [
+    "Clock source is exact VenueId; policy original __dict__ must equal declared ClockOffsetPolicy.model_fields before any reconstruction, all scalar types native, complete defaults already stored are legitimate; no fields_set requirement/default repair/extra coercion.",
+    "Policy and every sample in public/private graphs must be strictly validated and freshly detached; never Fraction/pickle/new monetary or clock codec. Preserve Decimal/clock math/current configured thresholds unchanged.",
+    "Config collaborators are required concrete composition references, not caller-provided per-operation source/token/snapshot. Their trust and network/source authenticity are outside this memory component; Python reflection is not a security boundary.",
+    "Malformed new config/inspection construction raises explicit ValueError/TypeError. Do not mask existing InvalidCommit/AuditWriteError semantics for financial methods. Probe propagates existing TimeSourceError, SampleRejectedError and cancellation; stale is a typed nonexception result.",
+    "No lock held across source await, injected clock read, snapshot projection, strict graph copies or result construction. Estimate is a historical capture projection and grants no final/current health lease."
+  ],
+  "read_proof_limits": "Explicit files read/hashed only; no product imports, runtime/tests/Docker/Git/sync/router activity in this design task. Current source pins describe the existing frozen prerequisite, not a new implementation."
 }

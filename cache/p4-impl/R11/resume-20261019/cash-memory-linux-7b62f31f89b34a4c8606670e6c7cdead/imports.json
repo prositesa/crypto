@@ -1,0 +1,165 @@
+{
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "platform": "linux",
+  "machine": "x86_64",
+  "uid": 1000,
+  "gid": 1000,
+  "executable": "/opt/venv/bin/python",
+  "pycache_prefix": "/tmp/cash-memory-pycache",
+  "production": {
+    "trader.risk.memory_store": {
+      "path": "/repo/src/trader/risk/memory_store.py",
+      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103"
+    },
+    "trader.risk.cash": {
+      "path": "/repo/src/trader/risk/cash.py",
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568"
+    },
+    "trader.risk.reservations": {
+      "path": "/repo/src/trader/risk/reservations.py",
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a"
+    },
+    "trader_domain.risk_book": {
+      "path": "/repo/src/trader_domain/risk_book.py",
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c"
+    },
+    "trader_domain.risk_verify": {
+      "path": "/repo/src/trader_domain/risk_verify.py",
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102"
+    },
+    "trader_domain.risk_replay": {
+      "path": "/repo/src/trader_domain/risk_replay.py",
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+    },
+    "trader_domain.risk_records": {
+      "path": "/repo/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "/repo/src/trader_domain/risk_reservations.py",
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f"
+    }
+  },
+  "collected": [
+    "tests/unit/risk/test_memory_store.py::test_real_rejected_nondry_answer_commits_without_inventing_a_hold",
+    "tests/unit/risk/test_memory_store.py::test_actual_approved_dry_run_cannot_publish_any_component",
+    "tests/unit/risk/test_memory_store.py::test_real_protection_widening_requires_context_but_never_an_entry_spec",
+    "tests/unit/risk/test_memory_store.py::test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[False]",
+    "tests/unit/risk/test_memory_store.py::test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[True]",
+    "tests/unit/risk/test_memory_store.py::test_executable_increase_refuses_nonterminating_native_projection",
+    "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]",
+    "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]",
+    "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[protection]",
+    "tests/unit/risk/test_memory_store.py::test_entry_payload_cannot_omit_its_reservation_spec",
+    "tests/unit/risk/test_memory_store.py::test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor",
+    "tests/unit/risk/test_memory_store.py::test_original_request_retry_precedes_stale_cas_and_never_renews_result",
+    "tests/unit/risk/test_memory_store.py::test_valid_changed_content_under_same_deterministic_key_is_direct_conflict",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[extra]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[bool-time]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_strenum_json_key_normalization",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[entry_price]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[stop_price]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[direction]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[quantity]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[ttl]",
+    "tests/unit/risk/test_memory_store.py::test_self_consistent_genuine_context_for_wrong_local_state_is_refused",
+    "tests/unit/risk/test_memory_store.py::test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec",
+    "tests/unit/risk/test_memory_store.py::test_full_base_reservations_are_bound_without_omitting_undispatched_hold",
+    "tests/unit/risk/test_memory_store.py::test_arbitrary_ledger_overwrite_is_not_a_reserve_transition",
+    "tests/unit/risk/test_memory_store.py::test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[intermediate-check]",
+    "tests/unit/risk/test_memory_store.py::test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[orphan-state]",
+    "tests/unit/risk/test_memory_store.py::test_scope_updates_have_matching_records_and_preserve_sibling_history",
+    "tests/unit/risk/test_memory_store.py::test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage",
+    "tests/unit/risk/test_memory_store.py::test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[False]",
+    "tests/unit/risk/test_memory_store.py::test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[True]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[unreduced]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[bool]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[zero]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[oversized]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[witness]",
+    "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "tests/unit/risk/test_memory_store.py::test_ordinary_minimal_answer_cannot_belong_to_another_intent",
+    "tests/unit/risk/test_memory_store.py::test_failure_in_return_copy_before_publication_leaves_every_component_unchanged",
+    "tests/unit/risk/test_memory_store.py::test_lost_response_after_actual_publication_recovers_exactly_one_original_commit",
+    "tests/unit/risk/test_memory_store.py::test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[False]",
+    "tests/unit/risk/test_memory_store.py::test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[True]",
+    "tests/unit/risk/test_memory_store.py::test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged",
+    "tests/unit/risk/test_memory_store.py::test_valid_shape_wrong_independent_context_reference_cannot_publish[context_hash]",
+    "tests/unit/risk/test_memory_store.py::test_valid_shape_wrong_independent_context_reference_cannot_publish[release_sha256]",
+    "tests/unit/risk/test_memory_store.py::test_valid_shape_wrong_independent_context_reference_cannot_publish[record_hash]",
+    "tests/unit/risk/test_memory_store.py::test_memory_status_is_honest_and_book_queries_require_the_actual_enum",
+    "tests/unit/risk/test_memory_store.py::test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.25-0-False]",
+    "tests/unit/risk/test_memory_store.py::test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.25000001-1E-8-False]",
+    "tests/unit/risk/test_memory_store.py::test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.25-0-True]",
+    "tests/unit/risk/test_memory_store.py::test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal[0E-8]",
+    "tests/unit/risk/test_memory_store.py::test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal[1E-8]",
+    "tests/unit/risk/test_memory_store.py::test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal[-0E-8]",
+    "tests/unit/risk/test_cash_memory.py::test_real_750_legacy_approval_is_cash_refused_without_any_publication",
+    "tests/unit/risk/test_cash_memory.py::test_two_nonzero_fees_equality_installs_cash_context_and_ledger_once",
+    "tests/unit/risk/test_cash_memory.py::test_former_both_nonzero_tiny_positive_is_honestly_now_cash_refused",
+    "tests/unit/risk/test_cash_memory.py::test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold[fee_timestamp]",
+    "tests/unit/risk/test_cash_memory.py::test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold[available]",
+    "tests/unit/risk/test_cash_memory.py::test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold[release]",
+    "tests/unit/risk/test_cash_memory.py::test_positive_seed_with_complete_truthful_projection_cannot_invent_owner_proof",
+    "tests/unit/risk/test_cash_memory.py::test_duplicate_ignores_stale_or_corrupted_candidate_cash_and_never_charges_twice",
+    "tests/unit/risk/test_cash_memory.py::test_cash_evidence_and_views_never_alias_private_owner_budget",
+    "tests/unit/risk/test_cash_memory.py::test_minimal_exit_with_uncovered_nonterminating_seed_collects_no_cash",
+    "tests/unit/risk/test_cash_memory.py::test_prepared_decision_gains_no_cash_flag_field_or_alternate_commit",
+    "tests/unit/risk/test_cash_memory.py::test_prepared_cash_refusal_loses_to_same_original_concurrent_commit",
+    "tests/unit/risk/test_cash_memory.py::test_cash_preparation_respects_shared_head_cas_after_other_book_commits",
+    "tests/unit/risk/test_cash_memory.py::test_every_novel_entry_derives_cash_from_owned_bytes_and_exact_three_anchors",
+    "tests/unit/risk/test_cash_memory.py::test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units[inverse]",
+    "tests/unit/risk/test_cash_memory.py::test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units[linear-contract]",
+    "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_epoch_is_still_required[False]",
+    "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_epoch_is_still_required[True]",
+    "tests/unit/risk/test_cash_memory.py::test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash[partial]",
+    "tests/unit/risk/test_cash_memory.py::test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash[terminal]",
+    "tests/unit/risk/test_cash_memory.py::test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash[unknown]",
+    "tests/unit/risk/test_cash_memory.py::test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash[conflict]",
+    "tests/unit/risk/test_cash_memory.py::test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash[zero]",
+    "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "test_modules": {
+    "tests/unit/risk/test_memory_store.py": {
+      "path": "/repo/tests/unit/risk/test_memory_store.py",
+      "sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541"
+    },
+    "tests/unit/risk/test_cash_memory.py": {
+      "path": "/repo/tests/unit/risk/test_cash_memory.py",
+      "sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c"
+    },
+    "tests/architecture/test_risk_static.py": {
+      "path": "/repo/tests/architecture/test_risk_static.py",
+      "sha256": "e4cffebe6a352e10de467ca798b483475ad03ad3848a97e410d3b2486efc9481"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "path": "/repo/tests/architecture/test_tripwires.py",
+      "sha256": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+    }
+  },
+  "hypothesis": {
+    "max_examples": 500,
+    "derandomize": true,
+    "database_none": true,
+    "deadline_none": true
+  },
+  "pytest_exit": 0,
+  "source_hashes_after": {
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    "tests/unit/risk/test_cash_memory.py": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+    "tests/architecture/test_risk_static.py": "e4cffebe6a352e10de467ca798b483475ad03ad3848a97e410d3b2486efc9481",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  }
+}

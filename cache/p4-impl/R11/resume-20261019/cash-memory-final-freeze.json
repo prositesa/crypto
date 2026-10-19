@@ -1,0 +1,66 @@
+{
+  "status": "FROZEN_PARENT_LINUX_RUNNING_NO_FURTHER_WINDOWS_RUNS",
+  "pins": {
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    "tests/unit/risk/test_cash_memory.py": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c"
+  },
+  "windows": {
+    "actual_per_node": "77 PASS,0FAIL,0ERROR,0SKIP;1 exact deselected Windows OS node",
+    "pytest_duration_s": "62.47",
+    "command_exit": 1,
+    "posttest_error": "FileExistsError from attempted exclusive write to prior run3identity, after all77 tests completed; command notGREEN",
+    "exact_excluded_node": "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "completed_xml": {
+      "path": "cash-memory-windows4-20261019T213054332171Z.completed.xml",
+      "sha256": "5540df0d2d7528b6ef91d59cebee7c3fac83741763e3e00e34abcddc6a31efd6"
+    },
+    "actual_collection": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-windows4-20261019T213054332171Z.measured-collection.json",
+      "sha256": "a072699207b58a8adcecf426a7fe075f82fc6a0ed1511c21e8343af2dd9bf667",
+      "runtime": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+      "gate_max_examples": 500,
+      "dont_write_bytecode": true,
+      "actual_modules": 9,
+      "timing": "at collection, not a final postpytest identity"
+    },
+    "source_before_after": "all9 stable from actual run4 wrapper",
+    "fresh_cache": "actual4privateprefix was absent before start; -B measured. cache_exists fields diagnostic only.",
+    "basetemp": "NO freshness claim: escaped wrapper paths reused old3tmp; unused new4tmp alone was checked absent.",
+    "collision": "actual77 XML/currentcollection initially used run3names; copies pinned immediately. No new finalidentity4 exists.",
+    "earlier_attempts": [
+      {
+        "attempt": 1,
+        "result": "precollection INFRA0tests; requested profile only, no measured gate/import/runtime credit"
+      },
+      {
+        "attempt": 2,
+        "result": "Windows Proactor socketpair timeout240s after partialprogress; no final pernodePASS/profile/origin credit"
+      },
+      {
+        "attempt": 3,
+        "result": "INTERNALERROR at collection cache_exists assertion;0testPASS credit; original XML overwritten then genuinely recovered byroot"
+      }
+    ]
+  },
+  "exclusive_preservation_manifest": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-history\\run4-immutable-20261019T213406673511Z\\manifest.json",
+    "sha256": "f5d113ecaff988a0df2aa965f0b56cd1b2aa43ecdda71331f051423180f23379",
+    "historical_note": "Manifest records LOST-unless-recovered state at copy time; newer genuine recovery below resolves it without modifying immutable priorbytes."
+  },
+  "genuine_attempt3_xml_recovery": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-history\\attempt3-original-xml-from-sync-state.xml",
+    "sha256": "a088eb69bc9a868eb8f4239bf7227db4bd8477d1485745c2bdb222395d403dfe",
+    "git_source": "sync-state40b75cb30e731da25bffed443a3bd772c8c7d0ba exact original cache path; saved21:30:25UTC before run4",
+    "root_receipt": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-attempt3-xml-recovery.json",
+    "root_receipt_sha256": "b5a207ca8009a47e06cc15711140bee102f08703e15576056353a5615d053e03",
+    "claim": "original bytes; no reconstruction and no oldPASScredit"
+  },
+  "statics": "cash-memory-statics-20261019T212008573534Z.json: Ruff/check+format2PASS; strict local mypy2 PASS follow-imports=silent; source500 root statics separately accepted",
+  "remaining": [
+    "Parent authoritative Linux includes all78 actual test cases plus its chosen focusedcontrols and910inventory proof; pending here",
+    "Captured-source cash budget only; no final current-source/clock authority, durable restart, public lifecycle, source authentication or LIVE/fullR11 acceptance",
+    "Cross-book newtest is honest early-Stale; post-prepare contention is tested by actual same-original success versus genuine SOURCE_CHANGED refusal",
+    "Private lifecycle cases are arithmetic-only shadow-root calls, not public lifecycle admission or publication"
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "r11-pure-clock-bracket-prerequisite-proposal-v1",
+  "status": "CACHE_ONLY_PROPOSED_NOT_ADOPTED_NO_SOURCE_OR_TEST_EXECUTION",
+  "purpose": "Exact sample selection and clock-state arithmetic throughout a supplied UTC/monotonic bracket; no source authority, complete temporal certificate or ENTRY grant",
+  "proposed_files_after_separate_claim": [
+    "src/trader_domain/clock.py",
+    "tests/unit/clock/test_offset_bracket.py"
+  ],
+  "source_pins": {
+    "src/trader_domain/clock.py": {
+      "sha256": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+      "bytes": 38338
+    },
+    "tests/unit/clock/test_offset_snapshot.py": {
+      "sha256": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c",
+      "bytes": 10224
+    },
+    "tests/unit/clock/test_offset_estimator.py": {
+      "sha256": "1dccd7e9caf3a7575b03e74659666f736f8ad32d92ba26b4350249c66cda0407",
+      "bytes": 35533
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "9625d48dbfa3a4e6a74663356cabaf5b8654ce3763fe9958ecdb326c84ba826e",
+      "bytes": 27834
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": {
+      "sha256": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+      "bytes": 55347
+    },
+    ".cache/p4-impl/R11/resume-20261019/temporal-compiler-api.json": {
+      "sha256": "308dc9e4de97e67a039daeca776d4dfd7b56ee092d111b925af17fbf575aa644",
+      "bytes": 11612
+    }
+  },
+  "source_locations": [
+    {
+      "path": "src/trader_domain/clock.py",
+      "lines": "140,179,182",
+      "purpose": "actual integer ppm/allowance/sample-count constants"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "lines": "266-291",
+      "purpose": "actual policy validation and unbounded nonnegative drift"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "lines": "295-449",
+      "purpose": "sample/estimate/observation/snapshot original and detached point API"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "lines": "453-468",
+      "purpose": "exact sample age and wall-skew usability"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "lines": "471-555",
+      "purpose": "negative causes, selected sample, uncertainty and reason branches"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "lines": "638-662",
+      "purpose": "single-owner export and actual invalidation"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "lines": "751-807",
+      "purpose": "existing read order, signing distinction and later extra UTC read"
+    }
+  ],
+  "api": {
+    "method": "ClockOffsetSnapshot.project_bracket(*, host_utc_ns: int, monotonic_before_ns: int, monotonic_after_ns: int) -> OffsetBracketObservation",
+    "required_result_fields": {
+      "snapshot": "ClockOffsetSnapshot: detached validated originals, not caller alias or authority token",
+      "before": "OffsetObservation at supplied U and M0",
+      "after": "OffsetObservation at supplied U and M1",
+      "sample_usable_intervals_ns": "tuple[tuple[int,int] | None,...]: slots aligned with original tuple, exact integer [first,until), None=empty",
+      "selected_sample_index": "int | None: original slot only when an actual selected sample is proved stable across entire bracket",
+      "selection_stable": "bool: actual selected sample covers closed bracket and every better-ranked interval is disjoint",
+      "usable_membership_stable": "bool: every sample interval covers entire bracket or is disjoint; independent of selection stability",
+      "state_reasons_stable": "bool: stable selected sample plus equal existing endpoint state AND ordered reasons",
+      "uncertainty_bounds_ns": "tuple[int,int] | None: inclusive min/max for fixed selected sample, even on a health crossing; None without fixed-selection proof"
+    },
+    "validation": [
+      "exact nonbool integer observations; M1>=M0; allow equal and negative monotonic readings with existing point semantics",
+      "capture/detach all originals first under existing single-owner contract; strict complete declared policy shape, no missing-field defaults or normalization",
+      "no aliases between caller snapshot, retained snapshot and both selected sample outputs",
+      "malformed inputs fail validation; no invented NO_SAMPLE, offset or permission; existing arithmetic/projection errors remain failure"
+    ],
+    "negative_outputs": "No selected sample means no selected-sample certificate, even when endpoint negative reasons agree. Preserve actual NO_SAMPLE/INVALIDATED/STALE/CLOCK_STEPPED observations and reason order",
+    "no_permission": "Proof flags are arithmetic guarantees only; False is absence of that named proof, not evidence of a real producer change"
+  },
+  "exact_interval_algebra": {
+    "notation": "U=host UTC; B=U-anchorUTC; a=m-anchorMono; A=max_sample_age_s*NS_PER_S; p=drift_bound_ppm; Q=1000000; W=actual20*NS_PER_MS",
+    "original": "0<=a<=A AND abs(B-a)<=W+floor(a*p/Q)",
+    "equivalent_integer_inequalities": [
+      "(Q+p)*a>=Q*(B-W)",
+      "(Q-p)*a<=Q*(B+W)"
+    ],
+    "division": "floor_div(n,d)=n//d; ceil_div(n,d)=-((-n)//d) for any nonzero signed d",
+    "initial": "lower=max(0,ceil_div(Q*(B-W),Q+p)); upper=A",
+    "cases": [
+      {
+        "condition": "p<Q",
+        "operation": "upper=min(upper,floor_div(Q*(B+W),Q-p))"
+      },
+      {
+        "condition": "p==Q",
+        "operation": "empty iff B+W<0; otherwise no additional bound"
+      },
+      {
+        "condition": "p>Q",
+        "operation": "lower=max(lower,ceil_div(Q*(B+W),Q-p)); denominator is negative"
+      }
+    ],
+    "result": "None if lower>upper, else [anchorMono+lower, anchorMono+upper+1)",
+    "boundaries": "age/skew equality inclusive, half-open exclusive endpoint one integer later; no drift cap, float inversion or truncation toward zero"
+  },
+  "full_bracket_proof": {
+    "bracket": "closed integer [M0,M1]",
+    "ranking": "(rtt_ns,-anchor_mono_ns,original_tuple_index), preserving current stable min",
+    "covers": "l<=M0 AND M1<u for [l,u)",
+    "disjoint": "u<=M0 OR l>M1",
+    "selected": "exact selected slot at M0 must cover bracket, every strictly better rank must have empty/disjoint interval",
+    "critical_counterexample": "a better sample usable only in interior defeats endpoint-only same-selection/same-count proof",
+    "usable_membership": "each slot covers or is disjoint; worse-ranked membership can change without changing selected sample",
+    "all_none": "never invent offset or actual selected-sample certificate; endpoint reasons remain real observations, not a claim all no-sample causes stayed constant"
+  },
+  "health_and_uncertainty": {
+    "uncertainty": "u(a)=u0+floor(a*p/Q), monotone for existing p>=0",
+    "bounds": "only after fixed selected sample is proven, inclusive [u(M0),u(M1)]; no numeric equality claim for uncertainty or age",
+    "state_proof": "fixed sample plus equal ordered endpoint reasons AND state; existing reasons have one-way uncertainty/resync thresholds",
+    "preserved_edges": [
+      "abs(offset)>=alarm => OFFSET_ALARM",
+      "else abs(offset)+u>=alarm => OFFSET_UNRESOLVED, replacing prior offset-near branch",
+      "else abs(offset)>=int(alarm*existing_float_degraded_fraction) => OFFSET_NEAR_ALARM",
+      "u>=cap => UNCERTAINTY_TOO_LARGE",
+      "else u>=int(cap*existing_float_degraded_fraction) => UNCERTAINTY_ELEVATED",
+      "age>=resync_interval_s*NS_PER_S => RESYNC_OVERDUE"
+    ],
+    "first_uncertainty_crossing_age": "for threshold c: 0 if c<=u0; else ceil_div((c-u0)*Q,p) if p>0; never if p=0",
+    "signing": "existing usable_for_signing can be True with NO_TRADE/OFFSET_ALARM or OFFSET_UNRESOLVED; false at uncertainty cap. Not entry health/permission",
+    "barclock": "ceil uncertainty milliseconds may change while state/reasons are stable; bounds expose this, no bridge or bar freshness claimed",
+    "numeric_compatibility": "retain int(integer_ns*actual_float_fraction) semantics and existing projection failures; no new limits or rewritten float policy"
+  },
+  "observation_semantics": {
+    "supplied_only": "no host clock/provider/estimator reads, I/O, await, callback or time fallback",
+    "bracket_meaning": "one observed U may belong somewhere between trusted mono/UTC/mono reads; pure inputs do not prove order/trust or wall constancy",
+    "corrected_point": "current U+selected.offset_ns, never anchored UTC+elapsed mono+offset",
+    "legacy": "estimate() mono then UTC unchanged; corrected/signing later extra UTC reads unchanged",
+    "ownership": "SINGLE OWNER snapshot export only; equal copied values/hashes do not prove actual governing generation or ABA absence"
+  },
+  "first_tests_proposed_not_run": [
+    "independent exact Fraction/integer usability oracle and small boundary enumeration, p=0/<Q/=Q/>Q, signed/nondivisible division, both skew signs, exact age/skew bounds",
+    "p=Q B+W=-1/0/1 and p>Q negative denominator boundary cases",
+    "actual endpoint point-observation parity, degenerate bracket, negative mono, empty/invalidation/stale mixture",
+    "interior-only better sample must fail despite equal endpoints/counts, original stable ties, worse membership changes separately",
+    "all reason edges below/equal/above, drift floor/zero drift, simultaneous changes, equal state but different reasons",
+    "offset alarm/unresolved can sign but never grant entry; uncertainty-cap equality cannot sign",
+    "strict original shapes/booleans/missing fields, aliases and mutation isolation, no hidden clock reads",
+    "actual host UTC+offset differs from anchored replacement at allowed skew and remains current semantics; ceiling-ms uncertainty change exposed"
+  ],
+  "peer_source_only_review": {
+    "reviewer": "/root/venues_review",
+    "confirmed": [
+      "integer inequality inversion for all p regimes",
+      "original tuple rank and interior competitor rejection",
+      "separate usable membership",
+      "endpoint same-reasons proof only after stable selected sample"
+    ],
+    "product_calls": 0,
+    "tests": 0
+  },
+  "remaining_not_implemented": [
+    "actual producer/source changes and trusted clock invalidation share owner publication authority",
+    "governing root/book CAS, trusted final paired read and pre-swap immutable observation association",
+    "StageA original series/decisionbars/BarClock/method and actual complete derivation association outside unchanged V2",
+    "actual consumed state/history/day/session/expiry prelude operations",
+    "root-approved future BarClock correctedT floor and uncertainty ceiling relation remains a future producer contract",
+    "no final source freshness, entry authority, runtime guarantee, default budget or phase acceptance"
+  ],
+  "validation": {
+    "source_reads_only": true,
+    "product_calls": 0,
+    "tests": 0,
+    "tracked_edits": 0,
+    "git_sync_router": 0
+  },
+  "markdown_sha256": "790a181a577ca7c18e726e467231e03afae821ab231e3ca8cbee2b225e4a303d"
+}

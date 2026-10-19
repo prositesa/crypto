@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="9" time="0.631" timestamp="2026-10-19T13:02:49.518673+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_management_verifier_catches_an_injected_producer_that_forgets_a_brake" time="0.037" /><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_add_exactly_at_the_mark_and_held_entry_is_a_positive_control[LONG]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_add_exactly_at_the_mark_and_held_entry_is_a_positive_control[SHORT]" time="0.017" /><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_losing_add_reports_the_actual_no_martingale_reason[held-loss-LONG]" time="0.019"><failure message="AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;&#10;  Use -v to get more diff">tests\unit\risk\test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)
+E     
+E     At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_losing_add_reports_the_actual_no_martingale_reason[held-loss-SHORT]" time="0.018"><failure message="AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;&#10;  Use -v to get more diff">tests\unit\risk\test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)
+E     
+E     At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-LONG]" time="0.017"><failure message="AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;&#10;  Use -v to get more diff">tests\unit\risk\test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)
+E     
+E     At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_losing_add_reports_the_actual_no_martingale_reason[adverse-add-price-SHORT]" time="0.016"><failure message="AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;&#10;  Use -v to get more diff">tests\unit\risk\test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)
+E     
+E     At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-LONG]" time="0.018"><failure message="AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;&#10;  Use -v to get more diff">tests\unit\risk\test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)
+E     
+E     At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.unit.risk.test_engine_final_controls" name="test_losing_add_reports_the_actual_no_martingale_reason[combined-loss-SHORT]" time="0.019"><failure message="AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;&#10;  Use -v to get more diff">tests\unit\risk\test_engine_final_controls.py:198: in test_losing_add_reports_the_actual_no_martingale_reason
+    assert answer.verdict.reason_codes == (RiskCode.INV_NO_MARTINGALE,)
+E   AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.IN...MARTINGALE'&gt;,)
+E     
+E     At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'&gt;
+E     Use -v to get more diff</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,15 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_protection_does_not_even_read_entry_fields _______________
+tests\unit\risk\test_engine_rules.py:95: in test_protection_does_not_even_read_entry_fields
+    evaluate(intent, inputs, None, None, None, None).verdict.decision
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_domain\risk_evaluate.py:500: in evaluate
+    _ = inputs.markets
+        ^^^^^^^^^^^^^^
+tests\unit\risk\test_engine_rules.py:80: in guarded
+    assert name not in {
+E   AssertionError: assert 'markets' not in {'brackets', 'fees', 'global_quality', 'instruments', 'live_authorization', 'markets', ...}
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_protection_does_not_even_read_entry_fields
+1 failed in 0.44s

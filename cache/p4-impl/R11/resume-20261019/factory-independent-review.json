@@ -1,0 +1,61 @@
+{
+  "schema": "r11-reservation-factory-independent-review-v1",
+  "owner": "/root/venues_review",
+  "status": "PREPARED_AWAITING_AUTHOR_SOURCE_AND_TEST_PINS",
+  "r11_accepted": false,
+  "reviewer_source_edits": 0,
+  "reviewer_test_edits": 0,
+  "reviewer_product_imports_or_executions": 0,
+  "reviewer_git_docker_sync_router_calls": 0,
+  "adopted_contract_pins": {
+    "reservation-factory-contract.json": "2fcd3f01dcd6395f245a13ae851a4e257ca3741119ae826e0409fb54b91d3314",
+    "reservation-factory-contract.md": "9bb8862b1b7aca929f9a9af6a6a5e8ef1f5cc3767d0e8591640c5f84d096543c"
+  },
+  "requirements": [
+    {
+      "id": "F01_ANCHORS",
+      "requirement": "Fresh public from_bytes and replay consume exact supplied bytes with all three explicit caller refs unchanged; no self-derived fallback or private serializer/evaluator clone."
+    },
+    {
+      "id": "F02_ENTRY",
+      "requirement": "Actual complete replayed non-dry approved/clipped entry only, no protection/minimal safety/rejection/dry result; existing policy/verdict/approval reservation ID must all agree."
+    },
+    {
+      "id": "F03_ORIGINALS",
+      "requirement": "Map solely from same freshly decoded same-H2 original intent/spec and complete verified answer; exact ContractVenue+symbol, native units/family/collateral, real NEW/ADD trade identity."
+    },
+    {
+      "id": "F04_PRICES",
+      "requirement": "Entry uses approved provenance worst price; raw declared stop uses original provenance/intent, never tighter tick-attached stop. No current quote/default/substitution."
+    },
+    {
+      "id": "F05_UNITS",
+      "requirement": "Store native approved q; BASE q*P/L, inverse q*CS/(P*L), contract-linear exact q*CV then *P/L. Use existing initial_margin upward 1e-8 rule and exact conversion, no ambient Decimal arithmetic."
+    },
+    {
+      "id": "F06_HOLDS",
+      "requirement": "Margin is root-adopted native initial margin, distinct from unsettled opening-cash/entry-fee reservation. No claim of full joint cash-cap acceptance."
+    },
+    {
+      "id": "F07_SCOPE_TTL",
+      "requirement": "Exact approved TTL/selected leverage/asset and BUY->LONG SELL->SHORT mapping. One paying-venue scope even aggregate judging. No new clock/ID or duplicate aggregate hold."
+    },
+    {
+      "id": "F08_CONSUMER",
+      "requirement": "Memory consumer independently regenerates and compares complete produced spec including margin/stop/entry, not just IDs. Same-ID forged economics must fail before publish."
+    },
+    {
+      "id": "F09_PROOFS",
+      "requirement": "Genuine actual evaluator+independent-verifier positives and native Fraction/upward-margin oracle; meaningful long/short/ADD/BASE/inverse/linearCV!=1/hostile Decimal controls. Bad anchors must fail direct public replay, not unrelated malformed schema."
+    }
+  ],
+  "blocking_findings": [],
+  "closed_findings": [],
+  "actual_author_evidence": null,
+  "source_test_pins": null,
+  "limitations": [
+    "Native initial-margin producer only; source authenticity, measured release retention, durable independently anchored publication, settlement, recheck replacement, complete R11 and live dispatch are not proven.",
+    "Separate opening-cash/entry-fee holds and genuine joint-cap acceptance remain explicit unresolved debt."
+  ],
+  "markdown_sha256": "497a3c0fe050be9014c0367bb0ffcb84cc2b24d41478b9b907eebfd641c3d672"
+}

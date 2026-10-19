@@ -1,241 +1,102 @@
 {
-  "schema_version": 1,
-  "status": "CLOSED_NO_DESIGN_BLOCKER_FOR_INTERNAL_PREREQUISITE_ONLY",
-  "observed_at_utc": "2026-10-19T23:45:10.574611+00:00",
+  "schema_version": 2,
+  "status": "PRERUNTIME_SOURCE_TEST_REVIEW_CLOSED_NO_BLOCKER_RUNTIME_PENDING",
+  "observed_at_utc": "2026-10-19T23:57:39.464862+00:00",
   "reviewer": "/root/venues_review",
-  "scope": "Read-only finite adopted-direction review before source adoption/implementation. No execution or product approval.",
-  "reviewed_contract": {
-    ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-api.json": {
-      "sha256": "daacf6c64700208ad0019624b58750bf199bbec9767486c09a65f0834f4ea6db",
-      "bytes": 23415
+  "design_history": {
+    "directory": "owned-clock-controller-review-history/design-ea748820/",
+    "files": {
+      "owned-clock-controller-independent-review.json": "ea7488205561bcef9c1f22b4a11eebedf3f963213cff627bce2bbc30c7629489",
+      "owned-clock-controller-independent-review.md": "9ba96eb028d3550003449aad722af56cb6b9b8a22508d8fc626bd71dd0c70bbe"
     },
-    ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-api.md": {
-      "sha256": "0ed320d5273033d7919863191e59cd487afdd2e983ba77220163fe7bbedf0cb6",
-      "bytes": 9640
-    }
+    "preserved_exact": true
   },
-  "source_pins": {
-    "src/trader/risk/memory_store.py": {
-      "sha256": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
-      "bytes": 41619
-    },
-    "src/trader_domain/clock.py": {
-      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
-      "bytes": 47659
-    },
-    "src/trader_domain/venues.py": {
-      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
-      "bytes": 15768
-    },
-    "src/trader/marketdata/clock_sync.py": {
-      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
-      "bytes": 9240
-    },
-    "src/trader/marketdata/session.py": {
-      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
-      "bytes": 54348
-    },
-    "src/trader/adapters/binance/adapter.py": {
-      "sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
-      "bytes": 33969
-    },
-    "src/trader/adapters/binance/market_client.py": {
-      "sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
-      "bytes": 27424
-    },
-    "src/trader/admin/ctl/market_real_wiring.py": {
-      "sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
-      "bytes": 15351
-    },
-    "src/trader/admin/ctl/real_wiring.py": {
-      "sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
-      "bytes": 14047
-    },
-    "src/trader/adapters/base/transport/signing.py": {
-      "sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
-      "bytes": 13172
-    },
-    "src/trader_domain/quality_publication.py": {
-      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
-      "bytes": 15438
-    },
-    "src/trader/marketdata/publisher.py": {
-      "sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
-      "bytes": 28110
-    },
-    "src/trader/marketdata/state.py": {
-      "sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
-      "bytes": 39331
-    },
-    "src/trader/risk/cash.py": {
-      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
-      "bytes": 10978
-    },
-    "src/trader_domain/risk_ports.py": {
-      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
-      "bytes": 16271
-    },
-    "tests/unit/risk/test_memory_store.py": {
-      "sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
-      "bytes": 36588
-    },
-    "tests/unit/risk/test_cash_memory.py": {
-      "sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
-      "bytes": 24106
-    },
-    "tests/unit/risk/test_memory_publication_capture.py": {
-      "sha256": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
-      "bytes": 12833
-    },
-    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-api.json": {
-      "sha256": "a97e0dd4dc1679881d02e1b136fce480451330b3f29e7cf13efc4b4c07dd969a",
-      "bytes": 10947
-    },
-    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-api.md": {
-      "sha256": "0fe8d197e424a6dd858cf7a0eb09ac3e175319e887a315b3551a01d222eb6e90",
-      "bytes": 5160
-    },
-    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-root-adoption.json": {
-      "sha256": "54d7f38e2ce15655ffc1cdb650d7cb426be04da0537cbb1732e62b58aa8e0eda",
-      "bytes": 2289
-    },
-    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
-      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
-      "bytes": 45101
-    },
-    ".cache/p4-impl/R11/resume-20261019/source-root-clock-install-api.json": {
-      "sha256": "a37f4018eba8cd6100d8e1815c496bd5e0b98d2fcec45a2aa14c469aade13869",
-      "bytes": 16571
-    }
+  "contract": {
+    "json_sha256": "daacf6c64700208ad0019624b58750bf199bbec9767486c09a65f0834f4ea6db",
+    "markdown_sha256": "0ed320d5273033d7919863191e59cd487afdd2e983ba77220163fe7bbedf0cb6",
+    "root_adoption_sha256": "02be1d1785eded5d8f422743d698afecc9189185eab114916eb9c02dc8f37b41"
   },
-  "pin_proof": {
-    "all_exact": true,
-    "count": 23,
-    "checked_again_before_review_write": true
+  "current_source_pins": {
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
   },
-  "read_scope": {
-    "full": [
-      "owned-clock-controller-api.json",
-      "owned-clock-controller-api.md"
-    ],
-    "targeted_source": [
-      "memory_store _Root, constructor, all public/initial captures, commit final CAS and _prepare root creation",
-      "clock policy/sample/snapshot original validation, private prober and estimate read order",
-      "ClockSync estimator mutation/counter paths",
-      "all eight current src/tests constructor call sites"
-    ],
-    "pin_only_for_other_listed_files": true,
-    "current_clock_qualified_function_count": 69,
-    "old_functions_unchanged_is_future_source_proof_requirement": true
+  "current_test_pins": {
+    "tests/unit/risk/test_owned_clock_source.py": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90"
   },
   "blocking_findings": [],
-  "findings": [
-    {
-      "id": "OC01",
-      "result": "coherent",
-      "subject": "Strict whole-root candidate CAS",
-      "evidence": [
-        "src/trader/risk/memory_store.py:232",
-        "src/trader/risk/memory_store.py:977",
-        "src/trader/risk/memory_store.py:988",
-        "src/trader/risk/memory_store.py:1057"
-      ],
-      "assessment": "Only two current _Root construction sites exist (__init__ and _prepare). Add the owned clock child to initial root and carry base.clock into every financial prepared root. Candidate uses the actual whole predecessor pointer; any financial/audit/clock publication makes a measured candidate stale. No rebase or public stamp/hash authority. A stale financial result may carry an unchanged AdmissionStamp after clock-only publication; that is not success or permission to bypass root CAS."
+  "read_scope": [
+    "Full new clock_source source, full e08e-to-final memory source diff and complete new controller/constructor; intermediate guard/policy-storage amendment and final nine-noqa/format delta independently separated.",
+    "Complete first new test6121ee46 and every final d79a829a diff; all three existing fixture modules full migration diffs; no product imports/calls.",
+    "Complete original design and finite author test plan, exact helper/freezer review separately ba9555a0/8232cc31."
+  ],
+  "source_findings": [
+    "Strict original seven-field policy/native scalar checks and __pydantic_extra__ rejection occur before any Snapshot/model normalization. Exact config/snapshot/sample/view types and missing slot failures are checked; stored legitimate default fields remain accepted.",
+    "Caller policy, private root policy, prober policy, capture/installed/stale/invalidation outward graphs are detached. Configured collaborator references are fixed; no external estimator/raw sample/snapshot import or operation-supplied source token.",
+    "Probe predecessor capture precedes all source/clock callbacks. Measurement, graph copies, complete candidate and both public outcomes are built before the final publication lock; that lock performs only actual pointer identity comparison/store.",
+    "Financial _prepare adds only base.clock to its existing Root; complete old financial commit bytes are unchanged. New source publication makes an old financial candidate stale even with an unchanged AdmissionStamp.",
+    "Invalidate prebuilds child/result off-lock and under the same lock builds exactly one six-field native Root using latest financial/audit/context references. It cannot generic-stale-drop known control or roll back a newer root on failure.",
+    "Constructor supplies exactly one guarded controller; ordinary second construction on an initialized repository is rejected. New initial root is empty/invalidatedFalse, no constructor clock/source calls, no fake financial book."
+  ],
+  "source_proof": {
+    "baseline_memory_sha256": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+    "qualified_old_functions_including_nested": 39,
+    "direct_module_class_count_in_author_freeze": 38,
+    "only_changed_old_functions": [
+      "MemoryRiskRepository.__init__",
+      "MemoryRiskRepository._prepare"
+    ],
+    "all_others_exact_bytes_independently_checked": true,
+    "whole_commit_exact_bytes_sha256": "e39c413a9233637e2d8a98d58dbde10ecfee32aa92f9b93b30056f85cdd5b38a",
+    "final_static_memory_delta_ast_unchanged_from_guarded_intermediate": true,
+    "whole_clock_file_unchanged_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "clock_old_qualified_function_count": 69,
+    "other_unowned_pins_rechecked": 19,
+    "source_freeze_sha256": "f694c0f09196662b59f7eaa8281e0056300f83c3a0d41826b0e2a87e03427007"
+  },
+  "test_findings": [
+    "All eight old constructor calls receive explicit modeled config without economic expectation changes, including the unsupported durable RESTORED negative reaching its intended InvalidCommit. Three old-module edits are only config/helper imports and constructor migration.",
+    "Independent native integer probe equations use actual M/U/source/U/M readings; genuine suspended coroutine bodies, original errors/reasons and cancellation are exercised without an event loop or network claim.",
+    "Actual financial entries/reductions are evaluated/verified through existing complete fixtures; root identity plus full financial projection/receipts/context/record state are retained across both CAS race directions.",
+    "Controls explicitly cover missing-default paired erasure at consumed policy, exact source enum, absent slots/ports, caller and each installed.sample/view/capture/invalidation alias, separate private histories, stale/no retry, equal invalidation/ABA and two simultaneous candidates.",
+    "Actual delegate hooks prove off-lock copies/projection/providers, both results completed before store, reentrant invalidation surviving a later copy error, one under-lock latest native shell, allocation failure honesty, duplicate and minimal-reduction dependencies.",
+    "Final changes from6121 to d79a are annotations/reflection identity assertions, single-call raises wrappers, split asserts and formatting; they preserve the intended source/financial assertions."
+  ],
+  "static_evidence": {
+    "source": {
+      "receipt": "owned-clock-controller-statics-repair.json",
+      "sha256": "67fb74f26b4150b3c46b97e7bd56f74888bcde46fb151657e5296233cbc3da5b",
+      "actual_three_pass": true,
+      "mypy_scope": "both source files, strict --no-incremental",
+      "historical_first_red": "owned-clock-controller-statics-first.json, actual Ruff9/format finding retained; no runtime RED implied"
     },
-    {
-      "id": "OC02",
-      "result": "coherent",
-      "subject": "Nondroppable invalidation",
-      "evidence": [
-        "src/trader/risk/memory_store.py:232",
-        "src/trader/risk/memory_store.py:915"
-      ],
-      "assessment": "Prepare a fresh invalidated child and detached public result before acquiring the same publication lock. Under lock use latest root references and allocate only a fixed-field native _Root shell before one swap. Current _Root has no post-init/callback. Do not add mapping copies, dataclasses.replace of external graphs, model validation or return construction inside that lock. Pre-swap allocation failure must raise rather than report successful invalidation; future operational fault closure remains separate."
-    },
-    {
-      "id": "OC03",
-      "result": "required_existing_contract_control",
-      "subject": "Original policy before reconstruction",
-      "evidence": [
-        "src/trader_domain/clock.py:299",
-        "src/trader_domain/clock.py:450"
-      ],
-      "assessment": "The API explicitly requires all seven declared original keys and exact native scalar types before model_dump/model_validate/Snapshot construction, for config and inspection graphs. Existing Snapshot.__post_init__ serializes then validates and can restore an omitted default; using that constructor first would erase the defect. Legitimate default-created policy values are stored originals and remain valid; __pydantic_fields_set__ need not be complete. Preserve this new owned-boundary check without editing the 69 old clock functions."
-    },
-    {
-      "id": "OC04",
-      "result": "coherent",
-      "subject": "Private history and disjoint outward graphs",
-      "evidence": [
-        "src/trader_domain/clock.py:835",
-        "src/trader_domain/clock.py:857",
-        "src/trader_domain/clock.py:867",
-        "src/trader_domain/clock.py:873"
-      ],
-      "assessment": "The new private prober only measures candidates; authoritative bounded history is the private Root child. Clone caller config policy, private root policy, prober policy, installed sample, installed view and each capture/invalidation result without mutable nested alias. Two repositories sharing collaborators still own separate histories/probers. No public sample/snapshot/result import or setter is authorized. Python reflection does not authenticate sources."
-    },
-    {
-      "id": "OC05",
-      "result": "coherent",
-      "subject": "Reentry, cancellation and return preparation",
-      "evidence": [
-        "src/trader_domain/clock.py:938",
-        "src/trader_domain/clock.py:941",
-        "src/trader/risk/memory_store.py:1042"
-      ],
-      "assessment": "Capture predecessor before configured clock/source calls. Complete source await, strict copies, candidate and both outward outcomes before final identity comparison. Callback invalidation/commit during preparation must remain installed on any error or stale outcome. Delivered source-await cancellation installs nothing; no rollback is allowed after an actual publication. Historical installed result and captured estimate do not promise current-at-return health."
-    },
-    {
-      "id": "OC06",
-      "result": "coherent",
-      "subject": "Constructor migration and financial compatibility",
-      "evidence": [
-        "tests/unit/risk/test_memory_store.py:81 (_repo shared helper)",
-        "tests/unit/risk/test_memory_store.py:491 (latched seed)",
-        "tests/unit/risk/test_memory_store.py:579 (two scopes)",
-        "tests/unit/risk/test_memory_store.py:751 (multiple books)",
-        "tests/unit/risk/test_memory_store.py:784 (durable state)",
-        "tests/unit/risk/test_memory_store.py:792 (unsupported durable validation)",
-        "tests/unit/risk/test_cash_memory.py:355 (cross-book head case)",
-        "tests/unit/risk/test_memory_publication_capture.py:258 (competing commit)"
-      ],
-      "assessment": "Independently found exactly these eight constructor calls in src/tests, in exactly three existing test files; no actual production call site. Every migration must supply explicit modeled config, including the unsupported durable-negative constructor so the original InvalidCommit path remains tested. Preserve economic expectations, nondurable status, empty-book validity, duplicate-before-new-time behavior and minimal reduction independence from source availability. Whole-root stale races remain possible for reductions; no unconditional successful reduction claim."
-    },
-    {
-      "id": "OC07",
-      "result": "explicit_limit",
-      "subject": "Configured source is not completed governing runtime ownership",
-      "evidence": [
-        "src/trader/marketdata/clock_sync.py:119",
-        "src/trader/marketdata/clock_sync.py:151",
-        "src/trader/marketdata/clock_sync.py:189",
-        "src/trader/marketdata/clock_sync.py:210"
-      ],
-      "assessment": "Current ClockSync still owns and mutates an external estimator; Hub/adapter/admin/signing paths are explicitly future cutset work. The draft neither rewires them nor authenticates VenueId/config references. Required internal repository clock config closes no actual ENTRY or full temporal/compiler prerequisite by itself."
+    "tests": {
+      "receipt": "owned-clock-test-statics-closed-20261019T235515640184Z.json",
+      "sha256": "9c086544790cd2cf94664fcc0e427ba1e2c64d26fee8f4f000b17d4bc58ab260",
+      "actual_three_pass": true,
+      "mypy_scope": "four changed test files, strict --follow-imports=silent --no-incremental; imported types retained, no whole transitive graph claim",
+      "inherited_debt": "six original unchanged test_reservation_factory findings retained in first unfiltered receipt; factory SHA d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+      "first_static_and_first_syntax_history_retained": true
     }
-  ],
-  "source_review_requirements": [
-    "Full frozen implementation and focused tests still require independent review; design clearance is not implementation clearance.",
-    "Prove old 69 qualified clock function bytes/full module AST unchanged: this slice needs no clock.py edits.",
-    "Prove unchanged financial final CAS and duplicate ordering; new root child carried by all financial root builders.",
-    "Use actual root/book/audit/receipt identity proofs for financial/probe and invalidation races, not only public estimate values.",
-    "Exercise strict missing-default policy, exact enum/scalar/graph rejection, all return alias paths, copy/projection/source failure and cancellation without rollback.",
-    "No rerun of already accepted broad suites by the reviewer; root controls focused execution after exact source/test freeze."
-  ],
-  "remaining_boundaries": [
-    "No production controller implementation has been reviewed or executed in this artifact.",
-    "No actual ClockSync/Hub/adapter/admin writer cutset or final trusted native publication primitive is installed.",
-    "No source authentication, governing source collection, complete 69/P temporal compiler, StageA owner association, ENTRY permission or full R11 acceptance.",
-    "Strict whole-root staleness is intentional; automatic retry/rebase/default retry budget is absent.",
-    "Bounded pre-swap allocation failure is an operational error; complete application fault handling remains later work."
+  },
+  "runtime": {
+    "status": "PENDING_ROOT_EXECUTION_AND_ACTUAL_RAW_PROOF_REVIEW",
+    "reviewer_tests_executed": 0,
+    "no_actual_pass_count_claimed": true,
+    "expected_scope": "new owned module+old memory55/cash23/capture18; exact one old Windows Proactor debt excluded only there; Linux includes it plus three architecture controls; canonical921 expected"
+  },
+  "limits": [
+    "Internal owned clock/controller component only; actual ClockSync/Hub/adapter/admin cutset remains unmigrated.",
+    "No complete 69/P temporal compiler, StageA owner association, corrected quality judgment UTC, final native clock publication, governed ENTRY/source authentication/dispatch/durable or full R11 acceptance.",
+    "Configured collaborators are not authenticated, frozen DTOs are not capability tokens, reflection is not a security boundary.",
+    "Only runtime proof can establish actual collected cases/origins/all921 stable bytes and owned Docker cleanup."
   ],
   "activity": {
-    "source_edits": false,
-    "test_edits": false,
-    "product_imports_or_calls": false,
-    "runtime_tests_or_docker": false,
-    "git_sync_router_network": false,
+    "source_test_helper_edits": false,
+    "product_imports_runtime_tests_docker_git_sync_router": false,
     "hf_docs_memory_edits": false,
-    "cache_review_writes_only": true
+    "cache_review_only": true
   }
 }

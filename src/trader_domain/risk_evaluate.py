@@ -51,6 +51,7 @@ from trader_domain.risk_inputs import (
     AccountState,
     FundingSample,
     GuardLeverageBound,
+    GuardOrigin,
     HeldPosition,
     PoolBalance,
     RiskInputs,
@@ -130,6 +131,7 @@ from trader_domain.risk_verdict import (
     ApprovedProtectionIntent,
     LimitUse,
     RiskVerdict,
+    GateReport,
     SettingPrecondition,
     StopPlan,
     TakeProfitPlan,
@@ -219,6 +221,52 @@ class DerivedInputs:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class GatePolicy:
+    """Explicit freshness and producer settings; None is unknown, never an open gate."""
+
+    instrument_max_age_ns: int
+    depth_snapshot_max_age_ns: int
+    operating_max_age_ns: int | None
+    fee_max_age_ns: int | None
+    bracket_max_age_ns: int | None
+    schedule_max_age_ns: int | None
+    integrity_enabled: bool
+    integrity_max_age_ns: int | None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "instrument_max_age_ns",
+            "depth_snapshot_max_age_ns",
+            "operating_max_age_ns",
+            "fee_max_age_ns",
+            "bracket_max_age_ns",
+            "schedule_max_age_ns",
+            "integrity_max_age_ns",
+        ):
+            value = getattr(self, name)
+            if value is not None and (
+                not isinstance(value, int) or isinstance(value, bool) or value < 0
+            ):
+                raise ValueError(f"{name} must be a nonnegative integer or explicit unknown")
+        if self.instrument_max_age_ns is None or self.depth_snapshot_max_age_ns is None:
+            raise ValueError("instrument and depth freshness settings are required")
+        if not isinstance(self.integrity_enabled, bool):
+            raise TypeError("integrity_enabled must be a Boolean")
+
+    def canonical(self) -> dict[str, object]:
+        return {
+            "instrument_max_age_ns": self.instrument_max_age_ns,
+            "depth_snapshot_max_age_ns": self.depth_snapshot_max_age_ns,
+            "operating_max_age_ns": self.operating_max_age_ns,
+            "fee_max_age_ns": self.fee_max_age_ns,
+            "bracket_max_age_ns": self.bracket_max_age_ns,
+            "schedule_max_age_ns": self.schedule_max_age_ns,
+            "integrity_enabled": self.integrity_enabled,
+            "integrity_max_age_ns": self.integrity_max_age_ns,
+        }
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class EvaluationPolicy:
     """Explicit composition-root facts; no guessed value can turn an unknown into PASS.
 
@@ -251,6 +299,8 @@ class EvaluationPolicy:
     engine_version: str
     swing_price: Decimal | None = None
     open_move: Decimal | None = None
+    gate_policy: GatePolicy | None = None
+    guard_origin: GuardOrigin | None = None
 
     @property
     def policy_hash(self) -> str:
@@ -294,6 +344,8 @@ class EvaluationPolicy:
                 "engine_version": self.engine_version,
                 "swing_price": self.swing_price,
                 "open_move": self.open_move,
+                "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
+                "guard_origin": self.guard_origin,
             }
         )
 

@@ -44,6 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--linux", required=True)
     parser.add_argument("--windows-xml", action="append", required=True)
+    parser.add_argument("--windows-infra-evidence", help="actual minimal-exit Windows loop initialization timeout receipt")
     args = parser.parse_args()
     folder = checked(args.linux + "/receipt.json").parent
     receipt = json.loads((folder / "receipt.json").read_bytes())
@@ -63,15 +64,31 @@ def main():
         actual = rows(path)
         history.append({**meta(path), "nodes": actual})
         windows.update(actual)
-    assert set(windows) == set(linux), {
+    infra = {}
+    if args.windows_infra_evidence:
+        path = checked(args.windows_infra_evidence)
+        evidence = json.loads(path.read_bytes())
+        commands = evidence["commands"]
+        assert len(commands) == 1 and commands[0]["error"] == "INFRA timeout"
+        trace = commands[0]["stderr"]
+        assert all(part in trace for part in ("socket.py", "accept", "_fallback_socketpair", "_make_self_pipe", "_lazy_init"))
+        node = "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+        assert node in commands[0]["argv"]
+        # The actual timeout supersedes the earlier generic failed attempt for
+        # this node. It supplies NO Windows pass credit; Linux must pass it.
+        windows.pop(node, None)
+        infra[node] = {**meta(path), "status": "Windows initialization INFRA, no pass credit"}
+    assert set(windows).isdisjoint(infra)
+    assert set(windows) | set(infra) == set(linux), {
         "windows_only": sorted(set(windows) - set(linux)),
-        "linux_only": sorted(set(linux) - set(windows)),
+        "linux_only": sorted(set(linux) - set(windows) - set(infra)),
     }
     assert set(windows.values()) == {"pass"}
     result = {"scope": "actual exact case sets; Windows union of initial and justified affected-only repairs; no second full Windows run or phase acceptance",
               "linux_evidence": [meta(folder / name) for name in ("receipt.json", "imports.json", "tests.xml")],
               "linux_collection_equals_junit": True,
-              "windows_latest_per_node_equals_linux": True,
+              "windows_latest_nodes_plus_explicit_infra_equals_linux": True,
+              "windows_unique_passed": len(windows), "windows_infra_nodes": infra,
               "unique_passed": len(linux), "windows_ordered_runs": history,
               "linux_nodes": linux}
     target = folder / "nodeid-reconciliation.json"

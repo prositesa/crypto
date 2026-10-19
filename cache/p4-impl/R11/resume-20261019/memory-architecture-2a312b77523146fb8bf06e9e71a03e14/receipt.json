@@ -1,0 +1,35 @@
+{
+  "scope": "three existing architecture source checks for new R11 memory/factory; no phase acceptance",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-c",
+    "\nimport json, platform, sys\nfrom pathlib import Path\nsys.path[:0] = [str(Path.cwd() / 'src'), str(Path.cwd())]\nassert platform.python_version() == '3.14.6' and sys.platform == 'win32'\nimport pytest\nclass Proof:\n    def pytest_collection_finish(self, session):\n        collected = [item.nodeid for item in session.items]\n        assert collected == json.loads(sys.argv[2])\n        Path(sys.argv[1]).write_text(json.dumps({'python':sys.version,'collected':collected},indent=2),encoding='utf-8')\nraise SystemExit(pytest.main(['-q','-p','no:cacheprovider','--basetemp='+sys.argv[3],'--junitxml='+sys.argv[4],*json.loads(sys.argv[2])],plugins=[Proof()]))\n",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-architecture-2a312b77523146fb8bf06e9e71a03e14\\collection.json",
+    "[\"tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark\", \"tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src\", \"tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src\"]",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-architecture-2a312b77523146fb8bf06e9e71a03e14\\tmp",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-architecture-2a312b77523146fb8bf06e9e71a03e14\\tests.xml"
+  ],
+  "before": {
+    "src/trader/risk/memory_store.py": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/architecture/test_risk_static.py": "e4cffebe6a352e10de467ca798b483475ad03ad3848a97e410d3b2486efc9481",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "after": {
+    "src/trader/risk/memory_store.py": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/architecture/test_risk_static.py": "e4cffebe6a352e10de467ca798b483475ad03ad3848a97e410d3b2486efc9481",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "error": null,
+  "exit": 0,
+  "counts": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "passed": true
+}

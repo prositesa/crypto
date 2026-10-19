@@ -177,7 +177,7 @@ class Capture:
             raw = b"".join(self.parts)
             row = {"bytes_seen": self.total, "bytes_kept": self.kept,
                    "kept_prefix_sha256": hashlib.sha256(raw).hexdigest(),
-                   "complete_stream_sha256": self.digest.hexdigest() if self.started and not alive else None,
+                   "complete_stream_sha256": self.digest.hexdigest() if self.started and not alive and self.error is None else None,
                    "truncated": self.total > self.kept,
                    "drain_complete": self.started and not alive, "read_error": self.error}
         # Preserve invalid bytes exactly instead of quietly replacing a failed JSON stream.
@@ -225,7 +225,8 @@ class Supervisor:
         if argv[0] == "docker" and local_endpoint:
             if len(self.docker_prefix) != 3:
                 raise RuntimeError("daemon command refused before local-socket validation")
-            argv = self.docker_prefix + argv[1:]
+            if argv[:3] != self.docker_prefix:
+                argv = self.docker_prefix + argv[1:]
         row = {"purpose": purpose, "argv": argv, "timeout_s": timeout,
                "started_utc": utc(), "status": "STARTING", "timeout": False,
                "output_overflow": False, "exception": None, "exit_code": None}
@@ -351,7 +352,7 @@ class Supervisor:
     def argv(self, arm):
         relative = HERE.relative_to(ROOT).as_posix()
         source = "baseline-xv_tops.py" if arm == "baseline" else "xv_tops.py"
-        return ["docker", "run", "--rm", "--name", self.names[arm],
+        return self.docker_prefix + ["run", "--rm", "--name", self.names[arm],
             "--label", OWNER_LABEL + "=" + self.nonce, "--label", "crypto.xv.obspaced.arm=" + arm,
             "--pull=never", "--network=none", "--read-only",
             "--mount", f"type=bind,src={RECORDER},dst=/repo/.cache/recorder,readonly",
@@ -402,7 +403,11 @@ class Supervisor:
             row["exception"] = type(exc).__name__ + ": " + str(exc)
             row["classification"] = "FAILED_OR_INCOMPLETE"
         finally:
-            row["cleanup"] = self.cleanup(arm)
+            try:
+                row["cleanup"] = self.cleanup(arm)
+            except BaseException as exc:
+                row["cleanup"] = {"confirmed_absent": False,
+                    "unknown": type(exc).__name__ + ": " + str(exc)}
             self.persist()
         return row
 
@@ -418,6 +423,8 @@ class Supervisor:
                 return 0
             self.receipt["status"] = "EXECUTING_LOCAL_AB"
             self.persist()
+            self.local_socket()
+            self.receipt["plan"] = [{"arm": arm, "argv": self.argv(arm)} for arm in ("baseline", "observed")]
             image = self.command(["docker", "image", "inspect", IMAGE, "--format", "{{.Id}}"],
                                   COMMAND_TIMEOUT_S, "local-pinned-image-inspect")
             if not self.command_complete(image) or image["exit_code"] != 0:

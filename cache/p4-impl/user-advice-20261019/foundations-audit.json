@@ -1,0 +1,1146 @@
+{
+  "schema": "user-advice-foundations-audit-v1",
+  "audit_utc": "2026-10-19T16:34:37.672526+00:00",
+  "head": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+  "owner": "/root/router_tests",
+  "scope": "Read-only source/test/lock audit. Raw pasted advice is parent-owned; these topics/constants come from delegated request, not a reconstructed transcript. No web factcheck, environment installation inventory, tests, Docker, mutation runs, router/network, canonical edits, commit or sync. Root handles external claims and official sources.",
+  "precedence": [
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "line": 33,
+      "anchor": "## User amendments to the master prompt (2026-10-15; each overrides the quoted master-prompt text)",
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "line": 31,
+      "anchor": "2. Hard limits (M§25) are not AI-owned and the AI cannot change them (M§10, M§38). The user delegated the choice of the STARTING numeric values to the assistant (\"you are responsible\"). Handling: at Phase 4 (risk engine) the assistant proposes conservative engineering defaults for SIMULATION and PAPER, labelled \"proposed default, not financial advice, to be calibrated\"; they carry no real money; before any CONTROLLED LIVE the limits are shown on the M§77 confirmation screen and take effect for real money only after the user's explicit LIVE TRADING CONFIRMATION; the user may change any value at any time in settings (M§81).",
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "line": 45,
+      "anchor": "| \"desktop application for Windows ... Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS\" (M§1 preamble) | The program runs on **Linux only**, as an unattended service; the runtime host is the user's MikroTik CCR2116 (a container that works as a private VPS). The laptop is only the screen for development sessions; nothing of the product runs on or depends on Windows. Everything else in that paragraph stays: connection monitoring, crash recovery, automatic restart, exchange reconciliation, persistent state, safe recovery after a restart or an internet interruption |",
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    }
+  ],
+  "classification": {
+    "TESTED_FOUNDATION": "Meaningful pure/read-side implementation and cited tests exist; not whole-phase or live acceptance.",
+    "PARTIAL": "Some requested mechanism exists, material production components/validation missing.",
+    "PLANNED_ONLY": "Design/package boundary exists, actual requested system not implemented.",
+    "runtime": "Not inspected here; never inferred from unit tests or plans."
+  },
+  "foundations": [
+    {
+      "id": "F01",
+      "topic": "Kill switches, loss limits and drawdown",
+      "status": "TESTED_FOUNDATION",
+      "phase": "Phase4; actual dispatch/recovery Phase5",
+      "implemented": "Pure state transitions latch daily loss, drawdown, velocity, streak and outage trips; restrict increases while reductions remain allowed, produce events/commands and enforce scoped resume evidence. Key defaults are daily loss .02 and max drawdown .10, not a newly adopted20%.",
+      "missing_acceptance": [
+        "Connect real exchange/equity observations, durable state, dispatch, reconciliation and independent safe-box enforcement.",
+        "Prove venue-side cancellation/flatten/restart/recovery and full phase gates; pure transition tests do not prove a live kill switch.",
+        "Starting key defaults are not a readback of user settings or consent for real money."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_state.py",
+          "line": 817,
+          "anchor": "def evaluate_trips(",
+          "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+        },
+        {
+          "path": "src/trader_domain/risk_state.py",
+          "line": 995,
+          "anchor": "def _check_resume(trip: Trip, actor: ResumeActor, facts: ResumeFacts, policy: RiskPolicy) -> None:",
+          "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 1558,
+          "anchor": "\"risk.limits.daily_loss_fraction\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 1563,
+          "anchor": "\"risk.limits.max_drawdown_fraction\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_kill_switch.py",
+          "line": 69,
+          "anchor": "def test_transient_trip_resumes_only_after_900_continuously_clean_seconds(kind: TripKind) -> None:",
+          "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83"
+        },
+        {
+          "path": "tests/unit/risk/test_kill_switch.py",
+          "line": 125,
+          "anchor": "def test_drawdown_flattens_then_24_hour_resume_rebases_hwm_but_never_reference() -> None:",
+          "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83"
+        },
+        {
+          "path": "tests/unit/risk/test_state.py",
+          "line": 199,
+          "anchor": "def test_total_loss_is_exact_global_and_uses_final_40_percent_threshold() -> None:",
+          "sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F02",
+      "topic": "Leverage and liquidation distance",
+      "status": "TESTED_FOUNDATION",
+      "phase": "Phase4 numerical model; Phase5 exchange execution",
+      "implemented": "Actual linear/inverse liquidation and venue-tier calculations exist. choose_leverage finds a feasible bounded leverage without enlarging risk-capped notional. Liquidation distance is max((B+1)*slipped-stop distance,sigma floor,minimum distance,session-open move); B=3 means three stop distances beyond the stop, four from entry. Starting max-leverage key is5, not a blanket2-to5 recommendation.",
+      "missing_acceptance": [
+        "Validate current venue maintenance tiers, collateral/margin/mark/funding inputs and real account results for each product.",
+        "Wire safe order submission and verify exchange accepted margin/leverage/protection. A rough5x liquidation rationale is not a guaranteed liquidation level."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 709,
+          "anchor": "def liquidation_price(  # noqa: PLR0913 - the model, the position, its margin and its price grid",
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 747,
+          "anchor": "def liquidation_requirement(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 986,
+          "anchor": "def choose_leverage(case: LeverageCase) -> LeverageChoice:",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 1520,
+          "anchor": "\"risk.limits.max_leverage\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 615,
+          "anchor": "def test_liquidation_goldens_and_worked_examples(case_id: str) -> None:",
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02"
+        },
+        {
+          "path": "tests/unit/risk/test_sizing.py",
+          "line": 681,
+          "anchor": "def test_lq03_the_smallest_leverage_that_fits_the_margin_budget() -> None:",
+          "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89"
+        },
+        {
+          "path": "tests/unit/risk/test_sizing.py",
+          "line": 766,
+          "anchor": "def test_lq05_leverage_never_changes_the_notional_of_the_risk_caps() -> None:",
+          "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F03",
+      "topic": "Maker/taker fees, slippage and funding versus net edge",
+      "status": "PARTIAL",
+      "phase": "Phase4 cost/risk; Phase10/12/13/16 strategy evidence",
+      "implemented": "CostTerms/loss_per_unit include entry/exit fees, adverse funding and stop slippage. Evaluator selects maker entry only for GTX and taker otherwise, takes taker exit and conservative forecast/last/current adverse carry. Sizing counts rebates as zero; a4x round-trip-cost stop floor is stop geometry. AI expected_value_r is recorded metadata, not validated expected net profit. Paper maker.0002/taker.0005 are example defaults, not verified live commission rates.",
+      "missing_acceptance": [
+        "Implement and validate complete execution/fill model, spread, queue/nonfill/adverse-selection, impact, latency, venue-specific fee tiers and realized funding.",
+        "Establish positive net edge from honest out-of-sample, walk-forward and forward evidence. Cost-aware risk bounds alone neither estimate alpha nor prove profitability.",
+        "No universal2x-cost expected-edge admission rule has been adopted by this audit."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 1004,
+          "anchor": "class CostTerms(_Value):",
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832"
+        },
+        {
+          "path": "src/trader_domain/risk_money.py",
+          "line": 1028,
+          "anchor": "def loss_per_unit(",
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "line": 1625,
+          "anchor": "self.funding = next((row for row in policy.funding if row.key == spec.key), None)",
+          "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "line": 1644,
+          "anchor": "entry_fee_rate=_ZERO",
+          "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 696,
+          "anchor": "def round_trip_cost_fraction(*, entry_fee_rate: Decimal, exit_fee_rate: Decimal) -> Decimal:",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 2008,
+          "anchor": "_FEE_REASON: Final = (",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        },
+        {
+          "path": "src/trader_domain/risk_intent.py",
+          "line": 705,
+          "anchor": "expected_value_r: RecordedNumber | None",
+          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1184,
+          "anchor": "def test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times() -> None:",
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02"
+        },
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1216,
+          "anchor": "def test_only_adverse_funding_adds_to_the_loss(",
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02"
+        },
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1234,
+          "anchor": "def test_a_fee_rebate_never_lowers_the_loss() -> None:",
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02"
+        },
+        {
+          "path": "tests/unit/risk/test_sizing.py",
+          "line": 572,
+          "anchor": "def test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips() -> None:",
+          "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F04",
+      "topic": "Martingale, adding to losing positions and loss chasing",
+      "status": "TESTED_FOUNDATION",
+      "phase": "Phase4; Phase5 order enforcement",
+      "implemented": "A price-geometry veto rejects loss-side ADD/averaging down against held/combined entry. Same-instrument loss-window reentry clips risk and quantity to the smallest prior losing trades. Kelly cap decreases immediately and may increase only under its evidence/time/new-high rules; effective sizing multiplies only downward brakes. Raw AI confidence is never sized.",
+      "missing_acceptance": [
+        "Enforce on real reconciled positions, reservations, outstanding orders and all entry/ADD dispatch paths.",
+        "The implemented loss-side condition is price geometry, not an all-in after-fee/funding unrealized-PnL test.",
+        "No generic10-minute per-trade cooldown or automatic doubling has been authorized; reentry clipping is not unconditional reentry prohibition."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 1145,
+          "anchor": "def add_on_loss_side(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 1108,
+          "anchor": "def reentry_clip(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 606,
+          "anchor": "def effective_risk_fraction(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 412,
+          "anchor": "def kelly_cap(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader_domain/risk_intent.py",
+          "line": 703,
+          "anchor": "raw_confidence: Probability | None",
+          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_sizing.py",
+          "line": 852,
+          "anchor": "def test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down() -> None:",
+          "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89"
+        },
+        {
+          "path": "tests/unit/risk/test_sizing.py",
+          "line": 821,
+          "anchor": "def test_rk54_a_loss_on_the_instrument_clips_a_reentry_within_the_window() -> None:",
+          "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89"
+        },
+        {
+          "path": "tests/unit/risk/test_sizing.py",
+          "line": 326,
+          "anchor": "def test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss() -> None:",
+          "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F05",
+      "topic": "Portfolio heat, aggregate coin/cluster/CVaR and stress budgets",
+      "status": "TESTED_FOUNDATION",
+      "phase": "Phase4; own exchange facts/dispatch Phase5",
+      "implemented": "Typed limits include per-trade, open risk, per-coin collateral, cluster, portfolio CVaR and stress bounds. Correlations are estimated conservatively; clusters are rebuilt from the matrix. Opposite exposure does not free stop-risk/cluster budget. Pending/reserved exposure and full multi-account controls exist in tests; this is more precise than an undefined heat percentage.",
+      "missing_acceptance": [
+        "Wire full reconciled cross-account/cross-venue holdings, working orders and atomic reservations into production guard facts.",
+        "Complete integration/storage and native/live gates. Model correlation and stress cannot guarantee a bound on real discontinuous loss.",
+        "Do not infer an aggregate-open-unrealized-loss threshold, correlated-position COUNT cap or70% allocation/confidence rule from existing fractional risk budgets."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_limits.py",
+          "line": 261,
+          "anchor": "max_cluster_risk_fraction: Share",
+          "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+        },
+        {
+          "path": "src/trader_domain/risk_limits.py",
+          "line": 265,
+          "anchor": "max_portfolio_cvar_fraction: Share",
+          "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+        },
+        {
+          "path": "src/trader_domain/risk_stats.py",
+          "line": 799,
+          "anchor": "def rho_used(",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        {
+          "path": "src/trader_domain/risk_stats.py",
+          "line": 896,
+          "anchor": "def clusters(matrix: CorrelationMatrix, *, threshold: Decimal) -> tuple[tuple[CoinKey, ...], ...]:",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        {
+          "path": "src/trader_domain/risk_stats.py",
+          "line": 1234,
+          "anchor": "def cvar_used(",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        {
+          "path": "src/trader_domain/risk_book.py",
+          "line": 479,
+          "anchor": "def base_equity(",
+          "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_portfolio_correlation.py",
+          "line": 96,
+          "anchor": "def test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected() -> None:",
+          "sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec"
+        },
+        {
+          "path": "tests/unit/risk/test_portfolio_correlation.py",
+          "line": 125,
+          "anchor": "def test_cr04_an_opposite_position_frees_no_cluster_risk() -> None:",
+          "sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F06",
+      "topic": "ATR stops and scenario stress",
+      "status": "TESTED_FOUNDATION",
+      "phase": "Phase4; scenario research Phase12",
+      "implemented": "Wilder ATR, volatility quality/freshness, FHS scenarios, conservative CVaR and stress loss are implemented as pure calculations. Stop sanity uses max(1.5ATR,4round-trip fees) plus supplied swing geometry. These are risk/model calculations, not an installed stop-order engine or proof of resilience to every crash.",
+      "missing_acceptance": [
+        "Validate real history/data continuity, instrument scaling and missing-tail behavior for operational inputs.",
+        "Run designed historical/crash/cost/latency/forward campaigns in Strategy Lab; preserve model uncertainty rather than treat a scenario as a worst-case guarantee.",
+        "Wire protective venue orders and prove fills/reconciliation during gaps and restarts."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_stats.py",
+          "line": 673,
+          "anchor": "def wilder_atr(",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        {
+          "path": "src/trader_domain/risk_stats.py",
+          "line": 1011,
+          "anchor": "def fhs_scenarios(",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        {
+          "path": "src/trader_domain/risk_stats.py",
+          "line": 1465,
+          "anchor": "def stress_loss(positions: Sequence[StressPosition]) -> Decimal:",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 709,
+          "anchor": "def stop_sanity(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_sizing.py",
+          "line": 572,
+          "anchor": "def test_the_stop_is_too_tight_below_one_and_a_half_atr_or_four_round_trips() -> None:",
+          "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89"
+        },
+        {
+          "path": "tests/unit/risk/test_risk_math_golden.py",
+          "line": 1184,
+          "anchor": "def test_the_stop_slippage_moves_the_exit_to_the_loss_side_k_s_times() -> None:",
+          "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F07",
+      "topic": "Market regime detection and calibrated AI",
+      "status": "PARTIAL",
+      "phase": "Phase3 pure types/math; intelligence/opportunities Phase10",
+      "implemented": "regime_of v0 has six trendUP/RANGE/DOWN x HIGH/NORMAL volatility buckets. Calibration and weight-snapshot mathematics have leakage/evidence-floor/step-cap tests. This is neither a broad liquidity/funding/correlation/event classifier nor reinforcement learning, and is not an autonomous live strategy controller.",
+      "missing_acceptance": [
+        "Implement/publish causal feature producers, full intended regime/context classes and strategy routing, with timing/provenance and out-of-sample validation.",
+        "Wire providers, scheduler, calibrated episodes and persisted feedback; prove stale/missing/contradictory inputs fail closed.",
+        "A70% raw confidence threshold is not equivalent to a calibrated probability or evidence of net returns; no such new threshold is adopted here."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/brain_targets.py",
+          "line": 242,
+          "anchor": "def regime_of(z24: Decimal, vol_ratio: Decimal) -> RegimeBucket:",
+          "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc"
+        },
+        {
+          "path": "src/trader_domain/brain_pack.py",
+          "line": 174,
+          "anchor": "class RegimeBucket(StrEnum):",
+          "sha256": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92"
+        },
+        {
+          "path": "src/trader_domain/brain_calibration.py",
+          "line": 303,
+          "anchor": "def calibrate_cell(",
+          "sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7"
+        },
+        {
+          "path": "src/trader_domain/brain_weights.py",
+          "line": 395,
+          "anchor": "def weight_snapshot(",
+          "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663"
+        },
+        {
+          "path": "src/trader/intel/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 3 (AR-P-03, Intel v1) and Phase 10 (AR-P-10, OppEngine).",
+          "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/brain/test_targets.py",
+          "line": 130,
+          "anchor": "def test_regime_bucket_v0(z24: str, ratio: str, bucket: RegimeBucket) -> None:",
+          "sha256": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6"
+        },
+        {
+          "path": "tests/unit/brain/test_calibration.py",
+          "line": 206,
+          "anchor": "def test_labels_not_known_before_a_day_never_train_its_map() -> None:",
+          "sha256": "c88ead26f52dc542054ff4823eff359f6da37c409041a940c198069a7c8128a0"
+        },
+        {
+          "path": "tests/unit/brain/test_weights.py",
+          "line": 139,
+          "anchor": "def test_the_daily_step_is_capped() -> None:",
+          "sha256": "fa8de0e964f6013f8626ce79fa5f5f1948728afad3ec5fffb7865cd4e89fd9a5"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F08",
+      "topic": "Reinforcement learning and automatic parameter learning",
+      "status": "PLANNED_ONLY",
+      "phase": "Phase12/14/15/16",
+      "implemented": "Current source contains no SB3/RLlib/sklearn/XGBoost/torch training imports and no declared dependencies for them. Learn/LabCtl/Promo package is a phase placeholder. Existing calibrated brain skill/weights and bounded Kelly state are specific mathematical updates, not an RL policy or unrestricted self-optimization.",
+      "missing_acceptance": [
+        "A separately specified offline experiment could be built in Lab, after validating dependency/runtime/CPU/RAM compatibility. Installation alone does not deliver it.",
+        "Define data/action/reward/transaction model, leakage controls, immutable holdout, baseline comparisons, risk constraints and reproducibility.",
+        "Prove OOS/walk-forward/stress and forward evidence before gated promotion; learner cannot own hard limits or its own acceptance rules."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader/learn/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 14 (AR-P-14, Learn), Phase 15 (AR-P-15, LabCtl), Phase 16 (AR-P-16, Promo).",
+          "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147"
+        },
+        {
+          "path": "src/trader_lab/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 12 (AR-P-12).",
+          "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"
+        },
+        {
+          "path": "pyproject.toml",
+          "line": 75,
+          "anchor": "\"numpy==2.5.3\",",
+          "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+        }
+      ],
+      "test_references": [],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F09",
+      "topic": "Automatic walk-forward, Monte Carlo, shadow/paper and promotion",
+      "status": "PLANNED_ONLY",
+      "phase": "Phase12/13/14/15/16",
+      "implemented": "Designs explicitly schedule validation pipeline, Monte Carlo/crash suite, PaperBroker, Shadow engine and PaperGate/promotion. Production Lab, PaperBroker and Learn/Promo packages are placeholders. A documented pipeline and tests of risk replay are not an implemented strategy-selection service.",
+      "missing_acceptance": [
+        "Implement chronological train/validation/test, purging/embargo, trial/multiple-testing accounting, sealed OOS results and cost-realistic replay.",
+        "Build and pass Paper/Shadow execution, evidence, calibration and promotion/rollback gates under current amendments.",
+        "Keep current product precedence: do not import an outdated paper-before-live condition from an old plan sentence when later user amendments change the live workflow."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_lab/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 12 (AR-P-12).",
+          "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"
+        },
+        {
+          "path": "src/trader/adapters/paper/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 13 (AR-P-13).",
+          "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9"
+        },
+        {
+          "path": "src/trader/learn/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 14 (AR-P-14, Learn), Phase 15 (AR-P-15, LabCtl), Phase 16 (AR-P-16, Promo).",
+          "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147"
+        },
+        {
+          "path": ".cache/p12-design/PLAN.md",
+          "line": 1108,
+          "anchor": "### BT13 Validation pipeline, Monte Carlo, benchmarks, regime reports, crash suite and the LAB gate (size L; after BT7 and BT12)",
+          "sha256": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1"
+        },
+        {
+          "path": ".cache/p12-design/PLAN.md",
+          "line": 1280,
+          "anchor": "### BT20 Shadow engine, LE9 (size L; arm64; after BT18 and LE5; precondition: the router benchmark P3 recorded)",
+          "sha256": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1"
+        },
+        {
+          "path": ".cache/p12-design/PLAN.md",
+          "line": 1293,
+          "anchor": "### BT21 Paper evidence, PaperGate, GO LIVE readiness and the live ladder proposal (size L; after BT19, BT20, LE0, LE1, P5 E16 and E17)",
+          "sha256": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1"
+        }
+      ],
+      "test_references": [],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F10",
+      "topic": "API budgets, WebSocket transport and reconnect",
+      "status": "PARTIAL",
+      "phase": "Phase2/3 read side; Phase5 trade side",
+      "implemented": "Binance read side has shared host weight pools/reserves,429 throttles and418 bans. Stream transport restricts TLS/origin/control APIs. Market-data supervisor implements bounded retries, jitter/backoff, per-host reconnect caps, watchdog/rotation and explicit stale/unknown behavior. It is explicitly PUBLIC READ SIDE ONLY, not order retries or venue protection.",
+      "missing_acceptance": [
+        "Complete future application supervision and production integration; prove live reconnection/rate-limit behavior and venue-specific resource budgets.",
+        "Implement each exchange trading adapter and order budget/protection/reconciliation path independently; public frame recording is not four-venue trading readiness.",
+        "Do not retry indeterminate order writes as if they were idempotent reads."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader/adapters/binance/budget.py",
+          "line": 143,
+          "anchor": "class WeightBudget:",
+          "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b"
+        },
+        {
+          "path": "src/trader/adapters/base/transport/ws_transport.py",
+          "line": 223,
+          "anchor": "class WebSocketStreamSession:",
+          "sha256": "b46f23680f5a28e06677f23112639f9465dd063d1ef98f6e2a79e20bc40c92cc"
+        },
+        {
+          "path": "src/trader/marketdata/link.py",
+          "line": 515,
+          "anchor": "class LinkPolicy:",
+          "sha256": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77"
+        },
+        {
+          "path": "src/trader/marketdata/supervisor.py",
+          "line": 16,
+          "anchor": "Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. Public streams only: there is no private route in the",
+          "sha256": "1513510df467a6c81da7a5a89fd5b48b8c6a459e0a0c574adf16ec8bccdedd5e"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/binance_market/test_shared_budgets.py",
+          "line": 125,
+          "anchor": "def test_a_429_seen_by_the_market_client_throttles_the_adapter() -> None:",
+          "sha256": "bf45bbc85928d60c1996563b00d933c6cac1321df2b973c9d95090930c498777"
+        },
+        {
+          "path": "tests/unit/binance_market/test_shared_budgets.py",
+          "line": 150,
+          "anchor": "def test_a_ban_seen_by_the_adapter_stops_the_market_client_too() -> None:",
+          "sha256": "bf45bbc85928d60c1996563b00d933c6cac1321df2b973c9d95090930c498777"
+        },
+        {
+          "path": "tests/unit/marketdata/test_supervisor_reconnect.py",
+          "line": 53,
+          "anchor": "def test_the_wait_between_attempts_doubles_from_one_second_to_sixty_and_stays() -> None:",
+          "sha256": "b4a17074f6975e6b9b50fa8ae1695b0b839cf565f2e21b2070551c13ae2baeb4"
+        },
+        {
+          "path": "tests/unit/marketdata/test_supervisor_reconnect.py",
+          "line": 299,
+          "anchor": "def test_a_host_never_sees_more_attempts_in_an_hour_than_the_cap_allows() -> None:",
+          "sha256": "b4a17074f6975e6b9b50fa8ae1695b0b839cf565f2e21b2070551c13ae2baeb4"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F11",
+      "topic": "Exchange-side stops, protection and independent approval",
+      "status": "PARTIAL",
+      "phase": "Phase4 approvals; Phase5 execution/guard/reconciliation",
+      "implemented": "Risk outputs carry stop/protection contracts; independent verifier tests reject malformed management/protection or missing facts. Safe-box wire/boundary skeleton exists. Actual ExecEngine/OMS/Guard and Recon packages are phase placeholders; an approved stop specification does not prove an exchange accepted or retained it.",
+      "missing_acceptance": [
+        "Implement only-authorized order path, sealed own-fact guard, reduce-only/close semantics, precision/limits and idempotent order IDs.",
+        "Place and read back venue-native protective orders, handle rejects/partial fills/gaps/disconnect/restart/manual changes, and reconcile unprotected exposure.",
+        "Pass native integration, failure injection and phase/runtime gates; never report stop safety merely because a dataclass or unit test exists."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_intent.py",
+          "line": 446,
+          "anchor": "class ProtectionSpec(_Spec):",
+          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+        },
+        {
+          "path": "src/trader/execution/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 5 (AR-P-05).",
+          "sha256": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9"
+        },
+        {
+          "path": "src/trader/recon/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 5 (AR-P-05).",
+          "sha256": "ea5c976d938b9a2221eb1075f5b73030844e16c10a2b0e0da77d187b21c083a5"
+        },
+        {
+          "path": "src/trader_safebox/__init__.py",
+          "line": 21,
+          "anchor": "Filled in: task SI0 of the SAFE BOX plan (the skeleton, the pinned boundaries and the wire types,",
+          "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_protection_approval.py",
+          "line": 120,
+          "anchor": "def test_protection_approval_executes_only_its_position_management_contract() -> None:",
+          "sha256": "04eb4ac7ba691f54769314bd82108591dcb8d06a92fa0c212f255f98b3b33b89"
+        },
+        {
+          "path": "tests/unit/risk/test_protection_approval.py",
+          "line": 156,
+          "anchor": "def test_unknown_management_facts_never_become_an_executable_approval(field: str) -> None:",
+          "sha256": "04eb4ac7ba691f54769314bd82108591dcb8d06a92fa0c212f255f98b3b33b89"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F12",
+      "topic": "Key vault and secret protection",
+      "status": "PARTIAL",
+      "phase": "Phase2 legacy foundation; Linux/SafeBox migration LX/Phase5",
+      "implemented": "Secret wrappers redact output, reject casual copying/pickling and wipe their owned bytearray; scrubber masks registered encodings with documented limits. Existing persistent vault backend is WindowsVault/CredentialManager/DPAPI; InMemoryVault is for tests. Current safe-box package is skeleton/wire/boundaries. No Linux encrypted vault implementation was found. Cryptography dependency is not the Linux service.",
+      "missing_acceptance": [
+        "Replace Windows-only legacy backend per Linux-only amendment, with actual encrypted storage, service/UID isolation, key lifecycle and recovery design.",
+        "Implement safe-box-owned secrets/signing and independent request guard; demonstrate no withdrawal permission and no secret egress across all paths.",
+        "Close outstanding legacy vault verification/type debt and Linux threat-model/native tests. A zeroized Python buffer does not erase all interpreter/OS copies."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader/admin/vault/vault.py",
+          "line": 94,
+          "anchor": "class Vault(Protocol):",
+          "sha256": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce"
+        },
+        {
+          "path": "src/trader/admin/vault/windows.py",
+          "line": 262,
+          "anchor": "class WindowsVault:",
+          "sha256": "393f4bffda11b37779cc417442f138f6df507a1f53d785228ae2459f0ee0d9e6"
+        },
+        {
+          "path": "src/trader/admin/vault/secret.py",
+          "line": 40,
+          "anchor": "class Secret:",
+          "sha256": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e"
+        },
+        {
+          "path": "src/trader/admin/vault/scrub.py",
+          "line": 67,
+          "anchor": "class Masker:",
+          "sha256": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63"
+        },
+        {
+          "path": "src/trader_safebox/__init__.py",
+          "line": 21,
+          "anchor": "Filled in: task SI0 of the SAFE BOX plan (the skeleton, the pinned boundaries and the wire types,",
+          "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"
+        },
+        {
+          "path": "pyproject.toml",
+          "line": 560,
+          "anchor": "broken_contract_guidance = \"AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them.\"",
+          "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+        },
+        {
+          "path": "docs/spec/RULES-PRECEDENCE.md",
+          "line": 46,
+          "anchor": "| \"use Windows Credential Manager, DPAPI, encrypted local vault\" (M§56) | The **encrypted local vault** option of the same sentence is used. Windows is dropped entirely (user, 2026-10-15: \"I do not want Windows at all any more\"): the Windows Credential Manager vault and every other Windows-only part are replaced by Linux ones, not kept beside them. The AI still never receives secrets; withdrawals stay disabled |",
+          "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/vault/test_secret.py",
+          "line": 74,
+          "anchor": "def test_pickling_and_copying_are_refused() -> None:",
+          "sha256": "82bbbfdf228b52507f8f6564b527b80c4b7b3690cd7a5ff814a89832a73c702e"
+        },
+        {
+          "path": "tests/unit/vault/test_scrub.py",
+          "line": 30,
+          "anchor": "def test_every_rendering_of_a_registered_binary_value_is_masked(value: bytes) -> None:",
+          "sha256": "825ddef6e83a1bf4e732d1a6a5271497f9fc5a466e55471bcefb08dc824a5bb3"
+        },
+        {
+          "path": "tests/unit/vault/test_scrub.py",
+          "line": 202,
+          "anchor": "def test_the_wall_only_knows_what_it_was_told() -> None:",
+          "sha256": "825ddef6e83a1bf4e732d1a6a5271497f9fc5a466e55471bcefb08dc824a5bb3"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    },
+    {
+      "id": "F13",
+      "topic": "Deterministic risk replay/audit versus operational trading",
+      "status": "TESTED_FOUNDATION",
+      "phase": "Phase4 R10 context; persistence/wiring R11 and Phase5",
+      "implemented": "Full decision context captures prestate, policy, derived statistics and guard inputs with an externally required hash; isolated-child tests replay stored bytes without clock/derive/fixture access. A pinned literal full-record golden exists. This supports reproducibility, not a live account or profitable strategy. Current fullgate/mutation review is separate and not asserted green by this audit.",
+      "missing_acceptance": [
+        "Complete persistence/transaction/storage integration, producer provenance and recovery, full authoritative gate and independent primary-oracle review.",
+        "Complete execution, native forward/runtime acceptance and user-consented live package; no current real-money readiness follows from pure replay success."
+      ],
+      "code_references": [
+        {
+          "path": "src/trader_domain/risk_replay.py",
+          "line": 432,
+          "anchor": "class DecisionContext(_Stored):",
+          "sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb"
+        },
+        {
+          "path": "src/trader/execution/__init__.py",
+          "line": 4,
+          "anchor": "Filled in: Phase 5 (AR-P-05).",
+          "sha256": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9"
+        }
+      ],
+      "test_references": [
+        {
+          "path": "tests/unit/risk/test_r10_replay_context.py",
+          "line": 128,
+          "anchor": "def test_fresh_isolated_child_replays_only_stored_bytes_with_no_fixture_or_stage_a() -> None:",
+          "sha256": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+        },
+        {
+          "path": "tests/unit/risk/test_r10_record_golden.py",
+          "line": 48,
+          "anchor": "def test_current_complete_approved_check_record_matches_every_literal_golden_byte() -> None:",
+          "sha256": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e"
+        }
+      ],
+      "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
+    }
+  ],
+  "proposed_constants_not_adopted": [
+    {
+      "proposal": "20% drawdown",
+      "adopted": false,
+      "actual": "Starting risk.limits.max_drawdown_fraction key is.10; daily key.02. Actual stored settings not read. Existing state progression/effective ceilings must still be obeyed.",
+      "refs": [
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 1563,
+          "anchor": "\"risk.limits.max_drawdown_fraction\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 1558,
+          "anchor": "\"risk.limits.daily_loss_fraction\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        }
+      ]
+    },
+    {
+      "proposal": "2-5x leverage",
+      "adopted": false,
+      "actual": "Starting max leverage5 is a cap, no blanket minimum2 or fixed trade leverage. Engine searches feasible margin/liquidation bounds; notional never grows because leverage is available.",
+      "refs": [
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 986,
+          "anchor": "def choose_leverage(case: LeverageCase) -> LeverageChoice:",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 1520,
+          "anchor": "\"risk.limits.max_leverage\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        }
+      ]
+    },
+    {
+      "proposal": "70% threshold",
+      "adopted": false,
+      "actual": "Exact advice meaning must be preserved by parent; no new70% confidence, allocation or promotion rule is adopted. Raw confidence is recorded, never sized; calibrated evidence is a separate contract.",
+      "refs": [
+        {
+          "path": "src/trader_domain/risk_intent.py",
+          "line": 703,
+          "anchor": "raw_confidence: Probability | None",
+          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+        },
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 606,
+          "anchor": "def effective_risk_fraction(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        }
+      ]
+    },
+    {
+      "proposal": "10-minute cooldown",
+      "adopted": false,
+      "actual": "No universal new10m rule. Transient-trip tests enforce900 continuously clean seconds, drawdown/loss-streak tests24h; daily latch uses corrected UTC day and human-only trips need own evidence. These distinct semantics are not interchangeable.",
+      "refs": [
+        {
+          "path": "tests/unit/risk/test_kill_switch.py",
+          "line": 69,
+          "anchor": "def test_transient_trip_resumes_only_after_900_continuously_clean_seconds(kind: TripKind) -> None:",
+          "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83"
+        },
+        {
+          "path": "tests/unit/risk/test_kill_switch.py",
+          "line": 113,
+          "anchor": "def test_loss_streak_resumes_after_24_hours_and_breakeven_does_not_erase_it() -> None:",
+          "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83"
+        }
+      ]
+    },
+    {
+      "proposal": "Net edge at least2x costs",
+      "adopted": false,
+      "actual": "No universal new2x expected-edge rule. Current4x round-trip fee floor applies to stop distance, not proof of profitable net alpha. Full netedge evidence remains a Lab/forward requirement.",
+      "refs": [
+        {
+          "path": "src/trader_domain/risk_sizing.py",
+          "line": 709,
+          "anchor": "def stop_sanity(",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        {
+          "path": "src/trader_domain/risk_intent.py",
+          "line": 705,
+          "anchor": "expected_value_r: RecordedNumber | None",
+          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+        }
+      ]
+    }
+  ],
+  "dependencies": {
+    "lock_files": [
+      {
+        "path": "requirements.lock",
+        "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+      },
+      {
+        "path": "requirements-dev.lock",
+        "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+      },
+      {
+        "path": "deps/locks/core.lock",
+        "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88"
+      },
+      {
+        "path": "deps/locks/ctl.lock",
+        "sha256": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e"
+      },
+      {
+        "path": "deps/locks/dash.lock",
+        "sha256": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6"
+      },
+      {
+        "path": "deps/locks/harness.lock",
+        "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e"
+      },
+      {
+        "path": "deps/locks/lab.lock",
+        "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd"
+      },
+      {
+        "path": "deps/locks/safebox.lock",
+        "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
+      },
+      {
+        "path": "deps/locks/shim.lock",
+        "sha256": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4"
+      }
+    ],
+    "project_direct": [
+      "pydantic==2.13.5"
+    ],
+    "project_optional": {
+      "core": [
+        "SQLAlchemy==2.1.3",
+        "alembic==1.20.0",
+        "httpx2==2.13.1",
+        "websockets==17.2",
+        "cryptography==50.0.2"
+      ],
+      "dash": [
+        "fastapi==0.142.2",
+        "starlette==1.7.0",
+        "uvicorn==0.54.0",
+        "SQLAlchemy==2.1.3"
+      ],
+      "shim": [
+        "mcp==2.3.0"
+      ],
+      "harness": [
+        "httpx2==2.13.1"
+      ],
+      "ctl": [],
+      "lab": [
+        "numpy==2.5.3"
+      ],
+      "dev": [
+        "pytest==9.1.1",
+        "hypothesis==6.168.5",
+        "coverage==7.16.2",
+        "pytest-cov==7.1.0",
+        "mypy==2.4.0",
+        "ruff==0.16.10",
+        "import-linter==2.15",
+        "setuptools==84.0.0"
+      ]
+    },
+    "source_ast_files": 222,
+    "requested_import_hits": [],
+    "requested_libraries": [
+      {
+        "name": "Stable-Baselines3",
+        "status": "NOT_DECLARED_OR_USED_IN_TRACKED_SOURCE_IMPORTS",
+        "locked_versions": {},
+        "missing_acceptance": "Not installed or exercised by this audit. Future Lab experiment requires explicit design, supported Python3.14/arm64 build/resource verification, locked dependencies, causal validation and promotion/risk gates; no automatic adoption."
+      },
+      {
+        "name": "Ray/RLlib",
+        "status": "NOT_DECLARED_OR_USED_IN_TRACKED_SOURCE_IMPORTS",
+        "locked_versions": {},
+        "missing_acceptance": "Not installed or exercised by this audit. Future Lab experiment requires explicit design, supported Python3.14/arm64 build/resource verification, locked dependencies, causal validation and promotion/risk gates; no automatic adoption."
+      },
+      {
+        "name": "scikit-learn",
+        "status": "NOT_DECLARED_OR_USED_IN_TRACKED_SOURCE_IMPORTS",
+        "locked_versions": {},
+        "missing_acceptance": "Not installed or exercised by this audit. Future Lab experiment requires explicit design, supported Python3.14/arm64 build/resource verification, locked dependencies, causal validation and promotion/risk gates; no automatic adoption."
+      },
+      {
+        "name": "XGBoost",
+        "status": "NOT_DECLARED_OR_USED_IN_TRACKED_SOURCE_IMPORTS",
+        "locked_versions": {},
+        "missing_acceptance": "Not installed or exercised by this audit. Future Lab experiment requires explicit design, supported Python3.14/arm64 build/resource verification, locked dependencies, causal validation and promotion/risk gates; no automatic adoption."
+      },
+      {
+        "name": "PyTorch",
+        "status": "NOT_DECLARED_OR_USED_IN_TRACKED_SOURCE_IMPORTS",
+        "locked_versions": {},
+        "missing_acceptance": "Not installed or exercised by this audit. Future Lab experiment requires explicit design, supported Python3.14/arm64 build/resource verification, locked dependencies, causal validation and promotion/risk gates; no automatic adoption."
+      },
+      {
+        "name": "CCXT",
+        "status": "NOT_DECLARED_OR_USED_IN_TRACKED_SOURCE_IMPORTS",
+        "locked_versions": {},
+        "missing_acceptance": "Not installed or exercised by this audit. Future Lab experiment requires explicit design, supported Python3.14/arm64 build/resource verification, locked dependencies, causal validation and promotion/risk gates; no automatic adoption."
+      },
+      {
+        "name": "TA-Lib",
+        "status": "NOT_DECLARED_OR_USED_IN_TRACKED_SOURCE_IMPORTS",
+        "locked_versions": {},
+        "missing_acceptance": "Not installed or exercised by this audit. Future Lab experiment requires explicit design, supported Python3.14/arm64 build/resource verification, locked dependencies, causal validation and promotion/risk gates; no automatic adoption."
+      }
+    ],
+    "numpy": {
+      "version": [
+        "2.5.3"
+      ],
+      "group": "lab",
+      "refs": [
+        {
+          "path": "pyproject.toml",
+          "line": 75,
+          "anchor": "\"numpy==2.5.3\",",
+          "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+        },
+        {
+          "path": "deps/locks/lab.lock",
+          "line": 16,
+          "anchor": "numpy==2.5.3 \\",
+          "sha256": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd"
+        }
+      ]
+    },
+    "actual_readside_refs": [
+      {
+        "path": "pyproject.toml",
+        "line": 50,
+        "anchor": "\"websockets==17.2\",",
+        "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+      },
+      {
+        "path": "pyproject.toml",
+        "line": 51,
+        "anchor": "\"cryptography==50.0.2\",",
+        "sha256": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224"
+      }
+    ],
+    "warning": "Lock presence is a declared dependency, not proof installed/running. Search covers222 tracked source Python modules and9 lock files; no benchmark/install or compatibility claim."
+  },
+  "reused_focused_receipts": [
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/r10-components-linux-141.xml",
+      "sha256": "3f59363fcd94cd309cc2001081fab56c8a00cd408cb84bd322362d794db83251",
+      "cases": 141,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Existing focused proof only. Audit did not rerun it or claim the complete feature/phase accepted."
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/fullgate-contract-repairs-first.xml",
+      "sha256": "bd2a589c26bf7f0474b20118d78ebbe1390acbfdc1f6e3e9a041d473d686c238",
+      "cases": 256,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Existing focused proof only. Audit did not rerun it or claim the complete feature/phase accepted."
+    },
+    {
+      "path": ".cache/p4-impl/R10/resume-20261019/control-gap-repairs-linux.xml",
+      "sha256": "346bce5e131e5b15f8bcc7c90ffe82dfeb798526174153029c7b176d7c3249e7",
+      "cases": 120,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Existing focused proof only. Audit did not rerun it or claim the complete feature/phase accepted."
+    }
+  ],
+  "frozen_tracked_snapshot": {
+    "count": 896,
+    "before_sha256": "7bc12e68be32978e7c99b6b8a96647e46d71e3534e294b21918fefb8d5c46f82",
+    "after_sha256": "7bc12e68be32978e7c99b6b8a96647e46d71e3534e294b21918fefb8d5c46f82",
+    "unchanged": true
+  },
+  "referenced_file_hashes": {
+    ".cache/p12-design/PLAN.md": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
+    "deps/locks/lab.lock": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+    "docs/spec/RULES-PRECEDENCE.md": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+    "pyproject.toml": "83454d8bf9d497d10379836d15e7c9fb6830444485edfba4b226fa7b01f87224",
+    "src/trader/adapters/base/transport/ws_transport.py": "b46f23680f5a28e06677f23112639f9465dd063d1ef98f6e2a79e20bc40c92cc",
+    "src/trader/adapters/binance/budget.py": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+    "src/trader/adapters/paper/__init__.py": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+    "src/trader/admin/vault/scrub.py": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+    "src/trader/admin/vault/secret.py": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e",
+    "src/trader/admin/vault/vault.py": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce",
+    "src/trader/admin/vault/windows.py": "393f4bffda11b37779cc417442f138f6df507a1f53d785228ae2459f0ee0d9e6",
+    "src/trader/config/keys.py": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+    "src/trader/execution/__init__.py": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9",
+    "src/trader/intel/__init__.py": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+    "src/trader/learn/__init__.py": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+    "src/trader/marketdata/link.py": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77",
+    "src/trader/marketdata/supervisor.py": "1513510df467a6c81da7a5a89fd5b48b8c6a459e0a0c574adf16ec8bccdedd5e",
+    "src/trader/recon/__init__.py": "ea5c976d938b9a2221eb1075f5b73030844e16c10a2b0e0da77d187b21c083a5",
+    "src/trader_domain/brain_calibration.py": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_targets.py": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+    "src/trader_domain/brain_weights.py": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_intent.py": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_money.py": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+    "src/trader_domain/risk_replay.py": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "src/trader_domain/risk_sizing.py": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_lab/__init__.py": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "tests/unit/binance_market/test_shared_budgets.py": "bf45bbc85928d60c1996563b00d933c6cac1321df2b973c9d95090930c498777",
+    "tests/unit/brain/test_calibration.py": "c88ead26f52dc542054ff4823eff359f6da37c409041a940c198069a7c8128a0",
+    "tests/unit/brain/test_targets.py": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6",
+    "tests/unit/brain/test_weights.py": "fa8de0e964f6013f8626ce79fa5f5f1948728afad3ec5fffb7865cd4e89fd9a5",
+    "tests/unit/marketdata/test_supervisor_reconnect.py": "b4a17074f6975e6b9b50fa8ae1695b0b839cf565f2e21b2070551c13ae2baeb4",
+    "tests/unit/risk/test_kill_switch.py": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+    "tests/unit/risk/test_portfolio_correlation.py": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec",
+    "tests/unit/risk/test_protection_approval.py": "04eb4ac7ba691f54769314bd82108591dcb8d06a92fa0c212f255f98b3b33b89",
+    "tests/unit/risk/test_r10_record_golden.py": "f19299907d84a7effbc51499386c09dc8983184d897383f139c671ab3218ac8e",
+    "tests/unit/risk/test_r10_replay_context.py": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+    "tests/unit/risk/test_risk_math_golden.py": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+    "tests/unit/risk/test_sizing.py": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+    "tests/unit/risk/test_state.py": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "tests/unit/vault/test_scrub.py": "825ddef6e83a1bf4e732d1a6a5271497f9fc5a466e55471bcefb08dc824a5bb3",
+    "tests/unit/vault/test_secret.py": "82bbbfdf228b52507f8f6564b527b80c4b7b3690cd7a5ff814a89832a73c702e"
+  },
+  "overall": "Useful tested risk/statistics/read-side/secret-hygiene foundations exist. Automatic profitable RL/walk-forward/promotion, live execution/venue-native protections and Linux sealed vault are not delivered by them; current project/phase/runtime acceptance remains separately pending. No advice constant is adopted by this audit."
+}

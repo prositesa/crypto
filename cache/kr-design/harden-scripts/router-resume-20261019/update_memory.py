@@ -39,7 +39,14 @@ Notstatisticalimprovement/nativeARM/NVMe/TLS/live20msacceptance; canonical11f/
 autoTRUEunchanged, observer187SHADOW, heavyLIVE REDstillopen. Nativevalidation/
 syncmanagedstagingnext; ownlock+autohold BEFOREanycanonicalrouterchange.
 Useragainreaffirmed SAMEClaude index+linkednote, ff3dceaedecisionpushed,20exactat
-8b6df39abeforethisnewupdate; freshproofaftercheckpointsyncneeded. Singleold179
+8b6df39apriorproof; fresh26objects ALLEXACTmaina382ff7a/state12625015, receipt
+d3c905cc includescurrentcode/HF/readme+SAME2Claudefiles+R10/H1/advice/observer.
+Two rawLinuxrequests excludedONLYtokenassignmentpattern on provenpublicDocker
+ownernonces, NOTauthsecrets; originalsunmodified. Exact3877bytes eachrecovered/
+SHAverifiedfromR11resume/h1-history/public-docker-requests-archive.json c92a3f1b,
+transparentHEXbecauseZIPsuffixexcluded; cause7e79395c. No secretruleweakening.
+Next publish/verifyonlynewarchive+thischangedHF/memorysubset; don'trerun26or53.
+Singleold179
 auditpublicationmismatchCLOSEDc3d90ba7 followup, oldevidencepreserved. No.codex
 projectmemory/secondcheckout/renamedfiles; app-globaltoolconfigurationunchanged.
 LATEST17:10UTC: R10 ACCEPTED at665bbc6e. AuthoritativeP4-R10/run0003 GREEN actual

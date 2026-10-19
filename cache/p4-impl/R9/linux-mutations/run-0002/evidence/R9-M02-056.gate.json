@@ -1,0 +1,243 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 22,
+  "passed": 99
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap",
+   "kind": "failed",
+   "fingerprint": "e75f7d0d4ff668f777045192168c9a465bfd75108d61d0a752bba6a169819c73",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exact_minimum_quantity_and_notional_are_admissible[lot]",
+   "kind": "failed",
+   "fingerprint": "7dcfdf082fb2561c07e3e87448817e0ca109f7d684eedfdac2267847d49e34cd",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification",
+   "kind": "failed",
+   "fingerprint": "30d6a68742da7415bf70bb80e688dfb7da14ef7cb5a4c0a8c9d52642a6fc8f27",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_market_entry_is_converted_to_a_priced_provenance_bound_limit",
+   "kind": "failed",
+   "fingerprint": "ec2126cd69693e636df6a92f726525286046a35e3626de637982a0cc1fa90a6a",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_dry_run_has_no_dispatch_payload_or_reservation",
+   "kind": "failed",
+   "fingerprint": "1c94dd012f4b2d93c8379104a78bede58d69ca6472eb20815b068ae113f213e9",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_a_duplicate_approval_never_bypasses_current_state_trip",
+   "kind": "failed",
+   "fingerprint": "ec2126cd69693e636df6a92f726525286046a35e3626de637982a0cc1fa90a6a",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1]",
+   "kind": "failed",
+   "fingerprint": "78e9285fc189b7facb391a2323ba7da25d105f29e9e4632d79c9afd7282356be",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+   "kind": "failed",
+   "fingerprint": "feb30b4a31cc06db4ecc4a98dbb50de5f1b7fd2f2e899ec8cbde821df96c414e",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]",
+   "kind": "failed",
+   "fingerprint": "177ff2eaaa4e566f3aeaf33bb60a11152d6e7b6b31faa55e05fd0779ae40e183",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_changed_policy_cannot_reuse_an_old_approval",
+   "kind": "failed",
+   "fingerprint": "ec2126cd69693e636df6a92f726525286046a35e3626de637982a0cc1fa90a6a",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_indep01_a_double_sizing_defect_is_caught_before_approval",
+   "kind": "failed",
+   "fingerprint": "6f1e6fb310a2cd10a1ee4ee116756758a8f6395a3f8d6df3c3564534894562d0",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E     +     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "1dc4cd513b729c54b8791680bcbd0a9d260dc23582ff575e6c61f4bc64f89139",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_qua",
+    "E    +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None,",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "bd9a4b6bb2f11ee667ac7c62fbd6fa8af7e29c465cddc7058e3987c1594523d6",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_qua",
+    "E    +    where RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None,",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "a157c1d0787491f836f8a5db2b81ad58fd0b085a1037c0b595bf784529c1ca84",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_qua",
+    "E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None,",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "99b69a762013bcc51d06583c7ac5f303d5ce6b3bc02f9cc95c913cbe70f5e378",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_qua",
+    "E    +    where RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None,",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000]",
+   "kind": "failed",
+   "fingerprint": "37a818280880dace3af4e4ce474f8140e6b42ac6abb432c0a49912403cb80f44",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_qua",
+    "E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None,",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0]",
+   "kind": "failed",
+   "fingerprint": "4fb28fd8e203726210434e53b485873a058fe923edb9cc4c02d6e343505920ba",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1]",
+   "kind": "failed",
+   "fingerprint": "1a72c7a4f38413fbccd6d9796912debe8a1c6e12ad73e4c9dce78be0bb47231b",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge",
+   "kind": "failed",
+   "fingerprint": "794c8b34128b30fedc9aa2d49236738a9e3f0aa9f11d44dbd2471375dae17b78",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[working]",
+   "kind": "failed",
+   "fingerprint": "f9b816278e399fa63ed9417a6bf34645ed9b1e9eaf3926572e35805df06b36fd",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched]",
+   "kind": "failed",
+   "fingerprint": "486e2cea7cc60d40478fbb85965cdac6d1926482d58ef73d78429807edef4f3c",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered]",
+   "kind": "failed",
+   "fingerprint": "6088a3422ed75f525c7a9690cf868b82476e982a3cf8c879c070436650994128",
+   "lines": [
+    "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, app"
+   ]
+  }
+ ],
+ "skips": {}
+}

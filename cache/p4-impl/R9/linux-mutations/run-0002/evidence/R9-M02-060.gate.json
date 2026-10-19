@@ -1,0 +1,108 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 9,
+  "passed": 112
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive",
+   "kind": "failed",
+   "fingerprint": "f7989666a774dc35904a7186b50e1482fee05bc3853a9bef4f12b8e6b066be9d",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None, a"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_widened_protection_keeps_the_whole_position_and_creates_no_entry",
+   "kind": "failed",
+   "fingerprint": "a105bad8f1f3fed0b5a21218498c78c24ecd9455be5441f594775663a5687395",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_q",
+    "E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=Non",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_management_dry_run_has_no_executable_payload",
+   "kind": "failed",
+   "fingerprint": "377fb5ea2bf2cdbeb0a372e68847091394bf08f3cc4451fd6bbf751fa4ae02fb",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_q",
+    "E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=Non",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter",
+   "kind": "failed",
+   "fingerprint": "cc010fae8d331550c5d475901263e5244c71e37c4c22b569f5e21082e0bc3569",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None, a"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]",
+   "kind": "failed",
+   "fingerprint": "22a7979b35af9bfbc868999ffd5ca2fed0355e85818484039660c20a21bd3957",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-3-True]",
+   "kind": "failed",
+   "fingerprint": "d0c6bff531d3dc11c4bfe127c050401c74987d93ec9606f4823efacf2bf87d47",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None, a"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True]",
+   "kind": "failed",
+   "fingerprint": "bdcc997730d2b9a02ae761c2af6ac0fed91046df3b3c4747de22e50c74e987d1",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None, a"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]",
+   "kind": "failed",
+   "fingerprint": "67569e3bbf386663892a0607eb556c8a937ce7e79ed8c5acd61f6126fd13dae8",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None,"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]",
+   "kind": "failed",
+   "fingerprint": "3460a8d77edbf9c445dd721da8bd5af3d07ec9e6d4f61fe475ee32f744e243d9",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,), binding_constraint=None, approved_quantity=None,"
+   ]
+  }
+ ],
+ "skips": {}
+}

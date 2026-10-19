@@ -15,8 +15,9 @@ Mutation run-0002 completed142:86killed/55survived/1infra (M02-051 hang),
 byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept.
 Reviewed lint/enum fixes and126 new boundary/guard/budget/final-control cases
 are applied and pass focused pytest/Ruff/strict mypy. Global Ruff/format pass.
-RUNNING: full Docker P4-R9/run-0002, session2051, on0e51dc8c. Source/tests
-FROZEN again. Native mutation run-0003 FINISHED ALL142 identities after selector
+Full Docker P4-R9/run-0002 is GREEN on0e51dc8c: each leg21636passed/5 ledger
+failures/3 ledger collection errors/115 ledger skips, no new findings. Source/tests
+remain FROZEN for Linux mutations. Native run-0003 FINISHED ALL142 after selector
 updates,129kills/13survivors; no anchor gaps. Read HANDOFF/verification.json;
 no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
 still executed; never credit equivalent survivors as assertion kills. PLAN340
@@ -65,8 +66,9 @@ else:
     prior_gate = {'status':'RED','run':'.cache/linux-gate/P4-R9/run-0001',
         'head':gate['head'],'counts':gate['counts'],'findings':gate['findings']}
     data['authoritative_gate_history'] = [prior_gate]
-    data['authoritative_gate'] = {'status':'RUNNING','run':'.cache/linux-gate/P4-R9/run-0002',
-        'head':'0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a','shell_session':2051}
+    latest_gate = json.loads((root / '.cache/linux-gate/P4-R9/run-0002/summary.json').read_text(encoding='utf-8'))
+    data['authoritative_gate'] = {'status':latest_gate['verdict'],'run':'.cache/linux-gate/P4-R9/run-0002',
+        'head':latest_gate['head'],'counts':latest_gate['counts'],'findings':latest_gate['findings']}
     prior_mutations = {'status':'NEEDS_REVIEW','run':'.cache/p4-impl/R9/mutations/run-0002',
         'unique_bundles':142,'acceptance_complete':False,'summary':result['summary'],
         'snapshot_sources_restored':result['snapshot_sources_restored'],
@@ -91,8 +93,8 @@ else:
         'image_id':'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba',
         'settings':'Linux Python3.14.8; offline pinned locks; leg B hashseed1/LC_ALL=C; actual Hypothesisgate500; uid1000/networknone',
         'acceptance_complete':False}
-    data['current_delta'] = 'Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.'
-    data['next_step'] = 'Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.'
+    data['current_delta'] = 'Full Docker run0002 GREEN at0e51dc8c,21636passes/leg and ledger-exact. First RED retained. Linux ALL142 mutationrun0002 is running; production/tests frozen. Native3 is focused evidence only.'
+    data['next_step'] = 'Wait for existing Linux142 mutationrun0002, review every result/runtime/hash/restoration/proof, combine with existing Docker GREEN before R9 acceptance. Reuse full gate; then update claim/commit/sync and continue R10. Never alter ledger/scanners/product bounds to pass.'
     data['integration_checkpoint'] = '0e51dc8c'
     data['new_test_cases'] = {'budget_controls':43,'final_controls':9,'boundaries':39,'mutation_guards':35,
         'total':126,'native_checks':'focused pytest/Ruff/strict mypy PASS; global Ruff/format PASS',

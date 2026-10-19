@@ -1,0 +1,81 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7,
+  "passed": 66
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]",
+   "kind": "failed",
+   "fingerprint": "fd2d973960b15d7fadc254b2204fe935693c37e18a25c23c85db5151add8cd27",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,), binding_constraint=None, approved_quantity"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979]",
+   "kind": "failed",
+   "fingerprint": "337c7e6d0350f041b3e7eceef77cfed57700c47bb63f9ab39027e063a3a6f042",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,), binding_constraint=None, approved_quantity"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_unified_leverage_allows_its_exact_integer_bound",
+   "kind": "failed",
+   "fingerprint": "42758b5b60a5b4f5f159e4620e0f8110cf604dedb3c482efc4e7c250bdcdea73",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceLeverageResult(max_leverage=21, allowed=False).allowed",
+    "E    +    where FenceLeverageResult(max_leverage=21, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=50, ceiling_l_max=50, target_leverage=21))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]",
+   "kind": "failed",
+   "fingerprint": "8167fab3848b79e8d89a2b2290f85b534393810ec663796fdaad548b52a57eaa",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceLeverageResult(max_leverage=21, allowed=False).allowed",
+    "E    +    where FenceLeverageResult(max_leverage=21, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.005-39]",
+   "kind": "failed",
+   "fingerprint": "3bca7045807da0aaac7dca02615d4b71a9ef30a565e41945957722e23e2dc3a0",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceLeverageResult(max_leverage=39, allowed=False).allowed",
+    "E    +    where FenceLeverageResult(max_leverage=39, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=39))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.7-.011-42]",
+   "kind": "failed",
+   "fingerprint": "049b1a299f1c033413ec13390cae3a0cb4e1904bbec4b8aaa97f5319dd3bc36c",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceLeverageResult(max_leverage=42, allowed=False).allowed",
+    "E    +    where FenceLeverageResult(max_leverage=42, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.7'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.011'), guard_l_max=125, ceiling_l_max=125, target_leverage=42))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.051-13]",
+   "kind": "failed",
+   "fingerprint": "ad610dcc61d9859e154f370ffb3389f4bb006a76b1182a00e179b8015e81cd43",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceLeverageResult(max_leverage=13, allowed=False).allowed",
+    "E    +    where FenceLeverageResult(max_leverage=13, allowed=False) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.051'), guard_l_max=125, ceiling_l_max=125, target_leverage=13))"
+   ]
+  }
+ ],
+ "skips": {}
+}

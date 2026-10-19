@@ -1,0 +1,26 @@
+..............................F.............FF.......................... [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_guard_trade_and_funding_budget_includes_exact_equality __________
+tests/unit/risk/test_engine_mutation_guards.py:310: in test_guard_trade_and_funding_budget_includes_exact_equality
+    assert result.allowed
+E   AssertionError: assert False
+E    +  where False = FenceRiskResult(loss_usd=Decimal('1.29105200'), notional_usd=Decimal('98.00000000'), budget_usd=Decimal('1.29105200'), allowed=False).allowed
+__ test_m104_funding_is_added_to_w_and_guard_margin_reservations_only_tighten __
+tests/unit/risk/test_ceilings.py:311: in test_m104_funding_is_added_to_w_and_guard_margin_reservations_only_tighten
+    assert fence_risk(replace(case, next_funding_usd=D(1))).allowed
+E   AssertionError: assert False
+E    +  where False = FenceRiskResult(loss_usd=Decimal('9.00000000'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('10.00000000'), allowed=False).allowed
+E    +    where FenceRiskResult(loss_usd=Decimal('9.00000000'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('10.00000000'), allowed=False) = fence_risk(FenceRiskCase(legs=(FenceLeg(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100'), quantity=Decimal('1'), contract_size=None),), declared_stop=Decimal('91'), fee_rate=Decimal('0'), slippage_allowance=Decimal('0'), equity_guard_usd=Decimal('10'), ceiling_fraction=Decimal('1'), guard_step_fraction=Decimal('1'), canary_cap_fraction=None, fence_margin=Decimal('0'), reserved_risk_usd=Decimal('0'), next_funding_usd=Decimal('1')))
+E    +      where FenceRiskCase(legs=(FenceLeg(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100'), quantity=Decimal('1'), contract_size=None),), declared_stop=Decimal('91'), fee_rate=Decimal('0'), slippage_allowance=Decimal('0'), equity_guard_usd=Decimal('10'), ceiling_fraction=Decimal('1'), guard_step_fraction=Decimal('1'), canary_cap_fraction=None, fence_margin=Decimal('0'), reserved_risk_usd=Decimal('0'), next_funding_usd=Decimal('1')) = replace(FenceRiskCase(legs=(FenceLeg(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100'), quantity=Decimal('1'), contract_size=None),), declared_stop=Decimal('91'), fee_rate=Decimal('0'), slippage_allowance=Decimal('0'), equity_guard_usd=Decimal('10'), ceiling_fraction=Decimal('1'), guard_step_fraction=Decimal('1'), canary_cap_fraction=None, fence_margin=Decimal('0'), reserved_risk_usd=Decimal('0'), next_funding_usd=Decimal('0')), next_funding_usd=Decimal('1'))
+E    +        where Decimal('1') = D(1)
+___ test_money_boundaries_round_loss_up_budget_down_without_ambient_context ____
+tests/unit/risk/test_ceilings.py:336: in test_money_boundaries_round_loss_up_budget_down_without_ambient_context
+    assert result.allowed
+E   AssertionError: assert False
+E    +  where False = FenceRiskResult(loss_usd=Decimal('1E-8'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('1E-8'), allowed=False).allowed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_trade_and_funding_budget_includes_exact_equality
+FAILED tests/unit/risk/test_ceilings.py::test_m104_funding_is_added_to_w_and_guard_margin_reservations_only_tighten
+FAILED tests/unit/risk/test_ceilings.py::test_money_boundaries_round_loss_up_budget_down_without_ambient_context
+3 failed, 70 passed in 0.87s

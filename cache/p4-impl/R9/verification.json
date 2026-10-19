@@ -29,10 +29,24 @@
   ],
   "status": "INCOMPLETE",
   "authoritative_gate": {
-    "status": "RUNNING",
+    "status": "GREEN",
     "run": ".cache/linux-gate/P4-R9/run-0002",
     "head": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
-    "shell_session": 2051
+    "counts": {
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 21636,
+        "skipped": 115
+      },
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 21636,
+        "skipped": 115
+      }
+    },
+    "findings": []
   },
   "mutations": {
     "status": "needs_review",
@@ -53,8 +67,8 @@
       "survived": 13
     }
   },
-  "current_delta": "Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.",
-  "next_step": "Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.",
+  "current_delta": "Full Docker run0002 GREEN at0e51dc8c,21636passes/leg and ledger-exact. First RED retained. Linux ALL142 mutationrun0002 is running; production/tests frozen. Native3 is focused evidence only.",
+  "next_step": "Wait for existing Linux142 mutationrun0002, review every result/runtime/hash/restoration/proof, combine with existing Docker GREEN before R9 acceptance. Reuse full gate; then update claim/commit/sync and continue R10. Never alter ledger/scanners/product bounds to pass.",
   "router": "DEFERRED until user explicitly confirms home connection; auto_deploy=false",
   "shared_memory": "existing Claude memory mirrored in sync-state:claude-memory; no provider store",
   "integration_checkpoint": "0e51dc8c",

@@ -1,0 +1,41 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 70
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_trade_and_funding_budget_includes_exact_equality",
+   "kind": "failed",
+   "fingerprint": "1c92b6332bf7562df8f7f1a22ac600c03f7aefd7181695a85bbd2a603ed084db",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceRiskResult(loss_usd=Decimal('1.29105200'), notional_usd=Decimal('98.00000000'), budget_usd=Decimal('1.29105200'), allowed=False).allowed"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m104_funding_is_added_to_w_and_guard_margin_reservations_only_tighten",
+   "kind": "failed",
+   "fingerprint": "225704403db7780f005499603c9e57b495bbe6b95ff96d67dd517900da4c3b12",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceRiskResult(loss_usd=Decimal('9.00000000'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('10.00000000'), allowed=False).allowed",
+    "E    +    where FenceRiskResult(loss_usd=Decimal('9.00000000'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('10.00000000'), allowed=False) = fence_risk(FenceRiskCase(legs=(FenceLeg(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100'), quantity=Decimal('1'), contract_size=None),), declared_stop=Decimal('91'), fee_rate=Decimal('0'), slippage_allowance=Decimal('0'), equity_g",
+    "E    +      where FenceRiskCase(legs=(FenceLeg(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100'), quantity=Decimal('1'), contract_size=None),), declared_stop=Decimal('91'), fee_rate=Decimal('0'), slippage_allowance=Decimal('0'), equity_guard_usd=Decimal('10'), ceiling_fraction=Decimal('1'), guard_step_fraction=Decimal('1'), canary_cap_fraction=None, fence_margin=Decimal('0'), reser",
+    "E    +        where Decimal('1') = D(1)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_money_boundaries_round_loss_up_budget_down_without_ambient_context",
+   "kind": "failed",
+   "fingerprint": "1a6a6f4981f81f5993b43978d2826e2b2cf2edc95f7f8011de7b5ddc57705177",
+   "lines": [
+    "E   AssertionError: assert False",
+    "E    +  where False = FenceRiskResult(loss_usd=Decimal('1E-8'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('1E-8'), allowed=False).allowed"
+   ]
+  }
+ ],
+ "skips": {}
+}

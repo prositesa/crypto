@@ -1,0 +1,10 @@
+..................F...................                                   [100%]
+================================== FAILURES ===================================
+_____ test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves _____
+tests\unit\risk\test_ceilings.py:417: in test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves
+    assert result.allowed
+E   AssertionError: assert False
+E    +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('20.24000000'), budget_usd=Decimal('20.24000000')).allowed
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_ceilings.py::test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves
+1 failed, 37 passed in 0.37s

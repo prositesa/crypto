@@ -349,7 +349,7 @@
 +    assert not fence_gap(replace(case, notional_usd=D("98.1"))).allowed
 +
 +
-+@pytest.mark.parametrize(("old_funding", "quantity"), [("0", None), (".9", ".390")])
++@pytest.mark.parametrize(("old_funding", "quantity"), [("0", None), (".9", ".635")])
 +def test_g9_loss_credit_and_next_funding_are_clamped_separately(
 +    old_funding: str, quantity: str | None
 +) -> None:
@@ -384,7 +384,7 @@
 +        facts,
 +        positions=(old,),
 +        headroom_daily_usd=D(100),
-+        headroom_drawdown_usd=D(".5"),
++        headroom_drawdown_usd=D(".75"),
 +        headroom_fast_usd=D(100),
 +    )
 +    policy = replace(
@@ -403,14 +403,14 @@
 +    assert (1 + Fraction(1)) * UNIT_W < 100
 +    answer = evaluate(intent, inputs, limits, state, derived, policy)
 +    if quantity is None:
-+        assert Fraction(1) > Fraction(".5") * FACTOR
++        assert Fraction(1) > Fraction(".75") * FACTOR
 +        assert answer.approval is None
 +        assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
 +    else:
 +        q = Fraction(quantity)
 +        assert max(Fraction(0), (1 + q) * UNIT_W - 100) == 0
-+        assert 1 + q - Fraction(old_funding) == Fraction(".5") * FACTOR
-+        assert 1 + q + STEP - Fraction(old_funding) > Fraction(".5") * FACTOR
++        assert 1 + q - Fraction(old_funding) == Fraction(".75") * FACTOR
++        assert 1 + q + STEP - Fraction(old_funding) > Fraction(".75") * FACTOR
 +        assert answer.approval is not None, answer.verdict.reason_codes
 +        assert answer.approval.quantity == D(quantity)
 +        assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED

@@ -1,0 +1,78 @@
+{
+ "label": "P4-R9",
+ "run": "run-0001",
+ "head": "c997e4622fd8789dcce141b1bae09c85f292ea10",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-19T09:22:21.885932+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 204812,
+   "durations": {
+    "snapshot": 3.2,
+    "install": 4.6,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 5.9,
+    "lint-imports": 0.6,
+    "lock-verify": 0.4
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-19T09:22:21.885902+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 677472,
+   "durations": {
+    "snapshot": 3.2,
+    "install": 4.6,
+    "pytest-A": 1216.7
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-19T09:22:22.121306+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 678436,
+   "durations": {
+    "snapshot": 8.2,
+    "install": 3.8,
+    "pytest-B": 1214.5
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 6,
+   "passed": 21509,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 6,
+   "passed": 21509,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1: Found 2 errors.",
+  "step ruff-format failed with exit 1: 1 file would be reformatted, 672 files already formatted",
+  "new pytest failed in leg A: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "new pytest failed in leg B: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+ ],
+ "notes": [
+  "owner order not checked: 'P4-R9' is not a task label (L<n>)"
+ ]
+}

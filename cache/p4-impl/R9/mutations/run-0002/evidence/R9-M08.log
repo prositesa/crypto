@@ -1,0 +1,11 @@
+.F.................................................................      [100%]
+================================== FAILURES ===================================
+___ test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool ____
+tests\unit\risk\test_book.py:201: in test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool
+    assert equity_for_sizing(inputs, BINANCE, TERMS) == Decimal(10_300)
+E   AssertionError: assert Decimal('10400.00000000') == Decimal('10300')
+E    +  where Decimal('10400.00000000') = equity_for_sizing(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...), sessions=None, sessions_as_of_utc_ns=None, integrity=None),), reservations=(), outcomes=(), live_authorization=None), RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), BookTerms(max_account_age_ns=10000000000, max_price_age_ns=5000000000, stress_moves=mappingproxy({('AVAX', <PositionDi...AU', <PositionDirection.SHORT: 'SHORT'>): Decimal('0.30')}), clusters=(('AVAX', 'BTC', 'ETH', 'SOL', 'XRP'), ('XAU',))))
+E    +  and   Decimal('10300') = Decimal(10300)
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool
+1 failed, 66 passed in 0.54s

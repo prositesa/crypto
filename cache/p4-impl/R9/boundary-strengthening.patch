@@ -26,8 +26,8 @@ new file mode 100644
 +from trader_domain.risk_inputs import PriceImpact, VolumeSample
 +from trader_domain.risk_intent import TradeIntent
 +from trader_domain.risk_ports import GateAnswer
-+from trader_domain.risk_verify import verify_approval
 +from trader_domain.risk_verdict import VerdictDecision
++from trader_domain.risk_verify import verify_approval
 +from trader_domain.venues import VenueId
 +
 +D = Decimal

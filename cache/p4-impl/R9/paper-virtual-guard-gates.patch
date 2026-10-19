@@ -1,0 +1,155 @@
+diff --git a/tests/unit/risk/test_engine_virtual_guard_gates.py b/tests/unit/risk/test_engine_virtual_guard_gates.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/risk/test_engine_virtual_guard_gates.py
+@@ -0,0 +1,150 @@
++"""R10 regression draft: an explicit virtual book must obey its own persisted latches.
++
++These snapshots come only from PaperAccount -> paper_guard_facts. No LIVE
++GuardFacts, consent, switch, stale flag or latch is copied or manufactured.
++A recovered wallet can have positive monetary headroom while a historical
++daily/total latch or unexpired drawdown rest still requires entries to stop.
++"""
++
++from dataclasses import replace
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
++from trader_domain.contract_family import ContractFamily
++from trader_domain.guard_wire import GlobalSteps, VenueSteps
++from trader_domain.risk_ceilings import (
++    PaperAccount,
++    PaperPool,
++    PaperSteps,
++    PaperVenueAccount,
++    paper_guard_facts,
++)
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_evaluate import evaluate
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_verdict import VerdictDecision
++from trader_domain.venues import VenueId
++
++D = Decimal
++
++
++def _case(latch: str) -> FamilyCase:
++    intent, inputs, limits, state, derived, policy = family_case(
++        family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL),
++        price=D(100),
++        notional=D(100),
++    )
++    assert policy.ceiling is not None
++    own_venue = PaperVenueAccount(
++        venue=VenueId.BINANCE,
++        pools=(
++            PaperPool(
++                pool_id="USDT",
++                wallet_balance=D(10_000),
++                margin_balance=D(10_000),
++                usd_price=D(1),
++            ),
++        ),
++        positions=(),
++        pending_entries=(),
++        day_start_equity_usd=D(10_000),
++        hwm_nav=D(1),
++        nav_units=D(10_000),
++        reference_capital_usd=D(10_000),
++        fast_realized_pnl_usd=D(0),
++        daily_latch=latch == "daily",
++        fast_latch=latch == "fast",
++        drawdown_rest_until_ns=(
++            inputs.now_utc_ns + 1
++            if latch == "drawdown-rest"
++            else inputs.now_utc_ns
++            if latch == "expired-drawdown-rest"
++            else None
++        ),
++    )
++    own_account = PaperAccount(
++        book=RiskBook.PAPER,
++        venues=(own_venue,),
++        as_of_ns=inputs.now_utc_ns,
++        facts_seq=123,
++        total_latch=latch == "total",
++        fast_latch_total=latch == "fast-total",
++    )
++    mirror_steps = PaperSteps(
++        venues={
++            VenueId.BINANCE: VenueSteps(
++                risk_per_trade=D(".005"),
++                daily_loss=D(".1"),
++                drawdown=D(".15"),
++                last_up_ns=None,
++            )
++        },
++        fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
++    )
++    own_facts = paper_guard_facts(own_account, policy.ceiling, mirror_steps, None)
++    facts = own_facts.venues[VenueId.BINANCE]
++    assert facts.headroom_daily_usd == D(1000)
++    assert facts.headroom_drawdown_usd == D(1500)
++    assert own_facts.headroom_total_usd == D(4000)
++    assert not own_facts.live_on  # Expected for a virtual producer, not an entry veto.
++    assert not state.day.latched
++    assert not state.trips
++    assert own_facts.ceiling_set_sha256 == policy.ceiling.sha256
++    return (
++        intent,
++        inputs,
++        limits,
++        state,
++        derived,
++        replace(
++            policy,
++            guard=own_facts,
++            fast=latch in {"fast", "fast-total"},
++        ),
++    )
++
++
++@pytest.mark.parametrize("latch", ["none", "expired-drawdown-rest"])
++def test_virtual_unlatched_recovered_account_remains_open_without_live_consent(latch: str) -> None:
++    case = _case(latch)
++    guard = case[-1].guard
++    assert guard is not None
++    facts = guard.venues[VenueId.BINANCE]
++    assert not facts.daily_latch
++    assert facts.drawdown_rest_until_ns is None
++    assert not guard.total_latch
++    assert not facts.fast_latch
++    assert not guard.fast_latch_total
++    answer = evaluate(*case)
++    assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
++    assert answer.approval is not None
++    assert answer.approval.quantity == D(1)
++
++
++@pytest.mark.parametrize("latch", ["daily", "total", "drawdown-rest", "fast", "fast-total"])
++def test_virtual_own_persisted_latch_blocks_even_after_money_headroom_recovers(latch: str) -> None:
++    case = _case(latch)
++    guard = case[-1].guard
++    assert guard is not None
++    facts = guard.venues[VenueId.BINANCE]
++    if latch == "daily":
++        assert facts.daily_latch
++        assert facts.entry_blocked
++    elif latch == "total":
++        assert guard.total_latch
++    elif latch == "drawdown-rest":
++        assert facts.drawdown_rest_until_ns == case[1].now_utc_ns + 1
++        assert facts.entry_blocked
++    elif latch == "fast":
++        assert facts.fast_latch
++        assert case[-1].fast
++    else:
++        assert guard.fast_latch_total
++        assert case[-1].fast
++    answer = evaluate(*case)
++    assert answer.verdict.decision is VerdictDecision.REJECTED
++    assert answer.verdict.reason_codes == (RiskCode.GUARD_BLOCKED,)
++    assert answer.approval is None
++    assert answer.protection_approval is None

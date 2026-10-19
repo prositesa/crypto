@@ -32,6 +32,50 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- CURRENT CHECKPOINT ~15:15UTC, SAME session/claim: R10 code/tests are FROZEN pending
+  final combined141 Linux cases and independent D4 review by venues_review. No wholeR10
+  gate or mutation execution yet. Root genuine D4 first4RED retained: ProtectionSpec
+  Decimal TP-share sum and approved-entry TP-quantity sum depended on ambient rounding;
+  inverse candidate abs(Decimal) raised Rounded and produced CALC_FAILURE. Fixed both
+  sums with exactFraction and candidate.delta.copy_abs(); no limits/grids changed.
+  Source hashes evaluatorbac6b2f1/intente68b736e/verdict9d94d1dd/ceilingsccbf797a.
+  NEW numeric084c3018 has4 full constructor->evaluate->verify->audit hostile-context
+  positives (highprice inverse perp/delivery, highprice and tinygrid three-TP), plus2
+  precise overclose1e-28 negatives.197 focused (numeric+intent schema+protection) PASS,
+  root5 Ruff/format/strictmypy PASS. P7 NEW78e6b060 has12 display-only matrix PASS and
+  independent review; actual outcomes/equity/NAV/dayloss are unchanged and stay hashed.
+  NEW controls659142e7 has25 Linux PASS, authentic held/canary/direct GateReport oracles.
+  D2 test918a358e is genuine OWN2account/2segment positive, including actual prior ADD
+  approvals/reservations and a2membercluster. First51PASS/2RED exposed evaluator's inner
+  tuple-order comparison despite identicalpolicyhash; frozenset membership alignment
+  fixed and reviewed, subsequent53Windows PASS. Earlier Linux52PASS/1D3 import-bootstrap
+  INFRA retained; corrected PYTHONPATH follows gate's editable-install behavior. Final
+  combined141 run covers changed source+all6 new contract modules; do not claim it PASS
+  before its receipt. Bybit captured rawTrading entry normalization and aggregate-scope
+  missingOKXaccount remain explicit MV2 debt; D2 executable proof is venue-scoped and
+  hashes the whole authentic2account context, no invented third account.
+  router_tests prepares ignored frozen mutation runner + cataloguev4, adding3D4 reverts
+  and the real cluster-order revert; no mutants run. Root must review finalbundle/image
+  and fullgate before execution. No further tracked edits during a mutation run, including
+  HANDOFF (runner verifies entire canonical inventory); ignored router evidence may grow.
+
+- ROUTER CURRENT11f unchanged,15:11UTC: real1607s same-PID interval PASS, all5XV positive
+  growth/traffic and legacyquiet. TWO actual600s reports for everyworker now show nonzero
+  frames/kB/toprows; counter repair proven live (report-counter-live-two-windows.json).
+  Full new11f PID ledger through14:58 retains4BN unflagged22.609–24.292ms, heavy windows
+  102700/112917/132288 frames per10s at8.66/9.10/9.95CPU seconds; others0. Live acceptance
+  stays RED despite current bounded snapshot17.516ms. Native READONLY callback model
+  aarch64 PASS13781 genuine messages x3 each4/16/64/256KiB; callbackp99 .356/1.291/5.085/
+  19.979ms,256KiB due-task20.073ms/queue1270. Only a model, NOT observed livechunks or
+  causal proof. First native source-pin refusal preserved;52 actual librarymodules proved
+  canonical-LF identical, only2 exact observed byte variants accepted, onebyte mismatch
+  refuses. Actual Python3.14.8 TLSreadloop may aggregate beyond256KiB, no claimed bound.
+  Recorder helper now implements bounded BN-only callback/flush/13receivedtop telemetry
+  in diagnostics/observability-work SHADOW ONLY after root accepteddesign; no data/rate/
+  compression/queue/threshold/durability change. Canonical11f FROZEN, auto_deploy=TRUE.
+  Review real17.2 delegate/exception/twowindow/overhead controls before any staging;
+  hold auto under sharedlock before staging, deployONLYthroughsync, keep everyREDreceipt.
+
 - REVIEWED COUNTER FIX DEPLOYED14:42UTC, SAME claim: source11fcb86e is exactly one
   in-place COUNTS reset line from87; no feed/latency/durability changes. Staged under the
   synchronizer's own lock, auto_deploy held FALSE before writes; no staging/watcher race.

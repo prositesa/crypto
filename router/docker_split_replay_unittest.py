@@ -6,15 +6,15 @@ import subprocess
 import sys
 
 IMAGE = "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170"
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[2] if Path(__file__).resolve().parent.name == "sync-router" else Path(__file__).resolve().parents[6]
 RECORDER = ROOT / ".cache/recorder"
 RESUME = ROOT / ".cache/kr-design/harden-scripts/router-resume-20261019"
-TEST = "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/split-replay-work/test_xv_split_replay.py"
+TEST = "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/report-counter-work/harness/test_xv_split_replay.py"
 
 
 def main():
-    pairs = [(RECORDER / "xv_split_replay.py", RESUME / "split-replay-work/xv_split_replay.py"),
-             (RECORDER / "xv_tops.py", RESUME / "diagnostics/binance-yield-work/xv_tops.py"),
+    pairs = [(RECORDER / "xv_split_replay.py", RESUME / "diagnostics/report-counter-work/harness/xv_split_replay.py"),
+             (RECORDER / "xv_tops.py", RESUME / "diagnostics/report-counter-work/xv_tops.py"),
              (RECORDER / "xv_replay_frames.json", RESUME / "harness-work/xv_replay_frames.json")]
     for staged, reviewed in pairs:
         try:

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="31" time="1.815" timestamp="2026-10-19T17:37:42.287392+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_deserialized_full_context_replays_identical_answer_and_complete_audit_record" time="0.104" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction" time="0.040" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_method_stores_every_declared_key_and_reconstructs_ewma_only_from_half_life" time="0.030" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state" time="0.128" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[readings]" time="0.026" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[floored]" time="0.026" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[atr_bars]" time="0.027" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[policy]" time="0.039" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[limits]" time="0.024"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for _Payload&#10;limits&#10;  Value error, rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage [type=value_error, input_value={'status': 'REGISTRY_DEFA...ing_cooldown_hours': 72}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">changed = 'limits'
+
+    @pytest.mark.parametrize("changed", ["policy", "limits", "intent", "now", "audit_time", "audit_head"])
+    def test_context_hash_binds_all_original_decision_and_audit_dependencies(changed: str) -&gt; None:
+        case = _case()
+        context = _capture(case)
+        if changed == "policy":
+            altered = _capture((*case[:5], replace(case[5], intent_ttl_ns=case[5].intent_ttl_ns + 1)))
+        elif changed == "limits":
+            limits = case[2].model_copy(update={"max_leverage": case[2].max_leverage - 1})
+&gt;           altered = _capture((*case[:2], limits, *case[3:]))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_r10_replay_context.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_r10_replay_context.py:41: in _capture
+    return DecisionContext.capture(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cls = &lt;class 'trader_domain.risk_replay.DecisionContext'&gt;
+intent = TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+inputs = RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...inMatch.MATCHED: 'MATCHED'&gt;, coin='XRP', multiplier=Decimal('1'), reference_symbol='XRPUSDT', as_of_ms=1791619201000)))
+limits = RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72)
+pre_state = RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False)
+derived = DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...XRP', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('XRP', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')}))
+policy = EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...6e3ef5365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None))
+record_prev_hash = '0000000000000000000000000000000000000000000000000000000000000000'
+record_at_utc_ns = 1791619201000000000
+
+    @classmethod
+    def capture(  # noqa: PLR0913 - every decision dependency and audit coordinate is explicit
+        cls,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        pre_state: RiskState,
+        derived: DerivedInputs,
+        policy: EvaluationPolicy,
+        *,
+        record_prev_hash: str,
+        record_at_utc_ns: int,
+    ) -&gt; Self:
+        """Validate/store a complete entry context without computing statistics or a decision."""
+&gt;       payload = _Payload.model_validate(
+            plain_object(
+                {
+                    "version": CONTEXT_VERSION,
+                    "intent": intent,
+                    "inputs": inputs.canonical_snapshot(),
+                    "limits": limits,
+                    "pre_state": pre_state,
+                    "derived": _Derived.of(derived),
+                    "policy": _Policy.of(policy),
+                    "record_prev_hash": record_prev_hash,
+                    "record_at_utc_ns": record_at_utc_ns,
+                }
+            )
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for _Payload
+E       limits
+E         Value error, rule 9 of the hard limits: risk.limits.family.crypto_perpetual.max_leverage must not exceed risk.limits.max_leverage; rule 9 of the hard limits: risk.limits.family.quarterly_delivery.max_leverage must not exceed risk.limits.max_leverage [type=value_error, input_value={'status': 'REGISTRY_DEFA...ing_cooldown_hours': 72}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src\trader_domain\risk_replay.py:464: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[intent]" time="0.040" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[now]" time="0.039" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[audit_time]" time="0.038" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_context_hash_binds_all_original_decision_and_audit_dependencies[audit_head]" time="0.039" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity" time="0.031" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[version]" time="0.029" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[bool_version]" time="0.030" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[extra]" time="0.047" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_policy]" time="0.033" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_method]" time="0.032" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_method]" time="0.029" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_pair]" time="0.029" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_stress]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[backward_days]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[scenario_hash]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_volatility]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_even_rehashed_structurally_invalid_contexts_fail_closed[noncanonical_guard]" time="0.028" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[hash]" time="0.029" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[external_hash]" time="0.035" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[whitespace]" time="0.043" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[duplicate_key]" time="0.031" /><testcase classname="tests.unit.risk.test_r10_replay_context" name="test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[float]" time="0.023" /></testsuite></testsuites>

@@ -1370,7 +1370,7 @@ def report(sink: Sink, venue: str, span_s: float, window_from_ms: int, clock_ns:
     paused = sink.guard is not None and sink.guard.paused
     log.info("traffic over %.0f s: %s %.0f frames/s %.1f kB/s; top rows %d%s", span_s, venue, frames / span_s,
              size / span_s / 1000, tops, " (disk reserve: writes paused)" if paused else "")
-    COUNTS[venue] = [0, 0]
+    COUNTS.setdefault(venue, [0, 0])[:] = [0, 0]
     sink.top_rows[venue] = 0
     if tops == 0 and not paused:
         log.error("%s: no top row in the last %.0f s; a gap row why silent", venue, span_s)

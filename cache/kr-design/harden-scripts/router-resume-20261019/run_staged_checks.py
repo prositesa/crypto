@@ -9,7 +9,11 @@ import sys
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 RECORDER = REPO / ".cache/recorder"
-WRAPPERS = {"recorder": "docker_unittest.py", "recorder-binance16": "docker_unittest.py", "baseline": "docker_replay_unittest.py",
+WRAPPERS = {"recorder-report-counter": "docker_unittest.py", "baseline-report-counter": "docker_replay_unittest.py",
+            "split-report-counter": "docker_split_replay_unittest.py",
+            "recorder-report-counter-local": "docker_unittest.py", "baseline-report-counter-local": "docker_replay_unittest.py",
+            "split-report-counter-local": "docker_split_replay_unittest.py",
+            "recorder": "docker_unittest.py", "recorder-binance16": "docker_unittest.py", "baseline": "docker_replay_unittest.py",
             "split": "docker_split_replay_unittest.py"}
 
 

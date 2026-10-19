@@ -23,7 +23,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
-SOURCE_SHA256 = "87ed3190102123f274ac01da09b30b684f5547de73307fc0ddb9d8e6055e4d03"
+SOURCE_SHA256 = "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a"
 BUNDLE_SHA256 = "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
 RATE = 6000
 SELFTEST_SECONDS = 10

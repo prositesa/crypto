@@ -23,6 +23,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Laptop reconciliation, uploaded batch 1 inspected (25 files): 16 package JSON files
+  are PyPI metadata (info/releases/urls), not source, installed libraries or progress
+  evidence. Several names match declared dependencies; do not import them into project
+  source or change locked versions from their latest-version fields. Five .claude.json*
+  files are global Claude settings; only current .claude.json includes a CRYPTO project
+  entry, not the shared project memory. Keep originals outside the repo. .gitconfig is
+  global Git/LFS identity configuration; updater settings and last-session marker are
+  tool state. Uploaded .env has populated credential fields plus database/mail settings
+  with no matching variable names in current src/config/docs; provenance is unresolved.
+  No credential values printed, copied into repo/memory, or committed. No uploaded file
+  executed, merged or deleted. Keep development paused. Next: get original folder paths
+  or laptop file inventory, then actual project source/docs and existing memory files.
+
+
 - LATEST USER DIRECTION: PAUSE R9 and all implementation. User reports possibly newer
   laptop work and will provide files. First reconcile actual laptop files AND existing
   shared project memory bidirectionally against GitHub, preserving both sides and merging

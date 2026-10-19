@@ -91,6 +91,7 @@ def _approved_case() -> FamilyCase:
     reservations = tuple(
         make_reservation(
             reservation_id=f"res_{identity}",
+            intent_id=f"ti_{identity}",
             symbol=spec.symbol,
             quantity=D(".001"),
             entry_price=D(100),
@@ -102,6 +103,8 @@ def _approved_case() -> FamilyCase:
         for spec, identity in zip(specs[1:], (ULID_B, ULID_C), strict=True)
     )
     inputs = raw[1].model_copy(update={"reservations": reservations}).canonical_snapshot()
+    assert len({row.intent_id for row in reservations}) == len(reservations)
+    assert raw[0].intent_id not in {row.intent_id for row in reservations}
     assert sum((Fraction(p.quantity) * 100 for p in held), Fraction(0)) == 20
     assert sum((Fraction(r.quantity) * 100 for r in reservations), Fraction(0)) == Fraction(1, 5)
     case = (raw[0], inputs, *raw[2:])

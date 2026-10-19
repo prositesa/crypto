@@ -1,0 +1,116 @@
+{
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "win32",
+  "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+  "dont_write_bytecode": true,
+  "pycache_prefix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\stage-a-windows-328ab43d91954b04a949f9ebb301144b\\fresh-cache",
+  "production": {
+    "trader.risk.stage_a": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\stage_a.py",
+      "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae"
+    },
+    "trader_domain.risk_evaluate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+    },
+    "trader_domain.risk_stats": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_replay": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_replay.py",
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+    },
+    "trader_domain.risk_limits": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_limits.py",
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    "trader_domain.candles": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.risk_records": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.venues": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\venues.py",
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc"
+    }
+  },
+  "collected": [
+    "tests/unit/risk/test_stage_a.py::test_genuine_default_method_statistics_and_complete_anchors_are_retained",
+    "tests/unit/risk/test_stage_a.py::test_each_external_anchor_is_required_independently[expected_context_hash]",
+    "tests/unit/risk/test_stage_a.py::test_each_external_anchor_is_required_independently[expected_release_sha256]",
+    "tests/unit/risk/test_stage_a.py::test_each_external_anchor_is_required_independently[expected_record_bytes]",
+    "tests/unit/risk/test_stage_a.py::test_wrong_or_structurally_invalid_external_anchor_refuses[expected_context_hash-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]",
+    "tests/unit/risk/test_stage_a.py::test_wrong_or_structurally_invalid_external_anchor_refuses[expected_release_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]",
+    "tests/unit/risk/test_stage_a.py::test_wrong_or_structurally_invalid_external_anchor_refuses[expected_record_bytes-{}]",
+    "tests/unit/risk/test_stage_a.py::test_wrong_or_structurally_invalid_external_anchor_refuses[expected_context_hash-True]",
+    "tests/unit/risk/test_stage_a.py::test_wrong_or_structurally_invalid_external_anchor_refuses[expected_release_sha256-not-a-release-hash]",
+    "tests/unit/risk/test_stage_a.py::test_wrong_or_structurally_invalid_external_anchor_refuses[expected_record_bytes-not-bytes]",
+    "tests/unit/risk/test_stage_a.py::test_full_comparison_catches_fields_not_covered_by_derived_hash[coin]",
+    "tests/unit/risk/test_stage_a.py::test_full_comparison_catches_fields_not_covered_by_derived_hash[floored]",
+    "tests/unit/risk/test_stage_a.py::test_full_comparison_catches_fields_not_covered_by_derived_hash[readings]",
+    "tests/unit/risk/test_stage_a.py::test_full_comparison_catches_fields_not_covered_by_derived_hash[atr-bars]",
+    "tests/unit/risk/test_stage_a.py::test_supplied_full_method_cannot_be_replaced_even_when_statistics_match",
+    "tests/unit/risk/test_stage_a.py::test_stored_policy_method_must_also_match_full_stored_derived_method",
+    "tests/unit/risk/test_stage_a.py::test_uniformly_wrong_symbol_cannot_hide_behind_atr_numeric_equality[used]",
+    "tests/unit/risk/test_stage_a.py::test_uniformly_wrong_symbol_cannot_hide_behind_atr_numeric_equality[unused]",
+    "tests/unit/risk/test_stage_a.py::test_supplied_timeframe_must_match_context_even_when_full_statistics_match",
+    "tests/unit/risk/test_stage_a.py::test_missing_context_intent_timeframe_is_unsupported_not_defaulted",
+    "tests/unit/risk/test_stage_a.py::test_same_bar_numerical_results_do_not_allow_a_different_context_clock",
+    "tests/unit/risk/test_stage_a.py::test_welltyped_negative_quality_originals_are_not_repaired_or_blanket_rejected[forming]",
+    "tests/unit/risk/test_stage_a.py::test_welltyped_negative_quality_originals_are_not_repaired_or_blanket_rejected[mark]",
+    "tests/unit/risk/test_stage_a.py::test_welltyped_negative_quality_originals_are_not_repaired_or_blanket_rejected[gap]",
+    "tests/unit/risk/test_stage_a.py::test_welltyped_negative_quality_originals_are_not_repaired_or_blanket_rejected[reversed]",
+    "tests/unit/risk/test_stage_a.py::test_missing_empty_and_unused_mapping_rows_are_retained_without_repair",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[series-list]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[series-missing]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[series-family-string]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[series-underlying-string]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[series-tuple-list]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[key-string-enum]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[clock-bool]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[clock-negative]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[clock-missing]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[timeframe-string]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[mapping-list]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[method-missing]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[method-extra]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[method-bool]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[method-string]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[method-float]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[method-decimal-float]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[coverage-missing]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[coverage-extra]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[coverage-bool]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[bar-missing]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[bar-string-decimal]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[bar-bool-int]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[bar-float-decimal]",
+    "tests/unit/risk/test_stage_a.py::test_original_graph_forgery_is_not_normalized_or_default_repaired[bar-string-enum]",
+    "tests/unit/risk/test_stage_a.py::test_duplicate_reference_identity_refuses_before_keyed_normalization[coin]",
+    "tests/unit/risk/test_stage_a.py::test_duplicate_reference_identity_refuses_before_keyed_normalization[key]",
+    "tests/unit/risk/test_stage_a.py::test_unknown_completeness_is_not_replaced_by_synthetic_success",
+    "tests/unit/risk/test_stage_a.py::test_numeric_decimal_encoding_and_unused_metadata_do_not_fake_a_mismatch",
+    "tests/unit/risk/test_stage_a.py::test_caller_and_two_returned_original_graphs_are_independently_owned",
+    "tests/unit/risk/test_stage_a.py::test_actual_derivation_once_and_no_hidden_clock_file_or_network_reads"
+  ],
+  "test_modules": {
+    "tests/unit/risk/test_stage_a.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\test_stage_a.py",
+      "sha256": "fc75d2c91af4471cc73fbe1992adb8f5e41e7d1d6969d6c830aab4747e17ba29"
+    }
+  },
+  "hypothesis": {
+    "max_examples": 500,
+    "derandomize": true,
+    "database_none": true,
+    "deadline_none": true
+  }
+}

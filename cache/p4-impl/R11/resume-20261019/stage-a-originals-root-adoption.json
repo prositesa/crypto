@@ -1,0 +1,33 @@
+{
+  "utc": "2026-10-19T22:07:40.131696+00:00",
+  "same_claim": "win-naji/main/Codex session01a15413",
+  "proposal_sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e",
+  "independent_review_sha256": "ccf7ca2378a35d9ff9555b511f9f1ada65ee296a312412c191e18f1c88058bd6",
+  "root_complete_original_and_revision_delta_read": true,
+  "all10_source_pins_exact": true,
+  "api": {
+    "function": "capture_stage_a_from_context(context_bytes:bytes, *, expected_context_hash:str, expected_release_sha256:str, expected_record_bytes:bytes, series:tuple[CoinSeries,...], decision_bars:Mapping[InstrumentKey,tuple[Candle,...]], timeframe:Timeframe, bar_clock:BarClock, method:RiskMethod) -> StageACapture",
+    "all_required": "All originals and all three actual external context/release/final-record anchors are required. No defaults, automatic lookup, clock reads, current-bar fetch, caller validity flag or new risk threshold.",
+    "dto": "Frozen/slots/required owner-held StageACapture(context_bytes,context_hash,release_sha256,record_bytes,series,decision_bars,timeframe,bar_clock,method). Exact types: context_bytes:bytes; context_hash:str; release_sha256:str; record_bytes:bytes; series:tuple[CoinSeries,...]; decision_bars:tuple[DecisionBars,...]; timeframe:Timeframe; bar_clock:BarClock; method:RiskMethod. DecisionBars(key:InstrumentKey,bars:tuple[Candle,...]) has both fields required; row tuple retains supplied mapping iteration order and all missing/empty/unconsumed distinctions. No defaults, caller approval/validity flag or selfhash authority.",
+    "validation_placement": "The public producer/factory strictly validates and detaches originals, verifies all actual external anchors and performs real derive_inputs plus complete comparison before returning an arithmetic association. A directly constructed DTO is untrusted data; a future owner MUST revalidate through the same factory/private owner association before consuming it. No caller-provided DerivedInputs skip, shallow frozen-wrapper authority or DTO self-assertion.",
+    "chosen_first_scope": "Fresh same-evaluation StageA association: actual supplied timeframe equals parsed validated context intent timeframe (None unsupported); actual supplied BarClock.exchange_now_ms equals validated context inputs.now_utc_ns // 1000000. Preserve actual BarClock uncertainty exactly. There is no bracket argument or authenticated clock/read/producer binding in this first API. No venue/PAPER restriction, new method limits, numeric settings or risk thresholds."
+  },
+  "decisions": [
+    "Implement only actual originals-to-full-stored-derived arithmetic association in NEW app module; existing replay/stats/clock/economics/bytes unchanged.",
+    "All required immutable DTO fields exactly as reviewed; public factory alone executes actual anchored replay/derive/fullcomparison. Direct DTO data is untrusted and cannot grant consumer/source/entry authority.",
+    "Strict ORIGINAL complete declared fields/scalar types and native EWMA validated before any defaults/from_values reconstruction; deep detached Candle/completeness/key/method/clock/tuple graphs.",
+    "Fresh same-evaluation path: actual timeframe==context intent timeframe, None unsupported, actual BarClock.exchange_now_ms==context input now//1000000. Every mapped Candle matches key.symbol and decision timeframe, including unused rows.",
+    "Preserve complete mapping missing/empty/unused content and actual iteration order; preserve bar tuple order/negative-quality originals. Never sort/repair bars or fake completeness.",
+    "Require actual method==stored policy method==stored full derived method; run real public derive_inputs ONCE and compare ALL typed fields/mappings with numeric Decimal equality, not hashes/representation-only equality/generic float serialization.",
+    "Future actual owner uses conservative upper uncertainty ceiling FROM THE START. First API only retains supplied actual BarClock; no bracket argument, clock/source authentication or retroactive rewrite.",
+    "Positive tests must derive genuine full statistics then honest evaluate/verify/V2 record with actual three external anchors; do not fabricate DerivedInputs or lower current method/economic limits to force approval."
+  ],
+  "ownership_after_claim_commit_and_sync_only": {
+    "router_tests": "NEW src/trader/risk/stage_a.py ONLY",
+    "recorder_review": "NEW tests/unit/risk/test_stage_a.py ONLY",
+    "venues_review": "Read/cache independent review only",
+    "root": "Integration/readback/docs/SAME existing memory/Git/sync/check helpers"
+  },
+  "frozen": "All existing clock and9cash/memory source/test paths; no other tracked source/test change",
+  "limits": "Preparatory arithmetic association only; actual consuming owner/hooks/StageA clock lineage/complete temporal clauses/18conditionalpreludes/engine/recheck/lifecycle/durability/fullR11 remain unfinished"
+}

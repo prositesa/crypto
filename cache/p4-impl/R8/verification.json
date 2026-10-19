@@ -1,7 +1,7 @@
 {
   "task": "P4-R8",
   "date": "2026-10-19",
-  "status": "full-gate-pending",
+  "status": "incomplete-full-gate-deferred-by-user",
   "recovered_wip": "6a676d7",
   "source_sha256": {
     "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
@@ -30,12 +30,23 @@
     "run": ".cache/linux-gate/P4-R8-cloud/run-0003",
     "runner": ".cache/p4-impl/R8/cloud-runner/gate.py",
     "image": "trader-linux-test-cloud:r8-ca",
-    "variant": "Exact original runner base/locks and gate commands; BuildKit CA secret only for pip downloads. Laptop original gate remains authoritative."
+    "variant": "Exact original runner base/locks and gate commands; BuildKit CA secret only for pip downloads. Laptop original gate remains authoritative.",
+    "verdict": "RED",
+    "new_findings": 334,
+    "counts_per_leg": {
+      "passed": 20981,
+      "failed": 124,
+      "error": 48,
+      "collect": 3,
+      "skipped": 115
+    },
+    "environment_error": "Store correctly refuses /scratch overlay: VOLUME_NOT_LOCAL_DISK"
   },
   "limitations": [
     "R8 only; R9-R14 and Phase 4 exit not done.",
     "R11 must consume fast_step_reset separately from per-venue step_resets.",
     "Late unseen out-of-order outcomes fail closed with StateError; R11 must map it to engine fault and obtain authoritative replay.",
     "No router operations or real-money activation."
-  ]
+  ],
+  "next": "User explicitly directs R9 continuation; full disk-dependent gate remains incomplete for existing laptop/router resources."
 }

@@ -114,3 +114,17 @@ The first UQCO project was deleted by the user on 2026-10-08; the user then aske
 - ~2026-10-16 later: COMMITTED 7422441 (P4 R0-R4 + MV0-MV1 + decisions; gate 18550). Brain B0-B5 committed on brain-stage-a as 9956bf2 (gate 17594). MERGE in progress in main (git merge --no-commit; conflicts keys.py, settings.py + hazards) via planimpl label MERGE (w6kzyo99o, spec .cache/merge-brain/PLAN.md); I commit after green. New worktree C:/Users/NSDAA/CRYPTO-lane (branch lane-newfiles from 7422441): planimpl label MVL running MV2,3,4,6,7,8,11,16 (wklhxhwx3). NEXT: after merge commit -> P4 R5-R7 (p4 plan 715-889, chunk-A reviews) in main; lane later gets LE1, LE2, BT1, BT2, BT7, OP lane E after syncing merged main; merge lane into main at the slots.
 - SI hardening round 1 DONE (83 confirmed, 15 critical; 112 applied; log in si PLAN section 11; e.g. human acts on an sbox-local channel, GET-only signed reads, protective stop = market, mark-triggered, full size; attestd runs brains inside sbox; pairing approved at RouterOS terminal + anti-phishing phrase; relay route only for sbox). Amended defaults: Q7 canary = all exchanges at canary size (no pause), Q14 NO_GAIN kept; new Q23 (gap budget, yes), Q24 COIN-M limits in USD (I take default USD unless he objects), Q25, Q26. Round 2 running: wdveps9d3. After round 2: L-1 (6.A->P4 A8, 6.B->P5 A5, 6.C), L-2 ROADMAP, L-4 RULES-PRECEDENCE, readme row for the SI defaults.
 - KR hardening round 1 DONE (32 confirmed, 1 critical: guard reads Kraken leverage pref + margin schedule; 83 applied). Facts for him: do NOT enable Kraken Unified Wallet; early check = read-only key then delete; full key only pasted into the safe page; no editorder on stp (replace then cancel); no age-based deletion of recordings (keep all, 10% reserve) -> router scripts built by w84ccow8a against OLD 6.4 need a follow-up alignment (xv 90-day prune removed etc.). Kraken adds ~2-4 days to GO LIVE. Q-KR8 two-leg outer bound 5%; Q-KR17 new (default No). KR round 2 running: wq9ozdh46.
+
+
+**2026-10-19 shared cloud continuation (Codex; newest HANDOFF wins):** the user explicitly
+confirms cloud work through the existing GitHub/laptop sync, SAME files/memory/task, no new
+lane/branch or provider memory; keep exact handoffs and do not ask routine permissions again.
+Recovered unfinished R8 from laptop WIP 6a676d7 into main and pushed ccaa7fad; seven independent
+review findings fixed, focused72 passed, final mutations27/27 killed. Full Linux cloud gate
+P4-R8-cloud/run-0003 still running; R8 is NOT accepted until its final GREEN. Source/closure/
+mutation hashes are in .cache/p4-impl/R8/verification.json. Next chunk-B step R9 has read-only
+preparation at .cache/p4-impl/R9/continuation-notes.md; no R9 code started. R11 must consume
+fast_step_reset separately from venue step_resets, pass configured policy to mirror_guard,
+and map out-of-order unseen outcomes to refusal/engine fault plus authoritative ordered replay.
+Product scope is four futures venues by later user amendments; actual VenueId still has
+Binance/Bybit/OKX, with Kraken KR0/KR1/LA-KR4 handoff not landed. Never claim Kraken is built.

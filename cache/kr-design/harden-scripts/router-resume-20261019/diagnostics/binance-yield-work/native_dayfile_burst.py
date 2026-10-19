@@ -40,6 +40,9 @@ def audit(event, args):
                 raise AssertionError('write outside diagnostic scratch forbidden')
     if event in {'os.mkdir','os.remove','os.rmdir'}:
         path = os.fsdecode(args[0])
+        dir_fd = args[2] if event == 'os.mkdir' else args[1]
+        if not os.path.isabs(path) and dir_fd not in (None, -1):
+            path = str((Path('/proc/self/fd') / str(dir_fd)).readlink() / path)
         if not path.startswith('/tmp/binance-yield-'):
             raise AssertionError('mutation outside diagnostic scratch forbidden')
 

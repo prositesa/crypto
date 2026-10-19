@@ -38,6 +38,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- RESUMED ~18:24UTC, user says "كمل": SAME win-naji/main/Codex session
+  01a15413-2b0a-7552-9ff4-1858db01f3cc and existing chunk-B claim, no new lane.
+  Initial sync/status clean at23712dbf; router reachable/known5inventory drift.
+  Prior17-object publication proof ebd0bffc is ALL EXACT at main23712dbf /
+  sync-state4d793558, including same2Claude notes, source and selected evidence.
+  Reuse accepted citations/H1/R10 checks; do not repeat without relevant changes.
+  NEXT implementation is the reviewed pure Contextv2 in existing risk_replay.py,
+  plus tests/unit/risk/test_r11_context_v2.py. Old v1 AST/bytes remain unchanged.
+  Root settles remaining builder boundary: capture compares supplied complete
+  expected answer to actual stored-input evaluation; cited_record() rebuilds only
+  after the same pure validation, never grants dispatch/commit authority. Replay
+  explicitly requires external expected context SHA, release SHA and final record
+  bytes. No self-derived anchor, default release, source collection or new risk code.
+  Application atomic repository/source tokens/durability remain later R11/P5 work.
+
 - LATEST ~18:14UTC, SAME win-naji/main/Codex claim/shared Claude memory: R11 still
   IN PROGRESS. Added ONLY four independently optional evidence references to
   RiskCheckRecord and explicit check_record keywords. risk_records.py 2eb44a64,

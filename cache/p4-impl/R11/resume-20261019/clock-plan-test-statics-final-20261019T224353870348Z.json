@@ -1,0 +1,68 @@
+{
+  "format_argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "format",
+    "tests/unit/clock/test_clock_plan.py"
+  ],
+  "format_exit": 0,
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/clock/test_clock_plan.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\clock-plan-test-statics-final-20261019T224353870348Z-0.log",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/clock/test_clock_plan.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\clock-plan-test-statics-final-20261019T224353870348Z-1.log",
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/clock/test_clock_plan.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\clock-plan-test-statics-final-20261019T224353870348Z-2.log",
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "before": {
+    "tests/unit/clock/test_clock_plan.py": "6c929d0312be26d641dee9264b417e59622bab1e8ddab231e33d25d379ef3e49",
+    "src/trader_domain/clock.py": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+  },
+  "after": {
+    "tests/unit/clock/test_clock_plan.py": "6c929d0312be26d641dee9264b417e59622bab1e8ddab231e33d25d379ef3e49",
+    "src/trader_domain/clock.py": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+    "src/trader_domain/clock_plan.py": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+  },
+  "product_calls": 0,
+  "runtime_tests": 0
+}

@@ -7,3 +7,8 @@ Exact snapshot type precedes dynamic oracle dispatch. Required exactfields/misma
 Windows0c65/Linuxfd7f finitehelper deltas and generator229760 were read clear: existing structuredUUID/rawproof/failure/ownedcleanup logic retained. Existing9coreclocktests are top-level synchronous functions; verify upcoming newtest shape before runtime. No helper/product/test execution by reviewer.
 
 Implementation/runtime are pending. Actual sourceowner hooks/private source association, complete consumed temporalcompiler, governed publication and fullR11 remain unfinished. No partial ENTRY method or caller token is accepted.
+
+
+Actual source read addendum: clock40f7e345 and clock_plan684ceb15 are clear. Full coherent plan8bf7 read plus complete126f-to-final2527diff, actual final3staticPASS receiptb326 and sourcefreeze dfc910 were reviewed. All65 current oldclock functions are independently byte-identical, and full oldd08 moduleAST remains exact after removing onlyClockBracketRead/SystemClock.read_bracket. All23 other adopted inputpins and saved finalsource bytes match. Lazyfloat/connectedhealth/signedinterval/rank/refmask/flat-only finalcallgraph and native directread have no concrete source blocker. Newtest and runtime proofs remain pending.
+
+Proofreader146e/generator5e2b finite delta was read clear without execution. Related temporal map6f27/d8d was fully read, all69categories including18P; no new approvalblocker. T13 lower-index tie refers to lower indexPRICE, not tupleindex. No map edit or extra runtime.

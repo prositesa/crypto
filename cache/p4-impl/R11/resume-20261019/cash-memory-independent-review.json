@@ -1,5 +1,5 @@
 {
-  "status": "CONTRACT_READ_CLOSED_NO_BLOCKER_SOURCE_AND_RUNTIME_REVIEW_PENDING",
+  "status": "CONTRACT_AND_FULL_SOURCE_READ_CLOSED_NO_BLOCKER_TEST_RUNTIME_PENDING",
   "scope": "Same R11 claim; cache-only independent finite API review. No product imports, executions, tests, Git, sync, network or router actions.",
   "pins": {
     "cash-memory-integration-api.json": "09418d1ec6027fdb56fe32958154d46b38733974a1561467b55129ff3229d774",
@@ -57,9 +57,102 @@
     "Repeated replays/copies are correctness work outside lock; no performance acceptance."
   ],
   "source_review_pending": {
-    "candidate_as_reported_by_root": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
-    "actual_read": "pending next step",
-    "test_candidate": "pending author freeze",
-    "runtime": "not run by reviewer"
+    "source_actual_sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "source_lines": 1057,
+    "complete_source_and_unified_delta_read": true,
+    "tests": "pending final coherent author freeze",
+    "runtime": "No reviewer execution; author source statics only so far"
+  },
+  "source_read": {
+    "baseline_sha256": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "ast_unchanged": [
+      "InvalidCommit",
+      "RequestConflict",
+      "EvaluationRequest",
+      "AdmissionStamp",
+      "ContextBinding",
+      "PreparedDecision",
+      "Committed",
+      "Stale",
+      "AnchoredDecision",
+      "_Root",
+      "_same_shape",
+      "_model",
+      "_tuple",
+      "_scope",
+      "_state",
+      "_fraction",
+      "_spec",
+      "_binding",
+      "_event",
+      "_conflict",
+      "_ledger",
+      "_stamp",
+      "_request",
+      "_context",
+      "_record",
+      "_audit",
+      "_states",
+      "_reserve_for",
+      "_check_context",
+      "MemoryRiskRepository.is_durable",
+      "MemoryRiskRepository.admission",
+      "MemoryRiskRepository.lookup",
+      "MemoryRiskRepository.load_context",
+      "MemoryRiskRepository._find",
+      "MemoryRiskRepository._current"
+    ],
+    "ast_changed": [
+      "BookSnapshot",
+      "DecisionReceipt",
+      "_Book",
+      "_receipt",
+      "MemoryRiskRepository.__init__",
+      "MemoryRiskRepository.read",
+      "MemoryRiskRepository.commit",
+      "MemoryRiskRepository._prepare"
+    ],
+    "ast_added": [
+      "CashHoldView",
+      "CashPublication",
+      "CashBudgetRejected",
+      "_CashHold",
+      "_pool",
+      "_hold_view",
+      "_cash_views",
+      "_cash_copy",
+      "_owned_requirement",
+      "_available_native",
+      "_cash_for"
+    ],
+    "checks": [
+      {
+        "path": "src/trader/risk/memory_store.py:730",
+        "finding": "Actual owner receipt, final record bytes, root context index, root record history and original afterstamp are required before independent cash rederivation. Exact producer result matches both private hold and original receipt plus current full reservation spec."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:785",
+        "finding": "Derives from owned binding and exact final record after context validation; exact installed complete spec; every positive ledger item checked for one actual hold and full epoch before same-pool summation. Uses full native H and Fraction raw A; equality passes."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:457",
+        "finding": "Public receipt cash reconstructs validated detached requirement and fresh pool/Fraction wrappers; snapshots expose fresh owned positive summary views without reservation projection."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:965",
+        "finding": "Original duplicate precedes candidate validation. Success and nonpublication refusal both run exact final root/book/sharedhead CAS. A concurrent identical commit returns original result; tiny lock has no producer/evaluator/copy callback."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:1005",
+        "finding": "New requirement is mandatory for actual entry/ADD. No alternate caller flag/path; PreparedDecision and existing strict audit/context/reserve checks AST unchanged. No cash graph for minimal/nonentry path."
+      }
+    ]
+  },
+  "statics_read": {
+    "final_receipt": "cash-memory-source-statics-20261019T211548751060Z.json",
+    "sha256": "a019acc22a4cddc46beb183bc62c2bce94a10b0a7d8889711903abde8b443e9e",
+    "source": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "reported_and_read_checks": "Ruff check, format check and strict no-incremental mypy source: three exit0, unchanged source",
+    "historical": "Earlier actual Ruff complexity/unused-noqa static failure preserved; no runtime RED invented."
   }
 }

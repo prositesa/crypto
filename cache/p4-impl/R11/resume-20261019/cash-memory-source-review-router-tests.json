@@ -1,5 +1,5 @@
 {
-  "status": "AWAITING_ROOT_COHERENT_CANDIDATE_NOT_SOURCE_CLEARANCE",
+  "status": "READ_CLOSED_NO_CONCRETE_SOURCE_BLOCKER_RUNTIME_TESTS_PENDING",
   "owner": "/root/router_tests",
   "scope": "Independent cache/source-read only; no edits/runs",
   "contract_pins": {
@@ -21,75 +21,635 @@
     }
   },
   "checks": [
-    [
-      "C01",
-      "Every novel ENTRY/ADD derives internally after full binding; no optional field/flag/alternate commit"
-    ],
-    [
-      "C02",
-      "Actual positive prior proof binds private root receipt, independent context index, final record bytes/hash and actual committed afterstamp; full original item spec matches"
-    ],
-    [
-      "C03",
-      "Every positive item validated; initial/unproven samebook hold closes entry regardless of payingpool; zero is not fabricated release"
-    ],
-    [
-      "C04",
-      "All-positive full financial epoch equality before samepool filtering; arrays+timestamps+BookTerms+release exact"
-    ],
-    [
-      "C05",
-      "Fraction(rawA) >=sum(full originalH once perpositive samepool item)+newH; no IM+H/accountoverlay/proration"
-    ],
-    [
-      "C06",
-      "Private full cash and original contexts retained in same root; all public cash graphs/views detached"
-    ],
-    [
-      "C07",
-      "Prepared refusal has no executable answer/spec and no audit/state/H1/context/receipt/ID publication"
-    ],
-    [
-      "C08",
-      "Success AND refusal recheck final duplicate/root/book/head under same lock; concurrent original commit beats prepared refusal"
-    ],
-    [
-      "C09",
-      "Only bounded owned pointer/scalar/index checks+one assignment under lock; no producer/codec/copy/callback/await"
-    ],
-    [
-      "C10",
-      "Fallible public return construction finishes before swap; lost response preserves original commitment"
-    ],
-    [
-      "C11",
-      "Original duplicate before candidate/stamp/budget; historical cash/TTL retained without repricing/renewal"
-    ],
-    [
-      "C12",
-      "Rejected/protection/minimal exits do not require entrycash or projection; nonentry retains prior cash map"
-    ],
-    [
-      "C13",
-      "No caller cash graph or forged hash/summary seeds private owner holds; initial positive seed is unsupported"
-    ],
-    [
-      "C14",
-      "Book/segment/pool identity exact and full original spec survives; fullcash while retainedunitspositive including partial/terminal/UNKNOWN/conflict"
-    ],
-    [
-      "C15",
-      "Current source/clock freshness remains explicitly missing; captured-source budget not runtime admission/dispatch/durability"
-    ],
-    [
-      "C16",
-      "Old domain schemas/records/seals/sourceage/economics unchanged; no fake cash refusal v2answer or countdisplayfix"
-    ]
+    {
+      "id": "C01",
+      "requirement": "Every novel ENTRY/ADD derives internally after full binding; no optional field/flag/alternate commit",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_prepare",
+          "start": 1006,
+          "end": 1057
+        },
+        {
+          "name": "_cash_for",
+          "start": 785,
+          "end": 873
+        },
+        {
+          "name": "_check_context",
+          "start": 664,
+          "end": 727
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "requirement": "Actual positive prior proof binds private root receipt, independent context index, final record bytes/hash and actual committed afterstamp; full original item spec matches",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_owned_requirement",
+          "start": 730,
+          "end": 770
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "requirement": "Every positive item validated; initial/unproven samebook hold closes entry regardless of payingpool; zero is not fabricated release",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_cash_for",
+          "start": 785,
+          "end": 873
+        },
+        {
+          "name": "__init__",
+          "start": 879,
+          "end": 903
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "requirement": "All-positive full financial epoch equality before samepool filtering; arrays+timestamps+BookTerms+release exact",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_cash_for",
+          "start": 785,
+          "end": 873
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "requirement": "Fraction(rawA) >=sum(full originalH once perpositive samepool item)+newH; no IM+H/accountoverlay/proration",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_cash_for",
+          "start": 785,
+          "end": 873
+        },
+        {
+          "name": "_available_native",
+          "start": 773,
+          "end": 782
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "requirement": "Private full cash and original contexts retained in same root; all public cash graphs/views detached",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_cash_copy",
+          "start": 457,
+          "end": 497
+        },
+        {
+          "name": "_hold_view",
+          "start": 434,
+          "end": 443
+        },
+        {
+          "name": "_cash_views",
+          "start": 446,
+          "end": 454
+        },
+        {
+          "name": "_prepare",
+          "start": 1006,
+          "end": 1057
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "requirement": "Prepared refusal has no executable answer/spec and no audit/state/H1/context/receipt/ID publication",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_cash_for",
+          "start": 785,
+          "end": 873
+        },
+        {
+          "name": "_prepare",
+          "start": 1006,
+          "end": 1057
+        },
+        {
+          "name": "commit",
+          "start": 965,
+          "end": 1003
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "requirement": "Success AND refusal recheck final duplicate/root/book/head under same lock; concurrent original commit beats prepared refusal",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "commit",
+          "start": 965,
+          "end": 1003
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "requirement": "Only bounded owned pointer/scalar/index checks+one assignment under lock; no producer/codec/copy/callback/await",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "commit",
+          "start": 965,
+          "end": 1003
+        },
+        {
+          "name": "_prepare",
+          "start": 1006,
+          "end": 1057
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "requirement": "Fallible public return construction finishes before swap; lost response preserves original commitment",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_receipt",
+          "start": 500,
+          "end": 513
+        },
+        {
+          "name": "_cash_copy",
+          "start": 457,
+          "end": 497
+        },
+        {
+          "name": "_prepare",
+          "start": 1006,
+          "end": 1057
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "requirement": "Original duplicate before candidate/stamp/budget; historical cash/TTL retained without repricing/renewal",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "commit",
+          "start": 965,
+          "end": 1003
+        },
+        {
+          "name": "_receipt",
+          "start": 500,
+          "end": 513
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "requirement": "Rejected/protection/minimal exits do not require entrycash or projection; nonentry retains prior cash map",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_prepare",
+          "start": 1006,
+          "end": 1057
+        },
+        {
+          "name": "_check_context",
+          "start": 664,
+          "end": 727
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "requirement": "No caller cash graph or forged hash/summary seeds private owner holds; initial positive seed is unsupported",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "__init__",
+          "start": 879,
+          "end": 903
+        },
+        {
+          "name": "_owned_requirement",
+          "start": 730,
+          "end": 770
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "requirement": "Book/segment/pool identity exact and full original spec survives; fullcash while retainedunitspositive including partial/terminal/UNKNOWN/conflict",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_cash_for",
+          "start": 785,
+          "end": 873
+        },
+        {
+          "name": "_owned_requirement",
+          "start": 730,
+          "end": 770
+        },
+        {
+          "name": "_cash_views",
+          "start": 446,
+          "end": 454
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "requirement": "Current source/clock freshness remains explicitly missing; captured-source budget not runtime admission/dispatch/durability",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_cash_for",
+          "start": 785,
+          "end": 873
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "requirement": "Old domain schemas/records/seals/sourceage/economics unchanged; no fake cash refusal v2answer or countdisplayfix",
+      "source_read_result": "PASS_BOUNDED_SOURCE_REVIEW",
+      "refs": [
+        {
+          "name": "_audit",
+          "start": 516,
+          "end": 571
+        },
+        {
+          "name": "_reserve_for",
+          "start": 610,
+          "end": 661
+        },
+        {
+          "name": "_check_context",
+          "start": 664,
+          "end": 727
+        }
+      ]
+    }
   ],
   "execution": {
     "tests": 0,
     "product_calls": 0,
     "git_sync_router": 0,
     "tracked_edits": 0
+  },
+  "candidate": {
+    "path": "src/trader/risk/memory_store.py",
+    "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "bytes": 41357
+  },
+  "baseline": {
+    "path": ".cache/p4-impl/R11/resume-20261019/cash-memory-history/memory-store-b477a586-before.py",
+    "sha256": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "bytes": 30818
+  },
+  "delta_ast": {
+    "unchanged_original_definitions": [
+      "InvalidCommit",
+      "RequestConflict",
+      "EvaluationRequest",
+      "AdmissionStamp",
+      "ContextBinding",
+      "PreparedDecision",
+      "Committed",
+      "Stale",
+      "AnchoredDecision",
+      "_Root",
+      "_same_shape",
+      "_model",
+      "_tuple",
+      "_scope",
+      "_state",
+      "_fraction",
+      "_spec",
+      "_binding",
+      "_event",
+      "_conflict",
+      "_ledger",
+      "_stamp",
+      "_request",
+      "_context",
+      "_record",
+      "_audit",
+      "_states",
+      "_reserve_for",
+      "_check_context"
+    ],
+    "changed_original_definitions": [
+      "BookSnapshot",
+      "DecisionReceipt",
+      "_Book",
+      "_receipt",
+      "MemoryRiskRepository"
+    ],
+    "added_definitions": [
+      "CashHoldView",
+      "CashPublication",
+      "CashBudgetRejected",
+      "_CashHold",
+      "_pool",
+      "_hold_view",
+      "_cash_views",
+      "_cash_copy",
+      "_owned_requirement",
+      "_available_native",
+      "_cash_for"
+    ],
+    "changed_repository_methods": [
+      "__init__",
+      "read",
+      "commit",
+      "_prepare"
+    ],
+    "unchanged_repository_methods": [
+      "is_durable",
+      "admission",
+      "lookup",
+      "load_context",
+      "_find",
+      "_current"
+    ],
+    "limit": "AST parsing/read comparison only, not function execution"
+  },
+  "source_ranges": {
+    "InvalidCommit": {
+      "start": 73,
+      "end": 74
+    },
+    "RequestConflict": {
+      "start": 77,
+      "end": 78
+    },
+    "EvaluationRequest": {
+      "start": 82,
+      "end": 85
+    },
+    "AdmissionStamp": {
+      "start": 89,
+      "end": 94
+    },
+    "CashHoldView": {
+      "start": 98,
+      "end": 106
+    },
+    "BookSnapshot": {
+      "start": 110,
+      "end": 116
+    },
+    "ContextBinding": {
+      "start": 120,
+      "end": 126
+    },
+    "PreparedDecision": {
+      "start": 130,
+      "end": 140
+    },
+    "CashPublication": {
+      "start": 144,
+      "end": 153
+    },
+    "DecisionReceipt": {
+      "start": 157,
+      "end": 169
+    },
+    "Committed": {
+      "start": 173,
+      "end": 177
+    },
+    "Stale": {
+      "start": 181,
+      "end": 184
+    },
+    "CashBudgetRejected": {
+      "start": 188,
+      "end": 203
+    },
+    "AnchoredDecision": {
+      "start": 207,
+      "end": 213
+    },
+    "_CashHold": {
+      "start": 217,
+      "end": 220
+    },
+    "_Book": {
+      "start": 224,
+      "end": 228
+    },
+    "_Root": {
+      "start": 232,
+      "end": 237
+    },
+    "_same_shape": {
+      "start": 240,
+      "end": 260
+    },
+    "_model": {
+      "start": 263,
+      "end": 277
+    },
+    "_tuple": {
+      "start": 280,
+      "end": 282
+    },
+    "_scope": {
+      "start": 285,
+      "end": 288
+    },
+    "_state": {
+      "start": 291,
+      "end": 295
+    },
+    "_fraction": {
+      "start": 298,
+      "end": 315
+    },
+    "_spec": {
+      "start": 318,
+      "end": 322
+    },
+    "_binding": {
+      "start": 325,
+      "end": 333
+    },
+    "_event": {
+      "start": 336,
+      "end": 343
+    },
+    "_conflict": {
+      "start": 346,
+      "end": 354
+    },
+    "_ledger": {
+      "start": 357,
+      "end": 379
+    },
+    "_stamp": {
+      "start": 382,
+      "end": 390
+    },
+    "_request": {
+      "start": 393,
+      "end": 401
+    },
+    "_context": {
+      "start": 404,
+      "end": 417
+    },
+    "_record": {
+      "start": 420,
+      "end": 427
+    },
+    "_pool": {
+      "start": 430,
+      "end": 431
+    },
+    "_hold_view": {
+      "start": 434,
+      "end": 443
+    },
+    "_cash_views": {
+      "start": 446,
+      "end": 454
+    },
+    "_cash_copy": {
+      "start": 457,
+      "end": 497
+    },
+    "_receipt": {
+      "start": 500,
+      "end": 513
+    },
+    "_audit": {
+      "start": 516,
+      "end": 571
+    },
+    "_states": {
+      "start": 574,
+      "end": 607
+    },
+    "_reserve_for": {
+      "start": 610,
+      "end": 661
+    },
+    "_check_context": {
+      "start": 664,
+      "end": 727
+    },
+    "_owned_requirement": {
+      "start": 730,
+      "end": 770
+    },
+    "_available_native": {
+      "start": 773,
+      "end": 782
+    },
+    "_cash_for": {
+      "start": 785,
+      "end": 873
+    },
+    "MemoryRiskRepository": {
+      "start": 876,
+      "end": 1057
+    }
+  },
+  "repository_method_ranges": {
+    "__init__": {
+      "start": 879,
+      "end": 903
+    },
+    "is_durable": {
+      "start": 905,
+      "end": 907
+    },
+    "admission": {
+      "start": 909,
+      "end": 913
+    },
+    "read": {
+      "start": 915,
+      "end": 928
+    },
+    "lookup": {
+      "start": 930,
+      "end": 934
+    },
+    "load_context": {
+      "start": 936,
+      "end": 949
+    },
+    "_find": {
+      "start": 952,
+      "end": 956
+    },
+    "_current": {
+      "start": 959,
+      "end": 963
+    },
+    "commit": {
+      "start": 965,
+      "end": 1003
+    },
+    "_prepare": {
+      "start": 1006,
+      "end": 1057
+    }
+  },
+  "concrete_findings": [],
+  "key_evidence": [
+    "_owned_requirement checks independent private receipt, context index, actual record bytes membership, afterstamp and full replay/spec/requirement equality; caller summaries cannot seed history",
+    "Every positive item reaches proof and full epoch checks; only arithmetic charge is filtered by payingpool. Partial accumulation before later rejection has no publication/output side effect",
+    "_available_native selects original raw available_balance; held=sumFraction(fullH) and total=held+newH; strict > rejects so exact equality passes; no margin/AccountState adjustment",
+    "_prepare uses book.cash_holds unchanged for nonentry, appends new owner hold only after mandatory entry cash success and retains original association",
+    "_cash_copy revalidates a fresh public OpeningCashRequirement; native Fractions and PayingPool wrappers are separately copied. Snapshot views are summaries from the same captured book/ledger, not an authority/import API",
+    "CashBudgetRejected returns(None,preparedRefusal); commit final lock handles both outcomes and recovers concurrent original duplicate before returning refusal/stale; no heavy operation under lock",
+    "Current domain/audit/spec/context helpers AST unchanged; the scalar finalCAS checks and optional one pointer swap remain the only publication-lock work"
+  ],
+  "runtime_and_review_limits": [
+    "Root reports source Ruff/format/strictmypy PASS; this reviewer did not execute or independently reproduce those tools",
+    "No runtime or test clearance yet; recorder owns tests and root one composed Linux after final freeze",
+    "Captured-source budget only; current/final source freshness, governing producer/clock/certificate, lifecycle/recheck/dispatch/durability are explicitly unimplemented",
+    "Owner privacy is in-process ownership discipline, not protection against arbitrary hostile code modifying private process memory",
+    "This source review does not claim test fixture economics or class/dataclass conformance is external producer authentication"
+  ],
+  "dependency_pins": {
+    "src/trader/risk/cash.py": {
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+      "bytes": 10978
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    }
   }
 }

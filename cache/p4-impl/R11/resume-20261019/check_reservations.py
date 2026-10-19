@@ -181,8 +181,9 @@ def statics(folder: Path, log: object) -> dict[str, object]:
     ruff = str(ROOT / ".venv/Scripts/ruff.exe")
     mypy = str(ROOT / ".venv/Scripts/mypy.exe")
     commands = [[ruff, "--version"], [mypy, "--version"],
-                [ruff, "check", *TARGETS], [ruff, "format", "--check", *TARGETS],
-                [mypy, "--strict", *TARGETS]]
+                [ruff, "check", "--no-cache", *TARGETS],
+                [ruff, "format", "--check", "--no-cache", *TARGETS],
+                [mypy, "--strict", "--cache-dir", str(folder / "mypy-cache"), *TARGETS]]
     results = []
     for command in commands:
         result = captured(command, 180)

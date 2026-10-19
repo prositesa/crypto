@@ -1,0 +1,28 @@
+{
+  "scope": "Only2 prior modeled OKX positive failures, same frozen factory source; guard bound derived original maintenance+ceiling fee",
+  "pins": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "8fc006818fc4ae1d415350655464be4e2d8445b773742e546ada30541bf62268"
+  },
+  "after": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "8fc006818fc4ae1d415350655464be4e2d8445b773742e546ada30541bf62268"
+  },
+  "stable": true,
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "pytest",
+    "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]",
+    "tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context",
+    "-q",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-tmp-20261019T200058744122Z",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\factory-modeled-okx-20261019T200058744122Z.xml"
+  ],
+  "exit_code": 1,
+  "elapsed_s": 2.1172835000033956,
+  "stdout": ".F                                                                       [100%]\n================================== FAILURES ===================================\n_ test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context _\n\n    def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:\n        context, answer = _bundle(_case(unit=\"linear-contract\"))\n        assert answer.approval is not None\n>       assert answer.approval.target_leverage == 5\nE       AssertionError: assert 1 == 5\nE        +  where 1 = ApprovedOrderIntent(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', verdict_hash='645b9bce3b224f10479804fe805ed7d4fa9b67d26...b08d8c3f5f6432af7cc0d25cd448c6b74a'), approval_hash='d166faf0db840de7077f4b834c628ec0bbc7ec376937bb80aa9dcb1b6d7edec8').target_leverage\nE        +    where ApprovedOrderIntent(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', verdict_hash='645b9bce3b224f10479804fe805ed7d4fa9b67d26...b08d8c3f5f6432af7cc0d25cd448c6b74a'), approval_hash='d166faf0db840de7077f4b834c628ec0bbc7ec376937bb80aa9dcb1b6d7edec8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8c6b74a'), approval_hash='d166faf0db840de7077f4b834c628ec0bbc7ec376937bb80aa9dcb1b6d7edec8'), protection_approval=None).approval\n\ntests\\unit\\risk\\test_reservation_factory.py:402: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context\n1 failed, 1 passed in 0.92s\n",
+  "stderr": "",
+  "history": ".cache\\p4-impl\\R11\\resume-20261019\\factory-history\\modeled-okx-20261019T200058744122Z"
+}

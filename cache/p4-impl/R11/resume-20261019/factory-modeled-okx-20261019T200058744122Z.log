@@ -1,0 +1,16 @@
+.F                                                                       [100%]
+================================== FAILURES ===================================
+_ test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context _
+
+    def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:
+        context, answer = _bundle(_case(unit="linear-contract"))
+        assert answer.approval is not None
+>       assert answer.approval.target_leverage == 5
+E       AssertionError: assert 1 == 5
+E        +  where 1 = ApprovedOrderIntent(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', verdict_hash='645b9bce3b224f10479804fe805ed7d4fa9b67d26...b08d8c3f5f6432af7cc0d25cd448c6b74a'), approval_hash='d166faf0db840de7077f4b834c628ec0bbc7ec376937bb80aa9dcb1b6d7edec8').target_leverage
+E        +    where ApprovedOrderIntent(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', verdict_hash='645b9bce3b224f10479804fe805ed7d4fa9b67d26...b08d8c3f5f6432af7cc0d25cd448c6b74a'), approval_hash='d166faf0db840de7077f4b834c628ec0bbc7ec376937bb80aa9dcb1b6d7edec8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8c6b74a'), approval_hash='d166faf0db840de7077f4b834c628ec0bbc7ec376937bb80aa9dcb1b6d7edec8'), protection_approval=None).approval
+
+tests\unit\risk\test_reservation_factory.py:402: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context
+1 failed, 1 passed in 0.92s

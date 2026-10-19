@@ -1,0 +1,11 @@
+{
+  "scope": "Root read-only confirmation of the exact known timed-out pytest command; no broad process inventory or termination",
+  "observed_utc": "2026-10-19 19:59 UTC",
+  "known_output_uuid": "2b57eeb84bc24c809c5a9b62e4c044af",
+  "command": "Get-CimInstance Win32_Process -Filter Name='python.exe' -ErrorAction Stop | filter CommandLine contains exact output UUID | select ProcessId,ParentProcessId,Name",
+  "actual_exec_chunk": "8c04e8",
+  "actual_exit_code": 0,
+  "actual_output": "",
+  "matching_active_commands": 0,
+  "limits": "No matching owned direct pytest command remained. This does not claim an unrestricted process-tree inventory. Python subprocess.run's timeout kill/communicate/wait path was also read by the author. Historical partial stdout/XML/import evidence remains absent and no timeout test outcome is credited."
+}

@@ -1,0 +1,99 @@
+{
+  "mode": "pytest",
+  "sources_before": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "80ebba690ca4ca46777330c237c78b617a5636737e927685ffe0159d95e13607",
+      "bytes": 30690
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "3005a3e8fd1e4db7a607671b4ae3c97672c13feb1f84c15f8c53c2c947d2c3b7",
+      "bytes": 30634
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import sys,json,pathlib,hashlib,platform,os\nsys.path[:0]=['src','.']\nimport pytest\ncode=pytest.main(sys.argv[2:])\nfrom hypothesis import settings\nnames=['trader.risk.memory_store','trader.risk.reservations','trader_domain.risk_replay','trader_domain.risk_reservations','trader_domain.risk_ports','trader_domain.risk_records','trader_domain.risk_verdict','tests.unit.risk.test_memory_store']\nproof={}\nfor name in names:\n    module=sys.modules.get(name)\n    path=getattr(module,'__file__',None)\n    proof[name]=None if path is None else {'path':str(pathlib.Path(path).resolve()),'sha256':hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()}\npathlib.Path(sys.argv[1]).write_text(json.dumps({'python':sys.version,'platform':platform.platform(),'executable':sys.executable,'HYPOTHESIS_PROFILE':os.environ.get('HYPOTHESIS_PROFILE'),'actual_max_examples':settings.default.max_examples,'imports':proof},indent=2)+'\\n',encoding='utf-8')\nraise SystemExit(code)\n",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99\\runtime.json",
+        "tests/unit/risk/test_memory_store.py::test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor",
+        "-vv",
+        "-s",
+        "-o",
+        "faulthandler_timeout=20",
+        "--basetemp",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99\\tmp",
+        "--junitxml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99\\tests.xml"
+      ],
+      "exit_code": 0,
+      "stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe\ncachedir: .pytest_cache\nhypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)\nrootdir: C:\\Users\\NSDAA\\CRYPTO\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0\ncollecting ... collected 1 item\n\ntests/unit/risk/test_memory_store.py::test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor PASSED\n\n- generated xml file: C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\memory-store-pytest-1ccb1bfce47c422298b972e207d5ce99\\tests.xml -\n============================== 1 passed in 0.95s ==============================\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "author focused only",
+  "sources_after": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "80ebba690ca4ca46777330c237c78b617a5636737e927685ffe0159d95e13607",
+      "bytes": 30690
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "3005a3e8fd1e4db7a607671b4ae3c97672c13feb1f84c15f8c53c2c947d2c3b7",
+      "bytes": 30634
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    }
+  },
+  "watched_unchanged": true
+}

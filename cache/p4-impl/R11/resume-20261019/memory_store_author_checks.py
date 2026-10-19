@@ -33,7 +33,7 @@ def main():
             [py, "-I", "-m", "ruff", "check", *FILES],
             [py, "-I", "-m", "mypy", "--strict", *FILES],
         ]
-    elif mode == "pytest":
+    elif mode in ("pytest", "diagnostic"):
         code = '''import sys,json,pathlib,hashlib,platform,os
 sys.path[:0]=['src','.']
 import pytest
@@ -57,7 +57,7 @@ raise SystemExit(code)
     env = dict(os.environ, HYPOTHESIS_PROFILE="gate", PYTHONDONTWRITEBYTECODE="1")
     for index, argv in enumerate(commands):
         try:
-            run = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=180)
+            run = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=60 if mode == "diagnostic" else 180)
             entry = {"argv": argv, "exit_code": run.returncode, "stdout": run.stdout, "stderr": run.stderr}
         except subprocess.TimeoutExpired as exc:
             stdout = exc.stdout or b""

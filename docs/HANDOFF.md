@@ -18,7 +18,8 @@ commit. History stays in git; this file says only what is true now.
   أُضيفت مراجع اختيارية لبيانات القرار مع حفظ السجلات القديمة؛152 اختبارًا على
   Windows و217 على Linux نجحت، وهذا فحص للجزء المضاف وليس قبولًا كاملًا لـR11.
   أُضيف حفظ سياق القرار الكامل ومطابقته بمراجعه المستقلة؛181 اختبارًا مركزًا
-  على Linux نجحت، مع إبقاء السجلات القديمة مطابقة. الربط الذري للتخزين ما زال التالي.
+  على Linux نجحت، مع إبقاء السجلات القديمة مطابقة. أُضيف الحفظ الذري الأولي وحجز
+  الموافقة المطابقة؛74 اختبارًا مركزًا على Linux نجحت، وبقية ربط R11 ما زال جاريًا.
   ربط التنفيذ والتخزين الدائم وبقية R11 والمشروع ما زال غير مكتمل.
 
 - 2026-10-19، Codex في السحابة: استعادة ملفات المشروع والخطط على `main` بالمزامنة
@@ -39,6 +40,47 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- LATEST ~20:11UTC, SAME win-naji/main/Codex session/claim. ONE actual Linux
+  composition74PASS18.53s:49memory+22factory+3selected spread,0fail/error/skip.
+  Receipt memory-store-linux-3b96964f348d42d4a4b5910d97238b60/receipt.json4cfdd543;
+  all904canonical inputs unchanged,8external source/test pins and actual imports,
+  Python3.14.8/b04/x86_64/UID1000/gate500/fresh private pycache/owned cleanup0.
+  Exact74collection/JUnit IDs reconciled; Windows latest-per-case union73PASS+
+  1explicit minimal-exit socketpair initialization INFRA, NOT Windows74PASS.
+  nodeid-reconciliation.json33072168 preserves11ordered XMLs +actual timeout packet.
+  Root raw proof/source/test readback done; final independent evidence review pending.
+
+  Memory source5e4913a8/test93039af1: reserve-only nondurable atomic root publication,
+  original-request retry before CAS, shared book revision/audit head, no partial
+  context/record/state/ledger/ID result. Full produced entry spec including margin
+  bound to the private installed H1 graph; exact pre-state/base reservations and
+  pending/conflict guards. Minimal reduction passes unchanged on Linux while entry
+  lease is held, without full context or Decimal projection. Strict wire copies
+  preserve raw types/extras and exact native Fractions; ordinary verdict uses its
+  existing legacy to_record omission rules. Initial42FAIL/1PASS, later39PASS/8FAIL,
+  targeted9PASS2.37s and missing-partial180s timeout all remain separate. Final
+  Ruff/format/strictmypy memory source+test PASS; three existing architecture
+  source checks PASS at final5e/f5 (memory-architecture-2a312b77523146fb8bf06e9e71a03e14).
+
+  Factoryf5e121d4/testd08e97f6 maps only actual full-v2-verified nondry ENTRY with
+  explicit original ID, raw declared stop, approved worst price/TTL/native q and
+  paying venue. Exact BASE/inverse/contract-linear initial margin; fees/opening cash
+  are separate. Original raw OKX 'live' still honestly refuses; MODELED TRADING
+  unit proof is explicitly labeled, no runtime adapter/status acceptance. Original
+  tests/failed fixture guesses preserved; current22unique Windows PASS reused.
+  Real inherited hostile Decimal spread defect FIXED ONLY in risk_inputs0b5e2830:
+  both constant products now use existing explicit _ARITHMETIC. Direct new2RED
+  preserved before patch; selected new2+oldspread+actual publicfactory hostile4PASS
+  1.04s, inputstest53fdfdda. No algebra, boundary, limit, codec or status-rule change.
+
+  R11 remains IN PROGRESS: no full gate/mutations, durable recovery, actual engine/
+  collector/source authority, real opening-cash joint-cap, recheck replacement or
+  complete lifecycle/guard coverage acceptance. Next assigned SAME-task cache-only
+  contracts: recorder_review opening-cash-hold-contract; router_tests source-read-
+  contract; venues_review independent final proof. Root owns review/integration,
+  docs/SAME2Claude memory/checkpoint/sync. No new source assignment until contracts
+  are reviewed. Router last sync reachable/known5drift; no R11 deployment.
 
 - ACTIVE ~20:04UTC, SAME win-naji/main/Codex session/claim. Memory80ebba69 and
   factoryf5e121d4 are untracked candidates, NOT accepted. Actual first Windows
@@ -72,7 +114,7 @@ commit. History stays in git; this file says only what is true now.
   cases only. Peer reviews. Root composes ONE Linux run after final source/test
   freeze; inventory remains900base+4new=904 with explicit added existing input
   source/test pins and selected spread nodes. Full R11/durability/runtime remain
-  unfinished. No new checkout, branch, memory store or user permission required.
+  unfinished. No new checkout, branch, provider memory or user permission required.
 
 - RESUMED, user requests continuous work until usage limit, SAME win-naji/main/
   Codex session01a15413-2b0a-7552-9ff4-1858db01f3cc/existing chunk-B claim.

@@ -663,6 +663,28 @@ def test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rou
             TopSample(best_bid=Decimal(bid_text), best_ask=Decimal(ask_text), as_of_utc_ns=0)
 
 
+@pytest.mark.parametrize("operation", ["comparison", "display"])
+def test_spread_uses_explicit_context_with_hostile_exponent_and_traps(operation: str) -> None:
+    top = TopSample(best_bid=Decimal("9992.5"), best_ask=Decimal("10007.5"), as_of_utc_ns=0)
+    bid, ask = Fraction(top.best_bid), Fraction(top.best_ask)
+    oracle = (ask - bid) * 20_000 / (ask + bid)
+    assert oracle == 15
+    limits = (
+        Decimal("14.999999999999999999999999999999"),
+        Decimal(15),
+        Decimal("15.000000000000000000000000000001"),
+    )
+    hostile = Context(prec=2, Emin=-1, Emax=1)
+    for signal in hostile.traps:
+        hostile.traps[signal] = True
+    with localcontext(hostile):
+        if operation == "display":
+            assert Fraction(top.spread_bps) == oracle
+        else:
+            for limit in limits:
+                assert top.spread_above(limit) is (oracle > Fraction(limit))
+
+
 def _band_oracle(
     bids: list[tuple[Decimal, Decimal]],
     asks: list[tuple[Decimal, Decimal]],

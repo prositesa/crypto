@@ -1307,7 +1307,10 @@ class TopSample(_Input):
     def spread_bps(self) -> Decimal:
         """The spread in basis points of the mid price, rounded at 160 digits (for display)."""
         return _ARITHMETIC.divide(
-            _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(self.best_ask, self.best_bid)),
+            _ARITHMETIC.multiply(
+                _ARITHMETIC.multiply(_TWO, _BPS),
+                _ARITHMETIC.subtract(self.best_ask, self.best_bid),
+            ),
             _ARITHMETIC.add(self.best_ask, self.best_bid),
         )
 
@@ -1318,7 +1321,9 @@ class TopSample(_Input):
         (ask + bid)``, without a rounded quotient.
         """
         ask, bid = self.best_ask, self.best_bid
-        width = _ARITHMETIC.multiply(_TWO * _BPS, _ARITHMETIC.subtract(ask, bid))
+        width = _ARITHMETIC.multiply(
+            _ARITHMETIC.multiply(_TWO, _BPS), _ARITHMETIC.subtract(ask, bid)
+        )
         return width > _ARITHMETIC.multiply(limit_bps, _ARITHMETIC.add(ask, bid))
 
 

@@ -75,6 +75,17 @@ Keep meaningful focused checks and record verification debt; never relabel RED a
 or relax the store/ledger/product limits to pass. No new routine approval question.
 
 All assistants use the EXISTING project memory, not a new provider-specific memory file.
+
+User clarification, 2026-10-19: this reference is BIDIRECTIONAL. Codex reads and updates
+Claude's existing memory; Claude reads and updates those SAME files. GitHub carries the
+same shared project state for all assistants. Update existing files IN PLACE, with the
+same relative paths and filenames locally and on GitHub (memory uses the existing
+sync-state:claude-memory mapping). Do not create Codex/Gemini memory, renamed copies,
+replacement handoff files or a second active project directory. Different machines have
+separate physical files; continuity requires the existing synchronizer, not assumed shared
+RAM or automatic access to another chat's hidden memory. Preserve genuine conflicting
+edits before reconciling them; an emergency recovery archive is not an active work copy.
+
 On this laptop its index is
 `C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md`.
 Read that index and its relevant linked notes at session start, along with HANDOFF and the

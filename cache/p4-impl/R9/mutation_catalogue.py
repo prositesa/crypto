@@ -7,7 +7,6 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import re
 import tokenize
 
 
@@ -21,6 +20,8 @@ ENGINE, FENCES, VERIFY, BOOK, MONEY, SIZING, VERDICT = FILES
 ENGINE_TESTS = [
     "tests/unit/risk/test_engine_rules.py", "tests/unit/risk/test_engine_limit_properties.py",
     "tests/unit/risk/test_families.py", "tests/unit/risk/test_verify_independence.py",
+    "tests/unit/risk/test_engine_book_caps.py", "tests/unit/risk/test_engine_budget_caps.py",
+    "tests/unit/risk/test_engine_execution_caps.py",
 ]
 FENCE_TESTS = ["tests/unit/risk/test_ceilings.py"]
 

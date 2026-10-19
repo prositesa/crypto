@@ -1,0 +1,12 @@
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.cache\p4-impl\R9\mutations\run-0001\snapshot\tests\unit\risk\test_engine_rules.py::test_indep01_a_double_sizing_defect_is_caught_before_approval
+
+
+=================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/risk/test_engine_rules.py ____________
+tests\unit\risk\test_engine_rules.py:458: in <module>
+    ("max_net_exposure_fraction", RiskCode.LIMIT_NET_EXPOSURE),
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: type object 'RiskCode' has no attribute 'LIMIT_NET_EXPOSURE'. Did you mean: 'LIMIT_ACCOUNT_EXPOSURE'?
+=========================== short test summary info ===========================
+ERROR tests/unit/risk/test_engine_rules.py - AttributeError: type object 'Ris...
+1 error in 0.35s

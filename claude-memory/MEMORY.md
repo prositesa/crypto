@@ -3,22 +3,22 @@
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
 LATEST 2026-10-19 (ACTIVE sequential R9 continuation): same original win-naji
-CURRENT AUDIT AFTER the 233-pass snapshot: confirmed RK46 ADD whole-trade budget,
-G9 signed-X credit, non-terminating inverse held delta and published K baseline gaps.
-Authors fixing these with new regressions before Docker/mutation freeze; prior passes
-do not accept those cases. G9 loss/funding positive increments must clamp separately.
-checkout/main/session and shared memory. R8 Docker GREEN accepted, not repeated.
-R9 checkpoints 96e808ee and 702bc008 explicitly pushed; THIS SAME memory and router
-manifest were compared byte-for-byte with origin/sync-state and match. Router
-manifest auto_deploy=false until user explicitly says home/connected.
-Integrated entry/management/verifier/family native snapshot: 233 passed, focused-final.xml;
-ruff/mypy PASS on 13 relevant files. Independent Fraction P1/P2/P4 and INDEP01,
-27 family cases, raw declared versus tighter attached stops covered. This precedes
-final verifier audit fixes (guard map, current authority time, funding count, payload
-identity) and Q24 reservation K placement fix. Architecture native run291 pass/1
-Windows pywin32 lock-closure failure; Docker result still required. Full R9 gate and
-pinned mutation acceptance PENDING; do not mark R9 done. Exact next/ownership in HANDOFF.
-Continue code/cache/THIS memory GitHub sync; no production/trading activation.
+checkout/main/session and shared memory. R8 native Docker GREEN reused. R9 code
+checkpoints 96e808ee,702bc008,3577a92e pushed; THIS memory and router manifest were
+verified byte-identical on origin/sync-state. Router auto_deploy=false until user
+explicitly says home/connected; code/cache/memory sync continues.
+Latest focused integration after the four audit corrections: 258 passed,
+focused-after-review.xml +15 source/test hashes; Ruff/mypy PASS on13 files. Fixed
+RK46 whole ADD risk, signed-X/G9 split loss/funding increments, non-terminating
+inverse money and published K baseline;13 new family regressions pass.
+Current next: actual binding fixtures for book caps, budget caps and execution caps
+in three assigned test files, then142 pinned mutants and full R9 Docker gate.
+New paying-pool defect: undispatched same-pool margin was ignored by evaluator
+but caught by verifier; root applied exact Fraction subtraction, targeted controls
+pending. Prior258 receipt predates that change. R9 NOT DONE; no mutation/full gate
+acceptance claimed. Native architecture291 pass/1 Windows pywin32 lock-closure
+failure. SI1 coin golden/virtual settlement producer and R11 integration debt stay
+explicit. Read latest HANDOFF and reuse completed R8 evidence.
 
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
 index and linked notes, never a separate provider memory.

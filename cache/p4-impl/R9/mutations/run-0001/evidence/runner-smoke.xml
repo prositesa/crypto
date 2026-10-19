@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.347" timestamp="2026-10-19T12:17:37.921004+03:00" hostname="NAJI"><testcase classname="" name="tests.unit.risk.test_engine_rules" time="0.000"><error message="collection failure">tests\unit\risk\test_engine_rules.py:458: in &lt;module&gt;
+    ("max_net_exposure_fraction", RiskCode.LIMIT_NET_EXPOSURE),
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: type object 'RiskCode' has no attribute 'LIMIT_NET_EXPOSURE'. Did you mean: 'LIMIT_ACCOUNT_EXPOSURE'?</error></testcase></testsuite></testsuites>

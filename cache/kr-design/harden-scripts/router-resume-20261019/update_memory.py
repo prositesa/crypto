@@ -6,33 +6,50 @@ import os
 MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. User is HOME/CONNECTED
-and says start with router; the old pause is superseded. R10 draft untouched at54237583;
-R8/R9 accepted receipts reused. Router four-file recorder group deployed successfully
-through sync_state.py deploy --yes at12:25UTC; all9 manifest hashes match and final
-dryrun has nothing to deploy. Linux offline153venues+199recorder behavior tests PASS,
-no skips; router selftests22/14/14/14PASS. Main tape +4XV processes hold own locks,
-all4venues pass13names/produce tops. Kraken trades/tickers grow; healthy existing
-RC-KR2 was not restarted and bulk archive remains incomplete. Public collection only,
-private Kraken NOT_CONNECTED. /data ext4 NVMe755.73GB available; on-disk reserved
-block count unverified because tune2fs absent (statvfs excludes50.03GB).
-EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/ and docs/HANDOFF.md.
-RC-KR4 NOT accepted: preparing fresh captured13symbol replay harness for actual arm64,
-10min traffic/first24h lag still pending. Initial Binance loop_p99 max20.265ms retained,
-never labelled GREEN. auto_deploy=false during harness staging. NEXT finish reviewed
-offline replay artifacts, deploy only through synchronizer, run real rate120s/venue,
-record honest result/first10min traffic. Then exact R10 fixture/gate diagnostics from
-saved pause; do not repeat R8/R9 or create any checkout/lane/provider memory.
+and says start with router; old pause superseded. R8/R9 accepted receipts reused.
+Router four original recorder files deployed12:25UTC only through sync deploy; Linux
+153venues+199recorder behavior PASS, router selftests22/14/14/14PASS. All4venues13names
+produce nonzero tops; first10min traffic verified60200/39826/38300/22661rows. Healthy
+RC-KR2 archive unchanged/running, bulk incomplete. Public data, private NOT_CONNECTED.
+Replay tool+plain11.7MB actual13symbol capture deployed; exact source/blob/oldmemory
+proved in GitHub sync-state39eee73e. Gzip excluded by existing suffix rule, so plain
+JSON used without changing filters. First frame-check schema1 mistake refused/rolled
+back safely, corrected to real schema2, deployment PASS; source4 unaffected.
+Original actual arm64 run-0001 complete, retained exit1/RED: Binance360k/Bybit360k/
+Kraken720k scoped PASS; OKX3094 real subscribe ACKs falsely counted as data. Precise
+harness audit fix ee83c797 deployed after focused controls; only OKX run-0002 rerun:
+360k/120.000298s,0.242749core,p991.439135ms PASS. Original RED never relabelled.
+LIVE unflagged Binance43.499ms/Kraken20.541ms fail20ms rule. PLAN REQUIRES Kraken
+BTC+ETH/other11 split before60day clock; scoped PASS does not cancel live failure.
+Split source3files ONLY in router-resume/split-work shadow, under reviewer/tests;
+production still old5processes. Shared legacy gate/own locks, distinct files/summaries,
+one FX owner, scoped gaps and legacy-tail continuity being verified. Separate
+split-replay-work prepares simultaneous2workers/global720k/120s, aggregate6000/s.
+No canonical split replacement yet; auto_deploy=false during unfinished review.
+NEXT finish split tests/review, stage dependent group with last-only bootstrap restart,
+prove unrelated tape.sync-prev older1800s, sync deploy/selftests/hash/runtime/splitreplay,
+restore normal restarts after success. Keep24h/live acceptance and Binance diagnosis open.
+R10 fixture-only checkpoint ed4a33f8 pushed:3testfiles repaired,42+45 focused PASS
+(separate retained receipts), Ruff/format/mypy PASS; prod unchanged, R10 NOT accepted.
+Remaining R10: independent global withdrawal/continuous TradFi horizon, retimed fixture
+and replay/determinism/contracts/mutations/fullDocker. Reuse R8/R9; no new checkout/lane.
+EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
+and docs/HANDOFF.md. /data ext4 NVMe755GB available; tune2fs absent/reserved count
+unverified, statvfs excludes50.03GB. Same existing memory/sync-state mapping only.
 
 """
 
 def update(path: Path, marker: str) -> None:
     original = path.read_bytes()
     text=original.decode("utf-8")
-    if NOTE.splitlines()[0] in text:
-        print(f"already current: {path.name}")
-        return
     assert marker in text
-    text=text.replace(marker,NOTE+marker,1)
+    header=NOTE.splitlines()[0]
+    if header in text:
+        start=text.index(header)
+        end=text.index(marker,start)
+        text=text[:start]+NOTE+text[end:]
+    else:
+        text=text.replace(marker,NOTE+marker,1)
     tmp=path.with_name(path.name+".router-update.tmp")
     tmp.write_text(text,encoding="utf-8")
     if path.read_bytes()!=original:

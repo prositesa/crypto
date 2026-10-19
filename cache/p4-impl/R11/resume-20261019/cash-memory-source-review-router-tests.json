@@ -1,0 +1,95 @@
+{
+  "status": "AWAITING_ROOT_COHERENT_CANDIDATE_NOT_SOURCE_CLEARANCE",
+  "owner": "/root/router_tests",
+  "scope": "Independent cache/source-read only; no edits/runs",
+  "contract_pins": {
+    "cash-memory-root-adoption.json": {
+      "sha256": "859d7bf6024b075842444d7701490b90d25622225556ca22dcb3c9bd0c6c7c50",
+      "bytes": 2456
+    },
+    "cash-memory-integration-api.json": {
+      "sha256": "09418d1ec6027fdb56fe32958154d46b38733974a1561467b55129ff3229d774",
+      "bytes": 24012
+    },
+    "cash-publication-contract.json": {
+      "sha256": "8ba8bc1312015a97bb58c0f3620ac0c24ff65b8798bc81ef7a77aad5bd52d41b",
+      "bytes": 18982
+    },
+    "cash-publication-api-amendments.json": {
+      "sha256": "bea4e26f33d0de89ed79c6d2c46a85c861592134a23e40c7990d08bdbbb9d68f",
+      "bytes": 2530
+    }
+  },
+  "checks": [
+    [
+      "C01",
+      "Every novel ENTRY/ADD derives internally after full binding; no optional field/flag/alternate commit"
+    ],
+    [
+      "C02",
+      "Actual positive prior proof binds private root receipt, independent context index, final record bytes/hash and actual committed afterstamp; full original item spec matches"
+    ],
+    [
+      "C03",
+      "Every positive item validated; initial/unproven samebook hold closes entry regardless of payingpool; zero is not fabricated release"
+    ],
+    [
+      "C04",
+      "All-positive full financial epoch equality before samepool filtering; arrays+timestamps+BookTerms+release exact"
+    ],
+    [
+      "C05",
+      "Fraction(rawA) >=sum(full originalH once perpositive samepool item)+newH; no IM+H/accountoverlay/proration"
+    ],
+    [
+      "C06",
+      "Private full cash and original contexts retained in same root; all public cash graphs/views detached"
+    ],
+    [
+      "C07",
+      "Prepared refusal has no executable answer/spec and no audit/state/H1/context/receipt/ID publication"
+    ],
+    [
+      "C08",
+      "Success AND refusal recheck final duplicate/root/book/head under same lock; concurrent original commit beats prepared refusal"
+    ],
+    [
+      "C09",
+      "Only bounded owned pointer/scalar/index checks+one assignment under lock; no producer/codec/copy/callback/await"
+    ],
+    [
+      "C10",
+      "Fallible public return construction finishes before swap; lost response preserves original commitment"
+    ],
+    [
+      "C11",
+      "Original duplicate before candidate/stamp/budget; historical cash/TTL retained without repricing/renewal"
+    ],
+    [
+      "C12",
+      "Rejected/protection/minimal exits do not require entrycash or projection; nonentry retains prior cash map"
+    ],
+    [
+      "C13",
+      "No caller cash graph or forged hash/summary seeds private owner holds; initial positive seed is unsupported"
+    ],
+    [
+      "C14",
+      "Book/segment/pool identity exact and full original spec survives; fullcash while retainedunitspositive including partial/terminal/UNKNOWN/conflict"
+    ],
+    [
+      "C15",
+      "Current source/clock freshness remains explicitly missing; captured-source budget not runtime admission/dispatch/durability"
+    ],
+    [
+      "C16",
+      "Old domain schemas/records/seals/sourceage/economics unchanged; no fake cash refusal v2answer or countdisplayfix"
+    ]
+  ],
+  "execution": {
+    "tests": 0,
+    "product_calls": 0,
+    "git_sync_router": 0,
+    "tracked_edits": 0
+  }
+}

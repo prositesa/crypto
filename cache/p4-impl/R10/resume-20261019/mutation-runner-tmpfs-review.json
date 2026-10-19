@@ -1,0 +1,326 @@
+{
+  "schema": "r10-mutation-tmpfs-independent-review-v1",
+  "reviewer": "/root/venues_review",
+  "date": "2026-10-19",
+  "status": "CLOSED_NO_BLOCKER_FOR_NEW_BUNDLE_PREPARATION",
+  "failure_class": "INFRA_PRIVATE_SNAPSHOT_PREPARATION",
+  "tests_executed_by_reviewer": 0,
+  "containers_executed_by_reviewer": 0,
+  "baseline_groups_executed_in_failed_run": 0,
+  "mutants_executed_in_failed_run": 0,
+  "proof_of_no_execution": "Traceback inner67 occurs before report initialization, setup and all subprocess baseline/mutant launch code.",
+  "evidence": {
+    "inventory_count": 896,
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "user": "1000:1000",
+    "network": "none",
+    "pull": "never",
+    "container_exit": 1,
+    "timed_out": false,
+    "inner_report_present": false,
+    "canonical_unchanged": true,
+    "canonical_write_operations": 0,
+    "trace": "PermissionError EACCES /work/.claude at r10_mutations_inner.py:67 target.parent.mkdir.",
+    "measured_mount_root_uid_gid_mode": {
+      "original": {
+        "euid": 1000,
+        "egid": 1000,
+        "paths": [
+          {
+            "path": "/work",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o755",
+            "write_ok": false,
+            "error": "PermissionError: [Errno 13] Permission denied: '/work/r10-owned-permission-probe'"
+          },
+          {
+            "path": "/scratch",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o755",
+            "write_ok": false,
+            "error": "PermissionError: [Errno 13] Permission denied: '/scratch/r10-owned-permission-probe'"
+          },
+          {
+            "path": "/tmp",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          }
+        ]
+      },
+      "explicit1777": {
+        "euid": 1000,
+        "egid": 1000,
+        "paths": [
+          {
+            "path": "/work",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          },
+          {
+            "path": "/scratch",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          },
+          {
+            "path": "/tmp",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          }
+        ]
+      }
+    },
+    "mechanism_limit": "Original run had no stat; later actual isolated probe proves work/scratch root0755 deniesUID1000, explicit1777 all roots writable without UID/GID change. Exact kernel reason for preserving original root0755 need not be assumed."
+  },
+  "source_hashes": {
+    "scripts/linux_gate.py": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+    ".cache\\p4-impl\\R10\\resume-20261019\\run_r10_mutations.py": "af9f4a3476a4ae276b369a600d24b522c13ca33d46cc30715ffde01334ba7001",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-execution-bundles\\bundle-0001\\bundle.json": "e328f9de11da51acf8ee7172c8f305692475c222660f2989e875d9e7acfb6d9e",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0001\\request.json": "b03181ae855b2fb9a5bd7f9dc1a490ccafbe1253c19ba2e73982b57d8212fba4",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0001\\container.log": "c1898eb35b392d68624776904686dc764ce820fbdbc026338a6ca08d32a671fd",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0001\\host-receipt.json": "3e301c727e44dfd6327bd15ca10b694c1af62cb464328abb01c45b766a07a9c6",
+    ".cache\\p4-impl\\R10\\resume-20261019\\tmpfs-permission-probe.json": "ce959c13cadcb7a6d68448c28b5f413c479b2fbf7dffcda63b8a1a96c7251409"
+  },
+  "bundle0001_harness_sha256": {
+    "catalogue.json": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc",
+    "r10_mutation_exec_common.py": "ce6680a69239ca2285c1a0934820f70de7daaa6de720ec4d263573275be405d4",
+    "r10_mutation_pytest.py": "cb6bc21a2d3d53e3a3c4a267b39f55bcae1adc6d7df9507ad571e540ce77c2d5",
+    "r10_mutations_inner.py": "e0be445df5232c9fcdfa78f13d404334c8811daf1794a2cef5d52e38d9d8f32d",
+    "r9_classifier.py": "46e658571881bff56b1313c3c42747bb073d8fe91a25e81b27d0e3f828320a5a",
+    "run_r10_mutations.py": "1854c7c7eb086a2e504791a58c2efe95c50c5366439d7d58c299f192f6d2acf8"
+  },
+  "bundle0001_harness_still_matches_manifest": {
+    "catalogue.json": true,
+    "r10_mutation_exec_common.py": true,
+    "r10_mutation_pytest.py": true,
+    "r10_mutations_inner.py": true,
+    "r9_classifier.py": true,
+    "run_r10_mutations.py": true
+  },
+  "reviewed_delta": {
+    "owner": "/root",
+    "only_file": ".cache\\p4-impl\\R10\\resume-20261019\\run_r10_mutations.py",
+    "kind": "Function-local WritableTmpfs(gate.Mount) overriding option to append ,tmpfs-mode=1777.",
+    "call_sites": [
+      "/work",
+      "/scratch",
+      "/tmp"
+    ],
+    "expected_mount_values": [
+      "type=tmpfs,target=/work,tmpfs-mode=1777",
+      "type=tmpfs,target=/scratch,tmpfs-mode=1777",
+      "type=tmpfs,target=/tmp,tmpfs-mode=1777"
+    ],
+    "preserved": [
+      "canonical gate API/serializer",
+      "UID1000:1000",
+      "networknone",
+      "pullnever",
+      "memory4g",
+      "src and harness readonly",
+      "evidence-only writable host bind",
+      "inner/common/pytest/classifier/catalogue",
+      "baseline-first and exact inventories",
+      "process timeout cleanup",
+      "source-only import proof",
+      "restoration/canonical invariance"
+    ],
+    "does_not_do": [
+      "root process",
+      "privileged/capabilities",
+      "chown bootstrap",
+      "fake target/source option injection",
+      "canonical source write",
+      "bundle0001 mutation",
+      "test change",
+      "new resource threshold"
+    ]
+  },
+  "compatibility": {
+    "gate_refs": [
+      "scripts/linux_gate.py:299",
+      "scripts/linux_gate.py:319",
+      "scripts/linux_gate.py:332",
+      "scripts/linux_gate.py:117"
+    ],
+    "primary_source": "https://docs.docker.com/engine/storage/tmpfs/",
+    "read_claim": "Docker --mount type=tmpfs supports tmpfs-mode; uid/gid documented for different --tmpfs syntax.",
+    "runtime_compatibility_accepted": "Exact tmpfs mode/user/image permission issue closed by root probe only; full runner remains unexecuted after repair."
+  },
+  "required_probe": {
+    "owner": "/root",
+    "before": "prepare bundle0002; no baselines/mutants before independent repair review/probe.",
+    "same": [
+      "immutable actual image",
+      "UID1000:1000",
+      "offline networknone",
+      "exact subclass-generated mounts",
+      "readonly source and harness"
+    ],
+    "record": [
+      "argv",
+      "image identity",
+      "uid/gid",
+      "root stat uid/gid/mode each tmpfs",
+      "exclusive file create/write/read/unlink each tmpfs",
+      "evidence bind writability",
+      "readonly source/harness mount flags",
+      "bounded exit/timeout",
+      "canonical invariance"
+    ],
+    "no_probe_executed_by_reviewer": true,
+    "completed": true,
+    "unprobed_not_blocking_for_mode_delta": [
+      "project/harness readonly binds and evidence write bind unchanged by delta; isolated probe intentionally does not mount them"
+    ]
+  },
+  "immutable_next_step": "Preserve run0001/bundle0001. New prepare bundle0002 pins repaired host; execute its own exact host bytes with same catalogue/selectors. Successful mount probe is not test/mutation/R10 acceptance.",
+  "remaining_code_review_blockers": [],
+  "r10_accepted": false,
+  "review_md_sha256": "099e6b6386bb3657502adcfa01163ed63481fb7956462810df847e3229f8e1e6",
+  "actual_root_probe": {
+    "sha256": "ce959c13cadcb7a6d68448c28b5f413c479b2fbf7dffcda63b8a1a96c7251409",
+    "owner": "/root",
+    "scope": "isolated permission observation only, no project mounts, baselines or mutants",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "exit_codes": [
+      0,
+      0
+    ],
+    "cleanup_exit_codes": [
+      0,
+      0
+    ],
+    "observations": [
+      {
+        "label": "original",
+        "argv": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "crypto-r10-tmpfs-probe-original",
+          "--pull=never",
+          "--network",
+          "none",
+          "--read-only",
+          "--user",
+          "1000:1000",
+          "--memory",
+          "1g",
+          "--workdir",
+          "/work",
+          "--mount",
+          "type=tmpfs,target=/work",
+          "--mount",
+          "type=tmpfs,target=/scratch",
+          "--mount",
+          "type=tmpfs,target=/tmp",
+          "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+          "/opt/venv/bin/python",
+          "-I",
+          "-c",
+          "import json,os,stat\nfrom pathlib import Path\nrows=[]\nfor name in ('/work','/scratch','/tmp'):\n p=Path(name); s=p.stat(); row={'path':name,'uid':s.st_uid,'gid':s.st_gid,'mode':oct(stat.S_IMODE(s.st_mode))}\n try:\n  q=p/'r10-owned-permission-probe'; q.mkdir(); (q/'byte').write_bytes(b'x'); row['write_ok']=(q/'byte').read_bytes()==b'x'; (q/'byte').unlink(); q.rmdir()\n except OSError as error: row.update(write_ok=False,error=type(error).__name__+': '+str(error))\n rows.append(row)\nprint(json.dumps({'euid':os.geteuid(),'egid':os.getegid(),'paths':rows}))\n"
+        ],
+        "observed": {
+          "euid": 1000,
+          "egid": 1000,
+          "paths": [
+            {
+              "path": "/work",
+              "uid": 0,
+              "gid": 0,
+              "mode": "0o755",
+              "write_ok": false,
+              "error": "PermissionError: [Errno 13] Permission denied: '/work/r10-owned-permission-probe'"
+            },
+            {
+              "path": "/scratch",
+              "uid": 0,
+              "gid": 0,
+              "mode": "0o755",
+              "write_ok": false,
+              "error": "PermissionError: [Errno 13] Permission denied: '/scratch/r10-owned-permission-probe'"
+            },
+            {
+              "path": "/tmp",
+              "uid": 0,
+              "gid": 0,
+              "mode": "0o1777",
+              "write_ok": true
+            }
+          ]
+        }
+      },
+      {
+        "label": "explicit1777",
+        "argv": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "crypto-r10-tmpfs-probe-explicit1777",
+          "--pull=never",
+          "--network",
+          "none",
+          "--read-only",
+          "--user",
+          "1000:1000",
+          "--memory",
+          "1g",
+          "--workdir",
+          "/work",
+          "--mount",
+          "type=tmpfs,target=/work,tmpfs-mode=1777",
+          "--mount",
+          "type=tmpfs,target=/scratch,tmpfs-mode=1777",
+          "--mount",
+          "type=tmpfs,target=/tmp,tmpfs-mode=1777",
+          "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+          "/opt/venv/bin/python",
+          "-I",
+          "-c",
+          "import json,os,stat\nfrom pathlib import Path\nrows=[]\nfor name in ('/work','/scratch','/tmp'):\n p=Path(name); s=p.stat(); row={'path':name,'uid':s.st_uid,'gid':s.st_gid,'mode':oct(stat.S_IMODE(s.st_mode))}\n try:\n  q=p/'r10-owned-permission-probe'; q.mkdir(); (q/'byte').write_bytes(b'x'); row['write_ok']=(q/'byte').read_bytes()==b'x'; (q/'byte').unlink(); q.rmdir()\n except OSError as error: row.update(write_ok=False,error=type(error).__name__+': '+str(error))\n rows.append(row)\nprint(json.dumps({'euid':os.geteuid(),'egid':os.getegid(),'paths':rows}))\n"
+        ],
+        "observed": {
+          "euid": 1000,
+          "egid": 1000,
+          "paths": [
+            {
+              "path": "/work",
+              "uid": 0,
+              "gid": 0,
+              "mode": "0o1777",
+              "write_ok": true
+            },
+            {
+              "path": "/scratch",
+              "uid": 0,
+              "gid": 0,
+              "mode": "0o1777",
+              "write_ok": true
+            },
+            {
+              "path": "/tmp",
+              "uid": 0,
+              "gid": 0,
+              "mode": "0o1777",
+              "write_ok": true
+            }
+          ]
+        }
+      }
+    ],
+    "limits": "Permission-only probe uses readonly rootfs,memory1g,no project/evidence/harness mounts. Runner unchangedmemory4g and RO/RWbind flags verified by source read, not this probe.",
+    "baseline_or_mutant_execution": false
+  }
+}

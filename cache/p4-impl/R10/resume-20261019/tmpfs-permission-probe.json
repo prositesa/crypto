@@ -1,0 +1,138 @@
+{
+  "scope": "isolated permission observation only, no project mounts, baselines or mutants",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "observations": [
+    {
+      "label": "original",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "crypto-r10-tmpfs-probe-original",
+        "--pull=never",
+        "--network",
+        "none",
+        "--read-only",
+        "--user",
+        "1000:1000",
+        "--memory",
+        "1g",
+        "--workdir",
+        "/work",
+        "--mount",
+        "type=tmpfs,target=/work",
+        "--mount",
+        "type=tmpfs,target=/scratch",
+        "--mount",
+        "type=tmpfs,target=/tmp",
+        "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "/opt/venv/bin/python",
+        "-I",
+        "-c",
+        "import json,os,stat\nfrom pathlib import Path\nrows=[]\nfor name in ('/work','/scratch','/tmp'):\n p=Path(name); s=p.stat(); row={'path':name,'uid':s.st_uid,'gid':s.st_gid,'mode':oct(stat.S_IMODE(s.st_mode))}\n try:\n  q=p/'r10-owned-permission-probe'; q.mkdir(); (q/'byte').write_bytes(b'x'); row['write_ok']=(q/'byte').read_bytes()==b'x'; (q/'byte').unlink(); q.rmdir()\n except OSError as error: row.update(write_ok=False,error=type(error).__name__+': '+str(error))\n rows.append(row)\nprint(json.dumps({'euid':os.geteuid(),'egid':os.getegid(),'paths':rows}))\n"
+      ],
+      "started": "2026-10-19T16:21:39.804567+00:00",
+      "exit": 0,
+      "stdout": "{\"euid\": 1000, \"egid\": 1000, \"paths\": [{\"path\": \"/work\", \"uid\": 0, \"gid\": 0, \"mode\": \"0o755\", \"write_ok\": false, \"error\": \"PermissionError: [Errno 13] Permission denied: '/work/r10-owned-permission-probe'\"}, {\"path\": \"/scratch\", \"uid\": 0, \"gid\": 0, \"mode\": \"0o755\", \"write_ok\": false, \"error\": \"PermissionError: [Errno 13] Permission denied: '/scratch/r10-owned-permission-probe'\"}, {\"path\": \"/tmp\", \"uid\": 0, \"gid\": 0, \"mode\": \"0o1777\", \"write_ok\": true}]}\n",
+      "stderr": "",
+      "observed": {
+        "euid": 1000,
+        "egid": 1000,
+        "paths": [
+          {
+            "path": "/work",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o755",
+            "write_ok": false,
+            "error": "PermissionError: [Errno 13] Permission denied: '/work/r10-owned-permission-probe'"
+          },
+          {
+            "path": "/scratch",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o755",
+            "write_ok": false,
+            "error": "PermissionError: [Errno 13] Permission denied: '/scratch/r10-owned-permission-probe'"
+          },
+          {
+            "path": "/tmp",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          }
+        ]
+      },
+      "finished": "2026-10-19T16:21:40.617381+00:00",
+      "cleanup_exit": 0,
+      "cleanup_stderr": ""
+    },
+    {
+      "label": "explicit1777",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "crypto-r10-tmpfs-probe-explicit1777",
+        "--pull=never",
+        "--network",
+        "none",
+        "--read-only",
+        "--user",
+        "1000:1000",
+        "--memory",
+        "1g",
+        "--workdir",
+        "/work",
+        "--mount",
+        "type=tmpfs,target=/work,tmpfs-mode=1777",
+        "--mount",
+        "type=tmpfs,target=/scratch,tmpfs-mode=1777",
+        "--mount",
+        "type=tmpfs,target=/tmp,tmpfs-mode=1777",
+        "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "/opt/venv/bin/python",
+        "-I",
+        "-c",
+        "import json,os,stat\nfrom pathlib import Path\nrows=[]\nfor name in ('/work','/scratch','/tmp'):\n p=Path(name); s=p.stat(); row={'path':name,'uid':s.st_uid,'gid':s.st_gid,'mode':oct(stat.S_IMODE(s.st_mode))}\n try:\n  q=p/'r10-owned-permission-probe'; q.mkdir(); (q/'byte').write_bytes(b'x'); row['write_ok']=(q/'byte').read_bytes()==b'x'; (q/'byte').unlink(); q.rmdir()\n except OSError as error: row.update(write_ok=False,error=type(error).__name__+': '+str(error))\n rows.append(row)\nprint(json.dumps({'euid':os.geteuid(),'egid':os.getegid(),'paths':rows}))\n"
+      ],
+      "started": "2026-10-19T16:21:40.617400+00:00",
+      "exit": 0,
+      "stdout": "{\"euid\": 1000, \"egid\": 1000, \"paths\": [{\"path\": \"/work\", \"uid\": 0, \"gid\": 0, \"mode\": \"0o1777\", \"write_ok\": true}, {\"path\": \"/scratch\", \"uid\": 0, \"gid\": 0, \"mode\": \"0o1777\", \"write_ok\": true}, {\"path\": \"/tmp\", \"uid\": 0, \"gid\": 0, \"mode\": \"0o1777\", \"write_ok\": true}]}\n",
+      "stderr": "",
+      "observed": {
+        "euid": 1000,
+        "egid": 1000,
+        "paths": [
+          {
+            "path": "/work",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          },
+          {
+            "path": "/scratch",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          },
+          {
+            "path": "/tmp",
+            "uid": 0,
+            "gid": 0,
+            "mode": "0o1777",
+            "write_ok": true
+          }
+        ]
+      },
+      "finished": "2026-10-19T16:21:41.445319+00:00",
+      "cleanup_exit": 0,
+      "cleanup_stderr": ""
+    }
+  ]
+}

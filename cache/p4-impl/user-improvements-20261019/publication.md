@@ -2,6 +2,8 @@
 
 Pinned `origin/sync-state` commit `21cd7167d6dae2c3667d4df506e59669bedc9936`. **23/24 requested artifacts exist and match local bytes exactly.** Local read-only Git object inspection; no fetch/sync/ref changes, tests or mutants.
 
+**Incomplete publication:** `cache/p4-impl/user-improvements-20261019/merged-independent-review.json` exists remotely but differs from current local bytes. Local SHA `d0b95e8ebd86fd59b42c6bab2a02a4db1add3e9fb207c9cdea650e9cebc6d314`; pinned remote SHA `5ed7bb49c63acab66a4569729d8732661d79ac8f3e00c5cd84284f8e5e5c86dc` (both5947bytes). Only annex line refs differ: remote280/281/282 versus local283/284/285. All other parsed fields match. Publish the current local review, then recheck this one artifact at a new pin; no audit/source bytes were changed here.
+
 The179 supplied groups remain exact in merged rows, absent36 remains absent, original3 audit hashes match integration/review metadata, original merged-history bytes and errata links remain preserved, and v7 rubric binds catalogue99fec7 with56 runnable rows+2 equivalents. Previous20 payload/memory proofs were not rerun.
 
 | Artifact | Bytes | SHA256 |

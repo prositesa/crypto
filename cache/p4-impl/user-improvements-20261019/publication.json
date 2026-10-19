@@ -322,6 +322,12 @@
   "git_operations": "Local read-only git show/rev-parse against immutable pinned commit; no fetch/sync/tag/ref mutation",
   "merged_history_and_errata_review_links_match": true,
   "merged_requirements_exactly_preserved": true,
+  "mismatch_analysis": {
+    "nature": "Remote independent-review JSON is an earlier same-size version: only three annex line references differ,280/281/282 remotely versus283/284/285 locally; all other parsed fields match. Exact byte publication is still incomplete.",
+    "path": ".cache/p4-impl/user-improvements-20261019/merged-independent-review.json",
+    "required_next_step": "Parent publishes the current local bytes through existing synchronizer; do not overwrite local review with older remote bytes. Recheck only this precise artifact after a new pinned sync-state commit.",
+    "source_artifact_edited_by_this_audit": false
+  },
   "missing_or_mismatched": [
     {
       "bytes_equal": false,
@@ -350,6 +356,7 @@
   "schema": "user-improvements-publication-audit-v1",
   "scope": "Only the24 requested new requirements/audits/history/errata/integration/review/rubrics/catalogue7/control-review receipts. Prior20 payload/memory objects at1a0dd41d were not rechecked.",
   "source_audits_original_hash_links_match": true,
+  "status": "INCOMPLETE_ONE_REFERENCE_ONLY_BYTE_MISMATCH",
   "unprovided_ids": [
     36
   ],

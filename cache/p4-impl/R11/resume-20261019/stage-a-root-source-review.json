@@ -1,0 +1,38 @@
+{
+  "utc": "2026-10-19T22:17:25.754794+00:00",
+  "source_sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+  "bytes": 12115,
+  "scope": "Complete first source and entire final delta read, existing relevant kernel/type validation source read, AST/hash only",
+  "all10_prerequisite_sources_exact": true,
+  "required_dto_fields": {
+    "DecisionBars": [
+      "key",
+      "bars"
+    ],
+    "StageACapture": [
+      "context_bytes",
+      "context_hash",
+      "release_sha256",
+      "record_bytes",
+      "series",
+      "decision_bars",
+      "timeframe",
+      "bar_clock",
+      "method"
+    ]
+  },
+  "actual_public_derive_ast_calls": 1,
+  "review": [
+    "Exact original model class, complete declared keys and private/extra metadata checked before validators can default-repair; RiskMethod exact raw annotations/nativeEWMA preserved and validated rather than regenerated.",
+    "Native finite Decimal copies retain representation for originals; complete output equality uses numeric Decimal equality. Candles enforce public scalar/OHLC/bucket types and preserve negative-quality flags/order.",
+    "Exact InstrumentKey/SeriesCompleteness/CoinSeries/BarClock copies; duplicate reference identities and forged tuple/mapping types fail without normalized keyed data.",
+    "Every supplied used/unused decision bar matches key.symbol and actual decision timeframe. Complete original mapping order/missing/empty/unused rows retained.",
+    "All3actual external anchors verified via public V2 replay; actual method matches stored policy and full derived method; same-evaluation TF and UTC-floor clock association enforced.",
+    "Real public derive_inputs ONCE, comparing COMPLETE typed restored output, including omitted volatility/ATR metadata and full scenario/matrix/stress/method values.",
+    "Source-read empty-data clock-domain concern corrected by public detached BarClock.last_closed(actualTF); missing-original attrs become validation ValueError. No new range/threshold or old kernel behavior changed."
+  ],
+  "source_statics": "Ruff/checkformat/strict no-incremental mypy all exit0; initial static receipts/source stages preserved",
+  "blockers": [],
+  "tests_and_runtime_pending": true,
+  "limits": "Preparatory association only: direct DTO untrusted, actual caller-supplied BarClock not a trusted read/upper-uncertainty proof; governing owner/complete compiler/engine/durability/fullR11 remain unfinished"
+}

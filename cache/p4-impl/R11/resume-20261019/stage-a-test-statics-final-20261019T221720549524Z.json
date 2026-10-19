@@ -1,0 +1,65 @@
+{
+  "format_argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "format",
+    "tests/unit/risk/test_stage_a.py"
+  ],
+  "format_exit": 0,
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_stage_a.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\stage-a-test-statics-final-20261019T221720549524Z-0.log",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_stage_a.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\stage-a-test-statics-final-20261019T221720549524Z-1.log",
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/risk/test_stage_a.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\stage-a-test-statics-final-20261019T221720549524Z-2.log",
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "before": {
+    "tests/unit/risk/test_stage_a.py": "fc75d2c91af4471cc73fbe1992adb8f5e41e7d1d6969d6c830aab4747e17ba29",
+    "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae"
+  },
+  "after": {
+    "tests/unit/risk/test_stage_a.py": "fc75d2c91af4471cc73fbe1992adb8f5e41e7d1d6969d6c830aab4747e17ba29",
+    "src/trader/risk/stage_a.py": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae"
+  },
+  "runtime_tests": 0
+}

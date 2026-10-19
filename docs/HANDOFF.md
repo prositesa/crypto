@@ -23,6 +23,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Copilot follow-up: uploaded CRYPTO-Copilot-check.txt contains ONLY path-not-found Git
+  errors for the old prositesa-crispy-system path; it is NOT a clean-content audit.
+  Latest win-naji machine receipt confirms canonical main c45f75e1 clean (latest notes
+  reached laptop), and now lists TWO replacement worktrees under copilot-worktrees/CRYPTO:
+  copilot-prewarm-animated-barnacle (detached e7457046) and prositesa-redesigned-umbrella
+  (branch of same name, e7457046). Both reported clean for nonignored content. Old name
+  disappeared; do not keep sending fixed stale paths, claim all copies gone, or delete
+  active/recreated worktrees blindly. Use git worktree list --porcelain to discover CURRENT
+  paths and inspect status, unique commits and ignored files. Need Copilot to use the
+  canonical folder rather than repeatedly creating copies; exact UI configuration has
+  not been inspected. User says the temporary review folder was deleted; do not claim
+  its last unproven file was separately inspected/preserved based on that statement.
+  Same task stays paused for consolidation; no product source changes this follow-up.
+
+
 - TRANSCRIPT AUDIT, 2026-10-19: inspected supplied text export of 11 sessions, 2,014
   message blocks (911 user, 1,103 assistant; 463/584 unique by exact text). Deduplicated
   repeated history, separated actual user statements from workflow/agent notifications,

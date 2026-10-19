@@ -32,6 +32,32 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- CHECKPOINT 2026-10-19 14:31UTC, SAME session/claim: Linux/router-only clarification
+  committed2d220b44 and explicitly pushed to origin/main. Read-only actual remote hashes
+  match all12 canonical payloads. Sync's drift5 reflects inventory omissions, not those
+  actual source bytes; do not redeploy unchanged services merely to fill the inventory.
+  Source87 current interval1558.824s has all5XV positive growth/traffic, legacyquiet,
+  CPU .421/.083/.087/.213/.203core and bounded current p99<=17.887ms, PASS for that
+  snapshot only. FULL frozen-end PID ledger retains NINE Binance unflagged20.4–24.111ms
+  through14:20; otherworkers0. Therefore overall live acceptance stays RED. Receipt
+  diagnostics/binance16-full-after-clarification.json versus split-work/runtime/
+  binance16-interval-after-clarification.json explicitly distinguishes their coverage.
+  Local Linux timing of the exact lag reporter's two sorts at40–90k frames took
+  median3.7–17.3ms (largest18.245ms); not ARM/live causal proof. Reporter measures sleep
+  separately from its own compute, so its sorting cannot directly explain its own
+  same-task p99 sample. No guessed fsync/CPU fix or rate/data/limit reduction deployed.
+
+- R10 REVIEWED CHECKPOINT, SAME claim: verifier0bfd20fb/test974e434e, evaluator
+  de2ee1a3/family tests, helper7711231a/replay4edf7fd6 and contracts96c87ec5 independently
+  read-reviewed with no blocker; focused79/34/5/39 receipts + static checks retained.
+  Multiaccount semantic hash normal form is tested; full APPROVED multiaccount record
+  equivalence remains unproved (singleaccount rich approval path is covered). Homogeneous
+  all-wrong session group is a nonblocking additional test suggestion. D6 literal full
+  current-record golden and D7 versioned exact stored-context codec/tests now being built
+  in NEW files only, leaving the seven reviewed files frozen. Actual persistence and
+  producer wiring remain R11; pure full replay is required now. R10 mutations/fullDocker
+  and later tasks remain, no R10 acceptance. Reviews saved in R10/resume-20261019/.
+
 - USER REAFFIRMED Linux/router-only runtime, 2026-10-19: no Windows installer or
   Windows runtime. Phase20 is Linux service deployment/updates plus web setup wizard.
   Fixed misleading active labels in docs/README.md and ARCHITECTURE.md, and the old

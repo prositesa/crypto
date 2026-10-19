@@ -1,0 +1,99 @@
+{
+  "status": "DEPLOYED_RUNTIME_VERIFIED_ACCEPTANCE_PENDING",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/sync_state.py",
+    "deploy",
+    "--yes"
+  ],
+  "exit": 0,
+  "deployed": [
+    "restart_recorder",
+    "start_recorder",
+    "tape_recorder",
+    "xv_tops"
+  ],
+  "final_dry_run": {
+    "exit": 0,
+    "stdout": "deploy: nothing to deploy"
+  },
+  "matched_files_sha256": {
+    "kraken_key_check": "05bfc3b87fbc4b17fc61724e0b08215ef7f34f01a93da1d3d58c030a2c9b5b59",
+    "restart_venues": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+    "start_venues": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+    "venues_enabled": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+    "venues": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+    "restart_recorder": "aae4b17e43ebafed2e0c33ec00daf95f76c690fe80b817f6b1212a93f3518176",
+    "start_recorder": "50aae88d641e0d3e44ed26f94de07c1bbcc455f70b4b2a65d0eba15660071aad",
+    "tape_recorder": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+    "xv_tops": "46b6253f9fb9d96ce8c0cb5a1af0280675322e27ec53c104973e24ba2f3a3859"
+  },
+  "linux_behavior_tests": {
+    "venues": 153,
+    "recorder": 199,
+    "skips": 0
+  },
+  "router_selftests": {
+    "key_check": 22,
+    "venues": 14,
+    "tape": 14,
+    "xv": 14
+  },
+  "live_processes": {
+    "/data/tape/.lock": {
+      "exists": true,
+      "holders": [
+        10726
+      ],
+      "pid": 10726
+    },
+    "/data/tape/.xv-binance.lock": {
+      "exists": true,
+      "holders": [
+        10741
+      ],
+      "pid": 10741
+    },
+    "/data/tape/.xv-bybit.lock": {
+      "exists": true,
+      "holders": [
+        10755
+      ],
+      "pid": 10755
+    },
+    "/data/tape/.xv-kraken.lock": {
+      "exists": true,
+      "holders": [
+        10770
+      ],
+      "pid": 10770
+    },
+    "/data/tape/.xv-okx.lock": {
+      "exists": true,
+      "holders": [
+        10763
+      ],
+      "pid": 10763
+    }
+  },
+  "evidence": [
+    "before/snapshot.json",
+    "after/snapshot.json",
+    "before-runtime.json",
+    "after-runtime.json",
+    "tests/results.json",
+    "initial-growth.json",
+    "venues-runtime-health.json"
+  ],
+  "remaining": [
+    "captured-frame replay on arm64",
+    "first10min traffic all4 nonzero",
+    "first24h lag assessment",
+    "tune2fs unavailable; on-disk reservation count unverified"
+  ],
+  "initial_live_p99_exception_ms": {
+    "binance": 20.265
+  },
+  "r10": "preserved unchanged; resume after router verification"
+}

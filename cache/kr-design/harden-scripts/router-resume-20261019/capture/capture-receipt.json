@@ -1,0 +1,404 @@
+{
+  "remote_script_sha256": "75f151425f6503f36b9b9406e2d96df45890f616210a7c4231cd65ba8e8b8c34",
+  "ssh_argv": [
+    "ssh",
+    "-T",
+    "-i",
+    "C:/Users/NSDAA/.ssh/trader_vps_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "trader@172.31.0.2",
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "-B",
+    "-u",
+    "-"
+  ],
+  "ssh_exit_code": 0,
+  "meta": {
+    "kind": "capture_meta",
+    "started_at": "2026-10-19T12:28:29.741867+00:00",
+    "ended_at": "2026-10-19T12:28:46.246849+00:00",
+    "router_source": "/data/recorder/xv_tops.py",
+    "router_source_sha256": "46b6253f9fb9d96ce8c0cb5a1af0280675322e27ec53c104973e24ba2f3a3859",
+    "websockets_version": "17.2",
+    "name_table": {
+      "BTC": {
+        "binance": "BTCUSDT",
+        "bybit": "BTCUSDT",
+        "okx": "BTC-USDT-SWAP",
+        "kraken": "PF_XBTUSD"
+      },
+      "ETH": {
+        "binance": "ETHUSDT",
+        "bybit": "ETHUSDT",
+        "okx": "ETH-USDT-SWAP",
+        "kraken": "PF_ETHUSD"
+      },
+      "ZEC": {
+        "binance": "ZECUSDT",
+        "bybit": "ZECUSDT",
+        "okx": "ZEC-USDT-SWAP",
+        "kraken": "PF_ZECUSD"
+      },
+      "SOL": {
+        "binance": "SOLUSDT",
+        "bybit": "SOLUSDT",
+        "okx": "SOL-USDT-SWAP",
+        "kraken": "PF_SOLUSD"
+      },
+      "XRP": {
+        "binance": "XRPUSDT",
+        "bybit": "XRPUSDT",
+        "okx": "XRP-USDT-SWAP",
+        "kraken": "PF_XRPUSD"
+      },
+      "NEAR": {
+        "binance": "NEARUSDT",
+        "bybit": "NEARUSDT",
+        "okx": "NEAR-USDT-SWAP",
+        "kraken": "PF_NEARUSD"
+      },
+      "HYPE": {
+        "binance": "HYPEUSDT",
+        "bybit": "HYPEUSDT",
+        "okx": "HYPE-USDT-SWAP",
+        "kraken": "PF_HYPEUSD"
+      },
+      "DOGE": {
+        "binance": "DOGEUSDT",
+        "bybit": "DOGEUSDT",
+        "okx": "DOGE-USDT-SWAP",
+        "kraken": "PF_DOGEUSD"
+      },
+      "STRK": {
+        "binance": "STRKUSDT",
+        "bybit": "STRKUSDT",
+        "okx": "STRK-USDT-SWAP",
+        "kraken": "PF_STRKUSD"
+      },
+      "LINK": {
+        "binance": "LINKUSDT",
+        "bybit": "LINKUSDT",
+        "okx": "LINK-USDT-SWAP",
+        "kraken": "PF_LINKUSD"
+      },
+      "BNB": {
+        "binance": "BNBUSDT",
+        "bybit": "BNBUSDT",
+        "okx": "BNB-USDT-SWAP",
+        "kraken": "PF_BNBUSD"
+      },
+      "TAO": {
+        "binance": "TAOUSDT",
+        "bybit": "TAOUSDT",
+        "okx": "TAO-USDT-SWAP",
+        "kraken": "PF_TAOUSD"
+      },
+      "ADA": {
+        "binance": "ADAUSDT",
+        "bybit": "ADAUSDT",
+        "okx": "ADA-USDT-SWAP",
+        "kraken": "PF_ADAUSD"
+      }
+    },
+    "no_router_file_writes": true,
+    "compression": null,
+    "venues": [
+      {
+        "venue": "binance",
+        "symbols": [
+          "ADAUSDT",
+          "BNBUSDT",
+          "BTCUSDT",
+          "DOGEUSDT",
+          "ETHUSDT",
+          "HYPEUSDT",
+          "LINKUSDT",
+          "NEARUSDT",
+          "SOLUSDT",
+          "STRKUSDT",
+          "TAOUSDT",
+          "XRPUSDT",
+          "ZECUSDT"
+        ],
+        "url": "wss://fstream.binance.com/public/stream?streams=adausdt@bookTicker/bnbusdt@bookTicker/btcusdt@bookTicker/dogeusdt@bookTicker/ethusdt@bookTicker/hypeusdt@bookTicker/linkusdt@bookTicker/nearusdt@bookTicker/solusdt@bookTicker/strkusdt@bookTicker/taousdt@bookTicker/xrpusdt@bookTicker/zecusdt@bookTicker",
+        "subscriptions": [],
+        "duration_requested_s": 10.0,
+        "options": {
+          "open_timeout": 12,
+          "close_timeout": 5,
+          "max_size": 4194304,
+          "ping_interval": 20,
+          "ping_timeout": 20,
+          "compression": null
+        },
+        "connect_requested_at": "2026-10-19T12:28:29.742055+00:00",
+        "errors": [],
+        "connected_at": "2026-10-19T12:28:30.534523+00:00",
+        "response_extensions": null,
+        "receive_started_at": "2026-10-19T12:28:30.534549+00:00",
+        "receive_elapsed_s": 10.00073099200381,
+        "receive_ended_at": "2026-10-19T12:28:40.535284+00:00",
+        "frame_count": 13781,
+        "raw_utf8_bytes": 2792545,
+        "receive_frames_per_s": 1377.9992693552845
+      },
+      {
+        "venue": "bybit",
+        "symbols": [
+          "ADAUSDT",
+          "BNBUSDT",
+          "BTCUSDT",
+          "DOGEUSDT",
+          "ETHUSDT",
+          "HYPEUSDT",
+          "LINKUSDT",
+          "NEARUSDT",
+          "SOLUSDT",
+          "STRKUSDT",
+          "TAOUSDT",
+          "XRPUSDT",
+          "ZECUSDT"
+        ],
+        "url": "wss://stream.bybit.com/v5/public/linear",
+        "subscriptions": [
+          "{\"op\":\"subscribe\",\"req_id\":\"xv0\",\"args\":[\"orderbook.1.ADAUSDT\",\"orderbook.1.BNBUSDT\",\"orderbook.1.BTCUSDT\",\"orderbook.1.DOGEUSDT\",\"orderbook.1.ETHUSDT\",\"orderbook.1.HYPEUSDT\",\"orderbook.1.LINKUSDT\",\"orderbook.1.NEARUSDT\",\"orderbook.1.SOLUSDT\",\"orderbook.1.STRKUSDT\"]}",
+          "{\"op\":\"subscribe\",\"req_id\":\"xv1\",\"args\":[\"orderbook.1.TAOUSDT\",\"orderbook.1.XRPUSDT\",\"orderbook.1.ZECUSDT\"]}"
+        ],
+        "duration_requested_s": 10.0,
+        "options": {
+          "open_timeout": 12,
+          "close_timeout": 5,
+          "max_size": 4194304,
+          "ping_interval": 20,
+          "ping_timeout": 20,
+          "compression": null
+        },
+        "connect_requested_at": "2026-10-19T12:28:29.792982+00:00",
+        "errors": [],
+        "connected_at": "2026-10-19T12:28:30.536043+00:00",
+        "response_extensions": null,
+        "receive_started_at": "2026-10-19T12:28:30.536366+00:00",
+        "receive_elapsed_s": 10.000283315981505,
+        "receive_ended_at": "2026-10-19T12:28:40.536650+00:00",
+        "frame_count": 1144,
+        "raw_utf8_bytes": 222065,
+        "receive_frames_per_s": 114.39675895699551
+      },
+      {
+        "venue": "okx",
+        "symbols": [
+          "ADA-USDT-SWAP",
+          "BNB-USDT-SWAP",
+          "BTC-USDT-SWAP",
+          "DOGE-USDT-SWAP",
+          "ETH-USDT-SWAP",
+          "HYPE-USDT-SWAP",
+          "LINK-USDT-SWAP",
+          "NEAR-USDT-SWAP",
+          "SOL-USDT-SWAP",
+          "STRK-USDT-SWAP",
+          "TAO-USDT-SWAP",
+          "XRP-USDT-SWAP",
+          "ZEC-USDT-SWAP"
+        ],
+        "url": "wss://ws.okx.com:443/ws/v5/public",
+        "subscriptions": [
+          "{\"id\":\"xv1\",\"op\":\"subscribe\",\"args\":[{\"channel\":\"bbo-tbt\",\"instId\":\"ADA-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"BNB-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"BTC-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"DOGE-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"ETH-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"HYPE-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"LINK-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"NEAR-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"SOL-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"STRK-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"TAO-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"XRP-USDT-SWAP\"},{\"channel\":\"bbo-tbt\",\"instId\":\"ZEC-USDT-SWAP\"}]}"
+        ],
+        "duration_requested_s": 10.0,
+        "options": {
+          "open_timeout": 12,
+          "close_timeout": 5,
+          "max_size": 4194304,
+          "ping_interval": 20,
+          "ping_timeout": 20,
+          "compression": null
+        },
+        "connect_requested_at": "2026-10-19T12:28:29.821313+00:00",
+        "errors": [],
+        "connected_at": "2026-10-19T12:28:31.240244+00:00",
+        "response_extensions": null,
+        "receive_started_at": "2026-10-19T12:28:31.240432+00:00",
+        "receive_elapsed_s": 10.000294741999824,
+        "receive_ended_at": "2026-10-19T12:28:41.240730+00:00",
+        "frame_count": 1515,
+        "raw_utf8_bytes": 273867,
+        "receive_frames_per_s": 151.49553479031115
+      },
+      {
+        "venue": "kraken",
+        "symbols": [
+          "PF_ADAUSD",
+          "PF_BNBUSD",
+          "PF_DOGEUSD",
+          "PF_ETHUSD",
+          "PF_HYPEUSD",
+          "PF_LINKUSD",
+          "PF_NEARUSD",
+          "PF_SOLUSD",
+          "PF_STRKUSD",
+          "PF_TAOUSD",
+          "PF_XBTUSD",
+          "PF_XRPUSD",
+          "PF_ZECUSD"
+        ],
+        "url": "wss://futures.kraken.com/ws/v1",
+        "subscriptions": [
+          "{\"event\":\"subscribe\",\"feed\":\"heartbeat\"}",
+          "{\"event\":\"subscribe\",\"feed\":\"book\",\"product_ids\":[\"PF_ADAUSD\",\"PF_BNBUSD\",\"PF_DOGEUSD\",\"PF_ETHUSD\",\"PF_HYPEUSD\",\"PF_LINKUSD\",\"PF_NEARUSD\",\"PF_SOLUSD\",\"PF_STRKUSD\",\"PF_TAOUSD\",\"PF_XBTUSD\",\"PF_XRPUSD\",\"PF_ZECUSD\"]}",
+          "{\"event\":\"subscribe\",\"feed\":\"ticker\",\"product_ids\":[\"PF_USDTUSD\"]}"
+        ],
+        "duration_requested_s": 10.0,
+        "options": {
+          "open_timeout": 12,
+          "close_timeout": 5,
+          "max_size": 4194304,
+          "ping_interval": 20,
+          "ping_timeout": 20,
+          "compression": null
+        },
+        "connect_requested_at": "2026-10-19T12:28:29.824020+00:00",
+        "errors": [],
+        "connected_at": "2026-10-19T12:28:30.343578+00:00",
+        "response_extensions": null,
+        "receive_started_at": "2026-10-19T12:28:30.344072+00:00",
+        "receive_elapsed_s": 10.000625339016551,
+        "receive_ended_at": "2026-10-19T12:28:40.344701+00:00",
+        "frame_count": 15528,
+        "raw_utf8_bytes": 2233762,
+        "receive_frames_per_s": 1552.7029034293373
+      }
+    ]
+  },
+  "frame_counts": {
+    "binance": 13781,
+    "bybit": 1144,
+    "okx": 1515,
+    "kraken": 15528
+  },
+  "data_coverage": {
+    "binance": {
+      "ZECUSDT": 2538,
+      "XRPUSDT": 899,
+      "LINKUSDT": 260,
+      "ETHUSDT": 3377,
+      "ADAUSDT": 481,
+      "DOGEUSDT": 724,
+      "NEARUSDT": 536,
+      "STRKUSDT": 158,
+      "BTCUSDT": 2802,
+      "BNBUSDT": 365,
+      "SOLUSDT": 901,
+      "TAOUSDT": 199,
+      "HYPEUSDT": 541
+    },
+    "bybit": {
+      "ADAUSDT": 98,
+      "BNBUSDT": 22,
+      "BTCUSDT": 144,
+      "DOGEUSDT": 73,
+      "ETHUSDT": 173,
+      "HYPEUSDT": 61,
+      "LINKUSDT": 50,
+      "NEARUSDT": 86,
+      "SOLUSDT": 112,
+      "STRKUSDT": 36,
+      "TAOUSDT": 55,
+      "XRPUSDT": 90,
+      "ZECUSDT": 142
+    },
+    "okx": {
+      "ETH-USDT-SWAP": 209,
+      "BNB-USDT-SWAP": 37,
+      "BTC-USDT-SWAP": 300,
+      "NEAR-USDT-SWAP": 118,
+      "ADA-USDT-SWAP": 80,
+      "LINK-USDT-SWAP": 51,
+      "TAO-USDT-SWAP": 40,
+      "SOL-USDT-SWAP": 118,
+      "XRP-USDT-SWAP": 95,
+      "DOGE-USDT-SWAP": 80,
+      "HYPE-USDT-SWAP": 76,
+      "ZEC-USDT-SWAP": 143,
+      "STRK-USDT-SWAP": 155
+    },
+    "kraken": {
+      "PF_STRKUSD": 71,
+      "PF_BNBUSD": 265,
+      "PF_LINKUSD": 236,
+      "PF_ADAUSD": 708,
+      "PF_TAOUSD": 544,
+      "PF_DOGEUSD": 441,
+      "PF_NEARUSD": 1492,
+      "PF_HYPEUSD": 535,
+      "PF_XRPUSD": 553,
+      "PF_ETHUSD": 2695,
+      "PF_ZECUSD": 1833,
+      "PF_SOLUSD": 736,
+      "PF_XBTUSD": 5393
+    }
+  },
+  "snapshots": {
+    "binance": {},
+    "bybit": {
+      "ADAUSDT": 98,
+      "BNBUSDT": 22,
+      "BTCUSDT": 144,
+      "DOGEUSDT": 73,
+      "ETHUSDT": 173,
+      "HYPEUSDT": 61,
+      "LINKUSDT": 50,
+      "NEARUSDT": 86,
+      "SOLUSDT": 112,
+      "STRKUSDT": 36,
+      "TAOUSDT": 55,
+      "XRPUSDT": 90,
+      "ZECUSDT": 142
+    },
+    "okx": {},
+    "kraken": {
+      "PF_STRKUSD": 1,
+      "PF_BNBUSD": 1,
+      "PF_LINKUSD": 1,
+      "PF_ADAUSD": 1,
+      "PF_TAOUSD": 1,
+      "PF_DOGEUSD": 1,
+      "PF_NEARUSD": 1,
+      "PF_HYPEUSD": 1,
+      "PF_XRPUSD": 1,
+      "PF_ETHUSD": 1,
+      "PF_ZECUSD": 1,
+      "PF_SOLUSD": 1,
+      "PF_XBTUSD": 1
+    }
+  },
+  "kraken_seq_gaps": [],
+  "capture_files": {
+    "binance": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\capture\\binance.jsonl",
+      "sha256": "174d4db7b47ca14c97e083ecea256df1e6cc734faf0e6943301dd153c27524d2",
+      "bytes": 4545403
+    },
+    "bybit": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\capture\\bybit.jsonl",
+      "sha256": "bbbb7802eeb2f990730d974e2717033df27221dc6ba03746e3ea212a69fb7978",
+      "bytes": 357059
+    },
+    "okx": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\capture\\okx.jsonl",
+      "sha256": "6f59f2d17262ab1b12449a82720d5a836be2a70002ba8c06ba6ae5215ef5cd7c",
+      "bytes": 458894
+    },
+    "kraken": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\capture\\kraken.jsonl",
+      "sha256": "10fabf9b792324b0eca5e8c43c7dd937147ebf4846cce0f73b17acbc28421b83",
+      "bytes": 3913100
+    }
+  },
+  "stream_sha256": "d99f358036cd6912c214eace8fdcb072ed9d318cb421949651e00975f9521345",
+  "stream_bytes": 10312047
+}

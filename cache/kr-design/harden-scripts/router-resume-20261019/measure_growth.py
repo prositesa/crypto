@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 REMOTE = r'''
-import datetime as dt, json, os, pathlib, subprocess, time
+import datetime as dt, json, os, pathlib, shutil, subprocess, time
 now=time.time_ns()
 day=dt.datetime.now(dt.UTC).date().isoformat()
 result={"at_utc":dt.datetime.now(dt.UTC).isoformat(),"now_ns":now,"day":day,"tapes":{},"logs":{}}
@@ -44,8 +44,10 @@ for venue in ("binance","bybit","okx","kraken"):
 v=os.statvfs("/data")
 result["disk"]={"total":v.f_blocks*v.f_frsize,"available":v.f_bavail*v.f_frsize,
     "free_including_root":v.f_bfree*v.f_frsize,"root_reserved":(v.f_bfree-v.f_bavail)*v.f_frsize}
+tune=shutil.which("tune2fs") or next((p for p in ("/sbin/tune2fs","/usr/sbin/tune2fs") if pathlib.Path(p).is_file()),"tune2fs")
 for argv,name in ((["du","-sk","/data/archive","/data/tape"],"sizes_kib"),
-                  (["tune2fs","-l","/dev/nvme0n1"],"tune2fs")):
+                  (["df","-B1","/data"],"df_bytes"),
+                  ([tune,"-l","/dev/nvme0n1"],"tune2fs")):
     try:
         run=subprocess.run(argv,capture_output=True,text=True,timeout=45)
         if name=="tune2fs":
@@ -71,7 +73,7 @@ def main() -> int:
     dest=ROOT/(label+"-growth.json")
     if dest.exists(): raise ValueError("receipt exists")
     dest.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-    summary={"at_utc":result["at_utc"],"disk":result["disk"],"tune2fs":result["tune2fs"],"sizes_kib":result["sizes_kib"],
+    summary={"at_utc":result["at_utc"],"disk":result["disk"],"tune2fs":result["tune2fs"],"sizes_kib":result["sizes_kib"],"df_bytes":result["df_bytes"],
              "tapes":{k:{kk:vv for kk,vv in v.items() if kk not in {"last_lag","symbols"}} for k,v in result["tapes"].items()},
              "logs":result["logs"]}
     print(json.dumps(summary,indent=2,sort_keys=True))

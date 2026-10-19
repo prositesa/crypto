@@ -2,6 +2,7 @@
 import asyncio
 import importlib.util
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -15,7 +16,8 @@ REPO = HERE.parents[4]
 sys.path.insert(0, str(REPO / ".cache/recorder/tests/stub"))
 import websockets
 websockets.__version__ = "17.2"  # existing test stub deliberately has no package version
-tempfile.tempdir = str(HERE)
+if os.name == "nt":
+    tempfile.tempdir = str(HERE)
 spec = importlib.util.spec_from_file_location("replay_tested", HERE / "xv_replay.py")
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)

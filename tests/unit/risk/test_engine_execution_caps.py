@@ -11,6 +11,7 @@ from math import gcd, lcm
 
 import pytest
 
+from tests.safebox import samples
 from tests.unit.risk.family_support import LONG, SHORT, FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import (
     LVA_ID,
@@ -25,10 +26,20 @@ from tests.unit.risk.support import make_limits
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
-from trader_domain.guard_wire import PermissionState, VenueSwitch, VenueSwitchState
+from trader_domain.guard_wire import GuardFacts, VenueGuardFacts, decode
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import evaluate
-from trader_domain.risk_inputs import BracketSource, LiveAuthorization, PriceImpact, VolumeSample
+from trader_domain.risk_evaluate import evaluate, evaluate_gates
+from trader_domain.risk_inputs import (
+    BracketSource,
+    CanarySource,
+    GuardOrigin,
+    GuardSource,
+    LiveAuthorization,
+    PriceImpact,
+    VenueActivationFacts,
+    VenueStateName,
+    VolumeSample,
+)
 from trader_domain.risk_intent import LiveStage, OrderKind, RiskBook, TradeIntent
 from trader_domain.risk_limits import LimitSetStatus
 from trader_domain.risk_ports import GateAnswer
@@ -36,6 +47,7 @@ from trader_domain.risk_state import RiskState
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import VenueId
+from trader_safebox import wire
 
 D = Decimal
 
@@ -222,21 +234,52 @@ def _live_stage_case(stage: LiveStage, reference: Decimal | None) -> FamilyCase:
     table = inputs.brackets[0].model_copy(
         update={"source": BracketSource.SIGNED_READ, "as_of_utc_ns": NOW_UTC_NS}
     )
-    assert policy.guard is not None
     assert policy.guard_leverage is not None
     assert policy.ceiling is not None
     ceiling_hash = policy.ceiling.sha256
+    # A separate synthetic safe-box client response for this flat LIVE account;
+    # the PAPER virtual producer is not a source of LIVE guard evidence.
     facts = replace(
-        policy.guard.venues[VenueId.BINANCE],
-        unrestored=False,
-        venue_switch=VenueSwitch(state=VenueSwitchState.STARTED, reason=None),
-        withdrawal_permission=PermissionState.OFF,
+        decode(VenueGuardFacts, wire.encode(samples.venue_guard_facts(quiet=True))),
+        equity_guard_usd=D(10000),
+        day_start_equity_usd=D(10000),
+        hwm_nav=D(1),
+        nav_units=D(10000),
+        headroom_daily_usd=D(1000),
+        headroom_drawdown_usd=D(1500),
+        headroom_fast_usd=D(200),
+        funding_reserve_usd=D(0),
+        permission_read_at_ns=NOW_UTC_NS,
+        state_age_ms=0,
+    )
+    snapshot = replace(
+        decode(GuardFacts, wire.encode(samples.guard_facts())),
+        venues={VenueId.BINANCE: facts},
+        headroom_total_usd=D(4000),
+        headroom_fast_total_usd=D(200),
+        open_count=0,
+        human_resumes=(),
+        registered_authorities={},
+        gap_exposure_usd=D(0),
+        headroom_gap_usd=D(4000),
+        release_suspect=None,
+        ceiling_set_sha256=ceiling_hash,
+        consent_id=LVA_ID,
+        facts_seq=1,
+        as_of_ns=NOW_UTC_NS,
     )
     policy = replace(
         policy,
         live_stage=stage,
         reference_equity=reference,
-        guard=replace(policy.guard, live_on=True, halt=False, venues={VenueId.BINANCE: facts}),
+        guard=snapshot,
+        guard_origin=GuardOrigin(
+            book=RiskBook.LIVE,
+            source=GuardSource.SBOX_CLIENT,
+            virtual_account_hash=None,
+            canary_source=CanarySource.SBOX_LAST,
+            canary_other_venues=None,
+        ),
         guard_leverage=policy.guard_leverage.model_copy(
             update={"bracket_sha256": canonical_sha256(table.model_dump())}
         ),
@@ -255,8 +298,16 @@ def _live_stage_case(stage: LiveStage, reference: Decimal | None) -> FamilyCase:
             "venue_operating": (operating,),
             "live_authorization": consent,
             "venue_authorizations": (make_vau(limit_set_hash=ceiling_hash),),
+            "venue_activations": (
+                VenueActivationFacts(
+                    venue_id=VenueId.BINANCE,
+                    state=VenueStateName.ACTIVE,
+                    as_of_utc_ns=NOW_UTC_NS,
+                ),
+            ),
         }
     )
+    assert evaluate_gates(intent, inputs, limits, state, policy).codes == ()
     return intent, inputs, limits, state, derived, policy
 
 

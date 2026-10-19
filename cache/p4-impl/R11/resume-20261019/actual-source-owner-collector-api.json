@@ -246,5 +246,100 @@
     "ENTRY permission",
     "runtime or test acceptance"
   ],
-  "source_pins": {}
+  "source_pins": {
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "5d2520cf38c430dceb486cbc8199192101129e91deb3b3d29c0932bf4ee947f2",
+      "bytes": 26819
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "8ae3c7ae43867d310667cb87a2a0bba6d7f649be6bfee6f1294d94e338e4c3c0",
+      "bytes": 35703
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader_domain/market_quality.py": {
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "bytes": 114026
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "bytes": 44345
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "bytes": 41357
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+      "bytes": 46907
+    },
+    "src/trader_domain/clock_plan.py": {
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+      "bytes": 12752
+    },
+    "src/trader/risk/stage_a.py": {
+      "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+      "bytes": 12115
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader/adapters/paper/__init__.py": {
+      "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+      "bytes": 222
+    },
+    "src/trader/config/settings.py": {
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+      "bytes": 10961
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.md": {
+      "sha256": "df0bd9f0a42a79a6763f4e793509b59b44e52cdd3403329c417855fc413995d1",
+      "bytes": 8006
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": {
+      "sha256": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+      "bytes": 55347
+    },
+    ".cache/p4-impl/R11/resume-20261019/application-design.md": {
+      "sha256": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+      "bytes": 36878
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-plan-api.json": {
+      "sha256": "6579c393e225d29ebfb944d04c667439b340d691fe7cb9a9b1d461cd585bfe43",
+      "bytes": 20047
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-plan-root-adoption.json": {
+      "sha256": "7453ed2c7d961b3cadb8ce0870d1ed712dffa02305ea5ae1d1f3bcbf35e8417d",
+      "bytes": 6215
+    }
+  },
+  "source_read_scope": "Explicit22source/design files; current source bytes pinned, no product imports/test/runtime/Git/router calls. Application design is historical proposal, actual source seams take precedence.",
+  "root_decisions_required": [
+    "Adopt or reject the proposed new producer original-judgment UTC/mono convention; legacy M0+laterU remains unavailable.",
+    "Choose actual owner injection and mandatory governed writer/capture hooks; no mutable Phase3/ClockSync escape.",
+    "Define the concrete private virtual-account ledger producer; independently paired DTOs are not proof of common accounting."
+  ]
 }

@@ -49,6 +49,8 @@ def pins():
 
 
 def jsonable(value):
+    if isinstance(value, bytes):
+        return {"bytes_hex": value.hex()}
     if isinstance(value, Fraction):
         return {"numerator": value.numerator, "denominator": value.denominator}
     if isinstance(value, Decimal):
@@ -291,7 +293,8 @@ def main():
         payload = json.dumps(record, indent=2, default=jsonable)
         if len(payload.encode("utf-8")) > 10 * 1024 * 1024:
             raise RuntimeError("bounded diagnostic receipt unexpectedly exceeds10MiB")
-        OUTPUT.write_text(payload, encoding="utf-8")
+        with OUTPUT.open("xb") as stream:
+            stream.write(payload.encode("utf-8"))
         print(json.dumps({"receipt": str(OUTPUT), "complete": record["complete"], "sources_unchanged": record["sources_unchanged"],
             "arms": [{"available": a["available_source_fact"], "complete": a.get("complete", False), "joint_oracle": a.get("joint_oracle"), "failure": a.get("failure")} for a in record["arms"]]}, indent=2))
     return status

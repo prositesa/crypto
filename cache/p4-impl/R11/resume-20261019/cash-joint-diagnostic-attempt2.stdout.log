@@ -1,0 +1,69 @@
+{
+  "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-joint-diagnostic.json",
+  "complete": false,
+  "sources_unchanged": true,
+  "arms": [
+    {
+      "available": "750",
+      "complete": true,
+      "joint_oracle": {
+        "available": {
+          "numerator": 750,
+          "denominator": 1
+        },
+        "sum_E_leverage1": {
+          "numerator": 7501749,
+          "denominator": 10000
+        },
+        "sum_V": {
+          "numerator": 7501749,
+          "denominator": 10000
+        },
+        "sum_selected_leverage_modeled_cost": {
+          "numerator": 7501749,
+          "denominator": 10000
+        },
+        "first_IM_plus_second_required": {
+          "numerator": 7499249,
+          "denominator": 10000
+        },
+        "both_individually_affordable": true,
+        "legacy_pending_IM_budget_fits": true,
+        "sequential_admission_budget_gap": true,
+        "selected_leverage_model_sum_exceeds": true
+      },
+      "failure": null
+    },
+    {
+      "available": "1000.5",
+      "complete": false,
+      "joint_oracle": {
+        "available": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "sum_E_leverage1": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "sum_V": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "sum_selected_leverage_modeled_cost": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "first_IM_plus_second_required": {
+          "numerator": 4001,
+          "denominator": 4
+        },
+        "both_individually_affordable": true,
+        "legacy_pending_IM_budget_fits": true,
+        "sequential_admission_budget_gap": false,
+        "selected_leverage_model_sum_exceeds": false
+      },
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 207, in _model\n    copied = kind.model_validate_json(value.model_dump_json(warnings=\"error\"))\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 782, in model_validate_json\n    return cls.__pydantic_validator__.validate_json(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        json_data, strict=strict, extra=extra, context=context, by_alias=by_alias, by_name=by_name\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer\nverdict.utilization.11.headroom_after\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value='0E-8', input_type=str]\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-joint-diagnostic.py\", line 271, in main\n    second_commit = repo.commit(two)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 697, in commit\n    candidate, returned = self._prepare(base, unit, request, key, content, expected)\n                          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 731, in _prepare\n    answer = _model(GateAnswer, unit.answer)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 211, in _model\n    raise InvalidCommit(\"invalid nested domain fields\") from exc\ntrader.risk.memory_store.InvalidCommit: invalid nested domain fields\n"
+    }
+  ]
+}

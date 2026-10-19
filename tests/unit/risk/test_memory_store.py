@@ -17,6 +17,7 @@ from tests.unit.risk.gate_support import approved_case
 from tests.unit.risk.input_support import make_fees, make_pool, make_reservation
 from tests.unit.risk.support import TRADE_ID, make_intent
 from trader.risk import memory_store
+from trader.risk.clock_source import OwnedClockConfig
 from trader.risk.memory_store import (
     BookSnapshot,
     Committed,
@@ -30,6 +31,7 @@ from trader.risk.memory_store import (
 )
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import ClockOffsetPolicy, ManualClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_book import RiskScope
@@ -67,6 +69,22 @@ class _ForgedJsonKey(StrEnum):
     SYMBOL = "symbol"
 
 
+class _NoClockProbe:
+    """Captured-budget fixtures never collect new exchange-time evidence."""
+
+    async def server_time_ms(self) -> int:
+        raise AssertionError("this captured-budget fixture must not probe a time source")
+
+
+def _clock_config() -> OwnedClockConfig:
+    return OwnedClockConfig(
+        source=VenueId.BINANCE,
+        policy=ClockOffsetPolicy(),
+        clock=ManualClock(1_700_000_000_000_000_000),
+        time_source=_NoClockProbe(),
+    )
+
+
 def _case(identity: int = 1) -> FamilyCase:
     case = family_case(
         family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100), notional=D(100)
@@ -79,7 +97,9 @@ def _case(identity: int = 1) -> FamilyCase:
 
 def _repo(case: FamilyCase, ledger: ReservationLedger | None = None) -> MemoryRiskRepository:
     return MemoryRiskRepository(
-        states=(case[3],), ledgers=(empty_ledger(case[0].book) if ledger is None else ledger,)
+        states=(case[3],),
+        ledgers=(empty_ledger(case[0].book) if ledger is None else ledger,),
+        clock_config=_clock_config(),
     )
 
 
@@ -488,7 +508,9 @@ def test_self_consistent_genuine_context_for_wrong_local_state_is_refused() -> N
     good = _repo(case)
     assert isinstance(good.commit(_unit(good, case)), Committed)
     latched = case[3].model_copy(update={"day": case[3].day.model_copy(update={"latched": True})})
-    repo = MemoryRiskRepository(states=(latched,), ledgers=(empty_ledger(case[0].book),))
+    repo = MemoryRiskRepository(
+        states=(latched,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+    )
     unit = _unit(repo, case)  # actual approved context is valid for its fresh, wrong pre-state
     with pytest.raises(InvalidCommit, match="local CAS state slot"):
         repo.commit(unit)
@@ -576,7 +598,9 @@ def test_scope_updates_have_matching_records_and_preserve_sibling_history() -> N
         now_ns=case[1].now_utc_ns,
     )
     changed = bybit.model_copy(update={"consecutive_losses": 1})
-    repo = MemoryRiskRepository(states=(case[3], bybit), ledgers=(empty_ledger(case[0].book),))
+    repo = MemoryRiskRepository(
+        states=(case[3], bybit), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+    )
     result = repo.commit(_unit(repo, case, (changed,)))
     assert isinstance(result, Committed)
     states = {state.scope: state for state in _snapshot(repo).states}
@@ -751,6 +775,7 @@ def test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_uncha
     repo = MemoryRiskRepository(
         states=(paper[3], backtest[3]),
         ledgers=(empty_ledger(RiskBook.PAPER), empty_ledger(RiskBook.BACKTEST)),
+        clock_config=_clock_config(),
     )
     first, second = _close(repo, paper), _close(repo, backtest)
     assert isinstance(repo.commit(first), Committed)
@@ -781,7 +806,9 @@ def test_valid_shape_wrong_independent_context_reference_cannot_publish(field: s
 def test_memory_status_is_honest_and_book_queries_require_the_actual_enum() -> None:
     case = _case()
     durable = case[3].model_copy(update={"durable": True, "status": StateStatus.UNRESTORED})
-    repo = MemoryRiskRepository(states=(durable,), ledgers=(empty_ledger(case[0].book),))
+    repo = MemoryRiskRepository(
+        states=(durable,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+    )
     assert repo.is_durable() is False
     assert _snapshot(repo).states[0].status is StateStatus.UNRESTORED
     unsupported = durable.model_copy(update={"status": StateStatus.RESTORED})
@@ -789,7 +816,9 @@ def test_memory_status_is_honest_and_book_queries_require_the_actual_enum() -> N
         plain_object(unsupported)
     )  # schema-valid, unsupported memory authority
     with pytest.raises(InvalidCommit, match="restored durable baseline"):
-        MemoryRiskRepository(states=(unsupported,), ledgers=(empty_ledger(case[0].book),))
+        MemoryRiskRepository(
+            states=(unsupported,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+        )
     with pytest.raises(InvalidCommit, match="exact RiskBook"):
         repo.read(cast("RiskBook", "PAPER"))
     assert repo.read(RiskBook.LIVE) is None

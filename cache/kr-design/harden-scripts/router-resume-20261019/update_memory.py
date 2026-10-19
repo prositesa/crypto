@@ -246,7 +246,8 @@ def update(path: Path, marker: str) -> None:
     else:
         text=text.replace(marker,NOTE+marker,1)
     tmp=path.with_name(path.name+".router-update.tmp")
-    tmp.write_text(text,encoding="utf-8")
+    # Preserve all untouched original bytes, including existing newline sequences.
+    tmp.write_bytes(text.encode("utf-8"))
     if path.read_bytes()!=original:
         tmp.unlink()
         raise RuntimeError(f"concurrent memory edit: {path.name}")

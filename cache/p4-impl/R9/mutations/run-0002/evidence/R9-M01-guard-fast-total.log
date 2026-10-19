@@ -1,0 +1,13 @@
+.................F....................                                   [100%]
+================================== FAILURES ===================================
+____ test_headroom_discrete_counts_canary_and_fast_budget_are_independent _____
+tests\unit\risk\test_ceilings.py:401: in test_headroom_discrete_counts_canary_and_fast_budget_are_independent
+    assert not fence_headroom(replace(case, is_fast=True, fast_total_usd=D(2))).allowed
+E   AssertionError: assert not True
+E    +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=2).allowed
+E    +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=2) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+E    +      where FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')) = replace(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')), is_fast=True, fast_total_usd=Decimal('2'))
+E    +        where Decimal('2') = D(2)
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_ceilings.py::test_headroom_discrete_counts_canary_and_fast_budget_are_independent
+1 failed, 37 passed in 0.34s

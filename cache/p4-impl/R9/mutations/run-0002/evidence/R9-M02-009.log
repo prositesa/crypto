@@ -1,0 +1,14 @@
+.......................................F................................ [ 44%]
+........................................................................ [ 88%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+___ test_setting_hard_leverage_fifty_survives_higher_working_and_venue_caps ___
+tests\unit\risk\test_engine_rules.py:439: in test_setting_hard_leverage_fifty_survives_higher_working_and_venue_caps
+    assert (
+E   AssertionError: assert (<RiskCode.LI...T_LEVERAGE'>,) == ()
+E     
+E     Left contains one more item: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_setting_hard_leverage_fifty_survives_higher_working_and_venue_caps
+1 failed, 162 passed in 4.43s

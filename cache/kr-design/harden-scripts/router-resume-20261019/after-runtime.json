@@ -1,0 +1,64 @@
+{
+  "checks": {
+    "/data/archive/venues.py": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "PASS  constants: VENUES, KRAKEN_API, KRAKEN_SYMBOL_RE, one Kraken worker, stop after 2 refusals, SYNC_BUDGET_S 20 h, reserve 10 % + 20/30/60 GB\nPASS  safe_path takes kraken keys and refuses keys that leave ROOT\nPASS  command line: list, fetch, sync and loop take kraken; other words are refused\nPASS  the three Kraken answer shapes and the four error shapes\nPASS  analytics SECONDS and candle ms are written as ms; pages follow more and more_candles, an empty window steps 2000 buckets\nPASS  funding_1h: one call per symbol per run, ISO times to ms, Kraken's number text kept\nPASS  a 429 with Cloudflare's 1015 page pauses Kraken 600 s with no backoff; a second refusal in a row stops Kraken\nPASS  a refusal writes kraken_rps_cap = 1 (and the refused path) into the archive state, keeping its other keys\nPASS  a later run paces Kraken at 1 request/s after a refusal, even with VENUES_KRAKEN_RPS 2\nPASS  pid line: a lock file holds the pid of its holder alone\nPASS  SYNC_BUDGET_S: a sync pass takes no new file after its budget; a fetch has none\nPASS  reserve guard: no data file below 10 % + 20 GB free, one disk_reserve gap row, resumes above 10 % + 30 GB, daily ERROR below 10 % + 60 GB\nPASS  a unit file is written whole, read back and recorded in the ledger\nPASS  no network request was attempted (an in-memory futures.kraken.com answered)\nSELFTEST: PASS (14 of 14 checks passed; no network was used)\n"
+    },
+    "/data/recorder/tape_recorder.py": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "PASS  websockets is 17.2 (the recorder's pin)\nPASS  the streams: Binance liquidations on /market/ws/!forceOrder@arr, Kraken on ws/v1\nPASS  a finished day is gzipped, read back, and the torn last line cut\nPASS  the reserve guard pauses below 10 % + 20 GB, resumes above + 30 GB, one disk_reserve row\nPASS  no file is deleted by age: 40 days written, 40 days kept\nPASS  the Kraken ready rule: a trade or trade_snapshot closes a gap, the info frame does not\nPASS  a per-product gap only when its trade_snapshot does not reach back to its last trade\nPASS  the hourly listing diff: subscribe new and unsubscribe gone products on the open socket\nPASS  the Kraken trade stream: every message kept, gaps close at the first trade\nPASS  funding snapshots on UTC 300 s plus T - 300, T - 120, T + 30 and T + 120 s\nPASS  settlement times: Binance and Bybit nextFundingTime, OKX fundingTime\nPASS  a Kraken 429 or Cloudflare 1015 stops all of the recorder's Kraken REST for 600 s\nPASS  the live PF_ perpetuals: PF_<X>USD, tradeable, not expired\nPASS  no network request was made\nSELFTEST: PASS (14 of 14 checks passed; no network was used)\n"
+    },
+    "/data/recorder/xv_tops.py": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "PASS  websockets is 17.2 (the recorder's pin)\nPASS  one process per venue: --venue, .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log\nPASS  13 Kraken-floor coins on 4 venues (BTC is PF_XBTUSD)\nPASS  Binance bookTicker on /public/stream, OKX on 443\nPASS  compression=None on every connect; a start gap row, then the first top\nPASS  the heap book: 2,000 best-level removals match a brute-force top\nPASS  a Kraken book seq jump resubscribes that product and writes a seq gap row\nPASS  top rows: the first change at once, the latest merged one when the 100 ms end\nPASS  the reserve guard: below 10 % + 20 GB a disk_reserve gap, above + 30 GB a forced top\nPASS  nothing is deleted by age: days from 2019 on are kept (finished ones gzipped)\nPASS  the 1 s summary: last, max bid, min ask, rows and age per second, and the gap rows\nPASS  a lag row: loop p99 and max, frames, CPU seconds, per-symbol latency p50 and p99\nPASS  a venue with no top row in 10 minutes gets a gap row why silent\nPASS  no network request was made\nSELFTEST: PASS (14 of 14 checks passed; no network was used)\n"
+    },
+    "/home/trader/kraken_key_check.py": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "PASS  WebSocket challenge vector (DOC)\nPASS  Authent = the challenge chain over postData + nonce + endpointPath\nPASS  private key with its padding removed decodes the same\nPASS  a fitting Full Access key and account give READY; the PASTE-BACK block holds no amount\nPASS  a READ_ONLY check key passes\nPASS  General API NO_ACCESS fails\nPASS  [FIXED/32, HOME/32] is NOT READY\nPASS  [FIXED/32, ::/0] is NOT READY\nPASS  an empty IP list is NOT READY even with the legacy field\nPASS  a PnL currency other than USD is a note, still READY\nPASS  wrong permissions, no IP binding and BTC collateral give NOT READY\nPASS  the short signed path form is found and printed\nPASS  the history SHORT form is found and printed\nPASS  every v3/check form refused with accounts 200 is the U-KR-2 line\nPASS  a refused key stops with the fix\nPASS  one nonce refusal is signed again\nPASS  two nonce refusals: NOT READY\nPASS  accepted from another line while bound to the fixed IP only\nPASS  an IPv6 line is NOT READY\nPASS  Unified Wallet on is NOT READY\nPASS  Unified Wallet not shown keeps the confirm line, still READY\nPASS  HTTP 403 is the network edge\nSELFTEST: PASS (22 of 22 checks passed; no network was used)\n"
+    }
+  },
+  "logs": {
+    "/data/archive/venues.out": [],
+    "/data/tape/recorder.log": [
+      "2026-10-17 00:47:06,868 INFO statistics pass: 568 symbols, 20410 new rows, 1590 s",
+      "2026-10-19 12:25:46,946 INFO recorder started (pid 10726)",
+      "2026-10-19 12:25:47,765 INFO kraken: 207 live PF_ perpetuals (207 new, 0 gone)",
+      "2026-10-19 12:25:47,969 INFO um: connected (1 streams)",
+      "2026-10-19 12:25:47,973 INFO kraken/trades: connected",
+      "2026-10-19 12:25:47,975 INFO kraken/trades: extensions None",
+      "2026-10-19 12:25:47,976 INFO kraken/trades: subscribed 207 products (207 on this connection)",
+      "2026-10-19 12:25:48,910 INFO kraken/trades: trade type 'fill' first seen (snapshot:PF_MONUSD)",
+      "2026-10-19 12:25:48,969 INFO kraken/trades: trade type 'partialLiquidation' first seen (snapshot:PF_GOATUSD)",
+      "2026-10-19 12:25:49,135 INFO kraken/trades: trade type 'partial liquidation' first seen (snapshot:PF_CSPRUSD)",
+      "2026-10-19 12:25:49,135 INFO kraken/trades: trade type 'assignment' first seen (snapshot:PF_CSPRUSD)",
+      "2026-10-19 12:25:49,180 INFO cm: connected (30 streams)"
+    ],
+    "/data/tape/xv/binance.log": [
+      "2026-10-19 12:25:49,160 INFO xv tops recorder started (pid 10741, venue binance, 13 coins)",
+      "2026-10-19 12:25:52,767 INFO binance: 13 of 13 names pass the price check (largest deviation 0.09 %)",
+      "2026-10-19 12:25:53,550 INFO binance: connected, 13 symbols, extensions None"
+    ],
+    "/data/tape/xv/bybit.log": [
+      "2026-10-19 12:25:51,226 INFO xv tops recorder started (pid 10755, venue bybit, 13 coins)",
+      "2026-10-19 12:25:52,856 INFO bybit: 13 of 13 names pass the price check (largest deviation 0.07 %)",
+      "2026-10-19 12:25:53,527 INFO bybit: connected, 13 symbols, extensions None"
+    ],
+    "/data/tape/xv/kraken.log": [
+      "2026-10-19 12:25:55,418 INFO xv tops recorder started (pid 10770, venue kraken, 13 coins)",
+      "2026-10-19 12:25:57,828 INFO kraken: 13 of 13 names pass the price check (largest deviation 0.11 %)",
+      "2026-10-19 12:25:58,384 INFO kraken: connected, 13 symbols, extensions None"
+    ],
+    "/data/tape/xv/okx.log": [
+      "2026-10-19 12:25:53,313 INFO xv tops recorder started (pid 10763, venue okx, 13 coins)",
+      "2026-10-19 12:25:55,583 INFO okx: 13 of 13 names pass the price check (largest deviation 0.05 %)",
+      "2026-10-19 12:25:56,862 INFO okx: connected, 13 symbols, extensions None"
+    ]
+  },
+  "mounts": [
+    "/dev/nvme0n1 /data ext4 rw,nosuid,nodev,relatime 0 0"
+  ]
+}

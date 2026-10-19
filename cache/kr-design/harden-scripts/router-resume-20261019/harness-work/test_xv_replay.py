@@ -13,6 +13,9 @@ REPO = HERE.parents[4]
 # The harness replaces receive transport itself. Existing offline websockets stub is sufficient
 # for these pipeline/behavior checks, not evidence of real websocket performance.
 sys.path.insert(0, str(REPO / ".cache/recorder/tests/stub"))
+import websockets
+websockets.__version__ = "17.2"  # existing test stub deliberately has no package version
+tempfile.tempdir = str(HERE)
 spec = importlib.util.spec_from_file_location("replay_tested", HERE / "xv_replay.py")
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)

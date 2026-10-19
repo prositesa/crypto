@@ -1,0 +1,430 @@
+{
+  "at_utc": "2026-10-19T12:26:41.807167+00:00",
+  "day": "2026-10-19",
+  "disk": {
+    "available": 755754786816,
+    "free_including_root": 805781807104,
+    "root_reserved": 50027020288,
+    "total": 983351140352
+  },
+  "logs": {
+    "binance": {
+      "errors": [],
+      "last_lines": [
+        "2026-10-19 12:25:49,160 INFO xv tops recorder started (pid 10741, venue binance, 13 coins)",
+        "2026-10-19 12:25:52,767 INFO binance: 13 of 13 names pass the price check (largest deviation 0.09 %)",
+        "2026-10-19 12:25:53,550 INFO binance: connected, 13 symbols, extensions None"
+      ],
+      "traffic": []
+    },
+    "bybit": {
+      "errors": [],
+      "last_lines": [
+        "2026-10-19 12:25:51,226 INFO xv tops recorder started (pid 10755, venue bybit, 13 coins)",
+        "2026-10-19 12:25:52,856 INFO bybit: 13 of 13 names pass the price check (largest deviation 0.07 %)",
+        "2026-10-19 12:25:53,527 INFO bybit: connected, 13 symbols, extensions None"
+      ],
+      "traffic": []
+    },
+    "kraken": {
+      "errors": [],
+      "last_lines": [
+        "2026-10-19 12:25:55,418 INFO xv tops recorder started (pid 10770, venue kraken, 13 coins)",
+        "2026-10-19 12:25:57,828 INFO kraken: 13 of 13 names pass the price check (largest deviation 0.11 %)",
+        "2026-10-19 12:25:58,384 INFO kraken: connected, 13 symbols, extensions None"
+      ],
+      "traffic": []
+    },
+    "okx": {
+      "errors": [],
+      "last_lines": [
+        "2026-10-19 12:25:53,313 INFO xv tops recorder started (pid 10763, venue okx, 13 coins)",
+        "2026-10-19 12:25:55,583 INFO okx: 13 of 13 names pass the price check (largest deviation 0.05 %)",
+        "2026-10-19 12:25:56,862 INFO okx: connected, 13 symbols, extensions None"
+      ],
+      "traffic": []
+    }
+  },
+  "now_ns": 1792412801807135170,
+  "sizes_kib": {
+    "exit": 0,
+    "stdout": "164701328\t/data/archive\n2287544\t/data/tape"
+  },
+  "tapes": {
+    "kraken/tickers": {
+      "bytes": 132411,
+      "exists": true,
+      "last_lag": null,
+      "loop_p99_max_ms": null,
+      "mtime_ns": 1792412748920854249,
+      "sample_lag_rows": 0,
+      "sample_rows": 1,
+      "sample_top_rows": 0,
+      "symbols": [],
+      "tail_sample_complete": true
+    },
+    "kraken/trades": {
+      "bytes": 3672002,
+      "exists": true,
+      "last_lag": null,
+      "loop_p99_max_ms": null,
+      "mtime_ns": 1792412801720431770,
+      "sample_lag_rows": 0,
+      "sample_rows": 881,
+      "sample_top_rows": 0,
+      "symbols": [],
+      "tail_sample_complete": true
+    },
+    "xv/binance": {
+      "bytes": 806850,
+      "exists": true,
+      "last_lag": {
+        "cpu_s": 1.66,
+        "frames": 10438,
+        "lag": "binance",
+        "loop_max_ms": 56.338,
+        "loop_p99_ms": 4.923,
+        "rt_ns": 1792412799239927018,
+        "symbols": {
+          "ADAUSDT": {
+            "p50": 103.484,
+            "p99": 141.172
+          },
+          "BNBUSDT": {
+            "p50": 103.637,
+            "p99": 124.681
+          },
+          "BTCUSDT": {
+            "p50": 104.023,
+            "p99": 143.004
+          },
+          "DOGEUSDT": {
+            "p50": 103.541,
+            "p99": 133.236
+          },
+          "ETHUSDT": {
+            "p50": 104.198,
+            "p99": 120.556
+          },
+          "HYPEUSDT": {
+            "p50": 103.979,
+            "p99": 142.858
+          },
+          "LINKUSDT": {
+            "p50": 103.898,
+            "p99": 139.5
+          },
+          "NEARUSDT": {
+            "p50": 103.896,
+            "p99": 133.867
+          },
+          "SOLUSDT": {
+            "p50": 105.056,
+            "p99": 143.58
+          },
+          "STRKUSDT": {
+            "p50": 103.513,
+            "p99": 122.989
+          },
+          "TAOUSDT": {
+            "p50": 103.68,
+            "p99": 134.939
+          },
+          "XRPUSDT": {
+            "p50": 103.866,
+            "p99": 128.703
+          },
+          "ZECUSDT": {
+            "p50": 103.747,
+            "p99": 142.914
+          }
+        }
+      },
+      "loop_p99_max_ms": 20.265,
+      "mtime_ns": 1792412801970429770,
+      "sample_lag_rows": 5,
+      "sample_rows": 4870,
+      "sample_top_rows": 4864,
+      "symbols": [
+        "ADAUSDT",
+        "BNBUSDT",
+        "BTCUSDT",
+        "DOGEUSDT",
+        "ETHUSDT",
+        "HYPEUSDT",
+        "LINKUSDT",
+        "NEARUSDT",
+        "SOLUSDT",
+        "STRKUSDT",
+        "TAOUSDT",
+        "XRPUSDT",
+        "ZECUSDT"
+      ],
+      "tail_sample_complete": true
+    },
+    "xv/bybit": {
+      "bytes": 512179,
+      "exists": true,
+      "last_lag": {
+        "cpu_s": 0.37,
+        "frames": 987,
+        "lag": "bybit",
+        "loop_max_ms": 2.227,
+        "loop_p99_ms": 1.908,
+        "rt_ns": 1792412801256407016,
+        "symbols": {
+          "ADAUSDT": {
+            "p50": 63.063,
+            "p99": 68.715
+          },
+          "BNBUSDT": {
+            "p50": 60.76,
+            "p99": 67.776
+          },
+          "BTCUSDT": {
+            "p50": 59.071,
+            "p99": 60.993
+          },
+          "DOGEUSDT": {
+            "p50": 60.818,
+            "p99": 67.818
+          },
+          "ETHUSDT": {
+            "p50": 59.199,
+            "p99": 63.523
+          },
+          "HYPEUSDT": {
+            "p50": 60.634,
+            "p99": 66.266
+          },
+          "LINKUSDT": {
+            "p50": 61.674,
+            "p99": 70.418
+          },
+          "NEARUSDT": {
+            "p50": 61.431,
+            "p99": 67.85
+          },
+          "SOLUSDT": {
+            "p50": 60.707,
+            "p99": 68.435
+          },
+          "STRKUSDT": {
+            "p50": 60.557,
+            "p99": 68.808
+          },
+          "TAOUSDT": {
+            "p50": 61.145,
+            "p99": 67.894
+          },
+          "XRPUSDT": {
+            "p50": 60.526,
+            "p99": 65.871
+          },
+          "ZECUSDT": {
+            "p50": 59.732,
+            "p99": 62.994
+          }
+        }
+      },
+      "loop_p99_max_ms": 2.628,
+      "mtime_ns": 1792412802020429370,
+      "sample_lag_rows": 5,
+      "sample_rows": 3189,
+      "sample_top_rows": 3183,
+      "symbols": [
+        "ADAUSDT",
+        "BNBUSDT",
+        "BTCUSDT",
+        "DOGEUSDT",
+        "ETHUSDT",
+        "HYPEUSDT",
+        "LINKUSDT",
+        "NEARUSDT",
+        "SOLUSDT",
+        "STRKUSDT",
+        "TAOUSDT",
+        "XRPUSDT",
+        "ZECUSDT"
+      ],
+      "tail_sample_complete": true
+    },
+    "xv/kraken": {
+      "bytes": 282574,
+      "exists": true,
+      "last_lag": {
+        "cpu_s": 2.5,
+        "frames": 21168,
+        "lag": "kraken",
+        "loop_max_ms": 91.966,
+        "loop_p99_ms": 3.922,
+        "rt_ns": 1792412795443858926,
+        "symbols": {
+          "PF_ADAUSD": {
+            "p50": 74.719,
+            "p99": 346.125
+          },
+          "PF_BNBUSD": {
+            "p50": 75.065,
+            "p99": 87.371
+          },
+          "PF_DOGEUSD": {
+            "p50": 75.319,
+            "p99": 351.665
+          },
+          "PF_ETHUSD": {
+            "p50": 75.853,
+            "p99": 352.658
+          },
+          "PF_HYPEUSD": {
+            "p50": 74.299,
+            "p99": 349.612
+          },
+          "PF_LINKUSD": {
+            "p50": 75.443,
+            "p99": 351.943
+          },
+          "PF_NEARUSD": {
+            "p50": 74.556,
+            "p99": 175.935
+          },
+          "PF_SOLUSD": {
+            "p50": 75.115,
+            "p99": 352.746
+          },
+          "PF_STRKUSD": {
+            "p50": 74.604,
+            "p99": 78.746
+          },
+          "PF_TAOUSD": {
+            "p50": 74.24,
+            "p99": 346.418
+          },
+          "PF_XBTUSD": {
+            "p50": 76.359,
+            "p99": 353.116
+          },
+          "PF_XRPUSD": {
+            "p50": 77.333,
+            "p99": 345.522
+          },
+          "PF_ZECUSD": {
+            "p50": 74.443,
+            "p99": 351.15
+          }
+        }
+      },
+      "loop_p99_max_ms": 13.055,
+      "mtime_ns": 1792412802180428089,
+      "sample_lag_rows": 4,
+      "sample_rows": 1733,
+      "sample_top_rows": 1722,
+      "symbols": [
+        "PF_ADAUSD",
+        "PF_BNBUSD",
+        "PF_DOGEUSD",
+        "PF_ETHUSD",
+        "PF_HYPEUSD",
+        "PF_LINKUSD",
+        "PF_NEARUSD",
+        "PF_SOLUSD",
+        "PF_STRKUSD",
+        "PF_TAOUSD",
+        "PF_XBTUSD",
+        "PF_XRPUSD",
+        "PF_ZECUSD"
+      ],
+      "tail_sample_complete": true
+    },
+    "xv/okx": {
+      "bytes": 595113,
+      "exists": true,
+      "last_lag": {
+        "cpu_s": 0.54,
+        "frames": 2092,
+        "lag": "okx",
+        "loop_max_ms": 3.564,
+        "loop_p99_ms": 1.653,
+        "rt_ns": 1792412793345585755,
+        "symbols": {
+          "ADA-USDT-SWAP": {
+            "p50": 259.63,
+            "p99": 638.485
+          },
+          "BNB-USDT-SWAP": {
+            "p50": 257.545,
+            "p99": 647.935
+          },
+          "BTC-USDT-SWAP": {
+            "p50": 260.286,
+            "p99": 627.789
+          },
+          "DOGE-USDT-SWAP": {
+            "p50": 259.315,
+            "p99": 611.427
+          },
+          "ETH-USDT-SWAP": {
+            "p50": 260.384,
+            "p99": 633.769
+          },
+          "HYPE-USDT-SWAP": {
+            "p50": 256.114,
+            "p99": 641.329
+          },
+          "LINK-USDT-SWAP": {
+            "p50": 257.342,
+            "p99": 644.129
+          },
+          "NEAR-USDT-SWAP": {
+            "p50": 259.982,
+            "p99": 628.726
+          },
+          "SOL-USDT-SWAP": {
+            "p50": 262.323,
+            "p99": 623.909
+          },
+          "STRK-USDT-SWAP": {
+            "p50": 262.989,
+            "p99": 631.667
+          },
+          "TAO-USDT-SWAP": {
+            "p50": 261.255,
+            "p99": 619.186
+          },
+          "XRP-USDT-SWAP": {
+            "p50": 262.153,
+            "p99": 630.611
+          },
+          "ZEC-USDT-SWAP": {
+            "p50": 259.661,
+            "p99": 628.899
+          }
+        }
+      },
+      "loop_p99_max_ms": 2.093,
+      "mtime_ns": 1792412801980429690,
+      "sample_lag_rows": 4,
+      "sample_rows": 3626,
+      "sample_top_rows": 3621,
+      "symbols": [
+        "ADA-USDT-SWAP",
+        "BNB-USDT-SWAP",
+        "BTC-USDT-SWAP",
+        "DOGE-USDT-SWAP",
+        "ETH-USDT-SWAP",
+        "HYPE-USDT-SWAP",
+        "LINK-USDT-SWAP",
+        "NEAR-USDT-SWAP",
+        "SOL-USDT-SWAP",
+        "STRK-USDT-SWAP",
+        "TAO-USDT-SWAP",
+        "XRP-USDT-SWAP",
+        "ZEC-USDT-SWAP"
+      ],
+      "tail_sample_complete": true
+    }
+  },
+  "tune2fs": {
+    "error": "FileNotFoundError"
+  }
+}

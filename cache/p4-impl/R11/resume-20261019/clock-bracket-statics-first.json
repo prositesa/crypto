@@ -1,0 +1,40 @@
+{
+  "source_sha256": "177d78074f3d9e75da49f4e340ccbff34cd46f9b78829d6cfdab3f0588c592be",
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff check src/trader_domain/clock.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/clock.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --no-incremental src/trader_domain/clock.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "85e2c9",
+        "wall_time_seconds": 0.8201128,
+        "exit_code": 1,
+        "original_token_count": 136,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nline-too-long: Line too long (104 > 100)\n   --> src\\trader_domain\\clock.py:570:101\n    |\n568 |     )\n569 |     selected = min(\n570 |         (index for index, interval in enumerate(intervals) if _interval_covers(interval, first, first)),\n    |                                                                                                     ^^^^\n571 |         key=lambda index: ranks[index],\n572 |         default=None,\n    |\n\nFound 1 error.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "39fb80",
+        "wall_time_seconds": 0.7862716,
+        "exit_code": 1,
+        "original_token_count": 415,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nunformatted: File would be reformatted\n   --> src\\trader_domain\\clock.py:461:40\n    |\n460 |         \"\"\"\n    -         return _project_offset_bracket(\n    -             self, host_utc_ns, monotonic_before_ns, monotonic_after_ns\n    -         )\n461 +         return _project_offset_bracket(self, host_utc_ns, monotonic_before_ns, monotonic_after_ns)\n462 |\n--------------------------------------------------------------------------------\n510 |     try:\n    -         return ClockOffsetSnapshot(\n    -             policy=copied_policy, samples=samples, invalidated=invalidated\n    -         )\n511 +         return ClockOffsetSnapshot(policy=copied_policy, samples=samples, invalidated=invalidated)\n512 |     except AttributeError as exc:\n--------------------------------------------------------------------------------\n528 |         0,\n    -         _offset_ceil_div(\n    -             PPM_DIVISOR * (delta - WALL_CLOCK_ALLOWANCE_NS), PPM_DIVISOR + drift\n    -         ),\n529 +         _offset_ceil_div(PPM_DIVISOR * (delta - WALL_CLOCK_ALLOWANCE_NS), PPM_DIVISOR + drift),\n530 |     )\n--------------------------------------------------------------------------------\n563 |     selected = min(\n    -         (index for index, interval in enumerate(intervals) if _interval_covers(interval, first, first)),\n564 +         (\n565 +             index\n566 +             for index, interval in enumerate(intervals)\n567 +             if _interval_covers(interval, first, first)\n568 +         ),\n569 |         key=lambda index: ranks[index],\n    |\n\n1 file would be reformatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "0c9b38",
+        "wall_time_seconds": 2.4116265,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 1 source file\r\n"
+      }
+    }
+  ]
+}

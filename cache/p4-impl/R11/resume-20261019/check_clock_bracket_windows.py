@@ -123,17 +123,23 @@ raise SystemExit(code)
     receipt["unchanged"] = receipt["after"] == before and pin_path.read_bytes() == pin_bytes
     counts = None
     identities = False
-    if (folder / "tests.xml").is_file() and (folder / "identity.json").is_file():
+    try:
         tree = ET.parse(folder / "tests.xml")
         cases = list(tree.iter("testcase"))
         counts = {"tests": len(cases), **{key: len(tree.findall(".//" + tag)) for key, tag in
                   (("failures", "failure"), ("errors", "error"), ("skipped", "skipped"))}}
         identity = json.loads((folder / "identity.json").read_bytes())
         collection = json.loads((folder / "collection.json").read_bytes())
+        xml_ids = [case.attrib["classname"].replace(".", "/") + ".py::" + case.attrib["name"]
+                   for case in cases]
         identities = (len(set(identity["collected"])) == counts["tests"] > 0
+                      and len(set(xml_ids)) == counts["tests"]
+                      and sorted(xml_ids) == sorted(identity["collected"])
                       and identity["collected"] == collection["collected"]
                       and identity["source_hashes_after"] == expected
                       and identity["pytest_exit"] == 0)
+    except Exception as exc:
+        receipt["proof_error"] = {"type": type(exc).__name__, "message": str(exc)}
     receipt["counts"] = counts
     receipt["identities_complete"] = identities
     passed = bool(done is not None and done.returncode == 0 and receipt["unchanged"] and identities

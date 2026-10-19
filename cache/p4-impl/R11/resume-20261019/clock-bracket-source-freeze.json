@@ -1,0 +1,94 @@
+{
+  "status": "SOURCE_AND_OWN_FILE_STATICS_FROZEN_RUNTIME_NOT_RUN",
+  "source_sha256": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+  "bytes": 45585,
+  "baseline_sha256": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+  "initial_candidate_sha256": "177d78074f3d9e75da49f4e340ccbff34cd46f9b78829d6cfdab3f0588c592be",
+  "initial_candidate_preserved": true,
+  "first_statics": "clock-bracket-statics-first.json",
+  "initial_findings": "One overlong added generator expression and formatting-only; strict mypy passed; initial raw results preserved before formatting",
+  "final_statics": "clock-bracket-statics-final.json",
+  "all_three_final_statics_exit0": true,
+  "all_preexisting_module_ast_unchanged": true,
+  "preexisting_function_segments_byte_identical": {
+    "utc_datetime_from_ns": true,
+    "ns_from_utc_datetime": true,
+    "_detached_offset_sample": true,
+    "_offset_allowance_ns": true,
+    "_sample_cause": true,
+    "_estimate_without_sample": true,
+    "_estimate_from": true,
+    "_project_offset": true,
+    "now_utc_ns": true,
+    "now_utc": true,
+    "monotonic_ns": true,
+    "__init__": true,
+    "advance_ns": true,
+    "step_utc_ns": true,
+    "server_time_ms": true,
+    "_age_covers_resync": true,
+    "__post_init__": true,
+    "max_abs_offset_ns": true,
+    "usable_for_signing": true,
+    "project": true,
+    "note_success": true,
+    "note_failure": true,
+    "report": true,
+    "policy": true,
+    "samples": true,
+    "snapshot": true,
+    "record": true,
+    "invalidate": true,
+    "measure_once": true,
+    "measure_once_async": true,
+    "measure_round": true,
+    "measure_round_async": true,
+    "_probe_start": true,
+    "_probe_finish": true,
+    "_allowance_ns": true,
+    "estimate": true,
+    "corrected_utc_ns": true,
+    "signing_timestamp_ms": true,
+    "server_now_ns": true,
+    "true_offset_ns": true,
+    "host_sleeps": true
+  },
+  "first_to_final_ast_equal_format_only": true,
+  "new_definitions": {
+    "OffsetBracketObservation": {
+      "line": 465,
+      "end_line": 482
+    },
+    "_bracket_snapshot": {
+      "line": 485,
+      "end_line": 513
+    },
+    "_offset_ceil_div": {
+      "line": 516,
+      "end_line": 518
+    },
+    "_sample_usable_interval": {
+      "line": 521,
+      "end_line": 542
+    },
+    "_interval_covers": {
+      "line": 545,
+      "end_line": 546
+    },
+    "_interval_disjoint": {
+      "line": 549,
+      "end_line": 550
+    },
+    "_bracket_selected_index": {
+      "line": 553,
+      "end_line": 580
+    },
+    "_project_offset_bracket": {
+      "line": 583,
+      "end_line": 624
+    }
+  },
+  "runtime_calls": 0,
+  "tests": 0,
+  "limitations": "Arithmetic evidence only; trusted source owner/final reads/StageA/entry and publication integration unimplemented"
+}

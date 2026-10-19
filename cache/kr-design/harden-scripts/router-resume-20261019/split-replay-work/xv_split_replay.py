@@ -266,7 +266,8 @@ async def replay_worker(xv, bundle, worker, seconds, channel, control, supplied_
             self.index_calls += 1
             return value
 
-    with tempfile.TemporaryDirectory(prefix=f"xv-split-replay-{worker}-") as scratch:
+    scratch_parent = HERE if sys.platform == "win32" else Path("/tmp")
+    with tempfile.TemporaryDirectory(prefix=f"xv-split-replay-{worker}-", dir=scratch_parent) as scratch:
         xv.ROOT = Path(scratch)
         xv.log.disabled = True
         xv.decode, xv.KrakenFeed = decode, AuditedFeed
@@ -282,7 +283,11 @@ async def replay_worker(xv, bundle, worker, seconds, channel, control, supplied_
         if deadline_ns - epoch_ns != round(seconds * 1_000_000_000):
             raise ValueError("wrong shared interval")
         wire = RoutedSocket(bundle["venues"]["kraken"]["frames"], route["indices"][worker], epoch_ns, deadline_ns)
-        xv.websockets.connect = lambda *args, **kwargs: wire
+        def connect(url, **kwargs):
+            if url != xv.KRAKEN_WS or kwargs != xv.WS_OPTIONS or kwargs.get("compression") is not None:
+                raise ValueError("unexpected public WebSocket URL/options")
+            return wire
+        xv.websockets.connect = connect
         tasks, samples = [], []
         sampler_finished = asyncio.Event()
         try:
@@ -341,7 +346,8 @@ async def replay_worker(xv, bundle, worker, seconds, channel, control, supplied_
                   "loop_p99_ms": max([r["p99_ms"] for r in measured] + [r["loop_p99_ms"] for r in lag], default=None),
                   "terminal_sample_after_interval_and_delivery": bool(samples) and samples[-1][0] >= max(deadline_ns, wire.completed_ns),
                   "full_duration_arm64": seconds == 120 and platform.system() == "Linux" and platform.machine() in {"aarch64", "arm64"},
-                  "storage_device": files.folder.stat().st_dev, "reserve_guard_reads": str(original_root)}
+                  "storage_device": files.folder.stat().st_dev, "temporary_root": scratch,
+                  "transport_options": dict(xv.WS_OPTIONS), "reserve_guard_reads": str(original_root)}
         result["problems"] = assess_worker(result)
         result["pipeline_pass"] = not result["problems"]
         return result
@@ -476,6 +482,8 @@ def main(argv=None):
     sys.addaudithook(deny_network)
     result = run_group(args.production.resolve(), args.frames.resolve(), 0.12 if args.selftest else args.seconds)
     print(json.dumps(result, separators=(",", ":")))
+    if args.selftest:
+        print("SELFTEST: " + ("PASS" if result["pipeline_pass"] else "FAIL") + " split replay: simultaneous short fixture only; native120s acceptance not established")
     return 0 if result["pipeline_pass"] else 1
 
 

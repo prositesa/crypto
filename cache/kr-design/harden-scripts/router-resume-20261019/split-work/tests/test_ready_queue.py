@@ -69,6 +69,8 @@ class ReadyQueueTests(unittest.TestCase):
                         with mock.patch.object(xv.websockets, "connect", lambda *args, **kwargs: wire), \
                              mock.patch.object(xv.asyncio, "sleep", sleep), \
                              mock.patch.object(xv.BinanceFeed, "handle", handle), \
+                             mock.patch.object(xv, "COUNTS", {v: [0, 0] for v in xv.VENUES}), \
+                             mock.patch.object(xv, "LAG_FRAMES", {v: 0 for v in xv.VENUES}), \
                              mock.patch.object(xv.log, "disabled", True):
                             loop.call_soon(heartbeat)
                             task = asyncio.create_task(xv.run_venue("binance", FixedCheck([row["binance"] for row in xv.NAME_TABLE.values()]),
@@ -77,8 +79,9 @@ class ReadyQueueTests(unittest.TestCase):
                             stop.set()
                             task.cancel()
                             result = await asyncio.gather(task, return_exceptions=True)
+                            processed = xv.LAG_FRAMES["binance"]
                         self.assertEqual(wire.count, wire.target)
-                        self.assertEqual(xv.LAG_FRAMES["binance"], wire.target)
+                        self.assertEqual(processed, wire.target)
                         self.assertTrue(all(not isinstance(item, BaseException) or isinstance(item, asyncio.CancelledError) for item in result))
                         self.assertEqual(bool(progress), not disabled, progress)
                         if progress:

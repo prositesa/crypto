@@ -23,6 +23,29 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Remaining laptop inventory inspected: 111,454 file entries, names/sizes/timestamps ONLY.
+  Main .cache has 98,456 entries; _wf 22; .claude 2. Brain .cache has 4,543, lane .cache
+  25, review folder 8,402, existing shared memory 4. Main _wf's 22 paths and memory paths
+  all exist remotely; this inventory does NOT prove content equality. About 72,522 main
+  cache paths exist in sync-state; absent paths include policy-skipped fixtures, runtime
+  artifacts and candidates needing examination, so do not call all absent files lost.
+  Review/Projects has 657 entries (Django/manage.py, accounts, employees, attendance,
+  payroll, bayan_erp): appears a separate business application, KEEP SEPARATELY, never
+  import or delete as disposable CRYPTO content. Review/resolve_test contains v1 virtual
+  environment and wheels (~361 MB); review/.cache contains Codex runtime (~802 MB).
+  These are tool/dependency artifacts, not CRYPTO progress; avoid restoring copied runtime
+  caches into source. Main .cache includes real plans/reports/router build assets alongside
+  disposable caches; do not delete wholesale.
+  IMPORTANT: cache/brain-impl, cache/review-brain, cache/mv-impl/MV2 and brain gate labels
+  are absent at their expected sync-state paths. The current synchronizer mirrors the
+  enrolled checkout's cache, not ignored caches of all linked worktrees. Need evidence
+  content before concluding whether equivalent copies exist elsewhere. Selected 588
+  evidence/script/report files (~7.83 MB raw) from brain/lane caches, omitting nested
+  working copies and tool caches. Await copy-only evidence ZIP for content/secret checks
+  and preservation into existing shared cache paths. Do not remove either worktree.
+  Full reconciliation and laptop update remain INCOMPLETE; R9 implementation stays paused.
+
+
 - Laptop comparison ZIP 20261019-082613 VERIFIED: 30 selected files present, 0 missing,
   all 30 SHA256 values match supplied inventory. Normalize CRLF for Git comparison.
   All 8 CRYPTO files match origin/sync-wip/win-naji/main 6a676d79; no newly divergent

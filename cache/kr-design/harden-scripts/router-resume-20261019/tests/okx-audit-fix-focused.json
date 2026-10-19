@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--pull=never",
+    "--tmpfs",
+    "/tmp",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder:/repo/.cache/recorder:ro",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019:/repo/.cache/kr-design/harden-scripts/router-resume-20261019:ro",
+    "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "python",
+    "-I",
+    "-B",
+    "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/harness-work/test_xv_replay.py",
+    "-v",
+    "ReplayChecks.test_okx_captured_subscription_acks_are_controls_and_data_is_processed",
+    "ReplayChecks.test_okx_dropped_real_data_still_fails_after_other_top_rows_are_written",
+    "ReplayChecks.test_okx_missing_or_empty_data_is_not_exempted_as_a_control",
+    "ReplayChecks.test_selftest_command_runs_under_network_audit_hook"
+  ],
+  "started_utc": "2026-10-19T12:58:36.845984+00:00",
+  "source_hashes": {
+    "xv_replay.py": "ee83c797690151d12e5d0bfaada9bce883c9b9d80fa4447e679de35e7fffd9be",
+    "test_xv_replay.py": "a676d36aa0d36bb5532e1f747de716a1a6aba8ee5efc751587204ee0b7d1bd8a",
+    "xv_replay_frames.json": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
+  },
+  "exit": 0,
+  "finished_utc": "2026-10-19T12:58:46.908006+00:00"
+}

@@ -21,7 +21,8 @@ PY=/data/recorder/venv/bin/python
 DIR=/data/recorder
 TAPE=/data/tape
 START="$DIR/start-recorder.sh"
-XV_VENUES="binance bybit okx kraken"
+XV_VENUES="binance bybit okx kraken-btc-eth kraken-other"
+STOP_VENUES="binance bybit okx kraken kraken-btc-eth kraken-other"
 WAIT_S="${RESTART_WAIT_S:-15}"
 PREV_MAX_AGE_S="${RESTART_PREV_MAX_AGE_S:-1800}"
 
@@ -72,20 +73,51 @@ tape_dir() {  # the tape folder by its resolved path (what /proc/<pid>/fd links 
 stop_all() {  # exit 0 when no lock is held any more; exit 2 refused (nothing stopped); exit 1 timeout
   real=$(tape_dir)
   LOCKS="$real/.lock"
-  for v in $XV_VENUES; do LOCKS="$LOCKS $real/.xv-$v.lock"; done
+  for v in $STOP_VENUES; do LOCKS="$LOCKS $real/.xv-$v.lock"; done
   PIDS=""
   for lock in $LOCKS; do
     held "$lock" || continue
     case "$lock" in
       */.lock) prog="$DIR/tape_recorder.py"; words="" ;;
-      *) v=${lock##*/.xv-}; v=${v%.lock}; prog="$DIR/xv_tops.py"; words="--venue $v" ;;
+      *) v=${lock##*/.xv-}; v=${v%.lock}; prog="$DIR/xv_tops.py"
+         case "$v" in kraken-*) words="--worker $v" ;; *) words="--venue $v" ;; esac ;;
     esac
     hs=$(holders "$lock")
     if [ -z "$hs" ]; then
       say "REFUSED: $lock is held but no process with it open is visible in /proc; nothing stopped"
       return 2
     fi
-    pid=$(head -n 1 "$lock" 2>/dev/null | tr -cd '0-9')
+    # The legacy Kraken lock is an EX pid lock for the old process OR an SH gate for new workers.
+    # A shared gate never rewrites its stale pid line. Every recognized new holder must separately
+    # own its own pid lock; any unknown holder or mixed old/new set refuses before any SIGTERM.
+    old_gate=""; new_gate=""
+    if [ "$lock" = "$real/.xv-kraken.lock" ]; then
+      for p in $hs; do
+        if is_prog "$p" "$DIR/xv_tops.py" "--venue kraken"; then
+          old_gate=1
+        else
+          own=""
+          for worker in kraken-btc-eth kraken-other; do
+            if is_prog "$p" "$DIR/xv_tops.py" "--worker $worker"; then own="$real/.xv-$worker.lock"; break; fi
+          done
+          own_pid=""
+          [ -z "$own" ] || own_pid=$(head -n 1 "$own" 2>/dev/null | tr -cd '0-9')
+          if [ -z "$own" ] || [ "$own_pid" != "$p" ] || ! held "$own"; then
+            say "REFUSED: shared Kraken gate holder $p has no matching worker pid lock; nothing stopped"
+            return 2
+          fi
+          case " $(holders "$own") " in
+            *" $p "*) new_gate=1 ;;
+            *) say "REFUSED: shared Kraken gate holder $p does not own $own; nothing stopped"; return 2 ;;
+          esac
+        fi
+      done
+      if [ -n "$old_gate" ] && [ -n "$new_gate" ]; then
+        say "REFUSED: legacy and split Kraken holders mixed; nothing stopped"; return 2
+      fi
+    fi
+    pid=""
+    [ -n "$new_gate" ] || pid=$(head -n 1 "$lock" 2>/dev/null | tr -cd '0-9')
     if [ -n "$pid" ]; then
       case " $hs " in
         *" $pid "*) ;;
@@ -93,7 +125,7 @@ stop_all() {  # exit 0 when no lock is held any more; exit 2 refused (nothing st
       esac
     fi
     for p in $hs; do
-      if ! is_prog "$p" "$prog" "$words"; then
+      if [ -z "$new_gate" ] && ! is_prog "$p" "$prog" "$words"; then
         say "REFUSED: pid $p holds $lock but is not $prog${words:+ $words} ($(tr '\000' ' ' < "/proc/$p/cmdline" 2>/dev/null)); nothing stopped"
         return 2
       fi
@@ -145,6 +177,8 @@ start_checked() {  # run start-recorder.sh, print its lines, exit 0 only when ev
 
 put_back() {  # move this deploy's <file>.sync-prev back over <file>; nothing is deleted
   now=$(date +%s)
+  # Preserve the generic four-file rollback for future tape-only changes. The lead verifies
+  # unrelated prior .sync-prev ages before this split deployment; the existing age bound applies.
   for f in "$DIR/restart-recorder.sh" "$START" "$DIR/tape_recorder.py" "$DIR/xv_tops.py"; do
     [ -f "$f.sync-prev" ] || continue
     age=$((now - $(stat -c %Z "$f.sync-prev")))

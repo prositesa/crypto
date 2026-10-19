@@ -6,7 +6,9 @@ U-KR-23). From now on this records the best bid and ask of the 13 Kraken-floor c
 Bybit linear, OKX swaps and Kraken PF_ perpetuals, for the Lab (SL-C10 arm A, the SL-C7 Kraken arm, SL-C12).
 Public data only, no key. Stdlib plus websockets 17.2 (the recorder's pin).
 
-* ONE PROCESS PER VENUE (PLAT-05): xv_tops.py --venue binance|bybit|okx|kraken, each with its own flock
+* Separate Binance, Bybit and OKX processes; Kraken is split into BTC/ETH and the remaining eleven products.
+  Split worker rows add an explicit worker field; their files, logs, summaries and locks are disjoint.
+* Legacy ownership model (historical): xv_tops.py --venue binance|bybit|okx|kraken, each with its own flock
   /data/tape/.xv-<venue>.lock (holding its pid), its own folder /data/tape/xv/<venue>/, its own gzip, gap rows and
   log /data/tape/xv/<venue>.log. start-recorder.sh starts the four, each unless its lock is held. rt_ns comes from
   the same CLOCK_REALTIME in every process, so the files join by rt_ns, and a slow venue can no longer delay another
@@ -1598,6 +1600,14 @@ def selftest() -> int:
         check(f"websockets is {WEBSOCKETS_VERSION} (the recorder's pin)",
               lambda: (getattr(websockets, "__version__", None) == WEBSOCKETS_VERSION,
                        f"found {getattr(websockets, '__version__', None)}"))
+        check("Kraken workers partition all13 products exactly once with disjoint output ownership",
+              lambda: set(KRAKEN_WORKERS["kraken-btc-eth"]) == {"PF_XBTUSD", "PF_ETHUSD"}
+              and len(KRAKEN_WORKERS["kraken-other"]) == 11
+              and not set(KRAKEN_WORKERS["kraken-btc-eth"]) & set(KRAKEN_WORKERS["kraken-other"])
+              and set().union(*map(set, KRAKEN_WORKERS.values())) == {n["kraken"] for n in NAME_TABLE.values()}
+              and len({venue_folder(worker) for worker in WORKERS}) == len(WORKERS)
+              and len({summary_folder(worker) for worker in WORKERS}) == len(WORKERS)
+              and len({log_path(worker) for worker in WORKERS}) == len(WORKERS))
         check("one process per venue: --venue, .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log",
               lambda: [lock_name(v) for v in VENUES] == [".xv-binance.lock", ".xv-bybit.lock", ".xv-okx.lock",
                                                          ".xv-kraken.lock"]

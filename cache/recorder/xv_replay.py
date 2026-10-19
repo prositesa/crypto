@@ -171,6 +171,10 @@ def expected_symbol(venue, message):
     if venue == "bybit" and str(message.get("topic", "")).startswith("orderbook.1."):
         return message.get("data", {}).get("s")
     if venue == "okx" and message.get("arg", {}).get("channel") == "bbo-tbt":
+        # A genuine subscription acknowledgement repeats arg but contains no book rows.
+        # Only that explicit control is exempt: a data frame missing/empty data still fails.
+        if message.get("event") == "subscribe" and "data" not in message:
+            return None
         return message["arg"].get("instId")
     if venue == "kraken" and message.get("feed") in ("book_snapshot", "book"):
         return message.get("product_id")

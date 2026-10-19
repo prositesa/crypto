@@ -1,0 +1,17 @@
+[
+  {
+    "name": "ruff-check",
+    "exit_code": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "ruff-format",
+    "exit_code": 0,
+    "output": "2 files already formatted\n"
+  },
+  {
+    "name": "mypy",
+    "exit_code": 1,
+    "output": "tests\\unit\\risk\\test_verify_independence.py:966: error: Item \"None\" of \"CeilingView | None\" has no attribute \"values\"  [union-attr]\ntests\\unit\\risk\\test_verify_independence.py:999: error: Argument 2 to \"paper_guard_snapshot\" has incompatible type \"CeilingView | None\"; expected \"CeilingView\"  [arg-type]\nFound 2 errors in 1 file (checked 2 source files)\n"
+  }
+]

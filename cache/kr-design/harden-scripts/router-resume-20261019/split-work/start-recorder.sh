@@ -25,15 +25,16 @@ else
   sleep 2
   if held /data/tape/.lock; then echo "recorder started"; else echo "recorder FAILED to start; see /data/tape/recorder.log"; fi
 fi
-# cross-venue top of book (xv_tops.py, RC-KR4): ONE PROCESS PER VENUE, each with its own lock, started apart from the
-# recorder and from each other, each unless its own lock is held
+# Five xv workers: three venues and the disjoint Kraken BTC/ETH and other-eleven partitions.
+# Each owns its lock, day files, gzip, summaries and log. Kraken workers share a read-only legacy gate.
 if [ -f /data/recorder/xv_tops.py ]; then
-  for v in binance bybit okx kraken; do
+  for v in binance bybit okx kraken-btc-eth kraken-other; do
     if held "/data/tape/.xv-$v.lock"; then
       echo "xv tops recorder already running ($v)"
     else
       cd /data/recorder || exit 1
-      nohup setsid "$PY" -I /data/recorder/xv_tops.py --venue "$v" >/dev/null 2>&1 < /dev/null &
+      case "$v" in kraken-*) option=--worker ;; *) option=--venue ;; esac
+      nohup setsid "$PY" -I /data/recorder/xv_tops.py "$option" "$v" >/dev/null 2>&1 < /dev/null &
       sleep 2
       if held "/data/tape/.xv-$v.lock"; then echo "xv tops recorder started ($v)"; else echo "xv tops recorder FAILED to start ($v); see /data/tape/xv/$v.log"; fi
     fi

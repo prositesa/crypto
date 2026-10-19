@@ -1,0 +1,1081 @@
+{
+  "at_utc": "2026-10-19T15:11:17.104050+00:00",
+  "boot_id": "a7c0ecc6-ddde-46d3-a545-c2ca7c480ce9",
+  "checker_utc": "2026-10-19T15:11:20.511793+00:00",
+  "day": "2026-10-19",
+  "evaluation": {
+    "acceptance": "INCOMPLETE: bounded snapshot is not full first-24-hour acceptance; all lag exceptions remain evidence",
+    "current_and_requested_interval_pass": true,
+    "interval": {
+      "available": true,
+      "cpu": {
+        "binance": {
+          "cores": 0.36506593924196373,
+          "span_s": 1606.99735839
+        },
+        "bybit": {
+          "cores": 0.07410715355457244,
+          "span_s": 1606.99735839
+        },
+        "kraken-btc-eth": {
+          "cores": 0.19960829327147703,
+          "span_s": 1606.99735839
+        },
+        "kraken-other": {
+          "cores": 0.1711141580689926,
+          "span_s": 1606.99735839
+        },
+        "okx": {
+          "cores": 0.06762923375859377,
+          "span_s": 1606.99735839
+        },
+        "recorder": {
+          "cores": 0.013621677649757247,
+          "span_s": 1606.99735839
+        }
+      },
+      "growth": {
+        "binance": {
+          "bytes": 28881146,
+          "mtime_advanced": true
+        },
+        "bybit": {
+          "bytes": 24294820,
+          "mtime_advanced": true
+        },
+        "kraken-btc-eth": {
+          "bytes": 3905927,
+          "mtime_advanced": true
+        },
+        "kraken-other": {
+          "bytes": 15819906,
+          "mtime_advanced": true
+        },
+        "okx": {
+          "bytes": 25438848,
+          "mtime_advanced": true
+        }
+      },
+      "legacy_quiet": true,
+      "seconds": 1606.99735839
+    },
+    "problems": []
+  },
+  "inspection_errors": [],
+  "legacy": {
+    "current": {
+      "bytes": 25130658,
+      "exists": true,
+      "mtime_ns": 1792416692888663491,
+      "path": "/data/tape/xv/kraken/2026-10-19.jsonl"
+    },
+    "current_raw_mtime_precedes_workers": true,
+    "finished_day_maintainer": "kraken-btc-eth",
+    "raw_folder": "/data/tape/xv/kraken",
+    "summary_folder": "/data/tape/xv-1s/kraken"
+  },
+  "locks": {
+    "binance": {
+      "bytes": 6,
+      "exclusive_available": false,
+      "exists": true,
+      "holders": [
+        16143
+      ],
+      "mtime_ns": 1792420961421109414,
+      "path": "/data/tape/.xv-binance.lock",
+      "pid_line": 16143,
+      "shared_available": false
+    },
+    "bybit": {
+      "bytes": 6,
+      "exclusive_available": false,
+      "exists": true,
+      "holders": [
+        16157
+      ],
+      "mtime_ns": 1792420963551092371,
+      "path": "/data/tape/.xv-bybit.lock",
+      "pid_line": 16157,
+      "shared_available": false
+    },
+    "kraken-btc-eth": {
+      "bytes": 6,
+      "exclusive_available": false,
+      "exists": true,
+      "holders": [
+        16171
+      ],
+      "mtime_ns": 1792420967761058685,
+      "path": "/data/tape/.xv-kraken-btc-eth.lock",
+      "pid_line": 16171,
+      "shared_available": false
+    },
+    "kraken-other": {
+      "bytes": 6,
+      "exclusive_available": false,
+      "exists": true,
+      "holders": [
+        16179
+      ],
+      "mtime_ns": 1792420969841042042,
+      "path": "/data/tape/.xv-kraken-other.lock",
+      "pid_line": 16179,
+      "shared_available": false
+    },
+    "legacy-gate": {
+      "bytes": 6,
+      "exclusive_available": false,
+      "exists": true,
+      "holders": [
+        16171,
+        16179
+      ],
+      "mtime_ns": 1792412755400802399,
+      "path": "/data/tape/.xv-kraken.lock",
+      "pid_line": 10770,
+      "shared_available": true
+    },
+    "okx": {
+      "bytes": 6,
+      "exclusive_available": false,
+      "exists": true,
+      "holders": [
+        16164
+      ],
+      "mtime_ns": 1792420965611075888,
+      "path": "/data/tape/.xv-okx.lock",
+      "pid_line": 16164,
+      "shared_available": false
+    },
+    "recorder": {
+      "bytes": 6,
+      "exclusive_available": false,
+      "exists": true,
+      "holders": [
+        16127
+      ],
+      "mtime_ns": 1792420959251126777,
+      "path": "/data/tape/.lock",
+      "pid_line": 16127,
+      "shared_available": false
+    }
+  },
+  "mono_ns": 224405260580862,
+  "now_ns": 1792422677104065578,
+  "processes": {
+    "16127": {
+      "command_sha256": "f02574b38cc49277a5edc0e16beaae93fac2955ebbaf939e1d65349871478df4",
+      "cpu_s": 27.09,
+      "pid": 16127,
+      "roles": [
+        "recorder"
+      ],
+      "start_ticks": 22268585,
+      "started_at_ns_approx": 1792420957693490608
+    },
+    "16143": {
+      "command_sha256": "9e06ce284bff6d7f991279948c5503b89c521cd307b35afcdc1492007e5b92df",
+      "cpu_s": 627.18,
+      "pid": 16143,
+      "roles": [
+        "binance"
+      ],
+      "start_ticks": 22268795,
+      "started_at_ns_approx": 1792420959793492142
+    },
+    "16157": {
+      "command_sha256": "c3805cf040bac5da4edb408eedaa70cd8d2316431423e70e205073c93232286a",
+      "cpu_s": 127.44,
+      "pid": 16157,
+      "roles": [
+        "bybit"
+      ],
+      "start_ticks": 22269005,
+      "started_at_ns_approx": 1792420961893492542
+    },
+    "16164": {
+      "command_sha256": "ddf53d4f29b62b064a60efd2262c134849e13205d8e36ab31fc009fe1c736f94",
+      "cpu_s": 114.54,
+      "pid": 16164,
+      "roles": [
+        "okx"
+      ],
+      "start_ticks": 22269215,
+      "started_at_ns_approx": 1792420963993492475
+    },
+    "16171": {
+      "command_sha256": "c19dce6478f342cfc64798457f95c1b05fdc04c41b591e23ff8db81c76dbd7f6",
+      "cpu_s": 342.0,
+      "pid": 16171,
+      "roles": [
+        "kraken-btc-eth"
+      ],
+      "start_ticks": 22269425,
+      "started_at_ns_approx": 1792420966093492475
+    },
+    "16179": {
+      "command_sha256": "a43c97d1cce982515974956915fa1c555206a0a31e7ab82c36af89869b9040a4",
+      "cpu_s": 292.48,
+      "pid": 16179,
+      "roles": [
+        "kraken-other"
+      ],
+      "start_ticks": 22269635,
+      "started_at_ns_approx": 1792420968193492502
+    }
+  },
+  "read_bounds": {
+    "fds_per_process": 512,
+    "log_tail_bytes": 65536,
+    "processes": 4096,
+    "raw_tail_bytes": 4194304,
+    "source_bytes": 1048576
+  },
+  "schema": 1,
+  "sources": {
+    "/data/recorder/restart-recorder.sh": {
+      "bytes": 9230,
+      "exists": true,
+      "expected_sha256": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee",
+      "mtime_ns": 1792416683188750805,
+      "path": "/data/recorder/restart-recorder.sh",
+      "sha256": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee"
+    },
+    "/data/recorder/start-recorder.sh": {
+      "bytes": 2800,
+      "exists": true,
+      "expected_sha256": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a",
+      "mtime_ns": 1792416683658746574,
+      "path": "/data/recorder/start-recorder.sh",
+      "sha256": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a"
+    },
+    "/data/recorder/tape_recorder.py": {
+      "bytes": 76596,
+      "exists": true,
+      "expected_sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+      "mtime_ns": 1792412740020925462,
+      "path": "/data/recorder/tape_recorder.py",
+      "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca"
+    },
+    "/data/recorder/xv_tops.py": {
+      "bytes": 93632,
+      "exists": true,
+      "expected_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+      "mtime_ns": 1792420947491220875,
+      "path": "/data/recorder/xv_tops.py",
+      "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a"
+    }
+  },
+  "workers": {
+    "binance": {
+      "log": {
+        "bytes": 4585,
+        "current_process_traffic": [
+          {
+            "at": "2026-10-19T14:52:41.462000+00:00",
+            "frames_per_s": 4042.0,
+            "kb_per_s": 818.3,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 61538,
+            "venue": "binance"
+          },
+          {
+            "at": "2026-10-19T15:02:41.481000+00:00",
+            "frames_per_s": 2899.0,
+            "kb_per_s": 586.9,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 66628,
+            "venue": "binance"
+          }
+        ],
+        "errors": [],
+        "exists": true,
+        "last_lines": [
+          "2026-10-19 14:46:55,692 WARNING binance: ConnectionClosedError: no close frame received or sent",
+          "2026-10-19 14:47:28,424 INFO binance: connected, 13 symbols, extensions None",
+          "2026-10-19 14:52:41,462 INFO traffic over 600 s: binance 4042 frames/s 818.3 kB/s; top rows 61538",
+          "2026-10-19 15:02:41,481 INFO traffic over 600 s: binance 2899 frames/s 586.9 kB/s; top rows 66628"
+        ],
+        "logger_utc_offset_s": 0,
+        "mtime_ns": 1792422161471515146,
+        "path": "/data/tape/xv/binance.log",
+        "tail_complete": true,
+        "traffic": [
+          {
+            "at": "2026-10-19T14:23:37.413000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 69757,
+            "venue": "binance"
+          },
+          {
+            "at": "2026-10-19T14:33:37.435000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 68333,
+            "venue": "binance"
+          },
+          {
+            "at": "2026-10-19T14:52:41.462000+00:00",
+            "frames_per_s": 4042.0,
+            "kb_per_s": 818.3,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 61538,
+            "venue": "binance"
+          },
+          {
+            "at": "2026-10-19T15:02:41.481000+00:00",
+            "frames_per_s": 2899.0,
+            "kb_per_s": 586.9,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 66628,
+            "venue": "binance"
+          }
+        ]
+      },
+      "raw": {
+        "bytes": 178984240,
+        "current_process_since_ns_approx": 1792420959793492142,
+        "exists": true,
+        "flagged_over50": 0,
+        "historical_tail_lag_rows": 23,
+        "historical_tail_loop_p99_max_ms": 17.516,
+        "index_symbols": [],
+        "invalid_tail_rows": 0,
+        "lag_rows": 23,
+        "last_lag": {
+          "cpu_s": 3.04,
+          "frames": 27897,
+          "lag": "binance",
+          "loop_max_ms": 23.763,
+          "loop_p99_ms": 7.81,
+          "rt_ns": 1792422672370853371,
+          "symbols": {
+            "ADAUSDT": {
+              "p50": 119.287,
+              "p99": 288.792
+            },
+            "BNBUSDT": {
+              "p50": 146.574,
+              "p99": 270.169
+            },
+            "BTCUSDT": {
+              "p50": 171.745,
+              "p99": 296.779
+            },
+            "DOGEUSDT": {
+              "p50": 122.423,
+              "p99": 272.897
+            },
+            "ETHUSDT": {
+              "p50": 142.226,
+              "p99": 303.888
+            },
+            "HYPEUSDT": {
+              "p50": 145.129,
+              "p99": 266.866
+            },
+            "LINKUSDT": {
+              "p50": 116.804,
+              "p99": 258.189
+            },
+            "NEARUSDT": {
+              "p50": 117.933,
+              "p99": 246.197
+            },
+            "SOLUSDT": {
+              "p50": 125.581,
+              "p99": 301.76
+            },
+            "STRKUSDT": {
+              "p50": 116.198,
+              "p99": 246.22
+            },
+            "TAOUSDT": {
+              "p50": 116.576,
+              "p99": 267.385
+            },
+            "XRPUSDT": {
+              "p50": 125.247,
+              "p99": 268.059
+            },
+            "ZECUSDT": {
+              "p50": 117.594,
+              "p99": 281.159
+            }
+          }
+        },
+        "loop_p99_max_ms": 17.516,
+        "mtime_ns": 1792422677067397578,
+        "parsed_tail_rows": 25376,
+        "path": "/data/tape/xv/binance/2026-10-19.jsonl",
+        "symbols": [
+          "ADAUSDT",
+          "BNBUSDT",
+          "BTCUSDT",
+          "DOGEUSDT",
+          "ETHUSDT",
+          "HYPEUSDT",
+          "LINKUSDT",
+          "NEARUSDT",
+          "SOLUSDT",
+          "STRKUSDT",
+          "TAOUSDT",
+          "XRPUSDT",
+          "ZECUSDT"
+        ],
+        "tail_complete": false,
+        "top_rows": 25353,
+        "unflagged_over20": 0,
+        "unscoped_gap_rows": 0,
+        "wrong_worker_rows": 0
+      },
+      "summary_folder": "/data/tape/xv-1s/binance",
+      "venue": "binance"
+    },
+    "bybit": {
+      "log": {
+        "bytes": 2614,
+        "current_process_traffic": [
+          {
+            "at": "2026-10-19T14:52:43.587000+00:00",
+            "frames_per_s": 341.0,
+            "kb_per_s": 66.3,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 61432,
+            "venue": "bybit"
+          },
+          {
+            "at": "2026-10-19T15:02:43.604000+00:00",
+            "frames_per_s": 208.0,
+            "kb_per_s": 40.3,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 53196,
+            "venue": "bybit"
+          }
+        ],
+        "errors": [],
+        "exists": true,
+        "last_lines": [
+          "2026-10-19 14:42:46,523 INFO bybit: 13 of 13 names pass the price check (largest deviation 0.04 %)",
+          "2026-10-19 14:42:47,799 INFO bybit: connected, 13 symbols, extensions None",
+          "2026-10-19 14:52:43,587 INFO traffic over 600 s: bybit 341 frames/s 66.3 kB/s; top rows 61432",
+          "2026-10-19 15:02:43,604 INFO traffic over 600 s: bybit 208 frames/s 40.3 kB/s; top rows 53196"
+        ],
+        "logger_utc_offset_s": 0,
+        "mtime_ns": 1792422163601498103,
+        "path": "/data/tape/xv/bybit.log",
+        "tail_complete": true,
+        "traffic": [
+          {
+            "at": "2026-10-19T14:23:39.403000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 59956,
+            "venue": "bybit"
+          },
+          {
+            "at": "2026-10-19T14:33:39.421000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 55983,
+            "venue": "bybit"
+          },
+          {
+            "at": "2026-10-19T14:52:43.587000+00:00",
+            "frames_per_s": 341.0,
+            "kb_per_s": 66.3,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 61432,
+            "venue": "bybit"
+          },
+          {
+            "at": "2026-10-19T15:02:43.604000+00:00",
+            "frames_per_s": 208.0,
+            "kb_per_s": 40.3,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 53196,
+            "venue": "bybit"
+          }
+        ]
+      },
+      "raw": {
+        "bytes": 137783897,
+        "current_process_since_ns_approx": 1792420961893492542,
+        "exists": true,
+        "flagged_over50": 0,
+        "historical_tail_lag_rows": 31,
+        "historical_tail_loop_p99_max_ms": 1.886,
+        "index_symbols": [],
+        "invalid_tail_rows": 0,
+        "lag_rows": 31,
+        "last_lag": {
+          "cpu_s": 0.58,
+          "frames": 1778,
+          "lag": "bybit",
+          "loop_max_ms": 2.075,
+          "loop_p99_ms": 1.701,
+          "rt_ns": 1792422674511911452,
+          "symbols": {
+            "ADAUSDT": {
+              "p50": 116.431,
+              "p99": 126.824
+            },
+            "BNBUSDT": {
+              "p50": 115.132,
+              "p99": 121.661
+            },
+            "BTCUSDT": {
+              "p50": 114.106,
+              "p99": 120.236
+            },
+            "DOGEUSDT": {
+              "p50": 115.113,
+              "p99": 124.688
+            },
+            "ETHUSDT": {
+              "p50": 114.407,
+              "p99": 121.209
+            },
+            "HYPEUSDT": {
+              "p50": 114.576,
+              "p99": 123.401
+            },
+            "LINKUSDT": {
+              "p50": 116.186,
+              "p99": 124.023
+            },
+            "NEARUSDT": {
+              "p50": 115.591,
+              "p99": 124.06
+            },
+            "SOLUSDT": {
+              "p50": 115.131,
+              "p99": 123.651
+            },
+            "STRKUSDT": {
+              "p50": 117.515,
+              "p99": 128.433
+            },
+            "TAOUSDT": {
+              "p50": 114.793,
+              "p99": 123.524
+            },
+            "XRPUSDT": {
+              "p50": 114.754,
+              "p99": 122.546
+            },
+            "ZECUSDT": {
+              "p50": 114.66,
+              "p99": 121.363
+            }
+          }
+        },
+        "loop_p99_max_ms": 1.886,
+        "mtime_ns": 1792422677677392697,
+        "parsed_tail_rows": 26161,
+        "path": "/data/tape/xv/bybit/2026-10-19.jsonl",
+        "symbols": [
+          "ADAUSDT",
+          "BNBUSDT",
+          "BTCUSDT",
+          "DOGEUSDT",
+          "ETHUSDT",
+          "HYPEUSDT",
+          "LINKUSDT",
+          "NEARUSDT",
+          "SOLUSDT",
+          "STRKUSDT",
+          "TAOUSDT",
+          "XRPUSDT",
+          "ZECUSDT"
+        ],
+        "tail_complete": false,
+        "top_rows": 26130,
+        "unflagged_over20": 0,
+        "unscoped_gap_rows": 0,
+        "wrong_worker_rows": 0
+      },
+      "summary_folder": "/data/tape/xv-1s/bybit",
+      "venue": "bybit"
+    },
+    "kraken-btc-eth": {
+      "log": {
+        "bytes": 1931,
+        "current_process_traffic": [
+          {
+            "at": "2026-10-19T14:52:47.861000+00:00",
+            "frames_per_s": 2708.0,
+            "kb_per_s": 336.2,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 8672,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T15:02:47.897000+00:00",
+            "frames_per_s": 1582.0,
+            "kb_per_s": 196.5,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 6858,
+            "venue": "kraken"
+          }
+        ],
+        "errors": [],
+        "exists": true,
+        "last_lines": [
+          "2026-10-19 14:52:47,861 INFO traffic over 600 s: kraken 2708 frames/s 336.2 kB/s; top rows 8672",
+          "2026-10-19 15:02:47,897 INFO traffic over 600 s: kraken 1582 frames/s 196.5 kB/s; top rows 6858",
+          "2026-10-19 15:09:43,627 WARNING kraken: ConnectionClosedError: no close frame received or sent",
+          "2026-10-19 15:09:45,044 INFO kraken: connected, 2 symbols, extensions None"
+        ],
+        "logger_utc_offset_s": 0,
+        "mtime_ns": 1792422585038133955,
+        "path": "/data/tape/xv/kraken-btc-eth.log",
+        "tail_complete": true,
+        "traffic": [
+          {
+            "at": "2026-10-19T14:23:43.597000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 8130,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T14:33:43.621000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 7410,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T14:52:47.861000+00:00",
+            "frames_per_s": 2708.0,
+            "kb_per_s": 336.2,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 8672,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T15:02:47.897000+00:00",
+            "frames_per_s": 1582.0,
+            "kb_per_s": 196.5,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 6858,
+            "venue": "kraken"
+          }
+        ]
+      },
+      "raw": {
+        "bytes": 15653289,
+        "current_process_since_ns_approx": 1792420966093492475,
+        "exists": true,
+        "flagged_over50": 0,
+        "historical_tail_lag_rows": 172,
+        "historical_tail_loop_p99_max_ms": 10.723,
+        "index_symbols": [
+          "PF_USDTUSD"
+        ],
+        "invalid_tail_rows": 0,
+        "lag_rows": 171,
+        "last_lag": {
+          "cpu_s": 2.03,
+          "frames": 19737,
+          "lag": "kraken",
+          "loop_max_ms": 9.896,
+          "loop_p99_ms": 4.382,
+          "rt_ns": 1792422678668955829,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 52.06,
+              "p99": 86.562
+            },
+            "PF_XBTUSD": {
+              "p50": 52.265,
+              "p99": 86.215
+            }
+          },
+          "worker": "kraken-btc-eth"
+        },
+        "loop_p99_max_ms": 10.723,
+        "mtime_ns": 1792422678747384135,
+        "parsed_tail_rows": 22130,
+        "path": "/data/tape/xv/kraken-btc-eth/2026-10-19.jsonl",
+        "symbols": [
+          "PF_ETHUSD",
+          "PF_XBTUSD"
+        ],
+        "tail_complete": false,
+        "top_rows": 21502,
+        "unflagged_over20": 0,
+        "unscoped_gap_rows": 0,
+        "wrong_worker_rows": 0
+      },
+      "summary_folder": "/data/tape/xv-1s/kraken-btc-eth",
+      "venue": "kraken"
+    },
+    "kraken-other": {
+      "log": {
+        "bytes": 1771,
+        "current_process_traffic": [
+          {
+            "at": "2026-10-19T14:52:49.877000+00:00",
+            "frames_per_s": 1758.0,
+            "kb_per_s": 215.1,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 35689,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T15:02:49.894000+00:00",
+            "frames_per_s": 1242.0,
+            "kb_per_s": 151.6,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 27659,
+            "venue": "kraken"
+          }
+        ],
+        "errors": [],
+        "exists": true,
+        "last_lines": [
+          "2026-10-19 14:42:54,002 INFO kraken: 13 of 13 names pass the price check (largest deviation 0.09 %)",
+          "2026-10-19 14:42:54,595 INFO kraken: connected, 11 symbols, extensions None",
+          "2026-10-19 14:52:49,877 INFO traffic over 600 s: kraken 1758 frames/s 215.1 kB/s; top rows 35689",
+          "2026-10-19 15:02:49,894 INFO traffic over 600 s: kraken 1242 frames/s 151.6 kB/s; top rows 27659"
+        ],
+        "logger_utc_offset_s": 0,
+        "mtime_ns": 1792422169891447773,
+        "path": "/data/tape/xv/kraken-other.log",
+        "tail_complete": true,
+        "traffic": [
+          {
+            "at": "2026-10-19T14:23:45.671000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 31997,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T14:33:45.689000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 28657,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T14:52:49.877000+00:00",
+            "frames_per_s": 1758.0,
+            "kb_per_s": 215.1,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 35689,
+            "venue": "kraken"
+          },
+          {
+            "at": "2026-10-19T15:02:49.894000+00:00",
+            "frames_per_s": 1242.0,
+            "kb_per_s": 151.6,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 27659,
+            "venue": "kraken"
+          }
+        ]
+      },
+      "raw": {
+        "bytes": 60781665,
+        "current_process_since_ns_approx": 1792420968193492502,
+        "exists": true,
+        "flagged_over50": 0,
+        "historical_tail_lag_rows": 44,
+        "historical_tail_loop_p99_max_ms": 5.24,
+        "index_symbols": [],
+        "invalid_tail_rows": 0,
+        "lag_rows": 44,
+        "last_lag": {
+          "cpu_s": 1.21,
+          "frames": 11760,
+          "lag": "kraken",
+          "loop_max_ms": 5.692,
+          "loop_p99_ms": 2.411,
+          "rt_ns": 1792422670794304252,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 180.528,
+              "p99": 190.776
+            },
+            "PF_BNBUSD": {
+              "p50": 179.664,
+              "p99": 332.182
+            },
+            "PF_DOGEUSD": {
+              "p50": 179.794,
+              "p99": 201.882
+            },
+            "PF_HYPEUSD": {
+              "p50": 179.776,
+              "p99": 198.165
+            },
+            "PF_LINKUSD": {
+              "p50": 180.026,
+              "p99": 203.377
+            },
+            "PF_NEARUSD": {
+              "p50": 180.869,
+              "p99": 201.372
+            },
+            "PF_SOLUSD": {
+              "p50": 179.277,
+              "p99": 203.994
+            },
+            "PF_STRKUSD": {
+              "p50": 176.43,
+              "p99": 184.729
+            },
+            "PF_TAOUSD": {
+              "p50": 179.991,
+              "p99": 335.923
+            },
+            "PF_XRPUSD": {
+              "p50": 179.873,
+              "p99": 204.576
+            },
+            "PF_ZECUSD": {
+              "p50": 178.962,
+              "p99": 195.998
+            }
+          },
+          "worker": "kraken-other"
+        },
+        "loop_p99_max_ms": 5.24,
+        "mtime_ns": 1792422679287379814,
+        "parsed_tail_rows": 22474,
+        "path": "/data/tape/xv/kraken-other/2026-10-19.jsonl",
+        "symbols": [
+          "PF_ADAUSD",
+          "PF_BNBUSD",
+          "PF_DOGEUSD",
+          "PF_HYPEUSD",
+          "PF_LINKUSD",
+          "PF_NEARUSD",
+          "PF_SOLUSD",
+          "PF_STRKUSD",
+          "PF_TAOUSD",
+          "PF_XRPUSD",
+          "PF_ZECUSD"
+        ],
+        "tail_complete": false,
+        "top_rows": 22430,
+        "unflagged_over20": 0,
+        "unscoped_gap_rows": 0,
+        "wrong_worker_rows": 0
+      },
+      "summary_folder": "/data/tape/xv-1s/kraken-other",
+      "venue": "kraken"
+    },
+    "okx": {
+      "log": {
+        "bytes": 5260,
+        "current_process_traffic": [
+          {
+            "at": "2026-10-19T14:52:45.650000+00:00",
+            "frames_per_s": 305.0,
+            "kb_per_s": 55.1,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 47299,
+            "venue": "okx"
+          },
+          {
+            "at": "2026-10-19T15:02:45.663000+00:00",
+            "frames_per_s": 298.0,
+            "kb_per_s": 53.8,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 60889,
+            "venue": "okx"
+          }
+        ],
+        "errors": [],
+        "exists": true,
+        "last_lines": [
+          "2026-10-19 14:48:56,485 WARNING okx: ConnectionClosedError: sent 1011 (internal error) keepalive ping timeout; no close frame received",
+          "2026-10-19 14:48:58,853 INFO okx: connected, 13 symbols, extensions None",
+          "2026-10-19 14:52:45,650 INFO traffic over 600 s: okx 305 frames/s 55.1 kB/s; top rows 47299",
+          "2026-10-19 15:02:45,663 INFO traffic over 600 s: okx 298 frames/s 53.8 kB/s; top rows 60889"
+        ],
+        "logger_utc_offset_s": 0,
+        "mtime_ns": 1792422165661481620,
+        "path": "/data/tape/xv/okx.log",
+        "tail_complete": true,
+        "traffic": [
+          {
+            "at": "2026-10-19T14:23:41.503000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 65946,
+            "venue": "okx"
+          },
+          {
+            "at": "2026-10-19T14:33:41.519000+00:00",
+            "frames_per_s": 0.0,
+            "kb_per_s": 0.0,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 63636,
+            "venue": "okx"
+          },
+          {
+            "at": "2026-10-19T14:52:45.650000+00:00",
+            "frames_per_s": 305.0,
+            "kb_per_s": 55.1,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 47299,
+            "venue": "okx"
+          },
+          {
+            "at": "2026-10-19T15:02:45.663000+00:00",
+            "frames_per_s": 298.0,
+            "kb_per_s": 53.8,
+            "paused": false,
+            "span_s": 600.0,
+            "top_rows": 60889,
+            "venue": "okx"
+          }
+        ]
+      },
+      "raw": {
+        "bytes": 145132849,
+        "current_process_since_ns_approx": 1792420963993492475,
+        "exists": true,
+        "flagged_over50": 0,
+        "historical_tail_lag_rows": 25,
+        "historical_tail_loop_p99_max_ms": 1.957,
+        "index_symbols": [],
+        "invalid_tail_rows": 0,
+        "lag_rows": 25,
+        "last_lag": {
+          "cpu_s": 0.75,
+          "frames": 3110,
+          "lag": "okx",
+          "loop_max_ms": 2.118,
+          "loop_p99_ms": 1.546,
+          "rt_ns": 1792422676497025195,
+          "symbols": {
+            "ADA-USDT-SWAP": {
+              "p50": 148.409,
+              "p99": 212.156
+            },
+            "BNB-USDT-SWAP": {
+              "p50": 154.134,
+              "p99": 206.06
+            },
+            "BTC-USDT-SWAP": {
+              "p50": 145.816,
+              "p99": 206.053
+            },
+            "DOGE-USDT-SWAP": {
+              "p50": 148.033,
+              "p99": 209.02
+            },
+            "ETH-USDT-SWAP": {
+              "p50": 145.88,
+              "p99": 207.318
+            },
+            "HYPE-USDT-SWAP": {
+              "p50": 147.099,
+              "p99": 211.337
+            },
+            "LINK-USDT-SWAP": {
+              "p50": 146.247,
+              "p99": 208.993
+            },
+            "NEAR-USDT-SWAP": {
+              "p50": 147.45,
+              "p99": 210.476
+            },
+            "SOL-USDT-SWAP": {
+              "p50": 146.616,
+              "p99": 211.354
+            },
+            "STRK-USDT-SWAP": {
+              "p50": 147.968,
+              "p99": 210.616
+            },
+            "TAO-USDT-SWAP": {
+              "p50": 152.116,
+              "p99": 212.875
+            },
+            "XRP-USDT-SWAP": {
+              "p50": 146.701,
+              "p99": 209.608
+            },
+            "ZEC-USDT-SWAP": {
+              "p50": 147.316,
+              "p99": 209.858
+            }
+          }
+        },
+        "loop_p99_max_ms": 1.957,
+        "mtime_ns": 1792422678257388056,
+        "parsed_tail_rows": 25607,
+        "path": "/data/tape/xv/okx/2026-10-19.jsonl",
+        "symbols": [
+          "ADA-USDT-SWAP",
+          "BNB-USDT-SWAP",
+          "BTC-USDT-SWAP",
+          "DOGE-USDT-SWAP",
+          "ETH-USDT-SWAP",
+          "HYPE-USDT-SWAP",
+          "LINK-USDT-SWAP",
+          "NEAR-USDT-SWAP",
+          "SOL-USDT-SWAP",
+          "STRK-USDT-SWAP",
+          "TAO-USDT-SWAP",
+          "XRP-USDT-SWAP",
+          "ZEC-USDT-SWAP"
+        ],
+        "tail_complete": false,
+        "top_rows": 25582,
+        "unflagged_over20": 0,
+        "unscoped_gap_rows": 0,
+        "wrong_worker_rows": 0
+      },
+      "summary_folder": "/data/tape/xv-1s/okx",
+      "venue": "okx"
+    }
+  }
+}

@@ -190,8 +190,12 @@ def run(args) -> int:
     print(json.dumps({"run": str(output), "container_exit": receipt["container_exit"],
                       "canonical_unchanged": unchanged, "inner_status": None if inner is None else inner["status"],
                       "error": error, "mutation_acceptance_complete": False}, indent=2))
-    if (error or not unchanged or result is None or result.timed_out or result.exit_code != 0 or inner is None
+    if (error or not unchanged or result is None or result.timed_out or result.exit_code not in {0, 1} or inner is None
             or not inner.get("canonical_unchanged") or not inner.get("private_original_sha256_restored")):
+        return 3
+    if inner["status"] == "baseline_failed_no_mutants_run":
+        return 1
+    if result.exit_code != 0:
         return 3
     # Successful execution still needs independent primary-oracle disposition;
     # survivors/runtime/infra are never silently accepted as phase completion.

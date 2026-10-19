@@ -1,5 +1,5 @@
 {
-  "status": "CONTRACT_SOURCE_TEST_READ_CLOSED_NO_BLOCKER_RUNTIME_PENDING",
+  "status": "CONTRACT_SOURCE_TEST_AND_WINDOWS_PER_NODE_READ_CLOSED_NO_BLOCKER_LINUX_PENDING",
   "scope": "Same R11 claim; cache-only independent finite API review. No product imports, executions, tests, Git, sync, network or router actions.",
   "pins": {
     "cash-memory-integration-api.json": "09418d1ec6027fdb56fe32958154d46b38733974a1561467b55129ff3229d774",
@@ -61,7 +61,7 @@
     "source_lines": 1057,
     "complete_source_and_unified_delta_read": true,
     "tests": "Complete coherent test source read closed/no blocker; actual runtime pending",
-    "runtime": "No reviewer execution; author source statics only so far"
+    "runtime": "Actual Windows77 per-node PASS verified despite post-test wrapper EXIT1; full Linux including excluded1 still pending."
   },
   "source_read": {
     "baseline_sha256": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
@@ -181,5 +181,62 @@
     "reference_sha256": "d0cbabe255fb7f8b2a71c23db84ec79336d0679ccb2a9d16fabd651899fea012",
     "scope": "Full finite diff read; only scope/constants/paths:8prod+4test pins,909base+new1=910, both affected modules+3selected architecture controls. Generic previously accepted body unchanged.",
     "preserved_safety": "Pinned b04/no-pull/Linux3.14.8 UID1000/networknone/ROrepo/freshprivatecache/gate500/exactownerrawcleanup/failure receipts. No Docker execution by reviewer."
+  },
+  "windows_actual_read": {
+    "pins": {
+      "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+      "tests/unit/risk/test_cash_memory.py": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c"
+    },
+    "files_sha256": {
+      "cash-memory-windows4-20261019T213054332171Z.json": "8b4bddad329fd82d70e5e834b6f8867bf6cd876fa8b2bf548f81aeb20fb01ead",
+      "cash-memory-windows4-20261019T213054332171Z.child.py": "fe26d7236b9b7ee44cd4473dd8c8744424254bd90ff3a6c0a181984c1fb281e3",
+      "cash-memory-windows4-20261019T213054332171Z.stdout.log": "56d7c16d46686b17f2508799448518f11cfa13c8bcc386a044a0a2c0b3eed5ac",
+      "cash-memory-windows4-20261019T213054332171Z.stderr.log": "b5c5c0433e45c67b2c5d3231b7c3061926fd07bb20f639bc9ebb25345116f778",
+      "cash-memory-windows4-20261019T213054332171Z.completed.xml": "5540df0d2d7528b6ef91d59cebee7c3fac83741763e3e00e34abcddc6a31efd6",
+      "cash-memory-windows4-20261019T213054332171Z.measured-collection.json": "a072699207b58a8adcecf426a7fe075f82fc6a0ed1511c21e8343af2dd9bf667",
+      "cash-memory-windows-evidence-readback.json": "6d223ba31c31a652efa5c89f52bd4cbbce00bd3e24937e0d691f64bfe5b8221e",
+      "cash-memory-final-freeze.json": "9a3a38796b8b6721f53df505df1b2533111b098f9b3d953993970d3d9b1d67cb",
+      "cash-memory-final-freeze.md": "951ade10811a13ca9964583e9ab8209310b4f1e72c1d177100b4904cd5954678",
+      "cash-memory-attempt3-xml-recovery.json": "b5a207ca8009a47e06cc15711140bee102f08703e15576056353a5615d053e03",
+      "cash-memory-history/attempt3-original-xml-from-sync-state.xml": "a088eb69bc9a868eb8f4239bf7227db4bd8477d1485745c2bdb222395d403dfe",
+      "cash-memory-history/run4-immutable-20261019T213406673511Z/manifest.json": "f5d113ecaff988a0df2aa965f0b56cd1b2aa43ecdda71331f051423180f23379"
+    },
+    "actual_xml": {
+      "tests": 77,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "unique": 77,
+      "selected_collection_exact_equal": true,
+      "module_counts": {
+        "test_memory_store": 54,
+        "test_cash_memory": 23
+      },
+      "sorted_nodeids_sha256": "dce53d22fb4a13186d5c8d00483a0af3544f69c7ba1920d4629157a69931af10"
+    },
+    "pytest_stdout": "77 passed,1 deselected in62.47s",
+    "exact_deselected": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "wrapper_status": "EXIT1 POSTTEST INFRA: actual child finally writes exclusive old3identity and raises FileExistsError after completed tests. Not a command GREEN or final runtime identity proof.",
+    "measured_at_collection": {
+      "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "win32",
+      "profile": "gate",
+      "max_examples": 500,
+      "dont_write_bytecode": true,
+      "private_prefix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-memory-pycache-20261019T213054332171Z",
+      "module_origins_count": 9,
+      "all_origin_paths_and_private_prefixes_match": true,
+      "all9_before_after_current_sha256_exact": true
+    },
+    "limits": [
+      "No final post-pytest identity4 file: collision explicitly retained.",
+      "Actual pytest basetemp3 was reused; no fresh-basetemp4 claim. Private pycache4 was absent before wrapper/-B and measured at collection; actual cache_exists=false for all9 modules.",
+      "Attempts1 precollection,2 OS Proactor timeout and3 collection proof INTERNALERROR get zero per-node PASS credit. No77 rerun.",
+      "Actual successful XML/collection initially used escaped old3paths. Exclusive12-file preservation manifest independently checked all12 byte/hash matches.",
+      "Original3 overwritten XML genuinely recovered by root from previously published sync-state40b75cb3; reviewer read actual4040B/a088 XML and recovery receiptb5a207, not Git. Original XML has onlyinternalerror, zero PASS. Author earlier readback preservation warning predates this genuine recovery; final freeze9a3a records resolution without modifying immutable earlier bytes."
+    ]
   }
 }

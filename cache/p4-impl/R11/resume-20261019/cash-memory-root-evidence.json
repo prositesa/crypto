@@ -1,0 +1,72 @@
+{
+  "scope": "Mandatory same-root captured-original-facts cash budget only; not final source freshness/governing clock/engine/full R11 or runtime acceptance",
+  "pins": {
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    "tests/unit/risk/test_cash_memory.py": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+    "tests/architecture/test_risk_static.py": "e4cffebe6a352e10de467ca798b483475ad03ad3848a97e410d3b2486efc9481",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "linux": {
+    "folder": ".cache\\p4-impl\\R11\\resume-20261019\\cash-memory-linux-7b62f31f89b34a4c8606670e6c7cdead",
+    "pass": 81,
+    "fail": 0,
+    "errors": 0,
+    "skip": 0,
+    "elapsed_pytest_s": 80.23,
+    "canonical_inputs": 910,
+    "before_after_current_exact": true,
+    "collection_junit_exact": true,
+    "actual_production_origins": 8,
+    "actual_test_modules": 4,
+    "owned_container": "d66c421863545f0303a19856ff02eff13b48c6956409f183531a4716f5c783d6",
+    "owned_cleanup_exit": 0,
+    "proof_hashes": {
+      "receipt.json": "dc9ec6d0e9f1add0e1139554cc060ae8f7fb01261e9c1cce61c1d1e7e09a47a8",
+      "imports.json": "183a482c9935de95066b831261c3c796b0bb7215a022319506e32743d3817dd1",
+      "tests.xml": "30db13a6bd19cb10d47daa10d840585eeeedbc67489f29c0a0be236bb6751751",
+      "run.log": "120c41ac7e479005c68cd6b1f9499798904b27bd02c9efd9db7febca82ee62a2",
+      "request.json": "ffdc5fc474f9074109b52b545ef0351447e7294a0f5db3ebe8218902a94e0017",
+      "container.json": "bda214e1659b857e8c5ca6886fd1611ab3cac5db31068ca540f41a92bd3abff8",
+      "cleanup-inspect-d66c42186354.json": "bd4cca542c0aeef5747b78ae31fd63d1f861eea09030604f4e19b0e159faac29"
+    }
+  },
+  "windows": {
+    "actual_case_pass": 77,
+    "actual_elapsed_pytest_s": 62.47,
+    "selected_junit_exact": true,
+    "actual_module_origins": 9,
+    "source_before_after_current_exact": true,
+    "private_prefix_absent_before_and_measured_B": true,
+    "known_async_deselected": 1,
+    "wrapper_exit": 1,
+    "post_test_infra": "wrong embedded escaped path; actual successful XML/collection routed to3, final exclusive3identitycollision. NOT commandGREEN; reusedbasetemp3notfresh and no actualfinal4identity",
+    "prior_attempts": "1precollectionwarning/2Proactor240stimeout/3precasecacheproof failure: NO pernodePASScredit",
+    "old3xml_recovery": "actual synchronized oldblob40b75cb3, original4040B a088eb69, no invented reconstruction"
+  },
+  "linux_additional_cases": [
+    "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+  ],
+  "by_module": {
+    "tests/unit/risk/test_memory_store.py": 55,
+    "tests/unit/risk/test_cash_memory.py": 23,
+    "tests/architecture/test_risk_static.py": 1,
+    "tests/architecture/test_tripwires.py": 2
+  },
+  "limitations": [
+    "no governing source/clock/final freshness admission authority",
+    "full H through positive lifecycle is helper-only arithmetic; no public lifecycle publication API",
+    "count-utilization metadata remains UNFIXED with frozen literal/release compatibility debt",
+    "no fullR11gate/mutations/actualengine/recheck/dispatch/durability or router deploy"
+  ]
+}

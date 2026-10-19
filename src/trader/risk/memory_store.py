@@ -35,6 +35,7 @@ from trader_domain.risk_records import (
     RiskEventRecord,
     RiskStateRecord,
     Sha256Hex,
+    canonical_json,
     plain_object,
     verify_chain,
 )
@@ -200,11 +201,12 @@ def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -> ModelT:
     if type(value) is not kind:
         raise InvalidCommit("an exact domain model is required")
     try:
-        # Use each model's public JSON wire contract. In particular TradeIntent
-        # stores Decimal but its PriceText input deliberately requires strings.
+        # Canonical JSON renders valid typed Decimal exponent/negative zeros as
+        # plain decimal text; the parser's strict input grammar stays unchanged.
+        # In particular TradeIntent's PriceText input deliberately needs strings.
         # Comparing the original raw graph still rejects omitted forged extras,
         # type coercion or other normalization; H1 Fractions never use this path.
-        copied = kind.model_validate_json(value.model_dump_json(warnings="error"))
+        copied = kind.model_validate_json(canonical_json(value.model_dump(warnings="error")))
         if not _same_shape(value, copied):
             raise InvalidCommit("domain fields need structural revalidation")
     except (ValueError, TypeError, RecursionError) as exc:

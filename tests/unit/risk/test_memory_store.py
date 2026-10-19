@@ -14,7 +14,7 @@ import pytest
 from tests.unit.risk.engine_support import management_case
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.gate_support import approved_case
-from tests.unit.risk.input_support import make_reservation
+from tests.unit.risk.input_support import make_fees, make_pool, make_reservation
 from tests.unit.risk.support import TRADE_ID, make_intent
 from trader.risk import memory_store
 from trader.risk.memory_store import (
@@ -33,10 +33,11 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.risk_book import RiskScope
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
-from trader_domain.risk_inputs import ReservationView
+from trader_domain.risk_inputs import ReservationView, RiskInputs
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
-from trader_domain.risk_ports import AuditWriteError
+from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, plain_object
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_reservations import (
@@ -55,6 +56,7 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_state import RiskState, StateStatus, to_record
 from trader_domain.risk_verdict import VerdictDecision, check_record
+from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import VenueId
 
 D = Decimal
@@ -804,3 +806,118 @@ def test_memory_status_is_honest_and_book_queries_require_the_actual_enum() -> N
     with pytest.raises(InvalidCommit, match="exact RiskBook"):
         repo.read(cast("RiskBook", "PAPER"))
     assert repo.read(RiskBook.LIVE) is None
+
+
+def _fee_boundary_case(coin: str, *, available: Decimal, identity: int) -> FamilyCase:
+    """Complete own virtual account; available is a controlled source fact, not a limit."""
+    other = "ETH" if coin == "BTC" else "BTC"
+    pool = make_pool(available_balance=available)
+    assert D(0) < available <= pool.wallet_balance == D(10_000)
+    raw = family_case(
+        family_spec(coin, ContractFamily.CRYPTO_PERPETUAL),
+        price=D(100),
+        notional=D(500),
+        extra_specs=(family_spec(other, ContractFamily.CRYPTO_PERPETUAL),),
+        prices={other: D(100)},
+        pools=(pool,),
+    )
+    fees = tuple(make_fees(spec.symbol, spec.venue) for spec in raw[1].instruments)
+    assert len(fees) == 2 and all(fee.taker_rate > 0 for fee in fees)
+    inputs = RiskInputs.model_validate(
+        plain_object(raw[1].model_copy(update={"fees": fees}))
+    ).canonical_snapshot()
+    intent = TradeIntent.model_validate(
+        {**plain_object(raw[0]), "strategy_version_id": f"brk_vol@v1.2#{identity:08x}"}
+    )
+    return (
+        intent,
+        inputs,
+        raw[2],
+        raw[3],
+        raw[4],
+        replace(raw[5], reservation_id=f"wire-{identity}"),
+    )
+
+
+def _fee_boundary_unit(
+    available: Decimal,
+) -> tuple[MemoryRiskRepository, PreparedDecision, FamilyCase]:
+    first = _fee_boundary_case("BTC", available=available, identity=1)
+    second = _fee_boundary_case("ETH", available=available, identity=2)
+    assert first[0].intent_id != second[0].intent_id
+    repo = _repo(first)
+    unit = _unit(repo, first)
+    assert unit.reservation_spec is not None
+    assert isinstance(repo.commit(unit), Committed)
+    snapshot = _snapshot(repo)
+    held = reservation_views(snapshot.ledger).views
+    assert held == (unit.reservation_spec.original,)
+    inputs = RiskInputs.model_validate(
+        plain_object(second[1].model_copy(update={"reservations": held}))
+    ).canonical_snapshot()
+    case = second[0], inputs, second[2], snapshot.states[0], second[4], second[5]
+    assert len(case[1].instruments) == len(case[1].markets) == 2
+    assert case[1].reservations == held
+    assert case[5].guard is not None
+    assert case[5].guard.open_count == 0  # own exchange is flat; local hold is undispatched
+    return repo, _unit(repo, case), case
+
+
+@pytest.mark.parametrize(
+    ("available", "cash_headroom", "negative_zero"),
+    [("1000.5", ".25", False), ("1000.25000001", "1E-8", False), ("1000.5", ".25", True)],
+)
+def test_real_sequential_boundary_publishes_typed_decimal_utilization(
+    available: str, cash_headroom: str, negative_zero: bool
+) -> None:
+    repo, unit, case = _fee_boundary_unit(D(available))
+    assert unit.answer.approval is not None
+    assert unit.answer.approval.quantity == D(5)
+    assert unit.answer.approval.target_leverage == 1
+    uses = unit.answer.verdict.utilization
+    pool = next(use for use in uses if use.code is RiskCode.INSUFFICIENT_MARGIN)
+    zero = next(use for use in uses if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
+    assert type(pool.headroom_after) is Decimal
+    assert Fraction(pool.headroom_after) == Fraction(cash_headroom)
+    assert zero.headroom_after == 0
+    assert str(zero.headroom_after) == "0E-8"
+    # Independent fixture arithmetic: q5 * P100 * existing taker1/2000 = .25.
+    # This is a codec regression, not a cash-hold implementation or joint-cap fix.
+    assert case[1].fees[0].taker_rate == D(".0005")
+    assert Fraction(pool.headroom_after) == Fraction(available) - 500 - Fraction(2001, 4)
+    original = canonical_bytes(plain_object(unit.answer))
+    if negative_zero:
+        raw = unit.answer.model_dump(warnings="error")
+        for use in raw["verdict"]["utilization"]:
+            if use["code"] is RiskCode.LIMIT_OPEN_POSITIONS:
+                use["headroom_after"] = D("-0E-8")
+        equivalent = GateAnswer.model_validate(raw)
+        # A validated typed zero representation of the SAME actual full answer,
+        # never a fabricated financial approval or changed expected context.
+        assert canonical_bytes(plain_object(equivalent)) == original
+        assert verify_approval(*case, equivalent)
+        unit = replace(unit, answer=equivalent)
+    before = _snapshot(repo)
+    result = repo.commit(unit)
+    assert isinstance(result, Committed)
+    assert not result.duplicate
+    assert result.receipt.after.revision == before.stamp.revision + 1 == 2
+    assert canonical_bytes(plain_object(result.receipt.answer)) == original
+    assert len(result.receipt.ledger_after.items) == 2
+    assert repo.load_context(unit.records[-1].record_hash) is not None
+    assert repo.lookup(unit.request) == result.receipt
+
+
+@pytest.mark.parametrize("text", ["0E-8", "1E-8", "-0E-8"])
+def test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal(text: str) -> None:
+    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
+    zero = next(
+        use for use in unit.answer.verdict.utilization if use.code is RiskCode.LIMIT_OPEN_POSITIONS
+    )
+    object.__setattr__(zero, "headroom_after", text)
+    before = _snapshot(repo)
+    with pytest.raises(InvalidCommit, match="domain fields"):
+        repo.commit(unit)
+    assert _snapshot(repo) == before
+    assert repo.lookup(unit.request) is None
+    assert repo.load_context(unit.records[-1].record_hash) is None

@@ -1,0 +1,250 @@
+{
+  "status": "READ_ONLY_PROPOSAL_NOT_ADOPTED_NOT_IMPLEMENTED",
+  "scope": "Smallest concrete quality/clock producer binding and the mandatory same-root collector boundary; no partial ENTRY profile.",
+  "conclusions": [
+    "Current legacy Phase3 passes cannot honestly supply original judgment UTC from their monotonic stamp plus a later/current host reading.",
+    "Adding raw host/offset at publisher405 preserves evidence but does not repair the M0-to-UTC association; legacy publications stay unavailable to the new ENTRY collector.",
+    "Concrete quality and clock producers must publish actual original value leaves through the SAME private root and publication lock as MemoryRiskRepository; reader generations/hashes alone are not authority.",
+    "PAPER is a virtual source/account choice, not a permit to import LIVE balances or to bypass complete source/temporal clauses. Existing PaperBroker is a Phase13 stub."
+  ],
+  "actual_seams": [
+    {
+      "id": "Q1",
+      "ref": "src/trader/marketdata/publisher.py:359-417",
+      "fact": "run_pass takes M0 at361; estimator callback401 and separate host read405 happen later. Legacy present_ms uses split floors host_ms+offset//MS.",
+      "consequence": "U405 must not restamp original M0. Preserve old split-floor Phase3 semantics separately from the future StageA floor((U+offset)/MS)."
+    },
+    {
+      "id": "Q2",
+      "ref": "src/trader_domain/market_quality.py:649-708; src/trader/marketdata/publisher.py:220-235",
+      "fact": "GlobalVerdict, SymbolVerdict and PassResult retain as_of_mono_ns only.",
+      "consequence": "No existing original UTC field/clock lineage can be recovered after the fact."
+    },
+    {
+      "id": "Q3",
+      "ref": "src/trader_domain/risk_inputs.py:1195-1248",
+      "fact": "SymbolQuality.of and GlobalQuality.of require supplied original judgment UTC; of() performs no trustworthy historical conversion.",
+      "consequence": "Collector must refuse missing original association, never pass collection-now or a fabricated corrected timestamp."
+    },
+    {
+      "id": "Q4",
+      "ref": "src/trader/marketdata/state.py:722-742,781-813",
+      "fact": "Pass writes _verdicts and _global separately; views read record/verdict/global through independent reads and synthesize UNKNOWN stamped at current monotonic.",
+      "consequence": "A synthetic new UNKNOWN is not a renewed original judgment of an old stored pass. New owned batch must be captured as one immutable leaf."
+    },
+    {
+      "id": "Q5",
+      "ref": "src/trader/marketdata/state.py:651-718; src/trader/marketdata/session.py:943-957",
+      "fact": "Disconnect drops per-symbol data/verdicts; invalidate_all clears quality and increments market epoch; session subsequently restarts books and clock.",
+      "consequence": "Safety invalidation must enter owner governing publication BEFORE any new ENTRY can publish, not through a later notification."
+    },
+    {
+      "id": "C1",
+      "ref": "src/trader/marketdata/clock_sync.py:145-220; src/trader_domain/clock.py:845-889",
+      "fact": "ClockSync record/invalidate mutate estimator directly; async measure_once installs sample before returning.",
+      "consequence": "Post-measure callbacks leave a race. Probe off-lock, then install the actual sample/snapshot and invalidation under the owner; disallow other mutable estimator writers in this composition."
+    },
+    {
+      "id": "S1",
+      "ref": "src/trader/risk/memory_store.py:232-237,915-1003",
+      "fact": "Root contains audit/book/context/receipt data only; read/lookup/load_context/initial commit capture root without the publication lock; final commit uses _publication.",
+      "consequence": "Owner must extend this exact root/lock and lock all root captures, rather than add another source lock alongside it."
+    },
+    {
+      "id": "V1",
+      "ref": "src/trader_domain/risk_ports.py:122-216; src/trader/adapters/paper/__init__.py:1-6",
+      "fact": "AccountReader and other risk-source APIs are protocols; PaperBroker has no implementation.",
+      "consequence": "No current full virtual source producer or engine can be advertised as already wired."
+    },
+    {
+      "id": "V2",
+      "ref": "src/trader_domain/risk_ceilings.py:702-729,1010-1052; src/trader_domain/risk_inputs.py:1002-1065",
+      "fact": "paper_guard_snapshot derives actual GuardFacts+GuardOrigin from PaperAccount; its own doc says PaperAccount ledger semantics differ from RiskInputs.accounts.",
+      "consequence": "Require actual common virtual ledger provenance; do not infer financial consistency merely by hashing or accepting independently supplied AccountState and PaperAccount."
+    },
+    {
+      "id": "A1",
+      "ref": "src/trader/risk/stage_a.py:27-47,219-end; src/trader_domain/risk_replay.py:645-805",
+      "fact": "StageACapture binds detached originals to full V2 anchors, but direct DTO is untrusted and no actual producer lineage/complete temporal compiler exists.",
+      "consequence": "Collector retains actual original bar sources; no caller-supplied capture grants ENTRY."
+    }
+  ],
+  "proposed_types": [
+    {
+      "name": "OriginalQualityJudgment",
+      "fields": {
+        "evaluation_mono_ns": "int exact original Phase3 reference",
+        "clock_read": "ClockBracketRead | None",
+        "clock_snapshot": "ClockOffsetSnapshot | None",
+        "judgment_utc_ns": "int | None",
+        "association": "explicit typed association: LEGACY_UNMAPPED or ROOT_ADOPTED_NEW_PRODUCER_CONVENTION"
+      },
+      "rule": "Legacy M0 + U405 => judgment_utc_ns=None. No arithmetic historical reconstruction. New convention is unresolved; direct construction does not grant owner lineage."
+    },
+    {
+      "name": "JudgedInstrument",
+      "fields": {
+        "key": "InstrumentKey from ORIGINAL ContractRecord at the producing pass",
+        "verdict": "SymbolVerdict detached original"
+      },
+      "rule": "Never derive venue from a later/current listing or from the bare symbol."
+    },
+    {
+      "name": "QualityPublication",
+      "fields": {
+        "judgment": "OriginalQualityJudgment",
+        "symbols": "tuple[JudgedInstrument,...]",
+        "global_verdict": "GlobalVerdict",
+        "original_listing": "actual producing immutable listing identity/values"
+      },
+      "rule": "One whole immutable pass leaf including global and rows; no changed-state-only patch."
+    },
+    {
+      "name": "OwnedClockPublication",
+      "fields": {
+        "snapshot": "strict detached ClockOffsetSnapshot",
+        "source_venue": "VenueId",
+        "selected_source_priority": "actual configured source priority; no fallback fabrication"
+      },
+      "rule": "Source-controlled publish of actual accepted sample/invalidated snapshot. ClockPlan is arithmetic only; entry clock-health mapping remains explicit producer work."
+    },
+    {
+      "name": "PaperBookPublication",
+      "fields": {
+        "book": "RiskBook non-LIVE",
+        "account_states": "tuple[AccountState,...] from actual private virtual ledger",
+        "virtual_account": "PaperAccount from SAME ledger",
+        "guard_facts_and_origin": "actual paper_guard_snapshot result",
+        "ceilings_steps_canary": "complete original producer operands"
+      },
+      "rule": "Not implemented by accepting paired DTOs. Need a concrete common private ledger producer; existing GR1 pure projection may be reused unchanged."
+    },
+    {
+      "name": "OwnedRiskCapture",
+      "visibility": "private owner value graph; outward DTO is inspection only",
+      "fields": {
+        "governing_predecessor": "actual immutable owner root member, never caller seq/hash",
+        "repository_predecessor": "actual book slot+shared audit head",
+        "quality": "actual QualityPublication leaves",
+        "clock": "actual owned clock snapshot and native evaluation bracket",
+        "all_risk_sources": "complete explicit actual governed and observed inputs",
+        "stage_a": "actual bars/mapping/BarClock/method originals",
+        "preludes": "actual invocation/noninvocation trace for P01-P18"
+      },
+      "rule": "Factory only inside concrete composition-owned collector; no public capture-from-RiskInputs shortcut."
+    },
+    {
+      "name": "PublicationLink",
+      "fields": {
+        "original_context_record_release": "existing three external anchors",
+        "capture_lineage": "private actual predecessor association plus detached public evidence",
+        "final_observation": "actual final M0/U/M1 and matched scalar projections",
+        "temporal_evidence": "complete consumed clause/reference association"
+      },
+      "rule": "Small immutable evidence binding under SAME lock before the single root swap; no mutable placeholder/post-log."
+    }
+  ],
+  "proposed_methods": [
+    {
+      "signature": "VerdictPublisher.prepare_owned_pass(frozen_actual_facts, original_judgment) -> PreparedQualityPass",
+      "status": "proposed",
+      "rule": "Off-lock real Phase3 calculation, preserves original input values/order/hysteresis semantics; no network and no caller PASS flags. New UTC convention must first be adopted. Legacy run_pass stays unmapped."
+    },
+    {
+      "signature": "owner.install_quality(prepared_pass) -> Published | SourceChanged",
+      "status": "proposed private producer hook",
+      "rule": "Actual configured producer supplies private predecessor and full leaf. Governing comparison, whole batch pointer publication and safety closure share repository lock; no arbitrary callback under it."
+    },
+    {
+      "signature": "owner.install_clock_sample(actual_sample_candidate) / owner.invalidate_clock(reason)",
+      "status": "proposed private concrete ClockSync hooks",
+      "rule": "REST probe/validation outside lock; actual accepted snapshot/invalidation and source epoch publish together. No direct estimator mutation outside owner in this composition."
+    },
+    {
+      "signature": "owner.capture(book) -> detached inspection view",
+      "status": "proposed",
+      "rule": "Under lock capture one root pointer only, detach/traverse outside; actual private collector retains separate owned originals."
+    },
+    {
+      "signature": "RiskEngine.evaluate(original_intent) -> GateAnswer",
+      "status": "future mandatory application path",
+      "rule": "Only original intent is caller input. Same book admission lease; exact committed retry before fresh collection/clock. Collect full values, await depth off-lock, run preludes/derive/evaluate/verify/V2/StageA/cash off-lock, compile ALL actual clauses, then existing commit path with actual private association."
+    },
+    {
+      "signature": "MemoryRiskRepository.commit(existing_PreparedDecision)",
+      "status": "future mandatory ownership migration required",
+      "rule": "No parallel cash/source-aware commit escape or caller flag. Novel increases must require the internally produced full source association in SAME path. Direct raw PreparedDecision alone cannot assert current source authority. Exact committed retries and valid minimal reductions preserve their distinct paths."
+    }
+  ],
+  "quality_time_decision": {
+    "rejected": [
+      "U405 equals historical M0 UTC",
+      "current pair converts an old M0 through wall steps",
+      "using collection-now as quality time",
+      "anchored-only substitution for current U+offset",
+      "assuming mono/UTC reads simultaneous"
+    ],
+    "possible_next_convention": "A NEW owned producer can first freeze actual input facts, then retain native M0/U/M1 and explicitly use U as the original UTC observation of that new pass and M1 as its monotonic evaluation reference. Both values remain separate original observations, not a reconstructed instant. Parent must adopt whether this satisfies the existing quality timestamp contract and require the exact applicable original monotonic-age predicates as well as UTC-age clauses; delayed/preempted-boundary proofs are mandatory. Until then judgment_utc_ns remains unavailable to ENTRY.",
+    "old_semantics": "Existing Phase3 M0 and split-floor present_ms are not rewritten in this preparatory proposal.",
+    "caution": "This new convention is NOT adopted by this file and is NOT a certificate; if exact original judgment semantics cannot be justified, expose unavailable rather than emit SymbolQuality."
+  },
+  "smallest_claim_recommendation": {
+    "first": "Actual original-quality publication binding + one immutable batch read, with explicit missing-UTC status and actual disconnect/invalidation closure. This preserves usable diagnostic evidence and removes torn quality batches without granting ENTRY.",
+    "second": "Concrete same-root source owner + ClockSync candidate-install hooks + mandatory raw commit ownership migration, including all public root captures. No caller source sequence or detached public graph accepted as authority.",
+    "third": "Concrete own virtual ledger/account publisher + complete collector/prelude/69 temporal implementation. ENTRY stays unavailable until all actual needed producer rows/clauses are supported.",
+    "required_files_by_claim": {
+      "first": [
+        "NEW src/trader_domain/quality_publication.py (proposed names/types only)",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/marketdata/state.py",
+        "src/trader/marketdata/session.py",
+        "NEW focused quality-publication tests"
+      ],
+      "second": [
+        "src/trader/risk/memory_store.py",
+        "NEW src/trader/risk/source_owner.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "corresponding focused ownership/race tests"
+      ],
+      "later": [
+        "NEW concrete PAPER virtual-account producer",
+        "NEW src/trader/risk/collector.py",
+        "NEW src/trader/risk/engine.py",
+        "complete temporal/prelude compilation modules and tests"
+      ]
+    },
+    "rule": "These are proposed future ownership lists, not current edit authorization. First slice has no executable increase/partial profile."
+  },
+  "root_and_observation_rules": [
+    "One private publication root, SAME mutex, all reader pointer captures and actual governed writers. Full values plus private predecessor ownership, not public generation/hash.",
+    "Ordinary ticks/depth/bar/funding keep actual timestamped originals and do not automatically become governing changes. Disconnect, unknown position, permission stop, listing exclusion, quality closure, clock invalidation and controls do govern.",
+    "Do not let current latest-is-base CAS overwrite newer observed leaves. Either conservatively fail changed base or explicitly preserve the latest ordinary-observation leaf when building a constant-size root shell under lock after all relevant governed/book/head checks. The latter needs exact race tests, not a generic revision exemption.",
+    "Safety reductions bypass stalled entry collection/entry lease/full StageA, while real held/reduce-only validation remains.",
+    "Source changes after an await or between validation/publication produce no partial H1/cash/audit/context swap. No default retry budget.",
+    "Truthful non-durable memory; actual durable accounts unavailable/UNRESTORED. No Phase5 restoration/OMS/dispatch/settlement proof inferred."
+  ],
+  "first_edge_proofs": [
+    "Delay estimator/preempt between M0 and legacy U405 across verdict_max_age: no fresh UTC projection/no ENTRY.",
+    "Host UTC step and back between old judgment and collection: no current-pair reconstruction accepted.",
+    "New proposed paired convention delayed/preempted at exact age boundary: preserve both original readings and fail any stale consumed predicate; no timestamp renewal.",
+    "Pause between old separate symbol/global assignments: owned reader sees only one whole batch.",
+    "Disconnect/invalidation/listing exclusion races evaluation and final CAS: source change wins or prior commit linearizes before it under SAME lock.",
+    "Clock probe finishes while captured decision prepares: accepted sample/invalidation cannot mutate outside owner then notify later.",
+    "Equal values A->B->A still change governing predecessor; old capture fails.",
+    "PAPER AccountState+PaperAccount from independent inconsistent DTOs cannot become a common ledger merely through matching public hashes.",
+    "Full true PAPER fixture generated from actual own ledger, actual quality producer, StageA and all conditional clauses; unsupported source closes, no silent omitted venue/held instrument.",
+    "Exact retry returns original receipt/TTL before fresh clock/source reads; valid minimal reduction survives missing quality/clock producer."
+  ],
+  "not_claimed": [
+    "new UTC quality convention adopted",
+    "real complete collector or engine",
+    "complete69/P01-P18 compiler",
+    "actual source authentication",
+    "LIVE/account restoration",
+    "P5 durable storage or emergency journal",
+    "ENTRY permission",
+    "runtime or test acceptance"
+  ],
+  "source_pins": {}
+}

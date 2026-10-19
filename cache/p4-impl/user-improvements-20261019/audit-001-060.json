@@ -3693,6 +3693,1210 @@
       "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
       "missing_acceptance": "Lucky windfalls/win streaks cannot rapidly scale size; documented evidence selects caution without guessed win counts or delaying safety exits.",
       "checks_rerun": false
+    },
+    {
+      "id": "041",
+      "requirement": "Composite visible health covers data, execution, edge, behavior and risk; low health activates defensive posture.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        3,
+        4,
+        5,
+        14,
+        17
+      ],
+      "master_sections": [
+        5,
+        54,
+        55,
+        62
+      ],
+      "components": [
+        {
+          "component": "Quality/risk health primitives",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/market_quality.py",
+              "line": 2167,
+              "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+              "kind": "implementation",
+              "note": "Quality gate necessary but insufficient for risk/depth acceptance."
+            },
+            {
+              "path": "src/trader_domain/risk_state.py",
+              "line": 89,
+              "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+              "kind": "implementation",
+              "note": "Loss/outage/AI/exchange/liquidation/user trip categories."
+            }
+          ],
+          "remaining": "No unified visible health across data/execution/edge/behavior/risk or posture controller."
+        }
+      ],
+      "duplicate_ids": [
+        "007",
+        "020",
+        "024",
+        "057",
+        "100",
+        "120"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Composite health must expose age/unknowns, prevent healthy averages masking critical failures and prove defensive activity under bad health.",
+      "checks_rerun": false
+    },
+    {
+      "id": "042",
+      "requirement": "Identify anomalous/nonrepresentative/noisy periods unsuitable for policy learning; prevent harmful updates from them.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        3,
+        9,
+        12,
+        14
+      ],
+      "master_sections": [
+        35,
+        40,
+        42,
+        73
+      ],
+      "components": [
+        {
+          "component": "Invalid/gap/late labeling guard",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/market_quality.py",
+              "line": 2167,
+              "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+              "kind": "implementation",
+              "note": "Quality gate necessary but insufficient for risk/depth acceptance."
+            },
+            {
+              "path": "src/trader_domain/brain_targets.py",
+              "line": 886,
+              "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+              "kind": "implementation",
+              "note": "Hypothetical barrier labels with gap/late/no-lookahead rules; not actual fills."
+            },
+            {
+              "path": "tests/unit/brain/test_targets.py",
+              "line": 579,
+              "sha256": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6",
+              "kind": "test_source_read_not_rerun",
+              "note": "Gapped hypothetical path remains void."
+            }
+          ],
+          "remaining": "No learning-period anomaly/representativeness filter for valid atypical markets."
+        }
+      ],
+      "duplicate_ids": [
+        "028",
+        "037",
+        "054",
+        "067",
+        "114",
+        "128",
+        "158"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Training/promotion must separately flag/evaluate noisy/nonrepresentative windows; exclusions cannot cherry-pick losses or erase unfavorable regimes.",
+      "checks_rerun": false
+    },
+    {
+      "id": "043",
+      "requirement": "Accumulate confirmations over time and multiple timeframes before declaring a signal mature.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        3,
+        9,
+        10
+      ],
+      "master_sections": [
+        13,
+        15,
+        16
+      ],
+      "components": [
+        {
+          "component": "Closed-bar/multi-horizon/trigger contracts",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/brain_outputs.py",
+              "line": 849,
+              "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+              "kind": "implementation",
+              "note": "Typed conditional decision, reasons, bull/bear, confidence and requested sizing."
+            },
+            {
+              "path": "src/trader_domain/brain_outputs.py",
+              "line": 795,
+              "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+              "kind": "implementation",
+              "note": "Closed price/volume/BTC/funding/time-window grammar; no runtime trigger runner."
+            }
+          ],
+          "remaining": "No runtime distinct-observation maturation/confirmation accumulator."
+        }
+      ],
+      "duplicate_ids": [
+        "011",
+        "039",
+        "064",
+        "137",
+        "141",
+        "161",
+        "164",
+        "166"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Duplicate/out-of-order/forming-bar replay must enforce causal independent configured confirmations, signal expiry and no guessed global delay.",
+      "checks_rerun": false
+    },
+    {
+      "id": "044",
+      "requirement": "Per-symbol dynamic24h liquidity cost affects entry rejection and sizing.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        3,
+        4,
+        10,
+        14
+      ],
+      "master_sections": [
+        12,
+        15,
+        25
+      ],
+      "components": [
+        {
+          "component": "Current24h volume/depth/impact sizing",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_evaluate.py",
+              "line": 2158,
+              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "kind": "implementation",
+              "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
+            },
+            {
+              "path": "tests/unit/risk/test_engine_execution_caps.py",
+              "line": 342,
+              "sha256": "5cf2d6caf1b077fb2b31d372f0a02a2a224d3a84ee40edec049c80e282b230b4",
+              "kind": "test_source_read_not_rerun",
+              "note": "Measured impact only lowers size."
+            }
+          ],
+          "remaining": "No hourly24h dynamic liquidity-cost map or regime-conditioned forecast."
+        }
+      ],
+      "duplicate_ids": [
+        "002",
+        "011",
+        "026",
+        "081",
+        "103",
+        "138",
+        "168"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Current depth plus causal per-symbol hour map must affect refusal/size; missing/stale maps explicit, old liquid hours cannot authorize current thin conditions.",
+      "checks_rerun": false
+    },
+    {
+      "id": "045",
+      "requirement": "Detect structural breaks; temporarily suspend stale strategies and require reassessment.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        9,
+        10,
+        14
+      ],
+      "master_sections": [
+        39,
+        40
+      ],
+      "components": [
+        {
+          "component": "Declining evidence lowers caps/skill",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_sizing.py",
+              "line": 412,
+              "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+              "kind": "implementation",
+              "note": "Net-R evidence ladder, downward clamp and bounded periodic increase."
+            },
+            {
+              "path": "src/trader_domain/brain_weights.py",
+              "line": 395,
+              "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+              "kind": "implementation",
+              "note": "Pure provider skill weights, exclusion and bounded updates."
+            }
+          ],
+          "remaining": "No explicit structural-break detector/suspension/reassessment loop."
+        },
+        {
+          "component": "Decay watch",
+          "status": "PLANNED_ONLY",
+          "references": [
+            {
+              "path": ".cache/learning-design/PLAN.md",
+              "line": 1171,
+              "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+              "kind": "plan_only",
+              "note": "Planned regime/execution/symbol decay watch."
+            },
+            {
+              "path": "src/trader/learn/__init__.py",
+              "line": 4,
+              "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+              "kind": "missing_runtime_boundary",
+              "note": "Learn/LabCtl/Promo docstring-only skeleton."
+            }
+          ],
+          "remaining": "Plan only."
+        }
+      ],
+      "duplicate_ids": [
+        "020",
+        "030",
+        "035",
+        "056",
+        "125",
+        "136",
+        "150"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Planted structural break must causally suspend/downweight old policy, retain history and require independent reassessment/Paper evidence to reactivate.",
+      "checks_rerun": false
+    },
+    {
+      "id": "046",
+      "requirement": "Maintain a live opposing scenario for each open trade; prepare exit when it outweighs the hold thesis.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        9,
+        11
+      ],
+      "master_sections": [
+        16,
+        22,
+        23
+      ],
+      "components": [
+        {
+          "component": "Opposing-case/invalidation schema",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/brain_outputs.py",
+              "line": 849,
+              "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+              "kind": "implementation",
+              "note": "Typed conditional decision, reasons, bull/bear, confidence and requested sizing."
+            },
+            {
+              "path": "src/trader_domain/brain_outputs.py",
+              "line": 664,
+              "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+              "kind": "implementation",
+              "note": "Counterevidence, scenarios, objection and portfolio-effect contracts."
+            }
+          ],
+          "remaining": "No maintained live per-position opposing thesis/relative hold evaluation."
+        }
+      ],
+      "duplicate_ids": [
+        "001",
+        "015",
+        "018",
+        "031",
+        "078",
+        "099"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Update opposing scenario with current sourced evidence and prepare safe exit when dominant; absent analysis never blocks mandatory protection/reduction.",
+      "checks_rerun": false
+    },
+    {
+      "id": "047",
+      "requirement": "Separate market-beta returns from genuine alpha; reduce strategies dependent only on a rising market.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        4,
+        12,
+        14,
+        16
+      ],
+      "master_sections": [
+        37,
+        43,
+        44
+      ],
+      "components": [
+        {
+          "component": "Beta statistic",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_stats.py",
+              "line": 735,
+              "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+              "kind": "implementation",
+              "note": "Pure beta; no strategy alpha/net-return attribution pipeline."
+            }
+          ],
+          "remaining": "No realized strategy net alpha/beta decomposition or dependency allocation."
+        }
+      ],
+      "duplicate_ids": [
+        "006",
+        "053",
+        "067",
+        "114",
+        "139",
+        "165",
+        "173"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Benchmark-matched net returns must distinguish rising-market luck from alpha and reduce dependent allocation without removing real economic provenance from hashes.",
+      "checks_rerun": false
+    },
+    {
+      "id": "048",
+      "requirement": "Context-specific memories for trend, volatility, liquidation, funding and weak-liquidity regimes.",
+      "status": "PLANNED_ONLY",
+      "owning_phases": [
+        14
+      ],
+      "master_sections": [
+        40,
+        41,
+        47
+      ],
+      "components": [
+        {
+          "component": "Context-specific validated memory",
+          "status": "PLANNED_ONLY",
+          "references": [
+            {
+              "path": "src/trader/learn/__init__.py",
+              "line": 4,
+              "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+              "kind": "missing_runtime_boundary",
+              "note": "Learn/LabCtl/Promo docstring-only skeleton."
+            },
+            {
+              "path": ".cache/learning-design/PLAN.md",
+              "line": 1346,
+              "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+              "kind": "plan_only",
+              "note": "Planned memory/autopsy/lessons/reports, not executable proof."
+            }
+          ],
+          "remaining": "No causal trend/vol/liquidation/funding/liquidity retrieval service."
+        }
+      ],
+      "duplicate_ids": [
+        "013",
+        "065",
+        "070",
+        "076"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Fixed contexts retrieve distinct relevant age/validation/source-linked lessons; future/irrelevant/unvalidated memory cannot qualify as entry evidence.",
+      "checks_rerun": false
+    },
+    {
+      "id": "049",
+      "requirement": "Measure both forgone winners and losses avoided by refusals; balance overcaution and greed from data.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        9,
+        14
+      ],
+      "master_sections": [
+        31,
+        32
+      ],
+      "components": [
+        {
+          "component": "Hypothetical outcome primitive",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/brain_targets.py",
+              "line": 886,
+              "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+              "kind": "implementation",
+              "note": "Hypothetical barrier labels with gap/late/no-lookahead rules; not actual fills."
+            },
+            {
+              "path": "tests/unit/brain/test_targets.py",
+              "line": 579,
+              "sha256": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6",
+              "kind": "test_source_read_not_rerun",
+              "note": "Gapped hypothetical path remains void."
+            }
+          ],
+          "remaining": "No winners-forgone versus losses-avoided refusal attribution or threshold learning."
+        }
+      ],
+      "duplicate_ids": [
+        "038",
+        "073",
+        "093",
+        "173"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Refusal corpus must show both missed wins and avoided losses with uncertain execution/cost assumptions and held-out bias-aware updates; no simulated real-profit credit.",
+      "checks_rerun": false
+    },
+    {
+      "id": "050",
+      "requirement": "Funding exposure affects entry and continued holding; reduce/exit when funding is no longer viable.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        4,
+        11
+      ],
+      "master_sections": [
+        22,
+        23,
+        25
+      ],
+      "components": [
+        {
+          "component": "Funding admission/coverage math",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_ceilings.py",
+              "line": 343,
+              "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+              "kind": "implementation",
+              "note": "Projected funding coverage fence; no holding-policy exit."
+            }
+          ],
+          "remaining": "No ongoing funding-viability hold/exit/reduction policy or realized carry attribution."
+        }
+      ],
+      "duplicate_ids": [
+        "018",
+        "031",
+        "032",
+        "083",
+        "101",
+        "109",
+        "116",
+        "122",
+        "143",
+        "145",
+        "146",
+        "153",
+        "176"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Signed upcoming/accrued funding across horizon must trigger validated reduce/exit on gross-positive net-costly holds while protective orders remain.",
+      "checks_rerun": false
+    },
+    {
+      "id": "051",
+      "requirement": "Detect revenge trading, profit chasing and unjustified size increases; impose temporary cooling.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        4,
+        10,
+        14
+      ],
+      "master_sections": [
+        26,
+        44
+      ],
+      "components": [
+        {
+          "component": "No-martingale loss rules/cooldowns",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_sizing.py",
+              "line": 1108,
+              "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+              "kind": "implementation",
+              "note": "Loss-window size cap, not changed-market-condition requirement."
+            },
+            {
+              "path": "src/trader_domain/risk_sizing.py",
+              "line": 1145,
+              "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+              "kind": "implementation",
+              "note": "Loss-side ADD refusal, not confirmation-based staged-entry policy."
+            },
+            {
+              "path": "src/trader_domain/risk_state.py",
+              "line": 817,
+              "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+              "kind": "implementation",
+              "note": "Pure transition/kill-command generation, not order execution."
+            },
+            {
+              "path": "tests/unit/risk/test_sizing.py",
+              "line": 821,
+              "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+              "kind": "test_source_read_not_rerun",
+              "note": "Loss re-entry cap."
+            }
+          ],
+          "remaining": "No profit-chasing/revenge detector beyond self-report/loss safeguards."
+        }
+      ],
+      "duplicate_ids": [
+        "020",
+        "027",
+        "033",
+        "040",
+        "094",
+        "174"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Unjustified size/frequency escalation after wins/losses triggers documented cooling/downshift with honest cause and no guessed constant; safety reductions remain available.",
+      "checks_rerun": false
+    },
+    {
+      "id": "052",
+      "requirement": "Evaluate early/late entry and exit timing per strategy and improve systematically.",
+      "status": "PLANNED_ONLY",
+      "owning_phases": [
+        11,
+        14
+      ],
+      "master_sections": [
+        29,
+        30,
+        47
+      ],
+      "components": [
+        {
+          "component": "Entry/exit timing improvement loop",
+          "status": "PLANNED_ONLY",
+          "references": [
+            {
+              "path": "src/trader/learn/__init__.py",
+              "line": 4,
+              "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+              "kind": "missing_runtime_boundary",
+              "note": "Learn/LabCtl/Promo docstring-only skeleton."
+            },
+            {
+              "path": ".cache/learning-design/PLAN.md",
+              "line": 1346,
+              "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+              "kind": "plan_only",
+              "note": "Planned memory/autopsy/lessons/reports, not executable proof."
+            },
+            {
+              "path": ".cache/p10-design/PLAN.md",
+              "line": 1920,
+              "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+              "kind": "plan_only",
+              "note": "Planned position/funding/protection management."
+            }
+          ],
+          "remaining": "Barrier path labels alone are not real strategy timing attribution/validated updates."
+        }
+      ],
+      "duplicate_ids": [
+        "011",
+        "018",
+        "022",
+        "072",
+        "087",
+        "131",
+        "156",
+        "162",
+        "167",
+        "170"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Compare causal timing alternatives under identical fees/funding/fill assumptions, separate lucky execution windows and require held-out net improvement with safe stop/exit invariants.",
+      "checks_rerun": false
+    },
+    {
+      "id": "053",
+      "requirement": "Seek genuinely low-correlated strategies/symbols and independent edge sources.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        4,
+        10,
+        15,
+        16
+      ],
+      "master_sections": [
+        33,
+        43,
+        44
+      ],
+      "components": [
+        {
+          "component": "Correlation/concentration limits",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_stats.py",
+              "line": 799,
+              "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+              "kind": "implementation",
+              "note": "Conservative aligned correlation and missing-data groups."
+            },
+            {
+              "path": "src/trader_domain/risk_stats.py",
+              "line": 1234,
+              "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+              "kind": "implementation",
+              "note": "Aggregate conservative CVaR budget math."
+            },
+            {
+              "path": "tests/unit/risk/test_portfolio_correlation.py",
+              "line": 96,
+              "sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec",
+              "kind": "test_source_read_not_rerun",
+              "note": "Fifth correlated position rejection."
+            }
+          ],
+          "remaining": "No independent-edge research or strategy/factor sleeve allocator."
+        }
+      ],
+      "duplicate_ids": [
+        "004",
+        "012",
+        "017",
+        "063",
+        "110",
+        "133",
+        "149",
+        "154",
+        "177"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Independence evidence survives stress/crowding and symbol-alias traps; all sleeves stay within CVaR/capacity/hard limits.",
+      "checks_rerun": false
+    },
+    {
+      "id": "054",
+      "requirement": "Reject policies fragile to realistic delayed information, including minutes of delay.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        3,
+        4,
+        9,
+        12,
+        16
+      ],
+      "master_sections": [
+        35,
+        55,
+        75
+      ],
+      "components": [
+        {
+          "component": "Stale/late refusal",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/market_quality.py",
+              "line": 2167,
+              "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+              "kind": "implementation",
+              "note": "Quality gate necessary but insufficient for risk/depth acceptance."
+            },
+            {
+              "path": "src/trader_domain/brain_targets.py",
+              "line": 886,
+              "sha256": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+              "kind": "implementation",
+              "note": "Hypothetical barrier labels with gap/late/no-lookahead rules; not actual fills."
+            },
+            {
+              "path": "tests/integration/risk/test_replay_gates.py",
+              "line": 245,
+              "sha256": "4edf7fd646069e07498d9541173aea357f3dca29f8e730d200fee0c4fe6c7708",
+              "kind": "test_source_read_not_rerun",
+              "note": "Real Phase3 judgment-time integration forbids lookahead."
+            }
+          ],
+          "remaining": "Freshness gates do not prove a strategy robust to minutes-delayed information."
+        },
+        {
+          "component": "Delay robustness validation",
+          "status": "PLANNED_ONLY",
+          "references": [
+            {
+              "path": "src/trader_lab/__init__.py",
+              "line": 4,
+              "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24",
+              "kind": "missing_runtime_boundary",
+              "note": "Lab worker docstring-only skeleton."
+            },
+            {
+              "path": ".cache/p12-design/PLAN.md",
+              "line": 1108,
+              "sha256": "ca91a70de26d71b6991e096ea6648a63818ead35d311af28eb75f5dffdd122a1",
+              "kind": "plan_only",
+              "note": "Planned walk-forward/cost/stress/regime validation."
+            }
+          ],
+          "remaining": "Promotion stress runner missing."
+        }
+      ],
+      "duplicate_ids": [
+        "037",
+        "042",
+        "064",
+        "071",
+        "096",
+        "128"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Time-shift real availability by realistic seconds/minutes without future leakage; reject fragile policies rather than fake-freshen timestamps.",
+      "checks_rerun": false
+    },
+    {
+      "id": "055",
+      "requirement": "Promotion proceeds Lab, sufficient Paper, very small qualified Live, then evidence-based expansion; explicit kill criteria at every stage.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        4,
+        12,
+        13,
+        15,
+        16
+      ],
+      "master_sections": [
+        34,
+        37,
+        52,
+        53
+      ],
+      "components": [
+        {
+          "component": "Distinct books/controlled-capital cap",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_intent.py",
+              "line": 131,
+              "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+              "kind": "implementation",
+              "note": "Distinct book enum, not runtime accounting/performance separation."
+            },
+            {
+              "path": "src/trader_domain/risk_book.py",
+              "line": 479,
+              "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+              "kind": "implementation",
+              "note": "Controlled-LIVE capital-base cap, not promotion/authorization controller."
+            },
+            {
+              "path": "src/trader_domain/risk_sizing.py",
+              "line": 412,
+              "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+              "kind": "implementation",
+              "note": "Net-R evidence ladder, downward clamp and bounded periodic increase."
+            }
+          ],
+          "remaining": "No complete qualification/evidence/kill/expansion ladder."
+        },
+        {
+          "component": "Promotion validation",
+          "status": "PLANNED_ONLY",
+          "references": [
+            {
+              "path": "src/trader_lab/__init__.py",
+              "line": 4,
+              "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24",
+              "kind": "missing_runtime_boundary",
+              "note": "Lab worker docstring-only skeleton."
+            },
+            {
+              "path": "src/trader/adapters/paper/__init__.py",
+              "line": 4,
+              "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+              "kind": "missing_runtime_boundary",
+              "note": "PaperBroker skeleton; historical SHADOW wording adds no mode."
+            },
+            {
+              "path": ".cache/learning-design/PLAN.md",
+              "line": 1417,
+              "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+              "kind": "plan_only",
+              "note": "Planned promotion; new return AND drawdown requirement must amend old tolerance."
+            }
+          ],
+          "remaining": "Plan only."
+        }
+      ],
+      "duplicate_ids": [
+        "005",
+        "006",
+        "008",
+        "021",
+        "037",
+        "059",
+        "074",
+        "088",
+        "096"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "This request chooses no fixed Paper duration/sample count. Documented validated criteria and explicit LIVE activation remain; examples/old defaults are not acceptance evidence.",
+      "missing_acceptance": "Durably bind stages to current validated net evidence and kill criteria; expansion requires observed success and existing LIVE authorization; failed stages never self-promote.",
+      "checks_rerun": false
+    },
+    {
+      "id": "056",
+      "requirement": "Detect AI-provider risk/refusal/confidence behavioral drift; downweight or tighten acceptance.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        9,
+        14
+      ],
+      "master_sections": [
+        9,
+        48,
+        67,
+        72
+      ],
+      "components": [
+        {
+          "component": "Calibration/skill downweighting",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/brain_weights.py",
+              "line": 395,
+              "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+              "kind": "implementation",
+              "note": "Pure provider skill weights, exclusion and bounded updates."
+            },
+            {
+              "path": "src/trader_domain/brain_scoring.py",
+              "line": 626,
+              "sha256": "855ce7844e62acd0866125ea84093c82624faaecf25206aa91114a9fc14bbea6",
+              "kind": "implementation",
+              "note": "Stated-versus-realized confidence on resolved rows."
+            },
+            {
+              "path": "src/trader_domain/brain_calibration.py",
+              "line": 303,
+              "sha256": "4ad95a86260125bc19adabf0f557eee8184fb3d66c11ddae754fe9e33af88dc7",
+              "kind": "implementation",
+              "note": "Evidence-gated pure calibration; identity/prior when unsupported."
+            },
+            {
+              "path": "tests/unit/brain/test_weights.py",
+              "line": 158,
+              "sha256": "fa8de0e964f6013f8626ce79fa5f5f1948728afad3ec5fffb7865cd4e89fd9a5",
+              "kind": "test_source_read_not_rerun",
+              "note": "Skill-exclusion control."
+            }
+          ],
+          "remaining": "No risk/refusal/confidence drift runtime or changed-provider fingerprint handling."
+        }
+      ],
+      "duplicate_ids": [
+        "001",
+        "020",
+        "023",
+        "045",
+        "075"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Controlled provider behavior shift causes evidence-based downweight/tighter admission, preserving mandatory roles and deterministic Risk veto.",
+      "checks_rerun": false
+    },
+    {
+      "id": "057",
+      "requirement": "Evaluate directional, liquidity, funding, correlation, execution and data risk together.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        4,
+        5,
+        10,
+        11
+      ],
+      "master_sections": [
+        12,
+        25,
+        43,
+        44,
+        55
+      ],
+      "components": [
+        {
+          "component": "Joint deterministic risk primitives",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_evaluate.py",
+              "line": 1105,
+              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "kind": "implementation",
+              "note": "Pure required quality/source/account/guard/session admission."
+            },
+            {
+              "path": "src/trader_domain/risk_evaluate.py",
+              "line": 2158,
+              "sha256": "bac6b2f12aa68eab151f12c1deeb7f76791f08f9166e5394f602521dee090529",
+              "kind": "implementation",
+              "note": "Fresh24h volume, executable-side depth and impact/slippage quantity cap."
+            },
+            {
+              "path": "src/trader_domain/risk_ceilings.py",
+              "line": 343,
+              "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+              "kind": "implementation",
+              "note": "Projected funding coverage fence; no holding-policy exit."
+            },
+            {
+              "path": "src/trader_domain/risk_stats.py",
+              "line": 799,
+              "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+              "kind": "implementation",
+              "note": "Conservative aligned correlation and missing-data groups."
+            },
+            {
+              "path": "src/trader_domain/risk_stats.py",
+              "line": 1234,
+              "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+              "kind": "implementation",
+              "note": "Aggregate conservative CVaR budget math."
+            },
+            {
+              "path": "src/trader_domain/risk_stats.py",
+              "line": 1465,
+              "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+              "kind": "implementation",
+              "note": "Current-book stress loss; not strategy-promotion crash campaign."
+            }
+          ],
+          "remaining": "Substantial pure guards exist, but real execution feedback/context producers incomplete."
+        }
+      ],
+      "duplicate_ids": [
+        "004",
+        "012",
+        "026",
+        "041",
+        "050",
+        "126",
+        "142",
+        "151",
+        "163",
+        "177"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Single current pipeline snapshot combines all risks without stale/mismatched producer credit; adverse change cannot raise allowed exposure and dispatch is independently verified.",
+      "checks_rerun": false
+    },
+    {
+      "id": "058",
+      "requirement": "Orderly withdrawal reduces size, closes weaker positions first, retains protection and then stops.",
+      "status": "PARTIAL",
+      "owning_phases": [
+        4,
+        5,
+        11,
+        19
+      ],
+      "master_sections": [
+        24,
+        54,
+        65,
+        66
+      ],
+      "components": [
+        {
+          "component": "Cancel/flatten/reduce contracts",
+          "status": "IMPLEMENTED_PURE_COMPONENT",
+          "references": [
+            {
+              "path": "src/trader_domain/risk_state.py",
+              "line": 817,
+              "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+              "kind": "implementation",
+              "note": "Pure transition/kill-command generation, not order execution."
+            },
+            {
+              "path": "src/trader_domain/risk_state.py",
+              "line": 426,
+              "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+              "kind": "implementation",
+              "note": "Trips block increases without blocking necessary reductions."
+            },
+            {
+              "path": "tests/unit/risk/test_kill_switch.py",
+              "line": 56,
+              "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+              "kind": "test_source_read_not_rerun",
+              "note": "Trips allow reductions, block increases."
+            },
+            {
+              "path": "tests/unit/risk/test_engine_rules.py",
+              "line": 55,
+              "sha256": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+              "kind": "test_source_read_not_rerun",
+              "note": "Protection remains available without entry analytics."
+            }
+          ],
+          "remaining": "No emergency OMS selecting weak positions, reconciling protection and stopping after verified reduction."
+        }
+      ],
+      "duplicate_ids": [
+        "007",
+        "009",
+        "024",
+        "096",
+        "134"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "No direct conflict found; existing hard limits, fail-closed required data and owning phase gates remain.",
+      "missing_acceptance": "Adverse portfolio/partials/rejects/restart must withdraw in execution-safe risk-reducing order, retain/verify protection and never double-close/flip. Weakest-first is conditional on actual safety.",
+      "checks_rerun": false
+    },
+    {
+      "id": "059",
+      "requirement": "Compare deployed policy with a no-money shadow policy before replacing it.",
+      "status": "PLANNED_ONLY",
+      "owning_phases": [
+        13,
+        14,
+        16
+      ],
+      "master_sections": [
+        34,
+        37,
+        53
+      ],
+      "components": [
+        {
+          "component": "Paired no-money shadow comparison",
+          "status": "PLANNED_ONLY",
+          "references": [
+            {
+              "path": ".cache/learning-design/PLAN.md",
+              "line": 1272,
+              "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+              "kind": "plan_only",
+              "note": "Planned no-money shadow comparison under PAPER infrastructure."
+            },
+            {
+              "path": "src/trader/adapters/paper/__init__.py",
+              "line": 4,
+              "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+              "kind": "missing_runtime_boundary",
+              "note": "PaperBroker skeleton; historical SHADOW wording adds no mode."
+            },
+            {
+              "path": "src/trader/learn/__init__.py",
+              "line": 4,
+              "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+              "kind": "missing_runtime_boundary",
+              "note": "Learn/LabCtl/Promo docstring-only skeleton."
+            }
+          ],
+          "remaining": "Book enum does not implement synchronized comparison/replacement gate."
+        }
+      ],
+      "duplicate_ids": [
+        "008",
+        "021",
+        "055",
+        "068",
+        "088"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "Shadow comparison is no-money PAPER infrastructure, not a new SHADOW execution book or bypass of staged LIVE.",
+      "missing_acceptance": "Same-time current/challenger traces share availability/cost/fill assumptions, submit no real orders and require robust net/drawdown evidence before versioned replacement.",
+      "checks_rerun": false
+    },
+    {
+      "id": "060",
+      "requirement": "Every complexity increase must demonstrate net-cost improvement; remove additions without benefit.",
+      "status": "PLANNED_ONLY",
+      "owning_phases": [
+        12,
+        14,
+        15,
+        16
+      ],
+      "master_sections": [
+        35,
+        37,
+        42,
+        87
+      ],
+      "components": [
+        {
+          "component": "Complexity benefit/retirement mechanism",
+          "status": "PLANNED_ONLY",
+          "references": [
+            {
+              "path": "src/trader_lab/__init__.py",
+              "line": 4,
+              "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24",
+              "kind": "missing_runtime_boundary",
+              "note": "Lab worker docstring-only skeleton."
+            },
+            {
+              "path": "src/trader/learn/__init__.py",
+              "line": 4,
+              "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+              "kind": "missing_runtime_boundary",
+              "note": "Learn/LabCtl/Promo docstring-only skeleton."
+            },
+            {
+              "path": ".cache/learning-design/PLAN.md",
+              "line": 1417,
+              "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+              "kind": "plan_only",
+              "note": "Planned promotion; new return AND drawdown requirement must amend old tolerance."
+            }
+          ],
+          "remaining": "Unit tests/plans do not establish product net-benefit measurement/retirement behavior."
+        }
+      ],
+      "duplicate_ids": [
+        "025",
+        "068",
+        "080",
+        "180"
+      ],
+      "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
+      "conflict_and_resolution": "Item80 also accepts reduced failure probability/stability. Merge60/68/80 as net benefit OR measured resilience, never profit-only removal of essential safety.",
+      "missing_acceptance": "Paired held-out tests must attribute net improvement or measured resilience/stability benefit, retain negatives and safely retire ineffective additions without removing protection.",
+      "checks_rerun": false
     }
   ]
 }

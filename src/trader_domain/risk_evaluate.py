@@ -279,7 +279,7 @@ class EvaluationPolicy:
     """Explicit composition-root facts; no guessed value can turn an unknown into PASS.
 
     Non-live callers supply a virtual-account guard snapshot from paper_guard_facts, never
-    a live snapshot. gate_codes is R9's explicit R10 seam: empty means gates were checked open.
+    a live snapshot. gate_codes supplies additional closures; raw gates are recomputed.
     """
 
     method: RiskMethod
@@ -1514,8 +1514,13 @@ class _EntryCase:
         _require(
             bool(derived.stress_moves)
             and dict(derived.stress_moves) == dict(policy.book_terms.stress_moves)
-            and set(clusters(derived.cvar_model.matrix, threshold=policy.method.cluster_rho))
-            == set(policy.book_terms.clusters),
+            and {
+                frozenset(group)
+                for group in clusters(
+                    derived.cvar_model.matrix, threshold=policy.method.cluster_rho
+                )
+            }
+            == {frozenset(group) for group in policy.book_terms.clusters},
             RiskCode.STATS_UNAVAILABLE,
         )
 
@@ -2138,7 +2143,7 @@ class _EntryCase:
             CvarCandidate(
                 coin=self.spec.base_asset,
                 side=self.side,
-                unit_notional=abs(candidate.unit.delta),
+                unit_notional=candidate.unit.delta.copy_abs(),
                 step=self.step,
                 upper=quantity,
             ),

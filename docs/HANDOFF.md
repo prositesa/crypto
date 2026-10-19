@@ -32,6 +32,54 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- CURRENT CHECKPOINT ~15:22UTC, SAME session/claim: R10 code/tests are FROZEN and final
+  combined141 Linux cases PASS in24.51s, zero failures/errors/skips; all667 source/test/
+  riskfixture hashes unchanged (r10-components-linux-141.json/.xml). Independent D4
+  three-delta/six-test review has no blocker. No wholeR10 gate or mutation execution yet.
+  Root genuine D4 first4RED retained: ProtectionSpec
+  Decimal TP-share sum and approved-entry TP-quantity sum depended on ambient rounding;
+  inverse candidate abs(Decimal) raised Rounded and produced CALC_FAILURE. Fixed both
+  sums with exactFraction and candidate.delta.copy_abs(); no limits/grids changed.
+  Source hashes evaluatorbac6b2f1/intente68b736e/verdict9d94d1dd/ceilingsccbf797a.
+  NEW numeric084c3018 has4 full constructor->evaluate->verify->audit hostile-context
+  positives (highprice inverse perp/delivery, highprice and tinygrid three-TP), plus2
+  precise overclose1e-28 negatives.197 focused (numeric+intent schema+protection) PASS,
+  root5 Ruff/format/strictmypy PASS. P7 NEW78e6b060 has12 display-only matrix PASS and
+  independent review; actual outcomes/equity/NAV/dayloss are unchanged and stay hashed.
+  NEW controls659142e7 has25 Linux PASS, authentic held/canary/direct GateReport oracles.
+  D2 test918a358e is genuine OWN2account/2segment positive, including actual prior ADD
+  approvals/reservations and a2membercluster. First51PASS/2RED exposed evaluator's inner
+  tuple-order comparison despite identicalpolicyhash; frozenset membership alignment
+  fixed and reviewed, subsequent53Windows PASS. Earlier Linux52PASS/1D3 import-bootstrap
+  INFRA retained; corrected PYTHONPATH follows gate's editable-install behavior. Final
+  combined141 run covers changed source+all6 new contract modules. Bybit captured
+  rawTrading entry normalization and aggregate-scope
+  missingOKXaccount remain explicit MV2 debt; D2 executable proof is venue-scoped and
+  hashes the whole authentic2account context, no invented third account.
+  router_tests prepared ignored frozen mutation runner + cataloguev4, adding3D4 reverts
+  and the real cluster-order revert:58compiled rows,56runnable+2provenequivalents/no
+  killcredit. Catalogue56f1b801; independent runner review underway, no mutants run.
+  Root must review finalbundle/image
+  and fullgate before execution. No further tracked edits during a mutation run, including
+  HANDOFF (runner verifies entire canonical inventory); ignored router evidence may grow.
+
+- ROUTER CURRENT11f unchanged,15:11UTC: real1607s same-PID interval PASS, all5XV positive
+  growth/traffic and legacyquiet. TWO actual600s reports for everyworker now show nonzero
+  frames/kB/toprows; counter repair proven live (report-counter-live-two-windows.json).
+  Full new11f PID ledger through14:58 retains4BN unflagged22.609–24.292ms, heavy windows
+  102700/112917/132288 frames per10s at8.66/9.10/9.95CPU seconds; others0. Live acceptance
+  stays RED despite current bounded snapshot17.516ms. Native READONLY callback model
+  aarch64 PASS13781 genuine messages x3 each4/16/64/256KiB; callbackp99 .356/1.291/5.085/
+  19.979ms,256KiB due-task20.073ms/queue1270. Only a model, NOT observed livechunks or
+  causal proof. First native source-pin refusal preserved;52 actual librarymodules proved
+  canonical-LF identical, only2 exact observed byte variants accepted, onebyte mismatch
+  refuses. Actual Python3.14.8 TLSreadloop may aggregate beyond256KiB, no claimed bound.
+  Recorder helper now implements bounded BN-only callback/flush/13receivedtop telemetry
+  in diagnostics/observability-work SHADOW ONLY after root accepteddesign; no data/rate/
+  compression/queue/threshold/durability change. Canonical11f FROZEN, auto_deploy=TRUE.
+  Review real17.2 delegate/exception/twowindow/overhead controls before any staging;
+  hold auto under sharedlock before staging, deployONLYthroughsync, keep everyREDreceipt.
+
 - REVIEWED COUNTER FIX DEPLOYED14:42UTC, SAME claim: source11fcb86e is exactly one
   in-place COUNTS reset line from87; no feed/latency/durability changes. Staged under the
   synchronizer's own lock, auto_deploy held FALSE before writes; no staging/watcher race.
@@ -1007,9 +1055,9 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R10, SAME claim, user reaffirmed continue everything. R9 DONE at0e51dc8c: Docker GREEN21636/leg and Linux142 accepted130kills+12equivalents/no kill credit. R10 fixture checkpointed4a33f8 reused; verifier79focused/39825independent interval cases, evaluator34family, contracts39 and retimedPhase3 replay5 PASS with component statics. Frozen for independent reviews/checkpoint; fullgate/mutations/D6/D7 remain. Exact context in Now. No new lane/checkout/memory; chunk B incomplete. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R10, SAME claim, user reaffirmed continue everything. R9 DONE at0e51dc8c: Docker GREEN21636/leg and Linux142 accepted130kills+12equivalents/no kill credit. R10 D6 current-record golden and D7 stored context committed/reviewed. Genuine two-account D2 and hostile full-construction D4 fixes reviewed; final combined141Linux PASS, no failures/errors/skips and667hashes unchanged. Next checkpoint then authoritative full Docker gate and reviewed56runnable mutations (2equivalents/no credit). R10 NOT accepted. Exact context in Now. No new lane/checkout/memory; chunk B incomplete. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
-| RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji`, Codex session `01a15413-2b0a-7552-9ff4-1858db01f3cc`, same router-first claim | Binance-only yield16/source87ed3190 DEPLOYED14:03UTC, six processes recording. All12 installed hashes match; dry-run empty; normal restart metadata and auto_deploy=true restored. Source87 nativeBN120s PASS360k/.243core/p991.352ms; prior source99 BY/OK/KR scoped passes retained with exact unchanged nonBN path proof. LIVE still RED:6unflaggedBN20.4–23.958ms in source87 fullledger, others0; no24h/60dayclock. Proc sampler confirms blocking fsync exposure but no RED-window causal proof; separate counter fix shadow/reviewed only. Canonical frozen; privateKraken NOT_CONNECTED. Evidence `.cache/kr-design/harden-scripts/router-resume-20261019/`. |
+| RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji`, Codex session `01a15413-2b0a-7552-9ff4-1858db01f3cc`, same router-first claim | Counter-only source11fcb86e DEPLOYED14:42UTC, six processes recording. All12 installed hashes match; dry-run empty; normal restart metadata and auto_deploy=true restored. Actual1607s same-PID health interval and TWO600s nonzero reports per worker PASS. LIVE still RED:4BN22.609–24.292ms on newPID fullledger; priorRED and first native split-toolFAIL retained, no24h/60dayclock. ARM callback model plausible mechanism only; BN callback/flush/per-symbol observer SHADOW under review, not deployed. Canonical frozen; privateKraken NOT_CONNECTED. Evidence `.cache/kr-design/harden-scripts/router-resume-20261019/`. |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |
 | RC-KR1 rebuild (change list 1-10, PASTE-BACK block), venues.py daily reserve line, `restart-venues.sh`/`restart-recorder.sh` | laptop `win-naji` | DONE 2026-10-17. RC-KR1: 149 tests (Windows and Linux), 98 of 98 mutants killed, `--selftest` 22 of 22; auto-deployed to the router at about 22:37 (hash `6d089bc5...` matched). Then its fake test keys were split (`"SelfTest" + "..."`) because the sync's secret screen had kept `kraken_key_check.py` and `tests/fakes.py` out of `sync-state` since 2026-10-16 (now mirrored); that copy (same behaviour) is drift 1 until the background loop deploys it (an explicit `deploy --yes` from the agent session was refused by the permission check). The draft `.cache/kr-design/integration/kraken_key_check.py` is now a byte copy with its tests (149 OK). venues.py: daily reserve ERROR added, 153 tests, 82 of 82 mutants. `restart-venues.sh` (13 tests) and `restart-recorder.sh` (11 tests): find holders through `/proc/*/fd`, refuse on a wrong pid, SIGTERM only, roll back to `.sync-prev` on a failed start. Deploy proposal updated (two groups, `restart` on the last entry only, which differs from LA-KR6/7 "every entry": the plan text needs that change, see its notes); `tape_recorder.py` now opens its lock with "a" and writes the pid after the flock (recorder suite 199 OK on Windows, Linux, and Linux with START_SCRIPT_TEST) |
 | SAFE BOX hardening round 2 | laptop `win-naji` | DONE 2026-10-17: PC2-12 and PC2-14 verified (both real, major, with better fixes), reviser applied 30 confirmed + 20 minor (sub-parts rejected with reasons), 2 refuted; `.cache/si-design/PLAN.md` section 12 is the round-2 log; Kraken rows inserted as 6.D; open questions Q1, Q2, Q5, Q6, Q23-Q26 changed (Q25 must be decided before router visit 1). Inputs `.cache/si-design/harden2/reviser-input.json`, plan before revision `harden2/PLAN.before-round2-revise.md` |

@@ -50,8 +50,8 @@ from trader_domain.guard_wire import (
     VenueSwitch,
     VenueSwitchState,
 )
-from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_inputs import CanaryOtherVenues, CanarySource, GuardOrigin, GuardSource
+from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_records import content_hash
 from trader_domain.venues import VenueId
 

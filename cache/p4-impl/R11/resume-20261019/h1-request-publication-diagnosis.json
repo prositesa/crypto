@@ -1,0 +1,55 @@
+{
+  "schema": "h1-two-explicit-linux-request-publication-presence-v1",
+  "utc": "2026-10-19T17:49:15.087406+00:00",
+  "pinnedState": "12625015fafad5daef7c92ae957d12332a394796",
+  "publicationReceiptSha256": "d3c905cc054d0c0efb7e9a47b72a9b9963f8e990e01c8c8dbdae0c3e07b293ac",
+  "scope": "Only2explicitrequest.json remote presence and missing-file metadatafieldnames/producer. No tokenvalues/content output; no originalrequest/filter edit or sync/fetch.",
+  "objects": [
+    {
+      "localPath": ".cache/p4-impl/R11/resume-20261019/h1-linux-2b16ed89ec3843b4871d3d68f8229818/request.json",
+      "gitPath": "cache/p4-impl/R11/resume-20261019/h1-linux-2b16ed89ec3843b4871d3d68f8229818/request.json",
+      "pinnedState": "12625015fafad5daef7c92ae957d12332a394796",
+      "localPresent": true,
+      "remoteBlobPresent": false,
+      "cat_file_exit": 128,
+      "localBytes": 3877,
+      "localSha256": "30df4edacd6f42e5239eefde63914da87a5e3b67895b6dee3fbbab9ef6f3c144",
+      "topLevelFieldNames": [
+        "command",
+        "image",
+        "scope",
+        "token"
+      ],
+      "metadataField": "token",
+      "metadataValueType": "str",
+      "is32HexUuidMetadata": true,
+      "matchesExplicitDockerOwnerLabel": true,
+      "matchesUniqueDockerContainerName": true,
+      "producer": ".cache/p4-impl/R11/resume-20261019/check_reservations.py linux() writes request.json token=uuid.uuid4().hex, Dockerownerlabel/container identity; no token value emitted",
+      "classification": "MISSING_REMOTE_REQUEST_PUBLIC_DOCKER_OWNER_METADATA; secret-filter cause pending exact scanner read, not assumed"
+    },
+    {
+      "localPath": ".cache/p4-impl/R11/resume-20261019/h1-linux-a45212e821a2441f8ac1c5a47a987f95/request.json",
+      "gitPath": "cache/p4-impl/R11/resume-20261019/h1-linux-a45212e821a2441f8ac1c5a47a987f95/request.json",
+      "pinnedState": "12625015fafad5daef7c92ae957d12332a394796",
+      "localPresent": true,
+      "remoteBlobPresent": false,
+      "cat_file_exit": 128,
+      "localBytes": 3877,
+      "localSha256": "d294eeccfd99e6155d8a767585f5b9fbb428244bdcbfa1166013fab953587fc0",
+      "topLevelFieldNames": [
+        "command",
+        "image",
+        "scope",
+        "token"
+      ],
+      "metadataField": "token",
+      "metadataValueType": "str",
+      "is32HexUuidMetadata": true,
+      "matchesExplicitDockerOwnerLabel": true,
+      "matchesUniqueDockerContainerName": true,
+      "producer": ".cache/p4-impl/R11/resume-20261019/check_reservations.py linux() writes request.json token=uuid.uuid4().hex, Dockerownerlabel/container identity; no token value emitted",
+      "classification": "MISSING_REMOTE_REQUEST_PUBLIC_DOCKER_OWNER_METADATA; secret-filter cause pending exact scanner read, not assumed"
+    }
+  ]
+}

@@ -204,6 +204,21 @@ KRAKEN_WORKERS = {
 }
 WORKERS = ("binance", "bybit", "okx", *KRAKEN_WORKERS)
 
+
+def worker_layout() -> dict:
+    """Offline ownership/reader contract. Legacy Kraken history remains an immutable read input."""
+    return {"schema": 1, "split_row_field": "worker", "legacy_kraken_history": {
+                "raw": str(venue_folder("kraken")), "summary": str(summary_folder("kraken")),
+                "log": str(log_path("kraken")), "active_writer": False},
+            "workers": [{"worker": owner, "venue": "kraken" if owner in KRAKEN_WORKERS else owner,
+                         "products": list(KRAKEN_WORKERS[owner]) if owner in KRAKEN_WORKERS else
+                                     [names[owner] for names in NAME_TABLE.values()],
+                         "index_symbol": KRAKEN_USDT_INDEX if owner == "kraken-btc-eth" else None,
+                         "raw": str(venue_folder(owner)), "summary": str(summary_folder(owner)),
+                         "log": str(log_path(owner)), "lock": str(ROOT / lock_name(owner)),
+                         "legacy_shared_gate": str(ROOT / lock_name("kraken")) if owner in KRAKEN_WORKERS else None}
+                        for owner in WORKERS]}
+
 STOPPING = threading.Event()  # set at shutdown: a gzip in the worker thread stops and keeps the plain file
 # Plain day files found beside their own .gz. A new run whose wall clock starts behind the last rollover (a power
 # cut just after midnight, the clock restored from an earlier save, the first rows before NTP) writes that day
@@ -1453,7 +1468,11 @@ async def main(venue: str, worker: str | None = None) -> None:
     stop = asyncio.Event()
     guard = ReserveGuard()
     files = DayFile(venue_folder(owner), guard, **({"worker": worker} if worker is not None else {}))
-    start_from = await asyncio.to_thread(last_record_ms, files.folder) or now_ms()
+    start_from = await asyncio.to_thread(last_record_ms, files.folder)
+    if start_from is None and worker is not None:
+        # First migration: bridge from the final unsplit record without rewriting old history.
+        start_from = await asyncio.to_thread(last_record_ms, venue_folder("kraken"))
+    start_from = start_from or now_ms()
     sink = WorkerSink(files, worker, guard=guard) if worker is not None else Sink(files, guard=guard)
     check = NameCheck()
     options = {"worker": worker} if worker is not None else {}
@@ -1502,11 +1521,15 @@ async def finish(sink: Sink, lock) -> None:
 
 USAGE = ("usage: xv_tops.py --venue binance|bybit|okx           record one venue\n"
          "       xv_tops.py --worker kraken-btc-eth|kraken-other   record a Kraken partition\n"
+         "       xv_tops.py --layout                           offline JSON ownership/reader contract\n"
          "       xv_tops.py --selftest                         offline self-test: no network, no lock, nothing under /data")
 
 
 def cli(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args == ["--layout"]:
+        print(json.dumps(worker_layout(), sort_keys=True))
+        return 0
     if args == ["--selftest"]:
         return selftest()
     if len(args) == 2 and args[0] == "--worker" and args[1] in KRAKEN_WORKERS:

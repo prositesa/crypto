@@ -666,9 +666,21 @@ class FeasibilityAnswer(_Answer):
 
 
 def check_record(
-    intent: TradeIntent, verdict: RiskVerdict, *, prev_hash: str, at_utc_ns: int
+    intent: TradeIntent,
+    verdict: RiskVerdict,
+    *,
+    prev_hash: str,
+    at_utc_ns: int,
+    ceiling_set_sha256: Sha256Hex | None = None,
+    guard_facts_sha256: Sha256Hex | None = None,
+    facts_seq: int | None = None,
+    decision_context_sha256: Sha256Hex | None = None,
 ) -> RiskCheckRecord:
     """The sealed chain record of one evaluation (RK-10: the verdict replays from it).
+
+    Evidence citations are explicit, independent inputs, never inferred from the
+    verdict or policy. None keeps the legacy record bytes. A seal binds supplied
+    citations but does not authenticate their sources or complete a replay context.
 
     Raises:
         ValueError: the verdict is not about this intent, this book or this listing segment.
@@ -696,4 +708,8 @@ def check_record(
         intent_id=intent.intent_id,
         intent=plain_object(intent),
         verdict=verdict.to_record(),
+        ceiling_set_sha256=ceiling_set_sha256,
+        guard_facts_sha256=guard_facts_sha256,
+        facts_seq=facts_seq,
+        decision_context_sha256=decision_context_sha256,
     ).sealed()

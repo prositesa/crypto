@@ -402,13 +402,28 @@ class ChainedRecord(_Record):
 
 
 class RiskCheckRecord(ChainedRecord):
-    """One evaluation: the intent and the verdict, as their canonical JSON objects (RK-10)."""
+    """One evaluation and independently optional caller-supplied evidence citations.
+
+    Citations participate in the seal when present; None preserves legacy bytes.
+    Their syntax and integrity do not establish source authority or a complete
+    executable context. The future application/context contract owns that check.
+    """
 
     record_kind: Literal[RecordKind.RISK_CHECK]
     book: RiskBook
     intent_id: _IntentId
     intent: JsonObject
     verdict: JsonObject
+    ceiling_set_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    guard_facts_sha256: Sha256Hex | None = Field(default=None, exclude_if=lambda value: value is None)
+    facts_seq: Annotated[StrictInt, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    decision_context_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 LIMIT_SET_OBJECT_HASH: Final = "object_hash"

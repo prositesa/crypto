@@ -57,11 +57,22 @@ def names(xv):
     return Names()
 
 
-async def control(xv, venue, frames, *, disabled=False, handler_error=False, target=1024):
+async def control(xv, venue, frames, *, disabled=False, handler_error=False, target=1024, virtual_timer=False):
     wire, progress, files = ReadyWire(frames, target), [], Files()
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     original_sleep = asyncio.sleep
+    original_clock = loop.time
+    timer_observed = None
+    timer_task = None
+    if virtual_timer:
+        epoch = original_clock()
+        loop.time = lambda: epoch + wire.count * .0001
+        async def observer():
+            await original_sleep(.010)
+            return wire.count
+        timer_task = asyncio.create_task(observer())
+        await original_sleep(0)  # arm the real due-timer callback before producing frames
     async def sleep(delay, *args, **kwargs):
         if disabled and delay == 0: return None
         return await original_sleep(delay, *args, **kwargs)
@@ -91,12 +102,15 @@ async def control(xv, venue, frames, *, disabled=False, handler_error=False, tar
         loop.call_soon(heartbeat)
         task = asyncio.create_task(xv.run_venue(venue, names(xv), sink, stop, 1))
         await asyncio.wait_for(wire.done.wait(), 5)
+        if timer_task is not None: timer_observed = await timer_task
         stop.set(); task.cancel()
         results = await asyncio.gather(task, return_exceptions=True)
         sink.close(xv.now_ns())
         processed = xv.LAG_FRAMES[venue]
+    loop.time = original_clock
     gaps = [b-a for a,b in zip([0, *progress], [*progress, target])]
     return {'received':wire.count, 'processed':processed, 'progress':bool(progress),
-            'max_frame_gap':max(gaps), 'top_calls':sink.calls, 'top_semantic_sha256':sink.digest.hexdigest(),
+            'max_frame_gap':max(gaps), 'due_timer_received_count':timer_observed,
+            'top_calls':sink.calls, 'top_semantic_sha256':sink.digest.hexdigest(),
             'top_rows':sum('bid' in row for row in files.rows),
             'errors':[str(r) for r in results if isinstance(r, BaseException) and not isinstance(r, asyncio.CancelledError)]}

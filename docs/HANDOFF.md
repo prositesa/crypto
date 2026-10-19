@@ -57,7 +57,10 @@ commit. History stays in git; this file says only what is true now.
   3canonical-byte cases and initially unrun child retried under project-cache temp:
   4PASS3.93s. Per-case union103PASS, NOT a second full suite or relabeled firstGREEN.
   Actual first RED/INFRA and original bytes preserved. Final Ruff/format2PASS and
-  strictmypy1sourcePASS. Independent review47814cd8/a7ac7fd5 CLOSED limited slice.
+  strictmypy1sourcePASS. Final independent review63873510/6a4e5a49 CLOSED source+
+  Windows+Linux limited slice. Original Windows-only47814cd8/a7ac7fd5 recovered
+  byte-exact from published sync-state095b27e1 into context-v2-history/windows-
+  review-47814/ with actual-blob recovery receipt; no reverse reconstruction.
   ONE Linux3.14.8/b04/x86_64 focused6module run181PASS23.43s,0fail/error/skip;
   58v2+42v1+3golden+55cites+5gates+18volatility. Receipt context-v2-linux-
   2a0dcdfe60da4815b95ad4a3468b7428/receipt.json7d91e672; all900inputs unchanged,
@@ -65,12 +68,27 @@ commit. History stays in git; this file says only what is true now.
   full source/test and raw receipt/XML/import proof readback complete; no fullR11
   gate/mutations/application/producer/durable/router-deployment acceptance claimed.
 
+  Source checkpoint c0d57709 pushed clean. Selective33objects ALL EXACT at
+  mainc0d57709/sync-state85f53a9c, context-v2-checkpoint-c0d57709-publication.json
+  400bb951: source2/HF/readme/179annex, SAME2actualClaude memory and selected
+  contract/Windows/Linux/review/history evidence. Later note-only updates do not
+  repeat accepted tests or expand their scope. Router reachable/known5drift;
+  no current R11 deployment or fresh router-health acceptance.
+
   User follow-up180/advice: SAME tracked annex/readme now explicitly distinguishes
   captured requirements from actual implementation. Original179groups(skip36) and
   original113partial/57planned/9specificmissing snapshot remain; no full group newly
   promoted from this foundational slice. Additional13/21/26advice audits retained.
-  NEXT same R11: atomic-memory contract e3e7d8d/f97a8f6d reviewed; concrete API draft
-  in progress. First memory slice admits reserve(spec) or unchanged ledger only,
+  NEXT same R11: atomic-memory contract e3e7d8d/f97a8f6d reviewed; concrete proposal
+  atomic-memory-api.json262d5c20/.md83bfa4a3 complete, root full read.13exact input
+  pins/14direct proof cases, NO implementation/tests run for this proposal. Root
+  adopted (book,intentID)+canonical full original TradeIntent content, original
+  receipt returned before CAS on exact retry. Next assign source/test/types/errors
+  for first nondurable memory_store slice, using this proposal and actual v2 API.
+  ApprovedOrderIntent-to-ReservationSpec economics factory is absent and must be
+  separately implemented/reviewed before engine integration; storage cannot guess
+  entry/stop/margin or claim financial authority. First memory slice admits
+  reserve(spec) or unchanged ledger only,
   reconstructs existing pure kernel transition against CAS snapshot; no arbitrary
   ledger overwrite/delete or invented recheck replacement. Same original request
   retry returns original receipt; genuine changed-ID/content conflicts retained.

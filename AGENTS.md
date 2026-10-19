@@ -37,6 +37,16 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ### Shared memory: Claude, Codex and Gemini (user, 2026-10-18)
 
+User 2026-10-19, consolidation: the ONE canonical laptop project is
+`C:/Users/NSDAA/CRYPTO`, the original Claude checkout, with the EXISTING Claude project
+memory and the SAME prositesa/crypto GitHub. Retire the known brain/lane worktrees only
+AFTER preserving their unique code as pending patches, ignored evidence in shared cache,
+and verifying a complete local recovery archive. Remove review copies only when their
+original bytes still exist and match. Do not delete unrelated projects or scan/delete arbitrary
+home-directory files. Keep unresolved conflicts and verification debt explicit. This is the
+same paused work and reconciliation, not a new task lane or provider-specific memory.
+
+
 User clarification (2026-10-18): sequential takeover of the SAME unfinished work in
 `C:/Users/NSDAA/CRYPTO`, not independent work streams. Do not create a separate checkout,
 worktree, branch or memory for this continuation. When the user says the previous assistant

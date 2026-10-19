@@ -233,3 +233,14 @@ GitHub in both directions. Preserve unique work from each side in the same proje
 merge complementary edits, retain both versions when conflicting, and establish recency by
 content and history rather than timestamps alone. A published laptop snapshot is not proof
 of the laptop's current state. No new task lane or provider-specific memory.
+
+
+## 2026-10-19 — One canonical laptop checkout; retire scattered duplicates
+
+User explicitly chooses C:/Users/NSDAA/CRYPTO (the original Claude folder), the existing
+shared Claude memory and the same prositesa/crypto GitHub for all future assistants.
+Consolidate local/GitHub work there and remove unnecessary duplicate project folders.
+Preserve unique unfinished edits, conflicts and ignored evidence before removal. This
+supersedes retaining the brain/lane worktree folders once their contents are verified as
+preserved; it does not authorize deleting unrelated unique personal/business projects.
+Implementation remains paused while consolidation is completed.

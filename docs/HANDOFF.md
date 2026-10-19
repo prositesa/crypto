@@ -23,6 +23,15 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- LATEST USER DIRECTION: consolidate into original C:/Users/NSDAA/CRYPTO, SAME existing
+  Claude memory and SAME GitHub; remove redundant known project folders after preserving
+  unique work. Same reconciliation claim, not resumed R9/MV2 development. Preparing a
+  laptop-only consolidation tool using the synchronizer lock, verified private recovery
+  archives, pending-code patches and shared cache. Cleanup restricted to registered
+  CRYPTO-brain/CRYPTO-lane and byte-proven duplicates inside the known review folder.
+  No direct laptop access in this cloud: actual execution/deletion receipt remains pending.
+
+
 - Uploaded evidence ZIP 083321 verified and PRESERVED: 588/588 inventory SHA256 matches,
   0 secret/name-policy hits using the existing synchronizer's assignment-enabled scanner.
   None of these exact blobs previously existed anywhere in remote sync-state. Imported

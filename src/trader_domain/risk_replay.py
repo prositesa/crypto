@@ -1,0 +1,514 @@
+"""Versioned, pure stored decision context (R10 D7).
+
+This is a fresh-decision replay contract, not an R11 store or a prior-reuse cache.
+Its hash binds the complete pre-decision state, policy, quantized statistics and
+audit coordinates. It does not alter legacy RiskCheckRecord bytes or seals.
+Guard/ceiling snapshots retain their existing canonical wire bytes. EWMA's
+derived float is reconstructed by RiskMethod's factory and is never serialized.
+"""
+
+from typing import Annotated, Final, Self
+
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import CeilingView, GuardFacts, decode, encode
+from trader_domain.risk_book import BookTerms
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_evaluate import (
+    DerivedInputs,
+    EvaluationPolicy,
+    GatePolicy,
+    InstrumentDerived,
+)
+from trader_domain.risk_evaluate import evaluate as evaluate_stored
+from trader_domain.risk_inputs import (
+    FundingSample,
+    GuardLeverageBound,
+    GuardOrigin,
+    RiskInputs,
+)
+from trader_domain.risk_intent import LiveStage, TradeIntent
+from trader_domain.risk_limits import METHOD_KEYS, RiskLimitSet, RiskMethod
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import (
+    ExactDecimal,
+    JsonObject,
+    RiskCheckRecord,
+    Sha256Hex,
+    content_hash,
+    plain_object,
+)
+from trader_domain.risk_state import RiskState
+from trader_domain.risk_stats import (
+    AtrEstimate,
+    CorrelationMatrix,
+    CvarModel,
+    ScenarioSet,
+    VolEstimate,
+    VolQuality,
+)
+from trader_domain.risk_verdict import check_record
+from trader_domain.venue_liquidation import VenueMarginTerms
+from trader_domain.venues import InstrumentKey
+
+CONTEXT_VERSION: Final = 1
+NonnegativeInt = Annotated[StrictInt, Field(ge=0)]
+
+
+class _Stored(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+
+class _Method(_Stored):
+    """Exact declared registry fields, validated by the existing typed factory."""
+
+    values: JsonObject
+
+    @classmethod
+    def of(cls, method: RiskMethod) -> Self:
+        method = RiskMethod.model_validate(method.model_dump())
+        declared = method.model_dump(exclude={"ewma_lambda"})
+        return cls(values=plain_object({key: declared[name] for key, name in METHOD_KEYS.items()}))
+
+    def restore(self) -> RiskMethod:
+        if set(self.values) != set(METHOD_KEYS):
+            raise ValueError("stored method has exactly the declared method keys")
+        return RiskMethod.from_values(self.values)
+
+    @model_validator(mode="after")
+    def _valid(self) -> Self:
+        self.restore()
+        return self
+
+
+class _Stress(_Stored):
+    coin: StrictStr
+    side: PositionDirection
+    move: ExactDecimal
+
+
+def _stress_rows(terms: BookTerms | DerivedInputs) -> tuple[_Stress, ...]:
+    return tuple(
+        _Stress(coin=coin, side=side, move=move)
+        for (coin, side), move in sorted(terms.stress_moves.items())
+    )
+
+
+def _stress_map(rows: tuple[_Stress, ...]) -> dict[tuple[str, PositionDirection], ExactDecimal]:
+    keys = [(row.coin, row.side) for row in rows]
+    if len(set(keys)) != len(keys):
+        raise ValueError("stored stress rows repeat a coin and side")
+    return {(row.coin, row.side): row.move for row in rows}
+
+
+class _BookTerms(_Stored):
+    max_account_age_ns: NonnegativeInt
+    max_price_age_ns: NonnegativeInt
+    stress: tuple[_Stress, ...]
+    clusters: tuple[tuple[StrictStr, ...], ...]
+
+    @classmethod
+    def of(cls, terms: BookTerms) -> Self:
+        return cls(
+            max_account_age_ns=terms.max_account_age_ns,
+            max_price_age_ns=terms.max_price_age_ns,
+            stress=_stress_rows(terms),
+            clusters=tuple(sorted(tuple(sorted(group)) for group in terms.clusters)),
+        )
+
+    def restore(self) -> BookTerms:
+        return BookTerms(
+            max_account_age_ns=self.max_account_age_ns,
+            max_price_age_ns=self.max_price_age_ns,
+            stress_moves=_stress_map(self.stress),
+            clusters=self.clusters,
+        )
+
+
+class _Gates(_Stored):
+    instrument_max_age_ns: NonnegativeInt
+    depth_snapshot_max_age_ns: NonnegativeInt
+    operating_max_age_ns: NonnegativeInt | None
+    fee_max_age_ns: NonnegativeInt | None
+    bracket_max_age_ns: NonnegativeInt | None
+    schedule_max_age_ns: NonnegativeInt | None
+    integrity_enabled: StrictBool
+    integrity_max_age_ns: NonnegativeInt | None
+
+    def restore(self) -> GatePolicy:
+        return GatePolicy(
+            instrument_max_age_ns=self.instrument_max_age_ns,
+            depth_snapshot_max_age_ns=self.depth_snapshot_max_age_ns,
+            operating_max_age_ns=self.operating_max_age_ns,
+            fee_max_age_ns=self.fee_max_age_ns,
+            bracket_max_age_ns=self.bracket_max_age_ns,
+            schedule_max_age_ns=self.schedule_max_age_ns,
+            integrity_enabled=self.integrity_enabled,
+            integrity_max_age_ns=self.integrity_max_age_ns,
+        )
+
+
+class _Policy(_Stored):
+    method: _Method
+    book_terms: _BookTerms
+    intent_ttl_ns: NonnegativeInt
+    verdict_max_age_ns: NonnegativeInt
+    max_guard_age_ns: NonnegativeInt
+    authority_margin_ns: NonnegativeInt
+    stop_slippage_bps: ExactDecimal
+    entry_slippage_bps: ExactDecimal
+    funding_intervals: NonnegativeInt
+    funding: tuple[FundingSample, ...]
+    live_stage: LiveStage
+    reference_equity: ExactDecimal | None
+    gate_codes: tuple[RiskCode, ...]
+    downward_multipliers: tuple[ExactDecimal, ...]
+    ceiling_wire: StrictStr | None
+    guard_wire: StrictStr | None
+    guard_leverage: GuardLeverageBound | None
+    fence_margin: ExactDecimal
+    fast: StrictBool
+    dry_run: StrictBool
+    reservation_id: StrictStr | None
+    venue_terms: VenueMarginTerms | None
+    engine_version: StrictStr
+    swing_price: ExactDecimal | None
+    open_move: ExactDecimal | None
+    gate_policy: _Gates | None
+    guard_origin: GuardOrigin | None
+
+    @classmethod
+    def of(cls, policy: EvaluationPolicy) -> Self:
+        return cls(
+            method=_Method.of(policy.method),
+            book_terms=_BookTerms.of(policy.book_terms),
+            intent_ttl_ns=policy.intent_ttl_ns,
+            verdict_max_age_ns=policy.verdict_max_age_ns,
+            max_guard_age_ns=policy.max_guard_age_ns,
+            authority_margin_ns=policy.authority_margin_ns,
+            stop_slippage_bps=policy.stop_slippage_bps,
+            entry_slippage_bps=policy.entry_slippage_bps,
+            funding_intervals=policy.funding_intervals,
+            funding=tuple(sorted(policy.funding, key=lambda item: item.key)),
+            live_stage=policy.live_stage,
+            reference_equity=policy.reference_equity,
+            gate_codes=policy.gate_codes,
+            downward_multipliers=policy.downward_multipliers,
+            ceiling_wire=None if policy.ceiling is None else encode(policy.ceiling).decode("ascii"),
+            guard_wire=None if policy.guard is None else encode(policy.guard).decode("ascii"),
+            guard_leverage=policy.guard_leverage,
+            fence_margin=policy.fence_margin,
+            fast=policy.fast,
+            dry_run=policy.dry_run,
+            reservation_id=policy.reservation_id,
+            venue_terms=policy.venue_terms,
+            engine_version=policy.engine_version,
+            swing_price=policy.swing_price,
+            open_move=policy.open_move,
+            gate_policy=None
+            if policy.gate_policy is None
+            else _Gates.model_validate(policy.gate_policy.canonical()),
+            guard_origin=policy.guard_origin,
+        )
+
+    def restore(self) -> EvaluationPolicy:
+        return EvaluationPolicy(
+            method=self.method.restore(),
+            book_terms=self.book_terms.restore(),
+            intent_ttl_ns=self.intent_ttl_ns,
+            verdict_max_age_ns=self.verdict_max_age_ns,
+            max_guard_age_ns=self.max_guard_age_ns,
+            authority_margin_ns=self.authority_margin_ns,
+            stop_slippage_bps=self.stop_slippage_bps,
+            entry_slippage_bps=self.entry_slippage_bps,
+            funding_intervals=self.funding_intervals,
+            funding=self.funding,
+            live_stage=self.live_stage,
+            reference_equity=self.reference_equity,
+            gate_codes=self.gate_codes,
+            downward_multipliers=self.downward_multipliers,
+            ceiling=None
+            if self.ceiling_wire is None
+            else decode(CeilingView, self.ceiling_wire.encode("ascii")),
+            guard=None
+            if self.guard_wire is None
+            else decode(GuardFacts, self.guard_wire.encode("ascii")),
+            guard_leverage=self.guard_leverage,
+            fence_margin=self.fence_margin,
+            fast=self.fast,
+            dry_run=self.dry_run,
+            reservation_id=self.reservation_id,
+            venue_terms=self.venue_terms,
+            engine_version=self.engine_version,
+            swing_price=self.swing_price,
+            open_move=self.open_move,
+            gate_policy=None if self.gate_policy is None else self.gate_policy.restore(),
+            guard_origin=self.guard_origin,
+        )
+
+    @model_validator(mode="after")
+    def _valid(self) -> Self:
+        self.restore()
+        return self
+
+
+class _Volatility(_Stored):
+    coin: StrictStr
+    quality: VolQuality
+    sigma_now: ExactDecimal | None
+    sigma_ref: ExactDecimal | None
+    sigma_1h: ExactDecimal | None
+    sigma_1d: ExactDecimal | None
+    sigma_floor: ExactDecimal
+    floored: StrictBool
+    readings: NonnegativeInt
+
+    def restore(self) -> VolEstimate:
+        return VolEstimate(
+            coin=self.coin,
+            quality=self.quality,
+            sigma_now=self.sigma_now,
+            sigma_ref=self.sigma_ref,
+            sigma_1h=self.sigma_1h,
+            sigma_1d=self.sigma_1d,
+            sigma_floor=self.sigma_floor,
+            floored=self.floored,
+            readings=self.readings,
+        )
+
+
+class _Atr(_Stored):
+    quality: VolQuality
+    atr: ExactDecimal | None
+    bars: NonnegativeInt
+
+    def restore(self) -> AtrEstimate:
+        return AtrEstimate(quality=self.quality, atr=self.atr, bars=self.bars)
+
+
+class _Instrument(_Stored):
+    key: InstrumentKey
+    volatility: _Volatility
+    atr: _Atr
+
+    @classmethod
+    def of(cls, row: InstrumentDerived) -> Self:
+        vol, atr = row.volatility, row.atr
+        return cls(
+            key=row.key,
+            volatility=_Volatility(
+                coin=vol.coin,
+                quality=vol.quality,
+                sigma_now=vol.sigma_now,
+                sigma_ref=vol.sigma_ref,
+                sigma_1h=vol.sigma_1h,
+                sigma_1d=vol.sigma_1d,
+                sigma_floor=vol.sigma_floor,
+                floored=vol.floored,
+                readings=vol.readings,
+            ),
+            atr=_Atr(quality=atr.quality, atr=atr.atr, bars=atr.bars),
+        )
+
+    def restore(self) -> InstrumentDerived:
+        return InstrumentDerived(
+            key=self.key, volatility=self.volatility.restore(), atr=self.atr.restore()
+        )
+
+
+class _Scenarios(_Stored):
+    coins: tuple[StrictStr, ...]
+    days: tuple[StrictInt, ...]
+    moves: tuple[tuple[ExactDecimal, ...], ...]
+    sigmas: dict[StrictStr, ExactDecimal]
+    short_history: tuple[StrictStr, ...]
+
+    def restore(self) -> ScenarioSet:
+        return ScenarioSet(
+            coins=self.coins,
+            days=self.days,
+            moves=self.moves,
+            sigmas=self.sigmas,
+            short_history=self.short_history,
+        )
+
+
+class _Correlation(_Stored):
+    first: StrictStr
+    second: StrictStr
+    rho: ExactDecimal
+
+
+class _Matrix(_Stored):
+    coins: tuple[StrictStr, ...]
+    groups: dict[StrictStr, StrictStr]
+    pairs: tuple[_Correlation, ...]
+
+    def restore(self) -> CorrelationMatrix:
+        keys = [(row.first, row.second) for row in self.pairs]
+        if len(set(keys)) != len(keys):
+            raise ValueError("stored correlation rows repeat a pair")
+        return CorrelationMatrix(
+            coins=self.coins,
+            groups=self.groups,
+            values={(row.first, row.second): row.rho for row in self.pairs},
+        )
+
+
+class _Derived(_Stored):
+    instruments: tuple[_Instrument, ...]
+    scenarios: _Scenarios
+    matrix: _Matrix
+    method: _Method
+    scenario_set_hash: Sha256Hex
+    stress: tuple[_Stress, ...]
+
+    @classmethod
+    def of(cls, derived: DerivedInputs) -> Self:
+        model = derived.cvar_model
+        scenarios, matrix = model.scenarios, model.matrix
+        return cls(
+            instruments=tuple(
+                _Instrument.of(row) for row in sorted(derived.instruments, key=lambda row: row.key)
+            ),
+            scenarios=_Scenarios(
+                coins=scenarios.coins,
+                days=scenarios.days,
+                moves=scenarios.moves,
+                sigmas=dict(scenarios.sigmas),
+                short_history=scenarios.short_history,
+            ),
+            matrix=_Matrix(
+                coins=matrix.coins,
+                groups=dict(matrix.groups),
+                pairs=tuple(
+                    _Correlation(first=a, second=b, rho=rho)
+                    for (a, b), rho in sorted(matrix.values.items())
+                ),
+            ),
+            method=_Method.of(model.method),
+            scenario_set_hash=derived.scenario_set_hash,
+            stress=_stress_rows(derived),
+        )
+
+    def restore(self) -> DerivedInputs:
+        return DerivedInputs(
+            instruments=tuple(row.restore() for row in self.instruments),
+            cvar_model=CvarModel(
+                scenarios=self.scenarios.restore(),
+                matrix=self.matrix.restore(),
+                method=self.method.restore(),
+            ),
+            scenario_set_hash=self.scenario_set_hash,
+            stress_moves=_stress_map(self.stress),
+        )
+
+    @model_validator(mode="after")
+    def _valid(self) -> Self:
+        self.restore()
+        return self
+
+
+class _Payload(_Stored):
+    version: Annotated[StrictInt, Field(ge=CONTEXT_VERSION, le=CONTEXT_VERSION)]
+    intent: TradeIntent
+    inputs: RiskInputs
+    limits: RiskLimitSet
+    pre_state: RiskState
+    policy: _Policy
+    derived: _Derived
+    record_prev_hash: Sha256Hex
+    record_at_utc_ns: NonnegativeInt
+
+
+class ReplayedDecision(_Stored):
+    context_hash: Sha256Hex
+    answer: GateAnswer
+    record: RiskCheckRecord
+
+
+class DecisionContext(_Stored):
+    """Canonical content-addressed fresh-decision envelope, schema version 1.
+
+    The caller retains/cites context_hash independently; the hash is integrity,
+    not source authentication. No prior answer is silently serialized or reused.
+    All dependencies are stored explicitly, including rejected/unknown facts.
+    R11 must persist this context before acting and link it to the audit chain.
+    """
+
+    payload: _Payload
+    context_hash: Sha256Hex
+
+    @model_validator(mode="after")
+    def _hash_matches(self) -> Self:
+        if self.context_hash != content_hash(self.payload):
+            raise ValueError("stored decision context hash does not match its payload")
+        return self
+
+    @classmethod
+    def capture(  # noqa: PLR0913 - every decision dependency and audit coordinate is explicit
+        cls,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        pre_state: RiskState,
+        derived: DerivedInputs,
+        policy: EvaluationPolicy,
+        *,
+        record_prev_hash: str,
+        record_at_utc_ns: int,
+    ) -> Self:
+        """Validate/store a complete entry context without computing statistics or a decision."""
+        payload = _Payload.model_validate(
+            plain_object(
+                {
+                    "version": CONTEXT_VERSION,
+                    "intent": intent,
+                    "inputs": inputs.canonical_snapshot(),
+                    "limits": limits,
+                    "pre_state": pre_state,
+                    "derived": _Derived.of(derived),
+                    "policy": _Policy.of(policy),
+                    "record_prev_hash": record_prev_hash,
+                    "record_at_utc_ns": record_at_utc_ns,
+                }
+            )
+        )
+        return cls(payload=payload, context_hash=content_hash(payload))
+
+    def to_bytes(self) -> bytes:
+        """Revalidate even forged/mutated nested models, then use the one canonical encoder."""
+        validated = type(self).model_validate(plain_object(self))
+        return canonical_bytes(plain_object(validated))
+
+    @classmethod
+    def from_bytes(cls, data: bytes, *, expected_context_hash: str) -> Self:
+        """Read strict canonical bytes and require the caller's independently retained hash."""
+        context = cls.model_validate(loads_strict(data))
+        if context.context_hash != expected_context_hash:
+            raise ValueError("stored context differs from the cited decision context")
+        if context.to_bytes() != data:
+            raise ValueError("stored context bytes are not canonical")
+        return context
+
+    def replay(self) -> ReplayedDecision:
+        """Evaluate only the validated stored originals; no bars, clock, I/O or prior lookup."""
+        context = type(self).from_bytes(self.to_bytes(), expected_context_hash=self.context_hash)
+        data = context.payload
+        answer = evaluate_stored(
+            data.intent,
+            data.inputs,
+            data.limits,
+            data.pre_state,
+            data.derived.restore(),
+            data.policy.restore(),
+        )
+        record = check_record(
+            data.intent,
+            answer.verdict,
+            prev_hash=data.record_prev_hash,
+            at_utc_ns=data.record_at_utc_ns,
+        )
+        return ReplayedDecision(context_hash=context.context_hash, answer=answer, record=record)

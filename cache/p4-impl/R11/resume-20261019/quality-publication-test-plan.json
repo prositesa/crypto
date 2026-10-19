@@ -1,0 +1,122 @@
+{
+  "status": "CACHE_ONLY_PRERUNTIME_TEST_PLAN_WAIT_FINAL_API_ADOPTION",
+  "created_utc": "2026-10-19T23:01:49.423216+00:00",
+  "api_sha256": "21388cc3401e94d8fda029c4e30a2ee8e5971cec14567a49334a409d20a5e630",
+  "owned_future_path": "tests/unit/marketdata/test_quality_publication.py",
+  "scope": "Module-level test functions only, source-only planning; no product imports/calls/test runs or tracked writes. Existing tests remain unchanged.",
+  "fixture": {
+    "actual": "Reuse existing make_world/World wiring and captured_listing helpers by normal pytest-time imports, no pre-import execution now. Actual six-contract pass includes SETTLING excluded original; separate actual listing-age change yields LISTING_UNKNOWN. Fresh world for every reflective mutation.",
+    "operands": "Capture original store.snapshots listing order BEFORE actual run_pass; use actual publisher aggregate calls wrapped/delegated if observing provisional/global operands. Never invent a copied evaluator or synthetic GateAnswer.",
+    "clock_spy": "Install a protocol-compatible clock only on the publisher dependency or construct PublisherParts from real world collaborators, so unrelated store clocks do not inflate the exact publisher M0/estimate/U sequence. All spies delegate unchanged actual functions."
+  },
+  "groups": [
+    {
+      "id": "QP01",
+      "test": "Actual full pass association",
+      "checks": [
+        "All original snapshot records in exact listing order including EXCLUDED; complete nullable source fields, actual admission/requirements/shown inputs retained.",
+        "Actual provisional outputs fed to global and final outputs retained; captured global equals actual PassResult global; legacy map exactly nonexcluded finals.",
+        "Separate actual LISTING_UNKNOWN case preserves its real aggregate edge behavior, not invented provisional/book_judged assumptions."
+      ]
+    },
+    {
+      "id": "QP02",
+      "test": "Legacy time exact independent integer oracle",
+      "checks": [
+        "Publisher callback sequence exactly M0, estimate, U once each; no read_bracket/new native observation.",
+        "Parametrize signed offset fractional milliseconds with literal host/offset examples that distinguish host//MS+offset//MS from (host+offset)//MS.",
+        "Signing-usable NO_TRADE alarm retains legacy offset; unusable/missing offset yields exchange None and host present; do not infer ENTRY health.",
+        "A callback advances host/mono between M0 and U: exact separate observations retained, judgment_utc_ns is always None and not a constructor argument."
+      ]
+    },
+    {
+      "id": "QP03",
+      "test": "Read/capture no clock or freshness renewal",
+      "checks": [
+        "Store and concrete view capture work when all clock reads are bombs; None before actual pass.",
+        "Advance clock past legacy UNKNOWN fallback; ordinary view getter may return current UNKNOWN while captured batch still has exact original time/graph.",
+        "Ordinary top/mark update keeps captured original batch and does not splice newest snapshot values into it."
+      ]
+    },
+    {
+      "id": "QP04",
+      "test": "Direct legacy path never upgrades provenance",
+      "checks": [
+        "Actual valid complete and partial direct maps, including same-key unknown-symbol-compatible use, retain legacy outputs but capture None.",
+        "Direct wrong filed symbol raises and retains previous map/global/capture; no source authority flag or latest-listing backfill."
+      ]
+    },
+    {
+      "id": "QP05",
+      "test": "Listing invalidation and old-byte retention",
+      "checks": [
+        "Equal-record listing refresh keeps old capture and original M0/U despite later fetched time.",
+        "Actual add/remove/status-or-filter changed same bare symbol clears capture; unaffected legacy rows follow existing behavior.",
+        "A->B->A callback before pending writer publication cannot recover original private predecessor."
+      ]
+    },
+    {
+      "id": "QP06",
+      "test": "Any valid disconnect and all invalidation",
+      "checks": [
+        "Affected top link drops only existing affected legacy rows, original mark survives if delivered elsewhere; capture None.",
+        "Unrelated link and relevant link with no delivered components return affected==() yet clear provenance.",
+        "invalidate_all clears both legacy and batch and preserves epoch/counter behavior; invalid name/reason leaves old capture unchanged."
+      ]
+    },
+    {
+      "id": "QP07",
+      "test": "Strict original graph failure before reconstruction/swap",
+      "checks": [
+        "Use fresh actual valid publication then forge only one raw original: bool/native int, string enum, list-for-tuple, subclass/type escape, duplicate keys, row symbol/family/session mismatch, wrong time.",
+        "Delete actual defaulted ContractRecord field from both __dict__/fields_set after valid graph creation; optional None still must exist. Add true unknown field, wrong-typed Decimal/string or enum to original model; caches are not extra source fields.",
+        "Delete defaulted SymbolVerdict.book_judged slot, required snapshot None time slot, or nested estimate field. Raises around writer.publish, never around fixture setup.",
+        "Alter one full provisional/final/global output field with valid native shape; structural aggregate mismatch rejects. Invalid writer call preserves prior coherent capture and legacy outputs; no partial swap."
+      ]
+    },
+    {
+      "id": "QP08",
+      "test": "Detached caller/private/legacy/two-return graphs",
+      "checks": [
+        "Private writer input graph after publication: reflectively mutate actual nested ContractRecord, top, estimate, inputs and output verdict; source-private publication and next capture unchanged.",
+        "Mutate store.record original after actual producer pass; captured original record remains detached.",
+        "Mutate one returned capture record, nested model Decimal, estimate/dataclass; second return and future capture unchanged.",
+        "Mutate legacy stored_verdict/stored_global_verdict graph; private capture unchanged; mutate private outward capture does not alter legacy getters.",
+        "Structural equality is asserted before and after against independent saved scalar values/tuple signatures, not just object identity."
+      ]
+    },
+    {
+      "id": "QP09",
+      "test": "Actual synchronous reentrant controls",
+      "checks": [
+        "Real run_pass estimate callback triggers disconnect(empty included), invalidate_all, direct legacy replace, listing ABA or nested real pass once; legacy run_pass outputs still retain old compatibility but final capture None.",
+        "Real books/proof callback produces control after original snapshots obtained; no full provenance resurrection. Preserve actual ask_proof return/side effect and single actual call placement.",
+        "Exact _begin_quality_pass writer status ASSOCIATED for no control and INVALIDATED_DURING_PASS for control; direct DTO equality is not token authority.",
+        "If legal structural-copy class method hook reenters invalidation, final writer comparison must happen after all copies; no callback patching of mathematical output."
+      ]
+    },
+    {
+      "id": "QP10",
+      "test": "Before-store versus after-store failure",
+      "checks": [
+        "Raise actual delegated writer publication before swap: previous coherent batch stays; acknowledge already-mutated hysteresis/proof side effects rather than asserting rollback.",
+        "Raise publisher result memo/change helper after actual store swap: actual batch exists despite run_pass exception, no second pass manufactured; counters as actual source ordering.",
+        "Original exception identity preserved if source API promises it; do not credit all-pass atomicity or cross-thread safety."
+      ]
+    }
+  ],
+  "proof_scope": "Structural legacy association and copy/reentrant behavior only. No original judgment UTC reconstruction, actual frozen fact/source provenance, hysteresis transaction, same-owner thread lock, complete69 compiler or ENTRY permission.",
+  "run_plan_requested_by_root": "After source/test review/freeze, root runs new module + unchanged publisher/view/all five state modules; Linux same + three exact architecture checks. No old clock, StageA, cash or memory rerun.",
+  "open_clarification": "Internal association global_verdict.clock_state should equal original time.estimate.state or None, matching actual publisher555-557; sent to root/source owner, pending final adoption. Not producer authentication.",
+  "read_pins": {
+    "tests/unit/marketdata/test_publisher.py": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+    "tests/unit/marketdata/test_state_listing.py": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+    "tests/unit/marketdata/test_state_unproven.py": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+    "src/trader/marketdata/publisher.py": "5d2520cf38c430dceb486cbc8199192101129e91deb3b3d29c0932bf4ee947f2",
+    "src/trader/marketdata/state.py": "8ae3c7ae43867d310667cb87a2a0bba6d7f649be6bfee6f1294d94e338e4c3c0",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "src/trader_domain/clock.py": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd"
+  }
+}

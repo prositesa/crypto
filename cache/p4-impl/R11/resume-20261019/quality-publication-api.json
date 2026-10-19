@@ -54,7 +54,7 @@
         "rows": "tuple[QualityPassRow,...]; ALL producing _Work rows in original listing order, including EXCLUDED",
         "global_verdict": "GlobalVerdict; actual pass result"
       },
-      "validation": "Unique bare symbols as actual state storage keys, unique instrument keys; every row's record/symbol/family/session binding and all verdict times equal original evaluation_mono_ns. Reconstruct actual aggregate_symbol for both provisional and final with actual row admission/inputs/requirements/global and compare full typed outputs; reconstruct aggregate_global from its actual shown inputs/connections/clock_state and compare. No raw breadth/hysteresis/clock producer re-evaluation. Stored legacy rows are exactly nonexcluded final rows, no excluded/unknown key backfill."
+      "validation": "Unique bare symbols as actual state storage keys, unique instrument keys; every row's record/symbol/family/session binding and all SymbolVerdict/GlobalVerdict.as_of_mono_ns equal original evaluation_mono_ns (InputVerdict.since_mono_ns and source receipt times are preserved and may be older/None). Reconstruct actual aggregate_symbol for both provisional and final with actual row admission/inputs/requirements/global and compare full typed outputs; bind global_verdict.clock_state EXACTLY to time.estimate.state or None, then reconstruct aggregate_global from its actual shown inputs/connections/clock_state and compare. No raw breadth/hysteresis/clock producer re-evaluation. Stored legacy rows are exactly nonexcluded final rows, no excluded/unknown key backfill."
     },
     {
       "name": "QualityPublicationStatus",
@@ -143,5 +143,63 @@
     "not_claimed_listing": "Retain actual complete original snapshots/ContractRecords and their order, not an actual Listing object/fetched time/source-age that current _Work never retained.",
     "not_authentication": "The new factory/DTO validation proves internal structure and copies; a caller can construct equal DTOs. Future owner must retain actual configured producer lineage under its real publication root."
   },
-  "source_pins": {}
+  "source_pins": {
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "5d2520cf38c430dceb486cbc8199192101129e91deb3b3d29c0932bf4ee947f2",
+      "bytes": 26819
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "8ae3c7ae43867d310667cb87a2a0bba6d7f649be6bfee6f1294d94e338e4c3c0",
+      "bytes": 35703
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "src/trader/marketdata/reconcile.py": {
+      "sha256": "b2535aada5415911df4da6cb285a18387cdf7a7292c4014e024fdff53f3c85a2",
+      "bytes": 34167
+    },
+    "src/trader/marketdata/loopmon.py": {
+      "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+      "bytes": 7997
+    },
+    "src/trader/marketdata/universe.py": {
+      "sha256": "6113a4b08077cd6b4afa4912b7708ced8a53faa814a13298168b2aa9ae682b2f",
+      "bytes": 20931
+    },
+    "src/trader_domain/market_quality.py": {
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "bytes": 114026
+    },
+    "src/trader_domain/market_models.py": {
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "bytes": 32489
+    },
+    "src/trader_domain/contract_family.py": {
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+      "bytes": 28780
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+      "bytes": 46907
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/actual-source-owner-collector-api.json": {
+      "sha256": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3",
+      "bytes": 21154
+    }
+  },
+  "strict_aggregate_edge_note": "Actual pure aggregate comparison preserves EXCLUDED provisional=False and LISTING_UNKNOWN injected/empty inputs/book_judged=False; do not invent opposite field predicates."
 }

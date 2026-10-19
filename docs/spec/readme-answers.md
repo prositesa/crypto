@@ -317,3 +317,11 @@ task now, preserve unfinished R10 edits in place, commit a clearly incomplete ch
 update the existing HANDOFF/shared Claude memory and sync to GitHub. Resume from that
 exact checkpoint when he returns. R8/R9 acceptance stays unchanged; R10 is not accepted.
 Router deployment still waits for his explicit home/connected notification and normal checks.
+
+## 2026-10-19 — Resume at home with the router connected
+
+User: "وصلت البيت كمل وتراني اتصلت بالراوتر". Resume the SAME paused R10 work in
+the original CRYPTO/main and existing claim/shared memory. His home/connected notice
+releases the router timing hold; pending previously authorized payloads still go through
+the existing synchronizer deploy tests, self-checks and rollback. Continue sequential
+development and GitHub publication; R8/R9 accepted evidence is reused.

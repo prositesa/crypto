@@ -1,5 +1,5 @@
 {
- "auto_deploy": false,
+ "auto_deploy": true,
  "entries": [
   {
    "after": [
@@ -153,7 +153,10 @@
     "-n",
     "/data/recorder/start-recorder.sh"
    ],
-   "restart": null
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
   },
   {
    "name": "tape_recorder",
@@ -263,8 +266,9 @@
    "after": [
     "/data/recorder/venv/bin/python",
     "-I",
-    "-c",
-    "import json,pathlib,subprocess,sys\np=subprocess.run([sys.executable,'-I','-B','/data/recorder/xv_split_replay.py','--selftest'],capture_output=True,text=True,timeout=90)\npathlib.Path('/tmp/crypto-xv-split-selftest.stdout').write_text(p.stdout)\npathlib.Path('/tmp/crypto-xv-split-selftest.stderr').write_text(p.stderr)\nlines=[x for x in p.stdout.splitlines() if x.startswith('{')]\nif lines:\n r=json.loads(lines[0]); summary={'exit':p.returncode,'problems':r.get('problems'),'errors':r.get('errors'),'workers':{w:{k:v.get(k) for k in ('problems','cpu_cores','loop_p99_ms','received','frames_required')} for w,v in r.get('workers',{}).items()}}\nelse: summary={'exit':p.returncode,'stderr':p.stderr[-300:]}\nprint(json.dumps(summary,separators=(',',':')))\nsys.exit(p.returncode)\n"
+    "-B",
+    "/data/recorder/xv_split_replay.py",
+    "--selftest"
    ],
    "restart": null
   }

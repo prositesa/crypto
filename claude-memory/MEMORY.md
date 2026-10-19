@@ -2,6 +2,25 @@
 - [Continue without asking](feedback_continue-without-asking.md) — sequential handoff in the same checkout; reuse completed work and saved checks, continue at the first unfinished step; chain phases without needless questions
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
+LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
+01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. User is HOME/CONNECTED
+and says start with router; the old pause is superseded. R10 draft untouched at54237583;
+R8/R9 accepted receipts reused. Router four-file recorder group deployed successfully
+through sync_state.py deploy --yes at12:25UTC; all9 manifest hashes match and final
+dryrun has nothing to deploy. Linux offline153venues+199recorder behavior tests PASS,
+no skips; router selftests22/14/14/14PASS. Main tape +4XV processes hold own locks,
+all4venues pass13names/produce tops. Kraken trades/tickers grow; healthy existing
+RC-KR2 was not restarted and bulk archive remains incomplete. Public collection only,
+private Kraken NOT_CONNECTED. /data ext4 NVMe755.73GB available; on-disk reserved
+block count unverified because tune2fs absent (statvfs excludes50.03GB).
+EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/ and docs/HANDOFF.md.
+RC-KR4 NOT accepted: preparing fresh captured13symbol replay harness for actual arm64,
+10min traffic/first24h lag still pending. Initial Binance loop_p99 max20.265ms retained,
+never labelled GREEN. auto_deploy=false during harness staging. NEXT finish reviewed
+offline replay artifacts, deploy only through synchronizer, run real rate120s/venue,
+record honest result/first10min traffic. Then exact R10 fixture/gate diagnostics from
+saved pause; do not repeat R8/R9 or create any checkout/lane/provider memory.
+
 LATEST 2026-10-19 (USER-REQUESTED PAUSE during R10): same original win-naji/main,
 Codex session 01a152f4-fc87-7002-8889-bb65035d810f, same chunk-B claim/shared memory.
 User is returning home and will reconnect. All helpers stopped, no long jobs running.

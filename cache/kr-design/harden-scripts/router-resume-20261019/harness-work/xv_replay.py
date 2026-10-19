@@ -54,7 +54,7 @@ def load_bundle(path: Path) -> dict:
                 if message.get("feed") == "book_snapshot":
                     previous[product] = message["seq"]
                     coverage.add(product)
-                elif message.get("feed") == "book":
+                elif message.get("feed") == "book" and product is not None:
                     if product not in previous or message.get("seq") != previous[product] + 1:
                         raise ValueError("Kraken capture has a missing snapshot or sequence")
                     previous[product] = message["seq"]
@@ -95,6 +95,7 @@ class ReplaySocket:
         self.sent_texts = []
         self.connections = 0
         self.start = None
+        self.completed_at = None
         self.finished = asyncio.Event()
         self.response = SimpleNamespace(headers={})
 
@@ -115,6 +116,7 @@ class ReplaySocket:
     async def recv(self):
         if self.count >= self.target:
             # The next recv starts only after production processed the preceding final frame.
+            self.completed_at = time.perf_counter()
             self.finished.set()
             await asyncio.Future()
         due = self.start + (self.count + 1) / self.rate
@@ -280,7 +282,7 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
                   "elapsed_s": round(elapsed, 6), "measured_frames_s": round(processed / elapsed, 3),
                   "cpu_s": round(cpu, 6), "cpu_cores": round(cpu / elapsed, 6),
                   "loop_windows": len(measured_windows), "loop_p99_ms": max((row["p99_ms"] for row in measured_windows), default=None),
-                  "full_interval_lag_windows": measured_windows, "lag_terminal_sample_after_delivery": lag_samples[-1][0] >= wire.start + elapsed,
+                  "full_interval_lag_windows": measured_windows, "lag_terminal_sample_after_delivery": lag_samples[-1][0] >= wire.completed_at,
                   "lag_rows": lag, "top_rows": sum("bid" in row for row in rows),
                   "recorded_symbols": sorted({row["symbol"] for row in rows if "bid" in row}),
                   "task_errors": errors, "resubscribe_messages": 0, "connections": wire.connections,

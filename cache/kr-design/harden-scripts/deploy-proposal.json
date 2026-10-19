@@ -1,5 +1,6 @@
 {
  "notes": [
+  "VERIFIED UPDATE 2026-10-19: first recorder bootstrap is deployed and all group files exist/hash-match. Restart is now attached to EVERY non-helper group entry per LA-KR6/7, closing the earlier-file-only update gap. The older last-only notes describe bootstrap history. Matching-file metadata change itself deploys/restarts nothing. Future multi-file updates restart per changed entry; deployment remains non-transactional and failures require operator review.",
   "PROPOSAL ONLY. These entries must NOT be added to .cache/sync-router/manifest.json before the user's explicit yes: auto_deploy is on, so once an entry is listed every save of its src is deployed live to the router within about 2 minutes (LA-KR5..7 rule). One group per commit, each only after its re-review against the revised PLAN 6.4 passes (readme :198).",
   "Updated 2026-10-17 (RC-KR2 daily reserve ERROR + restart helpers). Order inside a group (PLAN LA-KR6/7): the restart helper first, then the start script, then the data file (venues.enabled), then the .py files.",
   "after: the offline --selftest of venues.py, tape_recorder.py and xv_tops.py (no network, no lock, nothing under /data; tape_recorder.py and xv_tops.py also check websockets 17.2) run with the router venv; `sh -n <dst>` for every .sh; venues.enabled has after = null.",
@@ -67,7 +68,10 @@
      "-n",
      "/data/archive/start-venues.sh"
     ],
-    "restart": null
+    "restart": [
+     "sh",
+     "/data/archive/restart-venues.sh"
+    ]
    },
    {
     "name": "venues_enabled",
@@ -83,7 +87,10 @@
      "cwd": "cache/venues"
     },
     "after": null,
-    "restart": null
+    "restart": [
+     "sh",
+     "/data/archive/restart-venues.sh"
+    ]
    },
    {
     "name": "venues",
@@ -149,7 +156,10 @@
      "-n",
      "/data/recorder/start-recorder.sh"
     ],
-    "restart": null
+    "restart": [
+     "sh",
+     "/data/recorder/restart-recorder.sh"
+    ]
    },
    {
     "name": "tape_recorder",
@@ -170,7 +180,10 @@
      "/data/recorder/tape_recorder.py",
      "--selftest"
     ],
-    "restart": null
+    "restart": [
+     "sh",
+     "/data/recorder/restart-recorder.sh"
+    ]
    },
    {
     "name": "xv_tops",

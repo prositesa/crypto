@@ -67,7 +67,10 @@
     "-n",
     "/data/archive/start-venues.sh"
    ],
-   "restart": null
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
   },
   {
    "name": "venues_enabled",
@@ -83,7 +86,10 @@
     "cwd": "cache/venues"
    },
    "after": null,
-   "restart": null
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
   },
   {
    "name": "venues",
@@ -147,7 +153,10 @@
     "-n",
     "/data/recorder/start-recorder.sh"
    ],
-   "restart": null
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
   },
   {
    "name": "tape_recorder",
@@ -168,7 +177,10 @@
     "/data/recorder/tape_recorder.py",
     "--selftest"
    ],
-   "restart": null
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
   },
   {
    "name": "xv_tops",

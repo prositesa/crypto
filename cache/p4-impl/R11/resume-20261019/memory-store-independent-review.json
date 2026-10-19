@@ -1,0 +1,191 @@
+{
+  "schema": "r11-memory-store-independent-review-v1",
+  "owner": "/root/venues_review",
+  "status": "PREPARED_AWAITING_AUTHOR_CANDIDATE",
+  "r11_accepted": false,
+  "source_review_closed": false,
+  "source_edits": 0,
+  "test_edits": 0,
+  "product_imports": 0,
+  "tests_or_benchmarks": 0,
+  "docker_git_sync_router_producer_or_memory_calls": 0,
+  "root_claim_checkpoint_supplied": "c1ade325",
+  "read_input_sha256": {
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-api.json": "262d5c20a5d1c74e73822870c081aa79fd5d83f94bad8c8a84b17a6bf8d903fd",
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-api.md": "83bfa4a366633b751a2828bc266603eed0f03a0bd3dd447674efcf8b95d160d1",
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-contract.json": "e3e7d8df4c6ea23b93cc689479ad7271c064bbc5cb354a38805d5825a45f6cf4",
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-contract.md": "f97a8f6da121b46f1f86c70a4eee4b4c64301b74f5f862f522d958aebd44ad3c",
+    ".cache/p4-impl/R11/resume-20261019/check_memory_store.py": "9beab8ddbb161be312a942f62dc620de49c0010e67ab00c3c52889f6e572eec6",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader_domain/risk_inputs.py": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_intent.py": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+  },
+  "adversarial_requirements": [
+    {
+      "id": "M01_ROOT",
+      "requirement": "One coherent private all-books publication root; single pointer swap installs audit/head, contexts, scoped states, book ledger and original-request receipts together",
+      "negative": "Each prepublication validation/preparation fault must leave all observable snapshots/head/lookup/context entries unchanged; no fallible receipt reconstruction after swap",
+      "refs": [
+        "atomic-memory-api.md:CAS and linearization"
+      ]
+    },
+    {
+      "id": "M02_DETACH",
+      "requirement": "Deep reconstruct every inward/outward graph, not frozen object handles; immutable owned canonical intent/answer/audit/context bytes and fully reconstructed H1 graph",
+      "negative": "Mutate submitted and returned nested dict/model/dataclass after setup/commit/read/lookup. No internal alias; original returned receipt and future reads remain consistent",
+      "refs": [
+        "src/trader_domain/risk_records.py:87",
+        "src/trader_domain/risk_reservations.py:200"
+      ]
+    },
+    {
+      "id": "M03_FRACTION",
+      "requirement": "Validate original Fraction strict int numerator/denominator, nonnegative/reduced pair, positive denominator and1024bit bound BEFORE fresh reconstruction; copy event.units and conflict witness floors",
+      "negative": "object.__setattr__ caller/returned Fraction, forged bool/reducible/zero denominator and oversized components. deepcopy/Fraction(existing) not accepted as detachment proof. Valid1/3 remains exact without Decimal projection",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:293",
+        "src/trader_domain/risk_reservations.py:371",
+        "src/trader_domain/risk_reservations.py:722"
+      ]
+    },
+    {
+      "id": "M04_REQUEST",
+      "requirement": "Key derives only from revalidated(intent.book,intent.intent_id); exact canonical original full-intent bytes are the content witness",
+      "negative": "Valid changed created_utc_ns with same deterministic ID must reach RequestConflict before any mutation; no free operation-ID override",
+      "refs": [
+        "src/trader_domain/risk_intent.py:753",
+        "atomic-memory-api.json:root_adopted_request_identity"
+      ]
+    },
+    {
+      "id": "M05_DUPLICATE",
+      "requirement": "Committed identical original request is checked before CAS and returns original detached receipt, duplicate=True, with no TTL/context/head/audit/revision/reservation renewal",
+      "negative": "Retry after later commits using original stale stamp; response lost after actual publish then lookup/retry must find exactly one original hold/result. Candidate is discarded, not installed",
+      "refs": [
+        "atomic-memory-api.md:Request identity and exact retry"
+      ]
+    },
+    {
+      "id": "M06_CAS",
+      "requirement": "Novel commit CAS covers one book-wide admission revision across all venue/scope facades, shared audit head across books, and captured root generation",
+      "negative": "Separately valid candidates from same book/stamp and different books/same audit head: loser is Stale with no partial state. No prev_hash-only patch/reused old context",
+      "refs": [
+        "atomic-memory-contract.md:Ordered publication"
+      ]
+    },
+    {
+      "id": "M07_SCOPE",
+      "requirement": "Each state keyed exact(book,RiskScope), configured scopes unique; untouched sibling histories retained; exactly one ledger per book across aggregate/venues",
+      "negative": "Cross-book/scope substitutions, duplicate scopes, new unauthorized configured slot and dropping sibling state fail. No separate aggregate ledger duplicating commitments",
+      "refs": [
+        "src/trader_domain/risk_book.py:239",
+        "src/trader_domain/risk_state.py:360"
+      ]
+    },
+    {
+      "id": "M08_LOCAL_CONTEXT_STATE",
+      "requirement": "For complete increasing v2 binding, context pre_state equals exact configured proposed scope state, or current state if that scope has no update; updates match preceding state records",
+      "negative": "A genuinely approved self-consistent v2 built from an unlatched/fresh/wrong local prestate must fail internal root binding even though hashes/replay/CAS stamp are all valid",
+      "refs": [
+        "root explicit internal-binding clarification2026-10-19",
+        "src/trader_domain/risk_replay.py:733"
+      ]
+    },
+    {
+      "id": "M09_LOCAL_CONTEXT_RESERVES",
+      "requirement": "For increases, v2 input.reservations equals complete base H1 projection.views before the new reserve, under same expected book revision/head",
+      "negative": "Genuinely valid v2 omitting an existing reservation must fail direct internal-root comparison; no schema/CALC_FAILURE masking. Nonterminating projection blocks new increases only",
+      "refs": [
+        "root explicit internal-binding clarification2026-10-19",
+        "src/trader_domain/risk_reservations.py:752"
+      ]
+    },
+    {
+      "id": "M10_KERNEL",
+      "requirement": "Spec present iff entry approval; None requires whole unchanged ledger. Spec path invokes existing reserve(exact base,spec), requires novel nonfaulted reserve and full typed graph equality with proposed ledger",
+      "negative": "Drop unrelated reservation/event/conflict/witness/prefix/tombstone, overwrite ledger, duplicate/conflicting existing reservation ID or spec on protection/reduction/rejection must fail without publish",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:565",
+        "atomic-memory-api.json:novel_unit_validation"
+      ]
+    },
+    {
+      "id": "M11_ECONOMIC_BINDING",
+      "requirement": "Bind truthful spec book/intent/reservation/instrument/direction/quantity/margin asset/TTL to real entry approval; no invented price/stop/margin factory or new units/rounding",
+      "negative": "Independently alter one bound identity/quantity/TTL/asset field while keeping schema valid; require direct binding failure; preserve real margin/native-unit family semantics",
+      "refs": [
+        "src/trader_domain/risk_inputs.py:936",
+        "src/trader_domain/risk_verdict.py:381"
+      ]
+    },
+    {
+      "id": "M12_AUDIT_CONTEXT",
+      "requirement": "Nonempty sealed batch begins expected head, transition/state records precede final check, final intent/book/ID/verdict agree; executable entry/protection requires strict v2 binding and full answer replay",
+      "negative": "Wrong/orphan H2/release/final-record association, foreign verdict or state record and wrong batch order fail before swap. load_context returns independent committed refs/exact bytes, not blob self-hash authority",
+      "refs": [
+        "src/trader_domain/risk_state.py:1157",
+        "src/trader_domain/risk_replay.py:780"
+      ]
+    },
+    {
+      "id": "M13_PENDING",
+      "requirement": "Novel executable increase refuses unresolved coverage/conflict holds and projection failure; no fake ACK/expiry/release or lifecycle endpoint",
+      "negative": "Dispatched/UNKNOWN/conflicted reservation remains full native hold+original margin. A valid reduction/rejection unchanged-ledger path still works without Decimal projection",
+      "refs": [
+        "src/trader_domain/risk_reservations.py:237",
+        "src/trader_domain/risk_reservations.py:752"
+      ]
+    },
+    {
+      "id": "M14_DURABLE",
+      "requirement": "is_durable=False; absent book stays absent. Accept explicit durable UNRESTORED placeholder but reject unsupported durable RESTORED baseline/update, never silently relabel status or establish history",
+      "negative": "Valid durable RESTORED typed state rejected directly; reads/copies preserve existing status and never call from_record/establish_restored or reset from current equity",
+      "refs": [
+        "src/trader_domain/risk_state.py:397",
+        "src/trader_domain/risk_state.py:1110"
+      ]
+    },
+    {
+      "id": "M15_LOCK_SCOPE",
+      "requirement": "Heavy evaluation/v2 replay/copying/maps/receipt preparation outside short publication lock; lock has no await/external reads/callbacks/evaluation and no fallible work after swap",
+      "negative": "Shared entry admission lease across facades; separate minimal reduction does not acquire stalled long lease. No claim of numeric scheduling latency or joint financial cap from CAS alone",
+      "refs": [
+        "atomic-memory-api.md:CAS and linearization",
+        "atomic-memory-contract.md:Ordered publication"
+      ]
+    },
+    {
+      "id": "M16_SAFETY_DRY",
+      "requirement": "Dry commits rejected; read-only preview/feasibility remains no IDs/audit/context/index/state/expiry mutation. Valid minimal reduction accepts context=None and no full entry collection/projection",
+      "negative": "Bomb full-v2/collector/projection while committing ordinary reducing record with unchanged retained1/3 ledger; reduction safety does not depend on normal audit success. Application safety channel remains future integration",
+      "refs": [
+        "atomic-memory-api.json:minimal_safety_exit_boundary"
+      ]
+    }
+  ],
+  "helper_read_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/check_memory_store.py",
+    "sha256": "9beab8ddbb161be312a942f62dc620de49c0010e67ab00c3c52889f6e572eec6",
+    "complete_file_read": true,
+    "executed": false,
+    "blockers": [],
+    "required_actual_readback": "Exact JUnit node-ID inventory equality, actual source/import/after pins and canonical inventory stable, actual image/Python/gate profile and owned cleanup; counts alone insufficient",
+    "scope": "Only new test_memory_store.py; no unchanged accepted suite rerun"
+  },
+  "candidate_source_test_pins": null,
+  "blocking_findings": [],
+  "closed_findings": [],
+  "actual_verification": null,
+  "limitations": [
+    "No code candidate reviewed yet",
+    "No financial-cap/source-auth/durable-storage/settlement/recheck/lifecycle/phase-acceptance claim",
+    "Safety-reduction application failure channel is not implemented by memory store merely because ordinary commit supports a minimal record"
+  ],
+  "markdown_sha256": "20642297d786c067b7b6bbdfd137269a7890db1f7c3430f3e74917818a54b618"
+}

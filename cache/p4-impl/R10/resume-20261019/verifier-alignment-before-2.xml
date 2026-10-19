@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="20" time="1.269" timestamp="2026-10-19T16:58:21.623648+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[False-BYBIT]" time="0.020" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[False-OKX]" time="0.016" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[None-BYBIT]" time="0.015" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[None-OKX]" time="0.015" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[True-BYBIT]" time="0.016"><failure message="AssertionError: assert True is (True is not True)&#10; +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)))">other_venue = &lt;VenueId.BYBIT: 'BYBIT'&gt;, permission = True
+
+    @pytest.mark.parametrize("other_venue", [VenueId.BYBIT, VenueId.OKX])
+    @pytest.mark.parametrize("permission", [False, None, True])
+    def test_foreign_p5_withdrawal_detection_is_a_global_raw_veto(
+        other_venue: VenueId, permission: bool | None
+    ) -&gt; None:
+        case = _case()
+        assert _verified(case)
+        other = case[1].venue_operating[0].model_copy(
+            update={
+                "venue_id": other_venue,
+                "withdrawal_permission_detected": permission,
+                # An unrelated venue's outage is still local. Only positive withdrawal
+                # detection globally vetoes the otherwise healthy candidate.
+                "network_down": True,
+            }
+        )
+        inputs = case[1].model_copy(update={"venue_operating": (*case[1].venue_operating, other)})
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is (permission is not True)
+E       AssertionError: assert True is (True is not True)
+E        +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)))
+
+tests\unit\risk\test_verify_gates.py:355: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[True-OKX]" time="0.016"><failure message="AssertionError: assert True is (True is not True)&#10; +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)))">other_venue = &lt;VenueId.OKX: 'OKX'&gt;, permission = True
+
+    @pytest.mark.parametrize("other_venue", [VenueId.BYBIT, VenueId.OKX])
+    @pytest.mark.parametrize("permission", [False, None, True])
+    def test_foreign_p5_withdrawal_detection_is_a_global_raw_veto(
+        other_venue: VenueId, permission: bool | None
+    ) -&gt; None:
+        case = _case()
+        assert _verified(case)
+        other = case[1].venue_operating[0].model_copy(
+            update={
+                "venue_id": other_venue,
+                "withdrawal_permission_detected": permission,
+                # An unrelated venue's outage is still local. Only positive withdrawal
+                # detection globally vetoes the otherwise healthy candidate.
+                "network_down": True,
+            }
+        )
+        inputs = case[1].model_copy(update={"venue_operating": (*case[1].venue_operating, other)})
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is (permission is not True)
+E       AssertionError: assert True is (True is not True)
+E        +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)))
+
+tests\unit\risk\test_verify_gates.py:355: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[continuous]" time="0.027" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[missing_horizon]" time="0.026"><failure message="AssertionError: assert True is ('missing_horizon' == 'continuous'&#10; +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))&#10;  &#10;  - continuous&#10;  + missing_horizon)">kind = 'missing_horizon'
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            "continuous",
+            "missing_horizon",
+            "gap",
+            "overlap",
+            "wrong_group",
+            "unknown_future",
+            "closed_future",
+            "unknown_current",
+            "closed_current",
+            "overlap_inside_long_current",
+        ],
+    )
+    def test_tradfi_needs_known_unique_open_coverage_through_the_horizon(kind: str) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns // 1_000_000
+        horizon = now + case[2].tradfi_pre_close_cutoff_s * 1000
+        first = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now - 86_400_000,
+            end_ms=now + 900_000,
+        )
+        following = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=first.end_ms,
+            end_ms=horizon + 1,
+        )
+        if kind == "missing_horizon":
+            sessions = (first,)
+        elif kind in {"unknown_current", "closed_current"}:
+            sessions = (
+                first.model_copy(
+                    update={
+                        "end_ms": horizon + 1,
+                        "session_type": (
+                            SessionType.UNKNOWN if kind == "unknown_current" else SessionType.NO_TRADING
+                        ),
+                    }
+                ),
+            )
+        elif kind == "overlap_inside_long_current":
+            sessions = (first.model_copy(update={"end_ms": horizon + 1}), following)
+        else:
+            changes: dict[str, object] = {}
+            if kind == "gap":
+                changes["start_ms"] = following.start_ms + 1
+            elif kind == "overlap":
+                changes["start_ms"] = following.start_ms - 1
+            elif kind == "wrong_group":
+                changes["group"] = SessionGroup.EQUITY
+            elif kind == "unknown_future":
+                changes["session_type"] = SessionType.UNKNOWN
+            elif kind == "closed_future":
+                changes["session_type"] = SessionType.NO_TRADING
+            sessions = (first, following.model_copy(update=changes))
+        inputs = case[1].model_copy(
+            update={"markets": (market.model_copy(update={"sessions": sessions}),)}
+        )
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is (kind == "continuous")
+E       AssertionError: assert True is ('missing_horizon' == 'continuous'
+E        +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))
+E         
+E         - continuous
+E         + missing_horizon)
+
+tests\unit\risk\test_verify_gates.py:428: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[gap]" time="0.027"><failure message="AssertionError: assert True is ('gap' == 'continuous'&#10; +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))&#10;  &#10;  - continuous&#10;  + gap)">kind = 'gap'
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            "continuous",
+            "missing_horizon",
+            "gap",
+            "overlap",
+            "wrong_group",
+            "unknown_future",
+            "closed_future",
+            "unknown_current",
+            "closed_current",
+            "overlap_inside_long_current",
+        ],
+    )
+    def test_tradfi_needs_known_unique_open_coverage_through_the_horizon(kind: str) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns // 1_000_000
+        horizon = now + case[2].tradfi_pre_close_cutoff_s * 1000
+        first = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now - 86_400_000,
+            end_ms=now + 900_000,
+        )
+        following = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=first.end_ms,
+            end_ms=horizon + 1,
+        )
+        if kind == "missing_horizon":
+            sessions = (first,)
+        elif kind in {"unknown_current", "closed_current"}:
+            sessions = (
+                first.model_copy(
+                    update={
+                        "end_ms": horizon + 1,
+                        "session_type": (
+                            SessionType.UNKNOWN if kind == "unknown_current" else SessionType.NO_TRADING
+                        ),
+                    }
+                ),
+            )
+        elif kind == "overlap_inside_long_current":
+            sessions = (first.model_copy(update={"end_ms": horizon + 1}), following)
+        else:
+            changes: dict[str, object] = {}
+            if kind == "gap":
+                changes["start_ms"] = following.start_ms + 1
+            elif kind == "overlap":
+                changes["start_ms"] = following.start_ms - 1
+            elif kind == "wrong_group":
+                changes["group"] = SessionGroup.EQUITY
+            elif kind == "unknown_future":
+                changes["session_type"] = SessionType.UNKNOWN
+            elif kind == "closed_future":
+                changes["session_type"] = SessionType.NO_TRADING
+            sessions = (first, following.model_copy(update=changes))
+        inputs = case[1].model_copy(
+            update={"markets": (market.model_copy(update={"sessions": sessions}),)}
+        )
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is (kind == "continuous")
+E       AssertionError: assert True is ('gap' == 'continuous'
+E        +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))
+E         
+E         - continuous
+E         + gap)
+
+tests\unit\risk\test_verify_gates.py:428: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[overlap]" time="0.027"><failure message="AssertionError: assert True is ('overlap' == 'continuous'&#10; +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))&#10;  &#10;  - continuous&#10;  + overlap)">kind = 'overlap'
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            "continuous",
+            "missing_horizon",
+            "gap",
+            "overlap",
+            "wrong_group",
+            "unknown_future",
+            "closed_future",
+            "unknown_current",
+            "closed_current",
+            "overlap_inside_long_current",
+        ],
+    )
+    def test_tradfi_needs_known_unique_open_coverage_through_the_horizon(kind: str) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns // 1_000_000
+        horizon = now + case[2].tradfi_pre_close_cutoff_s * 1000
+        first = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now - 86_400_000,
+            end_ms=now + 900_000,
+        )
+        following = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=first.end_ms,
+            end_ms=horizon + 1,
+        )
+        if kind == "missing_horizon":
+            sessions = (first,)
+        elif kind in {"unknown_current", "closed_current"}:
+            sessions = (
+                first.model_copy(
+                    update={
+                        "end_ms": horizon + 1,
+                        "session_type": (
+                            SessionType.UNKNOWN if kind == "unknown_current" else SessionType.NO_TRADING
+                        ),
+                    }
+                ),
+            )
+        elif kind == "overlap_inside_long_current":
+            sessions = (first.model_copy(update={"end_ms": horizon + 1}), following)
+        else:
+            changes: dict[str, object] = {}
+            if kind == "gap":
+                changes["start_ms"] = following.start_ms + 1
+            elif kind == "overlap":
+                changes["start_ms"] = following.start_ms - 1
+            elif kind == "wrong_group":
+                changes["group"] = SessionGroup.EQUITY
+            elif kind == "unknown_future":
+                changes["session_type"] = SessionType.UNKNOWN
+            elif kind == "closed_future":
+                changes["session_type"] = SessionType.NO_TRADING
+            sessions = (first, following.model_copy(update=changes))
+        inputs = case[1].model_copy(
+            update={"markets": (market.model_copy(update={"sessions": sessions}),)}
+        )
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is (kind == "continuous")
+E       AssertionError: assert True is ('overlap' == 'continuous'
+E        +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))
+E         
+E         - continuous
+E         + overlap)
+
+tests\unit\risk\test_verify_gates.py:428: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[wrong_group]" time="0.022" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[unknown_future]" time="0.024" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[closed_future]" time="0.025" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[unknown_current]" time="0.027"><failure message="AssertionError: assert True is ('unknown_current' == 'continuous'&#10; +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))&#10;  &#10;  - continuous&#10;  + unknown_current)">kind = 'unknown_current'
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            "continuous",
+            "missing_horizon",
+            "gap",
+            "overlap",
+            "wrong_group",
+            "unknown_future",
+            "closed_future",
+            "unknown_current",
+            "closed_current",
+            "overlap_inside_long_current",
+        ],
+    )
+    def test_tradfi_needs_known_unique_open_coverage_through_the_horizon(kind: str) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns // 1_000_000
+        horizon = now + case[2].tradfi_pre_close_cutoff_s * 1000
+        first = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now - 86_400_000,
+            end_ms=now + 900_000,
+        )
+        following = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=first.end_ms,
+            end_ms=horizon + 1,
+        )
+        if kind == "missing_horizon":
+            sessions = (first,)
+        elif kind in {"unknown_current", "closed_current"}:
+            sessions = (
+                first.model_copy(
+                    update={
+                        "end_ms": horizon + 1,
+                        "session_type": (
+                            SessionType.UNKNOWN if kind == "unknown_current" else SessionType.NO_TRADING
+                        ),
+                    }
+                ),
+            )
+        elif kind == "overlap_inside_long_current":
+            sessions = (first.model_copy(update={"end_ms": horizon + 1}), following)
+        else:
+            changes: dict[str, object] = {}
+            if kind == "gap":
+                changes["start_ms"] = following.start_ms + 1
+            elif kind == "overlap":
+                changes["start_ms"] = following.start_ms - 1
+            elif kind == "wrong_group":
+                changes["group"] = SessionGroup.EQUITY
+            elif kind == "unknown_future":
+                changes["session_type"] = SessionType.UNKNOWN
+            elif kind == "closed_future":
+                changes["session_type"] = SessionType.NO_TRADING
+            sessions = (first, following.model_copy(update=changes))
+        inputs = case[1].model_copy(
+            update={"markets": (market.model_copy(update={"sessions": sessions}),)}
+        )
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is (kind == "continuous")
+E       AssertionError: assert True is ('unknown_current' == 'continuous'
+E        +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))
+E         
+E         - continuous
+E         + unknown_current)
+
+tests\unit\risk\test_verify_gates.py:428: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[closed_current]" time="0.027" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[overlap_inside_long_current]" time="0.030"><failure message="AssertionError: assert True is ('overlap_inside_long_current' == 'continuous'&#10; +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))&#10;  &#10;  - continuous&#10;  + overlap_inside_long_current)">kind = 'overlap_inside_long_current'
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            "continuous",
+            "missing_horizon",
+            "gap",
+            "overlap",
+            "wrong_group",
+            "unknown_future",
+            "closed_future",
+            "unknown_current",
+            "closed_current",
+            "overlap_inside_long_current",
+        ],
+    )
+    def test_tradfi_needs_known_unique_open_coverage_through_the_horizon(kind: str) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns // 1_000_000
+        horizon = now + case[2].tradfi_pre_close_cutoff_s * 1000
+        first = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now - 86_400_000,
+            end_ms=now + 900_000,
+        )
+        following = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=first.end_ms,
+            end_ms=horizon + 1,
+        )
+        if kind == "missing_horizon":
+            sessions = (first,)
+        elif kind in {"unknown_current", "closed_current"}:
+            sessions = (
+                first.model_copy(
+                    update={
+                        "end_ms": horizon + 1,
+                        "session_type": (
+                            SessionType.UNKNOWN if kind == "unknown_current" else SessionType.NO_TRADING
+                        ),
+                    }
+                ),
+            )
+        elif kind == "overlap_inside_long_current":
+            sessions = (first.model_copy(update={"end_ms": horizon + 1}), following)
+        else:
+            changes: dict[str, object] = {}
+            if kind == "gap":
+                changes["start_ms"] = following.start_ms + 1
+            elif kind == "overlap":
+                changes["start_ms"] = following.start_ms - 1
+            elif kind == "wrong_group":
+                changes["group"] = SessionGroup.EQUITY
+            elif kind == "unknown_future":
+                changes["session_type"] = SessionType.UNKNOWN
+            elif kind == "closed_future":
+                changes["session_type"] = SessionType.NO_TRADING
+            sessions = (first, following.model_copy(update=changes))
+        inputs = case[1].model_copy(
+            update={"markets": (market.model_copy(update={"sessions": sessions}),)}
+        )
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is (kind == "continuous")
+E       AssertionError: assert True is ('overlap_inside_long_current' == 'continuous'
+E        +  where True = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))
+E         
+E         - continuous
+E         + overlap_inside_long_current)
+
+tests\unit\risk\test_verify_gates.py:428: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[0-True]" time="0.025" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[999999-True]" time="0.025"><failure message="AssertionError: assert False is True&#10; +  where False = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))&#10; +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000999999, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))">offset_ns = 999999, allowed = True
+
+    @pytest.mark.parametrize(
+        ("offset_ns", "allowed"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]
+    )
+    def test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality(
+        offset_ns: int, *, allowed: bool
+    ) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns
+        close = now // 1_000_000 + case[2].tradfi_pre_close_cutoff_s * 1000 + 1
+        session = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now // 1_000_000 - 86_400_000,
+            end_ms=close,
+        )
+        inputs = case[1].model_copy(
+            update={
+                "now_utc_ns": now + offset_ns,
+                "markets": (market.model_copy(update={"sessions": (session,)}),),
+            }
+        )
+&gt;       assert _verified(_resealed(case, inputs=inputs)) is allowed
+E       AssertionError: assert False is True
+E        +  where False = _verified((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...))
+E        +    where (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...) = _resealed((TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...365bde8ca92b1d73cbf51779dd7', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), ...), inputs=RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000999999, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='XAU', multiplier=Decimal('1'), reference_symbol='XAUUSDT', as_of_ms=1791619201000),)))
+
+tests\unit\risk\test_verify_gates.py:453: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[1000000-False]" time="0.025" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[1000001-False]" time="0.024" /></testsuite></testsuites>

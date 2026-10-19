@@ -25,7 +25,7 @@ def healthy():
         snap["workers"][role] = {"raw": {"path": role, "exists": True, "bytes": 1000, "mtime_ns": 1000,
                                             "top_rows": len(books), "symbols": list(books),
                                             "index_symbols": ["PF_USDTUSD"] if role == "kraken-btc-eth" else [],
-                                            "wrong_worker_rows": 0, "unscoped_gap_rows": 0, "unflagged_over20": 0},
+                                            "wrong_worker_rows": 0, "unscoped_gap_rows": 0, "unflagged_over20": 0, "lag_rows": 1},
                                    "log": {"current_process_traffic": [{"span_s": 600, "top_rows": 12}]}}
     snap["locks"]["legacy-gate"] = {"holders": [104, 105], "exclusive_available": False, "shared_available": True}
     return snap
@@ -51,6 +51,7 @@ class CheckerTests(unittest.TestCase):
             lambda s: s["workers"]["kraken-btc-eth"]["raw"].update(symbols=["PF_XBTUSD"]),
             lambda s: s["workers"]["kraken-other"]["raw"].update(index_symbols=["PF_USDTUSD"]),
             lambda s: s["workers"]["binance"]["raw"].update(unflagged_over20=1),
+            lambda s: s["workers"]["binance"]["raw"].update(lag_rows=0),
         )
         for mutate in mutations:
             value = healthy(); mutate(value)

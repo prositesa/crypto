@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "command": "docker run --rm --network none --pull=never --tmpfs /tmp -v C:/Users/NSDAA/CRYPTO/.cache/kr-design/harden-scripts/router-resume-20261019:/work:ro python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170 sh -c 'cp -r /work/split-work /tmp/w && cp /work/diagnostics/binance-yield-work/xv_tops.py /tmp/w/xv_tops.py && cp /work/diagnostics/binance-yield-work/test_ready_queue.py /tmp/w/tests/test_ready_queue.py && cd /tmp/w && python -I -B -m unittest discover -s tests -p test_ready_queue.py -t . -v'",
+  "source_sha256": "87ed3190102123f274ac01da09b30b684f5547de73307fc0ddb9d8e6055e4d03",
+  "canonical_test_sha256": "05268e5181d1d0426b3f17152c2656f5ff19badd370a0ad143acc465f7c7b69f",
+  "result": {
+    "chunk_id": "8c0542",
+    "wall_time_seconds": 1.5451163,
+    "exit_code": 0,
+    "original_token_count": 145,
+    "output": "test_every_receive_path_yields_and_bypass_is_detected_without_loss (tests.test_ready_queue.ReadyQueueTests.test_every_receive_path_yields_and_bypass_is_detected_without_loss) ... ok\ntest_newly_due_real_sleep_timer_has_bounded_frame_delay (tests.test_ready_queue.ReadyQueueTests.test_newly_due_real_sleep_timer_has_bounded_frame_delay) ... ok\ntest_other_venues_keep_exact64_progress_bound (tests.test_ready_queue.ReadyQueueTests.test_other_venues_keep_exact64_progress_bound) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.114s\n\nOK\n"
+  }
+}

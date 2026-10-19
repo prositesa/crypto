@@ -201,6 +201,8 @@ def evaluate(snapshot: dict, baseline: dict | None, require_interval: bool = Fal
         raw = row["raw"]
         if not raw.get("top_rows"):
             problems.append(f"{worker}: no top rows in bounded current-day tail")
+        if not raw.get("lag_rows"):
+            problems.append(f"{worker}: no current-process production lag row observed")
         if raw.get("wrong_worker_rows") or raw.get("unscoped_gap_rows"):
             problems.append(f"{worker}: worker metadata/gap ownership mismatch")
         if worker in expected_books and set(raw["symbols"]) != expected_books[worker]:
@@ -269,9 +271,12 @@ def main(argv=None) -> int:
     parser.add_argument("label")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--require-interval", action="store_true")
+    parser.add_argument("--expected-source-sha", default="99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a")
     args = parser.parse_args(argv)
     if not args.label.replace("-", "").isalnum() or len(args.label) > 64:
         parser.error("label must be a short alphanumeric/hyphen name")
+    if len(args.expected_source_sha) != 64 or set(args.expected_source_sha) - set("0123456789abcdef"):
+        parser.error("expected source SHA256 must be64 lowercase hexadecimal characters")
     destination = ROOT / "runtime" / (args.label + ".json")
     if destination.exists():
         parser.error("receipt already exists")
@@ -279,7 +284,10 @@ def main(argv=None) -> int:
     command = shlex.join(["/data/recorder/venv/bin/python", "-I", "-B", "-"])
     ssh = ["ssh", "-T", "-i", str(Path.home() / ".ssh/trader_vps_ed25519"), "-o", "BatchMode=yes",
            "-o", "ConnectTimeout=10", "-o", "StrictHostKeyChecking=yes", "--", "trader@172.31.0.2", command]
-    run = subprocess.run(ssh, input=REMOTE.encode(), capture_output=True, timeout=90)
+    prior_pin = "99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a"
+    assert REMOTE.count(prior_pin) == 1
+    payload = REMOTE.replace(prior_pin, args.expected_source_sha)
+    run = subprocess.run(ssh, input=payload.encode(), capture_output=True, timeout=90)
     if run.returncode:
         print(json.dumps({"ssh_exit": run.returncode, "snapshot_saved": False}))
         return run.returncode

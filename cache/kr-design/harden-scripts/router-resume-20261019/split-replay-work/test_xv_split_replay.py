@@ -15,7 +15,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("split_replay_tested", HERE / "xv_split_replay.py")
 h = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h)
-PRODUCTION = HERE.parent / "split-work/xv_tops.py"
+ROOT = HERE.parents[4]
+PRODUCTION = ROOT / ".cache/recorder/xv_tops.py"
 FRAMES = HERE.parent / "harness-work/xv_replay_frames.json"
 
 

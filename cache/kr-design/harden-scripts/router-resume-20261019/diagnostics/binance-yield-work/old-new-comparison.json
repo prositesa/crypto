@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "command": "docker run --rm --network none --pull=never --tmpfs /tmp -v C:/Users/NSDAA/CRYPTO/.cache/kr-design/harden-scripts/router-resume-20261019:/work:ro python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170 python -I -B /work/diagnostics/binance-yield-work/test_binance_yield.py -v",
+  "source_sha256": "87ed3190102123f274ac01da09b30b684f5547de73307fc0ddb9d8e6055e4d03",
+  "canonical_test_sha256": "05268e5181d1d0426b3f17152c2656f5ff19badd370a0ad143acc465f7c7b69f",
+  "result": {
+    "chunk_id": "cf5184",
+    "wall_time_seconds": 2.4593833,
+    "exit_code": 0,
+    "original_token_count": 131,
+    "output": "test_binance16_all_continue_paths_and_negative_controls (__main__.BinanceYieldTests.test_binance16_all_continue_paths_and_negative_controls) ... ok\ntest_newly_due_real_sleep_timer_has_bounded_frame_delay (__main__.BinanceYieldTests.test_newly_due_real_sleep_timer_has_bounded_frame_delay) ... ok\ntest_other_venues_keep_exact64_progress_bound (__main__.BinanceYieldTests.test_other_venues_keep_exact64_progress_bound) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 1.173s\n\nOK\n"
+  }
+}

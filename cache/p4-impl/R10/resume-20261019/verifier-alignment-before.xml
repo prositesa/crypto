@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.926" timestamp="2026-10-19T16:57:57.705919+03:00" hostname="NAJI"><testcase classname="" name="tests.unit.risk.test_verify_gates" time="0.000"><error message="collection failure">tests\unit\risk\test_verify_gates.py:338: in &lt;module&gt;
+    @pytest.mark.parametrize("other_venue", [VenueId.BYBIT, VenueId.OKX, VenueId.KRAKEN])
+                                                                         ^^^^^^^^^^^^^^
+E   AttributeError: type object 'VenueId' has no attribute 'KRAKEN'</error></testcase></testsuite></testsuites>

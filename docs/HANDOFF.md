@@ -23,6 +23,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- LATEST USER DIRECTION: PAUSE R9 and all implementation. User reports possibly newer
+  laptop work and will provide files. First reconcile actual laptop files AND existing
+  shared project memory bidirectionally against GitHub, preserving both sides and merging
+  complementary edits in the SAME files. Do not choose by timestamps alone or assume an
+  old published laptop snapshot proves the laptop is current. Await the actual export.
+  Read-only fetch confirmed main at 023817fc, and published win-naji WIP 6a676d79 is an
+  ancestor (main has 3 later commits, 6 changed paths). All 4 existing memory files are in
+  sync-state. R9 has 12 modified tracked files and an untracked risk_evaluate.py; these
+  are PARTIAL, NOT verified or complete, and must not be discarded or promoted as done.
+  A local pre-comparison archive, patch and SHA256 inventory are preserved under
+  .git/reconciliation/ (timestamped directory). No automatic sync/merge/deploy was run
+  during this audit, to avoid changing either side before comparison. No laptop filesystem
+  is directly accessible here. Exact next step: inspect user-supplied project export plus
+  existing Claude project memory; inventory content, compare with all relevant GitHub
+  main/WIP/backup/sync-state refs, then reconcile without losing conflicting versions.
+  R8 disk-dependent full acceptance remains INCOMPLETE. Earlier continue-R9 instructions
+  below are historical and superseded by this pause.
+
+
 - LATEST USER DIRECTION, 2026-10-19 (same Codex session): leave disk provisioning alone;
   laptop/router already have the real disk; RECORD R8 INCOMPLETE and CONTINUE R9.
   This explicitly supersedes the per-task requirement to stop cloud work before R9 for a

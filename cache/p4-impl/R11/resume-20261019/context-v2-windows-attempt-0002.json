@@ -1,0 +1,50 @@
+{
+  "schema": "r11-context-v2-focused-repair-v1",
+  "scope": "Only affected canonical-byte3cases and initially infrastructure-blocked child; no repeated accepted v1 or economic cases.",
+  "source_unchanged": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+  "test_delta": "Regex raw-string style; duplicate-key oracle now matches actual 'twice'; writable unique project-cache basetemp.",
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff check src/trader_domain/risk_replay.py tests/unit/risk/test_r11_context_v2.py",
+        "result": {
+          "chunk_id": "bc882f",
+          "wall_time_seconds": 0.7685604,
+          "exit_code": 0,
+          "original_token_count": 30,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "format",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/risk_replay.py tests/unit/risk/test_r11_context_v2.py",
+        "result": {
+          "chunk_id": "f600f3",
+          "wall_time_seconds": 0.7622965,
+          "exit_code": 0,
+          "original_token_count": 31,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n2 files already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "pytest",
+        "cmd": "& .venv/Scripts/python.exe -I -m pytest tests/unit/risk/test_r11_context_v2.py::test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization tests/unit/risk/test_r11_context_v2.py::test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof -q --basetemp=.cache/p4-impl/R11/resume-20261019/v2-tmp-0002 --junitxml=.cache/p4-impl/R11/resume-20261019/context-v2-windows-attempt-0002.xml",
+        "result": {
+          "chunk_id": "c285c1",
+          "wall_time_seconds": 5.8304626,
+          "exit_code": 0,
+          "original_token_count": 50,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n....                                                                     [100%]\r\n4 passed in 3.93s\r\n"
+        }
+      }
+    }
+  ]
+}

@@ -228,6 +228,14 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
         human_rows_only=True,
     ),
     NamespaceRule("risk.inv.", KeyClass.C, AiReach.READ, "RISK_PORTFOLIO"),
+    NamespaceRule(
+        "risk.guard.",
+        KeyClass.H,
+        AiReach.NEVER,
+        "RISK_PORTFOLIO",
+        note="user-owned guard fence policy: Phase 4 plan amendment 8",
+        human_rows_only=True,
+    ),
     NamespaceRule("inv.", KeyClass.C, AiReach.NEVER, "any", note="never writable"),
     # The AI-approved promotion policy is void (spec/RULES-PRECEDENCE.md, void rows 1 and 4): the
     # validation criteria of a promotion are the user's (M§53), so no AI path reads or writes them

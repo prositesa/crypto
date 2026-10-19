@@ -45,12 +45,20 @@ from pydantic import (
 )
 
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, Asset, MarginType, Side, Symbol
+from trader_domain.exchange_models import (
+    DECIMAL_MAX_DIGITS,
+    Asset,
+    MarginType,
+    PositionDirection,
+    Side,
+    Symbol,
+)
 from trader_domain.risk_book import ScopeKind
 from trader_domain.risk_codes import CodeKind, RiskCode, code_kind
 from trader_domain.risk_intent import (
     MAX_TAKE_PROFITS,
     AuthorityKind,
+    IntentAction,
     IntentEffect,
     IntentOrigin,
     MarginPreference,
@@ -116,6 +124,7 @@ _IntentId = Annotated[StrictStr, Field(pattern=r"^ti_[0-9A-HJKMNP-TV-Z]{26}$")]
 _Reference = Annotated[StrictStr, Field(pattern=r"^[!-~]{1,128}$")]
 _EngineVersion = Annotated[StrictStr, Field(pattern=r"^[0-9A-Za-z][0-9A-Za-z.+_-]{0,31}$")]
 _Time = Annotated[StrictInt, Field(ge=0)]
+_TradeId = Annotated[StrictStr, Field(pattern=r"^trd_[0-9A-HJKMNP-TV-Z]{26}$")]
 
 
 class _Answer(BaseModel):
@@ -147,6 +156,10 @@ _SIZE_FIELDS: Final = (
 )
 """The fields an approval of a risk-increasing intent carries and every other verdict leaves null
 (the reservation follows the same rule, but a dry run never has one)."""
+_MANAGEMENT_FIELDS: Final = frozenset(
+    {"approved_quantity", "effective_leverage", "margin_type", "margin_asset", "valid_until_utc_ns"}
+)
+"""An approved protection move judges the whole held quantity, without entry sizing."""
 
 
 class RiskVerdict(_Answer):
@@ -188,6 +201,7 @@ class RiskVerdict(_Answer):
     dry_run: StrictBool
     reservation_id: _Reference | None
     binding_scope: ScopeKind | None = None
+    management_action: Literal[IntentAction.MOVE_PROTECTION] | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -237,13 +251,19 @@ class RiskVerdict(_Answer):
             self.decision is not VerdictDecision.REJECTED
             and self.effect is IntentEffect.RISK_INCREASING
         )
-        problems = [
-            f"{name} is {'required' if sized else 'null'} for this verdict"
-            for name in _SIZE_FIELDS
-            if (getattr(self, name) is None) == sized
-        ]
-        if self.reservation_id is not None and (self.dry_run or not sized):
+        management = self.management_action is not None
+        required = _MANAGEMENT_FIELDS if management else frozenset(_SIZE_FIELDS)
+        problems = []
+        for name in _SIZE_FIELDS:
+            needed = sized and name in required
+            if (getattr(self, name) is None) == needed:
+                problems.append(f"{name} is {'required' if needed else 'null'} for this verdict")
+        if self.reservation_id is not None and (self.dry_run or not sized or management):
             problems.append("only an approved entry that is not a dry run holds a reservation")
+        if management and self.effect is not IntentEffect.RISK_INCREASING:
+            problems.append("an executable management action increases risk")
+        if management and self.decision is VerdictDecision.APPROVED_CLIPPED:
+            problems.append("a protection move judges the whole held quantity and is never clipped")
         return problems
 
     @property
@@ -256,6 +276,8 @@ class RiskVerdict(_Answer):
         fields = self.model_dump()
         if self.binding_scope is None:
             del fields["binding_scope"]
+        if self.management_action is None:
+            del fields["management_action"]
         for use in fields["utilization"]:
             if use["binding_scope"] is None:
                 del use["binding_scope"]
@@ -458,6 +480,95 @@ class ApprovedOrderIntent(_Answer):
             raise RecordIntegrityError("the approved order intent breaks its own rules") from None
 
 
+class ApprovedProtectionIntent(_Answer):
+    """A sealed widening of protection on the WHOLE existing position (G14).
+
+    This is a management effect. It carries no entry order, account-setting
+    precondition or new risk reservation. ``held_quantity`` and the held account
+    settings bind the precise position that passed all risk checks. A fresh
+    recheck is necessary if that position changes before dispatch.
+    """
+
+    action: Literal[IntentAction.MOVE_PROTECTION] = IntentAction.MOVE_PROTECTION
+    intent_id: _IntentId
+    verdict_hash: Sha256Hex
+    book: RiskBook
+    symbol: Symbol
+    venue: ContractVenue
+    family: ContractFamily
+    trade_ref: _TradeId
+    position_side: PositionDirection
+    held_quantity: Positive
+    quantity_step: Positive
+    price_tick: Positive
+    stop: StopPlan
+    take_profits: Annotated[tuple[TakeProfitPlan, ...], Field(max_length=MAX_TAKE_PROFITS)]
+    held_leverage: LeverageCap
+    held_margin_type: MarginPreference
+    margin_asset: Asset
+    limit_set_hash: Sha256Hex
+    inputs_hash: Sha256Hex
+    valid_until_utc_ns: _Time
+    provenance: ApprovalProvenance
+    approval_hash: Annotated[StrictStr, Field(pattern=r"^(?:[0-9a-f]{64})?$")] = UNSEALED
+
+    @model_validator(mode="after")
+    def _well_formed(self) -> Self:
+        problems = []
+        if not self.family.is_known:
+            problems.append("an approved protection move has a known family")
+        if self.position_side is PositionDirection.FLAT:
+            problems.append("an approved protection move belongs to a held LONG or SHORT position")
+        if self.held_margin_type is not MarginType.ISOLATED:
+            problems.append("an approved protection move keeps isolated margin")
+        if self.stop.working_type is not WorkingType.MARK_PRICE:
+            problems.append("an approved protection move uses a mark-triggered stop")
+        if not self.stop.close_position and self.stop.quantity != self.held_quantity:
+            problems.append("the protection stop covers exactly the whole held quantity")
+        if self.stop.trigger_price != self.provenance.declared_stop:
+            problems.append("the protection stop matches its declared provenance")
+        prices = (self.stop.trigger_price, *(level.trigger_price for level in self.take_profits))
+        quantities = (self.held_quantity, *(level.quantity for level in self.take_profits))
+        if not all(_aligned(price, self.price_tick) for price in prices):
+            problems.append("a protection price is not on the tick")
+        if not all(_aligned(quantity, self.quantity_step) for quantity in quantities):
+            problems.append("a protection quantity is not on the step")
+        if sum((Fraction(level.quantity) for level in self.take_profits), Fraction(0)) > Fraction(
+            self.held_quantity
+        ):
+            problems.append("the take-profit levels close more than the held quantity")
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
+
+    @property
+    def key(self) -> InstrumentKey:
+        """The instrument of this position management approval."""
+        return InstrumentKey(self.venue, self.symbol)
+
+    @property
+    def venue_id(self) -> VenueId:
+        """The venue account holding the managed position."""
+        return venue_of(self.venue)
+
+    def computed_hash(self) -> str:
+        """The exact management payload, excluding only its own seal."""
+        return content_hash(plain_object(self.model_dump(exclude={"approval_hash"})))
+
+    def sealed(self) -> Self:
+        """Bind the exact held position, protection, verdict and cited facts."""
+        return self.model_copy(update={"approval_hash": self.computed_hash()})
+
+    def verify(self) -> None:
+        """Refuse tampering and invalid hand-built management approvals."""
+        if self.approval_hash == UNSEALED or self.approval_hash != self.computed_hash():
+            raise RecordIntegrityError("the approved protection intent does not match its hash")
+        try:
+            type(self).model_validate(self.model_dump())
+        except ValueError:
+            raise RecordIntegrityError("the approved protection intent breaks its own rules") from None
+
+
 class LimitHeadroom(_Answer):
     """The room one limit leaves after the intent, in the limit's own unit (a fraction of equity
     for the money limits)."""
@@ -530,6 +641,8 @@ def check_record(
         or verdict.venue is not intent.venue
     ):
         raise ValueError("the verdict is not about this intent")
+    if verdict.management_action is not None and intent.action is not verdict.management_action:
+        raise ValueError("the management verdict is not about this intent action")
     return RiskCheckRecord(
         record_kind=RecordKind.RISK_CHECK,
         prev_hash=prev_hash,

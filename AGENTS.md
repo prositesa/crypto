@@ -46,6 +46,18 @@ Reuse completed work and saved verification evidence; do not repeat completed ch
 a new change, failure or concrete unresolved concern. This does not request installation of
 the background automatic takeover service.
 
+Cloud continuation is explicitly included (user, 2026-10-19): continue the SAME task
+through the existing GitHub/laptop synchronizer; do not send the user back to the laptop
+merely because the current session is in the cloud. Enrol the cloud checkout on main, restore
+sync-state and inspect the laptop's latest sync-wip for unfinished edits newer than HANDOFF,
+then preserve/integrate that work before coding. This does not authorize a parallel task lane,
+branch or provider-specific memory. Update the existing claim to identify the successor.
+If the cloud home is read-only, the synchronizer's existing Host.home selector may point at
+a writable workspace location to restore the SAME claude-memory files; never change HOME.
+The cloud invocation and exact restored path belong in HANDOFF. The user also explicitly
+requires exact handoffs before every pause and no repeated routine permission questions for
+already authorized work. Record completed work, remaining work, evidence and the next step.
+
 All assistants use the EXISTING project memory, not a new provider-specific memory file.
 On this laptop its index is
 `C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md`.

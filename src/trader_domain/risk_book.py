@@ -1225,7 +1225,7 @@ def cap_candidate(  # noqa: PLR0913 - the instrument, the order and how its marg
         entry_fee_rate=max(rates.taker_rate, Decimal(0)),
         pool_available=pool_available_usd(inputs, spec, terms),
         unit_stress_bound=_away(size * move + _taker(inputs, spec.key) * size),
-        unit_pool_cost=_pool_cost(
+        unit_pool_cost=pool_cost_per_unit_usd(
             inputs, spec, terms, side=side, order_kind=order_kind, entry_price=entry_price
         ),
     )
@@ -1240,7 +1240,7 @@ def _last_of(inputs: RiskInputs, key: InstrumentKey, terms: BookTerms) -> Decima
     return market.last_price
 
 
-def _pool_cost(
+def pool_cost_per_unit_usd(
     inputs: RiskInputs,
     spec: InstrumentRiskSpec,
     terms: BookTerms,

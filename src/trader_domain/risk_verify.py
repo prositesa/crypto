@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from decimal import Context, Decimal
 from fractions import Fraction
 from hashlib import sha256
-from math import ceil, floor
+from math import ceil, floor, gcd
 from typing import TYPE_CHECKING
 
 from trader_domain.canonical_json import canonical_sha256
@@ -106,6 +106,68 @@ def _ratio_down(value: Fraction) -> Fraction:
 def _sign(value: PositionDirection) -> int:
     _require(value in {PositionDirection.LONG, PositionDirection.SHORT})
     return 1 if value is PositionDirection.LONG else -1
+
+
+def _native_notional(spec: InstrumentRiskSpec, quantity: Fraction, price: Fraction) -> Fraction:
+    if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
+        _require(spec.contract_size is not None)
+        if not (spec.contract_size is not None):
+            raise ValueError("missing independently required fact")
+        return quantity * _f(spec.contract_size)
+    scale = _f(spec.contract_value) if spec.contract_value is not None else Fraction(1)
+    return quantity * scale * price
+
+
+def approval_pool_requirement_usd(  # noqa: PLR0913 - original independent quantity-level facts
+    *,
+    spec: InstrumentRiskSpec,
+    quantity: Decimal,
+    entry_price: Decimal,
+    side: PositionDirection,
+    mark_price: Decimal,
+    last_price: Decimal | None,
+    nonnegative_taker_fee_rate: Decimal,
+    collateral_usd_price: Fraction,
+) -> Fraction:
+    """The independent verifier's full-quantity opening budget, exactly in USD.
+
+    This exposes its existing arithmetic, including its distinct approved-price
+    and quantity-level rounding rules. It grants no source/freshness/approval
+    authority. Callers bind the actual same-key originals independently. The
+    collateral index is the exact rational retained by the verifier's own index
+    selection; it is never inferred from a rounded balance or defaulted.
+
+    Bybit/OKX notional plus fee remains a model budget, not an official cash row.
+    A Binance last price is mandatory even for a long, as in the original check.
+    """
+    if type(spec) is not InstrumentRiskSpec or type(side) is not PositionDirection:
+        raise TypeError("exact instrument and position direction are required")
+    if type(spec.margin_model) is not MarginModel:
+        raise TypeError("an exact margin model is required")
+    if type(collateral_usd_price) is not Fraction:
+        raise TypeError("an exact collateral index Fraction is required")
+    if (
+        type(collateral_usd_price.numerator) is not int
+        or type(collateral_usd_price.denominator) is not int
+    ):
+        raise TypeError("collateral index fields must be exact integers")
+    _require(collateral_usd_price.numerator > 0 and collateral_usd_price.denominator > 0)
+    _require(gcd(collateral_usd_price.numerator, collateral_usd_price.denominator) == 1)
+    index = Fraction(collateral_usd_price.numerator, collateral_usd_price.denominator)
+    q, price, mark = _f(quantity), _f(entry_price), _f(mark_price)
+    fee, sign = _f(nonnegative_taker_fee_rate), _sign(side)
+    _require(q > 0 and price > 0 and mark > 0 and fee >= 0)
+    n = _native_notional(spec, q, price)
+    model = spec.margin_model.value
+    if model in {"BINANCE_USDM", "BINANCE_COINM"}:
+        last = _f(_known(last_price))
+        _require(last > 0)
+        assumed = price if sign > 0 else max(price, mark, last * Fraction(2003, 2000))
+        if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
+            cost = _up(n / min(assumed, mark) + n * max(_ZERO, -sign * (1 / price - 1 / mark)))
+            return index * cost + fee * n
+        return _up(q * assumed + q * max(_ZERO, -sign * (mark - price))) + fee * q * assumed
+    return n * (1 + fee)
 
 
 class _RawGates:
@@ -591,13 +653,7 @@ class _Check:
 
     @staticmethod
     def _size(spec: InstrumentRiskSpec, quantity: Fraction, price: Fraction) -> Fraction:
-        if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
-            _require(spec.contract_size is not None)
-            if not (spec.contract_size is not None):
-                raise ValueError("missing independently required fact")
-            return quantity * _f(spec.contract_size)
-        scale = _f(spec.contract_value) if spec.contract_value is not None else Fraction(1)
-        return quantity * scale * price
+        return _native_notional(spec, quantity, price)
 
     def _cluster(self, coin: str) -> str:
         groups = [group for group in self.policy.book_terms.clusters if coin in group]
@@ -1198,10 +1254,9 @@ class _Check:
                 and reserve.margin_asset == pool.asset
             ):
                 available -= self._usd(pool.asset, _f(reserve.margin))
-        n = self._size(self.spec, self.q, self.price)
         model = self.spec.margin_model.value
+        market = self.markets[self.spec.key]
         if model in {"BINANCE_USDM", "BINANCE_COINM"}:
-            market = self.markets[self.spec.key]
             _require(market.last_price is not None and market.last_price_as_of_utc_ns is not None)
             if not (market.last_price is not None):
                 raise ValueError("missing independently required fact")
@@ -1210,27 +1265,16 @@ class _Check:
             _require(
                 self._fresh(market.last_price_as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
             )
-            assumed = (
-                self.price
-                if self.side > 0
-                else max(self.price, self.mark, _f(market.last_price) * Fraction(2003, 2000))
-            )
-            if self.spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
-                cost = _up(
-                    n / min(assumed, self.mark)
-                    + n * max(_ZERO, -self.side * (1 / self.price - 1 / self.mark))
-                )
-                amount = self._usd(pool.asset, cost) + self.fee * n
-            else:
-                amount = (
-                    _up(
-                        self.q * assumed
-                        + self.q * max(_ZERO, -self.side * (self.mark - self.price))
-                    )
-                    + self.fee * self.q * assumed
-                )
-        else:
-            amount = n * (1 + self.fee)
+        amount = approval_pool_requirement_usd(
+            spec=self.spec,
+            quantity=self.approval.quantity,
+            entry_price=_known(self.approval.entry_price),
+            side=PositionDirection.LONG if self.side > 0 else PositionDirection.SHORT,
+            mark_price=_known(market.mark).mark_price,
+            last_price=market.last_price,
+            nonnegative_taker_fee_rate=max(self.fees[self.spec.key].taker_rate, Decimal(0)),
+            collateral_usd_price=self._usd(pool.asset, Fraction(1)),
+        )
         _require(amount <= available)
 
     def _liquidation_line(self, tier: BracketTier, wallet: Fraction) -> tuple[Fraction, Fraction]:

@@ -1,0 +1,19 @@
+{
+  "classification": "INCOMPLETE_TIMEOUT_NOT_ACCEPTANCE",
+  "author_command": "C:/Python314/python.exe -I -B .cache/p4-impl/R11/resume-20261019/memory_store_author_checks.py pytest tests/unit/risk/test_memory_store.py -k 'not test_memory_status_is_honest_and_book_queries_require_the_actual_enum'",
+  "unified_exec_session": 88174,
+  "observed_exit_code": 1,
+  "observed_exception": "subprocess.TimeoutExpired",
+  "timeout_seconds": 180,
+  "observed_completion_utc": "2026-10-19 19:58:28 UTC",
+  "partial_stdout_stderr": "NOT_PRESERVED: the active helper version did not catch TimeoutExpired; original exception buffers are unavailable",
+  "pytest_xml": "NOT_CREATED",
+  "runtime_import_proof": "NOT_CREATED",
+  "owned_child_pid": null,
+  "process_inspection": "Narrow Win32_Process query restricted to this output UUID failed: Access to a CIM resource was not available to the client",
+  "termination_status": "Wrapper ended after subprocess.run timeout; direct PID/process-tree cessation not independently confirmed",
+  "candidate_bytes": "src/ and tests/ snapshots inside this directory, preserved before invocation",
+  "root_notified": true,
+  "no_next_retry_before_owned_process_check": true,
+  "next_helper_repair": "TimeoutExpired buffers now saved by cache-only helper; active historical candidate and timeout remain unchanged"
+}

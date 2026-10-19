@@ -1,0 +1,49 @@
+{
+  "purpose": "Bounded pure evaluate exception-locals diagnostic; no modified calculation or mocked approval",
+  "verdict": {
+    "intent_id": "ti_NJ61ZT21R0GPAQ04Y8N35WDY62",
+    "book": "PAPER",
+    "venue": "OKX_SWAP",
+    "effect": "RISK_INCREASING",
+    "decision": "REJECTED",
+    "reason_codes": [
+      "RISK.LIMIT_LIQUIDATION_BUFFER"
+    ],
+    "binding_constraint": null,
+    "approved_quantity": null,
+    "approved_notional_usd": null,
+    "approved_notional_fraction": null,
+    "effective_leverage": null,
+    "margin_type": null,
+    "margin_asset": null,
+    "max_loss_fraction": null,
+    "worst_case_loss_r": null,
+    "risk_reward_net": null,
+    "liq_price_estimate": null,
+    "liq_distance_fraction": null,
+    "liq_required_fraction": null,
+    "cvar_contribution_fraction": null,
+    "utilization": [],
+    "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+    "limit_set_status": "REGISTRY_DEFAULT",
+    "valid_until_utc_ns": null,
+    "inputs_hash": "479b4572527640dc9fcaee38582e1aadb5437e3b331ff70236e2c143a2316d1a",
+    "derived_hash": "32c6e504e5157680f69a7a5a43d44285db5807f1b0ba9cddf949fb9c227599f9",
+    "engine_version": "p4-r10",
+    "dry_run": false,
+    "reservation_id": null,
+    "binding_scope": null,
+    "policy_hash": "37115895f319a59bf7fbaee35ab1d88b0a5e36e3a1d326d3278250f6cf1da91e",
+    "gates": {
+      "codes": [],
+      "notes": [
+        "guard facts: PAPER",
+        "guard facts: PAPER (sbox unavailable)",
+        "market integrity: INACTIVE (explicit HUMAN policy)"
+      ]
+    }
+  },
+  "rows": [],
+  "source": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+  "test": "ed0a917b24888701b599ee86c2d72658fe94a318ee899fdcea1df1941091db8a"
+}

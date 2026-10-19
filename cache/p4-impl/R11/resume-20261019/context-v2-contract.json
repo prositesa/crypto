@@ -1,9 +1,9 @@
 {
-  "schema": "r11-context-v2-concrete-contract-v1",
+  "schema": "r11-context-v2-concrete-contract-v2-builder-resolved",
   "owner": "/root/venues_review",
   "date": "2026-10-19",
-  "status": "ROOT_ADOPTED_PREPARATORY_CONTRACT_NO_CODE_AUTHORIZATION",
-  "head_at_readback": "cd8abee6a73d6bf667efe3bdf404350a05961188",
+  "status": "ROOT_RESOLVED_BUILDER_API_READONLY_ADVERSARIAL_CHECKLIST_READY",
+  "head_at_readback": "d6337e852c50df998fb52a8d4fc52d0bea6c8211",
   "product_edits": 0,
   "test_edits": 0,
   "tests_or_benchmarks_run": 0,
@@ -36,9 +36,11 @@
   "citation_envelope_prerequisite": {
     "author": "/root/recorder_review",
     "candidate_frozen": true,
-    "root_checkpoint_acceptance_pending_at_contract_capture": true,
+    "root_checkpoint_acceptance_pending_at_contract_capture": false,
     "four_fields_independently_optional": true,
-    "no_pairing_or_provenance_inference": true
+    "no_pairing_or_provenance_inference": true,
+    "accepted_checkpoint": "23712dbf272c0f14779d75ed23d21f21743f6549",
+    "linux_receipt_as_reported_by_root": "217PASS15.70s,899 inputs stable; one pre-pytest Docker-access INFRA retained; no rerun by reviewer"
   },
   "v1_compatibility": {
     "CONTEXT_VERSION_remains": 1,
@@ -50,7 +52,8 @@
       "_BookTerms",
       "_Gates",
       "_Policy",
-      "_Derived"
+      "_Derived",
+      "_Payload"
     ],
     "no_implicit_upgrade_or_version_range": true,
     "all_existing_class_and_constant_AST_sha256": {
@@ -71,39 +74,42 @@
       "_Payload": "8cecd0955810b9fb0446ad056297a8889d00abd31e87140f7356acf6bb8af530",
       "ReplayedDecision": "1ed74557d46e2b0c2e8a3bec083b26632cd40092778bc4388eee2c9771a584ae",
       "DecisionContext": "05728b296247825cf34373907e61af93af6f4b4ec041c027237e267db1357df4"
+    },
+    "nested_payload_composition": {
+      "field": "decision: _Payload",
+      "outer_version": 2,
+      "nested_version": 1,
+      "nested_final_record_hash": false,
+      "all_v1_AST_pins_rechecked": true
     }
   },
   "proposed_additions": {
     "file": "src/trader_domain/risk_replay.py",
     "main_class": "DecisionContextV2",
-    "private_models": "New exact-v2 payload/expected result/original wire fields, reusing unchanged strict serializers",
+    "private_models": "Separate exact-version2 payload composed of unchanged decision:_Payload exact-version1 plus expected result/original-wire/release fields",
     "result": "Distinct ReplayedDecisionV2, no dispatch/durable-success claim",
     "fields": {
       "version": "Required StrictInt exactly2; separate v2 constant/constraint; no widened v1 version",
-      "intent": "TradeIntent, existing exact typed original",
-      "inputs": "RiskInputs.canonical_snapshot() consumed and retained",
-      "limits": "RiskLimitSet, exact original",
-      "pre_state": "RiskState, exact original pre-decision state, never latest-state lookup",
-      "derived": "Unchanged _Derived serialization/restoration, all typed quantized model fields",
-      "policy": "Unchanged _Policy serialization/restoration, original nullable policy wires and engine_version unchanged",
-      "original_ceiling_wire": "Required independently nullable StrictStr; existing canonical typed CeilingView wire, separate from policy",
-      "original_guard_wire": "Required independently nullable StrictStr; existing canonical typed GuardFacts wire, separate from policy",
-      "record_prev_hash": "Required Sha256Hex actual final-check predecessor",
-      "record_at_utc_ns": "Required nonnegative StrictInt actual audit coordinate",
+      "original_ceiling_wire": "Required independently nullable StrictStr; existing canonical typed CeilingView wire, separate from decision.policy",
+      "original_guard_wire": "Required independently nullable StrictStr; existing canonical typed GuardFacts wire, separate from decision.policy",
       "expected_answer": "Required full typed GateAnswer, no final check record or context hash inside",
       "expected_answer_sha256": "Required content_hash(plain_object(expected_answer)) covering every answer field and payload seal",
       "expected_payload_kind": "Required Literal NONE/ENTRY/PROTECTION, matching actual exclusive payload presence",
       "expected_payload_sha256": "Required nullable Sha256Hex; existing verified approval_hash for ENTRY/PROTECTION, None for NONE",
-      "release_sha256": "Required explicit Sha256Hex opaque composition-supplied content-addressed identity; no default, fake zero, alias or lookup"
+      "release_sha256": "Required explicit Sha256Hex opaque composition-supplied content-addressed identity; no default, fake zero, alias or lookup",
+      "decision": "Required unchanged _Payload exact-version1 containing original6 typed dependencies plus exact audit predecessor/time; no resulting final-record hash"
     }
   },
   "proposed_api": {
     "capture": "DecisionContextV2.capture(intent,inputs,limits,pre_state,derived,policy,*,original_ceiling,original_guard,expected_answer,release_sha256,record_prev_hash,record_at_utc_ns)",
-    "capture_boundary": "Validate/capture supplied originals and actual complete answer; no acquisition/statistics/IDs/environment lookup; capture alone is not proof of actual evaluation or commitment",
+    "capture_boundary": "MUST validate/restore supplied complete6 dependencies, evaluate_stored only those originals, compare full actual GateAnswer bytes with supplied expected_answer, recompute answer/kind/payload hashes, and enforce executable binding+independent verifier before returning valid context. No Stage A/source/time/ID/persistence. Never replace mismatched expected answer.",
     "from_bytes": "DecisionContextV2.from_bytes(data,*,expected_context_hash)",
     "to_bytes": "Revalidate even nested forged models through plain typed data, canonical encoder only",
-    "replay": "stored_context.replay(*,expected_release_sha256,expected_record_bytes)",
-    "replay_requires_external_anchor": "Expected H2 used by from_bytes, independently supplied expected release hash and externally associated canonical final-record bytes; never default expected values to stored/self-produced ones"
+    "replay": "stored_context.replay(*,expected_context_hash,expected_release_sha256,expected_record_bytes)",
+    "replay_requires_external_anchor": "All3 mandatory explicit keyword inputs with no defaults; external H2/release compare to stored before success; never substitute self/stored values as independently anchored inputs; final record bytes externally associated and exact canonical",
+    "cited_record": "stored_context.cited_record()",
+    "cited_record_boundary": "Pure creation: revalidate/re-evaluate all stored originals and expected complete answer/hash/kind/payload hash, enforce executable binding/verifier, then create sealed check_record with exact derived original refs/H2 and nested audit coordinates. No persistence/dispatch/external-anchor claim.",
+    "shared_private_helper": "New helper can share validated answer/record creation to avoid redundant calls within a method, without altering v1 code"
   },
   "original_wire_rules": {
     "canonical_typed_only": true,
@@ -130,11 +136,11 @@
   ],
   "final_record_or_hash_inside_context": false,
   "replay_steps": [
-    "Strict deserialize against independent expected H2; compare required independent expected release hash before evaluation",
+    "Require explicit expected_context_hash,expected_release_sha256,expected_record_bytes; strict deserialize against independent H2; compare independent release before evaluation; no self/default fallback",
     "Restore six originals using existing serializers and evaluate_stored with original policy, no prior",
     "Revalidate answer; compare complete canonical bytes with typed expected_answer; recompute complete answer hash and exact payload kind/existing hash",
     "For actual executable result require valid complete original/policy/provenance equality and independent verifier; do not fabricate executable dry/refusal/reduction candidate",
-    "Derive individually representable original refs and call additive check_record explicit keywords with stored coordinates/H2",
+    "Through new pure cited_record validation boundary derive individually representable original refs, use actual evaluated verdict and accepted check_record explicit keywords with nested audit coords/H2",
     "Verify externally associated final record seal; require its exact canonical bytes; compare every resulting record byte and H2 citation"
   ],
   "executable_binding": {
@@ -190,8 +196,8 @@
   },
   "root_adopted_release_boundary": {
     "stored_field": "release_sha256: required strict Sha256Hex",
-    "independent_replay_argument": "expected_release_sha256: required strict Sha256Hex",
-    "comparison": "Exact equality before evaluation; expected value cannot be inferred/defaulted from stored context",
+    "independent_replay_argument": "expected_release_sha256: required strict Sha256Hex, alongside explicit expected_context_hash and canonical expected_record_bytes",
+    "comparison": "Require independent expected_context_hash to match actual H2 and independent expected release to match stored release before replay success; never infer/default them from context",
     "existing_engine_version": "Preserved exactly without new alias or replacement",
     "no_actual_P4_spec_blocker": true,
     "does_not_establish": [
@@ -244,8 +250,8 @@
   },
   "remaining_prerequisites_or_debt": [
     {
-      "item": "Accepted citation-envelope checkpoint and explicit v2 source/test ownership authorization",
-      "state": "Required before coding; this audit grants none"
+      "item": "Explicit v2 source/test ownership authorization",
+      "state": "Citation envelope accepted23712dbf; this contract update grants no code authorization"
     },
     {
       "item": "Future external atomic H2/final-record association",
@@ -272,6 +278,78 @@
     "Dry zero-side-effects and minimal safety reduction bypass of entry context dependencies"
   ],
   "r11_complete": false,
-  "markdown_sha256": "e86d76f9b3b1379cc1e38070b0eec94849439a6c960a0fd8541820afcf20d5aa",
-  "source_pins_stable_before_after_contract_write": true
+  "markdown_sha256": "ffbfa48a5a76ec68bb1a521d01ea6beb6010a9db19599d139cfb713c363521d2",
+  "source_pins_stable_before_after_contract_write": true,
+  "history_preservation": {
+    "folder": ".cache/p4-impl/R11/resume-20261019/context-v2-history/pre-builder-029395-e86d",
+    "files": {
+      "context-v2-contract.json": "029395634d5be179f49a691b158656462d43a694eb4275a563937a131a31d69e",
+      "context-v2-contract.md": "e86d76f9b3b1379cc1e38070b0eec94849439a6c960a0fd8541820afcf20d5aa"
+    },
+    "mode": "Exact old bytes copied and hash verified before this edit; no reconstruction"
+  },
+  "capture_evaluation_mandatory": true,
+  "pure_creation_before_anchoring": [
+    "capture evaluates and validates supplied actual answer",
+    "cited_record revalidates and re-evaluates then builds uncommitted record",
+    "future atomic repository receives context bytes+record/state/reservations/IDs and anchors association",
+    "later from_bytes/replay require external H2/release/canonical final record"
+  ],
+  "error_contract": {
+    "missing_required_keywords": "Python TypeError",
+    "schema_wire_hash_nested": "Existing ValueError-family/Pydantic errors; WireError and RecordIntegrityError subclass ValueError",
+    "evidence_mismatch": "Deterministic evidence-validation ValueError; no usable success artifact",
+    "ordinary_economic_refusal": "Valid expected answer if complete stored Stage B replay matches; preserve actual reasons/raw mismatch",
+    "forbidden": [
+      "New economic code/threshold",
+      "Repair expected answer",
+      "Stamp gates open",
+      "Fallback approved record",
+      "Suppress valid safety reduction"
+    ],
+    "pure_StageB_allowed": true,
+    "StageA_IO_allowed": false
+  },
+  "adversarial_source_review_checklist": [
+    {
+      "id": "V1",
+      "check": "All17 saved AST hashes unchanged, outer2/nested1 strict, no final record/hash nested or upgrade fallback"
+    },
+    {
+      "id": "CAPTURE",
+      "check": "Every valid capture return follows real evaluate_stored(six originals), complete expected-answer byte equality and executable binding+verifier; no silent replacement"
+    },
+    {
+      "id": "CREATE",
+      "check": "cited_record independently validates/evaluates even handbuilt/model_copy/nested forged contexts; own H2 is creation only, no replay self-anchor"
+    },
+    {
+      "id": "EXTERNAL",
+      "check": "Replay all3 keywords mandatory; wrong/missing external H2/release/final record fail, no stored-value substitution or dynamic loading"
+    },
+    {
+      "id": "ANSWER",
+      "check": "Whole answer bytes/hash and exclusive actual payload kind/existing sealed hash checked, including provenance/seals; negatives not setup failures"
+    },
+    {
+      "id": "RAW",
+      "check": "Separate required nullable originals vs policy, malformed canonical refusal retained, representable refs independent, no fakezero/claim borrowing/sorting, executable completeness mandatory"
+    },
+    {
+      "id": "NORMALIZE",
+      "check": "Exact existing entry/protection verification policy; dry/public refusal/reduction never stamped executable; actual verdict hash/codes unchanged"
+    },
+    {
+      "id": "RECORD",
+      "check": "Full exact canonical external record bytes/seal/refs/coords/H2 compared; reject null/omission/whitespace/foreign/resealed changes; no cycle"
+    },
+    {
+      "id": "CHILD",
+      "check": "Fresh child stored bytes+external H2/release/record only, StageA/bar/producer/time bombs, actual test import/bytecode proof, full output comparison, no measured release claim"
+    },
+    {
+      "id": "PURE",
+      "check": "No I/O/source/Git/image discovery/IDs/state/audit writes/dynamic import/economic fallback; dry zero side effects/minimal reduction entry bypass"
+    }
+  ]
 }

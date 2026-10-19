@@ -1276,9 +1276,19 @@ async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_fr
                 for text in feed.subscribe_messages():
                     await ws.send(text)
                 pinger = asyncio.create_task(keepalive(ws, feed)) if feed.ping_text else None
+                received_since_yield = 0
                 try:
                     while not stop.is_set():
+                        # recv() can complete synchronously from websockets' ready queue. Bound
+                        # that burst so flusher/lag/shutdown tasks progress even for control,
+                        # malformed or rejected frames whose continue paths skip feed handling.
+                        if received_since_yield >= 64:
+                            received_since_yield = 0
+                            await asyncio.sleep(0)
+                            if stop.is_set():
+                                break
                         raw = await asyncio.wait_for(ws.recv(), timeout=SILENCE_S)
+                        received_since_yield += 1
                         rt_ns = now_ns()
                         last_ms = rt_ns // 1_000_000
                         counts[0] += 1

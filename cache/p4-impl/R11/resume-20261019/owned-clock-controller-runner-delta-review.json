@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "status": "FINITE_RECOMMENDATIONS_ONLY_NO_NEW_HELPER_IMPLEMENTATION_REVIEW",
+  "utc": "2026-10-19T23:47:43.735862+00:00",
+  "read_parent_helpers": {
+    "check_source_prerequisite_windows.py": "2ee328558f028bb05429b34437682e342841a8820eff7de44f4251f89a2ec263",
+    "check_source_prerequisite_linux.py": "af2343793ae2f76078a8f0201bde03f83c41890d6bbf6642a24edfdc6560fcb4",
+    "read_source_prerequisite_proofs.py": "6011cf1f5b26445af98ecde35f1fbf37781bd2e89f77457f5a0e5c04d45f88a6"
+  },
+  "new_production": {
+    "trader.risk.memory_store": "src/trader/risk/memory_store.py",
+    "trader.risk.clock_source": "src/trader/risk/clock_source.py"
+  },
+  "windows_test_modules": [
+    "tests/unit/risk/test_owned_clock_source.py",
+    "tests/unit/risk/test_memory_store.py",
+    "tests/unit/risk/test_cash_memory.py",
+    "tests/unit/risk/test_memory_publication_capture.py"
+  ],
+  "linux_test_modules": [
+    "tests/unit/risk/test_owned_clock_source.py",
+    "tests/unit/risk/test_memory_store.py",
+    "tests/unit/risk/test_cash_memory.py",
+    "tests/unit/risk/test_memory_publication_capture.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "linux_selectors": [
+    "tests/unit/risk/test_owned_clock_source.py",
+    "tests/unit/risk/test_memory_store.py",
+    "tests/unit/risk/test_cash_memory.py",
+    "tests/unit/risk/test_memory_publication_capture.py",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "new_files": [
+    "src/trader/risk/clock_source.py",
+    "tests/unit/risk/test_owned_clock_source.py"
+  ],
+  "inventory": {
+    "tracked_base": 919,
+    "watched_total": 921,
+    "note": "Only new source+new test explicitly unioned with canonical base; prior new probe/capture modules are already tracked, not NEW_FILES for this slice."
+  },
+  "pin_origin_counts": {
+    "windows": 6,
+    "linux": 7,
+    "external_linux_pins_exact": 7,
+    "windows_takes_exact_six_field_subset": true
+  },
+  "required_child_updates": [
+    "Windows passes changed production/tests through existing structured argv; no embedded Windows literal paths.",
+    "Linux child has a hardcoded actual production import list; update it as well as outer PRODUCTION. Merely changing outer constants is insufficient.",
+    "Update private pycache/basetemp prefixes, exclusive UUID evidence folder/label/schema/scope text consistently to owned-clock component; keep actual paths structured.",
+    "Keep test_modules separate from TESTS selectors; no selector string becomes an inventory pathname."
+  ],
+  "exact_sets": {
+    "windows_deselected": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "linux_deselected": [],
+    "linux_equals_windows_selected_plus": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "known_existing_module_counts_linux": {
+      "tests/unit/risk/test_memory_store.py": 55,
+      "tests/unit/risk/test_cash_memory.py": 23,
+      "tests/unit/risk/test_memory_publication_capture.py": 18
+    },
+    "known_existing_module_counts_windows": {
+      "tests/unit/risk/test_memory_store.py": 54,
+      "tests/unit/risk/test_cash_memory.py": 23,
+      "tests/unit/risk/test_memory_publication_capture.py": 18
+    },
+    "new_module_count": "Must come from actual measured complete collection/XML after final source/test freeze; no guessed count from test function inventory."
+  },
+  "reader_changes": [
+    "Update production names, expected exact seven pins, six Windows origins and seven Linux origins; require all correct actual local module paths and source hashes.",
+    "Require unique XML IDs == complete selected collection IDs in each leg; exact measured deselected singleton on Windows and empty Linux, Linux set = Windows selected + debt + three literal architecture selectors.",
+    "Use a new owned-clock canonical freeze of all921 BEFORE first Windows; Linux hashes_before == freeze == hashes_after == current at timestamped pre-HF read. Retain root-authorized claim/docs chronology rather than comparing old pre-HF snapshot as current forever.",
+    "Root freeze compares its actual claimed919 baseline, allowing only assigned existing memory source+three fixture modules and exactly new source+new test; root-owned docs changes need an explicit recorded baseline/chronology.",
+    "Update actual raw owner-label checks and output schema/counters/scope; preserve exact container ID/image/network/user/mount/exit/noOOM/raw inspect/cleanup checks and immutable evidence hashes."
+  ],
+  "retained_behavior": [
+    "CPython3.14.6 Windows and b04 CPython3.14.8 Linux; -I -B with initially absent private bytecode prefix.",
+    "Gate profile500, immutable external source/test pins, final source hashes and every actual test origin.",
+    "Exclusive UUID artifacts, raw stdout/stderr/XML/collection/finalidentity; retain RED or timeout/proof_error/incomplete outcomes honestly.",
+    "Existing timeout/error handling, no network/pull, RO repo, required UID1000, only evidence and tmpfs writable, exact owned cleanup.",
+    "No old probe26, clock319, quality, StageA or pure-cash module rerun. Constructor-affected whole modules are the meaningful existing scope."
+  ],
+  "followup": "Root owns generated helpers/reader, source/test freeze and execution. Independently read exact new helper deltas/embedded child before treating them as cleared; this artifact is not clearance for helpers that do not yet exist.",
+  "activity": {
+    "stdlib_readers_only": true,
+    "source_test_edits": false,
+    "product_imports_tests_docker_git_sync_router": false,
+    "new_helper_written_or_executed": false
+  },
+  "design_history": "owned-clock-controller-review-history/design-ea748820/ holds exact ea748/9ba9 design pair; active pair unchanged."
+}

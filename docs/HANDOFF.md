@@ -20,6 +20,8 @@ commit. History stays in git; this file says only what is true now.
   أُضيف حفظ سياق القرار الكامل ومطابقته بمراجعه المستقلة؛181 اختبارًا مركزًا
   على Linux نجحت، مع إبقاء السجلات القديمة مطابقة. أُضيف الحفظ الذري الأولي وحجز
   الموافقة المطابقة؛74 اختبارًا مركزًا على Linux نجحت، وبقية ربط R11 ما زال جاريًا.
+  أُضيف حساب كلفة الدخول الكاملة من أدلة القرار الأصلية؛130 اختبارًا مركزًا على
+  Linux نجحت. فرض الحجز النقدي الكامل عند الاعتماد هو الخطوة التالية.
   ربط التنفيذ والتخزين الدائم وبقية R11 والمشروع ما زال غير مكتمل.
 
 - 2026-10-19، Codex في السحابة: استعادة ملفات المشروع والخطط على `main` بالمزامنة
@@ -40,6 +42,46 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- LATEST ~21:09UTC, SAME win-naji/main/Codex session/claim. Pure cash pair
+  e328b38c/79da98d3 plus E b4491f11/7f98cbf9 and independent V b0fd73f5/
+  d611754b are frozen. E is exactly the original two-name substitution; V is
+  independent original full-quantity arithmetic extraction, no E sharing or
+  economic change. Producer uses actual strict v2 plus all3 external anchors
+  and full reservation factory; native H=ceilExistingQuantum(max(E,V)/actualI).
+  Native initial margin is unchanged. Full6 financial arrays+BookTerms+release
+  INCLUDINGtimestamps are retained; caller graph alias finding fixed before
+  runtime by installing freshly rederived fields. No cash fence installed yet.
+  Actual ONE Linux130PASS23.13s,0fail/error/skip,909canonical before/after/current
+  hashes equal,12pins with6production+6testmodule actual origins. CPython3.14.8/
+  b04/UID1000/networknone/ROrepo/freshcache/gate500; exact owned cleanup rm0 and
+  raw inspect retained. cash-requirement-linux-003d00d99dd44834b09964338f826034
+  receipt22347e52; root-evidence441a288a proves exact collected/XML130 IDs and
+  includes all126 unique latest-per-node Windows cases plus4 old controls.
+  Windows E71=69priorPASS+2repaired cases (original4DTOFAIL,2impossible removed),
+  V23PASS, producer32=27priorPASS+5repaired cases (original5fixtureFAIL). These
+  are not fresh full final Windows module runs. Original raw failures/bytes
+  retained; source arithmetic unchanged. Ruff/format/strict source checks PASS;
+  producer test local strict uses follow-imports=silent, unchanged imported
+  factory tests have6 prior annotation errors, explicitly retained as debt.
+  Independent E/V/producer source/test reviews closed; root actual Linux proof
+  readback complete. No fullR11 gate/mutations or runtime/LIVE acceptance.
+
+  NEXT is concrete mandatory cash-publication API review, then exact claim/sync
+  before code. Direction: derive actual requirement INSIDE existing commit,
+  PreparedDecision unchanged; no optional caller flag/DTO/legacy method escape.
+  Private full H associated with same H1/root CAS, once per positive original
+  hold; reject missing owner history or changed exact financial epoch. Raw cash
+  shortfall is nonexecutable INSUFFICIENT_MARGIN; SOURCE_CHANGED is unsupported
+  epoch data, never fake v2-replayed rejection or partial H1/audit publication.
+  All6 pure cash source/test paths stay frozen. Root owns docs/SAME2 memory and
+  next claim; recorder_review/router_tests cache-only fixture/API preparation,
+  venues_review independent review. Existing memory b477/f352 still frozen.
+  This next budget slice is captured-original-facts only: prior replay at old
+  T0/exact financial bytes do not establish all prior sources fresh at a later
+  publication. Actual governing source hooks/clock/temporal compiler remain
+  separate blocking integration debt. Count-utilization defect below remains
+  separate; do not use its displayed zero as correct count evidence. No deploy.
 
 - LATEST ~20:49UTC, SAME win-naji/main/Codex session/claim. Narrow typed
   Decimal copy repair sourceb477a586/testf35228c7 complete limited check: existing
@@ -1654,7 +1696,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R11: first atomic memory5e4913/test93039 +factoryf5e121/testd08e97 +spread0b5e28/test53fdfd implemented/tested; Linux74PASS18.53s/904unchanged/8pins, Windows73uniquePASS+1startupINFRA; peerCLOSED no bounded blocker. NEXT cash Epublic accessor/router_tests, independentVpublic helper/root, purecashrequirement/recorder_review; memorycopyb477/f352focused16Linux11WindowsPASS; clock155Linux149Windows retained; independent integration review(venues_review); SAME root claim/user continuous resume. pureContextV2 fb496bfb/testb18d94cb added, v1AST20/literalunchanged, Windows103uniquePASS after4justifiedrepairs/originalREDkept, Linux181focusedPASS23.43s/900unchanged; nofullR11acceptance. Optionalrecordcites2eb44a64/16f377f4/testc9280248 Windows152/Linux217focusedPASS retained. First pureH-1 kernel5b07b332/tests811adddc+readonlyportsfd4fa644, Windows53/Linux53focusedPASS/statics3PASS retained. First reserve-only atomic memory+fullspec factory wired; actualengine/collector/admission integration/recheck/coverage/source-tokens/cashholds/durability and fullH1/R11gate NOTdone. R10 ACCEPTED665bbc6e gate3GREEN21955/leg knownledgeronly;56acceptedmutations(55behavioral/audit+1normalform),2eq0credit;53inherited+3freshdirect. R8/R9 unchanged.179audit113PARTIAL/57planned/9missing/0wholeaccepted originalsnapshot; advice source audits/factcheck done, no newvenue/libs/constants/LIVEpermission. Samecheckout/claim/Claude memory; chunkB/projectunfinished. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R11: first atomic memory5e4913/test93039 +factoryf5e121/testd08e97 +spread0b5e28/test53fdfd implemented/tested; Linux74PASS18.53s/904unchanged/8pins, Windows73uniquePASS+1startupINFRA; peerCLOSED no bounded blocker. Purecash e328/79da +Eb449/7f98 +Vb0fd/d611 implemented: ONE Linux130PASS23.13s/909unchanged/12pins, Windowslatest126unique; source/test reviewsCLOSED. NEXT mandatory cash-publication API review then exact claim/sync before code, pure6paths frozen; memorycopyb477/f352focused16Linux11WindowsPASS; clock155Linux149Windows retained; independent integration review(venues_review); SAME root claim/user continuous resume. pureContextV2 fb496bfb/testb18d94cb added, v1AST20/literalunchanged, Windows103uniquePASS after4justifiedrepairs/originalREDkept, Linux181focusedPASS23.43s/900unchanged; nofullR11acceptance. Optionalrecordcites2eb44a64/16f377f4/testc9280248 Windows152/Linux217focusedPASS retained. First pureH-1 kernel5b07b332/tests811adddc+readonlyportsfd4fa644, Windows53/Linux53focusedPASS/statics3PASS retained. First reserve-only atomic memory+fullspec factory wired; actualengine/collector/admission integration/recheck/coverage/source-tokens/cashholds/durability and fullH1/R11gate NOTdone. R10 ACCEPTED665bbc6e gate3GREEN21955/leg knownledgeronly;56acceptedmutations(55behavioral/audit+1normalform),2eq0credit;53inherited+3freshdirect. R8/R9 unchanged.179audit113PARTIAL/57planned/9missing/0wholeaccepted originalsnapshot; advice source audits/factcheck done, no newvenue/libs/constants/LIVEpermission. Samecheckout/claim/Claude memory; chunkB/projectunfinished. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji`, Codex session `01a15413-2b0a-7552-9ff4-1858db01f3cc`, same router-first claim | Counter-only source11fcb86e DEPLOYED14:42UTC, six processes recording. All12 installed hashes match; dry-run empty; normal restart metadata and auto_deploy=true restored. Actual1607s same-PID health interval and TWO600s nonzero reports per worker PASS. LIVE still RED:4BN22.609–24.292ms on newPID fullledger; priorRED and first native split-toolFAIL retained, no24h/60dayclock. ARM callback model plausible mechanism only; BN callback/flush/per-symbol observer SHADOW under review, not deployed. Canonical frozen; privateKraken NOT_CONNECTED. Evidence `.cache/kr-design/harden-scripts/router-resume-20261019/`. |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

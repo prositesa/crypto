@@ -1,0 +1,77 @@
+{
+  "schema": "binance-observability-whole-pipeline-control-design-v1",
+  "status": "DESIGN_ONLY_NOT_IMPLEMENTED_NOT_RUN",
+  "candidate_source_sha256": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d",
+  "baseline_source_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+  "goal": "Measure the costs omitted by the callback-only AB/BA model: real production decode/feed handling, semantic Sink.top, changed/conflated raw serialization, pending flushing/DayFile/fsync and lag-symbol/diagnostic JSON reporting.",
+  "reuse": "Create a SHADOW adaptation of the already independently reviewed xv_replay.py only after root approval; preserve existing original replay, assess predicates, accepted fixtures and every RED/native10s failure receipt.",
+  "arms": [
+    {
+      "name": "baseline",
+      "source": "exact retained11f baseline-xv_tops.py",
+      "sink": "existing AuditedSink(Sink) with unchanged production Sink behavior"
+    },
+    {
+      "name": "observed",
+      "source": "exact reviewed candidate1879 shadow bytes",
+      "sink": "AuditedSink(ObservedBinanceSink), constructed with one BinanceObservations shared by run_venue factory, flusher and lag_reporter"
+    }
+  ],
+  "production_path": [
+    "Both arms execute actual run_venue/decode/BinanceFeed/Sink/DayFile/flusher/maintenance/lag_reporter, with the original source methods unchanged except approved observation wrappers in the candidate.",
+    "Adapt existing AuditedSink through an explicit selected base class and preserve its existing top_calls audit before super().top. Production ObservedBinanceSink then counts receivedtops before the unchanged Sink.top. No duplicate feed, arithmetic or conflation implementation.",
+    "Reuse pinned00b genuine all13 captured Binance raw payloads with no timestamp/sequence/price edits, same original ReplaySocket count/rate/connection/send/decode/semantic/gap/actual-recorded-symbol checks. Existing stream loops/captured-age limitations stay explicit.",
+    "Fake connect validates unchanged URL/options and presence of the candidate supported create_connection subclass but still supplies the original direct-message replay socket. It does not manufacture positive transport timing samples: result explicitly says transport_observer_exercised=false and callback counters0 are not transport acceptance.",
+    "The previously completed exact real17.2 callback AB/BA model independently exercises the callback path; costs of these separate models must not be summed into a live-causality or TLS/network result."
+  ],
+  "unchanged_required_gate": {
+    "rate_raw_messages_s": 3000,
+    "duration_s": 120,
+    "required_frames": 360000,
+    "maximum_elapsed_s": 120.05,
+    "maximum_cpu_cores": 0.7,
+    "maximum_loop_p99_ms": 20,
+    "loop_measure": "Retain maximum of actual production lag_rows p99 and all independent10ms sleeper windows, including terminal sample after final delivery. Require actual production lag rows for120s.",
+    "integrity": "All360000 frames decoded/handled/semantically accepted; every13symbol actually published in readback; exactly one connection; expected subscriptions/keepalives only; no unexpected gap/handler/task/decode/semantic errors."
+  },
+  "observation_integrity": [
+    "Require all persisted diag_v1 windows valid=true, diag_errors=0 and unexpected_top_symbol_calls=0; otherwise explicit diagnostic failure even when timing passes.",
+    "After tasks stop/join and current Sink closes, take one bounded final observer snapshot into the local result, explicitly labeled terminal_partial_window. It completes accounting, not a fabricated production lag row.",
+    "Sum receivedtops per symbol over persisted observation windows plus final partial snapshot and require exact equality to existing independent AuditedSink.top_calls; sum all13 must equal semantic book-frame count. Do not compare those counts to conflated written-row totals.",
+    "Preserve every existing lag field. Compare deterministic semantic outputs via the already saved real-feed equivalence tests and per-frame state digest; do not require full real-time DayFile byte equality across independently paced arms, since receive clocks and allowed100ms conflation timing differ.",
+    "Instrumented callback count remains explicitly unexercised in this direct-message replay; only the separate real callback component test may assess it. Valid zero callback counters are not proof that live callbacks were short."
+  ],
+  "isolation_and_storage": [
+    "One fresh process per arm, no live main()/take_lock/PID/log files or NameCheck network. Redirect ROOT and actual DayFile paths only into a uniquely owned temporary tree; network calls refused by audit.",
+    "Native run, if later authorized, writes only owned temporary output as the existing full pipeline replay does; no router source/runtime file copy, vendor edit or production path write. Join tasks/executor before deleting only that verified temporary directory.",
+    "Retain existing reserve-guard read of the real recording filesystem read-only, original10percent+20/30/60GB limits and original .05s flush/1s fsync behavior. Report actual guard pause state; no fake zero-risk/free-space bypass.",
+    "Record scratch path/device/statvfs and matching mountinfo filesystem facts read-only. Temporary filesystem/cache/fsync behavior may differ from production NVMe, and production-storage acceptance stays incomplete.",
+    "Report elapsed delivery, full sampler tail and total CPU through cleanup/force-sync exactly as existing harness; do not subtract observer work or teardown to pass."
+  ],
+  "local_controls_before_native": [
+    "Select observed class and prove production run_venue sees supported create_connection while fake wire explicitly excludes framing; normal other venues and legacy API remain unchanged.",
+    "Corrupt frame/omit semantic top/force unexpected reconnect and observer clock fault each fail their own existing/new audit predicate. Preserve first-cycle all13 publication and actual record readback, not just top method invocation.",
+    "Two-report-plus-terminal-tail accounting control proves stable shared observer object, no lost receivedtops, and no reset/partial-window omission. Existing source-counter stale-reference regression remains.",
+    "Short local paired10s runs may quantify baseline/observed absolute CPU/loop/diagnostic row bytes with exact same payloads and original .7/20 thresholds. Short runs are diagnostic smoke controls only; retain any RED result and do not label them the required120s gate.",
+    "Run required candidate120s once after focused controls and parent review. Reuse accepted unchanged baseline native evidence as historical context; request a fresh matched baseline120s only if timing attribution remains a concrete unresolved question."
+  ],
+  "receipts": {
+    "native_callback_pair": "paired-native-20261019T152555692780Z.json",
+    "native_callback_pair_sha256": "ea0c3a8a7180d8981e28f501eaf6f7519ab5a75b1aebdec24f79a1a3f5c33293",
+    "native_helper_active_utc": [
+      "2026-10-19T15:25:46.766338Z",
+      "2026-10-19T15:25:55.692475Z"
+    ],
+    "native_model_active_utc": [
+      "2026-10-19T15:25:48.481103Z",
+      "2026-10-19T15:25:54.998284Z"
+    ],
+    "native_callback_result": "16runs220496genuine messages exact/allobserver valid; model caseCPU5.045897523s. Mean observed/base CPU+0.94/+1.25/+1.06/+0.21percent by4/16/64/256KiB, two AB/BA pairs only.256KiB basecallback p99 about20.1\u201320.4ms: integrity success, no performanceacceptance."
+  },
+  "unclosed_scope": [
+    "Even a full-pipeline3000/s scoped pass cannot establish behavior in retained live102700\u2013132288frames/10s heavy windows or establish first24h/60day acceptance.",
+    "The direct-message replay omits real framing/TLS/network scheduling and does not combine transport batches with full semantic load. A later combined real ClientConnection+paced producer model would need separately reviewed chunk/backpressure/pacing semantics; it is not implemented or claimed here.",
+    "No new burst rate, shard split, compression/buffer/yield/filter/retention/reserve/durability/threshold change belongs to this measurement design.",
+    "Implementation/nativeexecution/deployment remain deferred to parent review and the current new-requirement/R10 priority. Canonical11f/sourcehelpers/manifest stay frozen by this agent."
+  ]
+}

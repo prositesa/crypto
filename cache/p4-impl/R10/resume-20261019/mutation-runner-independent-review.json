@@ -1,0 +1,34 @@
+{
+  "schema": "r10-mutation-runner-independent-read-review-v1",
+  "reviewer": "/root/venues_review",
+  "date": "2026-10-19",
+  "scope": "Static read review only; complete initial source plus exact two repair deltas",
+  "remaining_read_review_blockers": [],
+  "hashes": {
+    "run_r10_mutations.py": "1854c7c7eb086a2e504791a58c2efe95c50c5366439d7d58c299f192f6d2acf8",
+    "r10_mutation_exec_common.py": "ce6680a69239ca2285c1a0934820f70de7daaa6de720ec4d263573275be405d4",
+    "r10_mutations_inner.py": "e0be445df5232c9fcdfa78f13d404334c8811daf1794a2cef5d52e38d9d8f32d",
+    "r10_mutation_pytest.py": "cb6bc21a2d3d53e3a3c4a267b39f55bcae1adc6d7df9507ad571e540ce77c2d5",
+    "r10-mutation-catalogue-design-v4.json": "56f1b80198f88bdcec5540bda06ef2ca95f188ec3cc2abc37a735a3dc5495331"
+  },
+  "closed_findings": [
+    "whole Linux child-process-group termination and bounded drain before further edits",
+    "atomic mutable checkpoint and robust unconditional host receipt for missing/corrupt inner report",
+    "private bytecode absence before source imports and after tests",
+    "complete Git plus strict src/tests inventory with enumeration errors re-raised"
+  ],
+  "catalogue_entries": 58,
+  "runnable_entries": 56,
+  "equivalent_entries_zero_kill_credit": 2,
+  "unique_runnable_selector_sets": 45,
+  "catalogue_input_hashes_independently_verified": 279,
+  "catalogue_input_hash_mismatches": 0,
+  "prepare_operations": 0,
+  "image_operations": 0,
+  "baseline_operations": 0,
+  "mutant_operations": 0,
+  "router_operations": 0,
+  "canonical_edits": 0,
+  "runtime_acceptance_claim": false,
+  "mutation_acceptance_complete": false
+}

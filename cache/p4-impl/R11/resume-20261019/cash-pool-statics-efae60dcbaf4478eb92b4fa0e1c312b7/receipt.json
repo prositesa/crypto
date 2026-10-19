@@ -1,0 +1,67 @@
+{
+  "status": "statics-after-type-style-repairs",
+  "files_before": {
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "tests/unit/risk/test_cash_pool_cost.py": {
+      "sha256": "dd6705e4d8461f28c6b17510e935c22c65fc49ae702ba9921fc73893ce110a9c",
+      "bytes": 11671
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader_domain/risk_book.py",
+        "tests/unit/risk/test_cash_pool_cost.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file reformatted, 1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/risk_book.py",
+        "tests/unit/risk/test_cash_pool_cost.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_domain/risk_book.py",
+        "tests/unit/risk/test_cash_pool_cost.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "files_after": {
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "tests/unit/risk/test_cash_pool_cost.py": {
+      "sha256": "a92f49963adf61406b84ce75d65f590f2beb47eee22c1994fd4951be96504946",
+      "bytes": 11712
+    }
+  }
+}

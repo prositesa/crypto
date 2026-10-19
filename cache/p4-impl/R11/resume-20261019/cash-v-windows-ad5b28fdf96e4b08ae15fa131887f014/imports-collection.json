@@ -1,0 +1,54 @@
+{
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+  "pycache_prefix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-v-windows-ad5b28fdf96e4b08ae15fa131887f014\\fresh-cache",
+  "sources": {
+    "trader_domain.risk_verify": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_verify.py",
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102"
+    },
+    "trader_domain.risk_book": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_book.py",
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c"
+    },
+    "trader_domain.risk_evaluate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    }
+  },
+  "collected": [
+    "tests/unit/risk/test_cash_verifier_cost.py::test_binance_linear_full_quantity_open_loss_and_fee_literals[LONG-100.1-301.25140025]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_binance_linear_full_quantity_open_loss_and_fee_literals[SHORT-100.1-301.101225375]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_binance_linear_full_quantity_open_loss_and_fee_literals[SHORT-99.9-301.401725375]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_inverse_rounds_native_cost_before_original_index_and_face_fee[LONG-99-100-204.140405]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_inverse_rounds_native_cost_before_original_index_and_face_fee[SHORT-101-95-190.1]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_contract_linear_uses_captured_cv_for_modeled_non_binance_row_only",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_bybit_base_budget_has_no_binance_last_assumption",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_whole_quantity_ceiling_precedes_fee_and_is_not_a_per_unit_ceiling",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_full_quantity_budget_is_independent_of_ambient_decimal_traps",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_independent_budget_never_calls_the_evaluator_cost_accessor",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_actual_independent_verifier_delegates_with_its_original_facts",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[quantity-1]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[entry_price-100.0]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[mark_price-value2]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[side-LONG]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[last_price-None]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[last_price-value5]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[nonnegative_taker_fee_rate-value6]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[collateral_usd_price-value7]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_primitive_refuses_unknown_or_invalid_actual_arguments[collateral_usd_price-value8]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[unreduced]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]",
+    "tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[zero_denominator]"
+  ],
+  "test_origins": {
+    "tests/unit/risk/test_cash_verifier_cost.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\risk\\test_cash_verifier_cost.py",
+      "sha256": "d611754bc11a26015436a6ef35c4ee2cc90f9cc5154997a7959530cde088e5e9"
+    }
+  }
+}

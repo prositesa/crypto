@@ -1,0 +1,142 @@
+{
+  "schema": "r10-final-two-controls-independent-read-review-v1",
+  "date": "2026-10-19",
+  "reviewer": "/root/recorder_review",
+  "status": "CLOSED_NO_CONCRETE_BLOCKER_WITHIN_TWO_CONTROL_SCOPE",
+  "scope": "Read-only independent review of the two authorized final test changes, compared with retained v6 bytes. No test, mutant, router, deployment or canonical edit by this reviewer.",
+  "findings": [],
+  "files": {
+    "tests/unit/risk/test_verify_gates.py": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+    "tests/unit/risk/test_r10_gate_contracts.py": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "tests/unit/risk/test_verify_independence.py": "c5833bae0ca1513badf1d5d57d60d4912cee614946e9850c887db55b2413a73d",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+  },
+  "receipts": {
+    "control-gap-repairs-linux.json": {
+      "sha256": "fea79bf5ad42b40f7c415c10b122a24aec4f7d4c817760bff2b9132782d0932d",
+      "bytes": 172233
+    },
+    "control-gap-repairs-linux.xml": {
+      "sha256": "346bce5e131e5b15f8bcc7c90ffe82dfeb798526174153029c7b176d7c3249e7",
+      "bytes": 19522
+    },
+    "control-gap-repairs-linux.log": {
+      "sha256": "eb2bf9fda01cf575bbf917040f7e2ef7a880581555ec1f6dde3f934ee8ce9cbb",
+      "bytes": 299
+    },
+    "control-gap-repairs-statics.json": {
+      "sha256": "72256a11aa9273ee8e44285f613f58e58c96c00aa46ce41a35e5b0607a63ac34",
+      "bytes": 3291
+    },
+    "control-gap-history/v6-tests/provenance.json": {
+      "sha256": "a7e559e917037bbe55a4076470ab555e8851990b50d63f42cb025630b5aa75c2",
+      "bytes": 637
+    }
+  },
+  "reused_execution_evidence": {
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "started_utc": "2026-10-19T16:10:23.322680+00:00",
+    "finished_utc": "2026-10-19T16:10:52.229777+00:00",
+    "exit_code": 0,
+    "error": null,
+    "stable": true,
+    "hashed_paths": 667,
+    "selected_current_match_receipt": true,
+    "focused_acceptance": true,
+    "phase_acceptance": false,
+    "mutant_execution_count": 0,
+    "junit": {
+      "tests": 120,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time_s": 20.796
+    },
+    "selected_cases": [
+      "tests.unit.risk.test_verify_gates::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals[symbol]",
+      "tests.unit.risk.test_verify_gates::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals[global]",
+      "tests.unit.risk.test_r10_gate_contracts::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate0]",
+      "tests.unit.risk.test_r10_gate_contracts::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate1]"
+    ],
+    "final_static_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "static_tools": [
+      "Ruff check",
+      "Ruff format --check",
+      "strict mypy on2files"
+    ]
+  },
+  "delta_review": [
+    {
+      "file": "tests/unit/risk/test_verify_gates.py",
+      "ref": "tests/unit/risk/test_verify_gates.py:143",
+      "delta": "One new2-case test; no existing economics or policy limits edited.",
+      "control": "A genuinely independently verified baseline is established before changing only the raw symbol/global quality timestamp to input.now_utc_ns+1.",
+      "directness": [
+        "The original actual depth object remains identical and has as_of<=now. All mark/top/depth/account/operating/economic inputs and now remain otherwise unchanged, so independent economic freshness cannot be the new rejection cause.",
+        "_resealed updates actual input/policy/verdict bindings and seals the approval rather than relying on a deliberately broken digest. The test explicitly verifies the approval seal, canonical input hash, matching verdict hash and a forged OPEN gate report before requiring independent False.",
+        "verify_approval canonicalizes typed inputs and calls _RawGates before economic _Check. _RawGates._fresh explicitly requires0<=now-at<=age; _quality applies it independently to global and required symbol quality. This test directly reaches the previously uncovered negative age, unlike the old maximum-age +/-1 cases.",
+        "Future timestamps remain otherwise valid nonnegative typed timestamps, so the test does not depend on schema construction failing before the verifier. It tests the raw quality lower age bound, not refusal caused by changing economic depth."
+      ],
+      "refs": [
+        "tests/unit/risk/test_verify_gates.py:39",
+        "tests/unit/risk/test_verify_gates.py:143",
+        "tests/unit/risk/test_verify_independence.py:99",
+        "src/trader_domain/risk_verify.py:125",
+        "src/trader_domain/risk_verify.py:175",
+        "src/trader_domain/risk_verify.py:373",
+        "src/trader_domain/risk_verify.py:2087"
+      ],
+      "conclusion": "Meaningful positive baseline plus resealed independent negative control; no new masking defect found."
+    },
+    {
+      "file": "tests/unit/risk/test_r10_gate_contracts.py",
+      "ref": "tests/unit/risk/test_r10_gate_contracts.py:765",
+      "delta": "The existing real approved-factor test now reverses all3factors, asserts captured min_notional50 and57.6USD, checks both independent approvals, and asserts public retained-encoding tuple invariance/multiplicity.",
+      "control": "Inputs(.8,.9,.8) and(.8,.9,.80) are compared with their exact reversed tuples. The .80 case moves the numerically equal encodings to opposite relative order.",
+      "directness": [
+        "Assertions describe the public commutative-multiset constructor contract: equal numeric factors retain both occurrences and their Decimal encodings in one stable tuple. The test compares public tuple(map(str,...)) across permutations; it does not assert a chosen order or reproduce the (Fraction,str) sorting algorithm.",
+        "The .8 case is the same-encoding control; .80 is the distinct-encoding numeric-tie case. A stable numeric-only sort would preserve opposing input tie order and violate the latter public tuple comparison.",
+        "The fixture remains genuinely APPROVED through evaluate and verify_approval for both permutations. Exact Fraction oracle is72/125=.576 base units, times100 gives288/5=57.6USD; explicit actual instrument min_notional is50. No minimum/limit or fixture economics was lowered to rescue a rejected case.",
+        "Removing one duplicate remains a separate economic negative/control: genuine evaluate returns18/25=.72 units. Numeric duplicate multiplicity is checked directly, so normalizing with a set cannot silently substitute for a multiset.",
+        "_fingerprint compares complete canonical verdict, approval and verified append-only check_record; prior evaluation must return the same original object. This is not only a policy-hash test.",
+        "The accepted fixture still includes two actual held positions, two pools and two distinct undispatched own reservations with source-produced guard and preserved economics. This narrow edit does not reclassify pending entries or overwrite protection/equity."
+      ],
+      "refs": [
+        "tests/unit/risk/test_r10_gate_contracts.py:70",
+        "tests/unit/risk/test_r10_gate_contracts.py:104",
+        "tests/unit/risk/test_r10_gate_contracts.py:131",
+        "tests/unit/risk/test_r10_gate_contracts.py:765",
+        "src/trader_domain/risk_evaluate.py:389"
+      ],
+      "conclusion": "Meaningful black-box permutation and multiplicity control, with honest public-normal-form scope distinct from financial behavior."
+    }
+  ],
+  "mutation_interpretation": {
+    "future_quality": "The source walk supports direct reach of the raw future-age predicate, but this reviewer has not executed a mutant. Actual v7 kill outcome must come from its own recorded run and selected assertion traceback.",
+    "decimal_tie": "Removing only the retained-encoding tie break can leave quantity, policy hash, complete canonical answer/audit and financial decision equivalent because numeric factors commute and serialization normalizes Decimal encodings. A failure at tuple(map(str,...)) is a real violation of the documented public retained-encoding normal-form contract, not evidence of a financial loss or changed decision. Classify the outcome explicitly; never claim a financial kill from a hash-only/equivalent output.",
+    "deduplication": "Removing duplicate factors changes genuine .576 to.72 quantity, a separate financial multiplicity contract already checked by the exact approved oracle.",
+    "phase_boundary": "No v7 mutant execution or full authoritative gate2 acceptance is inferred from this read review or the120focused tests."
+  },
+  "remaining": [
+    "Parent/auditor completes the actual v7 selected mutation execution and classifies the public normal-form outcome honestly.",
+    "Root freezes the exact canonical inputs and completes/reconciles the authoritative full gate2 and all original R10 acceptance obligations.",
+    "No extra rerun is requested by this review; reuse the final focused/static receipts unless source changes or a concrete new failure warrants it."
+  ],
+  "review_actions": {
+    "tests_executed": 0,
+    "mutants_executed": 0,
+    "canonical_edits": 0,
+    "router_operations": 0,
+    "owned_writes": [
+      ".cache/p4-impl/R10/resume-20261019/final-two-controls-independent-review.json",
+      ".cache/p4-impl/R10/resume-20261019/final-two-controls-independent-review.md"
+    ]
+  }
+}

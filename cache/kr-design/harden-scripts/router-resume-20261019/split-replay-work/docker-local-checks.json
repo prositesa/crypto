@@ -1,0 +1,65 @@
+{
+  "image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "network": "none",
+  "mounts": "recorder/resume read-only; scratch /tmp tmpfs",
+  "scope": "behavior evidence with existing websocket API stub explicitly versioned17.2; installed runtime/native arm64 performance not established",
+  "hashes": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\split-replay-work\\xv_split_replay.py": "dd7c89c9535dfe9a5497c9887379f1328e5988bb0984584608fc0d6fb7823357",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\split-replay-work\\test_xv_split_replay.py": "221fdefe80bb59a7be5c439e29f9f2a2c0932d3322536974016278e1ed3e7305",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\split-work\\xv_tops.py": "99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a"
+  },
+  "checks": [
+    {
+      "mode": "tests",
+      "exit_code": 0,
+      "command": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--pull=never",
+        "--tmpfs",
+        "/tmp",
+        "-v",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder:/recorder:ro",
+        "-v",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019:/resume:ro",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "-c",
+        "\nimport faulthandler,json,pathlib,runpy,sys\ndeps=pathlib.Path('/tmp/split-replay-deps');deps.mkdir()\ndata=pathlib.Path('/recorder/tests/stub/websockets.py').read_bytes()\n(deps/'websockets.py').write_bytes(data+b'\\n__version__ = \"17.2\"\\n')\nsys.path.insert(0,str(deps))\nfaulthandler.dump_traceback_later(25,exit=True)\nif sys.argv[1]=='tests':\n    sys.argv=['/resume/split-replay-work/test_xv_split_replay.py']\n    runpy.run_path(sys.argv[0],run_name='__main__')\nelse:\n    sys.argv=['/resume/split-replay-work/xv_split_replay.py','--selftest','--production','/resume/split-work/xv_tops.py','--frames','/resume/harness-work/xv_replay_frames.json']\n    runpy.run_path(sys.argv[0],run_name='__main__')\n",
+        "tests"
+      ],
+      "output_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\split-replay-work\\docker-tests.txt"
+    },
+    {
+      "mode": "smoke",
+      "exit_code": 0,
+      "command": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--pull=never",
+        "--tmpfs",
+        "/tmp",
+        "-v",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder:/recorder:ro",
+        "-v",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019:/resume:ro",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "-c",
+        "\nimport faulthandler,json,pathlib,runpy,sys\ndeps=pathlib.Path('/tmp/split-replay-deps');deps.mkdir()\ndata=pathlib.Path('/recorder/tests/stub/websockets.py').read_bytes()\n(deps/'websockets.py').write_bytes(data+b'\\n__version__ = \"17.2\"\\n')\nsys.path.insert(0,str(deps))\nfaulthandler.dump_traceback_later(25,exit=True)\nif sys.argv[1]=='tests':\n    sys.argv=['/resume/split-replay-work/test_xv_split_replay.py']\n    runpy.run_path(sys.argv[0],run_name='__main__')\nelse:\n    sys.argv=['/resume/split-replay-work/xv_split_replay.py','--selftest','--production','/resume/split-work/xv_tops.py','--frames','/resume/harness-work/xv_replay_frames.json']\n    runpy.run_path(sys.argv[0],run_name='__main__')\n",
+        "smoke"
+      ],
+      "output_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\split-replay-work\\docker-smoke.txt"
+    }
+  ]
+}

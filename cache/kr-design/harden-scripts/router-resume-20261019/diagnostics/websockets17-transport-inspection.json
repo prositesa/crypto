@@ -1,0 +1,135 @@
+{
+  "schema": "websockets-transport-source-inspection-v1",
+  "local_only": true,
+  "router_calls": 0,
+  "network_calls": 0,
+  "live_instrumentation": false,
+  "installed_source": ".venv/Lib/site-packages/websockets",
+  "version": "17.2",
+  "files": {
+    ".venv/Lib/site-packages/websockets/version.py": {
+      "sha256": "c2b049a0901c0cbe27e6a1588ff3c9332c724c3f14f734ebef2d366c9262f4e5",
+      "bytes": 3294
+    },
+    ".venv/Lib/site-packages/websockets/asyncio/client.py": {
+      "sha256": "4d84c21188ac74f46e1e5173114604922f315b794d813e90fe23ac897e430ade",
+      "bytes": 31461
+    },
+    ".venv/Lib/site-packages/websockets/asyncio/connection.py": {
+      "sha256": "c3aca0018eefa58877776e71653ba904dd3a1d156b2f6d36c1feec63c8a7b58c",
+      "bytes": 50996
+    },
+    ".venv/Lib/site-packages/websockets/asyncio/messages.py": {
+      "sha256": "9d44c84b9aa3ea4d38dc0fedebd8ffe37424952c145ee8436c180c0122505178",
+      "bytes": 11412
+    },
+    ".venv/Lib/site-packages/websockets/protocol.py": {
+      "sha256": "3ad66833a0e1f291778a3b3d0046ca95449ce00fac6c99ef4d3011924d8269f7",
+      "bytes": 27972
+    },
+    ".venv/Lib/site-packages/websockets/streams.py": {
+      "sha256": "a4fe79fffc569fac6e402b9dd2e0a39c117f6caba5b7fe00948b418ed9c4ecde",
+      "bytes": 4777
+    },
+    ".venv/Lib/site-packages/websockets/frames.py": {
+      "sha256": "72455441a27556d7e8f9d64ec4e06e8d2ee3691723cef8cc333240ef8fe6259d",
+      "bytes": 18049
+    },
+    ".cache/recorder/xv_tops.py": {
+      "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+      "bytes": 93632
+    }
+  },
+  "source_findings": [
+    {
+      "file": "asyncio/client.py",
+      "lines": [
+        65,
+        82,
+        205,
+        209
+      ],
+      "finding": "Client max_queue high water defaults to 16 frames; default low water is high // 4 (4)."
+    },
+    {
+      "file": ".cache/recorder/xv_tops.py",
+      "lines": [
+        160,
+        162,
+        1271,
+        1280
+      ],
+      "finding": "Recorder pins websockets 17.2 and disables compression; WS_OPTIONS does not override max_queue. Application receive cooperative yields do not execute inside data_received."
+    },
+    {
+      "file": "asyncio/connection.py",
+      "lines": [
+        1001,
+        1008,
+        1082,
+        1109
+      ],
+      "finding": "connection_made supplies transport pause_reading/resume_reading to Assembler. data_received first synchronously executes protocol.receive_data(data), obtains all resulting events, sends outgoing data, then synchronously iterates process_event over every event."
+    },
+    {
+      "file": "protocol.py",
+      "lines": [
+        257,
+        271,
+        562,
+        611,
+        749
+      ],
+      "finding": "receive_data appends received bytes then advances the parser generator. Its loop repeatedly parses and records complete frames; generator suspension is for missing data/EOF/error, not an asyncio scheduling yield between ready frames."
+    },
+    {
+      "file": "streams.py",
+      "lines": [
+        62,
+        83
+      ],
+      "finding": "read_exact yields only while buffered bytes are insufficient; it returns immediately when a complete requested slice is already buffered."
+    },
+    {
+      "file": "asyncio/connection.py",
+      "lines": [
+        740,
+        749
+      ],
+      "finding": "process_event synchronously inserts each data frame into Assembler."
+    },
+    {
+      "file": "asyncio/messages.py",
+      "lines": [
+        94,
+        107,
+        266,
+        300
+      ],
+      "finding": "Assembler explicitly allows queue overshoot from a single incoming callback. put appends before maybe_pause; pause invokes transport flow control only after len(queue) > high. No callback/event-loop scheduling yield is introduced."
+    },
+    {
+      "file": "asyncio/messages.py",
+      "lines": [
+        156,
+        186
+      ],
+      "finding": "recv-side get removes frames and may resume future transport reads, then joins/UTF-8 decodes message data. Application-level yield16 bounds its own receive loop batches, not earlier protocol callback work."
+    }
+  ],
+  "conclusion": {
+    "established": "One delivered transport callback can synchronously parse and enqueue more than max_queue frames, before application coroutine scheduling. Queue high water is flow control for subsequent transport reads; it is not a per-callback parser CPU/frame budget.",
+    "plausible_but_unproven": "A large already-delivered live socket/TLS chunk can consume event-loop time outside the application yield16 bound.",
+    "not_measured": [
+      "actual router socket/TLS callback byte sizes",
+      "per-callback wall or CPU duration",
+      "callback coincidence with any retained failing live lag window",
+      "actual live receive queue occupancy",
+      "single or dominant cause of live Binance failures"
+    ],
+    "configuration_recommendation": null,
+    "source_change": null,
+    "acceptance": "No acceptance status changes. Native replay excludes WebSocket framing/transport; all live RED receipts remain RED."
+  },
+  "possible_next_diagnostic_only": "After parent review, an offline loopback-free real Connection.data_received diagnostic could frame genuine captured text into bounded byte batches and measure actual parser+Assembler callback cost and timer displacement, with exact frame counts and source hashes. Modelled batch sizes must be labeled; such a diagnostic cannot infer live chunk distribution. No implementation/instrumentation authorized by this report."
+}

@@ -854,6 +854,22 @@ class ClockOffsetEstimator:
 
     # -- measuring ---------------------------------------------------------------------------
 
+    def probe_once(self, source: TimeSource) -> OffsetSample:
+        """Measure one candidate without installing it or changing held samples.
+
+        Existing source/rejection errors propagate. This operation does not
+        isolate unrelated callers that mutate a shared estimator.
+        """
+        start = self._probe_start()
+        server_time_ms = source.server_time_ms()
+        return self._probe_finish(start, server_time_ms)
+
+    async def probe_once_async(self, source: AsyncTimeSource) -> OffsetSample:
+        """Await one candidate without installation, including on cancellation."""
+        start = self._probe_start()
+        server_time_ms = await source.server_time_ms()
+        return self._probe_finish(start, server_time_ms)
+
     def record(self, sample: OffsetSample) -> None:
         """Hold a sample that was measured elsewhere (for example by the adapter itself)."""
         self._samples.append(sample)

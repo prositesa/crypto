@@ -912,11 +912,16 @@ class MemoryRiskRepository:
             raise InvalidCommit("book is not configured")
         return self._admissions[book]
 
+    def _capture_root(self) -> _Root:
+        """Capture only the pointer under the same lock used for publication."""
+        with self._publication:
+            return self._root
+
     def read(self, book: RiskBook) -> BookSnapshot | None:
         """Return a detached coherent view without changing status or consuming IDs."""
         if type(book) is not RiskBook:
             raise InvalidCommit("exact RiskBook required")
-        root = self._root
+        root = self._capture_root()
         current = root.books.get(book)
         if current is None:
             return None
@@ -930,7 +935,8 @@ class MemoryRiskRepository:
     def lookup(self, request: EvaluationRequest) -> DecisionReceipt | None:
         """Return the original exact-request result, never a refreshed approval."""
         _, key, content = _request(request)
-        receipt = self._find(self._root, key, content)
+        root = self._capture_root()
+        receipt = self._find(root, key, content)
         return None if receipt is None else _receipt(receipt)
 
     def load_context(self, record_hash: str) -> AnchoredDecision | None:
@@ -939,7 +945,8 @@ class MemoryRiskRepository:
             key = _HASH.validate_python(record_hash, strict=True)
         except ValueError as exc:
             raise InvalidCommit("invalid record reference") from exc
-        value = self._root.contexts.get(key)
+        root = self._capture_root()
+        value = root.contexts.get(key)
         return (
             None
             if value is None
@@ -967,7 +974,7 @@ class MemoryRiskRepository:
         if type(unit) is not PreparedDecision:
             raise InvalidCommit("exact prepared decision required")
         request, key, content = _request(unit.request)
-        base = self._root
+        base = self._capture_root()
         previous = self._find(base, key, content)
         if previous is not None:
             return Committed(_receipt(previous), duplicate=True)

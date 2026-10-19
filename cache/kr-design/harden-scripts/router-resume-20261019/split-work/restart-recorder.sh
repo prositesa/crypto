@@ -1,16 +1,17 @@
 #!/bin/sh
-# Restart the tape recorder (tape_recorder.py) and the four cross-venue top-of-book processes (xv_tops.py
-# --venue binance|bybit|okx|kraken) so that freshly deployed files take effect (kr-design PLAN.md LA-KR7).
+# Restart tape_recorder.py and five xv workers: --venue binance|bybit|okx and
+# --worker kraken-btc-eth|kraken-other (kr-design PLAN.md LA-KR7). Stop legacy Kraken too during migration.
 # Run by `scripts/sync_state.py deploy` as the restart of the recorder group (sh <this file>), or by hand.
 # Idempotent; it never deletes a data file and never uses pgrep/pkill:
 #  1. finds the running processes by their locks: every process whose /proc/<pid>/fd entries link to
 #     exactly /data/tape/.lock or /data/tape/.xv-<venue>.lock while that lock is held. The pid line each
 #     lock file holds must be one of them, and each one must be the expected program (/proc/<pid>/cmdline
-#     names /data/recorder/tape_recorder.py, or /data/recorder/xv_tops.py --venue <that venue>).
+#     names tape_recorder.py, xv_tops.py --venue <venue>, or xv_tops.py --worker <partition>).
+#     Split workers hold a shared legacy Kraken gate and independently validated exclusive own pid locks.
 #     Otherwise it REFUSES and stops nothing (exit 2);
 #  2. sends each of them SIGTERM and waits until held() reports every lock free (at most RESTART_WAIT_S,
 #     default 15 s; still held: exit 1, nothing started). Each stream writes its gap rows;
-#  3. runs start-recorder.sh and requires "recorder started" plus the four "xv tops recorder started
+#  3. runs start-recorder.sh and requires "recorder started" plus the five "xv tops recorder started
 #     (<venue>)" lines; "already running" or "FAILED to start" for any of them is a failure (the lines of
 #     the archive mirror and of start-venues.sh, which start-recorder.sh also runs, are not judged here);
 #  4. if the start failed: stops what it started, puts back each <file>.sync-prev of the group (this script,

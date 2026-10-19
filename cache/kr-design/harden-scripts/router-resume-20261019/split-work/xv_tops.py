@@ -1113,6 +1113,10 @@ class KrakenFeed:
 FEEDS = {"binance": BinanceFeed, "bybit": BybitFeed, "okx": OkxFeed, "kraken": KrakenFeed}
 
 
+def worker_feed(worker: str, symbols: list[str]):
+    return KrakenFeed(symbols, index_symbol=KRAKEN_USDT_INDEX if worker == "kraken-btc-eth" else None)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # The start check of the name table
 # ---------------------------------------------------------------------------------------------------------------
@@ -1253,8 +1257,7 @@ async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_fr
         if not stop.is_set():
             log.error("%s: no name passed the price check; this venue is not recorded until the next start", venue)
         return
-    feed = (KrakenFeed(symbols, index_symbol=KRAKEN_USDT_INDEX if worker == "kraken-btc-eth" else None)
-            if worker is not None else FEEDS[venue](symbols))
+    feed = worker_feed(worker, symbols) if worker is not None else FEEDS[venue](symbols)
     counts = COUNTS.setdefault(venue, [0, 0])
     sink.open_gap(venue, None, start_from_ms, "start")
     backoff = RECONNECT_FIRST_S
@@ -1646,7 +1649,31 @@ def selftest() -> int:
               and len({venue_folder(worker) for worker in WORKERS}) == len(WORKERS)
               and len({summary_folder(worker) for worker in WORKERS}) == len(WORKERS)
               and len({log_path(worker) for worker in WORKERS}) == len(WORKERS))
-        check("one process per venue: --venue, .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log",
+        check("exactly one Kraken worker subscribes the PF_USDTUSD index",
+              lambda: [json.loads(text)["product_ids"] for worker in KRAKEN_WORKERS
+                       for text in worker_feed(worker, list(KRAKEN_WORKERS[worker])).subscribe_messages()
+                       if json.loads(text).get("feed") == "ticker"] == [[KRAKEN_USDT_INDEX]])
+        def scoped_worker_gaps_check():
+            for worker in KRAKEN_WORKERS:
+                expected = set(KRAKEN_WORKERS[worker]) | ({KRAKEN_USDT_INDEX} if worker == "kraken-btc-eth" else set())
+                for reason in ("start", "reconnect", "disk_reserve", "silent"):
+                    files = _SelftestFiles()
+                    guard = type("Guard", (), {"paused_from": 1})()
+                    sink = WorkerSink(files, worker, guard=guard)
+                    if reason == "disk_reserve":
+                        sink._reserve_pause("kraken")
+                    elif reason == "silent":
+                        sink.silent("kraken", 1, 2_000_000)
+                    else:
+                        sink.open_gap("kraken", None, 1, reason)
+                    sink.close(2_000_000)
+                    if {row["symbol"] for row in files.lines} != expected:
+                        return False
+                    if any(row["gap"] != "kraken" or row["why"] != reason for row in files.lines):
+                        return False
+            return True
+        check("split start/reconnect/reserve/silent/stop gaps cover only owned books and the owned FX index", scoped_worker_gaps_check)
+        check("legacy venue path compatibility: .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log",
               lambda: [lock_name(v) for v in VENUES] == [".xv-binance.lock", ".xv-bybit.lock", ".xv-okx.lock",
                                                          ".xv-kraken.lock"]
               and venue_folder("okx") == ROOT / "xv" / "okx" and log_path("okx") == ROOT / "xv" / "okx.log")

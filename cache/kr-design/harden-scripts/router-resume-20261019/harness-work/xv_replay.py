@@ -141,7 +141,7 @@ def assess(result: dict) -> list[str]:
     problems = []
     if result["frames_processed"] != result["frames_required"]:
         problems.append("not every required frame passed through production")
-    if result["elapsed_s"] > result["duration_s"] * 1.01 + 0.05:
+    if result["elapsed_s"] > result["duration_s"] + 0.05:
         problems.append("target receive rate was not sustained")
     if result["cpu_cores"] > 0.7:
         problems.append("CPU exceeds 0.7 core")

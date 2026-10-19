@@ -99,6 +99,9 @@ class ReplayChecks(unittest.TestCase):
         result.update(frames_processed=300, elapsed_s=120, cpu_cores=0.7, loop_p99_ms=20,
                       top_rows=1, task_errors=[], resubscribe_messages=0)
         self.assertEqual(replay.assess(result), [])
+        result["elapsed_s"] = 120.051
+        self.assertIn("target receive rate was not sustained", replay.assess(result))
+        result["elapsed_s"] = 120
         result.update(loop_windows=0, loop_p99_ms=None)
         self.assertTrue(replay.assess(result))
 

@@ -1,0 +1,37 @@
+{
+  "scope": "READBACK ONLY; no new run or source changes",
+  "receipt": "cash-joint-diagnostic.json",
+  "receipt_sha256": "2fe853f2266df85c3b0b31b76736f209c2544508708fa65f308411643d067bda",
+  "script_sha256": "5b9cc09a32b79bc025c049eb263fff26378245ce43d85cf56555931d9cd66a0c",
+  "overall_complete": false,
+  "sources_unchanged": true,
+  "observed_counterexample": {
+    "available_source_fact": "750 USDT, explicitly modeled; own wallet10000",
+    "first": "BTCUSDT q5, P100, L1, nonzero fee1/2000, nativeIM500, E/V/selected-model opening requirement500.25",
+    "second": "ETHUSDT q2.498 after recollecting exact first full retained reservation; nativeIM249.8, E/V/selected-model requirement249.9249",
+    "exact_inequalities": [
+      "500.25 + 249.9249 = 750.1749 > 750",
+      "500 + 249.9249 = 749.9249 <= 750"
+    ],
+    "publication": "Both full actual answers approved/approved-clipped, independently verified, replayed/factory-produced and nonduplicate atomic memory commits revision0->1->2.",
+    "credit": "Observed sequential MODEL admission-budget accounting gap. Both L1 here so selected-leverage modeled cost also exceeds source balance; no actual exchange underfunding/order/fee event inferred."
+  },
+  "equality_arm": {
+    "available": "1000.5",
+    "actual_answer_stage": "Both actual approvals independently verify and public factory succeeds; q5/L1 each, exact E/V/model sum1000.5",
+    "publication": "First commit succeeds; second fails before publication.",
+    "failure": "memory_store._model207 uses model_dump_json -> headroom_after0E-8; strict ExactDecimal revalidation rejects exponent text. Full traceback remains in original receipt.",
+    "credit": "No completed equality atomic-publication positive; overall false must remain. No further rerun."
+  },
+  "first_attempt": {
+    "result": "INFRA JSON_ABSENT due bytes serializer at final report; no lost-process numeric conclusion credited",
+    "evidence": "cash-joint-diagnostic.run.json/.stdout.log/.stderr.log",
+    "repair": "Root authorized1 corrected attempt only; lossless bytes_hex before other jsonable cases, unchanged grid/math/source."
+  },
+  "limitations": [
+    "Controlled PAPER source balances, complete own virtual data, not captured real exchange account.",
+    "Narrow Binance USDM LIMIT LONG; no inverse/short/MARKET/Bybit/OKX generalization.",
+    "11diskpins/9runtime module origins only; not whole tree/import origin proof for helpers.",
+    "No product/schema/policy edits or current cash-contract rewrite; all future representation decisions stay with root."
+  ]
+}

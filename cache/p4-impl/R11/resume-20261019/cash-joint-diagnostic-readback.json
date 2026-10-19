@@ -1,0 +1,313 @@
+{
+  "receipt_sha256": "2fe853f2266df85c3b0b31b76736f209c2544508708fa65f308411643d067bda",
+  "complete": false,
+  "sources_unchanged": true,
+  "elapsed_s": 3.07085509999888,
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "arms": [
+    {
+      "available": "750",
+      "complete": true,
+      "joint_oracle": {
+        "available": {
+          "numerator": 750,
+          "denominator": 1
+        },
+        "sum_E_leverage1": {
+          "numerator": 7501749,
+          "denominator": 10000
+        },
+        "sum_V": {
+          "numerator": 7501749,
+          "denominator": 10000
+        },
+        "sum_selected_leverage_modeled_cost": {
+          "numerator": 7501749,
+          "denominator": 10000
+        },
+        "first_IM_plus_second_required": {
+          "numerator": 7499249,
+          "denominator": 10000
+        },
+        "both_individually_affordable": true,
+        "legacy_pending_IM_budget_fits": true,
+        "sequential_admission_budget_gap": true,
+        "selected_leverage_model_sum_exceeds": true
+      },
+      "first": {
+        "decision": "APPROVED",
+        "codes": [],
+        "independent_verified": true,
+        "context_hash": "09bc216370949379500435feb65e14e21faceb5492c4c3c4a5bbc9faad4004f9",
+        "included_reservations": 0,
+        "approval": {
+          "intent_id": "ti_4KQBMG7VSVV557K7P0NY4JMR3G",
+          "symbol": "BTCUSDT",
+          "quantity": "5.000",
+          "target_leverage": 1,
+          "reservation_id": "cash-probe-1",
+          "approval_hash": "947d2ec0e99457b628a7ff51f676869458fa1bbe0ae6aa3bee8c6da0be8d1076"
+        },
+        "oracle": {
+          "q": {
+            "numerator": 5,
+            "denominator": 1
+          },
+          "P": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "mark": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "fee": {
+            "numerator": 1,
+            "denominator": 2000
+          },
+          "selected_leverage": 1,
+          "native_initial_margin_M": {
+            "numerator": 500,
+            "denominator": 1
+          },
+          "E_leverage1_admission_budget": {
+            "numerator": 2001,
+            "denominator": 4
+          },
+          "V_independent_admission_budget": {
+            "numerator": 2001,
+            "denominator": 4
+          },
+          "selected_leverage_modeled_cost_plus_fee": {
+            "numerator": 2001,
+            "denominator": 4
+          }
+        }
+      },
+      "second_recollected": {
+        "decision": "APPROVED_CLIPPED",
+        "codes": [
+          "RISK.INSUFFICIENT_MARGIN",
+          "RISK.SIZE_CLIPPED"
+        ],
+        "independent_verified": true,
+        "context_hash": "a314c573b5930317471f8aa8a75babf7577ead56909df4a5306d90f6b27b7ab8",
+        "included_reservations": 1,
+        "approval": {
+          "intent_id": "ti_TGX7GHGEKX2PZN4N8NTTYVSDQN",
+          "symbol": "ETHUSDT",
+          "quantity": "2.498",
+          "target_leverage": 1,
+          "reservation_id": "cash-probe-2",
+          "approval_hash": "7b5cc9719dfe71d3855c5a509fbb2629ba72cef3140aed1167e8b7164026c6e3"
+        },
+        "oracle": {
+          "q": {
+            "numerator": 1249,
+            "denominator": 500
+          },
+          "P": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "mark": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "fee": {
+            "numerator": 1,
+            "denominator": 2000
+          },
+          "selected_leverage": 1,
+          "native_initial_margin_M": {
+            "numerator": 1249,
+            "denominator": 5
+          },
+          "E_leverage1_admission_budget": {
+            "numerator": 2499249,
+            "denominator": 10000
+          },
+          "V_independent_admission_budget": {
+            "numerator": 2499249,
+            "denominator": 10000
+          },
+          "selected_leverage_modeled_cost_plus_fee": {
+            "numerator": 2499249,
+            "denominator": 10000
+          }
+        }
+      },
+      "first_atomic_commit": {
+        "duplicate": false,
+        "before": {
+          "book": "PAPER",
+          "revision": 0,
+          "audit_head": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "after": {
+          "book": "PAPER",
+          "revision": 1,
+          "audit_head": "2d8fdedc4889e5b75cb1399b2d95022884dcf4406ba54cab917781d2dcf62a76"
+        }
+      },
+      "second_atomic_commit": {
+        "duplicate": false,
+        "before": {
+          "book": "PAPER",
+          "revision": 1,
+          "audit_head": "2d8fdedc4889e5b75cb1399b2d95022884dcf4406ba54cab917781d2dcf62a76"
+        },
+        "after": {
+          "book": "PAPER",
+          "revision": 2,
+          "audit_head": "830dfd1221f67872573726377be147db707c6b2511468d6e458587da0a6ee85a"
+        }
+      },
+      "failure": null
+    },
+    {
+      "available": "1000.5",
+      "complete": false,
+      "joint_oracle": {
+        "available": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "sum_E_leverage1": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "sum_V": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "sum_selected_leverage_modeled_cost": {
+          "numerator": 2001,
+          "denominator": 2
+        },
+        "first_IM_plus_second_required": {
+          "numerator": 4001,
+          "denominator": 4
+        },
+        "both_individually_affordable": true,
+        "legacy_pending_IM_budget_fits": true,
+        "sequential_admission_budget_gap": false,
+        "selected_leverage_model_sum_exceeds": false
+      },
+      "first": {
+        "decision": "APPROVED",
+        "codes": [],
+        "independent_verified": true,
+        "context_hash": "01fe5828f4446f8cae23fb866a12542b91ead9ac98688d75859272bab617e9cf",
+        "included_reservations": 0,
+        "approval": {
+          "intent_id": "ti_0BDRV32A2GGHZM6RQDH0DV5BFQ",
+          "symbol": "BTCUSDT",
+          "quantity": "5.000",
+          "target_leverage": 1,
+          "reservation_id": "cash-probe-3",
+          "approval_hash": "c171727ec8ef74999e7a5f80fac7af2ecb5c4eb45d92ea199b92d37ea8005968"
+        },
+        "oracle": {
+          "q": {
+            "numerator": 5,
+            "denominator": 1
+          },
+          "P": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "mark": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "fee": {
+            "numerator": 1,
+            "denominator": 2000
+          },
+          "selected_leverage": 1,
+          "native_initial_margin_M": {
+            "numerator": 500,
+            "denominator": 1
+          },
+          "E_leverage1_admission_budget": {
+            "numerator": 2001,
+            "denominator": 4
+          },
+          "V_independent_admission_budget": {
+            "numerator": 2001,
+            "denominator": 4
+          },
+          "selected_leverage_modeled_cost_plus_fee": {
+            "numerator": 2001,
+            "denominator": 4
+          }
+        }
+      },
+      "second_recollected": {
+        "decision": "APPROVED",
+        "codes": [],
+        "independent_verified": true,
+        "context_hash": "7d9f774c158d7b17e25fe72fd123ac043b7db9045f95536219777982e846fbf5",
+        "included_reservations": 1,
+        "approval": {
+          "intent_id": "ti_Z98PAFBEM6XP1XRCVCR835FZ90",
+          "symbol": "ETHUSDT",
+          "quantity": "5.000",
+          "target_leverage": 1,
+          "reservation_id": "cash-probe-4",
+          "approval_hash": "d06e1596a77ea0a36fbc9114aee904d42a4a76bb4173777ad0cd27e08c848009"
+        },
+        "oracle": {
+          "q": {
+            "numerator": 5,
+            "denominator": 1
+          },
+          "P": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "mark": {
+            "numerator": 100,
+            "denominator": 1
+          },
+          "fee": {
+            "numerator": 1,
+            "denominator": 2000
+          },
+          "selected_leverage": 1,
+          "native_initial_margin_M": {
+            "numerator": 500,
+            "denominator": 1
+          },
+          "E_leverage1_admission_budget": {
+            "numerator": 2001,
+            "denominator": 4
+          },
+          "V_independent_admission_budget": {
+            "numerator": 2001,
+            "denominator": 4
+          },
+          "selected_leverage_modeled_cost_plus_fee": {
+            "numerator": 2001,
+            "denominator": 4
+          }
+        }
+      },
+      "first_atomic_commit": {
+        "duplicate": false,
+        "before": {
+          "book": "PAPER",
+          "revision": 0,
+          "audit_head": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "after": {
+          "book": "PAPER",
+          "revision": 1,
+          "audit_head": "5cdda930a071b061adfbd9305bcd7fcc2135b3de9447a02d9c264dcf3608e497"
+        }
+      },
+      "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 207, in _model\n    copied = kind.model_validate_json(value.model_dump_json(warnings=\"error\"))\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 782, in model_validate_json\n    return cls.__pydantic_validator__.validate_json(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        json_data, strict=strict, extra=extra, context=context, by_alias=by_alias, by_name=by_name\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer\nverdict.utilization.11.headroom_after\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value='0E-8', input_type=str]\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-joint-diagnostic.py\", line 271, in main\n    second_commit = repo.commit(two)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 697, in commit\n    candidate, returned = self._prepare(base, unit, request, key, content, expected)\n                          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 731, in _prepare\n    answer = _model(GateAnswer, unit.answer)\n  File \"C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\memory_store.py\", line 211, in _model\n    raise InvalidCommit(\"invalid nested domain fields\") from exc\ntrader.risk.memory_store.InvalidCommit: invalid nested domain fields\n"
+    }
+  ]
+}

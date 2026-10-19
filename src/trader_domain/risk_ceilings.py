@@ -56,11 +56,38 @@ from trader_domain.venues import VenueId
 __all__ = [
     "CeilingKey",
     "CeilingView",
+    "FenceFormCase",
+    "FenceFormFailure",
+    "FenceFormResult",
+    "FenceFundingCase",
+    "FenceFundingResult",
+    "FenceGapCase",
+    "FenceGapResult",
+    "FenceHeadroomCase",
+    "FenceHeadroomResult",
+    "FenceLeg",
+    "FenceLeverageCase",
+    "FenceLeverageResult",
+    "FenceRiskCase",
+    "FenceRiskResult",
     "GuardFacts",
     "Ladder",
     "LadderScope",
     "LadderStep",
+    "PaperAccount",
+    "PaperPendingEntry",
+    "PaperPool",
+    "PaperPosition",
+    "PaperSteps",
+    "PaperVenueAccount",
     "VenueGuardFacts",
+    "fence_form",
+    "fence_funding",
+    "fence_gap",
+    "fence_headroom",
+    "fence_leverage",
+    "fence_risk",
+    "paper_guard_facts",
 ]
 
 _MONEY_QUANTUM: Final = Decimal("0.00000001")
@@ -500,30 +527,6 @@ def fence_gap(case: FenceGapCase) -> FenceGapResult:
         exposure_usd=exposure,
         budget_usd=budget,
     )
-
-
-__all__ += [
-    "FenceFormCase",
-    "FenceFormFailure",
-    "FenceFormResult",
-    "FenceFundingCase",
-    "FenceFundingResult",
-    "FenceGapCase",
-    "FenceGapResult",
-    "FenceHeadroomCase",
-    "FenceHeadroomResult",
-    "FenceLeg",
-    "FenceLeverageCase",
-    "FenceLeverageResult",
-    "FenceRiskCase",
-    "FenceRiskResult",
-    "fence_form",
-    "fence_funding",
-    "fence_gap",
-    "fence_headroom",
-    "fence_leverage",
-    "fence_risk",
-]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -1058,14 +1061,3 @@ def paper_guard_facts(
         facts_seq=virtual_account.facts_seq,
         as_of_ns=virtual_account.as_of_ns,
     )
-
-
-__all__ += [
-    "PaperAccount",
-    "PaperPendingEntry",
-    "PaperPool",
-    "PaperPosition",
-    "PaperSteps",
-    "PaperVenueAccount",
-    "paper_guard_facts",
-]

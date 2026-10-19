@@ -1,0 +1,95 @@
+{
+  "schema": "phase4-reserve-only-memory-api-draft-v1",
+  "status": "CACHE_ONLY_API_PROPOSAL_ROOT_TYPES_IDENTITY_AND_IMPLEMENTATION_ASSIGNMENT_PENDING",
+  "scope": "First EVALUATE-decision atomic memory slice only: new existing-kernel reserve(spec), or explicitly unchanged ledger. Not a full RiskGate, recheck replacement, lifecycle-event application, durable repository, producer or R11 acceptance.",
+  "source_pins": {},
+  "root_adopted_boundary": "Root explicitly adopted reserve-only/unchanged ledger. Commit reconstructs reserve(spec) against its exact CAS snapshot and compares the entire proposed typed ledger. Arbitrary caller ledger replacement/delete is forbidden.",
+  "existing_types": {
+    "domain": ["RiskBook", "TradeIntent", "RiskScope", "RiskState", "ReservationLedger", "ReservationSpec", "GateAnswer", "Sha256Hex", "Count"],
+    "AuditItem": "RiskEventRecord | RiskStateRecord | RiskCheckRecord (existing classes/kinds only)",
+    "context": "Use existing DecisionContextV2 public from_bytes/replay/cited_record behavior outside publication lock, after its independently owned final freeze. This draft does not review or accept that source.",
+    "copy_rule": "All public views detached/revalidated; frozen types alone are insufficient. Private owned canonical bytes for intent/answer/audit/context, private reconstructed full H1 graph for ledger. No ledger wire/rounding/pickle codec."
+  },
+  "typed_shapes": [
+    {"name": "EvaluationRequest", "fields": {"intent": "TradeIntent"}, "meaning": "First slice has exactly EVALUATE semantics. Key derives from existing(intent.book,intent.intent_id); no new request ID allocator. No RECHECK/dry-run/feasibility commit mode."},
+    {"name": "AdmissionStamp", "fields": {"book": "RiskBook", "revision": "Count", "audit_head": "Sha256Hex"}, "meaning": "One shared book revision across venue/scope/engine facades plus one audit head shared across books. Separate from H1 ledger.revision."},
+    {"name": "BookSnapshot", "fields": {"stamp": "AdmissionStamp", "states": "tuple[RiskState,...]", "ledger": "ReservationLedger"}, "meaning": "Unique exact scope per state, all same book, one full ledger. Missing/unconfigured book returns None rather than fabricated fresh/restored values."},
+    {"name": "ContextBinding", "fields": {"context_bytes": "bytes", "context_hash": "Sha256Hex", "release_sha256": "Sha256Hex", "record_hash": "Sha256Hex"}, "meaning": "Record hash must name this unit's final cited check record. Exact external association becomes committed with the unit; supplied hash equality before commit is no authentication/durability proof."},
+    {"name": "PreparedDecision", "fields": {"request": "EvaluationRequest", "expected": "AdmissionStamp", "answer": "GateAnswer", "state_updates": "tuple[RiskState,...]", "records": "tuple[AuditItem,...]", "context": "ContextBinding | None", "reservation_spec": "ReservationSpec | None", "proposed_ledger": "ReservationLedger"}, "meaning": "Every field explicit. A nonempty record batch ends in the final RiskCheckRecord. Scope updates have matching existing state records. Context mandatory for executable entry/protection; None only permits a nonexecutable/minimal ordinary record path, without full-v2 replay claim."},
+    {"name": "DecisionReceipt", "fields": {"request": "EvaluationRequest", "request_content": "bytes", "before": "AdmissionStamp", "after": "AdmissionStamp", "answer": "GateAnswer", "records": "tuple[AuditItem,...]", "context": "ContextBinding | None", "states_after": "tuple[RiskState,...]", "ledger_after": "ReservationLedger"}, "meaning": "Original committed result/coordinates/revisions, never refreshed on retry. Byte forms are privately owned and typed public values reconstructed/detached. Complete record bytes retained even when later audit writers advance the head."},
+    {"name": "CommitResult", "fields": {"alternatives": "Committed(receipt:DecisionReceipt, duplicate:bool) | Stale(current:AdmissionStamp)"}, "meaning": "Novel commit advances book revision once; exact duplicate returns original receipt with duplicate=True and no write. Stale means definitely no new unit was published by this call. Content/invalid/audit errors grant no receipt success."},
+    {"name": "AnchoredDecision", "fields": {"context_hash": "Sha256Hex", "release_sha256": "Sha256Hex", "context_bytes": "bytes", "record_bytes": "bytes"}, "meaning": "load_context returns the separately committed references plus exact final record; absent association returns None, malformed hash is an explicit error."}
+  ],
+  "proposed_methods": [
+    "admission(book:RiskBook) -> AsyncContextManager[None]",
+    "read(book:RiskBook) -> BookSnapshot | None",
+    "lookup(request:EvaluationRequest) -> DecisionReceipt | None",
+    "commit(unit:PreparedDecision) -> CommitResult",
+    "load_context(record_hash:Sha256Hex) -> AnchoredDecision | None",
+    "is_durable() -> Literal[False]"
+  ],
+  "request_identity_decision_proposed_for_root": {
+    "key": "Existing (intent.book,intent.intent_id), derived only after complete TradeIntent revalidation; no free-form caller override.",
+    "content": "Existing canonical_bytes(plain_object(validated_intent)). Compare exact bytes. No new intent normalization, new hash algorithm or Fraction serialization. Optional request digest is merely existing SHA256 of those bytes, never authority.",
+    "lookup": "No key => None within this live memory instance. Key+same canonical original intent => original detached receipt. Key+different canonical content => explicit RequestConflict, not a new evaluation.",
+    "commit_duplicate_order": "Revalidate request and check committed key/content BEFORE CAS. Same original request returns original receipt unchanged even if supplied candidate/stamp is now stale; tentative new candidate is discarded, not installed or labelled fresh. Original TTL/audit/context/answer remain original.",
+    "conflict_control": "Change a valid non-key field such as created_utc_ns under the same deterministic intent_key; assert request remains valid and intent_id unchanged, then require direct RequestConflict/no mutation. Never use an invalid schema/import failure as this oracle.",
+    "scope_limit": "This commits one decision per initial intent. It is not a later re-evaluation namespace. New recheck/replacement identity requires a separately approved parent/version contract; do not make a fresh reservation ID turn an old intent into another entry."
+  },
+  "novel_unit_validation": [
+    "Request, stamp, every state and ledger book agree. States have unique scope identities and may update only explicitly configured slots; preserve sibling scope values. No self-created scope/account/restored default.",
+    "GateAnswer is reconstructed from detached plain fields; dry_run=True cannot commit. Final RiskCheckRecord intent/book/ID and canonical verdict match request and answer; batch seals/links start at expected audit head. Matching state records precede the final check.",
+    "For executable entry or protection, ContextBinding is required. Revalidate exact context bytes/H2 and replay with separately supplied binding release and this batch's exact final-record bytes; resulting full answer must equal candidate. Run this pure work before the short lock. It proves consistency, not actual source/release authenticity.",
+    "reservation_spec is present exactly when answer.approval is present. Rejected/reducing/protection answers have no new entry spec. Existing schema, book/intent/reservation/instrument/side/quantity/margin-asset/TTL binding must agree; no economic formula is invented to fill missing spec values.",
+    "Take the exact private base ledger for expected book revision. If spec=None, require proposed_ledger equals the whole unchanged base. Otherwise invoke existing reserve(base,spec) on detached data and require the complete resulting typed graph equals proposed_ledger, including history/revision/events/conflicts/witnesses/tombstones. Novel executable entry requires a new nonfaulted reservation, not a duplicate existing ID hidden under a new decision.",
+    "Before any novel executable increase, reject unresolved base ledger coverage/conflicts or existing reservation projection failure; do not ignore current blocks_new_increases, which the H1 header makes an application obligation. Reduction/rejection with unchanged ledger need not erase or decimal-project unresolved Fractions.",
+    "Memory never accepts unsupported RESTORED durable-account admission authority. Durable actual accounts stay UNRESTORED. Copying/reading does not invoke from_record or establish_restored; do not silently rewrite status to pass.",
+    "No generic event/update/save/delete or restore API exists in this first slice. Complete old H1 event/ID graphs are retained in read/receipt/proposal; new lifecycle/outcome/flow/resume processing remains later integration."
+  ],
+  "cas_and_publication": [
+    "One injected coordinator owns book admission locks and one private all-books/audit root. All relevant engine facades share it; separate processes/repositories are not coordinated.",
+    "Capture a coherent base root, check expected book revision/head and prepare reconstructed ledger, owned bytes, maps, stored receipt and separate public return copy outside publication lock. Heavy v2 evaluation/copying/canonical work is outside that lock; no policy time budget is inferred.",
+    "Under one short lock recheck duplicate identity, expected book admission revision, shared head and internal captured-root generation. No await/external producer/callback/notification/fallible post-publish construction. Stale rejects all publication.",
+    "Swap one complete root pointer with records/head, associations, scoped states, reconstructed ledger and request index/receipt. Novel decision increases book revision exactly once even when ledger is unchanged. Existing H1 revision changes only as reserve already defines.",
+    "No independently visible AuditSink.append or RiskStore.save precedes/follows that pointer swap. Legacy protocol fakes remain separate tests; this API is not falsely advertised as their transactional implementation.",
+    "After swap only return the already prepared detached receipt. A wrapper lost response/cancellation recovers by lookup(original request); it does not release/expire/reallocate. No definitely-not-committed error may be asserted if publication is uncertain.",
+    "A loser rebuilds transition/context/final-record coordinates outside the lock, recollecting changed governing sources. No prev_hash-only patch. Actual application budget/freshness/dispatch recheck and reduction scheduling remain explicit later work."
+  ],
+  "recheck_limits": [
+    "No replace/delete/unreserve or exclude-symbol method. No caller-supplied arbitrary ledger overwrite, even if its object is structurally valid.",
+    "Application may obtain an original receipt as historical prior; store lookup does not prove current raw gates, TTL or dependency validity and is not RiskGate.recheck.",
+    "An unchanged still-valid prior can only be reused by the later application's genuine recheck rules; this first API consumes no new recheck ID and writes no refreshed record.",
+    "A fresh recheck needing old undispatched reservation replacement is explicitly unsupported until an approved pure transition and parent identity exist. Do not duplicate reserve, remove all reservations of a symbol, reuse expiry as cancellation, or manufacture terminal/ACK evidence.",
+    "No general H1 lifecycle event dispatch/UNKNOWN/fill/terminal/expiry endpoint is part of this first memory slice. Such updates require their actual audited application/P5 unit later."
+  ],
+  "failure_and_durability": {
+    "errors": "Proposed structural/request conflicts derive from existing RiskStoreError (final names root-owned); audit batch rejection uses existing AuditWriteError. CasConflict is a typed no-publication result. No new economic RiskCode. Exact error names remain an implementation decision.",
+    "prepublication": "Any validation/construction/stale/conflict failure leaves all records/head/contexts/states/ledger/request index unchanged and returns no executable success.",
+    "postpublication": "Lost response is simulated outside the commit boundary, after actual publish. Lookup retains exact original commitment/result; never inject an arbitrary failing callback inside the short lock or after swap and label it not committed.",
+    "restart": "is_durable=False and no memory restoration. Actual durable account stays UNRESTORED after process loss; empty lookup is not evidence of no external send.",
+    "safety": "Reductions bypass stalled entry collector lease and can try the short audit authority. Failure must preserve the later application's valid reducing answer and report/attempt its actual safety channel; this memory type does not fake EmergencyJournal, settlement or per-order guard coverage."
+  },
+  "proof_plan_not_executed": [
+    {"id": "P1", "positive": "Actual approved existing complete entry fixture with genuine own virtual guard/ceiling/source provenance; build v2, final cited record and bound spec from the same originals.", "oracle": "One committed receipt, exact full answer/record/context, one new reservation, one book-revision advance and complete association; no fake PASS facts."},
+    {"id": "P2", "positive": "Repeat P1 original request with old expected stamp after unrelated commits.", "oracle": "duplicate=True/original receipt every byte/time/TTL unchanged; no new records/IDs/reservation or revision. Direct before/after full snapshot comparison."},
+    {"id": "P3", "positive": "P1 committed; same deterministic ID and a separately revalidated valid changed created_utc_ns request.", "oracle": "Direct RequestConflict with no mutation, not CALC_FAILURE/schema failure. Prove changed canonical bytes and unchanged ID first."},
+    {"id": "P4", "positive": "Two separately valid initial candidates from one book/stamp, through two facades/venues sharing one coordinator.", "oracle": "Only one novel stale-base commit. Loser Stale/no partial state. Later real engine test, not CAS alone, must recollect and prove total joint cap."},
+    {"id": "P5", "positive": "Two books with unchanged own book revisions but the same audit head.", "oracle": "First advances head; second fails shared-head CAS even though its own revision matches. New rebuilt context/final coordinates are required."},
+    {"id": "P6", "positive": "P1 candidate plus a structurally valid proposed ledger dropping an unrelated old reservation or altering event witness history.", "oracle": "Direct full reconstructed-graph mismatch/no publication. Existing native Fraction/events/IDs remain exact."},
+    {"id": "P7", "positive": "Rejected/reducing/protection candidate with spec=None, and separate approved entry candidate.", "oracle": "Unchanged full ledger accepted for nonentry; adding spec to nonentry or omitting it from executable entry fails. No fabricated entry reservation for protection."},
+    {"id": "P8", "positive": "Existing actual dispatched/conflicting H1 ledger and otherwise genuine executable increase; retain separate valid reduction.", "oracle": "No new executable increase while pending; reduction/unchanged-ledger path retains whole holds and is not stranded by entry collection or nonterminating projection."},
+    {"id": "P9", "positive": "Two configured scope states in a book; submitted and returned nested models/JSON/Fraction copies.", "oracle": "Sibling history retained; external mutations/model_copy/object-setattr cannot change stored bytes or subsequent snapshots. Internal1/3 remains exact, never rounded."},
+    {"id": "P10", "positive": "Inject failures only at explicit pre-publication preparation boundaries around otherwise valid P1.", "oracle": "All-or-none complete root, no executable answer before publish. Invalid record/context/source-reference mismatch has a direct validation failure, no late masked runtime error."},
+    {"id": "P11", "positive": "Wrapper actually commits P1 then drops response/cancels caller.", "oracle": "Same original lookup returns one committed receipt/hold; no second reservation and no TTL/UNKNOWN release shortcut."},
+    {"id": "P12", "positive": "Durable=true UNRESTORED seed and a separately well-formed unsupported RESTORED proposed admission baseline.", "oracle": "Memory reports False; UNRESTORED preserved; unsupported baseline rejected without silently relabelling, not reset from current equity."},
+    {"id": "P13", "positive": "Valid anchored context/check pair and separately valid wrong H2/release/record/book/scope candidates.", "oracle": "Each direct association/identity comparison fails before pointer swap; matching self-hashes alone do not count. Load returns separately committed original references."},
+    {"id": "P14", "positive": "Read/lookup/dry-run/feasibility use detached snapshots only.", "oracle": "No allocator, commit, audit/context/index/expiry/state/ID mutation; no claim financial dry/evaluate equivalence until actual engine composition proof."}
+  ],
+  "narrow_remaining_root_decisions": [
+    "Approve the first-slice request key/book+intent_id and canonical full TradeIntent content rule, and that a same-original request always returns the committed original receipt before CAS rather than refreshing/replacing it.",
+    "Approve final type/error names, implementation file/test ownership and scope grants after v2 checkpoint. This is a proposal, not tracked implementation authorization.",
+    "Assign the existing-approved-answer to ReservationSpec factory/binding contract before real engine integration. There is no existing source factory; use existing family arithmetic with exact original inputs, never a guessed entry price, stop, margin or synthetic trade ID. Memory-only tests may inject explicit truthful typed specs and must not claim this producer is implemented."
+  ],
+  "deferred_not_disguised_as_first_slice": ["recheck replacement/parent namespace", "general outcome/flow/resume/lifecycle event ingestion and content witnesses", "full H1 audit codec/new record-kind decisions", "value-bound source tokens and actual application budget", "real P5 tx1/outbox/safety journals and durable recovery", "guard per-order coverage/fill transfer/virtual settlement", "measured release producer/artifact retention/executing-environment verification"],
+  "operations": {"source_test_doc_memory_edits": 0, "test_or_benchmark_runs": 0, "docker_git_sync_router_actions": 0, "product_imports": 0}
+}

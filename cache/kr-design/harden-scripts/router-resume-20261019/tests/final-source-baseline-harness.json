@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--pull=never",
+    "--tmpfs",
+    "/tmp",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder:/repo/.cache/recorder:ro",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019:/repo/.cache/kr-design/harden-scripts/router-resume-20261019:ro",
+    "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "python",
+    "-I",
+    "-B",
+    "-c",
+    "import importlib.util,pathlib,unittest\nbase=pathlib.Path('/repo/.cache/kr-design/harden-scripts/router-resume-20261019')\nspec=importlib.util.spec_from_file_location('replay_checks_final',base/'harness-work/test_xv_replay.py')\nmodule=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\nmodule.PRODUCTION=base/'split-work/xv_tops.py'\nresult=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(module.ReplayChecks))\nif not result.wasSuccessful():raise SystemExit(1)\nxv=module.replay.load_production(module.PRODUCTION)\nraise SystemExit(xv.cli(['--selftest']))\n"
+  ],
+  "started_utc": "2026-10-19T13:23:56.620863+00:00",
+  "hashes": {
+    "harness": "819951b2c7624429bc442e66abaf6b14547e07b5d73213369aa4a61fae22d842",
+    "production": "99d986e02fecef0dcc49c4fed6473d4c6035b452059a637bbda32a2f0a290b2a",
+    "test": "a676d36aa0d36bb5532e1f747de716a1a6aba8ee5efc751587204ee0b7d1bd8a"
+  },
+  "exit": 0,
+  "finished_utc": "2026-10-19T13:24:07.043505+00:00"
+}

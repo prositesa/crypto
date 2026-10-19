@@ -1,0 +1,33 @@
+PASS  websockets is 17.2 (the recorder's pin)
+PASS  Kraken workers partition all13 products exactly once with disjoint output ownership
+PASS  exactly one Kraken worker subscribes the PF_USDTUSD index
+PASS  split start/reconnect/reserve/silent/stop gaps cover only owned books and the owned FX index
+PASS  legacy venue path compatibility: .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log
+PASS  13 Kraken-floor coins on 4 venues (BTC is PF_XBTUSD)
+PASS  Binance bookTicker on /public/stream, OKX on 443
+PASS  compression=None on every connect; a start gap row, then the first top
+PASS  the heap book: 2,000 best-level removals match a brute-force top
+PASS  a Kraken book seq jump resubscribes that product and writes a seq gap row
+PASS  top rows: the first change at once, the latest merged one when the 100 ms end
+PASS  the reserve guard: below 10 % + 20 GB a disk_reserve gap, above + 30 GB a forced top
+PASS  nothing is deleted by age: days from 2019 on are kept (finished ones gzipped)
+PASS  the 1 s summary: last, max bid, min ask, rows and age per second, and the gap rows
+PASS  a lag row: loop p99 and max, frames, CPU seconds, per-symbol latency p50 and p99
+PASS  a venue with no top row in 10 minutes gets a gap row why silent
+PASS  no network request was made
+SELFTEST: PASS (17 of 17 checks passed; no network was used)
+test_bundle_identity_and_each_frame_hash (replay_checks_final.ReplayChecks.test_bundle_identity_and_each_frame_hash) ... ok
+test_corrupted_production_frames_and_sequence_gap_do_not_pass (replay_checks_final.ReplayChecks.test_corrupted_production_frames_and_sequence_gap_do_not_pass) ... ok
+test_four_production_pipelines_all_frames_nonzero_top_and_cleanup (replay_checks_final.ReplayChecks.test_four_production_pipelines_all_frames_nonzero_top_and_cleanup) ... ok
+test_network_guard_and_changed_source_refused (replay_checks_final.ReplayChecks.test_network_guard_and_changed_source_refused) ... ok
+test_okx_captured_subscription_acks_are_controls_and_data_is_processed (replay_checks_final.ReplayChecks.test_okx_captured_subscription_acks_are_controls_and_data_is_processed) ... ok
+test_okx_dropped_real_data_still_fails_after_other_top_rows_are_written (replay_checks_final.ReplayChecks.test_okx_dropped_real_data_still_fails_after_other_top_rows_are_written) ... ok
+test_okx_missing_or_empty_data_is_not_exempted_as_a_control (replay_checks_final.ReplayChecks.test_okx_missing_or_empty_data_is_not_exempted_as_a_control) ... ok
+test_original_capture_provenance_and_raw_frames (replay_checks_final.ReplayChecks.test_original_capture_provenance_and_raw_frames) ... ok
+test_real_thresholds_fail_closed (replay_checks_final.ReplayChecks.test_real_thresholds_fail_closed) ... ok
+test_selftest_command_runs_under_network_audit_hook (replay_checks_final.ReplayChecks.test_selftest_command_runs_under_network_audit_hook) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 5.304s
+
+OK

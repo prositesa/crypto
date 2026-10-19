@@ -45,7 +45,7 @@ time.sleep(300)
 
 FAKE_XV = """
 import fcntl, os, sys, time
-assert sys.argv[1] == "--venue" and len(sys.argv) == 3, sys.argv
+assert sys.argv[1] in ("--venue", "--worker") and len(sys.argv) == 3, sys.argv
 venue = sys.argv[2]
 os.makedirs("/data/tape", exist_ok=True)
 lock = open(f"/data/tape/.xv-{venue}.lock", "a")
@@ -54,10 +54,14 @@ try:
 except BlockingIOError:
     with open("/data/calls", "a") as f: f.write(f"refused xv-{venue}\\n")
     sys.exit(0)
+if venue.startswith("kraken-"):
+    assert sys.argv[1] == "--worker"
+    gate = open("/data/tape/.xv-kraken.lock", "a")
+    fcntl.flock(gate, fcntl.LOCK_SH | fcntl.LOCK_NB)
 with open("/data/calls", "a") as f: f.write(f"xv-{venue} {os.getpid()}\\n")
 time.sleep(300)
 """
-XV = ["xv-binance", "xv-bybit", "xv-kraken", "xv-okx"]
+XV = ["xv-binance", "xv-bybit", "xv-kraken-btc-eth", "xv-kraken-other", "xv-okx"]
 
 
 def gone(pid):
@@ -138,22 +142,22 @@ class StartRecorderTests(unittest.TestCase):
 
     def test_xv_tops_starts_one_process_per_venue_beside_the_recorder(self):
         (DATA / "recorder" / "xv_tops.py").write_text(FAKE_XV)
-        out = self.run_script(7)
+        out = self.run_script(8)
         self.assertIn("recorder started", out.splitlines())
         self.assertEqual([line for line in out.splitlines() if line.startswith("xv tops recorder started")],
-                         [f"xv tops recorder started ({v})" for v in ("binance", "bybit", "okx", "kraken")])
+                         [f"xv tops recorder started ({v})" for v in ("binance", "bybit", "okx", "kraken-btc-eth", "kraken-other")])
         self.assertEqual(self.names(), sorted(["fetch 1", "loop", "recorder"] + XV))
-        out = self.run_script(7)
+        out = self.run_script(8)
         self.assertIn("recorder already running", out)
-        self.assertEqual(len([line for line in out.splitlines() if line.startswith("xv tops recorder already running")]), 4)
+        self.assertEqual(len([line for line in out.splitlines() if line.startswith("xv tops recorder already running")]), 5)
         self.assertNotIn("xv tops recorder started", out)
         self.assertEqual(self.names(), sorted(["fetch 1", "loop", "recorder"] + XV))
 
     def test_a_stopped_venue_is_started_again_alone(self):
         (DATA / "recorder" / "xv_tops.py").write_text(FAKE_XV)
-        self.run_script(7)
+        self.run_script(8)
         self.stop("xv-okx")
-        out = self.run_script(8)
+        out = self.run_script(9)
         self.assertIn("recorder already running", out)
         self.assertEqual([line for line in out.splitlines() if "xv tops recorder started" in line],
                          ["xv tops recorder started (okx)"])
@@ -161,9 +165,9 @@ class StartRecorderTests(unittest.TestCase):
 
     def test_a_stopped_recorder_does_not_disturb_xv_tops(self):
         (DATA / "recorder" / "xv_tops.py").write_text(FAKE_XV)
-        self.run_script(7)
+        self.run_script(8)
         self.stop("recorder")
-        out = self.run_script(8)
+        out = self.run_script(9)
         self.assertIn("recorder started", out.splitlines())
         self.assertNotIn("xv tops recorder started", out)
         self.assertEqual(self.names(), sorted(["fetch 1", "loop", "recorder", "recorder"] + XV))
@@ -183,12 +187,13 @@ class StartScriptTextTests(unittest.TestCase):
         lines = text.decode().splitlines()
         start = lines.index("if [ -f /data/recorder/xv_tops.py ]; then")
         block = [line.strip() for line in lines[start:start + 13]]
-        self.assertEqual(block[1], "for v in binance bybit okx kraken; do")
+        self.assertEqual(block[1], "for v in binance bybit okx kraken-btc-eth kraken-other; do")
         self.assertEqual(block[2], 'if held "/data/tape/.xv-$v.lock"; then')
         self.assertEqual(block[3], 'echo "xv tops recorder already running ($v)"')
-        self.assertEqual(block[6], 'nohup setsid "$PY" -I /data/recorder/xv_tops.py --venue "$v" >/dev/null 2>&1 < /dev/null &')
-        self.assertTrue(block[8].startswith('if held "/data/tape/.xv-$v.lock"; then echo "xv tops recorder started ($v)"'))
-        self.assertEqual(block[9:12], ["fi", "done", "fi"])
+        self.assertEqual(block[6], 'case "$v" in kraken-*) option=--worker ;; *) option=--venue ;; esac')
+        self.assertEqual(block[7], 'nohup setsid "$PY" -I /data/recorder/xv_tops.py "$option" "$v" >/dev/null 2>&1 < /dev/null &')
+        self.assertTrue(block[9].startswith('if held "/data/tape/.xv-$v.lock"; then echo "xv tops recorder started ($v)"'))
+        self.assertEqual(block[10:13], ["fi", "done", "fi"])
         self.assertNotIn(".xv.lock", text.decode())  # no single-process lock is left
         self.assertLess(lines.index('if held /data/tape/.lock; then'), start)  # after the recorder's own block
         self.assertLess(start, lines.index("if [ -f /data/archive/mirror.py ]; then"))

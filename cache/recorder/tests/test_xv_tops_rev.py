@@ -66,18 +66,20 @@ class PerVenueTests(TempCase):
     def test_cli_runs_one_venue_or_the_selftest(self):
         ran = []
 
-        async def fake_main(venue):
-            ran.append(venue)
+        async def fake_main(venue, worker=None):
+            ran.append((venue, worker))
 
         with mock.patch.object(xv, "main", fake_main):
-            for venue in xv.VENUES:
+            for venue in ("binance", "bybit", "okx"):
                 self.assertEqual(xv.cli(["--venue", venue]), 0)
-        self.assertEqual(ran, list(xv.VENUES))
+            for worker in xv.KRAKEN_WORKERS:
+                self.assertEqual(xv.cli(["--worker", worker]), 0)
+        self.assertEqual(ran, [(v, None) for v in ("binance", "bybit", "okx")] + [("kraken", w) for w in xv.KRAKEN_WORKERS])
         with mock.patch.object(xv, "selftest", return_value=0) as selftest:
             self.assertEqual(xv.cli(["--selftest"]), 0)
         selftest.assert_called_once_with()
         with mock.patch("sys.stderr"), mock.patch.object(xv, "main", side_effect=AssertionError("must not run")):
-            for bad in ([], ["--venue"], ["--venue", "kucoin"], ["binance"], ["--venue", "okx", "x"]):
+            for bad in ([], ["--venue"], ["--venue", "kucoin"], ["--venue", "kraken"], ["--worker", "kraken"], ["binance"], ["--venue", "okx", "x"]):
                 self.assertEqual(xv.cli(bad), 2, bad)
 
     def test_main_runs_only_its_venue_with_its_own_lock_folder_and_guard(self):

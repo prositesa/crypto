@@ -6,7 +6,9 @@ U-KR-23). From now on this records the best bid and ask of the 13 Kraken-floor c
 Bybit linear, OKX swaps and Kraken PF_ perpetuals, for the Lab (SL-C10 arm A, the SL-C7 Kraken arm, SL-C12).
 Public data only, no key. Stdlib plus websockets 17.2 (the recorder's pin).
 
-* ONE PROCESS PER VENUE (PLAT-05): xv_tops.py --venue binance|bybit|okx|kraken, each with its own flock
+* Separate Binance, Bybit and OKX processes; Kraken is split into BTC/ETH and the remaining eleven products.
+  Split worker rows add an explicit worker field; their files, logs, summaries and locks are disjoint.
+* Legacy ownership model (historical): xv_tops.py --venue binance|bybit|okx|kraken, each with its own flock
   /data/tape/.xv-<venue>.lock (holding its pid), its own folder /data/tape/xv/<venue>/, its own gzip, gap rows and
   log /data/tape/xv/<venue>.log. start-recorder.sh starts the four, each unless its lock is held. rt_ns comes from
   the same CLOCK_REALTIME in every process, so the files join by rt_ns, and a slow venue can no longer delay another
@@ -196,6 +198,27 @@ NAME_TABLE: dict[str, dict[str, str]] = {
 # The 1000x units: (venue, symbol) -> coins per quoted price unit, for a name like ("binance", "1000PEPEUSDT"): 1000.
 # None of the 13 has one on any venue today, so the table is empty and every multiplier is 1.
 MULTIPLIERS: dict[tuple[str, str], int] = {}
+KRAKEN_WORKERS = {
+    "kraken-btc-eth": ("PF_XBTUSD", "PF_ETHUSD"),
+    "kraken-other": tuple(names["kraken"] for coin, names in NAME_TABLE.items() if coin not in ("BTC", "ETH")),
+}
+WORKERS = ("binance", "bybit", "okx", *KRAKEN_WORKERS)
+
+
+def worker_layout() -> dict:
+    """Offline ownership/reader contract. Legacy Kraken history remains an immutable read input."""
+    return {"schema": 1, "split_row_field": "worker", "legacy_kraken_history": {
+                "raw": str(venue_folder("kraken")), "summary": str(summary_folder("kraken")),
+                "log": str(log_path("kraken")), "active_writer": False,
+                "finished_day_maintainer": "kraken-btc-eth"},
+            "workers": [{"worker": owner, "venue": "kraken" if owner in KRAKEN_WORKERS else owner,
+                         "products": list(KRAKEN_WORKERS[owner]) if owner in KRAKEN_WORKERS else
+                                     [names[owner] for names in NAME_TABLE.values()],
+                         "index_symbol": KRAKEN_USDT_INDEX if owner == "kraken-btc-eth" else None,
+                         "raw": str(venue_folder(owner)), "summary": str(summary_folder(owner)),
+                         "log": str(log_path(owner)), "lock": str(ROOT / lock_name(owner)),
+                         "legacy_shared_gate": str(ROOT / lock_name("kraken")) if owner in KRAKEN_WORKERS else None}
+                        for owner in WORKERS]}
 
 STOPPING = threading.Event()  # set at shutdown: a gzip in the worker thread stops and keeps the plain file
 # Plain day files found beside their own .gz. A new run whose wall clock starts behind the last rollover (a power
@@ -386,10 +409,13 @@ def _summary_row(second: int, entry: dict) -> dict:
     last = entry["last"]
     stamp = last.get("exchange_ts")
     seen_ms = stamp if isinstance(stamp, int) and not isinstance(stamp, bool) else int(last["rt_ns"]) // 1_000_000
-    return {"s": second, "venue": last.get("venue"), "symbol": last.get("symbol"), "bid": last.get("bid"),
+    row = {"s": second, "venue": last.get("venue"), "symbol": last.get("symbol"), "bid": last.get("bid"),
             "ask": last.get("ask"), "bid_qty": last.get("bid_qty"), "ask_qty": last.get("ask_qty"),
             "max_bid": entry["max_bid"], "min_ask": entry["min_ask"], "rows": entry["rows"],
             "age_ms": (second + 1) * 1000 - seen_ms}
+    if "worker" in last:
+        row["worker"] = last["worker"]
+    return row
 
 
 def summary_lines(paths: list[Path]):
@@ -574,10 +600,11 @@ class DayFile:
     earlier day (a merged row written just after midnight) goes into the current file. Writes are buffered;
     ``sync`` flushes them and fsyncs at most once a second (always on close)."""
 
-    def __init__(self, folder: Path, guard=None) -> None:
+    def __init__(self, folder: Path, guard=None, worker: str | None = None) -> None:
         self.folder = folder
         folder.mkdir(parents=True, exist_ok=True)
         self.guard = guard
+        self.worker = worker
         self.day = ""
         self.day_end_ms = 0
         self.handle = None
@@ -586,6 +613,10 @@ class DayFile:
         self.synced = 0.0
 
     def write(self, line: str, at_ms: int) -> None:
+        if self.worker is not None:
+            row = json.loads(line)
+            row["worker"] = self.worker
+            line = json.dumps(row, separators=(",", ":"))
         if self.handle is None or at_ms >= self.day_end_ms:
             self._open(max(utc_day(at_ms), self.day))
         self.handle.write(line + "\n")
@@ -773,6 +804,46 @@ def decode(raw: object) -> dict | None:
 
 def compact(message: dict) -> str:
     return json.dumps(message, separators=(",", ":"))
+
+
+class WorkerSink(Sink):
+    """A Kraken worker owns only its book symbols and, for majors, the USD index.
+
+    Every venue-wide gap is expanded to these individual symbols, including disk reserve,
+    silence and clean stop. A worker's disconnect must never invalidate the other worker.
+    """
+
+    def __init__(self, files, worker: str, guard=None):
+        super().__init__(files, guard=guard)
+        self.worker = worker
+        self.products = frozenset(KRAKEN_WORKERS[worker])
+        self.scope = tuple(sorted(self.products | ({KRAKEN_USDT_INDEX} if worker == "kraken-btc-eth" else set())))
+
+    def top(self, venue, symbol, state, exchange_ts, rt_ns):
+        if venue != "kraken" or symbol not in self.products:
+            raise ValueError("a split worker cannot publish another worker's book")
+        return super().top(venue, symbol, state, exchange_ts, rt_ns)
+
+    def index(self, venue, symbol, value, exchange_ts, rt_ns):
+        if self.worker != "kraken-btc-eth" or venue != "kraken" or symbol != KRAKEN_USDT_INDEX:
+            raise ValueError("only kraken-btc-eth owns the USDT index")
+        return super().index(venue, symbol, value, exchange_ts, rt_ns)
+
+    def open_gap(self, venue, symbol, from_ms, why):
+        if venue != "kraken" or (symbol is not None and symbol not in self.scope):
+            raise ValueError("a split worker cannot invalidate another worker's data")
+        for owned in self.scope if symbol is None else (symbol,):
+            super().open_gap(venue, owned, from_ms, why)
+
+    def _reserve_pause(self, venue):
+        for symbol in self.scope:
+            self.gaps.setdefault((venue, symbol), (self.guard.paused_from, "disk_reserve"))
+        for key in [key for key in self.pending if key[0] == venue]:
+            del self.pending[key]
+
+    def _gap_row(self, scope, gap, to_ms, rt_ns):
+        for symbol in self.scope if scope[1] is None else (scope[1],):
+            super()._gap_row((scope[0], symbol), gap, to_ms, rt_ns)
 
 
 class BinanceFeed:
@@ -1043,6 +1114,10 @@ class KrakenFeed:
 FEEDS = {"binance": BinanceFeed, "bybit": BybitFeed, "okx": OkxFeed, "kraken": KrakenFeed}
 
 
+def worker_feed(worker: str, symbols: list[str]):
+    return KrakenFeed(symbols, index_symbol=KRAKEN_USDT_INDEX if worker == "kraken-btc-eth" else None)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # The start check of the name table
 # ---------------------------------------------------------------------------------------------------------------
@@ -1174,13 +1249,16 @@ async def keepalive(ws, feed) -> None:
             await ws.send(feed.ping_text)
 
 
-async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_from_ms: int) -> None:
+async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_from_ms: int,
+                    worker: str | None = None) -> None:
     symbols = await check.accepted(venue, stop)
+    if worker is not None:
+        symbols = [symbol for symbol in symbols if symbol in KRAKEN_WORKERS[worker]]
     if not symbols:
         if not stop.is_set():
             log.error("%s: no name passed the price check; this venue is not recorded until the next start", venue)
         return
-    feed = FEEDS[venue](symbols)
+    feed = worker_feed(worker, symbols) if worker is not None else FEEDS[venue](symbols)
     counts = COUNTS.setdefault(venue, [0, 0])
     sink.open_gap(venue, None, start_from_ms, "start")
     backoff = RECONNECT_FIRST_S
@@ -1198,9 +1276,19 @@ async def run_venue(venue: str, check, sink: Sink, stop: asyncio.Event, start_fr
                 for text in feed.subscribe_messages():
                     await ws.send(text)
                 pinger = asyncio.create_task(keepalive(ws, feed)) if feed.ping_text else None
+                received_since_yield = 0
                 try:
                     while not stop.is_set():
+                        # recv() can complete synchronously from websockets' ready queue. Bound
+                        # that burst so flusher/lag/shutdown tasks progress even for control,
+                        # malformed or rejected frames whose continue paths skip feed handling.
+                        if received_since_yield >= 64:
+                            received_since_yield = 0
+                            await asyncio.sleep(0)
+                            if stop.is_set():
+                                break
                         raw = await asyncio.wait_for(ws.recv(), timeout=SILENCE_S)
+                        received_since_yield += 1
                         rt_ns = now_ns()
                         last_ms = rt_ns // 1_000_000
                         counts[0] += 1
@@ -1248,7 +1336,8 @@ async def flusher(sink: Sink, stop: asyncio.Event) -> None:
         await asyncio.sleep(FLUSH_EVERY_S)
 
 
-async def maintenance(files: DayFile, sink: Sink, venue: str, stop: asyncio.Event) -> None:
+async def maintenance(files: DayFile, sink: Sink, venue: str, stop: asyncio.Event,
+                      worker: str | None = None) -> None:
     """The gzip of finished days and their 1 s summaries every minute; the traffic line and the silent check every
     10 minutes. Nothing is deleted."""
     reported = time.monotonic()
@@ -1256,7 +1345,11 @@ async def maintenance(files: DayFile, sink: Sink, venue: str, stop: asyncio.Even
     while not stop.is_set():
         current = files.day or utc_day(now_ms())
         try:
-            await asyncio.to_thread(maintain, files.folder, current, summary_folder(venue), sink.guard)
+            await asyncio.to_thread(maintain, files.folder, current, summary_folder(worker or venue), sink.guard)
+            if worker == "kraken-btc-eth":
+                # Only this worker owns legacy finished-day gzip/summary work. Its lifetime SH gate
+                # excludes the old EX writer; the other split worker never maintains these paths.
+                await asyncio.to_thread(maintain, venue_folder("kraken"), current, summary_folder("kraken"), sink.guard)
         except OSError as exc:
             log.error("maintenance: %s: %s", type(exc).__name__, exc)
         if time.monotonic() - reported >= REPORT_EVERY_S:
@@ -1366,22 +1459,59 @@ def report_crash(task: asyncio.Task) -> None:
         log.error("task %s ended: %s: %s", task.get_name(), type(exc).__name__, exc)
 
 
-async def main(venue: str) -> None:
+def take_legacy_guard():
+    """SH compatibility gate: old unsplit EX cannot coexist; never rewrite the legacy pid line."""
+    handle = open(ROOT / lock_name("kraken"), "a+", encoding="ascii")  # noqa: SIM115 - lifetime lock
+    try:
+        fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
+
+
+async def start_record_ms(owner: str) -> int:
+    """Latest preserved history, including rollback-to-legacy between two split runs."""
+    points = [await asyncio.to_thread(last_record_ms, venue_folder(owner))]
+    if owner in KRAKEN_WORKERS:
+        points.append(await asyncio.to_thread(last_record_ms, venue_folder("kraken")))
+    available = [point for point in points if point is not None]
+    return max(available) if available else now_ms()
+
+
+async def main(venue: str, worker: str | None = None) -> None:
     """One venue's recorder: its lock, folder, log, guard, sink, the venue task, the flusher, maintenance and lag rows."""
-    setup_logging(venue)
-    lock = take_lock(ROOT / lock_name(venue))
+    owner = worker or venue
+    if worker is None:
+        setup_logging(owner)  # retain the other venues' existing startup behavior
+    else:
+        ROOT.mkdir(parents=True, exist_ok=True)
+    lock = take_lock(ROOT / lock_name(owner))
     if lock is None:
-        log.error("another xv tops recorder holds %s; exiting", ROOT / lock_name(venue))
+        log.error("another xv tops recorder holds %s; exiting", ROOT / lock_name(owner))
         return
+    legacy_guard = take_legacy_guard() if worker is not None else None
+    if worker is not None and legacy_guard is None:
+        lock.close()
+        log.error("legacy unsplit Kraken recorder holds its exclusive gate; worker %s refused", worker)
+        return
+    if worker is not None:
+        try:
+            setup_logging(owner)  # only the successful owner may open or rotate this worker's log
+        except BaseException:
+            legacy_guard.close()
+            lock.close()
+            raise
     stop = asyncio.Event()
     guard = ReserveGuard()
-    files = DayFile(venue_folder(venue), guard)
-    start_from = await asyncio.to_thread(last_record_ms, files.folder) or now_ms()
-    sink = Sink(files, guard=guard)
+    files = DayFile(venue_folder(owner), guard, **({"worker": worker} if worker is not None else {}))
+    start_from = await start_record_ms(owner)
+    sink = WorkerSink(files, worker, guard=guard) if worker is not None else Sink(files, guard=guard)
     check = NameCheck()
-    tasks = [asyncio.create_task(run_venue(venue, check, sink, stop, start_from), name=venue),
+    options = {"worker": worker} if worker is not None else {}
+    tasks = [asyncio.create_task(run_venue(venue, check, sink, stop, start_from, **options), name=owner),
              asyncio.create_task(flusher(sink, stop), name="flusher"),
-             asyncio.create_task(maintenance(files, sink, venue, stop), name="maintenance"),
+             asyncio.create_task(maintenance(files, sink, venue, stop, **options), name="maintenance"),
              asyncio.create_task(lag_reporter(sink, venue, stop), name="lag")]
     for task in tasks:
         task.add_done_callback(report_crash)
@@ -1396,9 +1526,14 @@ async def main(venue: str) -> None:
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         loop.add_signal_handler(sig, shutdown)
-    log.info("xv tops recorder started (pid %d, venue %s, %d coins)", os.getpid(), venue, len(NAME_TABLE))
+    log.info("xv tops recorder started (pid %d, venue %s, worker %s, %d coins)", os.getpid(), venue, owner,
+             len(KRAKEN_WORKERS[worker]) if worker is not None else len(NAME_TABLE))
     await asyncio.gather(*tasks, return_exceptions=True)
-    await finish(sink, lock)
+    try:
+        await finish(sink, lock)
+    finally:
+        if legacy_guard is not None:
+            legacy_guard.close()
 
 
 async def finish(sink: Sink, lock) -> None:
@@ -1417,15 +1552,23 @@ async def finish(sink: Sink, lock) -> None:
 # The command line and --selftest (offline; the router deploy's self-check, kr PLAN LA-KR7)
 # ---------------------------------------------------------------------------------------------------------------
 
-USAGE = ("usage: xv_tops.py --venue binance|bybit|okx|kraken   record one venue (flock /data/tape/.xv-<venue>.lock)\n"
+USAGE = ("usage: xv_tops.py --venue binance|bybit|okx           record one venue\n"
+         "       xv_tops.py --worker kraken-btc-eth|kraken-other   record a Kraken partition\n"
+         "       xv_tops.py --layout                           offline JSON ownership/reader contract\n"
          "       xv_tops.py --selftest                         offline self-test: no network, no lock, nothing under /data")
 
 
 def cli(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args == ["--layout"]:
+        print(json.dumps(worker_layout(), sort_keys=True))
+        return 0
     if args == ["--selftest"]:
         return selftest()
-    if len(args) == 2 and args[0] == "--venue" and args[1] in VENUES:
+    if len(args) == 2 and args[0] == "--worker" and args[1] in KRAKEN_WORKERS:
+        asyncio.run(main("kraken", worker=args[1]))
+        return 0
+    if len(args) == 2 and args[0] == "--venue" and args[1] in VENUES and args[1] != "kraken":
         asyncio.run(main(args[1]))
         return 0
     print(USAGE, file=sys.stderr)
@@ -1513,7 +1656,40 @@ def selftest() -> int:
         check(f"websockets is {WEBSOCKETS_VERSION} (the recorder's pin)",
               lambda: (getattr(websockets, "__version__", None) == WEBSOCKETS_VERSION,
                        f"found {getattr(websockets, '__version__', None)}"))
-        check("one process per venue: --venue, .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log",
+        check("Kraken workers partition all13 products exactly once with disjoint output ownership",
+              lambda: set(KRAKEN_WORKERS["kraken-btc-eth"]) == {"PF_XBTUSD", "PF_ETHUSD"}
+              and len(KRAKEN_WORKERS["kraken-other"]) == 11
+              and not set(KRAKEN_WORKERS["kraken-btc-eth"]) & set(KRAKEN_WORKERS["kraken-other"])
+              and set().union(*map(set, KRAKEN_WORKERS.values())) == {n["kraken"] for n in NAME_TABLE.values()}
+              and len({venue_folder(worker) for worker in WORKERS}) == len(WORKERS)
+              and len({summary_folder(worker) for worker in WORKERS}) == len(WORKERS)
+              and len({log_path(worker) for worker in WORKERS}) == len(WORKERS)
+              and worker_layout()["legacy_kraken_history"]["finished_day_maintainer"] == "kraken-btc-eth")
+        check("exactly one Kraken worker subscribes the PF_USDTUSD index",
+              lambda: [json.loads(text)["product_ids"] for worker in KRAKEN_WORKERS
+                       for text in worker_feed(worker, list(KRAKEN_WORKERS[worker])).subscribe_messages()
+                       if json.loads(text).get("feed") == "ticker"] == [[KRAKEN_USDT_INDEX]])
+        def scoped_worker_gaps_check():
+            for worker in KRAKEN_WORKERS:
+                expected = set(KRAKEN_WORKERS[worker]) | ({KRAKEN_USDT_INDEX} if worker == "kraken-btc-eth" else set())
+                for reason in ("start", "reconnect", "disk_reserve", "silent"):
+                    files = _SelftestFiles()
+                    guard = type("Guard", (), {"paused_from": 1})()
+                    sink = WorkerSink(files, worker, guard=guard)
+                    if reason == "disk_reserve":
+                        sink._reserve_pause("kraken")
+                    elif reason == "silent":
+                        sink.silent("kraken", 1, 2_000_000)
+                    else:
+                        sink.open_gap("kraken", None, 1, reason)
+                    sink.close(2_000_000)
+                    if {row["symbol"] for row in files.lines} != expected:
+                        return False
+                    if any(row["gap"] != "kraken" or row["why"] != reason for row in files.lines):
+                        return False
+            return True
+        check("split start/reconnect/reserve/silent/stop gaps cover only owned books and the owned FX index", scoped_worker_gaps_check)
+        check("legacy venue path compatibility: .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log",
               lambda: [lock_name(v) for v in VENUES] == [".xv-binance.lock", ".xv-bybit.lock", ".xv-okx.lock",
                                                          ".xv-kraken.lock"]
               and venue_folder("okx") == ROOT / "xv" / "okx" and log_path("okx") == ROOT / "xv" / "okx.log")

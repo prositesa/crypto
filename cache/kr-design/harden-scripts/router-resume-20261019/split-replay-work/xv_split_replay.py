@@ -30,6 +30,14 @@ MAJORS = "kraken-btc-eth"
 OTHER = "kraken-other"
 WORKERS = (MAJORS, OTHER)
 INDEX = "PF_USDTUSD"
+EXPECTED_PRODUCTS = frozenset({"PF_XBTUSD", "PF_ETHUSD", "PF_ZECUSD", "PF_SOLUSD", "PF_XRPUSD",
+                              "PF_NEARUSD", "PF_HYPEUSD", "PF_DOGEUSD", "PF_STRKUSD", "PF_LINKUSD",
+                              "PF_BNBUSD", "PF_TAOUSD", "PF_ADAUSD"})
+
+
+def require_products(found):
+    if set(found) != EXPECTED_PRODUCTS:
+        raise ValueError("coverage differs from the literal original13 Kraken products")
 
 
 def digest(data):
@@ -55,6 +63,9 @@ def load_production(path):
     if module.websockets.__version__ != "17.2":
         raise ValueError("websockets17.2 is required")
     expected = {row["kraken"] for row in module.NAME_TABLE.values()}
+    require_products(expected)
+    if module.KRAKEN_USDT_INDEX != INDEX:
+        raise ValueError("production FX index differs from literal PF_USDTUSD")
     groups = module.KRAKEN_WORKERS
     if set(groups) != set(WORKERS) or set(groups[MAJORS]) != {"PF_XBTUSD", "PF_ETHUSD"}:
         raise ValueError("wrong reviewed worker layout")
@@ -70,12 +81,15 @@ def load_bundle(path):
     bundle = json.loads(raw)
     if bundle.get("schema") != 2 or len(bundle["venues"]["kraken"]["frames"]) != 15528:
         raise ValueError("wrong full capture bundle")
-    previous, snapshots = {}, set()
+    require_products(row["kraken"] for row in bundle["capture"]["name_table"].values())
+    previous, snapshots, tickers = {}, set(), set()
     for frame in bundle["venues"]["kraken"]["frames"]:
         if digest(frame["raw"].encode()) != frame["sha256"]:
             raise ValueError("a genuine captured raw frame changed")
         message = json.loads(frame["raw"])
         product, feed = message.get("product_id"), message.get("feed")
+        if feed == "ticker" and product is not None:
+            tickers.add(product)
         if product is not None and feed in {"book", "book_snapshot"}:
             if not isinstance(message.get("seq"), int):
                 raise ValueError("book sequence missing")
@@ -84,8 +98,9 @@ def load_bundle(path):
             elif product not in previous or message["seq"] != previous[product] + 1:
                 raise ValueError("genuine clip contains a book sequence gap")
             previous[product] = message["seq"]
-    if snapshots != {row["kraken"] for row in bundle["capture"]["name_table"].values()}:
-        raise ValueError("initial snapshots do not cover all13")
+    require_products(snapshots)
+    if tickers != {INDEX}:
+        raise ValueError("capture FX coverage differs from literal PF_USDTUSD")
     return bundle
 
 

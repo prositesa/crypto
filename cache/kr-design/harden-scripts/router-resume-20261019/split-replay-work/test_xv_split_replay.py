@@ -12,7 +12,6 @@ from types import SimpleNamespace
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[4]
 spec = importlib.util.spec_from_file_location("split_replay_tested", HERE / "xv_split_replay.py")
 h = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h)
@@ -71,6 +70,14 @@ class SplitChecks(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "network"):
                 h.deny_network(event, ())
         h.deny_network("open", ())
+
+    def test_literal13_prevents_self_confirming_capture_and_production_omission(self):
+        h.require_products(h.EXPECTED_PRODUCTS)
+        self.assertEqual(len(h.EXPECTED_PRODUCTS), 13)
+        self.assertEqual(h.INDEX, "PF_USDTUSD")
+        for missing in h.EXPECTED_PRODUCTS:
+            with self.assertRaisesRegex(ValueError, "literal"):
+                h.require_products(h.EXPECTED_PRODUCTS - {missing})
 
     def test_early_child_error_preserves_cause_and_no_unbound_epoch(self):
         ctx = mock.Mock()

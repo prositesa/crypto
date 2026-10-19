@@ -1,0 +1,11 @@
+# Optional check-record citations: limited slice frozen
+
+RiskCheckRecord now accepts independently optional ceiling_set_sha256, guard_facts_sha256, facts_seq and decision_context_sha256. Each None is excluded from serialization; strict lower-case SHA256 refs and nonnegative strict integer sequences are validated without inferring, normalizing, pairing or authenticating the caller's evidence. check_record only exposes/passes explicit optional keyword inputs. Existing v1 replay was not edited. Full R11/context-v2 completeness/raw equality and durability remain unfinished.
+
+ONE Windows CPython3.14.6 suite invocation passed152 cases in1.12s:94 existing record cases,3 literal R10 golden cases,55 new citation cases. Existing4015-byte golden/fileSHA34ed528f/bodySHAef77487e remain unchanged. Tests cover explicitNone/JSONnull compatibility, all independent partial references including seq0, large strict positive sequence, literal old seals, full cited roundtrip/stdlib independent hash, valid-valued tamper/removal/null detection for every field, rejected/legacy no implicit refs, unciteable raw sequence with honest wire hash, and extending the legacy chain without changing its prior record.
+
+First Ruff check had a real style RED for the intentionally explicit8-argument API. A documented local PLR0913 exemption was added. Final Ruffcheck/formatcheck3PASS; strict mypy2source PASS. The only post-pytest/mypy source delta is the explanatory/noqa comments: exact executed7d48 bytes are recoverable under check-citations-before/, originalSHA verified and AST-equal to final16f3. The accepted functional run is reused honestly, without another suite invocation. The initial RED/raw outputs and XML remain in check-citations-windows-attempt-0001.json/.xml; final pins/details are check-citations-focused-final.json.
+
+Frozen source hashes: risk_records.py2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3; risk_verdict.py16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1; test_check_citations.pyc9280248c3220f73f2cc5384edd9d55fe72ed0f8c87ac150e694ecdd5194c9e8.
+
+No Linux/full gate, commit/sync/router call, deployment, shared docs/memory or fixture changes. This is a limited audit-envelope capability, not complete R11 acceptance or a grant of source authority.

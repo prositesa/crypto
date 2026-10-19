@@ -1,0 +1,108 @@
+{
+  "schema": "r11-check-citations-focused-final-v1",
+  "status": "WINDOWS_FOCUSED_PASS_STATIC_PASS_LINUX_NOT_RUN",
+  "owner": "/root/recorder_review",
+  "scope": "Additive independently optional citations only; future app/context v2 owns completeness/raw evidence equality. No R11 acceptance, provenance authority, app integration, context/replay schema change or durability claim.",
+  "frozen": {
+    "actual_host_python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "files": {
+      "src/trader_domain/risk_records.py": {
+        "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+        "bytes": 20760
+      },
+      "src/trader_domain/risk_verdict.py": {
+        "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+        "bytes": 29630
+      },
+      "tests/unit/risk/test_check_citations.py": {
+        "sha256": "c9280248c3220f73f2cc5384edd9d55fe72ed0f8c87ac150e694ecdd5194c9e8",
+        "bytes": 8803
+      },
+      "tests/fixtures/risk/r10-approved-check-v1.json": {
+        "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+        "bytes": 4015
+      },
+      "tests/unit/risk/test_records.py": {
+        "sha256": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+        "bytes": 23954
+      },
+      "tests/unit/risk/test_r10_record_golden.py": {
+        "sha256": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+        "bytes": 4014
+      }
+    },
+    "junit_counts": {
+      "tests.unit.risk.test_records": 94,
+      "tests.unit.risk.test_r10_record_golden": 3,
+      "tests.unit.risk.test_check_citations": 55
+    },
+    "functional_equivalence": {
+      "executed_verdict_sha256": "7d4884d3cfb41d3d3632e65dfcfeac2b5f44cf26ace79d0343cb016c8145dff5",
+      "final_verdict_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "ast_equal": true,
+      "only_delta": "One explanatory comment and local PLR0913 exemption for the explicitly authorized independent keyword API.",
+      "recovered_executed_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\check-citations-before\\risk_verdict-tested-before-lint-comment.py",
+      "method": "Exact removal of lint-only comments; original executed hash checked before history write. No functional rerun."
+    }
+  },
+  "verification": {
+    "pytest": "One invocation,152PASS in1.12s:94existing records+3existing literal R10 golden+55new citation tests; no failures/errors/skips.",
+    "raw_attempt": "check-citations-windows-attempt-0001.json/.xml",
+    "mypy": "Strict mypy2source PASS at executed7d48 helper; final helper differs ONLY comments, exact AST equivalence verified and original executed bytes recoverable.",
+    "final_lint": [
+      {
+        "status": "fulfilled",
+        "value": {
+          "name": "ruff",
+          "cmd": "& .venv/Scripts/python.exe -I -m ruff check src/trader_domain/risk_records.py src/trader_domain/risk_verdict.py tests/unit/risk/test_check_citations.py",
+          "result": {
+            "chunk_id": "2342dd",
+            "wall_time_seconds": 0.7737037,
+            "exit_code": 0,
+            "original_token_count": 30,
+            "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+          }
+        }
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "name": "format",
+          "cmd": "& .venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/risk_records.py src/trader_domain/risk_verdict.py tests/unit/risk/test_check_citations.py",
+          "result": {
+            "chunk_id": "687e65",
+            "wall_time_seconds": 0.8251029,
+            "exit_code": 0,
+            "original_token_count": 31,
+            "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n3 files already formatted\n"
+          }
+        }
+      }
+    ],
+    "real_red": "First Ruff check reported API8arguments>7; explicit independently optional keywords are root-approved, so a local documented PLR0913 exemption was added. Initial RED receipt retained.",
+    "linux": "NOT RUN by this subtask; actual Windows CPython3.14.6 only.",
+    "full_gate": "NOT RUN"
+  },
+  "compatibility": {
+    "literal_fixture": "tests/fixtures/risk/r10-approved-check-v1.json unchanged SHA34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    "legacy_body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+    "none": "All four fields individually defaultNone/exclude_ifNone; legacy omitted or explicitNone bytes/seals preserved.",
+    "independence": "Partial references accepted separately; zero sequence retained. Nonnegative StrictInt with no invented upper bound.",
+    "integrity": "Valid changes/removal/null of each cited field break original seal; stdlib JSON/SHA independent hash oracle and roundtrip/chain checks.",
+    "authority": "Syntax and sealed citation integrity do not authenticate evidence or grant entry. Legacy/rejected records do not infer references from verdict/policy."
+  },
+  "activity": {
+    "owned_source_files": 2,
+    "new_test_files": 1,
+    "pytest_invocations": 1,
+    "new_test_cases": 55,
+    "linux_calls": 0,
+    "full_gate_calls": 0,
+    "router_calls": 0,
+    "commits": 0,
+    "sync_operations": 0,
+    "shared_memory_edits": 0
+  },
+  "next": "Root independent review and any separately authorized Linux/checkpoint; do not relabel complete R11."
+}

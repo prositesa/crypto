@@ -1,0 +1,249 @@
+"""R9 protective actions are independent of every entry-only dependency."""
+
+from dataclasses import replace
+from decimal import Decimal
+from typing import Any
+
+import pytest
+
+from tests.unit.risk.engine_support import entry_case, without_guard
+from tests.unit.risk.input_support import (
+    make_account,
+    make_inputs,
+    make_position,
+    make_working_entry,
+)
+from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, make_intent, make_limits
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_evaluate import classify_effect, evaluate
+from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_intent import IntentEffect, OrderKind, TradeIntent
+from trader_domain.risk_verdict import VerdictDecision
+
+
+def protective(action: str, **changes: Any) -> TradeIntent:
+    fields: dict[str, Any] = {
+        "action": action,
+        "trade_ref": TRADE_ID,
+        "leg": 2,
+        "sizing": None,
+        "leverage_request": None,
+        "margin_type_pref": None,
+        "invalidation_price": None,
+    }
+    if action == "REDUCE":
+        fields.update(
+            order_kind="MARKET",
+            entry_price=None,
+            time_in_force=None,
+            reduce_fraction="0.5",
+            protection=None,
+            timeframe=None,
+        )
+    elif action == "CLOSE":
+        fields.update(protection=None, timeframe=None)
+    else:
+        fields.update(order_kind=None, entry_price=None, time_in_force=None)
+    if action == "CANCEL_ENTRY":
+        fields.update(target_ref=CLIENT_ORDER_ID, protection=None, timeframe=None)
+    fields.update(changes)
+    return make_intent(**fields)
+
+
+@pytest.mark.parametrize("action", ["REDUCE", "CLOSE", "MOVE_PROTECTION", "CANCEL_ENTRY"])
+def test_protection_needs_no_limits_state_statistics_or_guard(action: str) -> None:
+    intent = protective(action)
+    held = make_position(stop_price=Decimal(81000))
+    working = make_working_entry(symbol="BTCUSDT", client_order_id=CLIENT_ORDER_ID)
+    inputs = make_inputs(
+        accounts=(make_account(positions=(held,), working_entries=(working,)),),
+        markets=(),
+        instruments=(),
+        fees=(),
+        brackets=(),
+    )
+    answer = evaluate(intent, inputs, None, None, None, None)
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert answer.verdict.limit_set_hash is None
+    assert answer.verdict.limit_set_status is None
+    assert answer.approval is None
+
+
+def test_protection_does_not_even_read_entry_fields(monkeypatch: pytest.MonkeyPatch) -> None:
+    intent = protective("CLOSE")
+    inputs = make_inputs(accounts=(make_account(positions=(make_position(),)),))
+    original = RiskInputs.__getattribute__
+
+    def guarded(self: RiskInputs, name: str) -> Any:
+        assert name not in {
+            "markets",
+            "instruments",
+            "brackets",
+            "fees",
+            "global_quality",
+            "operating",
+            "reservations",
+            "outcomes",
+            "live_authorization",
+        }
+        return original(self, name)
+
+    monkeypatch.setattr(RiskInputs, "__getattribute__", guarded)
+    assert (
+        evaluate(intent, inputs, None, None, None, None).verdict.decision
+        is VerdictDecision.APPROVED
+    )
+
+
+@pytest.mark.parametrize("action", ["REDUCE", "CLOSE", "CANCEL_ENTRY"])
+def test_unknown_protective_target_has_only_reduce_only_refusal(action: str) -> None:
+    answer = evaluate(protective(action), make_inputs(), None, None, None, None)
+    assert answer.verdict.reason_codes == (RiskCode.REDUCE_ONLY_REQUIRED,)
+    assert answer.approval is None
+
+
+@pytest.mark.parametrize(
+    ("direction", "old", "new", "expected"),
+    [
+        (PositionDirection.LONG, "81000", "81518.60", IntentEffect.RISK_REDUCING),
+        (PositionDirection.LONG, "82000", "81518.60", IntentEffect.RISK_INCREASING),
+        (PositionDirection.SHORT, "84000", "81518.60", IntentEffect.RISK_REDUCING),
+        (PositionDirection.SHORT, "81000", "81518.60", IntentEffect.RISK_INCREASING),
+    ],
+)
+def test_stop_tightening_and_widening_classify_from_position_only(
+    direction: PositionDirection,
+    old: str,
+    new: str,
+    expected: IntentEffect,
+) -> None:
+    intent = protective(
+        "MOVE_PROTECTION",
+        protection={
+            "stop": {"trigger_price": new, "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        },
+    )
+    inputs = make_inputs(
+        accounts=(
+            make_account(positions=(make_position(direction=direction, stop_price=Decimal(old)),)),
+        ),
+        markets=(),
+    )
+    assert classify_effect(intent, inputs) is expected
+
+
+def test_failed_entry_without_required_facts_returns_a_closed_verdict() -> None:
+    answer = evaluate(make_intent(), make_inputs(), make_limits(), None, None, None)
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+
+
+def test_small_manual_entry_passes_full_chain_and_independent_verification() -> None:
+    case = entry_case()
+    answer = evaluate(*case)
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.approved_quantity == Decimal("0.001")
+    assert answer.verdict.effective_leverage == 1
+    assert answer.approval is not None
+    answer.approval.verify()
+    assert answer.approval.provenance is not None
+    assert answer.approval.provenance.origin == case[0].origin
+    assert answer.approval.provenance.ceiling_set_sha256 == case[-1].ceiling.sha256
+
+
+def test_market_entry_is_converted_to_a_priced_provenance_bound_limit() -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    intent = make_intent(
+        origin="MANUAL",
+        authority_ref=None,
+        authority_kind=None,
+        authority_valid_until_utc_ns=None,
+        authority_scope=None,
+        order_kind="MARKET",
+        entry_price=None,
+        time_in_force=None,
+        sizing={"basis": "RISK_FRACTION", "value": "0.0002"},
+    )
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    assert answer.approval is not None
+    assert answer.approval.order_kind is OrderKind.LIMIT
+    assert answer.approval.entry_price is not None
+    assert answer.approval.entry_price >= inputs.markets[0].mark.mark_price
+    assert answer.approval.provenance is not None
+    assert answer.approval.entry_price == answer.approval.provenance.worst_entry_price
+
+
+def test_dry_run_has_no_dispatch_payload_or_reservation() -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    policy = replace(policy, dry_run=True, reservation_id="must-not-escape")
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.dry_run
+    assert answer.verdict.reservation_id is None
+    assert answer.approval is None
+    assert answer.protection_approval is None
+
+
+def test_missing_guard_cannot_be_treated_as_an_open_fence() -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    answer = evaluate(intent, inputs, limits, state, derived, without_guard(policy))
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.approval is None
+
+
+def test_smaller_maintenance_than_published_floor_never_increases_authorized_leverage() -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    assert policy.guard_leverage is not None
+    invalid = policy.guard_leverage.model_copy(update={"m_eff": Decimal("0.001")})
+    answer = evaluate(
+        intent, inputs, limits, state, derived, replace(policy, guard_leverage=invalid)
+    )
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.approval is None
+
+
+def test_stress_numbers_cannot_be_replaced_after_derived_hash_is_recorded() -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    altered = replace(policy.book_terms, stress_moves={})
+    answer = evaluate(intent, inputs, limits, state, derived, replace(policy, book_terms=altered))
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+
+
+def test_a_duplicate_approval_never_bypasses_current_state_trip() -> None:
+    from trader_domain.risk_state import StateStatus  # noqa: PLC0415
+
+    intent, inputs, limits, state, derived, policy = entry_case()
+    prior = evaluate(intent, inputs, limits, state, derived, policy)
+    assert prior.approval is not None
+    blocked = state.model_copy(update={"status": StateStatus.UNRESTORED})
+    answer = evaluate(intent, inputs, limits, blocked, derived, policy, prior=prior)
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.approval is None
+
+
+def test_derived_hash_binds_correlations_even_when_scenarios_are_unchanged() -> None:
+    from trader_domain.risk_stats import CorrelationMatrix  # noqa: PLC0415
+
+    _, _, _, _, derived, _ = entry_case()
+    altered = CorrelationMatrix(coins=("BTC",), groups={"BTC": "OTHER"}, values={})
+    different = replace(derived, cvar_model=replace(derived.cvar_model, matrix=altered))
+    assert different.scenario_set_hash == derived.scenario_set_hash
+    assert different.derived_hash != derived.derived_hash
+
+
+@pytest.mark.parametrize(("gap", "expected"), [("100", 1), ("60", 2), ("40", 3)])
+def test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer(
+    gap: str,
+    expected: int,
+) -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    assert policy.guard is not None
+    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=Decimal(gap)))
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    assert answer.approval is not None
+    assert answer.approval.quantity == Decimal("0.001")
+    assert answer.approval.target_leverage == expected

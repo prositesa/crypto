@@ -1,0 +1,20 @@
+..........F.F                                                            [100%]
+=================================== FAILURES ===================================
+_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[cluster_members] _
+tests/unit/risk/test_r10_gate_contracts.py:447: in test_approved_two_account_permutations_preserve_complete_audit_and_prior
+    fresh = approved_case(permuted)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/gate_support.py:54: in approved_case
+    assert answer.verdict.decision in {
+E   AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)
+_ test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined] _
+tests/unit/risk/test_r10_gate_contracts.py:447: in test_approved_two_account_permutations_preserve_complete_audit_and_prior
+    fresh = approved_case(permuted)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/gate_support.py:54: in approved_case
+    assert answer.verdict.decision in {
+E   AssertionError: (<RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,)
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[cluster_members]
+FAILED tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]
+2 failed, 11 passed in 2.64s

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import base64
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -29,7 +30,7 @@ DIAGNOSTICS = HERE.parent
 RECORDER = ROOT / ".cache/recorder"
 MODEL = DIAGNOSTICS / "websockets_callback_model.py"
 MAX_FILE_BYTES = 25 * 1024 * 1024
-OUTPUT_BYTES_PER_STREAM = 8 * 1024 * 1024
+OUTPUT_BYTES_PER_STREAM = 1024 * 1024
 MEASUREMENT_TIMEOUT_S = 180
 COMMAND_TIMEOUT_S = 15
 DRAIN_TIMEOUT_S = 5
@@ -51,7 +52,6 @@ CANONICAL = (
     ".cache/recorder/tape_recorder.py", ".cache/recorder/xv_tops.py",
     ".cache/recorder/xv_replay_frames.json", ".cache/recorder/xv_replay.py",
     ".cache/recorder/xv_split_replay.py", ".cache/sync-router/manifest.json",
-    ".cache/sync-router/inventory.json",
 )
 OWNER_LABEL = "crypto.xv.obspaced.owner"
 
@@ -132,31 +132,48 @@ class Capture:
         self.parts, self.total, self.kept = [], 0, 0
         self.digest = hashlib.sha256()
         self.error = None
+        self.lock = threading.Lock()
+        self.started = False
         self.thread = threading.Thread(target=self.read, daemon=True)
 
     def read(self):
         try:
             while chunk := self.stream.read(65536):
-                self.total += len(chunk)
-                self.digest.update(chunk)
-                keep = min(len(chunk), max(0, OUTPUT_BYTES_PER_STREAM - self.kept))
-                if keep:
-                    self.parts.append(chunk[:keep])
-                    self.kept += keep
+                with self.lock:
+                    self.total += len(chunk)
+                    self.digest.update(chunk)
+                    keep = min(len(chunk), max(0, OUTPUT_BYTES_PER_STREAM - self.kept))
+                    if keep:
+                        self.parts.append(chunk[:keep])
+                        self.kept += keep
                 if keep != len(chunk):
                     self.overflow.set()
         except (OSError, ValueError) as exc:
-            self.error = type(exc).__name__ + ": " + str(exc)
+            with self.lock:
+                self.error = type(exc).__name__ + ": " + str(exc)
         finally:
-            self.stream.close()
+            try:
+                self.stream.close()
+            except OSError as exc:
+                with self.lock:
+                    self.error = type(exc).__name__ + ": " + str(exc)
 
     def result(self):
         alive = self.thread.is_alive()
-        # If a pipe cannot drain, do not race the still-running reader or claim a full hash.
-        return {"text": b"".join(self.parts).decode("utf-8", errors="replace") if not alive else None,
-                "bytes_seen": self.total, "bytes_kept": self.kept,
-                "complete_stream_sha256": self.digest.hexdigest() if not alive else None,
-                "truncated": self.total > self.kept, "drain_complete": not alive, "read_error": self.error}
+        with self.lock:
+            raw = b"".join(self.parts)
+            row = {"bytes_seen": self.total, "bytes_kept": self.kept,
+                   "kept_prefix_sha256": hashlib.sha256(raw).hexdigest(),
+                   "complete_stream_sha256": self.digest.hexdigest() if self.started and not alive else None,
+                   "truncated": self.total > self.kept,
+                   "drain_complete": self.started and not alive, "read_error": self.error}
+        # Preserve invalid bytes exactly instead of quietly replacing a failed JSON stream.
+        try:
+            row.update(text=raw.decode("utf-8"), utf8_valid=True)
+        except UnicodeDecodeError as exc:
+            row.update(text=None, utf8_valid=False, kept_bytes_base64=base64.b64encode(raw).decode("ascii"),
+                       decode_error=str(exc))
+        return row
 
 
 class Supervisor:
@@ -205,6 +222,7 @@ class Supervisor:
             captures = [Capture(process.stdout, overflow), Capture(process.stderr, overflow)]
             for capture in captures:
                 capture.thread.start()
+                capture.started = True
             deadline = time.monotonic() + timeout
             while process.poll() is None:
                 if overflow.wait(min(.1, max(0, deadline - time.monotonic()))):
@@ -237,7 +255,10 @@ class Supervisor:
                     row["process_stop_error"] = type(kill_exc).__name__ + ": " + str(kill_exc)
         finally:
             for capture in captures:
-                capture.thread.join(timeout=DRAIN_TIMEOUT_S)
+                if capture.started:
+                    capture.thread.join(timeout=DRAIN_TIMEOUT_S)
+                else:
+                    capture.stream.close()
             for label, capture in zip(("stdout", "stderr"), captures):
                 row[label] = capture.result()
             row["finished_utc"] = utc()
@@ -251,6 +272,7 @@ class Supervisor:
                 and not row.get("output_overflow") and row.get("exit_code") is not None
                 and all(row.get(key, {}).get("drain_complete")
                         and not row[key].get("truncated") and row[key].get("read_error") is None
+                        and row[key].get("utf8_valid") is True
                         for key in ("stdout", "stderr")))
 
     def cleanup(self, arm):

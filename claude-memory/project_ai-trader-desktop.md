@@ -11,6 +11,31 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-19T23:41:34.634960+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+bb2ff87e noninstallprobes+lockedcaptures committed+normalSYNC/selective64EXACT
+mainbb2ff87e/synce091a54b inclSAME2memory/finalpeered0fc28e+eb8a/root5ddb/raw
+FIRST98Windows(exact1knownProactorDESELECTED)/ONLY102Linux(incldebt+3arch).
+919exactobservations timestampedBEFOREresultHFedit. No priorfocusedrerun.
+NEWCLAIM internalownedclock PREREQUISITEONLY AFTERclaimcommitSYNC+APIrootpeeradopt:
+routerONLYmemory_store.py+NEWclock_source.py; recorderONLYNEWtest_owned_clock_source
+plus8exactctor/confighelpermigrations inoldmemory/cashmemory/capturetest(including
+negativeunsupported-durableconfigpresent); venuespeer/rootHF/SAME memory/checks.
+API daacf6c6/0ed320d5 rootFULL/all23pins, source/testeditsWAITsync+adoption.
+RequiredexplicitOwnedClockConfig/sourcepolicyClock/Asyncsource, privateprober/no
+externalestimator/sample/historyimport/nooptionalowner/profile. Emptyprivateclock
+SAMEfinancial/auditRoot/SAMElock. Capture/estimateofflock; actualfixedprobeawait+
+allgraphs/returns/candidateofflock; STRICTWHOLErootCAS anypublication=>Stale,
+noautorebase/retry. OnlyinvalidateONEconstantnativeRootshellfromLATESTfinancial
+refsunderSAMElock/nondroppable/repeatfreshidentity; existingpreparecarriesclock.
+Originalduplicate/minimalreduceunchanged. OriginalFULLpolicy7nativefieldsBEFORE
+anydump/snapshot/validate/defaultrepair, nofields_set/storeddefaultsvalid.
+Allothercode/tests/69currentclockfuncs/replay/economicsFROZEN. No actualHub/ClockSync/
+adapter/adminhookclosure/finalnativeclock/ENTRY/authentication; futurehonestinstalled
+vsstale rounds/backoffNOTadopted. Commonvirtualledger/correctedqualityUTC/full69
+INCLUDES18P/preludes/collector/compiler/engine/recheck/lifecycle/durability/fullR11
+gate+mutations+countversiondebtunfinished. Routerlatestnormalsync reachable5drift,
+no freshhealth/deploy. UntilactualcapACTIVE/sameunfinishedtask/no newlane/memory.
+
 CURRENT 2026-10-19T23:38:47.029852+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
 Sourceprerequisites after58cclaim+SYNC/APIa97e/0fe8/root54d7(all13pins):
 clock4991e63c ADD2noninstallprobes only, SAME native start/source/finish/no

@@ -1,5 +1,5 @@
-"""Phase4 focused R11 memory-store/reserve-only atomic repository proof only; no phase acceptance.
-Run only after root review and final three-source/one-test external hash freeze.
+"""Phase4 focused R11 memory-store/reserve-only atomic repository and factory proof only; no phase acceptance.
+Run only after root review and final four-source/two-test external hash freeze.
 """
 from __future__ import annotations
 import argparse
@@ -15,10 +15,9 @@ ROOT = Path(__file__).resolve().parents[4]
 HERE = Path(__file__).resolve().parent
 IMAGE = "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
 LABEL = "crypto.p4.memory-store.owner"
-PRODUCTION = {'trader.risk.memory_store': 'src/trader/risk/memory_store.py', 'trader_domain.risk_replay': 'src/trader_domain/risk_replay.py', 'trader_domain.risk_reservations': 'src/trader_domain/risk_reservations.py'}
-TESTS = ('tests/unit/risk/test_memory_store.py',)
-NEW_TEST = TESTS[0]
-NEW_SOURCE = 'src/trader/risk/memory_store.py'
+PRODUCTION = {'trader.risk.memory_store': 'src/trader/risk/memory_store.py', 'trader.risk.reservations': 'src/trader/risk/reservations.py', 'trader_domain.risk_replay': 'src/trader_domain/risk_replay.py', 'trader_domain.risk_reservations': 'src/trader_domain/risk_reservations.py'}
+TESTS = ('tests/unit/risk/test_memory_store.py', 'tests/unit/risk/test_reservation_factory.py')
+NEW_FILES = frozenset({'src/trader/risk/memory_store.py', 'src/trader/risk/reservations.py', *TESTS})
 PINNED_FILES = tuple(PRODUCTION.values()) + TESTS
 
 
@@ -36,16 +35,16 @@ def write_new(path: Path, value: object) -> None:
 def inventory() -> dict[str, str]:
     raw = subprocess.check_output(["git", "-c", "core.fsmonitor=false", "ls-files", "-z"], cwd=ROOT)
     tracked = {name for name in raw.decode("utf-8").split("\0") if name}
-    if len(tracked - {NEW_TEST, NEW_SOURCE}) != 900:
+    if len(tracked - NEW_FILES) != 900:
         raise RuntimeError("expected900 canonical tracked base paths; no partial inventory")
     result = {}
-    for name in sorted(tracked | {NEW_TEST, NEW_SOURCE}):
+    for name in sorted(tracked | NEW_FILES):
         path = ROOT / name
         if path.is_symlink() or path.is_junction() or not path.is_file():
             raise RuntimeError(f"missing or nonregular canonical input: {name}")
         result[name] = sha(path.read_bytes())
-    if len(result) != 902:
-        raise RuntimeError("expected902canonical inputs, newmemory source/test explicitly included")
+    if len(result) != 904:
+        raise RuntimeError("expected904canonical inputs, newmemory/factory source/test explicitly included")
     return result
 
 
@@ -104,7 +103,7 @@ assert Path(sys.executable).resolve()==Path('/opt/venv/bin/python').resolve()
 assert sys.dont_write_bytecode and sys.pycache_prefix=='/tmp/memory-store-pycache'
 assert not Path(sys.pycache_prefix).exists()
 proof={'python':sys.version,'platform':sys.platform,'machine':platform.machine(),'executable':sys.executable,'pycache_prefix':sys.pycache_prefix,'production':{},'collected':[],'test_modules':{}}
-for name,path in [('trader.risk.memory_store', 'src/trader/risk/memory_store.py'), ('trader_domain.risk_replay', 'src/trader_domain/risk_replay.py'), ('trader_domain.risk_reservations', 'src/trader_domain/risk_reservations.py')]:
+for name,path in [('trader.risk.memory_store', 'src/trader/risk/memory_store.py'), ('trader.risk.reservations', 'src/trader/risk/reservations.py'), ('trader_domain.risk_replay', 'src/trader_domain/risk_replay.py'), ('trader_domain.risk_reservations', 'src/trader_domain/risk_reservations.py')]:
     module=importlib.import_module(name);actual=Path(module.__file__).resolve()
     assert actual==Path('/repo')/path
     digest=hashlib.sha256(actual.read_bytes()).hexdigest();assert digest==expected[path]
@@ -141,7 +140,7 @@ raise SystemExit(code)
                IMAGE, "/opt/venv/bin/python", "-I", "-B", "-X",
                "pycache_prefix=/tmp/memory-store-pycache", "-c", child, json.dumps(expected), json.dumps(TESTS)]
     write_new(folder / "request.json", {"command": command, "owner_run_id": owner_run_id,
-              "image": IMAGE, "scope": "Phase4 focused R11 memory-store/repository invariants;902inputs; no full gate or phase acceptance"})
+              "image": IMAGE, "scope": "Phase4 focused R11 memory-store/factory invariants;904inputs; no full gate or phase acceptance"})
     try:
         created = captured(command)
     except subprocess.TimeoutExpired:
@@ -185,7 +184,7 @@ raise SystemExit(code)
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pins", required=True, help="reviewed JSON object of exactly3source+1test SHA256s")
+    parser.add_argument("--pins", required=True, help="reviewed JSON object of exactly4source+2test SHA256s")
     args = parser.parse_args()
     pin_path = Path(args.pins).resolve(strict=True)
     if not pin_path.is_relative_to(ROOT) or pin_path.is_symlink() or not pin_path.is_file():
@@ -193,7 +192,7 @@ def main() -> int:
     pin_bytes = pin_path.read_bytes()
     expected = json.loads(pin_bytes)
     if not isinstance(expected, dict) or set(expected) != set(PINNED_FILES):
-        raise RuntimeError("exact3source+1test freeze pins required")
+        raise RuntimeError("exact4source+2test freeze pins required")
     if not all(isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value) for value in expected.values()):
         raise RuntimeError("invalid frozen SHA256")
     before = inventory()
@@ -216,7 +215,7 @@ def main() -> int:
         after = None;pins_unchanged = False
         error = {"type":type(exc).__name__,"message":str(exc)}
     complete = bool(result.get("complete")) and error is None and before==after and pins_unchanged
-    receipt = {"schema":"phase4-memory-store-focused-v1","scope":"Phase4 focused R11 memory-store plus reserve-only atomic publication only; no phase acceptance",
+    receipt = {"schema":"phase4-memory-store-focused-v1","scope":"Phase4 focused R11 memory-store/factory plus reserve-only atomic publication only; no phase acceptance",
                "started_utc":started,"finished_utc":datetime.now(timezone.utc).isoformat(),
                "helper_sha256":sha(Path(__file__).read_bytes()),"expected":expected,"tests":TESTS,
                "pins_file_sha256":sha(pin_bytes),"pins_file_unchanged":pins_unchanged,

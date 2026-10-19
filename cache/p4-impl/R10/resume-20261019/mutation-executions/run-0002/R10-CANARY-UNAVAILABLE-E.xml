@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.370" timestamp="2026-10-19T16:28:31.013383+00:00" hostname="8b70fe422777"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[SBOX_LAST]" time="0.049"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">tests/unit/risk/test_r10_mutation_controls.py:349: in test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot
+    _refused((*case[:5], policy), (RiskCode.GUARD_BLOCKED,))
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[CIJ]" time="0.041"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">tests/unit/risk/test_r10_mutation_controls.py:349: in test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot
+    _refused((*case[:5], policy), (RiskCode.GUARD_BLOCKED,))
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open</failure></testcase></testsuite></testsuites>

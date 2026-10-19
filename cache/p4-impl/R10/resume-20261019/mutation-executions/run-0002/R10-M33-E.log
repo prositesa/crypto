@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing __
+tests/unit/risk/test_engine_gates.py:219: in test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing
+    assert report.codes == expected
+E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>)
+E     
+E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>
+E     Right contains one more item: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,
+E           <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing
+1 failed in 0.26s

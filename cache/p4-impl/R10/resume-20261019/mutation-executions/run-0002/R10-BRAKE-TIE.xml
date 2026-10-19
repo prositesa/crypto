@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="0.466" timestamp="2026-10-19T16:28:51.064527+00:00" hostname="8b70fe422777"><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate0]" time="0.099" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate1]" time="0.074"><failure message="AssertionError: assert ('0.8', '0.80', '0.9') == ('0.80', '0.8', '0.9')&#10;  &#10;  At index 0 diff: '0.8' != '0.80'&#10;  &#10;  Full diff:&#10;    (&#10;  +     '0.8',&#10;        '0.80',&#10;  -     '0.8',&#10;        '0.9',&#10;    )">tests/unit/risk/test_r10_gate_contracts.py:788: in test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit
+    assert tuple(map(str, first.downward_multipliers)) == tuple(
+E   AssertionError: assert ('0.8', '0.80', '0.9') == ('0.80', '0.8', '0.9')
+E     
+E     At index 0 diff: '0.8' != '0.80'
+E     
+E     Full diff:
+E       (
+E     +     '0.8',
+E           '0.80',
+E     -     '0.8',
+E           '0.9',
+E       )</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors[duplicate0]" time="0.030" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors[duplicate1]" time="0.033" /></testsuite></testsuites>

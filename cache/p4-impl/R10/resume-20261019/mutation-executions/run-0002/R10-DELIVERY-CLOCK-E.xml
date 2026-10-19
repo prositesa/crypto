@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.324" timestamp="2026-10-19T16:27:57.207413+00:00" hostname="8b70fe422777"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock" time="0.024"><failure message="AssertionError: (&lt;RiskCode.DELIVERY_TOO_CLOSE: 'RISK.DELIVERY_TOO_CLOSE'&gt;,)">tests/unit/risk/test_r10_mutation_controls.py:164: in test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock
+    approved_case(changed)
+tests/unit/risk/gate_support.py:51: in approved_case
+    assert report.open, report.codes
+           ^^^^^^^^^^^
+E   AssertionError: (&lt;RiskCode.DELIVERY_TOO_CLOSE: 'RISK.DELIVERY_TOO_CLOSE'&gt;,)</failure></testcase></testsuite></testsuites>

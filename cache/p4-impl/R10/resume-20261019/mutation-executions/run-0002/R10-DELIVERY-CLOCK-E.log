@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock _
+tests/unit/risk/test_r10_mutation_controls.py:164: in test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock
+    approved_case(changed)
+tests/unit/risk/gate_support.py:51: in approved_case
+    assert report.open, report.codes
+           ^^^^^^^^^^^
+E   AssertionError: (<RiskCode.DELIVERY_TOO_CLOSE: 'RISK.DELIVERY_TOO_CLOSE'>,)
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock
+1 failed in 0.36s

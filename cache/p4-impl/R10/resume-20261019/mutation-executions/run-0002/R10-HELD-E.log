@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing __
+tests/unit/risk/test_r10_mutation_controls.py:140: in test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing
+    _refused((case[0], inputs, *case[2:]), (RiskCode.STALE_MARKET_DATA,), prior=prior)
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing
+1 failed in 0.26s

@@ -1,0 +1,12 @@
+.....F.                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff[1000000-False] _
+tests/unit/risk/test_r10_mutation_controls.py:233: in test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff
+    _refused(changed, (RiskCode.SESSION_CLOSED,))
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff[1000000-False]
+1 failed, 6 passed in 0.54s

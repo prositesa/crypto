@@ -1,0 +1,20 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[SBOX_LAST] _
+tests/unit/risk/test_r10_mutation_controls.py:349: in test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot
+    _refused((*case[:5], policy), (RiskCode.GUARD_BLOCKED,))
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+_ test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[CIJ] _
+tests/unit/risk/test_r10_mutation_controls.py:349: in test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot
+    _refused((*case[:5], policy), (RiskCode.GUARD_BLOCKED,))
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[SBOX_LAST]
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[CIJ]
+2 failed in 0.40s

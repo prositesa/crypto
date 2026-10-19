@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim ____
+tests/unit/risk/test_engine_gates.py:154: in test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim
+    assert set(report.codes) == expected
+E   AssertionError: assert {<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>} == {<RiskCode.INVALID_PRICE: 'NTC.INVALID_PRICE'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>}
+E     
+E     Extra items in the right set:
+E     <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>
+E     <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>
+E     <RiskCode.INVALID_PRICE: 'NTC.INVALID_PRICE'>
+E     
+E     Full diff:
+E       {
+E           <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>,
+E     -     <RiskCode.INVALID_PRICE: 'NTC.INVALID_PRICE'>,
+E     -     <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,
+E     -     <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,
+E       }
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim
+1 failed in 0.25s

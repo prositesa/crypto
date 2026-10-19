@@ -1,0 +1,16 @@
+FF........                                                               [100%]
+=================================== FAILURES ===================================
+_ test_quality_age_is_not_the_longer_executable_approval_ttl[-1-False-symbol] __
+tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl
+    assert report.open is allowed
+E   AssertionError: assert True is False
+E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+_ test_quality_age_is_not_the_longer_executable_approval_ttl[-1-False-global] __
+tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl
+    assert report.open is allowed
+E   AssertionError: assert True is False
+E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl[-1-False-symbol]
+FAILED tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl[-1-False-global]
+2 failed, 8 passed in 0.36s

@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract _____
+tests/unit/risk/test_engine_family_gates.py:170: in test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract
+    assert report.codes == (RiskCode.SESSION_CLOSED,)
+E   AssertionError: assert () == (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)
+E     
+E     Right contains one more item: <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,
+E     - )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract
+1 failed in 0.46s

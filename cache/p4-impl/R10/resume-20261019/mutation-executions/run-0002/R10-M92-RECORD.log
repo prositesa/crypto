@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_current_complete_approved_check_record_matches_every_literal_golden_byte _
+tests/unit/risk/test_r10_record_golden.py:57: in test_current_complete_approved_check_record_matches_every_literal_golden_byte
+    assert actual.record_hash == BODY_SHA256
+E   AssertionError: assert '43deb79407631d949e185c5ec3dd302628716c3d853847cfdc1047117182cdfa' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'
+E     
+E     - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011
+E     + 43deb79407631d949e185c5ec3dd302628716c3d853847cfdc1047117182cdfa
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte
+1 failed in 0.32s

@@ -1,0 +1,20 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[SBOX_LAST] _
+tests/unit/risk/test_r10_mutation_controls.py:373: in test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue
+    _refused(foreign_pause, (RiskCode.GUARD_BLOCKED,))
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+_ test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[CIJ] _
+tests/unit/risk/test_r10_mutation_controls.py:373: in test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue
+    _refused(foreign_pause, (RiskCode.GUARD_BLOCKED,))
+tests/unit/risk/test_r10_mutation_controls.py:72: in _refused
+    assert not report.open
+E   AssertionError: assert not True
+E    +  where True = GateReport(codes=(), notes=('guard facts: SIMULATION', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[SBOX_LAST]
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[CIJ]
+2 failed in 0.31s

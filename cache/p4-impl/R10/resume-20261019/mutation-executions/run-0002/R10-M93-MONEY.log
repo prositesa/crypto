@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_current_complete_approved_check_record_matches_every_literal_golden_byte _
+tests/unit/risk/test_r10_record_golden.py:52: in test_current_complete_approved_check_record_matches_every_literal_golden_byte
+    answer = approved_case(case)  # actual gates, evaluator and independent verifier
+             ^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/gate_support.py:54: in approved_case
+    assert answer.verdict.decision in {
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte
+1 failed in 0.22s

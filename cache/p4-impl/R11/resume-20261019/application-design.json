@@ -1,17 +1,466 @@
 {
-  "schema": "r11-application-design-checkpoint-v1",
+  "schema": "r11-application-design-v1",
   "owner": "/root/venues_review",
   "date": "2026-10-19",
-  "status": "READONLY_DESIGN_IN_PROGRESS",
+  "status": "READONLY_DESIGN_READY_FOR_ROOT_REVIEW",
+  "root_checkpoint_supplied": "12337caf",
   "r10_accepted": false,
   "r11_accepted": false,
+  "implementation_started": false,
   "product_edits": 0,
   "test_edits": 0,
   "routine_checks": 0,
-  "scope": ["unchanged authoritative L0 APIs", "collector snapshot/clock/source boundaries", "stored context-to-audit association", "dry-run no id/state", "per-book/scope locks and reservations", "both audit-failure rules", "virtual own history", "venue/aggregate scopes", "A6-A9", "later-phase request066/086/147"],
-  "read_complete": ["src/trader_domain/risk_ports.py"],
-  "read_partial_or_index_only": [".cache/p4-design/PLAN.md", "src/trader_domain/risk_state.py", "src/trader_domain/risk_evaluate.py", "src/trader_domain/risk_replay.py", ".cache/p4-impl/R10/implementation-contract.md", ".cache/p4-impl/R10/gate-integration-map.md", "docs/HANDOFF.md"],
-  "annex_to_read": "docs/spec/decision-quality-requirements-2026-10-19.md",
-  "actual_api_design_question": "RiskState binds book+RiskScope but RiskStore.load/save accepts only book. Bind adapter namespace explicitly by scope; do not invent or silently change L0 signatures.",
-  "next_step": "Resume exact plan/API/annex reads and complete coherent design only after root resumes this task; urgent fullgate-risk-fixture-diagnosis takes priority."
+  "router_operations": 0,
+  "runtime": "Home CCR2116 Linux container; canonical laptop is development/test/sync preservation only.",
+  "scope": "Same existing claim; only application-design.md/.json written. Proposed APIs/files below do not exist merely because this design names them.",
+  "read_scope": "Relevant API bodies and plan/amendment/annex sections, plus whole risk_ports; not a claim of whole-repository source audit.",
+  "source_snapshot_sha256": {
+    ".cache/p4-design/PLAN.md": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+    ".cache/mv-design/PLAN.md": "99521d2a029fb9fa862dc1e9b0a813a5361094e8256125aa0d8d8f318a182089",
+    ".cache/kr-design/PLAN.md": "ca86046416f8085f4cd62b1915a684861c1cada492d2c8a7152e19cf51607506",
+    ".cache/p4-impl/R10/determinism-design.md": "290ecfb25d0529bacf57b0623ede54e0a9908894622bba6bbeeac211f26f268b",
+    ".cache/p4-impl/R10/gate-integration-map.md": "c0debf5a49ca109b1b6820f864459f0917ca9163a15522a6dc14ea6a94b0be7b",
+    "docs/spec/RULES-PRECEDENCE.md": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+    "docs/spec/decision-quality-requirements-2026-10-19.md": "4ea86e339d50a34c7417b8d92de3d415dab20050e8ef13e735f04ae13bd5be36",
+    ".cache/p4-impl/user-improvements-20261019/integration-audit.json": "a895267bea2d3778076886a76d962783f13c4a9bbb08e94e5f5f84b6f9fa3ce2",
+    "src/trader_domain/risk_ports.py": "50b5bb3b2477f30136cc56003bc7783f6d65940fb319e3edecaa3cfdcd0fb9f3",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_inputs.py": "e562925ce7081c93c7a9415ebd698e96c3e2a9aa9195fb1db30fc185e2333857",
+    "src/trader_domain/risk_replay.py": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/guard_wire.py": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44",
+    "src/trader_domain/risk_book.py": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+    "src/trader_domain/risk_verdict.py": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "src/trader_domain/clock.py": "c0fc1e34215effaad3c28deb5d4c74ad58c84f1adb618ded2d994ce83450d200",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "docs/RISK_PORTFOLIO.md": "653cb929474220951819fd19332cbc6c53c69c90b70fbaeea9aa2f42cbbb2617",
+    "docs/GLOSSARY.md": "b0679845f3351138c2e0ae97f60713cb79e56c14a3428a679ea73a92120813f4"
+  },
+  "design_md_sha256": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+  "authoritative_existing_apis": [
+    {
+      "ref": "src/trader_domain/risk_ports.py:87",
+      "symbols": [
+        "AccountReader.account(book,venue)",
+        "InstrumentSource.instrument(key)",
+        "BracketReader.bracket_tables(key)",
+        "FeeSource.fee_rates(key)",
+        "CandleReader.closed_bars/completeness",
+        "DepthSource.depth(key)",
+        "SessionCalendar.segments/as_of_utc_ns",
+        "OutcomeReader.outcomes(book)",
+        "IntegritySource.integrity(key)"
+      ],
+      "preserve": true
+    },
+    {
+      "ref": "src/trader_domain/risk_ports.py:333",
+      "symbols": [
+        "RiskGate.evaluate(intent)",
+        "RiskGate.dry_run(intent)",
+        "RiskGate.recheck(intent,prior)",
+        "RiskGate.feasibility(intent)",
+        "GateAnswer"
+      ],
+      "preserve": true
+    },
+    {
+      "ref": "src/trader_domain/risk_evaluate.py:561",
+      "symbols": [
+        "derive_inputs",
+        "evaluate",
+        "evaluate_gates",
+        "decide",
+        "EvaluationPolicy",
+        "DerivedInputs"
+      ],
+      "preserve": true
+    },
+    {
+      "ref": "src/trader_domain/risk_state.py:360",
+      "symbols": [
+        "RiskState(book,scope)",
+        "evaluate_trips",
+        "resume",
+        "release_daily_latch",
+        "restore_state",
+        "transition_records",
+        "mirror_guard",
+        "record_guard_refusal"
+      ],
+      "preserve": true
+    },
+    {
+      "ref": "src/trader_domain/risk_replay.py:432",
+      "symbols": [
+        "DecisionContext.capture",
+        "DecisionContext.to_bytes",
+        "DecisionContext.from_bytes(expected_context_hash)",
+        "DecisionContext.replay"
+      ],
+      "preserve": "Version1 fresh complete decision scope; old sealed records unchanged."
+    },
+    {
+      "ref": "src/trader_domain/risk_ceilings.py:1010",
+      "symbols": [
+        "PaperAccount",
+        "PaperVenueAccount",
+        "PaperSteps",
+        "paper_guard_snapshot",
+        "paper_guard_facts"
+      ],
+      "preserve": true
+    },
+    {
+      "ref": "src/trader_domain/risk_ports.py:203",
+      "symbols": [
+        "RiskStore",
+        "AuditSink"
+      ],
+      "preserve": "Existing signatures retained; do not claim they already support atomic context/state/reservation commits."
+    }
+  ],
+  "integration_dependencies": [
+    {
+      "id": "R11-I1",
+      "finding": "RiskStore.load/save is book-only while RiskState binds book+scope.",
+      "refs": [
+        "src/trader_domain/risk_ports.py:213",
+        "src/trader_domain/risk_state.py:360"
+      ],
+      "resolution_proposed": "Immutable scope-bound store adapters; explicit repository(book,scope) key; validate on every load.",
+      "implemented": false
+    },
+    {
+      "id": "R11-I2",
+      "finding": "CeilingSource/GuardFactsSource/GuardUnavailable named in A8 are absent current port definitions.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1651",
+        "src/trader_domain/risk_ports.py:82"
+      ],
+      "resolution_proposed": "Additive typed read-only ports/leverage producer contract; later real sbox client; no provenance-setting untyped fake LIVE adapter.",
+      "implemented": false
+    },
+    {
+      "id": "R11-I3",
+      "finding": "H-1 pure risk_reservations.py ledger/virtual transitions absent.",
+      "refs": [
+        ".cache/p4-design/PLAN.md:1573",
+        "src/trader_domain/risk_inputs.py:936"
+      ],
+      "resolution_proposed": "One pure L0 lifecycle shared with future Lab/Paper, thin application shell.",
+      "implemented": false
+    },
+    {
+      "id": "R11-I4",
+      "finding": "Legacy RiskStore/AuditSink lack context association, reservation persistence and atomic batch commit.",
+      "refs": [
+        "src/trader_domain/risk_ports.py:203",
+        "src/trader_domain/risk_ports.py:243",
+        "src/trader_domain/risk_replay.py:438"
+      ],
+      "resolution_proposed": "Additive typed DecisionCommit/DecisionRepository contract and anchored context-to-record index; memory facade cannot claim real durable restoration.",
+      "implemented": false
+    },
+    {
+      "id": "R11-I5",
+      "finding": "VenueId currently has3venues; real runtime VenueRegistry/sbox client and KR extensions not supplied. Aggregate scope enumerates all represented venues.",
+      "refs": [
+        "src/trader_domain/venues.py:86",
+        "src/trader_domain/risk_book.py:267",
+        ".cache/mv-design/PLAN.md:1637"
+      ],
+      "resolution_proposed": "Inject authentic available read bundles; preserve MV14/KR gates/debt, no synthetic zero account.",
+      "implemented": false
+    },
+    {
+      "id": "R11-I6",
+      "finding": "D7version1 full fresh-entry payload cannot represent prior-reuse transcript or missing-model/minimal safety-refusal context.",
+      "refs": [
+        "src/trader_domain/risk_replay.py:414",
+        "src/trader_domain/risk_replay.py:432"
+      ],
+      "resolution_proposed": "Store existing check records honestly for those paths; no invented derived inputs/full-replay claim; additive version only after review.",
+      "implemented": false
+    },
+    {
+      "id": "R11-I7",
+      "finding": "Guard fences skip dispatched reservations, so local dispatched flip can precede coverage in cited guard pending snapshot.",
+      "refs": [
+        "src/trader_domain/risk_evaluate.py:1931",
+        ".cache/p4-design/PLAN.md:1681"
+      ],
+      "resolution_proposed": "Define conservative in-flight coverage/acknowledgement handoff with P5 and guard snapshot. Prove no gap or double credit; do not modify limits/gates to conceal it.",
+      "implemented": false
+    }
+  ],
+  "collector": {
+    "keys": [
+      "RiskBook",
+      "RiskScope",
+      "InstrumentKey(segment,symbol)",
+      "CoinKey",
+      "actual venue pool"
+    ],
+    "coverage": "Candidate plus held/working/UNKNOWN/reserved instruments and all connected venues; unavailable facts explicit.",
+    "clock": "One pinned corrected exchange clock mapping/now after asynchronous reads; retained original source judgments; day priority Binance/Bybit/OKX/Kraken when implemented. No host fallback for risk.",
+    "freshness": "Exact current setting policies; stale/future/unknown never retimed favorable.",
+    "consistency": "Freeze actual immutable snapshots and compare governing producer/repository/head versions. No claim exchanges were observed simultaneously.",
+    "live": "Real sbox source, SHA/consent/sequence/mark/bracket binding; no core offline ceiling fallback.",
+    "permission": "Any positive P5 connected-venue permission fact globally vetoes. Do not manufacture guard exception generation from read timestamp.",
+    "chronology": "Do not normalize bars/event order into altered history; outcome ID conflicts/late unseen/future events are producer faults."
+  },
+  "ordered_protocol": [
+    "Book-wide entry mutex across venues; long collector never holds short audit/repository lock; reductions bypass entry wait.",
+    "Load explicit scope-bound state/reservation/history; validate durable restoration and source identity.",
+    "Prospective pure observation/trip/expiry transitions on copies; StageA from pinned originals; exact pre-decision state.",
+    "Tentative application reservation ID for actual entry only; no entry reservation for protection management; caller owns intent ID.",
+    "L0 evaluate and independent verify on same originals; complete fresh DecisionContext only when actual typed full dependencies exist.",
+    "Shared audit-chain commit lock and expected repository/head/source generations; real transition/check coordinates.",
+    "Atomic logical commit of records/context/index/scenarios/state/reservations/idempotency/outbox; publish only afterward.",
+    "Cancellation before commit has no capability; committed lost response is recovered idempotently once."
+  ],
+  "context_association": {
+    "new_legacy_seal_fields": false,
+    "scope": "Exact complete fresh decision at D7version1.",
+    "must_bind": [
+      "context_hash",
+      "canonical context bytes",
+      "check_record_hash",
+      "record_prev_hash",
+      "record_at_utc_ns",
+      "book",
+      "scope",
+      "intent_id",
+      "complete approval/verdict hashes",
+      "exact pre-state",
+      "inputs/policy/derived originals",
+      "engine version",
+      "immutable source/dependency release identity"
+    ],
+    "anchor": "Independently retained append-only commit index or reviewed additive association record; mutable self-hash lookup insufficient.",
+    "port_cycle": "Do not import risk_replay into risk_ports; carry typed bytes/hash metadata at output port.",
+    "memory": "Atomic in-memory facade, is_durable=False; durable account stays UNRESTORED.",
+    "production": "P5 genuine transaction/journal and original release/dependency retention; no claimed durable implementation.",
+    "recovery": "Verify chain/index/context/state/reservation versions and book/scope. Orphan/ambiguous/mismatched data never authorizes entries. Replay only deserialized stored bytes with external expected hash."
+  },
+  "audit_failure_rules": {
+    "increasing": "Exact audit failure=>SYS.AUDIT_WRITE_FAILED rejected answer, no executable payload/usable reservation; store/engine failures retain appropriate failure. Block/report ENGINE_FAULT; never approved-with-warning.",
+    "reducing": "Return authentic valid reducing verdict despite normal audit failure; attempt EmergencyJournal then count/raise operational fault through separate channel, not an exception that prevents the returned answer. Later merge required by INV20.",
+    "production_emergency_debt": "P5/Security real durable EmergencyJournal, merge and dispatch safety remain unfinished."
+  },
+  "dry_run": {
+    "shared_logic": true,
+    "forbidden_side_effects": [
+      "ID allocator",
+      "audit append",
+      "context blob/index",
+      "scenario store",
+      "state save",
+      "expiry commit",
+      "outcome watermark",
+      "resume consumption",
+      "reservation",
+      "served intent mutation"
+    ],
+    "comparison": "Equal economic decisions/sizing/bindings/reasons at same initial sources; intentional dry flag/reservation/payload omissions imply different hashes.",
+    "feasibility": "Actual instrument minimum/step/notional through same hypothetical path."
+  },
+  "virtual_account": {
+    "source": "One actual own virtual ledger revision projects RiskInputs and complete PaperAccount.",
+    "own_history": [
+      "E_v guard HWM/nav_units",
+      "E_mark RiskState ledger separately",
+      "day/reference plus actual flows",
+      "daily/fast/total latches",
+      "drawdown rest",
+      "pending/in-flight commitments",
+      "settlement X_pos",
+      "isolated margin",
+      "signed fees/funding",
+      "registered own authorities"
+    ],
+    "origin": "paper_guard_snapshot atomically yields facts+GuardOrigin; virtual hash is complete PaperAccount projection, not economic accounts hash.",
+    "allowed_live_crossing": "Optional explicit canary block only; approved ceiling/step mirrors separate, virtual reset history remains own.",
+    "forbidden_live_crossing": [
+      "live latches",
+      "switches",
+      "headroom",
+      "counts",
+      "permission",
+      "consent",
+      "authority registry"
+    ],
+    "a9": "Preserve collateral measurements/E_mark and independent K pool guard charge; dedicated same-coin same-sign allowance not unrelated/hedge cap."
+  },
+  "scope_boundaries": {
+    "entry_lock": "RiskBook, not (book,venue)",
+    "store_key": "(book,RiskScope)",
+    "venue_sizing": "Paying venue E_size/margin only.",
+    "aggregate": "MV14 still required, fresh equity zero for stale venue while retaining actual exposure; estimated equity never causes FLATTEN/TOTAL_LOSS.",
+    "a7": "No resurrected aggregate daily/drawdown/streak/velocity escalation/contagion; total/human/global safety and existing fast scopes preserved.",
+    "kraken": "Four-venue enum/money/source/runtime additions not implemented by R11design."
+  },
+  "new_request_boundaries": [
+    {
+      "ids": [
+        66
+      ],
+      "status": "UNRESOLVED_MISSING_POLICY",
+      "owner_phases": [
+        "P4/MV",
+        "P5",
+        "P11"
+      ],
+      "meaning": "Aggregate OPEN unrealized-loss budget requires explicit governed activation/base/fresh valuation/scope/ordered reduction/release. Distinct from total-loss/canceled aggregate trips; no selected number."
+    },
+    {
+      "ids": [
+        86
+      ],
+      "status": "DISTINCT_COUNT_CONTRACT_REQUIRED",
+      "owner_phases": [
+        "P4/MV",
+        "R11"
+      ],
+      "meaning": "Correlated cluster position COUNT requires grouping/version, pending/reserved/cross-venue identity/equality and races; exposure caps not proof."
+    },
+    {
+      "ids": [
+        95,
+        147
+      ],
+      "status": "ATTRIBUTION_ALLOCATION_DESIGN_UNRESOLVED",
+      "owner_phases": [
+        "P10",
+        "P11",
+        "P14",
+        "P15",
+        "P16"
+      ],
+      "meaning": "m_symbol stays execution-only; ranking/attention versus separate governed bounded factor unresolved, never raw recent PnL/live-risk bypass."
+    },
+    {
+      "ids": [
+        1,
+        15,
+        75
+      ],
+      "status": "BRAIN_PIPELINE_GAP",
+      "owner_phases": [
+        "P9"
+      ],
+      "meaning": "Semantic mandatory adversarial review/dissent/alternative and Portfolio quorum integration needed; R11 cannot manufacture consensus or substitute clip."
+    },
+    {
+      "ids": [
+        98,
+        132,
+        172
+      ],
+      "status": "STRICTER_FUTURE_ADD_ACCEPTANCE",
+      "owner_phases": [
+        "P4",
+        "P11",
+        "P14"
+      ],
+      "meaning": "Preserve strict current3price-geometry checks with equality allowed, no generic fee-inclusive-PnL ban or ordinary-dip close."
+    }
+  ],
+  "proposed_file_ownership": [
+    {
+      "slice": "pure shared contracts/lifecycle",
+      "files": [
+        "src/trader_domain/risk_ports.py",
+        "src/trader_domain/risk_reservations.py"
+      ],
+      "notes": "Additive providers/typed commit and H1; existing evaluation/state/verifier/seals preserved."
+    },
+    {
+      "slice": "thin application and memory facade",
+      "files": [
+        "src/trader/risk/__init__.py",
+        "src/trader/risk/engine.py",
+        "src/trader/risk/inputs.py",
+        "src/trader/risk/portfolio.py",
+        "src/trader/risk/reservations.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "notes": "Planned names only; no implementation now."
+    },
+    {
+      "slice": "focused acceptance and architecture pins",
+      "files": [
+        "tests/unit/risk/test_engine_app.py",
+        "existing exact scope-grant pin test",
+        "existing test_risk_keys.py K8"
+      ],
+      "notes": "Only2R11 class grants, no NET/TRADE/PROC grant or new property file. Extra narrow pure lifecycle/collector test files only if justified."
+    }
+  ],
+  "meaningful_test_controls": [
+    {
+      "area": "concurrency",
+      "positive": "20 individually approved concurrent intents jointly fit exact cap across venues.",
+      "negative": "Remove book lock/ignore reservation; Fraction aggregate oracle must fail. Reduction completes under stalled entry depth."
+    },
+    {
+      "area": "commit/recovery",
+      "positive": "Audit/context association before state/reserve/return; lost response returns once.",
+      "negative": "Failure injected at every write boundary; orphan/corrupt/ambiguous commit cannot execute."
+    },
+    {
+      "area": "audit safety",
+      "positive": "Real reduction survives normal audit failure with emergency attempt/count; entry fails.",
+      "negative": "Widening misclassified reducing, approved-with-warning, thrown exception preventing safety return."
+    },
+    {
+      "area": "stored replay",
+      "positive": "Fresh process only stored bytes/external index hash gives complete original record.",
+      "negative": "Wrong link/prestate/release/coordinates/book/scope/bit/canonical mutation; bomb clock/StageA/latest sources."
+    },
+    {
+      "area": "dry-run",
+      "positive": "Genuinely approved/refused controls match economics with zero writes/IDs.",
+      "negative": "Dry run reserves/advances day/history/resume or stores context/scenario."
+    },
+    {
+      "area": "lifecycle",
+      "positive": "Partial/terminal/expiry/recheck transfers commitment once.",
+      "negative": "Unknown dispatched TTL release; duplicate/out-of-order fill credit; guard pending handoff omission."
+    },
+    {
+      "area": "collector",
+      "positive": "Original judgments, pinned corrected clock and source/segment identities.",
+      "negative": "Future/stale read retiming; source generation change during collection/commit; wrong same-symbol segment."
+    },
+    {
+      "area": "virtual own history",
+      "positive": "Authentic nonlive own-loss/flow/latch/canary producer.",
+      "negative": "Live headroom/latch/origin import; E_v/E_mark mix; fake account hash; collateral sign/hedge error."
+    },
+    {
+      "area": "scope/restoration",
+      "positive": "Scope-bound state and complete explicit accounts; safe reduction.",
+      "negative": "Memory durable claim; scope overwrite; synthetic zero missing venue; estimated-equity flatten; A7 contagion resurrection."
+    },
+    {
+      "area": "architecture/phase",
+      "positive": "Exactly2R11 grants, required config consumers, original gate sequencing.",
+      "negative": "Network/trade imports, broad scanner grant, hidden new threshold or request controller."
+    }
+  ],
+  "implementation_prerequisites": [
+    "Root closes R10 full gate and mutation acceptance; not accepted now.",
+    "Review additive association/index anchoring and repository transaction schema.",
+    "Review missing producer ports plus actual absent registry/sbox runtime dependencies.",
+    "Specify conservative dispatched-guard pending coverage handoff.",
+    "Assign exact H1/app/test file ownership sequentially; no concurrent shared-file edits."
+  ],
+  "next_step": "Root read review only. After R10 acceptance/explicit assignment implement pure lifecycle/contracts with meaningful failing tests, then thin memory application, and later genuine P5 durability/MV14/KR sources under their existing gates."
 }

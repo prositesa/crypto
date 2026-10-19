@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.938" timestamp="2026-10-19T22:56:08.594158+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_reservation_factory" name="test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]" time="0.036"><failure message="AssertionError: (&lt;RiskCode.SYMBOL_NOT_ACTIVE: 'RISK.SYMBOL_NOT_ACTIVE'&gt;,)&#10;assert None is not None">unit = 'linear-contract'
+
+    @pytest.mark.parametrize("unit", ["base", "inverse", "linear-contract"])
+    def test_genuine_family_units_keep_native_quantity_and_independent_initial_margin(
+        unit: str,
+    ) -&gt; None:
+        case = _case(unit=unit)
+        context, answer = _bundle(case)
+        approval = answer.approval
+&gt;       assert approval is not None, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.SYMBOL_NOT_ACTIVE: 'RISK.SYMBOL_NOT_ACTIVE'&gt;,)
+E       assert None is not None
+
+tests\unit\risk\test_reservation_factory.py:235: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_reservation_factory" name="test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size" time="0.171" /><testcase classname="tests.unit.risk.test_reservation_factory" name="test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context" time="0.031"><failure message="AssertionError: assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -&gt; None:
+        context, answer = _bundle(_case(unit="linear-contract"))
+&gt;       assert answer.approval is not None
+E       AssertionError: assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_reservation_factory.py:389: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,31 @@
+F.F                                                                      [100%]
+================================== FAILURES ===================================
+_ test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract] _
+
+unit = 'linear-contract'
+
+    @pytest.mark.parametrize("unit", ["base", "inverse", "linear-contract"])
+    def test_genuine_family_units_keep_native_quantity_and_independent_initial_margin(
+        unit: str,
+    ) -> None:
+        case = _case(unit=unit)
+        context, answer = _bundle(case)
+        approval = answer.approval
+>       assert approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.SYMBOL_NOT_ACTIVE: 'RISK.SYMBOL_NOT_ACTIVE'>,)
+E       assert None is not None
+
+tests\unit\risk\test_reservation_factory.py:235: AssertionError
+_ test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context _
+
+    def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:
+        context, answer = _bundle(_case(unit="linear-contract"))
+>       assert answer.approval is not None
+E       AssertionError: assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_NJ61ZT21R0GPAQ04Y8N35WDY62', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr... (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests\unit\risk\test_reservation_factory.py:389: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]
+FAILED tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context
+2 failed, 1 passed in 0.95s

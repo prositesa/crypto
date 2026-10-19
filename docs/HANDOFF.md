@@ -23,6 +23,31 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Uploaded evidence ZIP 083321 verified and PRESERVED: 588/588 inventory SHA256 matches,
+  0 secret/name-policy hits using the existing synchronizer's assignment-enabled scanner.
+  None of these exact blobs previously existed anywhere in remote sync-state. Imported
+  584 at existing logical .cache/{brain-impl,review-brain,linux-gate,mv-impl}/ paths.
+  Four adhoc/run-0001 and run-0002 log/summary collisions retain both versions using
+  .sync-conflict-<sha256prefix> suffixes; no canonical file was overwritten. Manifest:
+  .cache/reconciliation/evidence-20261019-083321.json. All copies rehashed after writing.
+  This is preservation of historical evidence, not execution of uploaded scripts or a
+  new product acceptance claim. Brain BR-final/run-0002 records GREEN, 17,594 passed per
+  leg with ledger-owned failures/collect entries; summary head is unknown. MV2 run-0005
+  is a focused 867-test pass, followed by lint/format/mypy RED and failed helper runs;
+  MV2 remains partial/unreviewed. R8 full gate remains INCOMPLETE, R9 paused/unverified.
+  Laptop main still needs the reviewed R8 fixes/docs: prepared copy-backup + strict hash/
+  status-checked updater, using normal checkpoint commit, merge saved WIP 6a676d79 FIRST,
+  then merge origin/main, then existing sync_state.py sync (no deploy). Git object-only
+  simulation reconstructs saved WIP from the 5 uploaded edits and proves both merges
+  conflict-free, resulting tree exactly main. No checkout/ref/worktree altered by simulation.
+  Windows PowerShell wrapper has NOT been executed here. User must run it on laptop;
+  it stops if HEAD/branch/staging/changed paths/file hashes differ from audited state.
+  Script delivered as Update-CRYPTO-After-Comparison.ps1; local copy outside source under
+  /workspace/attachments/reconciliation-tools/. Never reset, stash, force, or delete
+  worktrees. After laptop sync, verify main/memory receipt and preserve MV2 in its existing
+  WIP/worktree until explicitly resumed/reviewed. No new development during reconciliation.
+
+
 - Remaining laptop inventory inspected: 111,454 file entries, names/sizes/timestamps ONLY.
   Main .cache has 98,456 entries; _wf 22; .claude 2. Brain .cache has 4,543, lane .cache
   25, review folder 8,402, existing shared memory 4. Main _wf's 22 paths and memory paths

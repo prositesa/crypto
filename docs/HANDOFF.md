@@ -87,8 +87,15 @@ commit. History stays in git; this file says only what is true now.
   before any canonical payload changes. No repeated old tests merely for elapsed time.
 
   Same-memory decision remains binding: actual2Claude files, originalCRYPTO only,
-  ff3dceae published the renewed userdecision.20payload/memory exact at8b6df39a before
-  this new update; fresh checkpoint proof after sync required. Old179audit publication
+  ff3dceae published the renewed userdecision. Fresh26-object proof at maina382ff7a /
+  sync-state12625015 is ALL EXACT, including current3source/HANDOFF/readme, both SAME
+  Claude memory files and selected R10/H1/advice/observer evidence (receipt d3c905cc).
+  Two raw Linux request.json files were excluded ONLY by the token-assignment pattern:
+  proven public Docker ownership UUIDs, no authentication secret. Originals untouched;
+  exact bytes roundtrip-verified in R11resume/h1-history/public-docker-requests-archive.json
+  c92a3f1b (hex recovery because ZIP suffix is excluded), cause receipt7e79395c. No
+  secret-filter change. Publish/verify archive and this updated handoff/memory via
+  existing sync; do not repeat unchanged source tests or the26matrix. Old179audit publication
   discrepancy CLOSED for the single corrected blob atc3d90ba7 (publication-followup).
   R10 final synthesis corrected0c8476c1/830bb953 pins original667source proof separately
   from gate1 finishingHEAD908; no historicalRED relabelled. All179requirements/advice

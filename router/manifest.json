@@ -205,6 +205,50 @@
     "sh",
     "/data/recorder/restart-recorder.sh"
    ]
+  },
+  {
+   "name": "xv_replay_frames",
+   "src": "cache/recorder/xv_replay_frames.json.gz",
+   "dst": "/data/recorder/xv_replay_frames.json.gz",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "-c",
+    "import gzip,hashlib,json,sys; from pathlib import Path; p=Path(sys.argv[1]); assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[2]; b=json.loads(gzip.decompress(p.read_bytes())); assert b['schema']==1; assert set(b['venues'])=={'binance','bybit','okx','kraken'}; print('SELFTEST: PASS xv_replay_frames SHA256/gzip/JSON')",
+    "/data/recorder/xv_replay_frames.json.gz",
+    "dfca72ce17749d046877624c2f3ea9bc73a4a61baacc8e6d1872b5d316ebe172"
+   ],
+   "restart": null
+  },
+  {
+   "name": "xv_replay",
+   "src": "cache/recorder/xv_replay.py",
+   "dst": "/data/recorder/xv_replay.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/xv_replay.py",
+    "--selftest"
+   ],
+   "restart": null
   }
  ],
  "format": 1,

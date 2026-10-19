@@ -1,7 +1,7 @@
 {
   "schema": "r11-next-integration-independent-review-v1",
   "owner": "/root/venues_review",
-  "status": "CONCRETE_DRAFTS_READ_ROOT_DECISIONS_REQUIRED",
+  "status": "CLOSED_PREPARATORY_REVIEW_ROOT_CHOICES_REQUIRED_BEFORE_IMPLEMENTATION",
   "r11_accepted": false,
   "activity": {
     "tracked_edits": 0,
@@ -12,12 +12,12 @@
   },
   "drafts_reviewed": {
     "source-read-contract.json": {
-      "sha256": "f42ba4aeb92133d5ef981bf50f09173175fece11724c4107de70ac250c80700e",
-      "bytes": 27139
+      "sha256": "9625d48dbfa3a4e6a74663356cabaf5b8654ce3763fe9958ecdb326c84ba826e",
+      "bytes": 27834
     },
     "source-read-contract.md": {
-      "sha256": "9a3f33f28cdc3b797e1128aba6959fb1a93b64f01fcb36a9a09dad8dd38aa887",
-      "bytes": 15310
+      "sha256": "b3786af44a939c4d692b08738c20753b500e60b741ecee65878a9a0b46792db1",
+      "bytes": 16320
     },
     "opening-cash-hold-contract.json": {
       "sha256": "59faa65347dc9066f99492100c598e6f344c92365a6be015f74f8ede9bb11899",
@@ -57,12 +57,27 @@
         "Prepare exact all-relevant temporal validity bounds outside lock, preserving each existing inequality, not just verdict TTL. Include source ages, session/preclose/delivery/consent/clock-age+uncertainty/day boundaries.",
         "Existing drift/uncertainty/sample-age limits and source switch/invalidation apply. Suspend/reset/clock-domain uncertainty without coupled invalidation is unsupported, not a host-UTC fallback.",
         "Actual bounded primitive/composition registration and fresh dispatch check remain missing implementation/proofs."
+      ],
+      "adopted_draft_revision": 2,
+      "actual_API_traps": [
+        {
+          "refs": "clock.py:343-372,558-587,658-669",
+          "fact": "OffsetEstimate has no chosen sample anchor; usable_for_signing may be true under NO_TRADE/OFFSET_ALARM. Actual entry health is mandatory."
+        },
+        {
+          "refs": "clock.py:423-469,589-599",
+          "fact": "Estimator is one-owner/not-thread-safe. A tuple of samples or equal offset does not prove selected sample; current wall/mono skew rule and invalidation/resume/source coupling cannot silently disappear."
+        },
+        {
+          "refs": "risk_replay.py:733-798",
+          "fact": "Current pure v2 replays evaluation at captured inputs.now. It does not itself prove later linearization clock/temporal certificate or producer authenticity; no such claim should be added without independently retained actual association."
+        }
       ]
     },
-    "pending": "Source author is preserving first draft and adding root-requested clock amendment; final bytes not reviewed yet."
+    "pending": "Revised source contract f42ba4ae/9a3f33f2 read completely. No factual preparatory blocker; exact producer map export/entry health/complete temporal certificate and actual implementation/proofs remain prerequisites."
   },
   "cash_assessment": {
-    "status": "HONEST_PROPOSAL_SELECTION_AND_COMPATIBILITY_UNSET",
+    "status": "NO_FACTUAL_DRAFT_BLOCKER_BUT_EXPLICIT_ROOT_DESIGN_CHOICES_UNSET",
     "verified_existing_refs": [
       "risk_book.py:1196-1200 and1243-1284: evaluator per-unit leverage1 cost/rounding plus original taker fee; Bybit/OKX only model notional-plus-fee assumption.",
       "risk_verify.py:1186-1234: independent full-quantity expression and distinct MARKET/rounding placement.",
@@ -95,7 +110,8 @@
         "id": "NI_CASH_EPOCH_COVERAGE",
         "decision": "Define repricing/current source-epoch and exactly-once correlated real working-order/available-balance handoff before cash-aware acceptance; aggregate count/facts_seq/dispatched flag are insufficient."
       }
-    ]
+    ],
+    "basis_crosscheck": "Read actual evaluator _pool_cost and independent verifier _pool in full: original MARKET/per-unit vs approved LIMIT/total rounding distinction is real. Existing costs use leverage1 at admission and nonnegative original taker; selected-leverage initial margin is not a substitution. Proposed envelope remains root policy choice, not implemented or a verified venue requirement."
   },
   "meaningful_acceptance_NOT_RUN": [
     "Actual governing publisher wins after depth await or at final CAS barrier; old candidate publishes no artifact; same seq/different favorable values and ABA refuse.",
@@ -110,5 +126,10 @@
     "No product/source/test/doc edits, imports/tests/Docker/Git/sync/router calls or new implementation were made.",
     "All acceptance cases are proposed only; this review grants no runtime, producer authentication, durability, settlement, complete R11 or LIVE authority."
   ],
-  "markdown_sha256": "a87d3c53e5c701c9d49df1758c8e35a4d277ad195cf85ca04d66a413892f40b2"
+  "markdown_sha256": "b0a1fc4818f804af703cbcaa96d1fb14f39c11c683c48c0b51e377930a012a03",
+  "source_review_closed": true,
+  "cash_review_closed": true,
+  "source_implementation_authorized_by_this_review": false,
+  "root_choices_remaining": true,
+  "safest_next_scope": "Root first settles source-map/time certificate and cash basis/schema/activation/prior-origin/epoch choices; then assigns the smallest explicit typed owner/producer integration. Do not start a nominal collector with legacy fallback, unaffiliated caller hash/seq, fabricated balance overlay or unsupported LIVE cost row. No implementation is authorized by this review."
 }

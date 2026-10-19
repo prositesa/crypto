@@ -397,3 +397,15 @@ in the same existing artifact, preserve its original bytes, and do not record un
 20%drawdown/70%confidence/10minute cooldown claims as the user's decisions. Existing
 governed limits, hard vetoes, validation/promotion, secret handling and explicit LIVE
 requirements remain; no claim of guaranteed growth or returns is adopted.
+
+## 2026-10-19 — Reaffirm the same Claude memory when Codex tool paths are visible
+
+User: "ليش تستعمل ملفات .codex ليش مو نفس الذاكره مو قلنا نفس كلاود".
+Keep using the SAME existing Claude project memory in
+`C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/`, including its existing
+`MEMORY.md` index and `project_ai-trader-desktop.md` note, and the canonical project
+`C:/Users/NSDAA/CRYPTO`. Update them in place through the existing synchronizer and
+`sync-state:claude-memory/` mapping. Tool/plugin/application configuration paths under
+`.codex` do not authorize a separate project memory, provider-specific notes, checkout
+or renamed replacement handoff. Do not relocate or delete app-global configuration.
+This reaffirms the existing shared-memory decision and does not cancel ongoing work.

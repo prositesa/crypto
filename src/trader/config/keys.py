@@ -192,6 +192,7 @@ def decimal_key(
     ge: Decimal | None = None,
     gt: Decimal | None = None,
     le: Decimal | None = None,
+    lt: Decimal | None = None,
     cls: KeyClass = KeyClass.H,
 ) -> Key[Decimal]:
     """A strict ``Decimal`` key for money, quantities and hard limits (code rule: never a float).
@@ -207,7 +208,7 @@ def decimal_key(
         annotation=Annotated[
             Decimal,
             BeforeValidator(_decimal_from_text),
-            Field(strict=True, ge=ge, gt=gt, le=le, allow_inf_nan=False),
+            Field(strict=True, ge=ge, gt=gt, le=le, lt=lt, allow_inf_nan=False),
         ],
         type_name="decimal",
         default=with_default(default),
@@ -1379,6 +1380,16 @@ RISK_MAX_NET_EXPOSURE_FRACTION: Final = _exposure_key(
     default="1.0",
     reason="Directional exposure never above equity",
 )
+RISK_MAX_COIN_COLLATERAL_FRACTION: Final = decimal_key(
+    "risk.limits.max_coin_collateral_fraction",
+    default=Decimal("1.0"),
+    source=_labelled(
+        "Plan amendment 9: a separate allowance per coin for COIN-M collateral and same-sign "
+        "additions on that underlying; hedges and other underlyings are exempt"
+    ),
+    gt=_ZERO,
+    le=Decimal(10),
+)
 RISK_MAX_OPEN_RISK_FRACTION: Final = _share_key(
     "risk.limits.max_open_risk_fraction",
     default="0.015",
@@ -1674,6 +1685,7 @@ RISK_LIMIT_KEYS: Final[tuple[AnyKey, ...]] = (
     RISK_MAX_UNDERLYING_NOTIONAL_FRACTION,
     RISK_MAX_GROSS_EXPOSURE_FRACTION,
     RISK_MAX_NET_EXPOSURE_FRACTION,
+    RISK_MAX_COIN_COLLATERAL_FRACTION,
     RISK_MAX_OPEN_RISK_FRACTION,
     RISK_MAX_CLUSTER_RISK_FRACTION,
     RISK_MAX_SECTOR_RISK_FRACTION,
@@ -2047,9 +2059,34 @@ EXEC_INTENT_TTL_S: Final = _positive_int_key(
     ),
 )
 
+RISK_GUARD_FACTS_MAX_AGE_MS: Final = _positive_int_key(
+    "risk.guard.facts_max_age_ms",
+    default=3000,
+    reason="Plan amendment 8: the oldest guard snapshot an entry may cite",
+)
+RISK_GUARD_FENCE_MARGIN: Final = decimal_key(
+    "risk.guard.fence_margin",
+    default=Decimal("0.02"),
+    source=_labelled("Plan amendment 8: the discount applied to every guard headroom figure"),
+    ge=_ZERO,
+    lt=_ONE,
+)
+RISK_GUARD_AUTHORITY_MARGIN_MS: Final = int_key(
+    "risk.guard.authority_margin_ms",
+    default=2000,
+    source=_labelled("Plan amendment 8: stop relying on an authority this long before expiry"),
+    ge=0,
+)
+RISK_GUARD_KEYS: Final[tuple[AnyKey, ...]] = (
+    RISK_GUARD_FACTS_MAX_AGE_MS,
+    RISK_GUARD_FENCE_MARGIN,
+    RISK_GUARD_AUTHORITY_MARGIN_MS,
+)
+
 PHASE_4_KEYS: Final[tuple[AnyKey, ...]] = (
     *RISK_LIMIT_KEYS,
     *RISK_INV_KEYS,
+    *RISK_GUARD_KEYS,
     PAPER_STARTING_EQUITY_USD,
     PAPER_FEE_TAKER_RATE,
     PAPER_FEE_MAKER_RATE,

@@ -22,6 +22,8 @@ ENGINE_TESTS = [
     "tests/unit/risk/test_families.py", "tests/unit/risk/test_verify_independence.py",
     "tests/unit/risk/test_engine_book_caps.py", "tests/unit/risk/test_engine_budget_caps.py",
     "tests/unit/risk/test_engine_execution_caps.py",
+    "tests/unit/risk/test_engine_budget_controls.py", "tests/unit/risk/test_engine_boundaries.py",
+    "tests/unit/risk/test_engine_mutation_guards.py", "tests/unit/risk/test_engine_final_controls.py",
 ]
 FENCE_TESTS = ["tests/unit/risk/test_ceilings.py"]
 RULES = "tests/unit/risk/test_engine_rules.py"
@@ -30,6 +32,10 @@ INDEPENDENT = "tests/unit/risk/test_verify_independence.py"
 BOOK_CAPS = "tests/unit/risk/test_engine_book_caps.py"
 BUDGET_CAPS = "tests/unit/risk/test_engine_budget_caps.py"
 EXECUTION_CAPS = "tests/unit/risk/test_engine_execution_caps.py"
+BUDGET_CONTROLS = "tests/unit/risk/test_engine_budget_controls.py"
+BOUNDARIES = "tests/unit/risk/test_engine_boundaries.py"
+GUARD_CONTROLS = "tests/unit/risk/test_engine_mutation_guards.py"
+FINAL_CONTROLS = "tests/unit/risk/test_engine_final_controls.py"
 
 
 def sha(data: bytes) -> str:
@@ -284,19 +290,28 @@ def build(snapshot: Path) -> dict:
                 item["tests"] = [RULES + "::test_binding_notional_caps_clip_before_independent_verification"]
             elif label == "collateral":
                 item["tests"] = [FAMILY]
-            elif label == "kelly":
-                item["tests"] = [RULES, "tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start"]
+            elif label in {"hard-risk", "working-risk", "kelly", "reentry-risk", "reentry-quantity"}:
+                item["tests"] = [BUDGET_CONTROLS]
             elif label.startswith("guard-") or label == "canary-count":
-                item["tests"] = FENCE_TESTS
+                item["tests"] = [*FENCE_TESTS, GUARD_CONTROLS]
             else:
                 item["tests"] = [RULES, BUDGET_CAPS]
-        elif ident.startswith("R9-M02-") and path == BOOK:
-            item["tests"] = ["tests/unit/risk/test_book.py", BOOK_CAPS]
+        elif ident.startswith("R9-M02-"):
+            index = int(ident.removeprefix("R9-M02-"))
+            if index == 51:
+                item["tests"] = [BOUNDARIES + "::test_quantity_search_never_revisits_a_candidate_at_one_leverage"]
+            elif index in {1, 2, 31}:
+                item["tests"] = [BUDGET_CONTROLS]
+            elif index in {*range(22, 29), *range(46, 50), *range(62, 70)}:
+                item["tests"] = [GUARD_CONTROLS, *FENCE_TESTS]
+            elif path == BOOK:
+                item["tests"] = ["tests/unit/risk/test_book.py", BOOK_CAPS, BOUNDARIES]
+            else:
+                item["tests"] = [BOUNDARIES, RULES, FAMILY]
         elif ident == "R9-M03-entry":
             item["tests"] = [RULES + "::test_indep01_a_double_sizing_defect_is_caught_before_approval"]
         elif ident == "R9-M03-management":
-            item["tests"] = [RULES, INDEPENDENT]
-            item["coverage_note"] = "A management injected-producer-defect control is needed if these focused tests survive."
+            item["tests"] = [FINAL_CONTROLS + "::test_management_verifier_catches_an_injected_producer_that_forgets_a_brake"]
         elif ident == "R9-M04":
             item["tests"] = [BOOK_CAPS, EXECUTION_CAPS]
         elif ident == "R9-M05":
@@ -305,7 +320,9 @@ def build(snapshot: Path) -> dict:
             item["tests"] = ["tests/unit/risk/test_book.py"]
         elif ident == "R9-M14":
             item["tests"] = [RULES + "::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer", BUDGET_CAPS]
-        elif ident in {"R9-M15", "R9-M44", "R9-ADD-whole-risk"} or ident.startswith("R9-A9-"):
+        elif ident == "R9-M44":
+            item["tests"] = [FINAL_CONTROLS]
+        elif ident in {"R9-M15", "R9-ADD-whole-risk"} or ident.startswith("R9-A9-"):
             item["tests"] = [FAMILY]
         elif ident == "R9-M16":
             item["tests"] = [RULES, EXECUTION_CAPS]

@@ -1,0 +1,113 @@
+{
+  "status": "FOUR_CHANGED_TESTS_STATIC_SCOPE_ONLY",
+  "before_format": {
+    "tests/unit/risk/test_owned_clock_source.py": "4b2d7321e8b96cee5e7228db51f67d30772ace54178b2c896dc13b2c05e4b726",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "format": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "tests/unit/risk/test_owned_clock_source.py",
+      "tests/unit/risk/test_memory_store.py",
+      "tests/unit/risk/test_cash_memory.py",
+      "tests/unit/risk/test_memory_publication_capture.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted, 3 files left unchanged\n",
+    "stderr": "",
+    "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-format.stdout.txt",
+    "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-format.stderr.txt"
+  },
+  "after_format": {
+    "tests/unit/risk/test_owned_clock_source.py": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "after_checks": {
+    "tests/unit/risk/test_owned_clock_source.py": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "stable_during_checks": true,
+  "all_three_pass": true,
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-0.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-0.stderr.txt"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-1.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-1.stderr.txt"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-2.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z-2.stderr.txt"
+    }
+  ],
+  "mypy_scope": "strict --follow-imports=silent --no-incremental for four explicit files; imported types retained, independent imported bodies not diagnosed; not whole test graph clean",
+  "inherited_factory_findings": "first unfiltered actual six findings at250/254/291/328/405 nullable Decimal Fraction and532 intentional bytearray, unchanged factory d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30 preserved in first receipt a397adf1",
+  "product_runtime_calls": 0,
+  "tests_executed": 0
+}

@@ -1,0 +1,25 @@
+{
+  "utc": "2026-10-19T23:56:34.327873+00:00",
+  "scope": "Root FULL new source/test and eight old fixture constructor/config-helper deltas reviewed; no runtime yet",
+  "expected": {
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_owned_clock_source.py": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "canonical": 921,
+  "baseline919_only_exact_memory_and3fixture_changes": true,
+  "new_paths": [
+    "src/trader/risk/clock_source.py",
+    "tests/unit/risk/test_owned_clock_source.py"
+  ],
+  "whole_clock_file_all69functions_unchanged": true,
+  "canonical_freeze_before_first_windows": "a535f1959c9ff8ed1b8739f08751efbab77bc288d8df3dc6530eea7d54de986f",
+  "windows_plan": "Newownedmodule+oldmemory54selected+cash23+capture18; exactoldknownProactordebt1actuallydeselected/recorded, no PASScredit",
+  "linux_plan": "Same+exactolddebt=all55memory+3architecture; exactactualXMLcollections/origins/pins/ownedcleanup/all921freeze verified by separate reader",
+  "limits": "Internal ownedclock/controller prerequisite only; no actualruntime allwriterclosure/currentENTRY/finalnativeclock/complete69/preludes/virtualledger/qualityUTC/durability/fullR11",
+  "phase_acceptance": false
+}

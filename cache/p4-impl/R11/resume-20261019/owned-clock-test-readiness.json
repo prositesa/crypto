@@ -1,0 +1,407 @@
+{
+  "status": "FROZEN_READY_FOR_ROOT_FIRST_RUNTIME_NOT_EXECUTED_HERE",
+  "files": [
+    {
+      "path": "tests/unit/risk/test_owned_clock_source.py",
+      "sha256": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+      "bytes": 37826,
+      "lines": 1012,
+      "module_test_functions": 27,
+      "first_sha256": "6121ee46c1363800feb793a00f7a6bd3c9a07253c6638e8775cc8bdc980f5109",
+      "first_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_owned_clock_source-first-6121ee46c136.py",
+      "frozen_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_owned_clock_source-frozen-d79a829afcc2.py"
+    },
+    {
+      "path": "tests/unit/risk/test_memory_store.py",
+      "sha256": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+      "bytes": 37470,
+      "lines": 951,
+      "module_test_functions": 32,
+      "first_sha256": "bbeddb814aaf833efb09be860071013587494e2b018984fafba15745f94a4f04",
+      "first_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_memory_store-first-bbeddb814aaf.py",
+      "frozen_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_memory_store-frozen-f58aeaae2a42.py"
+    },
+    {
+      "path": "tests/unit/risk/test_cash_memory.py",
+      "sha256": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+      "bytes": 24163,
+      "lines": 588,
+      "module_test_functions": 15,
+      "first_sha256": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+      "first_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_cash_memory-first-bc4bbb19ea69.py",
+      "frozen_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_cash_memory-frozen-bc4bbb19ea69.py"
+    },
+    {
+      "path": "tests/unit/risk/test_memory_publication_capture.py",
+      "sha256": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+      "bytes": 12923,
+      "lines": 359,
+      "module_test_functions": 7,
+      "first_sha256": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+      "first_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_memory_publication_capture-first-38951adebde8.py",
+      "frozen_history": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\test_memory_publication_capture-frozen-38951adebde8.py"
+    }
+  ],
+  "source_pins": {
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+  },
+  "constructor_migration_static_proof": [
+    {
+      "path": "tests/unit/risk/test_memory_store.py",
+      "before_sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+      "existing_top_level_definition_count": 43,
+      "all_existing_definitions_unchanged_except_config_keywords": true,
+      "repository_constructor_count": 6,
+      "all_have_required_config": true,
+      "definitions": [
+        {
+          "name": "_ForgedJsonKey",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_case",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_repo",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_snapshot",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_unit",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_close_case",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_close",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_native_ledger",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_ordinary",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_real_rejected_nondry_answer_commits_without_inventing_a_hold",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_actual_approved_dry_run_cannot_publish_any_component",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_real_protection_widening_requires_context_but_never_an_entry_spec",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_executable_increase_cannot_ignore_native_pending_or_conflict_hold",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_executable_increase_refuses_nonterminating_native_projection",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_nonentry_answer_cannot_attach_even_a_valid_entry_spec",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_entry_payload_cannot_omit_its_reservation_spec",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_original_request_retry_precedes_stale_cas_and_never_renews_result",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_valid_changed_content_under_same_deterministic_key_is_direct_conflict",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_public_wire_copy_rejects_strenum_json_key_normalization",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_self_consistent_genuine_context_for_wrong_local_state_is_refused",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_full_base_reservations_are_bound_without_omitting_undispatched_hold",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_arbitrary_ledger_overwrite_is_not_a_reserve_transition",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_scope_updates_have_matching_records_and_preserve_sibling_history",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_fraction_events_and_conflict_witnesses_are_detached_without_rounding",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_original_forged_fraction_is_refused_before_any_normalizing_clone",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_ordinary_minimal_answer_cannot_belong_to_another_intent",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_failure_in_return_copy_before_publication_leaves_every_component_unchanged",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_lost_response_after_actual_publication_recovers_exactly_one_original_commit",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_valid_shape_wrong_independent_context_reference_cannot_publish",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_memory_status_is_honest_and_book_queries_require_the_actual_enum",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_fee_boundary_case",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_fee_boundary_unit",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_real_sequential_boundary_publishes_typed_decimal_utilization",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal",
+          "same_after_only_clock_config_keyword_removal": true
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_cash_memory.py",
+      "before_sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+      "existing_top_level_definition_count": 19,
+      "all_existing_definitions_unchanged_except_config_keywords": true,
+      "repository_constructor_count": 1,
+      "all_have_required_config": true,
+      "definitions": [
+        {
+          "name": "_cash",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_unchanged",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_first_receipt",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_real_750_legacy_approval_is_cash_refused_without_any_publication",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_two_nonzero_fees_equality_installs_cash_context_and_ledger_once",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_former_both_nonzero_tiny_positive_is_honestly_now_cash_refused",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_positive_seed_with_complete_truthful_projection_cannot_invent_owner_proof",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_duplicate_ignores_stale_or_corrupted_candidate_cash_and_never_charges_twice",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_cash_evidence_and_views_never_alias_private_owner_budget",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_minimal_exit_with_uncovered_nonterminating_seed_collects_no_cash",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_prepared_decision_gains_no_cash_flag_field_or_alternate_commit",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_prepared_cash_refusal_loses_to_same_original_concurrent_commit",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_cash_preparation_respects_shared_head_cas_after_other_book_commits",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_every_novel_entry_derives_cash_from_owned_bytes_and_exact_three_anchors",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_mixed_pool_case",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_other_pool_is_not_charged_but_its_positive_epoch_is_still_required",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash",
+          "same_after_only_clock_config_keyword_removal": true
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_memory_publication_capture.py",
+      "before_sha256": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+      "existing_top_level_definition_count": 10,
+      "all_existing_definitions_unchanged_except_config_keywords": true,
+      "repository_constructor_count": 1,
+      "all_have_required_config": true,
+      "definitions": [
+        {
+          "name": "ObservedPublication",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_operation",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "_committed",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_all_four_initial_observations_wait_on_same_real_publication_lock",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_capture_after_genuine_competing_publication_uses_that_actual_new_root",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_copy_finishing_after_later_commit_still_describes_its_captured_historical_root",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_heavy_real_operations_run_after_capture_release_and_allow_nested_reads",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_actual_cas_after_unlocked_prepare_retains_stale_and_exact_duplicate_rules",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_captured_results_remain_detached_and_duplicate_never_prepares_again",
+          "same_after_only_clock_config_keyword_removal": true
+        },
+        {
+          "name": "test_minimal_genuine_reduction_needs_no_entry_lease_or_cash_factory",
+          "same_after_only_clock_config_keyword_removal": true
+        }
+      ]
+    }
+  ],
+  "total_old_constructor_calls": 8,
+  "first_to_final_display_diff": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-first-to-frozen-display.diff",
+    "sha256": "7c9df0ae173318083dc1723ad4f5de69d7a64504d5ee6a3f9b7d3871e1289160"
+  },
+  "first_syntax_valid_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-history\\first-syntax-valid-manifest.json",
+  "final_statics": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-closed-20261019T235515640184Z.json",
+    "sha256": "9c086544790cd2cf94664fcc0e427ba1e2c64d26fee8f4f000b17d4bc58ab260",
+    "all_three_pass": true,
+    "mypy_scope": "four changed explicit testfiles, --strict --follow-imports=silent --no-incremental; not whole test graph clean"
+  },
+  "preserved_actual_static_attempts": [
+    "owned-clock-test-statics-first-20261019T235255577286Z.json",
+    "owned-clock-test-statics-final-20261019T235410677307Z.json"
+  ],
+  "inherited_unowned_factory_debt": {
+    "path": "tests/unit/risk/test_reservation_factory.py",
+    "sha256": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+    "findings": [
+      "250 Fraction(Decimal|None)",
+      "254 Fraction(Decimal|None)",
+      "291 Fraction(Decimal|None)",
+      "328 Fraction(Decimal|None)",
+      "405 Fraction(Decimal|None)",
+      "532 intentional bytearray argument versus bytes"
+    ],
+    "status": "FIRST_ACTUAL_UNFILTERED_MYPY_RED_UNCHANGED_NOT_FIXED_NOT_WHOLE_GRAPH_GREEN"
+  },
+  "runtime_tests_executed_here": 0,
+  "product_fixture_calls_here": 0,
+  "windows_known_debt": "root will explicitly account for exact existing test_memory_store::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection; Linux must include it",
+  "scope_limits": [
+    "internal captured-budget/source root component only",
+    "no actual ClockSync/Hub/adapter/admin closure",
+    "no current ENTRY/dispatch or durable authority",
+    "no full69/P01-P18 coordinator or clock-source authentication"
+  ]
+}

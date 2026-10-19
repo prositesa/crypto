@@ -1,0 +1,316 @@
+# Normalized text display only; raw first/final byte hashes are authoritative.
+--- C:\Users\NSDAA\CRYPTO\.cache\p4-impl\R11\resume-20261019\owned-clock-test-history\test_owned_clock_source-first-6121ee46c136.py
++++ tests/unit/risk/test_owned_clock_source.py
+@@ -11,7 +11,7 @@
+ from datetime import datetime
+ from fractions import Fraction
+ from threading import Event, Lock, get_ident
+-from typing import Any, cast
++from typing import TYPE_CHECKING, Any, cast
+ 
+ import pytest
+ 
+@@ -28,6 +28,7 @@
+ )
+ from trader.risk.memory_store import Committed, InvalidCommit, MemoryRiskRepository, Stale
+ from trader_domain.clock import (
++    ClockOffsetEstimator,
+     ClockOffsetPolicy,
+     OffsetReason,
+     OffsetSample,
+@@ -35,8 +36,11 @@
+     TimeSourceError,
+ )
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.risk_reservations import empty_ledger
++from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+ from trader_domain.venues import VenueId
++
++if TYPE_CHECKING:
++    from trader_domain.risk_state import RiskState
+ 
+ UTC = 1_700_000_000_000_000_000
+ MONO = 1_000_000_000
+@@ -79,7 +83,7 @@
+ class Checkpoint:
+     """One genuine await suspension, with no scheduler, sleep or sockets."""
+ 
+-    def __await__(self) -> Generator[object, None, None]:
++    def __await__(self) -> Generator[object]:
+         yield MARKER
+ 
+ 
+@@ -139,6 +143,8 @@
+     clock: ControlledClock, source: ControlledSource, *, two_books: bool = False
+ ) -> tuple[MemoryRiskRepository, FamilyCase]:
+     case = _case()
++    states: tuple[RiskState, ...]
++    ledgers: tuple[ReservationLedger, ...]
+     if two_books:
+         other = _close_case(RiskBook.BACKTEST)
+         states = (case[3], other[3])
+@@ -193,7 +199,9 @@
+ 
+ 
+ def _off_lock(actual: Lock) -> None:
+-    assert actual.acquire(blocking=False), "provider/model/copy operation ran under publication lock"
++    assert actual.acquire(blocking=False), (
++        "provider/model/copy operation ran under publication lock"
++    )
+     actual.release()
+ 
+ 
+@@ -269,13 +277,16 @@
+         actual.__dict__["degraded_fraction"] = Fraction(7, 10)
+     else:
+         actual.__dict__["sample_count"] = 2.0
++
++    def operation() -> object:
++        if boundary == "config":
++            return _config(clock, source, actual)
++        if boundary == "repository":
++            return MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
++        return ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)
++
+     with pytest.raises((ValueError, TypeError)):
+-        if boundary == "config":
+-            _config(clock, source, actual)
+-        elif boundary == "repository":
+-            MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+-        else:
+-            ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)
++        operation()
+     assert source.calls == 0
+     assert clock.trace == []
+ 
+@@ -309,7 +320,8 @@
+     object.__delattr__(config, field)
+     with pytest.raises((ValueError, TypeError)):
+         MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+-    assert clock.trace == [] and source.calls == 0
++    assert clock.trace == []
++    assert source.calls == 0
+ 
+ 
+ @pytest.mark.parametrize("field", ["clock", "time_source"])
+@@ -320,7 +332,8 @@
+     object.__setattr__(config, field, object())
+     with pytest.raises((ValueError, TypeError)):
+         MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+-    assert clock.trace == [] and source.calls == 0
++    assert clock.trace == []
++    assert source.calls == 0
+ 
+ 
+ @pytest.mark.parametrize("rtt", [0, 3, 4])
+@@ -340,7 +353,11 @@
+     assert repo._capture_root() is not before
+     assert source.calls == 1
+     assert clock.trace == [
+-        ("M", MONO), ("U", UTC), ("source", None), ("U", UTC + rtt), ("M", MONO + rtt)
++        ("M", MONO),
++        ("U", UTC),
++        ("source", None),
++        ("U", UTC + rtt),
++        ("M", MONO + rtt),
+     ]
+     with pytest.raises(TypeError):
+         cast("Any", repo.clock_source().probe_once)(sample=result.sample)
+@@ -388,8 +405,14 @@
+ @pytest.mark.parametrize(
+     "attack",
+     [
+-        "caller-policy", "config-policy", "capture-policy", "capture-sample", "installed-sample",
+-        "installed-view-policy", "installed-view-sample", "invalidation-policy",
++        "caller-policy",
++        "config-policy",
++        "capture-policy",
++        "capture-sample",
++        "installed-sample",
++        "installed-view-policy",
++        "installed-view-sample",
++        "invalidation-policy",
+     ],
+ )
+ def test_caller_and_each_outward_graph_are_detached_from_private_clock(attack: str) -> None:
+@@ -454,7 +477,8 @@
+     clock = ControlledClock()
+     source = ControlledSource(clock)
+     config = _config(clock, source)
+-    actual_constructor = memory_store.ClockOffsetEstimator
++    actual_constructor = vars(memory_store)["ClockOffsetEstimator"]
++    assert actual_constructor is ClockOffsetEstimator
+     constructed: list[Any] = []
+ 
+     def constructing(*args: Any, **kwargs: Any) -> Any:
+@@ -465,7 +489,8 @@
+     monkeypatch.setattr(memory_store, "ClockOffsetEstimator", constructing)
+     first = MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+     second = MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+-    assert len(constructed) == 2 and constructed[0] is not constructed[1]
++    assert len(constructed) == 2
++    assert constructed[0] is not constructed[1]
+     installed = _install(first)
+     held = first.clock_source().capture()
+     assert constructed[0].samples == constructed[1].samples == ()
+@@ -493,11 +518,14 @@
+     else:
+         object.__setattr__(sample, "anchor_mono_ns", True)
+     before = repo.clock_source().capture()
++
++    def operation() -> ClockInstallStale | ClockProbeInstalled:
++        if kind == "stale-sample":
++            return ClockInstallStale(sample=sample)
++        return ClockProbeInstalled(sample=sample, view=view)
++
+     with pytest.raises((ValueError, TypeError)):
+-        if kind == "stale-sample":
+-            ClockInstallStale(sample=sample)
+-        else:
+-            ClockProbeInstalled(sample=sample, view=view)
++        operation()
+     assert repo.clock_source().capture() == before
+ 
+ 
+@@ -538,9 +566,11 @@
+         result_estimate = controller.estimate()
+         clock.guard = None
+         assert result_estimate == expected
+-    assert changed and invalidation is not None
++    assert changed
++    assert invalidation is not None
+     assert controller.capture() == invalidation
+-    assert invalidation.snapshot.invalidated and invalidation.snapshot.samples == ()
++    assert invalidation.snapshot.invalidated
++    assert invalidation.snapshot.samples == ()
+     assert source.calls == 1
+ 
+ 
+@@ -603,7 +633,8 @@
+                 repo.clock_source().invalidate()
+             winner_root, financial = repo._capture_root(), _projection(repo)
+             snapshot = repo.read(case[0].book)
+-            assert snapshot is not None and snapshot.stamp == unit.expected
++            assert snapshot is not None
++            assert snapshot.stamp == unit.expected
+             winner_clock = repo.clock_source().capture()
+         finally:
+             release.set()
+@@ -629,7 +660,8 @@
+         clock.forbid = source.forbid = True
+         invalidated = repo.clock_source().invalidate()
+         root = repo._capture_root()
+-        assert invalidated.snapshot.invalidated and invalidated.snapshot.samples == ()
++        assert invalidated.snapshot.invalidated
++        assert invalidated.snapshot.samples == ()
+         clock.forbid = source.forbid = False
+         result = _finish(coroutine)
+         assert isinstance(result, ClockInstallStale)
+@@ -654,14 +686,16 @@
+         try:
+             assert observed.attempted.wait(WAIT)
+             winner = repo.commit(unit)
+-            assert isinstance(winner, Committed) and not winner.duplicate
++            assert isinstance(winner, Committed)
++            assert not winner.duplicate
+             latest, financial = repo._capture_root(), _projection(repo)
+         finally:
+             gate.set()
+         result = future.result(timeout=WAIT)
+     root = repo._capture_root()
+     assert root is not latest
+-    assert result.snapshot.invalidated and result.snapshot.samples == ()
++    assert result.snapshot.invalidated
++    assert result.snapshot.samples == ()
+     assert repo.clock_source().capture() == result
+     assert _projection(repo) == financial
+     for field in ("head", "books", "receipts", "contexts", "records"):
+@@ -732,7 +766,9 @@
+     repo, case = _financial(clock, source)
+     unit = _unit(repo, case)
+     coroutine = repo.clock_source().probe_once()
+-    error = CancelledError("actual await cancelled") if mode == "cancel" else TimeSourceError("down")
++    error = (
++        CancelledError("actual await cancelled") if mode == "cancel" else TimeSourceError("down")
++    )
+     try:
+         assert coroutine.send(None) is MARKER
+         if competing == "invalidate":
+@@ -812,9 +848,7 @@
+     root = repo._capture_root()
+     actual = repo._publication
+     error = RuntimeError("actual public result construction failed")
+-    original = (
+-        memory_store.ClockProbeInstalled if returned == "installed" else memory_store.ClockInstallStale
+-    )
++    original = ClockProbeInstalled if returned == "installed" else ClockInstallStale
+     reached: list[object] = []
+ 
+     def constructing(*args: Any, **kwargs: Any) -> Any:
+@@ -825,6 +859,7 @@
+         raise error
+ 
+     name = "ClockProbeInstalled" if returned == "installed" else "ClockInstallStale"
++    assert getattr(memory_store, name) is original
+     monkeypatch.setattr(memory_store, name, constructing)
+     coroutine = repo.clock_source().probe_once()
+     try:
+@@ -896,7 +931,8 @@
+ 
+     def shell(*args: Any, **kwargs: Any) -> Any:
+         assert actual.locked(), "invalidation must use latest references inside same lock"
+-        assert len(args) == 6 and not kwargs
++        assert len(args) == 6
++        assert not kwargs
+         for index, field in enumerate(("head", "books", "receipts", "contexts", "records")):
+             assert args[index] is getattr(latest, field)
+         if failure:
+@@ -916,8 +952,10 @@
+         assert not shells
+     else:
+         view = repo.clock_source().invalidate()
+-        assert view.snapshot.invalidated and view.snapshot.samples == ()
+-        assert len(shells) == 1 and repo._capture_root() is shells[0]
++        assert view.snapshot.invalidated
++        assert view.snapshot.samples == ()
++        assert len(shells) == 1
++        assert repo._capture_root() is shells[0]
+     assert policy_copies > 0
+     assert _projection(repo) == financial
+     assert source.calls == 0
+@@ -938,7 +976,8 @@
+     with monkeypatch.context() as patch:
+         patch.setattr(MemoryRiskRepository, "_prepare", staticmethod(_bomb))
+         duplicate = repo.commit(unit)
+-    assert isinstance(duplicate, Committed) and duplicate.duplicate
++    assert isinstance(duplicate, Committed)
++    assert duplicate.duplicate
+     assert duplicate.receipt == original.receipt
+     assert repo._capture_root() is root
+     assert source.calls == 0
+@@ -960,8 +999,10 @@
+         monkeypatch.setattr(closing, "admission", _bomb)
+         monkeypatch.setattr(memory_store, "opening_cash_requirement_from_context", _bomb)
+         result = closing.commit(close_unit)
+-        assert isinstance(result, Committed) and not result.duplicate
+-        assert result.receipt.context is None and result.receipt.cash is None
++        assert isinstance(result, Committed)
++        assert not result.duplicate
++        assert result.receipt.context is None
++        assert result.receipt.cash is None
+         assert closing.clock_source().capture().snapshot.samples == ()
+         winner = closing._capture_root()
+         close_clock.forbid = close_source.forbid = False
+--- C:\Users\NSDAA\CRYPTO\.cache\p4-impl\R11\resume-20261019\owned-clock-test-history\test_memory_store-first-bbeddb814aaf.py
++++ tests/unit/risk/test_memory_store.py
+@@ -817,7 +817,9 @@
+     )  # schema-valid, unsupported memory authority
+     with pytest.raises(InvalidCommit, match="restored durable baseline"):
+         MemoryRiskRepository(
+-            states=(unsupported,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
++            states=(unsupported,),
++            ledgers=(empty_ledger(case[0].book),),
++            clock_config=_clock_config(),
+         )
+     with pytest.raises(InvalidCommit, match="exact RiskBook"):
+         repo.read(cast("RiskBook", "PAPER"))

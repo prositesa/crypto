@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent.parent
 SCRIPT = HERE / "restart-recorder.sh"
 START = HERE / "start-recorder.sh"
 DATA = Path("/data")
-VENUES = ("binance", "bybit", "okx", "kraken")
+VENUES = ("binance", "bybit", "okx", "kraken-btc-eth", "kraken-other")
 
 # Like tape_recorder.py take_lock(): the lock opened "a", flock, then truncated and "<pid>\\n".
 FAKE_RECORDER = """
@@ -42,9 +42,13 @@ time.sleep(300)
 # Like xv_tops.py: one process per venue, its own lock opened "a", flock, then "<pid>\\n".
 FAKE_XV = """
 import fcntl, os, sys, time
-assert sys.argv[1] == "--venue" and len(sys.argv) == 3, sys.argv
+assert sys.argv[1] in ("--venue", "--worker") and len(sys.argv) == 3, sys.argv
 venue = sys.argv[2]
 os.makedirs("/data/tape", exist_ok=True)
+if venue.startswith("kraken-"):
+    assert sys.argv[1] == "--worker"
+    gate = open("/data/tape/.xv-kraken.lock", "a")
+    fcntl.flock(gate, fcntl.LOCK_SH | fcntl.LOCK_NB)
 lock = open(f"/data/tape/.xv-{venue}.lock", "a")
 try:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -106,12 +110,12 @@ class ScriptText(unittest.TestCase):
     def test_the_locks_and_programs_match_start_recorder(self):
         start = START.read_text()
         body = SCRIPT.read_text()
-        self.assertIn('XV_VENUES="binance bybit okx kraken"', body)
-        self.assertIn("for v in binance bybit okx kraken; do", start)
+        self.assertIn('XV_VENUES="binance bybit okx kraken-btc-eth kraken-other"', body)
+        self.assertIn("for v in binance bybit okx kraken-btc-eth kraken-other; do", start)
         self.assertIn('"/data/tape/.xv-$v.lock"', start)
         self.assertIn('LOCKS="$LOCKS $real/.xv-$v.lock"', body)
-        self.assertIn("/data/recorder/xv_tops.py --venue", start)
-        self.assertIn('prog="$DIR/xv_tops.py"; words="--venue $v"', body)
+        self.assertIn('option=--worker', start)
+        self.assertIn('words="--worker $v"', body)
         self.assertIn('echo "recorder started"', start)
         self.assertIn('echo "xv tops recorder started ($v)"', start)
 
@@ -214,7 +218,7 @@ class RestartRecorder(unittest.TestCase):
         self.assertIn("does not hold it", result.stdout)
         self.assertNotIn("SIGTERM", result.stdout)
         self.assertEqual(self.running(), before)
-        self.assertEqual(len(self.calls()), 5)
+        self.assertEqual(len(self.calls()), 6)
 
     def test_a_holder_that_is_not_the_recorder_is_refused_and_left_alone(self):
         (DATA / "tape").mkdir()

@@ -1,0 +1,41 @@
+{
+  "reports": [
+    {
+      "book": "PAPER",
+      "report": {
+        "codes": [],
+        "notes": [
+          "guard facts: PAPER",
+          "guard facts: PAPER (sbox unavailable)",
+          "market integrity: INACTIVE (explicit HUMAN policy)"
+        ]
+      }
+    },
+    {
+      "book": "LIVE",
+      "report": {
+        "codes": [],
+        "notes": [
+          "guard facts: LIVE",
+          "market integrity: INACTIVE (explicit HUMAN policy)"
+        ]
+      }
+    },
+    {
+      "book": "LIVE",
+      "report": {
+        "codes": [
+          "NTC.LIVE_NOT_AUTHORIZED"
+        ],
+        "notes": [
+          "guard facts: LIVE",
+          "market integrity: INACTIVE (explicit HUMAN policy)"
+        ]
+      }
+    }
+  ],
+  "exception": {
+    "type": "ValidationError",
+    "text": "1 validation error for GateAnswer\nverdict\n  Value error, the verdict retains every raw gate refusal; an approval requires open raw gates [type=value_error, input_value=RiskVerdict(intent_id='ti...plicit HUMAN policy)'))), input_type=RiskVerdict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+  }
+}

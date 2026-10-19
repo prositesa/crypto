@@ -1,0 +1,159 @@
+"""New Kraken split: coverage, exclusive ownership, gap meaning, compatibility and real helper recovery."""
+import asyncio
+import contextlib
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "stub"))
+sys.path.insert(0, str(HERE.parent))
+import xv_tops as xv
+from tests.test_xv_tops import FakeFiles, FakeSocket, FakeVenue, FixedCheck, MS, SOL_SNAPSHOT, top
+from tests.test_restart_recorder import RestartRecorder, FAKE_XV, ALL
+
+
+class SplitWorkerTests(unittest.TestCase):
+    def test_complete_disjoint_coverage_and_all_ownership_paths(self):
+        groups = list(map(set, xv.KRAKEN_WORKERS.values()))
+        self.assertEqual(list(map(len, groups)), [2, 11])
+        self.assertFalse(groups[0] & groups[1])
+        self.assertEqual(set.union(*groups), {r["kraken"] for r in xv.NAME_TABLE.values()})
+        self.assertEqual(groups[0], {"PF_XBTUSD", "PF_ETHUSD"})
+        for path_of in (xv.venue_folder, xv.summary_folder, xv.log_path, xv.lock_name):
+            self.assertEqual(len({path_of(worker) for worker in xv.WORKERS}), 5)
+        self.assertNotIn(xv.venue_folder("kraken"), {xv.venue_folder(w) for w in xv.KRAKEN_WORKERS})
+
+    def test_every_global_gap_cause_is_scoped_including_the_single_index(self):
+        for worker in xv.KRAKEN_WORKERS:
+            for reason in ("start", "reconnect", "disk_reserve", "silent"):
+                files = FakeFiles()
+                guard = types.SimpleNamespace(paused_from=1)
+                sink = xv.WorkerSink(files, worker, guard=guard)
+                if reason == "disk_reserve":
+                    sink._reserve_pause("kraken")
+                    sink.close(2 * MS)
+                elif reason == "silent":
+                    sink.silent("kraken", 1, 2 * MS)
+                else:
+                    sink.open_gap("kraken", None, 1, reason)
+                    sink.close(2 * MS)
+                self.assertEqual({row["symbol"] for row in files.lines}, set(sink.scope))
+                self.assertTrue(all(row["gap"] == "kraken" and row["why"] == reason for row in files.lines))
+                self.assertNotIn(None, {row["symbol"] for row in files.lines})
+                self.assertEqual(xv.KRAKEN_USDT_INDEX in sink.scope, worker == "kraken-btc-eth")
+
+    def test_worker_metadata_readback_summaries_and_other_venues_unchanged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            files = xv.DayFile(Path(folder), worker="kraken-btc-eth")
+            sink = xv.WorkerSink(files, "kraken-btc-eth")
+            sink.top("kraken", "PF_XBTUSD", top("100", "101"), 1000, 1_000 * MS)
+            sink.index("kraken", "PF_USDTUSD", "0.999", 1000, 1_000 * MS)
+            sink.lag({"lag": "kraken", "loop_p99_ms": 1, "rt_ns": 1_000 * MS})
+            sink.close(1100 * MS)
+            path = next(Path(folder).glob("*.jsonl"))
+            rows = [json.loads(line) for line in path.read_text().splitlines()]
+            self.assertTrue(all(row["worker"] == "kraken-btc-eth" for row in rows))
+            summaries = list(xv.summary_lines([path]))
+            self.assertTrue(all(row.get("worker") == "kraken-btc-eth" for row in summaries if "bid" in row))
+        files = FakeFiles()
+        plain = xv.Sink(files)
+        plain.top("bybit", "BTCUSDT", top("100", "101"), 1000, 1000 * MS)
+        self.assertNotIn("worker", files.lines[0])
+
+    def test_reject_cross_partition_books_fx_and_gap(self):
+        sink = xv.WorkerSink(FakeFiles(), "kraken-other")
+        for call in (
+            lambda: sink.top("kraken", "PF_XBTUSD", top("1", "2"), 1, MS),
+            lambda: sink.index("kraken", xv.KRAKEN_USDT_INDEX, "1", 1, MS),
+            lambda: sink.open_gap("kraken", "PF_ETHUSD", 1, "seq"),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_legacy_exclusive_and_new_shared_gates_cannot_overlap_or_rewrite_pid(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(xv, "ROOT", Path(folder)):
+            legacy = xv.take_lock(xv.ROOT / xv.lock_name("kraken"))
+            before = (xv.ROOT / xv.lock_name("kraken")).read_bytes()
+            self.assertIsNone(xv.take_legacy_guard())
+            self.assertEqual((xv.ROOT / xv.lock_name("kraken")).read_bytes(), before)
+            legacy.close()
+            first, second = xv.take_legacy_guard(), xv.take_legacy_guard()
+            self.assertIsNotNone(first)
+            self.assertIsNotNone(second)
+            self.assertEqual((xv.ROOT / xv.lock_name("kraken")).read_bytes(), before)
+            self.assertIsNone(xv.take_lock(xv.ROOT / xv.lock_name("kraken")))
+            first.close()
+            self.assertIsNone(xv.take_lock(xv.ROOT / xv.lock_name("kraken")))
+            second.close()
+            lock = xv.take_lock(xv.ROOT / xv.lock_name("kraken"))
+            self.assertIsNotNone(lock)
+            lock.close()
+
+    def test_old_process_refusal_releases_new_own_lock_before_network(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(xv, "ROOT", Path(folder)), \
+                mock.patch.object(xv, "setup_logging"), mock.patch.object(xv, "NameCheck", side_effect=AssertionError("network")):
+            legacy = xv.take_lock(xv.ROOT / xv.lock_name("kraken"))
+            asyncio.run(xv.main("kraken", worker="kraken-btc-eth"))
+            own = xv.take_lock(xv.ROOT / xv.lock_name("kraken-btc-eth"))
+            self.assertIsNotNone(own)
+            own.close()
+            legacy.close()
+
+    def test_run_venue_subscription_owns_only_its_partition_and_one_index(self):
+        for worker in xv.KRAKEN_WORKERS:
+            async def run():
+                stop = asyncio.Event()
+                wire = FakeSocket([0], [], stop=stop)
+                venue = FakeVenue([wire])
+                sink = xv.WorkerSink(FakeFiles(), worker)
+                check = FixedCheck([row["kraken"] for row in xv.NAME_TABLE.values()])
+                with mock.patch.object(xv.websockets, "connect", venue.connect):
+                    await xv.run_venue("kraken", check, sink, stop, 1, worker=worker)
+                sent = [json.loads(raw) for raw in wire.sent]
+                books = [row for row in sent if row.get("feed") == "book"]
+                self.assertEqual(set(books[0]["product_ids"]), set(xv.KRAKEN_WORKERS[worker]))
+                self.assertEqual(sum(row.get("feed") == "ticker" for row in sent), worker == "kraken-btc-eth")
+            asyncio.run(run())
+
+
+@unittest.skipUnless(os.environ.get("START_SCRIPT_TEST") == "1", "isolated /data tmpfs only")
+class SplitRestartTests(RestartRecorder):
+    def test_legacy_unsplit_process_is_stopped_before_new_workers_start(self):
+        proc = subprocess.Popen([sys.executable, "-I", "/data/recorder/xv_tops.py", "--venue", "kraken"])
+        self.foreign.append(proc)
+        self.wait_running(["xv-kraken"])
+        result = self.restart()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"SIGTERM to pid {proc.pid}", result.stdout)
+        self.wait_running(ALL)
+
+    def test_a_single_split_worker_and_stale_legacy_pid_are_recovered(self):
+        proc = subprocess.Popen([sys.executable, "-I", "/data/recorder/xv_tops.py", "--worker", "kraken-other"])
+        self.foreign.append(proc)
+        self.wait_running(["xv-kraken-other"])
+        Path("/data/tape/.xv-kraken.lock").write_text("99999999\n")
+        result = self.restart()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"SIGTERM to pid {proc.pid}", result.stdout)
+        self.wait_running(ALL)
+
+    def test_partial_split_start_failure_restores_legacy_source_and_start_script(self):
+        rec = Path("/data/recorder")
+        legacy_start = (rec / "start-recorder.sh").read_text().replace("kraken-btc-eth kraken-other", "kraken")
+        (rec / "start-recorder.sh.sync-prev").write_text(legacy_start)
+        shutil.copy2(rec / "xv_tops.py", rec / "xv_tops.py.sync-prev")
+        (rec / "xv_tops.py").write_text(FAKE_XV.replace('venue = sys.argv[2]',
+            'venue = sys.argv[2]\nif venue == "kraken-other": sys.exit(3)'))
+        result = self.restart()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("put back /data/recorder/xv_tops.py", result.stdout)
+        self.wait_running(["recorder", "xv-binance", "xv-bybit", "xv-okx", "xv-kraken"])

@@ -1,0 +1,52 @@
+{
+  "utc": "2026-10-19T21:54:59.138092+00:00",
+  "scope": "Actual focused component evidence only, no phase acceptance",
+  "linux": {
+    "folder": "clock-bracket-linux-c207b8726fbf47f6a30fbac4a19baadd",
+    "tests": 319,
+    "by_module": {
+      "tests/unit/clock/test_offset_bracket.py": 164,
+      "tests/unit/clock/test_offset_estimator.py": 100,
+      "tests/unit/clock/test_offset_alarm_default.py": 32,
+      "tests/unit/clock/test_offset_snapshot.py": 19,
+      "tests/architecture/test_tripwires.py": 4
+    },
+    "all911_before_after_current_exact": true,
+    "all6_actual_origins_exact": true,
+    "owned_container": "1795d78a448be87f28f803f8dbe41344d134d5e9ba17dcd81b532e71060e581a",
+    "actual_raw_cleanup_verified": true
+  },
+  "windows": {
+    "folder": "clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3",
+    "tests": 183,
+    "by_module": {
+      "tests/unit/clock/test_offset_bracket.py": 164,
+      "tests/unit/clock/test_offset_snapshot.py": 19
+    },
+    "all3_pins_current_exact": true,
+    "command_exit0": true,
+    "no_deselection": true,
+    "unique_fresh_paths": true
+  },
+  "exact_windows_subset_linux": true,
+  "both_existing_async_controls_on_linux": true,
+  "expected": {
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "tests/unit/clock/test_offset_bracket.py": "4f3ce968468826f7c4bb5d791e8e93d2f8a7422eea0ce40a28b706c1509b7212",
+    "tests/unit/clock/test_offset_snapshot.py": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c",
+    "tests/unit/clock/test_offset_estimator.py": "1dccd7e9caf3a7575b03e74659666f736f8ad32d92ba26b4350249c66cda0407",
+    "tests/unit/clock/test_offset_alarm_default.py": "be6bb18d675623c2a982cd649cd3f5da82b68fff4ece00184545f27b50a6db5d",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "proof_sha256": {
+    "clock-bracket-linux-c207b8726fbf47f6a30fbac4a19baadd/receipt.json": "f52131f489db299e845e3dc5010f2791b706e9271b4bc7cdceabf5c5abaf50c4",
+    "clock-bracket-linux-c207b8726fbf47f6a30fbac4a19baadd/imports.json": "66d7b60404104f047f4666f00f41c98cb144e133194d000193146c0525480109",
+    "clock-bracket-linux-c207b8726fbf47f6a30fbac4a19baadd/tests.xml": "b57daa6ca6b072307b32818c57ae575b5fb067d712ad353845fe9a88e645ee61",
+    "clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3/receipt.json": "cb63b1f2b6f2831591aad3dd34e2f3c5534ecf8a0647ecaf6842655fcbbbf358",
+    "clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3/collection.json": "56e0e079e224ab635624ec19ae8b836e7b24ee631d1b475b00fde154c3f71e01",
+    "clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3/identity.json": "6d83d96a7d261fcc032fa4301c36d7738c240fdf261648ca25bb88f32b9cd436",
+    "clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3/tests.xml": "a9cb8ebce5401429cdb641d4a386fb782e487df5a5ffb4d418e64922eb3ce067"
+  },
+  "phase_acceptance": false,
+  "source_owner_or_entry_authority": false
+}

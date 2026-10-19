@@ -1,0 +1,234 @@
+{
+  "status": "BOUNDED_PURE_CLOCK_BRACKET_REVIEW_CLOSED_NO_BLOCKER_WINDOWS183_LINUX319_PASS",
+  "scope": "Same R11 claim, independent cache-only review. No source/test/docs/memory edits, product imports, tests, Docker, Git, sync, network or router actions.",
+  "pins": {
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "clock-bracket-api.json": "88e3cc751f80466faaa3a9707a670aa5a866cd69ee8b2ddbc576a49f8cfa4c5c",
+    "clock-bracket-api.md": "790a181a577ca7c18e726e467231e03afae821ab231e3ca8cbee2b225e4a303d",
+    "tests/unit/clock/test_offset_bracket.py": "4f3ce968468826f7c4bb5d791e8e93d2f8a7422eea0ce40a28b706c1509b7212",
+    "tests/unit/clock/test_offset_snapshot.py": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c",
+    "tests/unit/clock/test_offset_estimator.py": "1dccd7e9caf3a7575b03e74659666f736f8ad32d92ba26b4350249c66cda0407",
+    "tests/unit/clock/test_offset_alarm_default.py": "be6bb18d675623c2a982cd649cd3f5da82b68fff4ece00184545f27b50a6db5d",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9",
+    "clock.py_baseline": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82"
+  },
+  "prior_component": "Existing snapshot465658 had earlier independent fullsource+focused proof; no accepted cash or clock tests repeated. Current relevant policy/sample/projection/read-order source semantics reread.",
+  "contract_findings": [
+    {
+      "id": "B1",
+      "finding": "For strict integer U/anchors and age a, integer skew<=W+floor(pa/Q) is exactly equivalent to (Q+p)a>=Q(B-W) and (Q-p)a<=Q(B+W), with0<=a<=A. No float inversion or truncation-toward-zero."
+    },
+    {
+      "id": "B2",
+      "finding": "p<Q gives a signed-floor upper bound, p=Q gives constant B+W>=0 constraint, p>Q flips to signed-ceil lower bound. Existing nonnegative drift is unbounded, so all regimes matter; half-open until=anchor+upper+1 retains inclusive integer edges."
+    },
+    {
+      "id": "B3",
+      "finding": "Selection proof must cover closed bracket using selected original slot and every better rank disjoint, ranking(rtt,-anchorMono,index). Equal endpoint samples/counts alone miss a better sample usable only inside."
+    },
+    {
+      "id": "B4",
+      "finding": "Usable membership is separate from selected stability; worse samples can change membership without selected change. No selected sample never gives selected/state certificate merely from equal negative endpoint reasons."
+    },
+    {
+      "id": "B5",
+      "finding": "After fixed selected is proved, uncertainty is monotone nondecreasing; ordered endpoint reasons+state equality is sufficient for existing one-way threshold branches. No numeric sample-age/uncertainty constancy is implied."
+    },
+    {
+      "id": "B6",
+      "finding": "Result must retain detached snapshot plus independent before/after selected samples; caller/returned graph reflection cannot mutate another graph. U+offset remains current corrected-time algebra, not anchorUTC+elapsed."
+    }
+  ],
+  "concrete_baseline_watch": {
+    "path": "src/trader_domain/clock.py:415",
+    "observation": "Old snapshot compares set(policy.__dict__) with model_dump keys, not declared ClockOffsetPolicy.model_fields. If a defaulted field is erased from both original and dump, later model_validate can repair its default. New bracket boundary must reject incomplete original declared fields BEFORE reconstruction. This was source-read concern only, no executed candidate RED.",
+    "required_control": "Delete one original policy __dict__ defaulted field, then new bracket must reject; normal default-created policy still has complete __dict__ and passes. Do not require model_fields_set to contain defaults.",
+    "not_authorized": "No broad old point-method repair or policy-default removal is inferred; author owns only agreed additive changes.",
+    "resolution": "CLOSED at new bracket boundary: _bracket_snapshot compares complete declared original key/type/private/extra fields before validation. All7 erased original default-field controls and pairedfields_set deletion passed actual newtest; normal defaults pass. Old snapshot/point method unchanged, so no broad old-boundary repair claim."
+  },
+  "final_adversarial_checklist": [
+    "Exact nonbool ints, ordered M0<=M1, degenerate and negative monotonic input preserving actual point semantics.",
+    "Exact original policy type/complete declared field set before validation/default restoration; extra/missing/nested forged fields, sample tuple/sample_count bound, invalidated bool and actual no-samples requirement.",
+    "Signed nondivisible ceil/floor in p>Q and p==Q B+W=-1/0/1, zero drift and equality boundaries.",
+    "Original stable tie index, interior better competitor and lower-ranked membership switches separately.",
+    "NO_SAMPLE/INVALIDATED/STALE/CLOCK_STEPPED ordered actual endpoint outputs; no invented permission or negative sample certificate.",
+    "Alarm/unresolved can remain signing-usable while NO_TRADE; cap equality cannot sign; simultaneous threshold crossing and same-state/different-reasons.",
+    "Caller snapshot/policy/sample, retained snapshot and both selected outputs have separate mutable graphs; no shallow frozen-wrapper assurance.",
+    "Existing point projection/estimator/read order/corrected and signing methods unchanged; no I/O/clock read/new source authority.",
+    "Actual tests must use independent integer/Fraction oracle and exhaustive small boundary samples, not same production interval helper as expected values."
+  ],
+  "pending": {
+    "source": "Closed bounded final d08f read.",
+    "tests": "Closed bounded final4f3c read and actual evidence.",
+    "runtime": "Actual root-run Windows183 and ONE Linux319 independently read; no reviewer execution.",
+    "integration": "Source owner/trusted final paired read/StageA/BarClock complete provenance and governing publication remain not implemented."
+  },
+  "limits": [
+    "Pure arithmetic prerequisite only; trusted paired read/source owner/CAS and final observation association remain future integration.",
+    "No complete temporal certificate, StageA/BarClock provenance bridge, current entry-health/source authority, runtime guarantee or full R11 acceptance.",
+    "Signed/policy/flags component proof is not a complete temporal certificate, current entry-health check, caller DTO authority or physical-now-at-return guarantee. No risk economics, v1/v2 wire, clock thresholds, old diagrams or count debt were changed by reviewer."
+  ],
+  "source_read": {
+    "first_source_sha256": "177d78074f3d9e75da49f4e340ccbff34cd46f9b78829d6cfdab3f0588c592be",
+    "final_source_sha256": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "final_test_sha256": "4f3ce968468826f7c4bb5d791e8e93d2f8a7422eea0ce40a28b706c1509b7212",
+    "complete_new_source_and_test_read": true,
+    "new_test_lines": 567,
+    "old_module_ast_exact_after_removing_only8newdefs_and1method": true,
+    "first_to_final_module_ast_exact_format_only": true,
+    "original_source_and_initial_candidate_actual_history_verified": true,
+    "finding": "No concrete blocker: exact signed intervals/rank proof/flags/required DTO and strict original-field boundary match adopted API. Snapshot/before/after selected graphs are separate. Existing old point/estimator semantics remain unchanged."
+  },
+  "test_read": {
+    "independent_oracles": "60signed parameter combinations use generic Fraction halfspace intersection plus unrearranged original abs/skew+floor predicate boundary probes; does not call production interval helper as oracle.",
+    "controls": "Whole-bracket interiorbetter/ties/newer anchor/closed touches/worse membership, ordered negative and health reasons, signing separation, maxage+1ns, .29 literalfloat behavior vs rationalreinterpretation,37ppmfloor, exact required types/default/extra rejection, detached graphs and hidden-clock bombs.",
+    "runtime_new_nodes": 164,
+    "no_test_relaxation": "No old test edit or economic/clock threshold/default change; complete old point/estimator suites run on Linux."
+  },
+  "helpers_read": {
+    "linux": {
+      "sha256": "5dc12edd133feb83cb70fbd51ba3b7f969ecf3f2d9146a9f0fd008dd9fe8b02a",
+      "baseline_sha256": "a9228ad67c97e8a0c52340bbfd421544f80b83cc1f79bcc79fde7e8e51165ce9",
+      "finding": "Finite diff only scope/constants/pins/labels/newtest910+1=911; accepted generic body unchanged."
+    },
+    "windows": {
+      "initial_observed_sha256": "c74023176775f923308eb7c69d58f8a89a065cdb49daf2399958cedfc0feadb4",
+      "final_sha256": "10c959c9824f8ec9cf29e292d9a8778d5526ebd1e45712f780eefc4732d0081e",
+      "initial_source_read_issue": "Missing/malformed collection/XML evidence after internalerror could escape host proof parsing and prevent final hostreceipt; identities predicate checked counts without exact XML IDs. No executed RED was claimed.",
+      "resolution": "Root repaired before first runtime: bounded proof_error capture and exact actual XML unique node IDs==collection==finalidentity; full first helper and repaired delta read clear. Embedded newline AST constants independently checked actual LF, no escaping finding."
+    }
+  },
+  "statics_read": {
+    "source_freeze_sha256": "4f76a8225be51d41d2d5d307b223b679aa7a7b0d7a979519e72c000ac085f54e",
+    "source_final_statics_sha256": "c7c9beef2156e46e51e1dd59cd3c1aac96a97f5737981452eb9a65c1410ffa47",
+    "new_test_final_statics_sha256": "c0194ec9fb8bd2831f701dbb1342f7666e9257638a7472629b2905599f072bf5",
+    "actual": "Source and NEWtest Ruff/checkformat/strict mypy each all exit0, actual receipts read. First source line-length/format-only findings preserved, no runtime RED invented."
+  },
+  "windows_actual_read": {
+    "folder": "clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3",
+    "files_sha256": {
+      "child.py": "b5430b3685618bd833724838f780a50685ff38ab5807887c0b49c76b0c761830",
+      "collection.json": "56e0e079e224ab635624ec19ae8b836e7b24ee631d1b475b00fde154c3f71e01",
+      "identity.json": "6d83d96a7d261fcc032fa4301c36d7738c240fdf261648ca25bb88f32b9cd436",
+      "receipt.json": "cb63b1f2b6f2831591aad3dd34e2f3c5534ecf8a0647ecaf6842655fcbbbf358",
+      "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout.txt": "3af4424e55f9bb9fb2a28dd665dcd1cab757c3687077f7cee36b5bfe7af5e24f",
+      "tests.xml": "a9cb8ebce5401429cdb641d4a386fb782e487df5a5ffb4d418e64922eb3ce067"
+    },
+    "command_exit": 0,
+    "passed": true,
+    "counts": {
+      "tests": 183,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "unique_exact_xml_collection_final_identity": true,
+    "module_counts": {
+      "new_bracket": 164,
+      "old_sync_snapshot": 19
+    },
+    "stdout_elapsed": "183 passed in0.70s",
+    "deselected": 0,
+    "stderr_bytes": 0,
+    "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "dont_write_bytecode": true,
+    "private_prefix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3\\fresh-cache",
+    "hypothesis": {
+      "max_examples": 500,
+      "derandomize": true,
+      "database_none": true,
+      "deadline_none": true
+    },
+    "actual_origins": {
+      "production": 1,
+      "tests": 2
+    },
+    "all3_before_after_and_current_equal_at_independent_read": true,
+    "external_pins_sha256": "29796a6bf56093daed89c160e91ca863e17e5b0c1b0686393d8235cd99f7ff22",
+    "no_infra": true
+  },
+  "linux_actual_read": {
+    "folder": "clock-bracket-linux-c207b8726fbf47f6a30fbac4a19baadd",
+    "files_sha256": {
+      "cleanup-inspect-1795d78a448b.json": "901763ad374a01111cf556511157364b35f9862bbb164bca0a11b440e985c350",
+      "container.json": "3797713ac931ca33ee175c44230a170954e60e895093e7f2f6c09ee914109f84",
+      "create.json": "1b2db1e4acd9aee805d066e17f240c7b70429cec8b1b2404753e66af7d33e809",
+      "image-inspect.json": "e0bf0306cd925540469b6be69430d60e6ad8d6e8b356027937f5b897299b4a06",
+      "image.json": "af0716c4fcde3ac41c98c5fca1cf202da1778ae9209a6dd07f53b7bfaeb26370",
+      "imports.json": "66d7b60404104f047f4666f00f41c98cb144e133194d000193146c0525480109",
+      "receipt.json": "f52131f489db299e845e3dc5010f2791b706e9271b4bc7cdceabf5c5abaf50c4",
+      "request.json": "18e72d8460cd0028233051a6d66a4fc8dda99ac7ce06705e489daece370f4a2a",
+      "run.log": "3533ff6fb31865f912f17ea30f8ff8a04cf2233278eb4ab2e2d39361bbcfcc40",
+      "tests.xml": "b57daa6ca6b072307b32818c57ae575b5fb067d712ad353845fe9a88e645ee61"
+    },
+    "raw_complete": true,
+    "focused_acceptance": true,
+    "phase_acceptance": false,
+    "error": null,
+    "counts": {
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "tests": 319
+    },
+    "stdout_elapsed": "319 passed in33.48s",
+    "unique_exact_xml_collection_receipt": true,
+    "module_counts": {
+      "new_bracket": 164,
+      "old_snapshot": 19,
+      "old_estimator": 100,
+      "old_alarm_defaults": 32,
+      "architecture": 4
+    },
+    "windows183_exact_subset": true,
+    "old_async_nodes": [
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_gives_the_same_answer_as_the_sync_round",
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_counts_failures_like_the_sync_round"
+    ],
+    "inventory": {
+      "count": 911,
+      "before_after_equal": true,
+      "all911_current_equal_at_independent_raw_read": true,
+      "chronology": "Parent explicitly waited for this independent911 current check; reviewer reported CURRENT_DIFF[] before root-only HANDOFF checkpoint update. No repeat alltree assertion is implied after that update.",
+      "all6pins_actualorigins_source_after_exact": true
+    },
+    "runtime": {
+      "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+      "platform": "linux",
+      "machine": "x86_64",
+      "uid": 1000,
+      "gid": 1000,
+      "executable": "/opt/venv/bin/python",
+      "pycache_prefix": "/tmp/clock-bracket-pycache",
+      "hypothesis": {
+        "max_examples": 500,
+        "derandomize": true,
+        "database_none": true,
+        "deadline_none": true
+      },
+      "pytest_exit": 0
+    },
+    "actual_origins": {
+      "production": 1,
+      "test_modules": 5
+    },
+    "external_pins_sha256": "29796a6bf56093daed89c160e91ca863e17e5b0c1b0686393d8235cd99f7ff22",
+    "container": {
+      "id": "1795d78a448be87f28f803f8dbe41344d134d5e9ba17dcd81b532e71060e581a",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "owner_label": "crypto.p4.clock-bracket.owner=c207b8726fbf47f6a30fbac4a19baadd",
+      "user": "1000:1000",
+      "network": "none",
+      "repo_mount_rw": false,
+      "tmpfs": [
+        "/tmp:rw,mode=1777",
+        "/repo/.cache:rw,mode=1777"
+      ],
+      "exit": 0,
+      "oom": false,
+      "owned_cleanup_exit": 0,
+      "raw_inspect_retained": true
+    }
+  }
+}

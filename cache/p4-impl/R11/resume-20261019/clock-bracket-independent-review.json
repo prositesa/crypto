@@ -99,10 +99,11 @@
     }
   },
   "statics_read": {
-    "source_freeze_sha256": "4f76a8225be51d41d2d5d307b223b679aa7a7b0d7a979519e72c000ac085f54e",
+    "source_freeze_sha256": "b4f64adc36e30195a9b23cbca040dc0d096b384c54c934fb70115b3936946432",
     "source_final_statics_sha256": "c7c9beef2156e46e51e1dd59cd3c1aac96a97f5737981452eb9a65c1410ffa47",
     "new_test_final_statics_sha256": "c0194ec9fb8bd2831f701dbb1342f7666e9257638a7472629b2905599f072bf5",
-    "actual": "Source and NEWtest Ruff/checkformat/strict mypy each all exit0, actual receipts read. First source line-length/format-only findings preserved, no runtime RED invented."
+    "actual": "Source and NEWtest Ruff/checkformat/strict mypy each all exit0, actual receipts read. First source line-length/format-only findings preserved, no runtime RED invented.",
+    "initial_source_freeze_sha256": "4f76a8225be51d41d2d5d307b223b679aa7a7b0d7a979519e72c000ac085f54e"
   },
   "windows_actual_read": {
     "folder": "clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3",
@@ -230,5 +231,19 @@
       "owned_cleanup_exit": 0,
       "raw_inspect_retained": true
     }
+  },
+  "freeze_metadata_readback": {
+    "current_source_freeze_sha256": "b4f64adc36e30195a9b23cbca040dc0d096b384c54c934fb70115b3936946432",
+    "initial_source_freeze_sha256": "4f76a8225be51d41d2d5d307b223b679aa7a7b0d7a979519e72c000ac085f54e",
+    "initial_freeze_status": "Previously observed historical metadata; no claim its full original bytes were copied by reviewer.",
+    "qualified_old_function_count": 57,
+    "all_57_qualified_old_source_segments_independently_byte_identical": true,
+    "metadata_correction": "Living author freeze replaces collapsed unqualified function-name map with all57 qualified names; source, mathematics, tests and actual runtime evidence unchanged. Its runtime-not-run status is the source-author pre-runtime scope, not the later root-run result.",
+    "previous_actual_review_preserved": {
+      "folder": "clock-bracket-review-history/review-23412814",
+      "json_sha256": "234128142cb2d7817e526201c0afdf5d51b4305ad5973f8e2037046b7b5813e5",
+      "md_sha256": "71c92c4e2b7fe2bc965457e59c79bfb99ef3e91e03959fe33bcc0c6e177268ed"
+    },
+    "no_runtime_or_tests_repeated": true
   }
 }

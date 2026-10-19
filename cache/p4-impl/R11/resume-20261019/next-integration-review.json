@@ -1,0 +1,114 @@
+{
+  "schema": "r11-next-integration-independent-review-v1",
+  "owner": "/root/venues_review",
+  "status": "CONCRETE_DRAFTS_READ_ROOT_DECISIONS_REQUIRED",
+  "r11_accepted": false,
+  "activity": {
+    "tracked_edits": 0,
+    "source_or_test_execution": 0,
+    "product_imports": 0,
+    "git_docker_sync_router_memory_calls": 0,
+    "cache_owned_files": 2
+  },
+  "drafts_reviewed": {
+    "source-read-contract.json": {
+      "sha256": "f42ba4aeb92133d5ef981bf50f09173175fece11724c4107de70ac250c80700e",
+      "bytes": 27139
+    },
+    "source-read-contract.md": {
+      "sha256": "9a3f33f28cdc3b797e1128aba6959fb1a93b64f01fcb36a9a09dad8dd38aa887",
+      "bytes": 15310
+    },
+    "opening-cash-hold-contract.json": {
+      "sha256": "59faa65347dc9066f99492100c598e6f344c92365a6be015f74f8ede9bb11899",
+      "bytes": 12616
+    },
+    "opening-cash-hold-contract.md": {
+      "sha256": "212eb29951520a9d14e42099f39e6a9babc8c816bfb2cc8b2ea2d0f462eccf18",
+      "bytes": 2921
+    }
+  },
+  "read_pin_checks": {
+    "source_draft": {
+      "count": 19,
+      "all_current_equal": true
+    },
+    "cash_draft": {
+      "count": 13,
+      "all_current_equal": true
+    }
+  },
+  "source_publication_assessment": {
+    "status": "SOUND_PREPARATORY_LOCAL_ORDERING_NOT_IMPLEMENTED",
+    "findings": [
+      "Same private immutable root/lock for governing producer values and decision publication closes the check-then-commit gap. Full owned value association plus root identity rejects copied seq/hash claims and A->B->A.",
+      "Actual publishers must update port-visible values at that same owned publication point; polling independently mutable readers or returning equal generations twice does not provide this. Unsupported real producers close entries.",
+      "Ordinary market ticks can remain timestamped volatile observations; real NO_TRADE/disconnect/resume/permission/activation/metadata stop changes must be governing publications.",
+      "Coarse generation must cover global positive P5 withdrawal evidence across all connected scopes/books. Separate owner instances/processes remain separate worlds."
+    ],
+    "root_clock_amendment": {
+      "proposal": "Allow one explicit trusted synchronous bounded no-I/O/no-await monotonic primitive inside same lock after CAS/before infallible root install, and lock every public source/repository root capture. Logical linearization at clock observation.",
+      "assessment": "Sound conditional local linearization; no claim of physical freshness at response/dispatch. A delayed response can contain a historical now-expired result and requires real fresh dispatch enforcement.",
+      "required": [
+        "Every read/lookup/load_context/capture and governing writer uses exactly the same authority; no bypass root observers.",
+        "Trusted clock exceptions, wrong/bool/noninteger/backward/unsupported clock domain publish nothing. Arbitrary callbacks/provider/codec/evaluator remain excluded.",
+        "Producer-owned mapping must be coherent and anchored. OffsetEstimate at clock343 has no anchor or chosen-sample identity; signing usability is not entry usability.",
+        "Use actual selected OffsetSample anchor_utc_ns/anchor_mono_ns/offset/uncertainty plus existing policy/source identity, with entry state not NO_TRADE. Estimator is one-owner/not-thread-safe; no invented existing atomic anchored snapshot API.",
+        "Prepare exact all-relevant temporal validity bounds outside lock, preserving each existing inequality, not just verdict TTL. Include source ages, session/preclose/delivery/consent/clock-age+uncertainty/day boundaries.",
+        "Existing drift/uncertainty/sample-age limits and source switch/invalidation apply. Suspend/reset/clock-domain uncertainty without coupled invalidation is unsupported, not a host-UTC fallback.",
+        "Actual bounded primitive/composition registration and fresh dispatch check remain missing implementation/proofs."
+      ]
+    },
+    "pending": "Source author is preserving first draft and adding root-requested clock amendment; final bytes not reviewed yet."
+  },
+  "cash_assessment": {
+    "status": "HONEST_PROPOSAL_SELECTION_AND_COMPATIBILITY_UNSET",
+    "verified_existing_refs": [
+      "risk_book.py:1196-1200 and1243-1284: evaluator per-unit leverage1 cost/rounding plus original taker fee; Bybit/OKX only model notional-plus-fee assumption.",
+      "risk_verify.py:1186-1234: independent full-quantity expression and distinct MARKET/rounding placement.",
+      "risk_evaluate.py:2082-2095 and risk_verify.py:1194-1200 already subtract undispatched native initial margin.",
+      "risk_reservations.py:169-255,565,752: original full commitments, exact retained native quantities, conservative conflicts and projection; no correlated coverage API."
+    ],
+    "sound_parts": [
+      "Keep initial margin and G9g unchanged; cash cap must substitute a full cash debit for existing pending-margin subtraction once, never subtract both.",
+      "No raw AccountState.available_balance overlay or synthetic source balance; explicit typed liability/provenance must carry any new adjustment.",
+      "Proposed ceil_native(max(E,V)/I) is labeled UNADOPTED. It may cover both current independent admission expressions, but is not a documented new venue formula or proof of real cash availability.",
+      "Retain full original cash while retained_units>0; no proration/TTL release for possible dispatch/UNKNOWN/conflict; terminal-positive fill is not reconciliation.",
+      "H2 contains only prior holds, then current record then current hold: no own final-record hash cycle. Full producer spec equality at atomic consumer remains necessary."
+    ],
+    "before_code_blockers": [
+      {
+        "id": "NI_CASH_SCHEMA",
+        "decision": "Optional ReservationView defaultNone vs NOinputdefaults and literalNone omission must be settled explicitly; unchanged strict historical v1/v2 replay cannot silently acquire new economics.",
+        "forbidden": "A caller-controlled cash_aware flag or missing-hold legacy fallback must not allow current admission to bypass completeness."
+      },
+      {
+        "id": "NI_CASH_PROVENANCE",
+        "decision": "Prior cash amounts must bind to owner-validated actual ledger/producer history, including injected initial ledgers. Three copied hashes plus positive amount are not factory or source authority.",
+        "detail": "Partial H1 projection q may shrink while full original cash stays; current projected q does not reproduce original full amount by itself."
+      },
+      {
+        "id": "NI_CASH_BASIS",
+        "decision": "Root must adopt exact E/V envelope or reconcile an authoritative existing basis. No selected-leverage/native opening-cost substitution silently replaces existing leverage1 candidate policy; no invented Bybit/OKX LIVE row."
+      },
+      {
+        "id": "NI_CASH_EPOCH_COVERAGE",
+        "decision": "Define repricing/current source-epoch and exactly-once correlated real working-order/available-balance handoff before cash-aware acceptance; aggregate count/facts_seq/dispatched flag are insufficient."
+      }
+    ]
+  },
+  "meaningful_acceptance_NOT_RUN": [
+    "Actual governing publisher wins after depth await or at final CAS barrier; old candidate publishes no artifact; same seq/different favorable values and ABA refuse.",
+    "Manual-clock advance between last collection and publication crosses each actual temporal boundary; exact equality behavior and delayed response semantics are explicit.",
+    "All lock observers and allowed trusted clock primitive instrumented; no other callback/I/O/evaluation/hash/serialization under publication lock.",
+    "Two genuine approved/independently verified same-pool entries with complete own facts, exact E/V/native Fraction oracle and unchanged limits demonstrate actual joint shortfall and equality/one-step boundary after first atomic commit.",
+    "Concurrent producers, historical retry/no TTL renewal, missing/forged current cash hold, prior partial/conflicted/UNKNOWN/terminal-positive hold and real correlated coverage negative.",
+    "Literal old bytes/seals and v1/v2 historical replay remain exact; new current path cannot select weak legacy behavior.",
+    "Valid safety reduction bypasses all entry source/cash collection and long lease, and preserves its answer through ordinary audit failure with a real separately owned safety-channel attempt."
+  ],
+  "limitations": [
+    "No product/source/test/doc edits, imports/tests/Docker/Git/sync/router calls or new implementation were made.",
+    "All acceptance cases are proposed only; this review grants no runtime, producer authentication, durability, settlement, complete R11 or LIVE authority."
+  ],
+  "markdown_sha256": "a87d3c53e5c701c9d49df1758c8e35a4d277ad195cf85ca04d66a413892f40b2"
+}

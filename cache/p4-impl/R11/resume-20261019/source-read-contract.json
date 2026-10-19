@@ -1,5 +1,7 @@
 {
   "status": "PREPARATORY_PROPOSAL_ROOT_REVIEW_REQUIRED_NOT_IMPLEMENTED",
+  "revision": 2,
+  "previous_reviewed_json_sha256": "d9a1763c349fa3c0b50d9fa213fee222882b92d36ea565640a867967a27fadb1",
   "scope": "Smallest value-bound governing-source publication/collection contract for later real R11 collector and engine; no source/test edits or execution",
   "source_pins": {
     "src/trader_domain/risk_ports.py": {
@@ -151,7 +153,7 @@
     {
       "operation": "publish_decision(prepared_owned_decision)",
       "outside_lock": "All existing memory validation and root/receipt construction completed; all value binding done",
-      "under_lock": "Exact original-request duplicate first; then compare captured governing/root identity, book revision, shared audit head and prepared ownership. On mismatch publish no decision. On equality perform one root-pointer installation; no callback/clock/provider/evaluator/hash/serialization/allocation under lock"
+      "under_lock": "Exact original-request duplicate first; compare captured governing/root identity, book revision, shared audit head and prepared ownership. On equality sample the one explicitly trusted cheap local synchronous monotonic primitive; apply bounded integer mapping/complete prepared temporal validity checks, then install one prebuilt root. No external provider, arbitrary callback, evaluator, codec, domain graph allocation or await. Every public root capture shares this lock"
     }
   ],
   "governing_fields": [
@@ -202,8 +204,29 @@
     "volatile": "Ordinary mark/top/depth/funding/bar snapshots can update independently while collecting. Retain exact selected values, listing keys and original observation/judgment times in the context; do not increment the coarse governing generation for every price tick or pretend the exchange was frozen. Existing freshness/future/gap/price/session policies and actual dispatch recheck remain mandatory",
     "discrete_stop": "A producer's admission stop, disconnect/resume invalidation, listing exclusion or governing quality-state change must publish through the governing owner; otherwise this producer is not safe for real admitted entries",
     "time_after_await": "After every awaited read that can cross a decision boundary, a stale governing mapping discards the attempt. Pin a fresh final reading of the injected usable corrected clock after awaited collection, before pure derivation/evaluation. Preserve market/Phase3 timestamps; never restamp them to this reading",
-    "exact_time_limit": "A generation CAS alone does not prove that natural time did not cross a freshness/TTL deadline between the last Clock read and linearization. Current Clock interface offers no atomic local time-at-publication contract; polling/timer notification is not such a proof. No external Clock callback or host-time fallback is allowed under the tiny lock",
-    "root_decision_needed": "Root must settle the precise elapsed-time/return/dispatch validity contract and its testable injected-clock enforcement before claiming a fully governed real collector. This proposal closes source-publication races once producers are coupled; it does not silently claim instantaneous exchange freshness or solve that separate time-at-linearization question"
+    "exact_time_limit": "Generation CAS alone is insufficient. Root-requested amendment permits exactly one trusted implementation's cheap sync/noIO/noawait local monotonic observation under the shared publication lock, after governing checks and before prebuilt installation. Pure bounded mapping/window comparisons also occur there. Commit linearizes at that final observation, and all public root captures/writers share the lock. No arbitrary structural Clock/plugin/provider callback or host-time fallback is allowed",
+    "root_decision_needed": "Approve exact corrected-map producer/export and complete temporal validity certificate. OffsetEstimate lacks selected anchors and current corrected_utc_ns uses hostUTC+offset with skew checks, so anchored monotonic UTC is not silently substituted. Mapping and all consumed temporal boundaries must be actually implemented/proven before real governed admission, not deferred behind TTL-only acceptance"
+  },
+  "clock_amendment": {
+    "requested_by_root": true,
+    "soundness": "A final clock observation can be the successful commit linearization point when all source/repository root captures and writers use the same lock and the prebuilt install follows before unlock. A later natural-time advance may make the receipt expired by response; no renewal or dispatch authority is implied",
+    "trusted_implementation": "Explicit composition-root owned concrete primitive, cheap synchronous local monotonic read, noIO/noawait/no plugin/provider lookup/lock reentry/runtime replacement. Structural Clock conformance and a caller-provided callable are insufficient. Risk imports no host time",
+    "actual_sample": "Clock OffsetSample at296 carries offset_ns/rtt_ns/uncertainty_ns/anchor_utc_ns/anchor_mono_ns/server_time_ms. OffsetEstimate at343 lacks selected sample identity/anchors; estimate chooses usable sample by (rtt_ns,-anchor_mono_ns) at583",
+    "candidate_mapping": "For an explicitly authorized genuinely selected immutable mapping: U(m)=anchor_utc_ns+offset_ns+(m-anchor_mono_ns); age=m-anchor_mono_ns; uncertainty=original_uncertainty+floor(age*drift_bound_ppm/1000000). Negative age fails; existing sample age/alarm/uncertainty equality semantics must be preserved",
+    "no_silent_clock_fork": "Existing corrected_utc_ns at658 reads CURRENT hostUTC+selected offset; estimate checks wall/mono skew at589. Anchor+mono formula differs by that skew. Real owner must explicitly provide/validate the engine's corrected mapping and current health; do not infer an anchor from sample_age_ns, pick an arbitrary sample or call estimator internals under lock",
+    "producer_gap": "Actual atomic selected-sample/mapping export and same-owner hooks for sample replacement/invalidation/resume/source switching are missing. No claim to detect an unobserved external step/event instantaneously",
+    "prepared_temporal_certificate": "Owned acceptance interval derived outside lock from every actual consumed time predicate/branch and original values/current policies; next semantic boundary ends it even if crossing loosens a constraint. Includes all freshness/future checks, authority margin, intent/verdict/reservation expiry, sessions/delivery, state/day/cooldown/history changes and mapping/sample/uncertainty validity. No evaluator/codec/provider under lock and no new threshold",
+    "exact_edges": "fresh 0<=U-asof<=age => exclusive integer-ns end asof+age+1; strict U<valid_until or authority_until-margin stays exclusive; delivery-U>minimum => U<delivery-minimum; sessions retain exact ms conversion and endpoint semantics. No approximate common TTL",
+    "failure_rules": "Primitive error/backwards value/invalid mapping/expired window before install changes no root. All return copies prebuilt. No post-commit rollback or pretending an already committed lost/late response was uncommitted",
+    "required_additional_controls": [
+      "Injected clock crosses exact inclusive freshness end and strict authority/verdict/delivery/session end before final read: no publication",
+      "Clock mapping producer changes after prepare: root mismatch before observation",
+      "Pause after final accepted observation before install, with competing locked reader/writer: both wait and observe a linearizable order",
+      "Mutation or request-selected arbitrary Clock implementation is rejected by composition ownership; no runtime caller-selected primitive",
+      "Primitive raises or returns backwards reading: no audit/index/state/hold partial publication",
+      "A later expired response still recovers the original receipt without TTL renewal and cannot be used as fresh dispatch permission"
+    ],
+    "implementation_gate": "This is a bounded proposed integration, not implemented acceptance. The real producer mapping and complete temporal predicate inventory/proof must be assigned and finished before admitting real entries"
   },
   "missing_source_and_safety": {
     "entries": "Any required missing/unknown source, unsupported governing publication path, invalid corrected clock, unavailable guard/ceiling or producer value mismatch closes an increase; no synthetic zero account, empty-history restoration, active mapping, favorable consent or stamped GateReport",
@@ -215,7 +238,7 @@
     "Adopt one coarse governing publication root and the SAME repository publication owner/lock; approve exact future internal prepare/install seam rather than callback-under-lock or an outer mutex around expensive commit",
     "Assign actual producer publication hooks for account/recon, limits/working, consent/activation, corrected-clock authority, guard/ceiling and metadata; unsupported producers keep the real entry path closed",
     "Approve the exact typed complete governing frame and its existing encoders; no durable codec, monetary normalization, new audit record kind or source-auth authority",
-    "Set precise corrected-clock elapsed-time boundary/TTL validity and explicit engine budget behavior; no assumed retry count, wall-clock fallback or notification-only expiry guarantee",
+    "Approve the constrained final trusted-clock observation and actual corrected-map producer/export plus complete temporal-window proof; set explicit engine budget behavior without assumed retry count, wall-clock fallback or notification-only expiry guarantee",
     "Keep reserve-only H1 semantics and unsupported recheck replacement/lifecycle/P5 durability/emergency integration explicit"
   ],
   "proof_plan_only": [
@@ -281,13 +304,13 @@
     },
     {
       "id": "SR13",
-      "case": "Instrument all producer, clock, codec, callback and evaluator methods to fail if called under publication lock",
-      "oracle": "Only owned reference comparisons and prebuilt root install occur inside lock; producer failure preparation leaves root unchanged"
+      "case": "Instrument all external producer/estimator/codec/arbitrary callback/evaluator methods to fail if called under publication lock; permit only the explicitly owned trusted primitive",
+      "oracle": "Only owned reference comparisons, the single trusted monotonic observation, bounded prepared mapping/window integer checks and prebuilt root install occur inside lock; preparation failure leaves root unchanged"
     },
     {
       "id": "SR14",
       "case": "Advance injected time exactly across validity boundary between final reading and publish",
-      "oracle": "Must be specified and genuinely pass the root-adopted elapsed-time contract before real-engine acceptance; unresolved here, not stamped PASS"
+      "oracle": "Final trusted observation rejects exact expired inclusive/exclusive boundary through the complete owned validity interval; no TTL-only surrogate. Source changes before the read invalidate; preemption after accepted read blocks later captures/writers until install, so linearization order remains valid. Producer mapping/window support remains to implement, no executed PASS"
     }
   ],
   "limitations": "Preparation only. Existing protocol signatures and frozen memory_store/test files are unchanged. No tests, runtime bench, installation, Git/sync/router/doc/memory actions or source authentication/Phase4 completion claimed. Historical application-design/API prose describes its earlier read; current actual source facts above supersede claims that already implemented H1/guard ports/v2/factory are absent."

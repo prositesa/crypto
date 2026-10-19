@@ -32,6 +32,12 @@ Withdrawal permission disabled (M§56); the AI never receives secrets (M§56, M�
 
 ## User amendments to the master prompt (2026-10-15; each overrides the quoted master-prompt text)
 
+The later2026-10-19 numbered decision-quality request is recorded in
+`readme-answers.md` and reconciled in `decision-quality-requirements-2026-10-19.md`.
+It adds implementation and validation obligations; repeated ideas share one mechanism.
+It does not waive hard risk limits, mandatory source sufficiency, phase gates, or the
+explicit LIVE authorization. Traceability distinguishes working code from future plans.
+
 The user explicitly changed his own specification on 2026-10-15 (answers recorded in `readme-answers.md`, section "Linux VPS and added techniques, 2026-10-15"). Where these amendments and the master prompt differ, the amendment wins.
 
 | Master prompt text (where) | Amendment |

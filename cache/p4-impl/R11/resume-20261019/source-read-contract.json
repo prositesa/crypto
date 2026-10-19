@@ -1,0 +1,294 @@
+{
+  "status": "PREPARATORY_PROPOSAL_ROOT_REVIEW_REQUIRED_NOT_IMPLEMENTED",
+  "scope": "Smallest value-bound governing-source publication/collection contract for later real R11 collector and engine; no source/test edits or execution",
+  "source_pins": {
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "c0fc1e34215effaad3c28deb5d4c74ad58c84f1adb618ded2d994ce83450d200",
+      "bytes": 34123
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_state.py": {
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+      "bytes": 50124
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "bytes": 61847
+    },
+    "src/trader_domain/risk_limits.py": {
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+      "bytes": 36183
+    },
+    "src/trader_domain/guard_wire.py": {
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44",
+      "bytes": 31086
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "bytes": 44345
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+      "bytes": 30704
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    ".cache/p4-impl/R11/resume-20261019/application-design.md": {
+      "sha256": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+      "bytes": 36878
+    },
+    ".cache/p4-impl/R11/resume-20261019/application-design.json": {
+      "sha256": "d2d450a99ef2c8eebb6924430b9642feb2e9901df91dd0ef76b8cde4939bef6e",
+      "bytes": 22213
+    },
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-api.md": {
+      "sha256": "83bfa4a366633b751a2828bc266603eed0f03a0bd3dd447674efcf8b95d160d1",
+      "bytes": 11052
+    },
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-api.json": {
+      "sha256": "262d5c20a5d1c74e73822870c081aa79fd5d83f94bad8c8a84b17a6bf8d903fd",
+      "bytes": 22632
+    },
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-contract.md": {
+      "sha256": "f97a8f6da121b46f1f86c70a4eee4b4c64301b74f5f862f522d958aebd44ad3c",
+      "bytes": 10447
+    },
+    ".cache/p4-impl/R11/resume-20261019/atomic-memory-contract.json": {
+      "sha256": "e3e7d8df4c6ea23b93cc689479ad7271c064bbc5cb354a38805d5825a45f6cf4",
+      "bytes": 20950
+    }
+  },
+  "current_facts": [
+    {
+      "ref": "src/trader_domain/risk_ports.py:96",
+      "fact": "CeilingSource and GuardFactsSource expose original read-only values, not atomic versioned publication or per-order coverage"
+    },
+    {
+      "ref": "src/trader_domain/risk_ports.py:122",
+      "fact": "Account/instrument/bracket/fee/candle/session/outcome/integrity readers have no shared revision, atomic snapshot or change notification contract; depth is awaited at192"
+    },
+    {
+      "ref": "src/trader_domain/market_ports.py:639",
+      "fact": "MarketView promises cheap immutable snapshots and entry-only quality gates, but no joint source generation or governing publisher hook"
+    },
+    {
+      "ref": "src/trader_domain/clock.py:60",
+      "fact": "Clock supplies readings only. OffsetEstimator.record/invalidate at457/462 change authority state without an admission generation interface"
+    },
+    {
+      "ref": "src/trader_domain/risk_inputs.py:1002",
+      "fact": "AccountState carries actual book-selected account contents, durable/reconciled/modes and as_of, but as_of is not a governing revision"
+    },
+    {
+      "ref": "src/trader_domain/risk_inputs.py:1748",
+      "fact": "RiskInputs has explicit authorizations/activations/mappings/quality/accounts/reservations; canonical_snapshot is a value normal form, not evidence of an atomic producer snapshot"
+    },
+    {
+      "ref": "src/trader_domain/risk_inputs.py:268",
+      "fact": "GuardOrigin is an explicit book/producer/virtual-account binding, not cryptographic authentication"
+    },
+    {
+      "ref": "src/trader_domain/guard_wire.py:537",
+      "fact": "GuardFacts has full values, mappings, facts_seq/as_of/consent/ceiling hash. Sequence alone cannot bind different content"
+    },
+    {
+      "ref": "src/trader/risk/memory_store.py:682",
+      "fact": "Current reserve-only repository CAS protects its own book/head/root and exact retries. It does not atomically protect external source changes"
+    }
+  ],
+  "chosen_minimal_design": {
+    "owner": "One injected R11 admission/publication coordinator per live memory world, shared by every engine facade, venue and configured book; it is also the sole owner of the repository publication lock/root",
+    "root": "Extend the existing application private root, in a later explicitly assigned integration, with one owned GoverningFrame and its monotonically changing publication generation. Keep existing book states/H1 native ledgers/audit/context/receipts in that same publication domain. Do not create a second independently checked mutex/root",
+    "granularity": "One coarse governing generation for the first integration. All governing publishers share it, including global P5 permission effects across books. Ordinary market observations do not increment it. No unproved per-venue dependency exclusion",
+    "ownership": "Producer candidate values are validated and fully detached before publication; mappings/lists/nested models remain private. Published frames are replaced, never mutated. Frozen outer dataclasses are insufficient",
+    "witness": "Collection receives an owner-issued handle to the exact private governing root plus exact detached values and repository snapshot. The coordinator privately retains the original owned root/value association. A public generation integer/hash supplied by a caller is never enough",
+    "binding": "Before novel publication, the owned prepared decision's complete governing projection must equal the owner-captured original frame, not just its alleged sequence. Actual full RiskInputs/policy/limits/prestate/context are bound using existing typed models, canonical representations and guard wire; the collector owns observed volatile values and original timestamps too",
+    "no_auth_claim": "This is in-process ownership/publication ordering under a trusted composition root, not exchange simultaneity, cryptographic source authentication or protection against arbitrary code executing inside the owner process",
+    "existing_signatures": "Preserve all existing domain port/RiskGate signatures and current standalone memory behavior. A future additive internal prepare/publish seam and registered producer adapters are required before a real engine can claim governed admission. Do not wrap current commit in a separate check-then-call and call that atomic"
+  },
+  "concrete_private_operations": [
+    {
+      "operation": "prepare_governing_update(actual_producer_values, expected_owned_root)",
+      "outside_lock": "Revalidate/detach complete existing typed fields and exact wire values; reject malformed/missing identity/contradictory same-sequence facts; prebuild replacement frame/root",
+      "under_lock": "Nothing yet"
+    },
+    {
+      "operation": "publish_governing(prepared_owned_update)",
+      "outside_lock": "All producer work and fallible construction completed",
+      "under_lock": "Check captured root identity; install the prebuilt root with new governing generation, or stale/no install. The port-visible governed value and this publication must be the same owned publication"
+    },
+    {
+      "operation": "capture(book)",
+      "outside_lock": "Detach public read values from the immutable captured root after releasing the lock",
+      "under_lock": "Capture only current governing-root and repository-root references/stamps; no reads through external ports"
+    },
+    {
+      "operation": "collect_and_prepare(captured_handle, intent)",
+      "outside_lock": "Await real depth and other permitted reads; keep original timestamps; recheck captured root after awaits; build actual inputs/derived/evaluator/verifier/v2/spec/audit and complete detached return value. No analytical source is stamped fresh",
+      "under_lock": "Nothing"
+    },
+    {
+      "operation": "publish_decision(prepared_owned_decision)",
+      "outside_lock": "All existing memory validation and root/receipt construction completed; all value binding done",
+      "under_lock": "Exact original-request duplicate first; then compare captured governing/root identity, book revision, shared audit head and prepared ownership. On mismatch publish no decision. On equality perform one root-pointer installation; no callback/clock/provider/evaluator/hash/serialization/allocation under lock"
+    }
+  ],
+  "governing_fields": [
+    {
+      "component": "Accounts and reconciliation",
+      "values": "All connected/relevant books' actual AccountState pools/positions/working_entries/modes/durable/reconciled plus registered connection/reconciliation identity and positive permission evidence",
+      "reason": "A change can alter exposure, payment pool, position conflict, restoration or the global permission veto",
+      "gap": "AccountReader has no writer coupling/connection generation; additional producer-side ownership support is required"
+    },
+    {
+      "component": "Limits, working policy and risk state",
+      "values": "Actual RiskLimitSet, enabled policy/config decisions, explicit effective/working steps and scope state; current scoped state/H1 ledger already live in the repository root",
+      "reason": "A tighter limit, latch, step/reset or changed commitment invalidates an older evaluation",
+      "gap": "No working/limits producer protocol exists in risk_ports; do not invent favorable defaults"
+    },
+    {
+      "component": "Consent, authorizations and venue activation",
+      "values": "OperatingFacts, VenueOperatingFacts, LiveAuthorization, VenueAuthorization, VenueActivationFacts, consent identity and actual source fingerprints",
+      "reason": "Revocation, key/recon/permission/activation changes invalidate admitted entry; actual global positive P5 permission evidence is not venue-local",
+      "gap": "These DTOs exist, but real publisher/adapters and authenticated permission-generation exceptions are not supplied by the DTOs"
+    },
+    {
+      "component": "Guard and ceiling",
+      "values": "Exact original CeilingView/GuardFacts wire values plus matching GuardOrigin; virtual books use actual own PaperAccount producer with its matching origin, not LIVE latches",
+      "reason": "Facts/steps/headroom/consent/ceiling changes invalidate even if a claimed facts_seq is reused",
+      "gap": "Read ports alone do not atomically bind changes; guard encode/decode is an existing strict codec, not source authenticity or order ACK"
+    },
+    {
+      "component": "Corrected-clock authority",
+      "values": "Selected corrected-time source, original offset/sample/uncertainty/health/invalidation state and its conversion policy; authoritative step/resume/source switch publications",
+      "reason": "A clock step, invalidated estimator, changed selected exchange or unusable correction during await invalidates the captured mapping",
+      "gap": "Clock and OffsetEstimator expose no value-bound governing publisher. Natural elapsed time is addressed separately, not by a fake epoch per tick"
+    },
+    {
+      "component": "Instrument/reference metadata and gates",
+      "values": "Full instrument filters/family/quantity units, bracket sources, fee settings, coin mappings, session schedule and discrete listing/entry-admission stop/exclusion/global NO_TRADE or UNKNOWN controls",
+      "reason": "A changed unit/filter/cost/schedule/gating decision cannot be bypassed with an old favorable metadata snapshot",
+      "gap": "Current readers return values only; real publication coupling is still required. Do not reclassify a normal price tick as a permission grant"
+    },
+    {
+      "component": "Outcomes/flows/lifecycle evidence",
+      "values": "Actual consumed outcome IDs/content/history and any future authorized state/reservation transition publication",
+      "reason": "Kelly/loss/history changes during await cannot be omitted or retried with conflicting IDs",
+      "gap": "OutcomeReader has no generation; general lifecycle/state transition admission remains later and no arbitrary ledger replacement is added"
+    }
+  ],
+  "volatile_and_clock": {
+    "volatile": "Ordinary mark/top/depth/funding/bar snapshots can update independently while collecting. Retain exact selected values, listing keys and original observation/judgment times in the context; do not increment the coarse governing generation for every price tick or pretend the exchange was frozen. Existing freshness/future/gap/price/session policies and actual dispatch recheck remain mandatory",
+    "discrete_stop": "A producer's admission stop, disconnect/resume invalidation, listing exclusion or governing quality-state change must publish through the governing owner; otherwise this producer is not safe for real admitted entries",
+    "time_after_await": "After every awaited read that can cross a decision boundary, a stale governing mapping discards the attempt. Pin a fresh final reading of the injected usable corrected clock after awaited collection, before pure derivation/evaluation. Preserve market/Phase3 timestamps; never restamp them to this reading",
+    "exact_time_limit": "A generation CAS alone does not prove that natural time did not cross a freshness/TTL deadline between the last Clock read and linearization. Current Clock interface offers no atomic local time-at-publication contract; polling/timer notification is not such a proof. No external Clock callback or host-time fallback is allowed under the tiny lock",
+    "root_decision_needed": "Root must settle the precise elapsed-time/return/dispatch validity contract and its testable injected-clock enforcement before claiming a fully governed real collector. This proposal closes source-publication races once producers are coupled; it does not silently claim instantaneous exchange freshness or solve that separate time-at-linearization question"
+  },
+  "missing_source_and_safety": {
+    "entries": "Any required missing/unknown source, unsupported governing publication path, invalid corrected clock, unavailable guard/ceiling or producer value mismatch closes an increase; no synthetic zero account, empty-history restoration, active mapping, favorable consent or stamped GateReport",
+    "reductions": "A genuine valid tightening/close/reduce/cancel safety path does not acquire the long entry collection lease, wait for depth/guard/ceiling/analytical context or depend on successful ordinary commit. Preserve its actual reducing verdict and report/attempt the real owned safety channel; no invented emergency durable sink or per-order reconciliation proof",
+    "retry": "No implicit retry loop or default numeric budget is introduced. A stale attempt is non-executable; recollection/re-evaluation and any explicit governed budget need root's later engine contract. Rebuild all context/record coordinates, never just prev_hash",
+    "duplicates": "An already committed exact original request still returns its original receipt before source/root CAS with no TTL renewal. That is historical result recovery, not current dispatch authority; fresh recheck/replacement remains separately unimplemented"
+  },
+  "root_decisions_before_code": [
+    "Adopt one coarse governing publication root and the SAME repository publication owner/lock; approve exact future internal prepare/install seam rather than callback-under-lock or an outer mutex around expensive commit",
+    "Assign actual producer publication hooks for account/recon, limits/working, consent/activation, corrected-clock authority, guard/ceiling and metadata; unsupported producers keep the real entry path closed",
+    "Approve the exact typed complete governing frame and its existing encoders; no durable codec, monetary normalization, new audit record kind or source-auth authority",
+    "Set precise corrected-clock elapsed-time boundary/TTL validity and explicit engine budget behavior; no assumed retry count, wall-clock fallback or notification-only expiry guarantee",
+    "Keep reserve-only H1 semantics and unsupported recheck replacement/lifecycle/P5 durability/emergency integration explicit"
+  ],
+  "proof_plan_only": [
+    {
+      "id": "SR01",
+      "case": "Genuine complete own virtual approved entry captured by actual owner-issued frame",
+      "oracle": "Complete answer/context/installed spec/receipt match actual captured values; original existing gates/verifier pass"
+    },
+    {
+      "id": "SR02",
+      "case": "Pause actual depth await; publish changed account/reconciliation/working/limits/consent/activation/guard/ceiling/clock authority separately",
+      "oracle": "Each actual source update changes owned root; old attempt cannot publish any decision/index/hold even if book revision and audit head are unchanged"
+    },
+    {
+      "id": "SR03",
+      "case": "Barrier after all value checks/preparation but immediately before decision publication; a registered governing writer wins",
+      "oracle": "Decision CAS refuses stale root; removing the under-lock governing comparison makes this direct assertion fail"
+    },
+    {
+      "id": "SR04",
+      "case": "Schema-valid favorable account/facts or alternate full policy supplied with copied legitimate sequence/hash label",
+      "oracle": "Full owner-bound value association rejects; no indirect CALC_FAILURE/import/schema substitute"
+    },
+    {
+      "id": "SR05",
+      "case": "Publish A->B->A governing values with same user-visible timestamp/claimed sequence",
+      "oracle": "Old owned-root witness remains stale despite equality of final values; contradictory same-sequence guard bytes are a producer fault"
+    },
+    {
+      "id": "SR06",
+      "case": "Mutate caller-returned account pools, guard mappings or frozen nested policy after capture",
+      "oracle": "Owner frame, input hashes and any committed result remain unchanged; original malformed graphs reject before normalization"
+    },
+    {
+      "id": "SR07",
+      "case": "Normal price tick during depth read versus registered global/discrete NO_TRADE stop",
+      "oracle": "Tick alone is not governing churn; actual selected stale/future/gap observations still fail existing gates. Stop publication makes the old attempt stale"
+    },
+    {
+      "id": "SR08",
+      "case": "Manual corrected-clock mapping invalidate/source switch or step during await; natural time advances separately",
+      "oracle": "Mapping publication invalidates; final pinned corrected reading drives exact existing freshness/day gates. No timestamp restamp, host-time fallback or false atomic-expiry claim"
+    },
+    {
+      "id": "SR09",
+      "case": "Two facades/venues one book; foreign connected venue positive P5 permission update",
+      "oracle": "All share one owner; global permission update invalidates all affected books, not only the paying venue; no narrow symbol exclusion"
+    },
+    {
+      "id": "SR10",
+      "case": "Unregistered independently mutable legacy reader happens to report the same generation twice",
+      "oracle": "Not admitted as a governing producer; real entry stays closed rather than claiming double-read consistency"
+    },
+    {
+      "id": "SR11",
+      "case": "Genuine approved reduction while entry collector awaits forever and required entry sources are unavailable",
+      "oracle": "Reduction proceeds without entry lease/collector/context; ordinary audit failure cannot relabel it an increase or fabricate emergency persistence"
+    },
+    {
+      "id": "SR12",
+      "case": "Cancel before publish; lose response after publish; retry after governing update",
+      "oracle": "No partial decision before publication; exact original receipt after publication with no TTL/revision renewal, never a second reserve"
+    },
+    {
+      "id": "SR13",
+      "case": "Instrument all producer, clock, codec, callback and evaluator methods to fail if called under publication lock",
+      "oracle": "Only owned reference comparisons and prebuilt root install occur inside lock; producer failure preparation leaves root unchanged"
+    },
+    {
+      "id": "SR14",
+      "case": "Advance injected time exactly across validity boundary between final reading and publish",
+      "oracle": "Must be specified and genuinely pass the root-adopted elapsed-time contract before real-engine acceptance; unresolved here, not stamped PASS"
+    }
+  ],
+  "limitations": "Preparation only. Existing protocol signatures and frozen memory_store/test files are unchanged. No tests, runtime bench, installation, Git/sync/router/doc/memory actions or source authentication/Phase4 completion claimed. Historical application-design/API prose describes its earlier read; current actual source facts above supersede claims that already implemented H1/guard ports/v2/factory are absent."
+}

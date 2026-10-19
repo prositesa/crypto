@@ -48,6 +48,11 @@ commit. History stays in git; this file says only what is true now.
   authoritative replay; it must not silently accept a delayed win over a later loss.
   Focused final suite: 72 passed. ruff and targeted mypy pass. No separate SI0 acceptance/mutation run repeated; the required R8 full gate includes
   the existing baseline tests.
+  Rebuild cloud image if absent: `python -I .cache/p4-impl/R8/cloud-runner/build.py`.
+  Use a writable cache outside mirrored .cache for future uv commands: uv made a regular
+  sdists-v9/.git sentinel there, which the synchronizer correctly refused as unsafe. That
+  generated sentinel was preserved at `/workspace/shared/uv-sdists-v9-marker.git`; no
+  project source was lost and the sync safety filter was not relaxed.
   Full gate IN PROGRESS: `.cache/linux-gate/P4-R8-cloud/run-0003/` using
   `.cache/p4-impl/R8/cloud-runner/gate.py`. Original runner build failed on the cloud proxy CA;
   cloud runner uses the exact pinned base and locks, with the CA mounted as a BuildKit secret

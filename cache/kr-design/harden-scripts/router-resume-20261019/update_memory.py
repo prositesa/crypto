@@ -7,6 +7,28 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+LATEST17:10UTC: R10 ACCEPTED at665bbc6e. AuthoritativeP4-R10/run0003 GREEN actual
+Python3.14.8Linux/imageb04f0459:21955PASS/5knownFAIL/115SKIP/3knowncollect perleg,
+zero new findings/unchangedledger/locks. Finalv8catalog894ce726/reuseproof167fb661:
+56accepted runnable=55behavioral/audit+1publicnumbernormalform(BRAKE-TIE),2math
+equivalentsZEROcredit.53unchanged actualoldexecutions inherited, NOTnewruns at665;
+3freshONLY M33V/M35GLOBAL/M93 actual6/2/10GREENbaselines/directprimarykills,
+bundle34240ac1b/independentreviewe46d2249. No retrocredit foroldM93CALCprerequisite.
+Canonical896frozen throughoutgate3/mutants, nowfreezeLIFTED. HistoricalRED/INFRA/
+survivor receipts kept. Final .cache/p4-impl/R10/resume-20261019/r10-final-evidence.
+R11 NEXT andNOTaccepted/productNOTstarted: settleH-1purelifecycle, missingguard/
+ceilingports, atomiccontext-audit-state-reserve andperorderdispatchedcoverage.
+User AGAINreaffirmed SAMEClaude memory when.codex toolpathsvisible. Actualmemory
+isTHIS existingMEMORY.md+project_ai-trader-desktop.md atC:/Users/NSDAA/.claude/
+projects/C--Users-NSDAA-CRYPTO/memory/, originalprojectC:/Users/NSDAA/CRYPTO.
+NoCodex/Gemini projectmemory/secondcheckout/renamedhandoff. Toolconfigurationunder
+.codexisappglobal, donotrelocate/delete. Verified20exactpayload/memoryobjects
+atsync-statef7b79d7b beforethisupdate. Reaffirmationreadme-answerssamecheckpoint.
+Observer187SHADOWonly/canonical11f/autoTRUEunchanged; localpaced supervisorNOW
+e2bc5863 withliteral-dotlocalnamedpipe andactualsameimageCPython/vendorpreflight,
+4purecontrolsPASSzeroPopen; independentreview4cc905c2CLOSED. OneLOCAL2x120run
+authorizedaftergate3finished, resultpending. No native/staging/deploy/live20msaccept.
+DETAILED PRIOR CHECKPOINT PROVENANCE BELOW is historical where superseded above.
 NEW user asks integrate supplied1–180 improvements if absent, deduplicate and check
 conflicts.179numbered groups (originalskips36; first1–9 multicomponent;10priority).
 Normalized .cache/p4-impl/user-improvements-20261019/requested.tsv66391530 mirrored

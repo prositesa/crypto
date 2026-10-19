@@ -1,0 +1,91 @@
+{
+  "status": "AUTHOR_TESTS_FROZEN_OWN_STATICS_PASS_WAIT_PARENT_AND_PEER_PRERUNTIME_REVIEW",
+  "created_utc": "2026-10-19T23:13:44.265732+00:00",
+  "sole_tracked_ownership": "tests\\unit\\marketdata\\test_quality_publication.py",
+  "module_level_test_functions": 29,
+  "source_and_test_pins": {
+    "tests\\unit\\marketdata\\test_quality_publication.py": {
+      "sha256": "9de54b910552df673c6b64165b47e0081a86269e28e3b2438d2634ebcce39d84",
+      "bytes": 31888
+    },
+    "src/trader_domain/quality_publication.py": {
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "bytes": 15438
+    },
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+      "bytes": 28110
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+      "bytes": 39331
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-api.json": {
+      "sha256": "21388cc3401e94d8fda029c4e30a2ee8e5971cec14567a49334a409d20a5e630",
+      "bytes": 18494
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-api.md": {
+      "sha256": "bd2b6d1ad0a8df2d5f0174d0647784bbfdc271f89a3a91126083835dd26276d5",
+      "bytes": 9332
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-root-adoption.json": {
+      "sha256": "b67512d3c28fd4486b61a77df4009ff6517356367e0cf1116fc43818cbc7f859",
+      "bytes": 6636
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-source-freeze.json": {
+      "sha256": "387610121e93e63d3308c1cf1365b9c45cec85dc7ffc967dd7e0d8d335062fbb",
+      "bytes": 8977
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-test-statics-first-20261019T230859564649Z.json": {
+      "sha256": "34c122b30195a1e3c5a9d2edae0d7cb6fca6addfe9dfbe2095ab7551ca61444b",
+      "bytes": 15649
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-test-statics-final-20261019T231007931860Z.json": {
+      "sha256": "5f8e1ba556ea2a3ebf6aea4c6d8aba4cb47c56eac4ec561e28db42af883f1cf6",
+      "bytes": 2340
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-test-statics-ready-20261019T231144871088Z.json": {
+      "sha256": "7f744ed4c33df6c52e41c8e5f9a9ba1949d6b2be484570616586d6ce991d4ad8",
+      "bytes": 2601
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-history\\test-quality-publication-first-9d43ca66.py": {
+      "sha256": "9d43ca660a257d7ac409903118045fb1af7ba5dcec33f9241377c4a3333bc23c",
+      "bytes": 27639
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\quality-publication-history\\test-quality-publication-pre-view-amendment-f8678be0.py": {
+      "sha256": "f8678be09b35eb47bcef9fa49497c40caacde0d0bb56e50af94fd92e1d1ab07f",
+      "bytes": 29851
+    }
+  },
+  "actual_validation": {
+    "first": "Actual Ruff16/formatRED/mypy4 findings preserved with exactda013 candidate and raw3logs. These were author test style/type issues, no product runtime.",
+    "second": "Ruff raw-regex style1 RED; format and strict mypy PASS. Exact e9f8 candidate tied to raw second receipt.",
+    "final": "Ruff check, Ruff format check, strict mypy PASS on exact9de54b. Four watched files unchanged before/after.",
+    "pytest_runs_by_author": 0,
+    "product_fixture_calls_by_author": 0,
+    "first_source_read_draft": "Genuine9d43 first27,639B saved before pre-run fixture/typing/static repairs. Prefacade f867 is also saved."
+  },
+  "test_semantics": [
+    "Actual captured six-row pass, including EXCLUDED provisional=False and separate allsix LISTING_UNKNOWN path. Spy-delegated actual aggregates show all original provisional rows used for global; final legacy map excludes only actual excluded rows.",
+    "Exact signed host//MS+offset//MS literal oracles and callback count M0->estimate->U. Signing-usable NO_TRADE remains legacy-only; judgmentUTC alwaysNone.",
+    "Actual older InputVerdict.since plus nullable/older snapshot receipt times retained; only verdict as_of binds to M0.",
+    "Store-only capture performs no clock reads/new judgment or fallback. Ordinary legacy view may return current UNKNOWN without renewing captured original batch. This does not promise no pure aggregate validation inside copy.",
+    "Direct legacy maps never upgrade provenance. Equal-record listing refresh/ordinary ticks retain old batch/time; actual listing changes, all valid disconnects even empty and invalidate_all clear complete association.",
+    "Strict original scalar/enum/container/subclass/defaulted field/extra/missing slot and aggregate binding forgeries fail before swap. Constructors are not allowed to hide forged setup.",
+    "Actual input graph, source record, private capture, legacy outputs and two captures stay detached; numerical-equal distinct Decimal encodings preserved.",
+    "Actual synchronous M0/estimate/early-proof callbacks, ABA and nested real pass invalidate outer provenance while historical legacy outputs remain compatible. Copy-hook uses actual public ContractRecord.model_validate with unchanged delegated real validation.",
+    "Copy failure after actual reentrant replacement retains latest replacement; pre-store failure leaves previous batch and after-store bookkeeping failure leaves completed batch. No rollback claim for hysteresis/proof/window effects."
+  ],
+  "superseded_plan_notes": [
+    "Cache f089 plan predates store-only compatibility refinement; no MarketViewImpl capture facade is present or tested.",
+    "Copy hooks target final native model_validate, not earlier serializer assumptions.",
+    "Root native-precheck/public-copy and exact legacy result/stored IS identity amendments are source-owner changes, not old-test modifications."
+  ],
+  "scope_limitations": [
+    "No actual original corrected judgment UTC, selected clock snapshot/source lineage or source authenticity.",
+    "No frozen raw-facts evaluator, hysteresis transaction, cross-thread ownership or entry authority.",
+    "No complete69/prelude integration, durable restoration, public H1 lifecycle or fullR11 acceptance.",
+    "No runtime collection/PASS count claimed until parent executes accepted focused first run."
+  ],
+  "no_other_actions": "No Git/sync/router/HANDOFF/shared-memory edits or product files outside assigned new test. Cache scripts only read/format/hash; tests remain unexecuted by author."
+}

@@ -1,0 +1,63 @@
+{
+  "utc": "2026-10-19T23:14:48.984794+00:00",
+  "scope": "Actual legacy quality whole-pass producer publication, not full R11 acceptance",
+  "linux": {
+    "folder": "quality-publication-linux-038ee620addb47e1b3c3d03571587728",
+    "tests": 274,
+    "by_module": {
+      "tests/unit/marketdata/test_publisher.py": 70,
+      "tests/unit/marketdata/test_state_unproven.py": 27,
+      "tests/unit/marketdata/test_quality_publication.py": 76,
+      "tests/unit/marketdata/test_state_books.py": 12,
+      "tests/unit/marketdata/test_state_tops.py": 33,
+      "tests/unit/marketdata/test_state_listing.py": 8,
+      "tests/architecture/test_tripwires.py": 3,
+      "tests/unit/marketdata/test_view.py": 22,
+      "tests/unit/marketdata/test_state_marks.py": 23
+    },
+    "all917_before_after_current_exact": true,
+    "all12_actual_origins_exact": true,
+    "owned_container": "717e423e92d3bf83165c47028abfd40fe1db7ec86099dfd75e6e177b35166885",
+    "actual_raw_cleanup_verified": true
+  },
+  "windows": {
+    "folder": "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2",
+    "tests": 271,
+    "all11_actual_origins_and_pins_exact": true,
+    "command_exit0": true,
+    "no_deselection": true,
+    "unique_fresh_paths": true
+  },
+  "linux_equals_complete_windows_plus_exact3_architecture": true,
+  "expected": {
+    "src/trader_domain/quality_publication.py": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+    "src/trader/marketdata/publisher.py": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+    "src/trader/marketdata/state.py": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+    "tests/unit/marketdata/test_quality_publication.py": "9de54b910552df673c6b64165b47e0081a86269e28e3b2438d2634ebcce39d84",
+    "tests/unit/marketdata/test_publisher.py": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+    "tests/unit/marketdata/test_view.py": "14164e1da33e85792343deee265545f9dd03dd6eedf4b0e99696ced213eb4d7c",
+    "tests/unit/marketdata/test_state_listing.py": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+    "tests/unit/marketdata/test_state_unproven.py": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+    "tests/unit/marketdata/test_state_tops.py": "6e8b2d5d8e0463b826fa1cbfbfee214c87c79b8996301ed05dd1bfa7f5ebc60c",
+    "tests/unit/marketdata/test_state_marks.py": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+    "tests/unit/marketdata/test_state_books.py": "01632ba7066a1539d14c0544f6a357d18cac88d74bea60a674b098195f51f097",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "proof_sha256": {
+    "quality-publication-linux-038ee620addb47e1b3c3d03571587728/receipt.json": "1d9a4f70c5a01bc4db9c934e515785dffa5530ce7a4a88baed4b82f24df8dc19",
+    "quality-publication-linux-038ee620addb47e1b3c3d03571587728/imports.json": "d2b1f7a8d7338ea4d96da0169b34c91b874f84b62b790b538d70692ff4c88843",
+    "quality-publication-linux-038ee620addb47e1b3c3d03571587728/tests.xml": "7bff5d1f61c43172b4f17f4d3c7d7f2b8212d972a9345568e506b30cf40781f9",
+    "quality-publication-linux-038ee620addb47e1b3c3d03571587728/container.json": "1adf4bae8438e9fc9b7284b598cdacf1edd74ca43998919cb304f0fa4e82e655",
+    "quality-publication-linux-038ee620addb47e1b3c3d03571587728/run.log": "1eab7db8281bf3bd1370fe7826fb3ca51651b0bc02d0f55f85ea53deb1e97de8",
+    "quality-publication-linux-038ee620addb47e1b3c3d03571587728/cleanup-inspect-717e423e92d3.json": "9e112afb0d01a5ac6505794bef81f573a33ba0af0e2db3ea82ec64359422be84",
+    "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2/receipt.json": "7357fa241df3aba299897fa4917a0b42bae14947cdc253685168fb6206038720",
+    "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2/identity.json": "ed15c70064e6f713999f56dff35e3c8e1b6c17ca40da012fc74484b44a1e5afb",
+    "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2/collection.json": "c0c10bfde459668abfbd3925057ec071a6865d702fcb14803a65444c92eee094",
+    "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2/tests.xml": "751348b1b4f4f827d03729a1aa7638a7f2dfabfcf57da2271f3497f9fefb2553",
+    "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2/stdout.txt": "f5161ef3c67842449b762a3be96dd3dbe3b3ec6dcabcd8873b74f8c6872db2e8",
+    "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "quality-publication-windows-0e8de92a3ce34b3dbd945bca659f41d2/child.py": "1d3a5d7b2e89468d68bcfdf1ad825f980b3da0653e62ccd04164e0ebf4f66f25"
+  },
+  "phase_acceptance": false,
+  "source_owner_or_entry_authority": false
+}

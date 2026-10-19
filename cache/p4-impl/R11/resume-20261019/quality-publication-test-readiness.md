@@ -1,0 +1,7 @@
+# Quality publication tests: frozen before first runtime
+
+The only tracked author change is new `tests/unit/marketdata/test_quality_publication.py`, SHA9de54b910552df673c6b64165b47e0081a86269e28e3b2438d2634ebcce39d84 (29 module-level test functions, parametrization not collected yet). Ruff check/format check/strict mypy pass with four unchanged watched files in the final ready receipt. The real earlier static failures and first source-read draft are retained, not relabeled. No pytest or product fixture calls were executed by this author.
+
+The final source contract is store-only capture. Old MarketViewImpl public methods and old tests stay unchanged. The proof includes actual full publisher rows/exclusions/unknown listing, signed split-floor timing, older since/nullable receipts, strict original forgery failures, detached graphs, direct/invalidation/listing behavior, actual M0 and later callback reentrancy, ABA/nested pass and before/after-store failures. Model copy hooks delegate the actual public native `ContractRecord.model_validate`.
+
+This is structural legacy association only. Judgment UTC remains None; copied shown inputs do not authenticate a producer. No source-owner, frozen-facts/hysteresis transaction, cross-thread safety, full temporal compiler, current ENTRY authority, durable restoration or complete R11 acceptance is claimed. Parent and peer source/test review precede the first runtime. Full hashes/history/log paths are in the companion JSON.

@@ -218,7 +218,7 @@ def main() -> int:
         after = None;pins_unchanged = False
         error = {"type":type(exc).__name__,"message":str(exc)}
     complete = bool(result.get("complete")) and error is None and before==after and pins_unchanged
-    receipt = {"schema":"phase4-stage-a-focused-v1","scope":"Focused R11 mandatory same-root budget at captured original financial facts only; no final source freshness or phase acceptance",
+    receipt = {"schema":"phase4-stage-a-focused-v1","scope":"Focused R11 original Stage A derivation association only; no source authority or phase acceptance",
                "started_utc":started,"finished_utc":datetime.now(timezone.utc).isoformat(),
                "helper_sha256":sha(Path(__file__).read_bytes()),"expected":expected,"tests":TESTS,
                "pins_file_sha256":sha(pin_bytes),"pins_file_unchanged":pins_unchanged,

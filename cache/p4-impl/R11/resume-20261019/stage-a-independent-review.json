@@ -1,5 +1,5 @@
 {
-  "status": "PREPARED_ADVERSARIAL_REVIEW_PENDING_COHERENT_SOURCE_TEST_FREEZE",
+  "status": "FIRST_SOURCE_FULL_READ_CLEAR_FINAL_STATIC_TEST_AND_RUNTIME_PROOF_PENDING",
   "scope": "Same root claim9223d1ac. Cache-only independent review; source router_tests, newtest recorder_review. No product execution/source edits/tests/Git/sync/network/router/HANDOFF/memory.",
   "proposal_sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e",
   "root_adoption_sha256": "48b17e1f449c81d38a4829f1cce8069bd822564dd1b3a35b2af46e182cfdba46",
@@ -74,5 +74,39 @@
   ],
   "blocking_findings": [],
   "source_test_clearance": false,
-  "runtime_credit": "NONE; pending author/root actual run evidence. Reviewer will not execute tests."
+  "runtime_credit": "NONE; pending author/root actual run evidence. Reviewer will not execute tests.",
+  "source_candidate_read": {
+    "sha256": "4569cc48722a23ab7900973dbc1230adb9eac00a25b8145927fb3d80e3d86823",
+    "bytes": 11460,
+    "lines": 274,
+    "complete_read": true,
+    "concrete_semantic_blocker": null,
+    "one_derive_inputs_call": true,
+    "source_references": {
+      "original_field_set_method_EWMA": "stage_a.py:50-83",
+      "key_Candle_completeness_series": "stage_a.py:86-182",
+      "all_decision_rows": "stage_a.py:185-198",
+      "clock_required_native_fields": "stage_a.py:201-208",
+      "external_anchors_context_method_TF_now_full_compare": "stage_a.py:230-274"
+    },
+    "underlying_constructor_read": "Actual Candle constructor enforces exactstr/int/bool and finite/bounded OHLC; explicit StageA native Decimal/enums tighten the original graph without changing old kernels. CorrelationMatrix/ScenarioSet/CvarModel/Vol/Atr dataclass equality includes all stored fields; no compare=False omissions."
+  },
+  "helpers_read": {
+    "windows": {
+      "sha256": "72fc4fb917eb2aaae9cbd49a1b8ca8387268cb5256d27f19a838a2a6af491562",
+      "complete_host_and_actual_ast_decoded_child_read": true,
+      "generator_sha256": "39737b58e960d1b50ceae4d99033fea324e6e68e470c47bc825c16ed0fb0421c",
+      "finding": "No concrete proof blocker: required externally pinned9production+1test source before/after, structured UUID exclusive paths, -I-B/privatefreshprefix, platform3.14.6, actualorigins, activegate500, collected/finalidentity/XML exact unique IDs, failureproof_error retained, partial timeout pipes retained. Embedded child newline AST constant is actualLF length1; no escaping defect.",
+      "scope_caveat": "Current XML classname->path mapping assumes testfunctions (not classmethods); verify coherent upcoming module shape before runtime."
+    },
+    "linux": {
+      "initial_observed_sha256": "270977f68b832b18bf2705bd350f2a0be887ae6aaf9789eb1bbcfb66d3dd89c6",
+      "baseline_sha256": "786b65fa47da73867278267855c9f5ddf95620116acc161af7aec24d37f3a897",
+      "finite_delta_read": true,
+      "no_generic_Docker_failure_cleanup_logic_change": true,
+      "scope": "9production+3testmodulepins; new StageA +3exact architecture selectors,911base+2new=913; imageb04/UID1000/networknone/ROrepo/privatecache gate500/exact ownedcleanup.",
+      "factual_metadata_finding": "Receipt scope near line221 still described mandatory same-root captured cash budget, while request/docstring are StageA. Reported root BEFOREexecution for narrow scope-text correction; no executedRED."
+    },
+    "runtime_executed_by_reviewer": false
+  }
 }

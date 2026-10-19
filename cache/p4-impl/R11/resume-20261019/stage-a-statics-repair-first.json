@@ -1,0 +1,39 @@
+{
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff check src/trader/risk/stage_a.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff format --check src/trader/risk/stage_a.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --no-incremental src/trader/risk/stage_a.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "2ace9e",
+        "wall_time_seconds": 3.0248639,
+        "exit_code": 1,
+        "original_token_count": 138,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\ntype-check-without-type-error: Prefer `TypeError` exception for invalid type\n  --> src\\trader\\risk\\stage_a.py:70:9\n   |\n68 |     parts = value.as_tuple()\n69 |     if not isinstance(parts.exponent, int):\n70 |         raise ValueError(\"an original Decimal must have a finite exponent\")\n   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n71 |     return Decimal((parts.sign, parts.digits, parts.exponent))\n   |\n\nFound 1 error.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "692aa3",
+        "wall_time_seconds": 3.0125152,
+        "exit_code": 0,
+        "original_token_count": 31,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n1 file already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "04b051",
+        "wall_time_seconds": 5.0253925,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 1 source file\r\n"
+      }
+    }
+  ]
+}

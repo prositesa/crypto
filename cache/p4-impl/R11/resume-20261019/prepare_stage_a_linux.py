@@ -51,6 +51,8 @@ source = source.replace("910inputs", "913inputs")
 source = source.replace("one new stage-a test explicitly included", "two new source/test files explicitly included")
 source = source.replace("whole affected memory and new cash memory tests", "new original Stage A producer tests")
 source = source.replace("one-source freshness", "source freshness")
+source = source.replace("Focused R11 mandatory same-root budget at captured original financial facts only; no final source freshness or phase acceptance",
+                        "Focused R11 original Stage A derivation association only; no source authority or phase acceptance")
 target = HERE / "check_stage_a_linux.py"
 with target.open("x", encoding="utf-8", newline="\n") as stream:
     stream.write(source)

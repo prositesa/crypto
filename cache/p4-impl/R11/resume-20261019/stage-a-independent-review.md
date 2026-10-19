@@ -1,5 +1,5 @@
-Independent StageA review is prepared; source/test clearance is pending coherent frozen candidates.
+First complete StageA source4569cc was independently read with no concrete semantic blocker. Strict original method/EWMA validation, full graph detachment, external anchors, exact method/timeframe/context-now associations, every decision mapping identity and complete typed derived equality match the adopted finite API. Final static/test pins and actual runtime proof remain pending.
 
-The key adversarial boundaries are strict ORIGINAL method/EWMA validation before reconstruction, complete detached bar/completeness/clock graphs, explicit mapping symbol/timeframe and exact context-now association, and full typed stored-derived equality including fields absent from derived_hash. Genuine positive tests must use actual default-method derivation/evaluation/verification/context creation.
+Windows helper72fc was read in full including AST-decoded child; newline is actualLF, exact per-node XML/collection/finalidentity proof and failure receipt handling are present. Its node mapper assumes upcoming tests use top-level functions. Linux2709 has only finite scope/pin/count deltas from accepted786b; one receipt scope string still described cash and was reported before execution for correction.
 
-No product/test execution or source edit by reviewer. Accepted clock319 and cash81 results are not repeated. This slice grants no actual producer/clock authority or complete R11 acceptance.
+No reviewer product execution/source edit. No accepted cash/clock rerun, actual producer/clock authority or R11 completion claim.

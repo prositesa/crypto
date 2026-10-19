@@ -1,0 +1,40 @@
+{
+  "source_sha256": "4569cc48722a23ab7900973dbc1230adb9eac00a25b8145927fb3d80e3d86823",
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff check src/trader/risk/stage_a.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m ruff format --check src/trader/risk/stage_a.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --no-incremental src/trader/risk/stage_a.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "b115b1",
+        "wall_time_seconds": 0.7903443,
+        "exit_code": 1,
+        "original_token_count": 626,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\ntype-check-without-type-error: Prefer `TypeError` exception for invalid type\n   --> src\\trader\\risk\\stage_a.py:189:9\n    |\n187 | ) -> tuple[DecisionBars, ...]:\n188 |     if not isinstance(value, Mapping):\n189 |         raise ValueError(\"decision bars require an original mapping\")\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n190 |     copied: list[DecisionBars] = []\n191 |     for key, bars in value.items():\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> src\\trader\\risk\\stage_a.py:193:101\n    |\n191 |     for key, bars in value.items():\n192 |         owned_key, owned_bars = _key(key), _bars(bars)\n193 |         if any(bar.symbol != owned_key.symbol or bar.timeframe is not timeframe for bar in owned_bars):\n    |                                                                                                     ^^^\n194 |             raise ValueError(\"every mapped bar must match its original key and decision timeframe\")\n195 |         copied.append(DecisionBars(key=owned_key, bars=owned_bars))\n    |\n\ntoo-many-arguments: Too many arguments in function definition (9 > 7)\n   --> src\\trader\\risk\\stage_a.py:211:5\n    |\n211 | def capture_stage_a_from_context(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n212 |     context_bytes: bytes,\n213 |     *,\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> src\\trader\\risk\\stage_a.py:238:101\n    |\n236 |     owned_rows = _decision_rows(decision_bars, timeframe)\n237 |     owned_clock = _clock(bar_clock)\n238 |     context = DecisionContextV2.from_bytes(context_bytes, expected_context_hash=expected_context_hash)\n    |                                                                                                     ^^\n239 |     context.replay(\n240 |         expected_context_hash=expected_context_hash,\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> src\\trader\\risk\\stage_a.py:246:101\n    |\n244 |     original = context.payload.decision\n245 |     expected = original.derived.restore()\n246 |     if owned_method != original.policy.method.restore() or owned_method != expected.cvar_model.method:\n    |                                                                                                     ^^\n247 |         raise ValueError(\"actual Stage A method differs from stored policy or full derived method\")\n248 |     if parse_timeframe(original.intent.timeframe) is not timeframe:\n    |\n\nFound 5 errors.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "e02ca3",
+        "wall_time_seconds": 0.788224,
+        "exit_code": 1,
+        "original_token_count": 504,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nunformatted: File would be reformatted\n   --> src\\trader\\risk\\stage_a.py:177:8\n    |\n176 |         )\n    -     if (\n    -         len({item.coin for item in copied}) != len(copied)\n    -         or len({item.key for item in copied}) != len(copied)\n    -     ):\n177 +     if len({item.coin for item in copied}) != len(copied) or len(\n178 +         {item.key for item in copied}\n179 +     ) != len(copied):\n180 |         raise ValueError(\"original series cannot repeat a coin or instrument\")\n--------------------------------------------------------------------------------\n191 |         owned_key, owned_bars = _key(key), _bars(bars)\n    -         if any(bar.symbol != owned_key.symbol or bar.timeframe is not timeframe for bar in owned_bars):\n192 +         if any(\n193 +             bar.symbol != owned_key.symbol or bar.timeframe is not timeframe for bar in owned_bars\n194 +         ):\n195 |             raise ValueError(\"every mapped bar must match its original key and decision timeframe\")\n--------------------------------------------------------------------------------\n238 |     owned_clock = _clock(bar_clock)\n    -     context = DecisionContextV2.from_bytes(context_bytes, expected_context_hash=expected_context_hash)\n239 +     context = DecisionContextV2.from_bytes(\n240 +         context_bytes, expected_context_hash=expected_context_hash\n241 +     )\n242 |     context.replay(\n--------------------------------------------------------------------------------\n248 |     expected = original.derived.restore()\n    -     if owned_method != original.policy.method.restore() or owned_method != expected.cvar_model.method:\n249 +     if (\n250 +         owned_method != original.policy.method.restore()\n251 +         or owned_method != expected.cvar_model.method\n252 +     ):\n253 |         raise ValueError(\"actual Stage A method differs from stored policy or full derived method\")\n    |\n\n1 file would be reformatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "c58fd6",
+        "wall_time_seconds": 2.8923107999999997,
+        "exit_code": 1,
+        "original_token_count": 82,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nsrc\\trader\\risk\\stage_a.py:68: error: Argument 1 to \"Decimal\" has incompatible type \"DecimalTuple\"; expected \"Decimal | float | str | tuple[int, Sequence[int], int]\"  [arg-type]\r\nFound 1 error in 1 file (checked 1 source file)\r\n"
+      }
+    }
+  ]
+}

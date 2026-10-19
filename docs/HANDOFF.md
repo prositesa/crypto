@@ -53,6 +53,15 @@ commit. History stays in git; this file says only what is true now.
   bytes. No self-derived anchor, default release, source collection or new risk code.
   Application atomic repository/source tokens/durability remain later R11/P5 work.
 
+  User follow-up asks again about the180-numbered list and additional bot advice.
+  SAME annex/readme updated: all179normalized rows and179status rows verified
+  byte-identical as row text after adding current-status notes; skipped36 preserved.
+  Original113partial/57planned/9specificmissing snapshot remains historical, not a
+  new full completion audit. Corrected obsolete R10-unaccepted wording; R11 pending.
+  Additional13foundation/21data-strategy/26claim audits stay in user-advice cache,
+  integrated by owning phase; no unverified profit/RL superiority/market narrative,
+  new venue/library/default or live experiment adopted merely from the advice.
+
 - LATEST ~18:14UTC, SAME win-naji/main/Codex claim/shared Claude memory: R11 still
   IN PROGRESS. Added ONLY four independently optional evidence references to
   RiskCheckRecord and explicit check_record keywords. risk_records.py 2eb44a64,

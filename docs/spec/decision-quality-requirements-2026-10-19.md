@@ -58,7 +58,8 @@ user's suggested priorities. Never fill the absent number with an invented rule.
 Status is being audited against actual files and tests in the SAME existing claim.
 No row is accepted solely because a plan mentions it. Existing complete checks are
 reused when their bytes and scope still apply. Missing behavior enters its owning
-phase with an explicit acceptance condition; current R10 acceptance is unfinished.
+phase with an explicit acceptance condition. R10 was accepted at665bbc6e;
+R11 remains in progress, with the current source/evidence checkpoint in HANDOFF.
 The integration audit must retain partial subrequirements rather than label an entire
 group complete after finding one related field. Cross-references preserve every
 number when duplicate ideas share a mechanism.
@@ -258,6 +259,19 @@ item180. A requirements registry or documentation change is not executable behav
 مقبولة بالكامل من طرف إلى طرف. الجزئي يعني وجود مكونات عاملة، ولا يعني اكتمال
 التحكم والتكامل والقياس والنشر. لا تُعاد كتابة المكونات الصحيحة لمجرد تكرار الطلب.
 
+تحديث المتابعة2026-10-19: طلب المستخدم التأكد من دمج القائمة والنصائح الإضافية.
+القائمة كاملة محفوظة ومربوطة بالكود والخطط وشروط القبول أدناه؛ هذا لا يحول البنود
+الجزئية إلى مكتملة. بعد التدقيق أُنجز R10، ثم أُضيف منطق حجز محافظ ومراجع اختيارية
+لأدلة القرار ضمن R11. إعادة الحساب من السجل وربط التطبيق والتخزين ما زالت قيد العمل.
+تفاصيل الفحوص والبصمات في HANDOFF؛ أعداد التدقيق أعلاه تصف لقطة التدقيق الأصلية.
+
+النصائح الإضافية لها13محورًا تأسيسيًا و21محور بيانات/استراتيجية و26ادعاء مفحوصًا
+في `.cache/p4-impl/user-advice-20261019/`، مع مراجعة مستقلة. تُستخدم نتائجها داخل
+المراحل نفسها؛ لا تنشئ قائمة قواعد منفصلة أو شروط مخاطرة مكررة. المكونات الرياضية
+وجامعات البيانات الخام ليست دليلًا على اكتمال التعلم أو التنفيذ أو الترقية الآلية.
+قصص الأرباح غير المثبتة وتفضيل RL المطلق لا تصبح قواعد تشغيل، وفحص Polymarket
+لا يغيّر نطاق العقود الآجلة المعتمد. أمثلة الرسوم والحجم والرافعة لا تصبح ثوابت جديدة.
+
 Three immutable read audits cover every supplied number exactly once. Full component
 findings, explicit test scope, snapshot hashes and every reference remain in the SAME
 project at `.cache/p4-impl/user-improvements-20261019/integration-audit.json` and its
@@ -310,7 +324,9 @@ execution/reconciliation; Phase9 decision/evidence; Phase10 market intelligence;
 Phase11 holding; Phases12–13 realistic Lab/Paper; Phases14–16 learning/attribution/
 validation/promotion; Phase17 honest presentation; Phase19 operational recovery.
 Existing approved early brain/learning kernels remain foundations, not completed
-runtime integration. Current R10 acceptance and router performance debt stay open.
+runtime integration. R10 is accepted; R11/application integration and the recorded
+router performance debt remain open. Acceptance of a phase is not completion of
+every numbered requirement owned partly by that phase.
 
 ### Every original item: current state and missing acceptance
 

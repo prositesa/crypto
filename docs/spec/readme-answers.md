@@ -373,6 +373,13 @@ the observed bottleneck first; the request does not waive testing, authorize rea
 experimentation or replace router-only Linux operation. Examples such as three losses,
 three-to-five repeats or several hours are not chosen numeric production defaults.
 
+Follow-up2026-10-19: the user again asks whether the numbered list and the additional
+bot advice were integrated. Preserve the SAME complete requirement/advice registers
+and continue implementation in the existing phases. Explain status honestly: a
+documented, deduplicated or partly coded requirement is not an end-to-end accepted
+feature. Keep the original audit snapshot and count intact while recording newer
+accepted component evidence separately in HANDOFF; no blanket completion claim.
+
 ## 2026-10-19 — Scrutinize additional bot advice, Polymarket and the CPI narrative
 
 The user asks to compare the supplied third-party advice with actual implemented code,

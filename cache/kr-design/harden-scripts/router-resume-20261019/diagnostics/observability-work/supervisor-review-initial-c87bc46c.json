@@ -1,0 +1,124 @@
+{
+  "schema": "local-paced-supervisor-independent-review-v1",
+  "reviewed_utc": "2026-10-19T17:01:02.835578+00:00",
+  "reviewer": "/root/venues_review",
+  "status": "INITIAL_BLOCKING_READ_REVIEW_C87_TWO_NARROW_ITEMS_PENDING",
+  "scope": "Read-only source review for LOCAL sequential2x120 readiness only. No prepare/import of supervisor/test/daemon/benchmark/router/deploy execution. No product/source/test edits. Root gate3/mutations concurrent; benchmark must wait.",
+  "reviewed_supervisor": {
+    "path": "run_paced_pipeline.py",
+    "sha256": "c87bc46ce1662ac30d12ff4549d62efc69973d54e1a1d8b6fd5bf0714dca0a85",
+    "lines": 495,
+    "source_read_complete": true
+  },
+  "preserved_core": {
+    "xv_observed_replay.py": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
+    "test_xv_observed_replay.py": "67862f9cf95f82e40a536de4395c83a323206a398464d185cf5ee43f6df6dd7f",
+    "run_whole_pipeline_checks.py": "a44b321e5bdfe3b79a037901a61769a5fef53902185662f89caaa6ce25db9a38",
+    "whole-pipeline-controls-20261019T160508349577Z.json": "022ace257b07e8de488ef2451145b08b6acf105dd4857317f32c2ff0d7b02973"
+  },
+  "existing_functional_evidence": {
+    "receipt_sha256": "022ace257b07e8de488ef2451145b08b6acf105dd4857317f32c2ff0d7b02973",
+    "result": "10PASS2.698s; exit0/unchangedinputs",
+    "rerun": false,
+    "scope": "Functional control evidence only, not120s/capacity/native acceptance."
+  },
+  "vendor_source_read": {
+    "model_sha256": "58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855",
+    "literal_modules": 52,
+    "current_modules_read": 52,
+    "current_total_bytes": 796476,
+    "all_match_literal_reviewed_raw_variants": true,
+    "package_imported_or_installed": false
+  },
+  "findings": [
+    {
+      "id": "LOCAL-NPIPE-AUTHORITY",
+      "severity": "BLOCK_EXECUTE_UNTIL_NARROW_LOCAL_ENDPOINT_VALIDATION",
+      "file_line": "run_paced_pipeline.py:315",
+      "actual": "startswith(npipe:// or unix://) constrains scheme only. It accepts npipe:////other-host/pipe/docker_engine and unix://host/path or relativeunixspellings at this source guard.",
+      "why": "A named-pipe client path can explicitly name a remoteServerName; a scheme prefix alone does not prove LOCAL. The npipe issue is an inference from actualguard plus officialWindows named-pipe namespace, not a remote connection experiment.",
+      "minimal_fix": "Pure validator accepts standard local npipe:////./pipe/<single safe nonempty pipename>, preserving DockerDesktopLinuxEngine/localcustomnames; rejects otherauthorities, userinfo, escapes, backslash/query/fragment. Unix requires absolute localpath and emptyauthority. Retain explicit --host binding/clearedDOCKER env.",
+      "required_control": "Pure validstandardlocal+remoteUNC+remoteauthority+relative/escaped/userinfo/query/fragment rejects. No daemoncalls or pipeline10 rerun."
+    },
+    {
+      "id": "MEASURED-CONTAINER-PYTHON",
+      "severity": "REQUIRED_IDENTITY_EVIDENCE_BEFORE_CAPACITY_CLAIM",
+      "file_lines": [
+        "run_paced_pipeline.py:430",
+        "run_paced_pipeline.py:436",
+        ".cache/recorder/xv_replay.py:304"
+      ],
+      "actual": "Supervisor pins manifestdigest and records actual localimageID. Existing replayresult host includes only system/machine; no measuredsys.version/version_info/executable/implementation. KnownPython3.14.8 imagecontents are an inference, not a measuredfield in thisreceipt.",
+      "minimal_fix": "Bounded identity-only same pinnedimage/localendpoint preflight records actual sys.version/version_info/sys.executable/implementation/system/machine and validates expectedCPython3.14.8/Linux beforearmcreation. Use pullnever/networknone/RO plus uniqueownname/label, sameboundedcommandandownercleanup; no source/vendor install or core/hotpath edit.",
+      "required_control": "Pure identityvalidator mismatches failclosed; actualidentitypreflight executes only under explicit --execute afterrootcapacityschedule, no daemoncallsnow."
+    }
+  ],
+  "positive_read_findings": [
+    {
+      "area": "Pinnedsource/vendor/canonical",
+      "refs": [
+        "run_paced_pipeline.py:79",
+        "run_paced_pipeline.py:122"
+      ],
+      "assessment": "Exact9frozeninputs plus selfhash; bounded52 literal vendorvariants with unreadable/mismatch errors explicit; canonical12publicfiles+manifest/autoTRUE before/after/eacharm, no manifests writes. Inputs onlyRO mounts."
+    },
+    {
+      "area": "Isolation",
+      "refs": [
+        "run_paced_pipeline.py:356"
+      ],
+      "assessment": "Pinnedmanifestimage --pullnever/networknone/readonly; narrowROrecorder/diagnostics/vendor mounts;64MiBtmpfsownedtempoutput; python-I-B. No SSH/deploy/live recorder call or publicsockettransport. Defaultprepare noDockercommand."
+    },
+    {
+      "area": "Output/timeout",
+      "refs": [
+        "run_paced_pipeline.py:142",
+        "run_paced_pipeline.py:224"
+      ],
+      "assessment": "Dualreader capture prevents ordinarypipe deadlock;1MiB perstreamretention andfullseenhash/counts; overflow/invalidUTF8/drainerror fails.180smeasurement/15sCLI/5sstop+drainbounds. Partial output explicitlylabelled."
+    },
+    {
+      "area": "Ownercleanup",
+      "refs": [
+        "run_paced_pipeline.py:329",
+        "run_paced_pipeline.py:372"
+      ],
+      "assessment": "Unique nonce/name, precreationabsence, inspectexactownerlabel before rmforce, finalabsenceproof. Unknowncleanup abortsB. Clientkill alone neverprovescontainerabsence."
+    },
+    {
+      "area": "RetainedRED/nohiddenretry",
+      "refs": [
+        "run_paced_pipeline.py:372",
+        "run_paced_pipeline.py:418"
+      ],
+      "assessment": "Exactsource/replay/frame/arm/full1203000360000plan/exit-resultconsistency. CompleteJSONRED retained thenBonce; infra/protocol/inputdrift/cleanup failure abortsB. BothPASSand semanticdigest/count/name equality needed; no real-time conflatedbyteequality assumption."
+    },
+    {
+      "area": "Unchangedmeasurementlimits",
+      "refs": [
+        "xv_observed_replay.py:174",
+        "run_paced_pipeline.py:204"
+      ],
+      "assessment": "Existing .7core/20msp99/120.05deadline/full1203000raws360000frames andterminal/actualreadback/auditedsemanticchecks remain. ConservativeouterruntimeCPU includescleanup/readback. No thresholdrelaxation or performanceclaim."
+    }
+  ],
+  "explicit_limits": [
+    "Source/purecontrolreview is not executedDocker supervisionbranch proof.",
+    "Two sequentialAB are descriptive, not statistical observeroverhead guarantee.",
+    "Direct-message replay does not exercise actualwebsocketcallbacks/TLS/framing/network/queue bursts.",
+    "Tmpfs+ROhostbindguard evidence is not routerNVMe/history/gzip/summarycontention acceptance.",
+    "Existing liveBinancelagRED and24h/60day debt remain regardless of futureLOCALPASS.",
+    "Both120arms not executed; no native/capacity/deployment acceptance."
+  ],
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/ipc/pipe-names",
+      "supports": "Namedpipeclientsyntax has remotecomputerServerName or periodforlocal."
+    },
+    {
+      "url": "https://docs.docker.com/reference/cli/dockerd/",
+      "supports": "ExplicitDockerhostselectsdaemonendpoint; Unixsocket path/SSH/TCP distinction."
+    }
+  ],
+  "next": "Authorauthorized narrowcache-onlyfix byroot. Preserve thisc87initialreview; independentlyread finaldelta/purecontrols/readiness. Noowncode/runs."
+}

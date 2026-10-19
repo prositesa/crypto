@@ -1,0 +1,104 @@
+{
+  "schema": "local-paced-two-arm-supervisor-readiness-v1",
+  "status": "SOURCE_PREPARED_NOT_IMPORTED_OR_EXECUTED_ROOT_REVIEW_PENDING",
+  "owner": "/root/recorder_review",
+  "supervisor": {
+    "path": "run_paced_pipeline.py",
+    "sha256": "c87bc46ce1662ac30d12ff4549d62efc69973d54e1a1d8b6fd5bf0714dca0a85",
+    "bytes": 27305,
+    "lines": 495
+  },
+  "preserved_frozen_inputs": {
+    "xv_observed_replay.py": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
+    "test_xv_observed_replay.py": "67862f9cf95f82e40a536de4395c83a323206a398464d185cf5ee43f6df6dd7f",
+    "run_whole_pipeline_checks.py": "a44b321e5bdfe3b79a037901a61769a5fef53902185662f89caaa6ce25db9a38",
+    "whole-pipeline-controls-20261019T160508349577Z.json": "022ace257b07e8de488ef2451145b08b6acf105dd4857317f32c2ff0d7b02973",
+    "baseline-xv_tops.py": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+    "xv_tops.py": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d"
+  },
+  "check_scope": {
+    "syntax": "AST parse of file bytes PASS; no import or supervisor function execution",
+    "new_tests": 0,
+    "existing_tests_rerun": 0,
+    "prepare_runs": 0,
+    "docker_commands": 0,
+    "benchmarks": 0,
+    "router_calls": 0,
+    "canonical_edits": 0,
+    "manifest_edits": 0,
+    "auto_deploy_edits": 0
+  },
+  "execution_plan": {
+    "default": "Prepare-only: reserve/update one unique owned JSON receipt; validate/read/hash input files and literal vendor52 pins; list planned argv. No Docker client/daemon command and no measurement.",
+    "explicit_execute": "--execute validates a local Docker named-pipe/unix socket from local context metadata or explicit environment override, then pins every daemon command to that socket. TCP/SSH/other endpoints are refused. It inspects only the existing pinned local image; never pulls, builds or installs.",
+    "order": [
+      "baseline11f once",
+      "observed187 once"
+    ],
+    "per_arm": {
+      "duration_s": 120,
+      "rate_raw_messages_s": 3000,
+      "required_raw_frames": 360000,
+      "elapsed_max_s": 120.05,
+      "cpu_cores_max": 0.7,
+      "loop_p99_ms_max": 20
+    },
+    "statistical_scope": "Only two sequential AB measurements; no randomization, repetition or statistical observer-overhead guarantee.",
+    "root_scheduling_condition": "Root must finish competing fullgate/mutation work and complete source review before explicitly executing. The supervisor does not schedule a future run or autonomously stop other containers."
+  },
+  "isolation": {
+    "image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "container_flags": [
+      "--rm",
+      "--name <unique per-arm name>",
+      "--label crypto.xv.obspaced.owner=<unique run nonce>",
+      "--pull=never",
+      "--network=none",
+      "--read-only",
+      "--tmpfs /tmp:rw,noexec,nosuid,size=64m",
+      "python -I -B"
+    ],
+    "read_only_mounts": [
+      ".cache/recorder -> /repo/.cache/recorder",
+      "existing diagnostics directory -> same /repo layout",
+      "existing .venv/Lib/site-packages/websockets -> /vendor/websockets"
+    ],
+    "guard_root": "/repo/.cache/recorder: actual readable read-only bind filesystem. The source ReserveGuard observes it under original limits; no statvfs stub or reserve bypass. This is laptop/Docker host filesystem evidence, not router NVMe.",
+    "output": "Actual production DayFile output remains in the harness's owned /tmp directory and is force-synced/read back/deleted by the frozen harness. Supervisor writes only its uniquely named receipt/temp replacement in observability-work.",
+    "canonical_snapshot": "All12 fixed public manifest source files plus manifest.json raw hash and auto_deploy TRUE are snapshotted before/after and after each arm. No manifest edit; unrelated changing inventory/status metadata is not a benchmark input.",
+    "vendor": "Read exact52 literal two-observed-raw-variant hashes from the pinned581 loader AST without importing it. Per module<=1MiB, total<=25MiB. Unknown/unreadable/mismatched inputs remain explicit errors, never an empty accepted inventory."
+  },
+  "supervision": {
+    "measurement_watchdog_s": 180,
+    "individual_cli_command_timeout_s": 15,
+    "process_stop_wait_s": 5,
+    "each_pipe_drain_join_s": 5,
+    "retained_output_cap_bytes_per_stream": 1048576,
+    "communication": "Separate bounded pipe readers capture full normal stdout/stderr without deadlock. Byte counts and SHA256 are recorded. Invalid UTF8 is retained as exact base64 and fails; output overflow/truncation/read/drain failures cannot be accepted. A locked snapshot preserves partial output even if a reader cannot finish.",
+    "timeouts_and_exceptions": "On timeout/overflow/exception, attempt owned-container cleanup, kill/wait the local Docker client if still alive, and drain both pipes with bounded joins. Cleanup commands are themselves bounded and recorded; final JSON includes incomplete/unknown states.",
+    "ownership_cleanup": "Before creation, require an absent unique name. Removal is only after the exact name's owner label equals this run's nonce. docker rm --force targets only that owned name, followed by a fresh presence query proving absence. Unknown ownership or daemon/cleanup status refuses removal and aborts the next measurement.",
+    "receipts": "Unique receipt uses exclusive reservation and atomic fsynced file replacement. Every command records argv, purpose, UTC interval, timeout, exit code, stdout/stderr/hash/completeness and exceptions. Final snapshots/status are written on handled failure as well as success. Attempted and completed measurement counts are distinct.",
+    "no_retry": "No measurement retries. A complete structurally valid JSON RED is retained, then B still runs once if inputs are unchanged and cleanup is proven. Infrastructure/protocol/output/cleanup/input-drift failure aborts B."
+  },
+  "result_validation": {
+    "identity": "Verify arm/source SHA/replay SHA/bundle SHA/full120s3000s360000plan/transport exclusion and exit-code versus pipeline_pass/problemlist consistency. Preserve original complete result JSON and raw captured stdout/stderr.",
+    "unchanged_predicates": "No redefinition of frozen harness assess thresholds or native aftercheck. The production pipeline and its conservative outer CPU closure remain in260b.",
+    "paired_comparison": "Compare semantic_top_sha256, audited_top_calls, expected_top_calls and actual recorded_symbols across the two completed arms. Never require equal real-time conflated DayFile bytes/row counts.",
+    "overall": "Only two complete arms whose original pipeline_pass are true, exact semantic equality, unchanged inputs/canonical/vendor and confirmed cleanup can return PASS_LOCAL_SCOPED_AB. Every RED/unknown/incomplete outcome remains explicit.",
+    "performance_claim": "PREPARED/AST PASS and the old focused10PASS receipt are not120s acceptance. This supervisor has not been executed."
+  },
+  "limitations": [
+    "LOCAL Docker only: no router/native ARM, TLS/framing/network scheduling or transport callback proof.",
+    "/tmp tmpfs and read-only host bind guard facts do not prove router NVMe/fsync/cache behavior or finished-day gzip/summary contention.",
+    "Harness runtime CPU excludes source/package/bundle/context preparation and result receipt serialization; two-arm comparison is not whole-process startup CPU.",
+    "Per-top semantic audit overhead is included in both arm runtime measurements.",
+    "Retained live Binance lag failures/heavy bursts remain unresolved regardless of a future3000/s local result; no24h/60day evidence clock starts.",
+    "Supervisor failure/timeout/ownership/drain branches were implemented and source-inspected only, not executed or functionally tested under this task's explicit no-execution instruction.",
+    "No staging, deploy, source pin repair, vendor patch, production instrumentation, changed rate/buffer/filter/reserve/durability/threshold or new router file is authorized by this preparation."
+  ],
+  "review_commands_not_executed": {
+    "prepare": "C:/Python314/python.exe -I .cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/run_paced_pipeline.py",
+    "execute_only_after_root_review_and_competing_work_ends": "C:/Python314/python.exe -I .cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/run_paced_pipeline.py --execute"
+  },
+  "next": "Root read-reviews frozen c87bc46c supervisor/readiness; keep original260b/6786/a44b and022 receipt unchanged. No further action or autonomous run by this author."
+}

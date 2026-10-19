@@ -1,0 +1,76 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change0]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change1]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change2]"
+ ],
+ "started_utc": "2026-10-15T21:01:32.428310+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.9,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 314
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change0]",
+      "kind": "failed",
+      "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change1]",
+      "kind": "failed",
+      "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change2]",
+      "kind": "failed",
+      "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

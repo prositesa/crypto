@@ -1,0 +1,89 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'1.0']",
+  "failed: tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'1e5']",
+  "failed: tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":1E-2}']",
+  "failed: tests/unit/brain/test_wire.py::test_decode_frame_refuses[version float]",
+  "failed: tests/unit/brain/test_wire.py::test_decode_frame_refuses[money as a JSON float]"
+ ],
+ "started_utc": "2026-10-15T19:54:26.635799+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77660,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 261
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'1.0']",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'1e5']",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":1E-2}']",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version float]",
+      "kind": "failed",
+      "fingerprint": "e229a7a0d16e242f0bbe9461fb5c113fd5f2d402b5c8d12d9e279c95f5eb9c0d",
+      "lines": [
+       "E       assert <FrameFault.BAD_VERSION: 'BAD_VERSION'> is <FrameFault.NOT_JSON: 'NOT_JSON'>",
+       "E        +  where <FrameFault.BAD_VERSION: 'BAD_VERSION'> = fault_of(b'\\x00\\x00\\x00\\xd6{\"body\":{\"cli_version\":\"2.1.292\",\"provider_id\":\"claude_cli\",\"start_nonce\":\"0123456789abcdef0123456789abcdef\",\"tree_sha256\":\"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622\"},\"v\":1.0,\"verb\":\"hello\"}', frozenset({<LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[money as a JSON float]",
+      "kind": "failed",
+      "fingerprint": "41d4ce09bef85815e41152318d1401ea76797102ef6489fceb408cded8612f94",
+      "lines": [
+       "E           trader_domain.canonical_json.CanonicalJsonError: a float is refused: write a Decimal or an integer (GL 0.5)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

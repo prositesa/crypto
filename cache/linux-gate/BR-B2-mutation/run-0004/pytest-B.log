@@ -1,0 +1,1166 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_outputs.py tests/unit/brain/test_output_properties.py -q
+........................................................................ [ 22%]
+........FFFFFFFFFFFFFFFFFFFFFFFFFFF..................................... [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.plan.entry] _
+
+schema_id = 'brain.forecast.v1', path = 'forecasts.0.plan.entry', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.invalidation.price] _
+
+schema_id = 'brain.forecast.v1', path = 'forecasts.0.invalidation.price'
+number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: forecasts[0]: invalidation.price must be below the entry; you answered 66900
+E           assert 'decimal string' in 'forecasts[0]: invalidation.price must be below the entry; you answered 66900'
+E            +  where 'forecasts[0]: invalidation.price must be below the entry; you answered 66900' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.advisor.v1-target] _
+
+schema_id = 'brain.advisor.v1', path = 'target', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000
+E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000'
+E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-entry.price] _
+
+schema_id = 'brain.decision.v1', path = 'entry.price', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stop.price] _
+
+schema_id = 'brain.decision.v1', path = 'stop.price', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price
+E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'
+E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-take_profits.0.price] _
+
+schema_id = 'brain.decision.v1', path = 'take_profits.0.price', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price
+E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'
+E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-triggers.0.level] _
+
+schema_id = 'brain.decision.v1', path = 'triggers.0.level', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='66900', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='66900', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-sizing.value] _
+
+schema_id = 'brain.decision.v1', path = 'sizing.value', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: sizing value is above 0 and at most 1
+E           assert 'decimal string' in 'answer: sizing value is above 0 and at most 1'
+E            +  where 'answer: sizing value is above 0 and at most 1' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stated_ev_r] _
+
+schema_id = 'brain.decision.v1', path = 'stated_ev_r', number = 66900
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='66900', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='66900', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.plan.entry] _
+
+schema_id = 'brain.forecast.v1', path = 'forecasts.0.plan.entry'
+number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900.5', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900.5', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.invalidation.price] _
+
+schema_id = 'brain.forecast.v1', path = 'forecasts.0.invalidation.price'
+number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900.5')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: forecasts[0]: invalidation.price must be below the entry; you answered 66900.5
+E           assert 'decimal string' in 'forecasts[0]: invalidation.price must be below the entry; you answered 66900.5'
+E            +  where 'forecasts[0]: invalidation.price must be below the entry; you answered 66900.5' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900.5').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.advisor.v1-target] _
+
+schema_id = 'brain.advisor.v1', path = 'target', number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000
+E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000'
+E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-entry.price] _
+
+schema_id = 'brain.decision.v1', path = 'entry.price', number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900.5', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900.5', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stop.price] _
+
+schema_id = 'brain.decision.v1', path = 'stop.price', number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price
+E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'
+E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-take_profits.0.price] _
+
+schema_id = 'brain.decision.v1', path = 'take_profits.0.price', number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price
+E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'
+E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-triggers.0.level] _
+
+schema_id = 'brain.decision.v1', path = 'triggers.0.level', number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='66900.5', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='66900.5', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-sizing.value] _
+
+schema_id = 'brain.decision.v1', path = 'sizing.value', number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: sizing value is above 0 and at most 1
+E           assert 'decimal string' in 'answer: sizing value is above 0 and at most 1'
+E            +  where 'answer: sizing value is above 0 and at most 1' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stated_ev_r] _
+
+schema_id = 'brain.decision.v1', path = 'stated_ev_r', number = 66900.5
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='66900.5', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='66900.5', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.plan.entry] _
+
+schema_id = 'brain.forecast.v1', path = 'forecasts.0.plan.entry', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500
+E           assert 'decimal string' in 'forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500'
+E            +  where 'forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.invalidation.price] _
+
+schema_id = 'brain.forecast.v1', path = 'forecasts.0.invalidation.price'
+number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='0.005', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='0.005', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.advisor.v1-target] _
+
+schema_id = 'brain.advisor.v1', path = 'target', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000
+E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000'
+E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-entry.price] _
+
+schema_id = 'brain.decision.v1', path = 'entry.price', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: entry needs price_low <= price <= price_high')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: entry needs price_low <= price <= price_high
+E           assert 'decimal string' in 'answer: entry needs price_low <= price <= price_high'
+E            +  where 'answer: entry needs price_low <= price <= price_high' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: entry needs price_low <= price <= price_high').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stop.price] _
+
+schema_id = 'brain.decision.v1', path = 'stop.price', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='0.005', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='0.005', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-take_profits.0.price] _
+
+schema_id = 'brain.decision.v1', path = 'take_profits.0.price', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price
+E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'
+E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-triggers.0.level] _
+
+schema_id = 'brain.decision.v1', path = 'triggers.0.level', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>, message='triggers[0].level 0.005 is outside the PERCENT_PRICE band 63650..70350')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+>       assert result.reason is reason, result.message
+E       AssertionError: triggers[0].level 0.005 is outside the PERCENT_PRICE band 63650..70350
+E       assert <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'> is <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+E        +  where <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'> = Abstain(reason=<BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>, message='triggers[0].level 0.005 is outside the PERCENT_PRICE band 63650..70350').reason
+
+tests/unit/brain/test_outputs.py:98: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-sizing.value] _
+
+schema_id = 'brain.decision.v1', path = 'sizing.value', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.21', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_ test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stated_ev_r] _
+
+schema_id = 'brain.decision.v1', path = 'stated_ev_r', number = 0.005
+
+    @pytest.mark.parametrize(
+        ("schema_id", "path"),
+        [
+            (FORECAST, "forecasts.0.plan.entry"),
+            (FORECAST, "forecasts.0.invalidation.price"),
+            (ADVISOR, "target"),
+            (DECISION, "entry.price"),
+            (DECISION, "stop.price"),
+            (DECISION, "take_profits.0.price"),
+            (DECISION, "triggers.0.level"),
+            (DECISION, "sizing.value"),
+            (DECISION, "stated_ev_r"),
+        ],
+    )
+    @pytest.mark.parametrize("number", [66900, 66900.5, 0.005])
+    def test_a_json_number_in_a_price_or_ratio_field_is_refused(
+        schema_id: str, path: str, number: float
+    ) -> None:
+        answer = changed(_answer(schema_id), path, number)
+>       _refused(_parse(text(answer), schema_id), INVALID, "decimal string", "never a JSON number")
+
+tests/unit/brain/test_outputs.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack...in='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('decimal string', 'never a JSON number')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.005', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='66000', working_type=<StopWorking.MARK_PRICE: 'MARK_PRICE'>), take_profits=(TakeProfit(price='68000', fraction_pct=60), TakeProfit(price='69000', fraction_pct=40)), horizon=Horizon(timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240), probability_pct=58, h1=Triplet(up_pct=45, flat_pct=30, down_pct=25), h4=Triplet(up_pct=48, flat_pct=22, down_pct=30), confidence_pct=55, sizing=Sizing(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value='0.005'), leverage_request=3, thesis='A break above 67100 with volume continues the 1h trend.', bull_case='Trend, volume and a calm BTC.', bear_case='Funding is positive; a failed break returns to the range.', rationale="BULL and RISK agree; BEAR's objection is minor.", invalidation=Invalidation(price='66200', condition='a 1h close below 66200'), key_risks=('a news shock',), reasons_not_to_trade=('positive funding',), decisive_factors=(Factor(ref='BTCUSDT.stats', why='z24 1.2 with vol ratio 1.1'),), advisors=AdvisorUse(followed_bull=True, followed_bear=False, followed_risk=True, deviation_reason=''), self_critique=SelfCritique(assumptions=('the trend holds',), contradicting_evidence=('funding',), what_makes_it_wrong=('a close below 66200',), overconfident=False, reacting_to_recent_losses=False, revenge_trade=False, better_than_nothing=False, why=''), stated_risk_reward='1.8', stated_ev_r='0.005', data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h', 'BTCUSDT.funding'), triggers=(Trigger(kind=<TriggerKind.PRICE_CROSS: 'PRICE_CROSS'>, direction=<CrossDirection.ABOVE: 'ABOVE'>, level='67100', price_source=<PriceSource.LAST: 'LAST'>, confirm=<CrossConfirm.CLOSE_5M: 'CLOSE_5M'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.VOLUME_RATIO: 'VOLUME_RATIO'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.M5: '5m'>, ratio_min='1.5', btc_state=<BtcState.NONE: 'NONE'>, funding_min='', funding_max='', start_min=0, end_min=0), Trigger(kind=<TriggerKind.BTC_STATE: 'BTC_STATE'>, direction=<CrossDirection.NONE: 'NONE'>, level='', price_source=<PriceSource.NONE: 'NONE'>, confirm=<CrossConfirm.NONE: 'NONE'>, timeframe=<VolumeFrame.NONE: 'NONE'>, ratio_min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.plan.entry]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.invalidation.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.advisor.v1-target]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-entry.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stop.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-take_profits.0.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-triggers.0.level]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-sizing.value]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stated_ev_r]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.plan.entry]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.invalidation.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.advisor.v1-target]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-entry.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stop.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-take_profits.0.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-triggers.0.level]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-sizing.value]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stated_ev_r]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.plan.entry]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.invalidation.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.advisor.v1-target]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-entry.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stop.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-take_profits.0.price]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-triggers.0.level]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-sizing.value]
+FAILED tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stated_ev_r]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:02:06.551341+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81564, "steps": {"snapshot": {"exit": 0, "seconds": 7.2, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 27, "passed": 290}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.plan.entry]", "kind": "failed", "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.invalidation.price]", "kind": "failed", "fingerprint": "ef66ca1ce77a897c1ed4921f60cb44630010cc25ec1a7090c242ef0a362f169d", "lines": ["E           AssertionError: forecasts[0]: invalidation.price must be below the entry; you answered 66900", "E           assert 'decimal string' in 'forecasts[0]: invalidation.price must be below the entry; you answered 66900'", "E            +  where 'forecasts[0]: invalidation.price must be below the entry; you answered 66900' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.advisor.v1-target]", "kind": "failed", "fingerprint": "c00554afd2dcaa8f18e57ad11e126de1b69f90ce914e2a63861a8c6176cdfe3d", "lines": ["E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000", "E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000'", "E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-entry.price]", "kind": "failed", "fingerprint": "61cf5f52abcdcdd1ef787c32ccaf8e1c32113feda333f43ea24eceea29d53e5f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stop.price]", "kind": "failed", "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3", "lines": ["E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price", "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'", "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-take_profits.0.price]", "kind": "failed", "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3", "lines": ["E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price", "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'", "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-triggers.0.level]", "kind": "failed", "fingerprint": "c1ebaf423c8578933c36461d765e6defca35286f28c8ca343afeac2c3ba3cf3f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-sizing.value]", "kind": "failed", "fingerprint": "77f7ad15240afbe5d28786630e636ef72ad95ca57476151c8f9b9a7d341b568f", "lines": ["E           AssertionError: answer: sizing value is above 0 and at most 1", "E           assert 'decimal string' in 'answer: sizing value is above 0 and at most 1'", "E            +  where 'answer: sizing value is above 0 and at most 1' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stated_ev_r]", "kind": "failed", "fingerprint": "0f3252474c4e8cf9876f46a21ae7f39ee02a10033bc9adf3d18073de449bb1c4", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.plan.entry]", "kind": "failed", "fingerprint": "77aa00ea3dd723aba5de7d5566c2b15d58fdac0cc8ad7aa1b6f71c590470e53f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.invalidation.price]", "kind": "failed", "fingerprint": "8557684561606eaec3d515a42385e0673b7ce00429f9f475d53bf9e9b0ef1897", "lines": ["E           AssertionError: forecasts[0]: invalidation.price must be below the entry; you answered 66900.5", "E           assert 'decimal string' in 'forecasts[0]: invalidation.price must be below the entry; you answered 66900.5'", "E            +  where 'forecasts[0]: invalidation.price must be below the entry; you answered 66900.5' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900.5').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.advisor.v1-target]", "kind": "failed", "fingerprint": "8110d56264774e996895727d2ce6b7f148266fa968cd41e676de54e066cd6bf8", "lines": ["E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000", "E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000'", "E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-entry.price]", "kind": "failed", "fingerprint": "d492452876f9940d72f074732ad00186f37a6a73511aec0ac75696af371a56e8", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900.5', price_low='66800', price_high='67000', time_in_", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900.5', price_low='66800', price_high='670"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stop.price]", "kind": "failed", "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3", "lines": ["E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price", "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'", "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-take_profits.0.price]", "kind": "failed", "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3", "lines": ["E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price", "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'", "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-triggers.0.level]", "kind": "failed", "fingerprint": "94819d060ddfbc1a71b0a8925e2bb2569c1cf75ebdeb13fb61cb77d33f2086be", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-sizing.value]", "kind": "failed", "fingerprint": "77f7ad15240afbe5d28786630e636ef72ad95ca57476151c8f9b9a7d341b568f", "lines": ["E           AssertionError: answer: sizing value is above 0 and at most 1", "E           assert 'decimal string' in 'answer: sizing value is above 0 and at most 1'", "E            +  where 'answer: sizing value is above 0 and at most 1' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stated_ev_r]", "kind": "failed", "fingerprint": "a7f76773c716ac2b4e916ba15e843ac3952cd49393d77b2b2717cc7a8d20f34f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.plan.entry]", "kind": "failed", "fingerprint": "2c3958013d28953dafcf0b0dd3396e220eba32f6ceb1269a83d2d5e0166c2afd", "lines": ["E           AssertionError: forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500", "E           assert 'decimal string' in 'forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500'", "E            +  where 'forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.invalidation.price]", "kind": "failed", "fingerprint": "50d7f09bedad0e89fdbeaa8503f1bf76687f65e72d42c696e413a58e4f31ad95", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.advisor.v1-target]", "kind": "failed", "fingerprint": "f65271c3883c780c2c9a9447aaefea14c1724d00eb57a23df27ef624fee4c6ee", "lines": ["E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000", "E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000'", "E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-entry.price]", "kind": "failed", "fingerprint": "7bf1c0fe7c51c8375b964915e11da7d2b922dbc22d9cfb57886210686ce104d7", "lines": ["E           AssertionError: answer: entry needs price_low <= price <= price_high", "E           assert 'decimal string' in 'answer: entry needs price_low <= price <= price_high'", "E            +  where 'answer: entry needs price_low <= price <= price_high' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: entry needs price_low <= price <= price_high').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stop.price]", "kind": "failed", "fingerprint": "3da47fcfcc81f190b8fb1baa61512880cca58817b2954119bfb3d13f84ff24ca", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-take_profits.0.price]", "kind": "failed", "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3", "lines": ["E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price", "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'", "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-triggers.0.level]", "kind": "failed", "fingerprint": "fcddd18dc8901df09c7feca099244a1ec1ae347e42abcb02c83177f9b98acd86", "lines": ["E       AssertionError: triggers[0].level 0.005 is outside the PERCENT_PRICE band 63650..70350", "E       assert <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'> is <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>", "E        +  where <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'> = Abstain(reason=<BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>, message='triggers[0].level 0.005 is outside the PERCENT_PRICE band 63650..70350').reason"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-sizing.value]", "kind": "failed", "fingerprint": "61cf5f52abcdcdd1ef787c32ccaf8e1c32113feda333f43ea24eceea29d53e5f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stated_ev_r]", "kind": "failed", "fingerprint": "06db10dba6983c5b438aae269f33094532884e588b2f92182169cde9943a99a9", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"]}], "skips": {}}}}}

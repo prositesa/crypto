@@ -1,0 +1,302 @@
+[
+ {
+  "id": "M34",
+  "edit": "two accounts vote twice: the provider weight times its number of accounts",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 172
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_two_accounts_of_one_provider_are_one_voter",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M38a",
+  "edit": "pool: an ABSTAIN counted as HOLD (a FLAT forecast)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 167
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+   "tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share",
+   "tests/unit/brain/test_ensemble.py::test_an_abstain_changes_no_byte_of_the_pool",
+   "tests/unit/brain/test_ensemble.py::test_without_weight_or_without_answers_the_pool_is_climatology",
+   "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent",
+   "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M38b",
+  "edit": "discussion: an advisor's ABSTAIN counted as a vote",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 171
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_an_advisors_abstain_is_absent_never_a_hold",
+   "tests/unit/brain/test_ensemble_properties.py::test_c_removing_abstains_or_reordering_changes_no_byte_of_the_decision",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M39",
+  "edit": "re-normalised over every configured provider, not over the OK answers",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 6,
+   "passed": 169
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+   "tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share",
+   "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent",
+   "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M40a",
+  "edit": "the RISK quorum removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 172
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_without_final_or_risk_there_is_no_decision[RISK]",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M40b",
+  "edit": "the FINAL quorum removed (the first counted answer moderates)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 167
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_without_final_or_risk_there_is_no_decision[FINAL]",
+   "tests/unit/brain/test_ensemble.py::test_an_answer_reused_from_an_older_pack_is_never_counted",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_never_counts_in_a_discussion_role",
+   "tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+   "tests/unit/brain/test_ensemble_properties.py::test_c_removing_abstains_or_reordering_changes_no_byte_of_the_decision",
+   "tests/unit/brain/test_ensemble_properties.py::test_g_free_text_never_changes_a_decision",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M41a",
+  "edit": "a tie between two moderators broken by order (the first FINAL wins)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 174
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_two_moderators_are_refused_never_ordered"
+  ]
+ },
+ {
+  "id": "M41b",
+  "edit": "two answers of one call settled by order (the duplicate check removed)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 174
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_two_answers_of_one_call_are_refused_never_ordered"
+  ]
+ },
+ {
+  "id": "M42",
+  "edit": "the risk veto ignored",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 7,
+   "passed": 168
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_a_blocking_risk_vetoes_whatever_the_majority_says",
+   "tests/unit/brain/test_ensemble.py::test_a_second_risk_of_another_family_may_relieve_one_block",
+   "tests/unit/brain/test_ensemble.py::test_two_blocking_risks_are_never_relieved",
+   "tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+   "tests/unit/brain/test_records.py::test_a_vetoed_decision_is_recorded_as_the_systems_no_trade",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M43a",
+  "edit": "a local model in FINAL or BULL: the routing-time check removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 170
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]"
+  ]
+ },
+ {
+  "id": "M43b",
+  "edit": "a local model in FINAL or BULL: the configuration check removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 170
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]",
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]"
+  ]
+ },
+ {
+  "id": "M43c",
+  "edit": "a local model in FINAL or BULL: counted in a discussion",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 173
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_the_local_model_never_counts_in_a_discussion_role",
+   "tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances"
+  ]
+ },
+ {
+  "id": "M44a",
+  "edit": "float shares",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 170
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent",
+   "tests/unit/brain/test_ensemble_properties.py::test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+   "tests/unit/brain/test_ensemble_determinism.py::test_the_modules_do_no_io_read_no_clock_and_hold_no_float[brain_ensemble.py]"
+  ]
+ },
+ {
+  "id": "M44b",
+  "edit": "unsorted pool members (the answers' order kept)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 171
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+   "tests/unit/brain/test_ensemble_properties.py::test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "M44c",
+  "edit": "unsorted discussion answers (the answers' order kept)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 174
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_the_veto_ignores_the_order_of_the_risk_answers"
+  ]
+ },
+ {
+  "id": "M45a",
+  "edit": "pool: an answer reused from an older pack",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 173
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_an_answer_on_another_pack_is_never_pooled",
+   "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent"
+  ]
+ },
+ {
+  "id": "M45b",
+  "edit": "discussion: an answer reused from an older pack",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 173
+  },
+  "failing": [
+   "tests/unit/brain/test_ensemble.py::test_an_answer_reused_from_an_older_pack_is_never_counted",
+   "tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances"
+  ]
+ },
+ {
+  "id": "R1",
+  "edit": "journal: the canonical-line check removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 174
+  },
+  "failing": [
+   "tests/unit/brain/test_records.py::test_a_line_must_be_canonical_and_carry_its_own_hash"
+  ]
+ },
+ {
+  "id": "R2",
+  "edit": "journal: the chain hashes the record without prev_hash",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 171
+  },
+  "failing": [
+   "tests/unit/brain/test_records.py::test_the_record_hash_is_the_sha256_of_prev_hash_and_record",
+   "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+   "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+  ]
+ }
+]

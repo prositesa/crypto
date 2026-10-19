@@ -1,0 +1,92 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_weights.py::test_the_local_model_is_capped_until_it_has_earned_more",
+  "failed: tests/unit/brain/test_weights.py::test_the_local_cap_holds_while_stepping",
+  "failed: tests/unit/brain/test_weights.py::test_the_local_cap_wins_over_the_step_cap"
+ ],
+ "started_utc": "2026-10-15T22:19:56.431866+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 42
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_weights.py::test_the_local_model_is_capped_until_it_has_earned_more",
+      "kind": "failed",
+      "fingerprint": "e220ac601d409d244db33973bdf457ec8e215a1303f437ef41274ece5ef9dc70",
+      "lines": [
+       "E       AssertionError: assert {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.3'), <ProviderId.OLLAMA: 'ollama'>: Decimal('0.7')} == {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.85'), <ProviderId.OLLAMA: 'ollama'>: Decimal('0.15')}",
+       "E",
+       "E         Differing items:",
+       "E         {<ProviderId.OLLAMA: 'ollama'>: Decimal('0.7')} != {<ProviderId.OLLAMA: 'ollama'>: Decimal('0.15')}",
+       "E         {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.3')} != {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.85')}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.85'),",
+       "E         ?                                                       ^^",
+       "E         +     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.3'),",
+       "E         ?                                                       ^",
+       "E         -     <ProviderId.OLLAMA: 'ollama'>: Decimal('0.15'),",
+       "E         ?                                               ^^",
+       "E         +     <ProviderId.OLLAMA: 'ollama'>: Decimal('0.7'),",
+       "E         ?                                               ^",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_weights.py::test_the_local_cap_holds_while_stepping",
+      "kind": "failed",
+      "fingerprint": "b7ce4e2a4b5f77910b0df8f555d6358f5c66bf7ebb636b34212bb236b6e0d13e",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.333333333') == Decimal('0.15')",
+       "E        +  where Decimal('0.333333333') = weight_of(<ProviderId.OLLAMA: 'ollama'>)",
+       "E        +    where weight_of = WeightSnapshot(schema_id='brain.weights.v1', role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600, as_of_ms=1792000800000, min_n_eff=150, shrink_n0=300, step_cap=Decimal('0.10'), local_weight_cap=Decimal('0.15'), parent=Decimal('0'), w_clim=Decimal('0.25'), members=(MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cl",
+       "E        +  and   Decimal('0.15') = Decimal('0.15')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_weights.py::test_the_local_cap_wins_over_the_step_cap",
+      "kind": "failed",
+      "fingerprint": "6b3cd212d0febb6ab100e2fcadc77bc26d062cbbc3a1d833eca804cc360efcfb",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.65') == Decimal('0.15')",
+       "E        +  where Decimal('0.65') = weight_of(<ProviderId.OLLAMA: 'ollama'>)",
+       "E        +    where weight_of = WeightSnapshot(schema_id='brain.weights.v1', role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600, as_of_ms=1792000800000, min_n_eff=150, shrink_n0=300, step_cap=Decimal('0.10'), local_weight_cap=Decimal('0.15'), parent=Decimal('0'), w_clim=Decimal('0.25'), members=(MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cl",
+       "E        +  and   Decimal('0.15') = Decimal('0.15')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

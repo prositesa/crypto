@@ -1,0 +1,238 @@
+{
+ "label": "BR-B5-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_is_error_true_is_never_an_answer",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your session limit \\xb7 resets 9pm-PROV.QUOTA_EXHAUSTED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your weekly limit \\xb7 resets Mon 12:00am-PROV.QUOTA_EXHAUSTED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Not logged in \\xb7 Please run /login-PROV.NOT_SIGNED_IN]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Login expired \\xb7 Please run /login-PROV.NOT_SIGNED_IN]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[API Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[  \\x1b[31mCredit balance is too low\\x1b[0m-PROV.QUOTA_EXHAUSTED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_session_limit_text_alone_gives_the_reset_time",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s04-exit-zero-failure]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s04-exit-zero-failure]"
+ ],
+ "started_utc": "2026-10-16T03:14:45.429724+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82956,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.3,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 17,
+     "passed": 452
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error",
+      "kind": "failed",
+      "fingerprint": "f8a2771f4629b779bb21a7bf8f51a6731e07f622f7d9b4c51df80b74cda236ec",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault=None, init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error='authentication_failed', cli_version="
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_is_error_true_is_never_an_answer",
+      "kind": "failed",
+      "fingerprint": "0be82b70c7f171a6e9d73574ec8602acb78cdd5dce1855c7bd475fd058f18b98",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'failure_result')",
+       "E",
+       "E         At index 0 diff: None != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'failure_result',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your session limit \\xb7 resets 9pm-PROV.QUOTA_EXHAUSTED]",
+      "kind": "failed",
+      "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your weekly limit \\xb7 resets Mon 12:00am-PROV.QUOTA_EXHAUSTED]",
+      "kind": "failed",
+      "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+      "kind": "failed",
+      "fingerprint": "37d8ae19d62cb1250217e06e24d5a578ef57875bca1c9eb2e353b133891856a0",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Not logged in \\xb7 Please run /login-PROV.NOT_SIGNED_IN]",
+      "kind": "failed",
+      "fingerprint": "47ecc08002c891b2292f7c9123a82dff0936c586304a70364223cbce71ffec3a",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Login expired \\xb7 Please run /login-PROV.NOT_SIGNED_IN]",
+      "kind": "failed",
+      "fingerprint": "47ecc08002c891b2292f7c9123a82dff0936c586304a70364223cbce71ffec3a",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+      "kind": "failed",
+      "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+      "kind": "failed",
+      "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[API Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+      "kind": "failed",
+      "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[  \\x1b[31mCredit balance is too low\\x1b[0m-PROV.QUOTA_EXHAUSTED]",
+      "kind": "failed",
+      "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+      "kind": "failed",
+      "fingerprint": "b1f96fc40d4ae30df4672b2b67a5b34185fa0cfacfdc39d76bd6ad18e69101d8",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>",
+       "E        +  where <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'> = BrainReason.SERVER_THROTTLED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_session_limit_text_alone_gives_the_reset_time",
+      "kind": "failed",
+      "fingerprint": "8d4696784b221d1bd40ae0c0973cad5f0aa0025c587a8cb30673c68d58218b20",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1') == (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, 1792098000000000000, 'claude_cli.text0')",
+       "E",
+       "E         At index 0 diff: <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> != <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1')",
+       "E         - (",
+       "E         -     <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>,",
+       "E         -     1792098000000000000,",
+       "E         -     'claude_cli.text0',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s04-exit-zero-failure]",
+      "kind": "failed",
+      "fingerprint": "55c21a74a199dde2998928a594e41073b805fac4c2f8a5ef071883a7b2e649ee",
+      "lines": [
+       "E       assert None == 'PROV.CLI_ERROR'",
+       "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', parse=StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', structured_fault=None, init_seen=True, tool",
+       "E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json'), scenario='S04', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 carrying a failure result', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', de"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]",
+      "kind": "failed",
+      "fingerprint": "c3c1c5828ad2d13dfdeadb42556edbe21e0459f5ed8fadc2f94d001cd2ec70d1",
+      "lines": [
+       "E       AssertionError: assert 'PROV.CLI_ERROR' == 'PROV.QUOTA_EXHAUSTED'",
+       "E",
+       "E         - PROV.QUOTA_EXHAUSTED",
+       "E         + PROV.CLI_ERROR"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]",
+      "kind": "failed",
+      "fingerprint": "997b193180884479e68ad410804b975a9dff66e8ebfecf35cccdcf2e65bbb726",
+      "lines": [
+       "E       AssertionError: assert 'PROV.CLI_ERROR' == 'PROV.SERVER_THROTTLED'",
+       "E",
+       "E         - PROV.SERVER_THROTTLED",
+       "E         + PROV.CLI_ERROR"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s04-exit-zero-failure]",
+      "kind": "failed",
+      "fingerprint": "850f4c86934d7ff1d2f0cbbf96427087962e2e99781c478401306cafe2570d29",
+      "lines": [
+       "E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.CLI_ERROR' is None)",
+       "E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_FGHHVSKKA3QN2FV76QSKTZ2ZK6', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='sonnet', model_reported='claude-sonnet-5-5', cli_version='2.1.292', output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', output_sha256=",
+       "E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK",
+       "E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json'), scenario='S04', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 carrying a failure result', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', de"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

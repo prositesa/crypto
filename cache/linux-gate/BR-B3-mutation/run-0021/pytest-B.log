@@ -1,0 +1,88 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_targets.py tests/unit/brain/test_scoring_properties.py -q
+....................................................F................... [ 84%]
+.......F.....                                                            [100%]
+=================================== FAILURES ===================================
+_____ test_both_barriers_in_one_bar_are_ambiguous_and_scored_as_stop_first _____
+
+    def test_both_barriers_in_one_bar_are_ambiguous_and_scored_as_stop_first() -> None:
+        barrier = plan()
+        rows = [("100", "100.5", "99.5", "100.2"), ("100.2", "102.5", "98.5", "101")]
+        label = barrier_label(barrier, walk(rows), b_ready(barrier))
+>       assert label.outcome is BarrierOutcome.AMBIGUOUS
+E       AssertionError: assert <BarrierOutcome.TP_FIRST: 'TP_FIRST'> is <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'>
+E        +  where <BarrierOutcome.TP_FIRST: 'TP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000860000, fill_price=Decimal('100'), exit_open_ms=1792000920000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=Decimal('1.000000000'), ready_ms=1792001580000).outcome
+E        +  and   <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'> = BarrierOutcome.AMBIGUOUS
+
+tests/unit/brain/test_targets.py:462: AssertionError
+_______________ test_pla7_barriers_agree_with_a_brute_force_walk _______________
+
+    @given(
+>       bar_rows(HOLD_BARS + 2),
+                   ^^^
+        bar_rows(2),
+        st.booleans(),
+        st.integers(min_value=1, max_value=300),
+        st.integers(min_value=1, max_value=300),
+    )
+
+tests/unit/brain/test_scoring_properties.py:292: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [(Decimal('100.96'), Decimal('101.63'), Decimal('94.36'), Decimal('95.31')), (Decimal('105.3'), Decimal('109.66'), Dec...'), Decimal('102.24'), Decimal('103.54')), (Decimal('108'), Decimal('108.11'), Decimal('98.44'), Decimal('99.8')), ...]
+replacement = [(Decimal('108.74'), Decimal('109.57'), Decimal('101.39'), Decimal('102.81')), (Decimal('94.16'), Decimal('100.21'), Decimal('92.89'), Decimal('99.74'))]
+long = True, stop_cents = 1, target_cents = 97
+
+    @given(
+        bar_rows(HOLD_BARS + 2),
+        bar_rows(2),
+        st.booleans(),
+        st.integers(min_value=1, max_value=300),
+        st.integers(min_value=1, max_value=300),
+    )
+    def test_pla7_barriers_agree_with_a_brute_force_walk(
+        rows: list[Row],
+        replacement: list[Row],
+        long: bool,
+        stop_cents: int,
+        target_cents: int,
+    ) -> None:
+        stop = F(100) - F(stop_cents, 100) if long else F(100) + F(stop_cents, 100)
+        target = F(100) + F(target_cents, 100) if long else F(100) - F(target_cents, 100)
+        plan = BarrierPlan(
+            side=PlanSide.LONG if long else PlanSide.SHORT,
+            entry_kind=EntryKind.MARKET,
+            entry=Decimal(100),
+            stop=Decimal(stop.numerator) / stop.denominator,
+            take_profit=Decimal(target.numerator) / target.denominator,
+            max_hold_s=HOLD_S,
+            fill_window_s=0,
+        )
+        barrier = BarrierTarget(plan=plan, as_of_ms=T0, receipt_ms=T0, recorded_ms=T0)
+        now = T0 + HOLD_S * 1_000 + EMBARGO_MS
+        label = barrier_label(barrier, minute_bars(rows, T0), now)
+        outcome, index, r_multiple = oracle_walk(rows, long, stop, target)
+        assert label.status is LabelStatus.RESOLVED
+>       assert label.outcome is outcome
+E       AssertionError: assert <BarrierOutcome.TP_FIRST: 'TP_FIRST'> is <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'>
+E        +  where <BarrierOutcome.TP_FIRST: 'TP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100.96'), exit_open_ms=1792000800000, r_multiple=Decimal('0.010309278'), mfe_r=Decimal('0.010309278'), mae_r=Decimal('1.000000000'), ready_ms=1792001520000).outcome
+E       Failing test case: test_pla7_barriers_agree_with_a_brute_force_walk(
+E           # The test always failed when commented parts were varied together.
+E           rows=rows_from_seed(25610769, count),
+E           replacement=rows_from_seed(0, count),  # or any other generated value
+E           long=True,
+E           stop_cents=1,  # or any other generated value
+E           target_cents=97,
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /work/src/trader_domain/brain_targets.py:758
+E               /work/src/trader_domain/brain_targets.py:791
+
+tests/unit/brain/test_scoring_properties.py:321: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_targets.py::test_both_barriers_in_one_bar_are_ambiguous_and_scored_as_stop_first
+FAILED tests/unit/brain/test_scoring_properties.py::test_pla7_barriers_agree_with_a_brute_force_walk
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:21:10.611027+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 149108, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 83}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_targets.py::test_both_barriers_in_one_bar_are_ambiguous_and_scored_as_stop_first", "kind": "failed", "fingerprint": "37cb1c80c522f3f80cd01521be756546ff2c89e5dd80dc8198c221377f6f47b8", "lines": ["E       AssertionError: assert <BarrierOutcome.TP_FIRST: 'TP_FIRST'> is <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'>", "E        +  where <BarrierOutcome.TP_FIRST: 'TP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000860000, fill_price=Decimal('100'), exit_open_ms=1792000920000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=D", "E        +  and   <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'> = BarrierOutcome.AMBIGUOUS"]}, {"id": "tests/unit/brain/test_scoring_properties.py::test_pla7_barriers_agree_with_a_brute_force_walk", "kind": "failed", "fingerprint": "3e1759e5508c0d35768c321fe1eaf58cf2bd24b40f2e43bdfb08616e5a657357", "lines": ["E       AssertionError: assert <BarrierOutcome.TP_FIRST: 'TP_FIRST'> is <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'>", "E        +  where <BarrierOutcome.TP_FIRST: 'TP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100.96'), exit_open_ms=1792000800000, r_multiple=Decimal('0.010309278'), mfe_r=Decimal('0.010309278'), mae_", "E       Failing test case: test_pla7_barriers_agree_with_a_brute_force_walk(", "E           # The test always failed when commented parts were varied together.", "E           rows=rows_from_seed(25610769, count),", "E           replacement=rows_from_seed(0, count),  # or any other generated value", "E           long=True,", "E           stop_cents=1,  # or any other generated value", "E           target_cents=97,", "E       )", "E       Explanation:", "E           These lines were always and only run by failing test cases:", "E               /work/src/trader_domain/brain_targets.py:N", "E               /work/src/trader_domain/brain_targets.py:N"]}], "skips": {}}}}}

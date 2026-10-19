@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+......................................................................F. [ 54%]
+........................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_________________ test_the_header_is_judged_before_the_payload _________________
+
+    def test_the_header_is_judged_before_the_payload() -> None:
+        at_cap = MAX_FRAME_BYTES.to_bytes(FRAME_HEADER_BYTES, "big")
+        over = (MAX_FRAME_BYTES + 1).to_bytes(FRAME_HEADER_BYTES, "big")
+        assert frame_length(at_cap) == MAX_FRAME_BYTES
+        cases = [
+            (over, FrameFault.TOO_LARGE),
+            (b"\xff\xff\xff\xff", FrameFault.TOO_LARGE),
+            (b"\x00\x00\x00\x00", FrameFault.EMPTY),
+            (b"\x00\x00\x01", FrameFault.TRUNCATED),
+            (b"\x00\x00\x00\x00\x01", FrameFault.TRUNCATED),
+        ]
+        for header, fault in cases:
+>           with pytest.raises(FrameError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:479: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:52:35.768807+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77752, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 265}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload", "kind": "failed", "fingerprint": "28b5283ffea1e861830ac24dfc2c8059c93dcbd01739842aadaf9bf6c7efa773", "lines": ["E           Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

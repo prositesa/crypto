@@ -1,0 +1,157 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[rate_limit]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[billing_error]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[server_error]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[invalid_request]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[unknown]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[x]"
+ ],
+ "started_utc": "2026-10-16T04:49:52.755145+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116780,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 22.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 6,
+     "passed": 1684
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[rate_limit]",
+      "kind": "failed",
+      "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')",
+       "E",
+       "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'exit:1',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[billing_error]",
+      "kind": "failed",
+      "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')",
+       "E",
+       "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'exit:1',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[server_error]",
+      "kind": "failed",
+      "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')",
+       "E",
+       "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'exit:1',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[invalid_request]",
+      "kind": "failed",
+      "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')",
+       "E",
+       "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'exit:1',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[unknown]",
+      "kind": "failed",
+      "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')",
+       "E",
+       "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'exit:1',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[x]",
+      "kind": "failed",
+      "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')",
+       "E",
+       "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'exit:1',",
+       "E         - )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

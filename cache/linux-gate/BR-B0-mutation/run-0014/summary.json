@@ -1,0 +1,80 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_catalog.py::test_every_provider_except_the_api_key_adapters_has_its_own_uid"
+ ],
+ "started_utc": "2026-10-15T19:07:46.780610+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73864,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.6,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 57
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_catalog.py::test_every_provider_except_the_api_key_adapters_has_its_own_uid",
+      "kind": "failed",
+      "fingerprint": "665d4a95c23a1e07c520a2d7037b11913f969875c2f1b065b1d3c7483bfccd15",
+      "lines": [
+       "E       AssertionError: assert {'claude_cli': 1102, 'agy_cli': 1102, 'codex_cli': 1103, 'grok_cli': 1104, 'copilot_cli': 1105, 'kimi_cli': 1106, 'vibe_cli': 1107, 'dsh_cli': 1108, 'ollama': 1109} == {'claude_cli': 1101, 'agy_cli': 1102, 'codex_cli': 1103, 'grok_cli': 1104, 'copilot_cli': 1105, 'kimi_cli': 1106, 'vibe_cli': 1107, 'dsh_cli': 1108, 'ollama': 1109}",
+       "E",
+       "E         Common items:",
+       "E         {'agy_cli': 1102,",
+       "E          'codex_cli': 1103,",
+       "E          'copilot_cli': 1105,",
+       "E          'dsh_cli': 1108,",
+       "E          'grok_cli': 1104,",
+       "E          'kimi_cli': 1106,",
+       "E          'ollama': 1109,",
+       "E          'vibe_cli': 1107}",
+       "E         Differing items:",
+       "E         {'claude_cli': 1102} != {'claude_cli': 1101}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     'claude_cli': 1101,",
+       "E         ?                      ^",
+       "E         +     'claude_cli': 1102,",
+       "E         ?                      ^",
+       "E               'agy_cli': 1102,",
+       "E               'codex_cli': 1103,",
+       "E               'grok_cli': 1104,",
+       "E               'copilot_cli': 1105,",
+       "E               'kimi_cli': 1106,",
+       "E               'vibe_cli': 1107,",
+       "E               'dsh_cli': 1108,",
+       "E               'ollama': 1109,",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

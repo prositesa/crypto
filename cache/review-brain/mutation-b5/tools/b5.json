@@ -1,0 +1,954 @@
+{
+ "timeout_s": 1500,
+ "fresh_hypothesis_db": true,
+ "mutants": [
+  {
+   "id": "P1",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        parse.fault is None\n        and parse.finals == 1\n",
+   "new": "        parse.finals == 1\n",
+   "desc": "_answered ignores a parse fault (garbage or a cap breach AFTER the result still answers)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P2",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE",
+   "new": "    reading.final_ok = is_error is False",
+   "desc": "a result with is_error false but a non-success subtype counts as success",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P3",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if nesting_depth(text) > MAX_NESTING:",
+   "new": "    if nesting_depth(text) > MAX_NESTING + 1:",
+   "desc": "CLI JSON nesting cap off by one (33 levels accepted)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P4",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    elif len(text) > MAX_STDOUT_CHARS:",
+   "new": "    elif len(text) > MAX_STDOUT_CHARS * 2:",
+   "desc": "agy envelope: the 4 MiB stdout cap doubled",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P6",
+   "area": "lockdown",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "            reading.mcp_servers.append(_name(named))",
+   "new": "            if isinstance(named, str):\n                reading.mcp_servers.append(_name(named))",
+   "desc": "an MCP server entry without a text name is not counted (lockdown)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P7",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        items = (f\"{json.dumps(key)}:{_json_text(item)}\" for key, item in value.items())",
+   "new": "        items = (f\"{json.dumps(key, ensure_ascii=False)}:{_json_text(item)}\" for key, item in value.items())",
+   "desc": "answer JSON keys no longer ASCII-escaped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P8",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if parse.rate_limit_status == _RATE_LIMIT_REJECTED:",
+   "new": "    if parse.rate_limit_status in (_RATE_LIMIT_REJECTED, \"allowed_warning\"):",
+   "desc": "a rate-limit WARNING read as a rejection (guessed QUOTA)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P9",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    texts = (parse.failure_text, stderr_tail, stdout_tail)",
+   "new": "    texts = (parse.failure_text, stderr_tail)",
+   "desc": "plain stdout no longer searched for the anchored texts",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P10",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if model and model != _SYNTHETIC_MODEL and reading.model_reported is None:",
+   "new": "    if model and reading.model_reported is None:",
+   "desc": "the '<synthetic>' model of an error message reported as the model",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P13",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_INT64:",
+   "new": "    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value:",
+   "desc": "a token count above int64 kept",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P16",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if len(text) > MAX_OUTPUT_JSON_BYTES:",
+   "new": "    if len(text) > MAX_OUTPUT_JSON_BYTES + 1:",
+   "desc": "answer cap off by one (64 KiB + 1 accepted)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P20",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if not isinstance(structured, dict):",
+   "new": "    if not isinstance(structured, dict | list):",
+   "desc": "a structured_output that is a LIST accepted as the answer",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P21",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if rest.strip():\n        raise _StrictJsonError(ParseFault.NOT_JSON)\n    return value",
+   "new": "    return value",
+   "desc": "text after the JSON object of a line accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P22",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if len(result) != len(pairs):",
+   "new": "    if False:",
+   "desc": "duplicate JSON keys accepted (M06)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P23",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        parse_float=Decimal, parse_constant=_refuse_constant, object_pairs_hook=_unique_pairs",
+   "new": "        parse_float=Decimal, object_pairs_hook=_unique_pairs",
+   "desc": "NaN and Infinity accepted (M05)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "L1",
+   "area": "lockdown",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    used = [tool for tool in parse.tool_uses if tool not in spec.lockdown_tools]",
+   "new": "    used: list[str] = []",
+   "desc": "a tool CALL outside the lockdown set ignored",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "L2",
+   "area": "lockdown",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        and (parse.init_seen or not spec.lockdown_init_required)",
+   "new": "        and True",
+   "desc": "a Claude answer counts without the init event (M23)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "L3",
+   "area": "lockdown",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        if isinstance(block, dict) and (_text(block, \"type\") or \"\").endswith(\"tool_use\"):",
+   "new": "        if isinstance(block, dict) and (_text(block, \"type\") or \"\") == \"tool_use\":",
+   "desc": "server_tool_use / mcp_tool_use blocks not seen as tool calls",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "L4",
+   "area": "lockdown",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if parse.mcp_servers:\n        return code_of(\"mcp_server\", parse.mcp_servers[0])\n",
+   "new": "",
+   "desc": "an MCP server in the init event ignored",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C1",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):",
+   "new": "    if exit_code == 0 and signal is None and _answered(spec, parse):",
+   "desc": "an answer counts although the runner stopped the call (TIMEOUT / SIGN_IN_PROMPT)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C2",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    breach = lockdown_fault(spec, parse)\n    if breach is not None:\n        return Classification(BrainReason.LOCKDOWN_VIOLATION, None, breach)\n    if stop is not None and stop in _DECISIVE_STOPS:\n        return _abstain(_DECISIVE_STOPS[stop], \"runner\", stop.value)\n",
+   "new": "    if stop is not None and stop in _DECISIVE_STOPS:\n        return _abstain(_DECISIVE_STOPS[stop], \"runner\", stop.value)\n    breach = lockdown_fault(spec, parse)\n    if breach is not None:\n        return Classification(BrainReason.LOCKDOWN_VIOLATION, None, breach)\n",
+   "desc": "a runner stop hides a lockdown breach",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C3",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    identity = _identity_fault(spec, parse)\n    if identity is not None:\n        return identity\n    if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):\n        return _ANSWERED\n",
+   "new": "    if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):\n        return _ANSWERED\n    identity = _identity_fault(spec, parse)\n    if identity is not None:\n        return identity\n",
+   "desc": "identity (API key, version, auth error) checked only after an answer",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C4",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        lambda: _structured_failure(parse, now_utc),\n        lambda: _anchored(spec, texts, now_utc),\n",
+   "new": "        lambda: _anchored(spec, texts, now_utc),\n        lambda: _structured_failure(parse, now_utc),\n",
+   "desc": "anchored texts before structured fields",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C5",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        lambda: _structured_failure(parse, now_utc),\n        lambda: _anchored(spec, texts, now_utc),\n        lambda: None if stop is None else _abstain(_LATE_STOPS[stop], \"runner\", stop.value),\n",
+   "new": "        lambda: None if stop is None else _abstain(_LATE_STOPS[stop], \"runner\", stop.value),\n        lambda: _structured_failure(parse, now_utc),\n        lambda: _anchored(spec, texts, now_utc),\n",
+   "desc": "the runner's TIMEOUT stop hides a QUOTA or sign-in that the output names",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C6",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if parse.final_subtype == _MAX_TURNS_SUBTYPE:\n        return _abstain(BrainReason.INVALID_OUTPUT, _MAX_TURNS_SUBTYPE)\n",
+   "new": "",
+   "desc": "error_max_turns (schema not satisfied) no longer INVALID",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C8",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if exit_code in _TIMEOUT_EXITS and parse.finals == 0:",
+   "new": "    if exit_code in _TIMEOUT_EXITS:",
+   "desc": "exit 143 after a final event read as TIMEOUT",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C9",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "_KILL_SIGNALS: Final = frozenset({1, 2, 9, 15})",
+   "new": "_KILL_SIGNALS: Final = frozenset({1, 2, 9, 11, 15})",
+   "desc": "SIGSEGV read as a TIMEOUT kill",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C12",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if parse.auth_error == _AUTHENTICATION_FAILED:",
+   "new": "    if parse.auth_error is not None:",
+   "desc": "ANY assistant error (rate_limit, billing, server) read as NOT_SIGNED_IN (guessed sign-in)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C14",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        if resets_s is not None and now_s < resets_s <= now_s + _HORIZON_S:",
+   "new": "        if resets_s is not None:",
+   "desc": "a rate-limit reset in the past or beyond 8 days accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C15",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "            until = resets_s * NS_PER_SECOND",
+   "new": "            until = resets_s * 1_000_000",
+   "desc": "rate-limit reset seconds scaled to ms, not ns",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C18",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "            if row.resets:",
+   "new": "            if False:",
+   "desc": "the reset time of a usage-limit text not read",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "A2",
+   "area": "status",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return None if method in ACCEPTED_AUTH_METHODS else BrainReason.AUTH_METHOD_REFUSED",
+   "new": "    return None if method in ACCEPTED_AUTH_METHODS or method is None else BrainReason.AUTH_METHOD_REFUSED",
+   "desc": "a status without authMethod accepted (UNKNOWN as PASS, M27 variant)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "A4",
+   "area": "status",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return None if version == spec.version_pin else BrainReason.VERSION_MISMATCH",
+   "new": "    return None if version.split(\".\")[:2] == spec.version_pin.split(\".\")[:2] else BrainReason.VERSION_MISMATCH",
+   "desc": "version probe compares major.minor only",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "A5",
+   "area": "status",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    match = re.fullmatch(spec.version_regex, strip_terminal(text).strip())",
+   "new": "    match = re.search(spec.version_regex, strip_terminal(text).strip())",
+   "desc": "version read from anywhere in the text",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "A7",
+   "area": "status",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        if any(re.match(pattern, line) for pattern in spec.sign_in_prompts):",
+   "new": "        if any(re.search(pattern, line) for pattern in spec.sign_in_prompts):",
+   "desc": "live stop fires on a sign-in prompt quoted inside a line",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "A9",
+   "area": "status",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if parse.cli_version is not None and parse.cli_version != spec.version_pin:",
+   "new": "    if False:",
+   "desc": "the init event's CLI version not checked (M26)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "A10",
+   "area": "status",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if parse.api_key_source is not None and parse.api_key_source != _NO_KEY_SOURCE:",
+   "new": "    if False:",
+   "desc": "an API key source in the init event accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R1",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        hour = hour % _AM_PM_HOURS + (_AM_PM_HOURS if ampm.lower().startswith(\"p\") else 0)",
+   "new": "        hour = hour + (_AM_PM_HOURS if ampm.lower().startswith(\"p\") else 0)",
+   "desc": "12am/12pm not folded (12pm -> 24)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R2",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        if not 1 <= hour <= _AM_PM_HOURS:",
+   "new": "        if not 0 <= hour <= _AM_PM_HOURS:",
+   "desc": "'0am' accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R3",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    elif match[\"mm\"] is None or hour > _LAST_HOUR:",
+   "new": "    elif hour > _LAST_HOUR:",
+   "desc": "a bare number ('resets 3') read as a 24h clock",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R4",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if minute > _LAST_MINUTE:\n        return None\n",
+   "new": "",
+   "desc": "minute > 59 not refused",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R5",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return moment if moment > now_utc else moment + step",
+   "new": "    return moment if moment >= now_utc else moment + step",
+   "desc": "a reset equal to now is today, not the next one",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R6",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        step = timedelta(days=_DAYS_PER_WEEK)",
+   "new": "        step = timedelta(days=1)",
+   "desc": "a weekday reset that passed rolls one day, not one week",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R7",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    for year in (now_utc.year, now_utc.year + 1):",
+   "new": "    for year in (now_utc.year,):",
+   "desc": "a dated reset never crosses into next year",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R8",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "            if weekday and _WEEKDAYS.index(weekday[:3].lower()) != moment.weekday():\n                return None\n",
+   "new": "",
+   "desc": "a date whose weekday contradicts it accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R9",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return now_utc < moment <= now_utc + MAX_RESET_HORIZON",
+   "new": "    return now_utc <= moment <= now_utc + MAX_RESET_HORIZON",
+   "desc": "a reset at exactly now accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R10",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return now_utc < moment <= now_utc + MAX_RESET_HORIZON",
+   "new": "    return now_utc < moment",
+   "desc": "no 8-day horizon on reset times",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R11",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return zone is None or zone.strip().lower() in _UTC_NAMES",
+   "new": "    return True",
+   "desc": "a non-UTC zone read as UTC",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R12",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return min(QUOTA_BACKOFF_FIRST_S << unknown_resets, QUOTA_BACKOFF_MAX_S)",
+   "new": "    return min(QUOTA_BACKOFF_FIRST_S << (unknown_resets + 1), QUOTA_BACKOFF_MAX_S)",
+   "desc": "backoff starts at 60 min, not 30",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R13",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return min(QUOTA_BACKOFF_FIRST_S << unknown_resets, QUOTA_BACKOFF_MAX_S)",
+   "new": "    return QUOTA_BACKOFF_FIRST_S << unknown_resets",
+   "desc": "backoff not capped at 6 h",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R14",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return now_utc + timedelta(hours=int(match[\"h\"] or 0), minutes=int(match[\"m\"] or 0))",
+   "new": "    return now_utc + timedelta(minutes=int(match[\"h\"] or 0), hours=int(match[\"m\"] or 0))",
+   "desc": "'in 2h 30m' hours and minutes swapped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T1",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "_CONTROL: Final = re.compile(r\"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f]\")",
+   "new": "_CONTROL: Final = re.compile(r\"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]\")",
+   "desc": "C1 controls (DEL, NEL U+0085, ...) kept by strip_terminal",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T2",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        return f\"{target} \" if target else \"\"",
+   "new": "        return \"\"",
+   "desc": "OSC-8 link target dropped (a hidden phishing target escapes the URL check)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T4",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        (port is not None and port != _HTTPS_PORT, UrlRefusal.PORT),",
+   "new": "        (False, UrlRefusal.PORT),",
+   "desc": "a sign-in URL with another port accepted (M61)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T5",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        (\"@\" in parts.netloc, UrlRefusal.USERINFO),",
+   "new": "        (False, UrlRefusal.USERINFO),",
+   "desc": "user part in a sign-in URL not refused as such",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T7",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        (parts.scheme.lower() != _HTTPS, UrlRefusal.SCHEME),",
+   "new": "        (parts.scheme.lower() not in (_HTTPS, \"http\"), UrlRefusal.SCHEME),",
+   "desc": "plain http sign-in URL accepted (M61)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T8",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    for url in urls:\n        refusal = check_login_url(url, spec.login_url_hosts)",
+   "new": "    for url in urls[:1]:\n        refusal = check_login_url(url, spec.login_url_hosts)",
+   "desc": "only the first URL of a sign-in screen checked (M61)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T9",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        url=urls[0] if urls and refusal is None else None,",
+   "new": "        url=urls[0] if urls else None,",
+   "desc": "a refused screen still hands out its first URL",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T10",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    r\"(?i)\\b(?:[a-z][a-z0-9+.-]{0,15}://|javascript:|vbscript:|data:)[^\\s<>\\\"'`]+\"",
+   "new": "    r\"(?i)\\b(?:[a-z][a-z0-9+.-]{0,15}://)[^\\s<>\\\"'`]+\"",
+   "desc": "javascript:/vbscript:/data: URLs not seen on a sign-in screen",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T12",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        token_shaped=_token_shaped(rest),",
+   "new": "        token_shaped=_token_shaped(clean),",
+   "desc": "URL state values counted as token-shaped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T14",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    r\"\\bsk-[A-Za-z0-9_-]{8,}|\\beyJ[A-Za-z0-9_-]{6,}|\\b(?:gh[opsu]_|github_pat_)[A-Za-z0-9_]{8,}\"",
+   "new": "    r\"\\bsk-[A-Za-z0-9_-]{8,}|\\b(?:gh[opsu]_|github_pat_)[A-Za-z0-9_]{8,}\"",
+   "desc": "a JWT (eyJ...) not seen as token-shaped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T17",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return any(re.match(pattern, line) for pattern in patterns for line in lines)",
+   "new": "    return any(re.search(pattern, line) for pattern in patterns for line in lines)",
+   "desc": "paste prompt / success line found inside a line",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T18",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "_TERMINAL: Final = re.compile(f\"{_OSC}|{_STRING_SEQUENCE}|{_CSI}|{_CHARSET}|{_OTHER_ESCAPE}\")",
+   "new": "_TERMINAL: Final = re.compile(f\"{_OSC}|{_CSI}|{_CHARSET}|{_OTHER_ESCAPE}\")",
+   "desc": "DCS/SOS/PM/APC strings not removed",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T19",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        (parts.hostname not in hosts, UrlRefusal.HOST),",
+   "new": "        (not any((parts.hostname or \"\").endswith(h) for h in hosts), UrlRefusal.HOST),",
+   "desc": "host suffix match instead of exact (look-alike accepted, M61)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S1",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    return re.fullmatch(spec.model_regex, model) is not None",
+   "new": "    return re.match(spec.model_regex, model) is not None",
+   "desc": "model id matched by prefix only (MODEL_REJECTED bypass)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S2",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    upper = name.upper()",
+   "new": "    upper = name",
+   "desc": "forbidden env names compared case-sensitively (http_proxy allowed)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S3",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "ENV_FORBIDDEN_SUFFIXES: Final = (\"_API_KEY\", \"_AUTH_TOKEN\", \"_OAUTH_TOKEN\")",
+   "new": "ENV_FORBIDDEN_SUFFIXES: Final = (\"_API_KEY\", \"_AUTH_TOKEN\")",
+   "desc": "*_OAUTH_TOKEN no longer forbidden",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S4",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    if forbidden:\n        raise ValueError(f\"forbidden environment names: {forbidden}\")\n",
+   "new": "",
+   "desc": "render_env lets a forbidden name through",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S5",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    if len(set(names)) != len(names):\n        raise ValueError(\"an environment name occurs twice\")\n",
+   "new": "",
+   "desc": "render_env accepts a name twice (later one wins)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S6",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    if unused:\n        raise ValueError(f\"values for placeholders the template does not have: {unused}\")\n",
+   "new": "",
+   "desc": "render_argv silently drops an unused value",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S7",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    if _NUL in value:\n        raise ValueError(f\"the value of {{{name}}} holds a NUL character\")\n",
+   "new": "",
+   "desc": "a NUL in an argv/env value accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S9",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    if {\"provider\", \"version\"} & set(values):\n        raise ValueError(\"provider and version come from the spec, never from the caller\")\n",
+   "new": "",
+   "desc": "caller may override provider/version in the env (PATH to another binary dir)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S10",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    if spec.login_kind is not LoginKind.PASTE_CODE:\n        return False\n",
+   "new": "",
+   "desc": "a pasted code accepted for a DEVICE_CODE sign-in",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S11",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "_PASTE_CODE_REGEX: Final = rf\"[\\x21-\\x7e]{{{PASTE_CODE_MIN_CHARS},{PASTE_CODE_MAX_CHARS}}}\"",
+   "new": "_PASTE_CODE_REGEX: Final = rf\"[\\x20-\\x7e]{{{PASTE_CODE_MIN_CHARS},{PASTE_CODE_MAX_CHARS}}}\"",
+   "desc": "a space accepted in a pasted code",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S12",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    \"--strict-mcp-config\",\n",
+   "new": "",
+   "desc": "--strict-mcp-config dropped from the Claude argv",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S14",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    model_regex=r\"gemini-[a-z0-9][a-z0-9.-]{0,62}\",",
+   "new": "    model_regex=r\"[a-z]+-[a-z0-9][a-z0-9.-]{0,62}\",",
+   "desc": "agy model grammar no longer keeps Gemini on its family",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S15",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    \"--disable-slash-commands\",\n",
+   "new": "    \"--disable-slash-commands\",\n    \"--bare\",\n",
+   "desc": "--bare added to the Claude argv (M28)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S17",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    env_required=((\"AGY_CLI_DISABLE_AUTO_UPDATE\", \"1\"),),",
+   "new": "    env_required=(),",
+   "desc": "agy auto-update env removed (M24)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S18",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    \"--tools\",\n    \"\",\n",
+   "new": "",
+   "desc": "--tools \"\" dropped from the Claude argv (M22)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  }
+ ]
+}

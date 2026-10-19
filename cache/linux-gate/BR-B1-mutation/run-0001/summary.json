@@ -1,0 +1,52 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload"
+ ],
+ "started_utc": "2026-10-15T19:52:35.768807+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77752,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 265
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload",
+      "kind": "failed",
+      "fingerprint": "28b5283ffea1e861830ac24dfc2c8059c93dcbd01739842aadaf9bf6c7efa773",
+      "lines": [
+       "E           Failed: DID NOT RAISE FrameError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

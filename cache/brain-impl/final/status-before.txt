@@ -1,0 +1,60 @@
+ M config/settings/defaults.export.toml
+ M docs/AI_AGENT.md
+ M docs/AI_PROVIDERS.md
+ M docs/GLOSSARY.md
+ M src/trader/config/keys.py
+ M src/trader/config/registry.py
+ M src/trader/config/settings.py
+ M src/trader/config/vocab.py
+ M tests/unit/config/test_defaults.py
+ M tests/unit/config/test_loader_fail_closed.py
+ M tests/unit/config/test_properties.py
+ M tests/unit/config/test_registry.py
+ M tests/unit/store/test_volume.py
+?? src/trader_domain/brain_calibration.py
+?? src/trader_domain/brain_catalog.py
+?? src/trader_domain/brain_ensemble.py
+?? src/trader_domain/brain_ids.py
+?? src/trader_domain/brain_outputs.py
+?? src/trader_domain/brain_pack.py
+?? src/trader_domain/brain_records.py
+?? src/trader_domain/brain_scoring.py
+?? src/trader_domain/brain_targets.py
+?? src/trader_domain/brain_weights.py
+?? src/trader_domain/brain_wire.py
+?? src/trader_domain/canonical_json.py
+?? tests/integration/brain/__init__.py
+?? tests/integration/brain/data/README.md
+?? tests/integration/brain/data/klines_btcusdt_1h.json
+?? tests/integration/brain/data/klines_ethusdt_1h.json
+?? tests/integration/brain/data/klines_xauusdt_1h.json
+?? tests/integration/brain/test_replay_scores.py
+?? tests/unit/brain/__init__.py
+?? tests/unit/brain/data/README.md
+?? tests/unit/brain/data/brain.advisor.v1.schema.json
+?? tests/unit/brain/data/brain.decision.v1.schema.json
+?? tests/unit/brain/data/brain.forecast.v1.schema.json
+?? tests/unit/brain/discussion_builders.py
+?? tests/unit/brain/ensemble_sets.py
+?? tests/unit/brain/pack_builders.py
+?? tests/unit/brain/record_builders.py
+?? tests/unit/brain/score_builders.py
+?? tests/unit/brain/test_calibration.py
+?? tests/unit/brain/test_catalog.py
+?? tests/unit/brain/test_ensemble.py
+?? tests/unit/brain/test_ensemble_determinism.py
+?? tests/unit/brain/test_ensemble_properties.py
+?? tests/unit/brain/test_ids.py
+?? tests/unit/brain/test_output_properties.py
+?? tests/unit/brain/test_outputs.py
+?? tests/unit/brain/test_pack.py
+?? tests/unit/brain/test_records.py
+?? tests/unit/brain/test_scoring.py
+?? tests/unit/brain/test_scoring_properties.py
+?? tests/unit/brain/test_targets.py
+?? tests/unit/brain/test_weights.py
+?? tests/unit/brain/test_wire.py
+
+ tests/unit/config/test_registry.py           | 52 +++++++++++++++-
+ tests/unit/store/test_volume.py              |  5 +-
+ 13 files changed, 286 insertions(+), 47 deletions(-)

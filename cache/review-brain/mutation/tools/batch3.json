@@ -1,0 +1,330 @@
+{
+ "timeout_s": 1500,
+ "mutants": [
+  {
+   "id": "E12",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED}),",
+   "new": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED, _D.CHECKED}),",
+   "desc": "POOLED -> CHECKED allowed (a decision without any round)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "E13",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1}),",
+   "new": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1, _D.CHECKED}),",
+   "desc": "CANDIDATE -> CHECKED allowed (a decision without advisors or moderator)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "E14",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CRITIQUE_R2: frozenset({_D.FINAL}),",
+   "new": "        _D.CRITIQUE_R2: frozenset({_D.FINAL, _D.CHECKED}),",
+   "desc": "CRITIQUE_R2 -> CHECKED allowed (the moderator skipped)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "E15",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1}),",
+   "new": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1, _D.SKIPPED}),",
+   "desc": "CANDIDATE -> SKIPPED allowed (a candidate silently dropped without NO_DECISION)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "E16",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        return self.no_decision(NoDecisionReason.LATE) if late and not self.done else self",
+   "new": "        return self.no_decision(NoDecisionReason.LATE) if late else self",
+   "desc": "expire() on a finished discussion past its deadline raises instead of leaving it",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "E17",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if (self.phase is _D.SKIPPED) != (self.skip is not None):",
+   "new": "        if False:",
+   "desc": "a SKIPPED state without its skip reason accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "E18",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if (self.phase is _D.NO_DECISION) != (self.reason is not None):",
+   "new": "        if False:",
+   "desc": "a NO_DECISION state without its reason accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "W16",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            self.url is not None or self.user_code is not None or self.needs_paste\n",
+   "new": "            self.url is not None or self.user_code is not None\n",
+   "desc": "signin.event: a finished sign-in that still asks for a paste accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "W17",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            if self.cli_version is None or self.tree_sha256 is None:",
+   "new": "            if self.cli_version is None:",
+   "desc": "status.report: an installed CLI without a tree digest accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "W18",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            if self.reason is not None or self.output_json is None:",
+   "new": "            if self.output_json is None:",
+   "desc": "call.result: an OK result that also carries a reason accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "W19",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            or self.signed_in is True\n",
+   "new": "            or False\n",
+   "desc": "status.report: a CLI not installed may report signed_in True",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "P12",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "            if first.high_pct > second.low_pct:",
+   "new": "            if first.high_pct > second.low_pct + 1:",
+   "desc": "self-review: overlapping calibration buckets accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "P13",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if self.horizon_s not in HORIZONS_S:\n            raise ValueError(f\"horizon_s is one of {HORIZONS_S}\")\n        if self.stated is self.actual:",
+   "new": "        if self.stated is self.actual:",
+   "desc": "self-review: a confident miss of any horizon accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "P14",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if not self.low_pct <= self.stated_pct <= self.high_pct or self.low_pct >= self.high_pct:",
+   "new": "        if self.low_pct >= self.high_pct:",
+   "desc": "self-review: a bucket whose stated confidence lies outside it accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "O36",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    refs += [claim.ref for claim in answer.contradicting]\n",
+   "new": "",
+   "desc": "grounding: an advisor's contradicting claims may cite ids not in the pack",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "O37",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        ordered = all(first > second for first, second in pairwise(targets))",
+   "new": "        ordered = all(first >= second for first, second in pairwise(targets))",
+   "desc": "ENTER_SHORT: two equal take-profits accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "O38",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        holds = high < stop and targets[0] < low and price < invalid",
+   "new": "        holds = high < stop and targets[0] < price and price < invalid",
+   "desc": "ENTER_SHORT: TP1 inside the entry zone (above price_low) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "Q13",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    return RiskVeto((blocking[0].request_id,), relief[0].request_id if relief else None)",
+   "new": "    return RiskVeto((blocking[0].request_id,), relief[-1].request_id if relief else None)",
+   "desc": "the relieving RISK answer chosen as the last by provider, not the first",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "PL13",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if not isinstance(value, Decimal) or not value.is_finite() or not 0 <= value <= 1:",
+   "new": "    if not isinstance(value, Decimal) or not value.is_finite() or not 0 <= value:",
+   "desc": "a pool weight above 1 accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "WG16",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        if providers != sorted(set(providers)):",
+   "new": "        if len(providers) != len(set(providers)):",
+   "desc": "a weight snapshot with members out of provider order accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "CA11",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if walk.gain_nats is None:\n        return result(*fallback, walk)",
+   "new": "    if walk.gain_nats is None:\n        return result(IDENTITY_A, CalibrationSource.IDENTITY, walk)",
+   "desc": "above the floor without any walk-forward day the predecessor's prior is dropped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "CA12",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        test = _groups([row for row in rows if row.cycle_ms // DAY_MS == day])",
+   "new": "        test = _groups([row for row in rows if row.cycle_ms // DAY_MS <= day])",
+   "desc": "walk-forward scores each day together with every earlier (training) day",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "CA13",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        chosen = A_GRID.index(_best_a(_mean_losses(train, table)))",
+   "new": "        chosen = A_GRID.index(_best_a(_mean_losses(counts_all, table)))",
+   "desc": "walk-forward map fitted on ALL rows (in-sample fit scored as out-of-sample)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "CA14",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "            gain += (fold[identity] - fold[chosen]) * size",
+   "new": "            gain += fold[identity] - fold[chosen]",
+   "desc": "walk-forward gain not weighted by the fold's size",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  },
+  {
+   "id": "S20",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        same_slot = (old.provider, old.role, old.target_version, old.horizon_s) == (\n",
+   "new": "        same_slot = (old.provider, old.role, self.target_version, old.horizon_s) == (\n",
+   "desc": "a cell of another target version counts as a successor (C32)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py"
+   ]
+  }
+ ]
+}

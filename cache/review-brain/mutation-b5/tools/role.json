@@ -1,0 +1,198 @@
+{
+ "timeout_s": 1500,
+ "fresh_hypothesis_db": true,
+ "mutants": [
+  {
+   "id": "CN1",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "        sort_keys=True,\n",
+   "new": "        sort_keys=False,\n",
+   "desc": "canonical bytes keep insertion order (keys not sorted)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CN4",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "    number = int.from_bytes(data, \"big\") << (chars * _BITS_PER_CHAR - bit_count)",
+   "new": "    number = int.from_bytes(data, \"big\")",
+   "desc": "Crockford base32 without the right zero padding of the last character",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CN5",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "        or abs(value.adjusted()) > DECIMAL_MAX_EXPONENT\n",
+   "new": "",
+   "desc": "canonical Decimal exponent bound removed",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CN7",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "    if data.startswith(_UTF8_BOM):\n        raise CanonicalJsonError(\"a byte order mark is refused\")\n",
+   "new": "",
+   "desc": "loads_strict accepts a byte order mark",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CN8",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "            parse_float=_refuse_float,\n",
+   "new": "",
+   "desc": "loads_strict accepts a fraction (float) in a frame",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "QN1",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if len(finals) > 1:\n        raise ValueError(\"two FINAL answers count in one discussion\")\n",
+   "new": "",
+   "desc": "two counted FINAL answers settled by order (first wins)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "QN2",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if len(set(calls)) != len(calls):",
+   "new": "    if False:",
+   "desc": "the same call's answer counted twice",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "QN3",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    return not (isinstance(given, AdvisorV1) and given.stance is Stance.ABSTAIN)",
+   "new": "    return True",
+   "desc": "an advisor's ABSTAIN counted in the quorum (M38)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "QN4",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if given.symbol != symbol or (_is_local(answer.provider) and answer.role not in LOCAL_ROLES):",
+   "new": "    if given.symbol != symbol:",
+   "desc": "the local model counted outside LOCAL_ROLES (M43)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "QN5",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if not finals or not risks or not sides:",
+   "new": "    if not finals or not sides:",
+   "desc": "the RISK quorum removed (M40)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "QN6",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if not finals or not risks or not sides:",
+   "new": "    if not risks or not sides:",
+   "desc": "the FINAL quorum removed (M40)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "RT1",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        return [p for p in self.chains.get(role, ()) if self.eligible(p, role, states)]",
+   "new": "        return list(self.chains.get(role, ()))",
+   "desc": "a role's chain keeps providers that are not READY",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "RT3",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if state is None or not state.ready or provider in API_KEY_PROVIDERS:",
+   "new": "        if state is None or provider in API_KEY_PROVIDERS:",
+   "desc": "a provider that is not READY is eligible",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "RT6",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            allowed = self.forecasters if self.forecasters is not None else frozenset(ProviderId)",
+   "new": "            allowed = frozenset(ProviderId)",
+   "desc": "the FORECASTER limit (routing.FORECASTER) ignored",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "RT11",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            ordered = self._apart_from(Role.BULL, ordered, states, strict=False)",
+   "new": "            ordered = self._apart_from(Role.FINAL, ordered, states, strict=False)",
+   "desc": "BEAR kept apart from FINAL's family instead of BULL's",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "RT12",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        seats = self._ready_in_order(other, states)",
+   "new": "        seats = list(self.chains.get(other, ()))",
+   "desc": "family separation against the CONFIGURED seat even when it is down (not the READY seat)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  }
+ ]
+}

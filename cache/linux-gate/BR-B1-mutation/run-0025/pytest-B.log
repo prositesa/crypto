@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+................................F....................................... [ 54%]
+........................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_________ test_malformed_inputs_are_refused[episode as label subject] __________
+
+make = <function <lambda> at 0x726c6d150250>
+
+    @pytest.mark.parametrize("make", [case[1] for case in _BAD_INPUTS], ids=[c[0] for c in _BAD_INPUTS])
+    def test_malformed_inputs_are_refused(make: Callable[[], str]) -> None:
+>       with pytest.raises(ValueError, match=r"."):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_ids.py:468: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ids.py::test_malformed_inputs_are_refused[episode as label subject]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:58:10.271164+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77016, "steps": {"snapshot": {"exit": 0, "seconds": 5.2, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 265}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ids.py::test_malformed_inputs_are_refused[episode as label subject]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

@@ -1,0 +1,75 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ensemble.py tests/unit/brain/test_ensemble_properties.py tests/unit/brain/test_records.py tests/unit/brain/test_ensemble_determinism.py -q
+...............................................FFFFF.................... [ 41%]
+........................................................................ [ 82%]
+...............................                                          [100%]
+=================================== FAILURES ===================================
+___________ test_the_local_model_is_refused_outside_its_roles[FINAL] ___________
+
+role = <Role.FINAL: 'FINAL'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+>       with pytest.raises(ValueError, match="local model"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_ensemble.py:543: Failed
+___________ test_the_local_model_is_refused_outside_its_roles[BULL] ____________
+
+role = <Role.BULL: 'BULL'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+>       with pytest.raises(ValueError, match="local model"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_ensemble.py:543: Failed
+___________ test_the_local_model_is_refused_outside_its_roles[BEAR] ____________
+
+role = <Role.BEAR: 'BEAR'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+>       with pytest.raises(ValueError, match="local model"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_ensemble.py:543: Failed
+___________ test_the_local_model_is_refused_outside_its_roles[RISK] ____________
+
+role = <Role.RISK: 'RISK'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+>       with pytest.raises(ValueError, match="local model"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_ensemble.py:543: Failed
+_________ test_the_local_model_is_refused_outside_its_roles[PORTFOLIO] _________
+
+role = <Role.PORTFOLIO: 'PORTFOLIO'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+>       with pytest.raises(ValueError, match="local model"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_ensemble.py:543: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:59:49.276864+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 90372, "steps": {"snapshot": {"exit": 0, "seconds": 5.4, "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}", "files": 702, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 170}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

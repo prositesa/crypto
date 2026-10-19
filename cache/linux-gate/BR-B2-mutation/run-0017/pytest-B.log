@@ -1,0 +1,190 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_outputs.py tests/unit/brain/test_output_properties.py -q
+........F..........F.......F.F.......F.................................. [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+............................F                                            [100%]
+=================================== FAILURES ===================================
+______________ test_a_json_fence_is_accepted_in_extract_mode_only ______________
+
+    def test_a_json_fence_is_accepted_in_extract_mode_only() -> None:
+        fenced = "```json\n" + text(_answer()) + "\n```"
+>       _parsed(_parse(fenced, mode=EXTRACT))
+
+tests/unit/brain/test_outputs.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only')
+
+    def _parsed(result: Parsed | Abstain) -> Parsed:
+>       assert isinstance(result, Parsed), getattr(result, "message", result)
+E       AssertionError: text follows the JSON object; send one object only
+E       assert False
+E        +  where False = isinstance(Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only'), Parsed)
+
+tests/unit/brain/test_outputs.py:107: AssertionError
+_ test_prose_or_extra_text_around_the_json_is_ambiguous[Here is my answer: {}] _
+
+wrap = 'Here is my answer: {}'
+
+    @pytest.mark.parametrize(
+        "wrap",
+        [
+            "Here is my answer: {}",
+            "{} Hope this helps.",
+            "```json\n{}\n```\nThat is all.",
+            "Answer:\n```json\n{}\n```",
+            "```\n{}\n```",
+            "```JSON\n{}\n```",
+            "```json\n{}\n```\n```json\n{}\n```",
+            "```json {} ```",
+            "```json\n{}",
+            "{}\n{}",
+        ],
+    )
+    def test_prose_or_extra_text_around_the_json_is_ambiguous(wrap: str) -> None:
+        raw = wrap.replace("{}", text(_answer()))
+>       _refused(_parse(raw, mode=EXTRACT), AMBIGUOUS)
+
+tests/unit/brain/test_outputs.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, words = ()
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+______ test_prose_or_extra_text_around_the_json_is_ambiguous[```json\n{}] ______
+
+wrap = '```json\n{}'
+
+    @pytest.mark.parametrize(
+        "wrap",
+        [
+            "Here is my answer: {}",
+            "{} Hope this helps.",
+            "```json\n{}\n```\nThat is all.",
+            "Answer:\n```json\n{}\n```",
+            "```\n{}\n```",
+            "```JSON\n{}\n```",
+            "```json\n{}\n```\n```json\n{}\n```",
+            "```json {} ```",
+            "```json\n{}",
+            "{}\n{}",
+        ],
+    )
+    def test_prose_or_extra_text_around_the_json_is_ambiguous(wrap: str) -> None:
+        raw = wrap.replace("{}", text(_answer()))
+>       _refused(_parse(raw, mode=EXTRACT), AMBIGUOUS)
+
+tests/unit/brain/test_outputs.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, words = ()
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+___________________ test_prose_is_never_scanned_for_a_brace ____________________
+
+    def test_prose_is_never_scanned_for_a_brace() -> None:
+        raw = "I think the answer is " + text(_answer()) + " which I am sure of"
+>       _refused(_parse(raw, mode=EXTRACT), AMBIGUOUS, "without prose")
+
+tests/unit/brain/test_outputs.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only')
+reason = <BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>
+words = ('without prose',)
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: text follows the JSON object; send one object only
+E           assert 'without prose' in 'text follows the JSON object; send one object only'
+E            +  where 'text follows the JSON object; send one object only' = Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+________________ test_anything_but_one_object_is_refused[[{}]] _________________
+
+raw = '[{}]'
+
+    @pytest.mark.parametrize("raw", ["", "   ", "null", "[]", '"text"', "42", "[{}]"])
+    def test_anything_but_one_object_is_refused(raw: str) -> None:
+        result = _parse(raw)
+        assert isinstance(result, Abstain)
+>       assert result.reason is INVALID
+E       AssertionError: assert <BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'> is <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+E        +  where <BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'> = Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only').reason
+
+tests/unit/brain/test_outputs.py:230: AssertionError
+______________ test_text_around_a_valid_answer_is_never_accepted _______________
+
+    @given(
+>       schema_id=st.sampled_from(SCHEMAS),
+                   ^^^
+        before=st.text(max_size=30),
+        after=st.text(max_size=30),
+    )
+
+tests/unit/brain/test_output_properties.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+schema_id = 'brain.forecast.v1', before = 'Here is the JSON:', after = ''
+
+    @given(
+        schema_id=st.sampled_from(SCHEMAS),
+        before=st.text(max_size=30),
+        after=st.text(max_size=30),
+    )
+    @example(schema_id=FORECAST, before="Here is the JSON:", after="")
+    @example(schema_id=DECISION, before="", after="\nThanks!")
+    @example(schema_id=ADVISOR, before="```json\n", after="\n```\n```")
+    def test_text_around_a_valid_answer_is_never_accepted(
+        schema_id: str, before: str, after: str
+    ) -> None:
+        # One ```json fence around the whole answer is the one wrapping EXTRACT mode accepts.
+        assume(not (before.strip() == "```json" and after.strip() == "```"))
+        raw = before + text(valid_answer(PACK, schema_id)) + after
+        result = _parse(raw, schema_id, SchemaMode.EXTRACT)
+        if before.strip() or after.strip():
+>           assert isinstance(result, Abstain)
+E           AssertionError: assert False
+E            +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+E           Failing explicit example: test_text_around_a_valid_answer_is_never_accepted(
+E               schema_id='brain.forecast.v1',
+E               before='Here is the JSON:',
+E               after='',
+E           )
+
+tests/unit/brain/test_output_properties.py:224: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_outputs.py::test_a_json_fence_is_accepted_in_extract_mode_only
+FAILED tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[Here is my answer: {}]
+FAILED tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[```json\n{}]
+FAILED tests/unit/brain/test_outputs.py::test_prose_is_never_scanned_for_a_brace
+FAILED tests/unit/brain/test_outputs.py::test_anything_but_one_object_is_refused[[{}]]
+FAILED tests/unit/brain/test_output_properties.py::test_text_around_a_valid_answer_is_never_accepted
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:05:35.250279+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86164, "steps": {"snapshot": {"exit": 0, "seconds": 5.8, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 311}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_outputs.py::test_a_json_fence_is_accepted_in_extract_mode_only", "kind": "failed", "fingerprint": "7226a373b27664fc8e7e2168cea753dc35bb32f159a8d77dd0a0515eec1684f4", "lines": ["E       AssertionError: text follows the JSON object; send one object only", "E       assert False", "E        +  where False = isinstance(Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only'), Parsed)"]}, {"id": "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[Here is my answer: {}]", "kind": "failed", "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"]}, {"id": "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[```json\\n{}]", "kind": "failed", "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"]}, {"id": "tests/unit/brain/test_outputs.py::test_prose_is_never_scanned_for_a_brace", "kind": "failed", "fingerprint": "e87caf5dc74bb12b592b7e991880551a83fdfafe3c881e5d93942d09484e811b", "lines": ["E           AssertionError: text follows the JSON object; send one object only", "E           assert 'without prose' in 'text follows the JSON object; send one object only'", "E            +  where 'text follows the JSON object; send one object only' = Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_anything_but_one_object_is_refused[[{}]]", "kind": "failed", "fingerprint": "df28fd6e816b33c14784810541c75c6d61ca34a35fa1adbdd0efc10f1b192d3f", "lines": ["E       AssertionError: assert <BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'> is <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>", "E        +  where <BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'> = Abstain(reason=<BrainReason.AMBIGUOUS_OUTPUT: 'PROV.AMBIGUOUS_OUTPUT'>, message='text follows the JSON object; send one object only').reason"]}, {"id": "tests/unit/brain/test_output_properties.py::test_text_around_a_valid_answer_is_never_accepted", "kind": "failed", "fingerprint": "d692cacafe16733e15ff1b02f23dbfc19e63ea1a787caa5f4c0f4c22e2d4f5a7", "lines": ["E           AssertionError: assert False", "E            +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_p", "E           Failing explicit example: test_text_around_a_valid_answer_is_never_accepted(", "E               schema_id='brain.forecast.v1',", "E               before='Here is the JSON:',", "E               after='',", "E           )"]}], "skips": {}}}}}

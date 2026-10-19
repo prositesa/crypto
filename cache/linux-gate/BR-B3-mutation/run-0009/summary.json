@@ -1,0 +1,141 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_weights.py::test_below_the_floor_the_weights_are_equal",
+  "failed: tests/unit/brain/test_weights.py::test_the_daily_step_is_capped",
+  "failed: tests/unit/brain/test_weights.py::test_below_the_floor_the_weights_do_not_move",
+  "failed: tests/unit/brain/test_scoring_properties.py::test_below_the_floor_every_weight_is_equal"
+ ],
+ "started_utc": "2026-10-15T22:18:31.025585+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 156492,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 41
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_weights.py::test_below_the_floor_the_weights_are_equal",
+      "kind": "failed",
+      "fingerprint": "77cc62a303d4baf9b727074e2a06a1f4838910f35bf8708bab4be79a8f48010d",
+      "lines": [
+       "E       AssertionError: assert {<ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0.231800872'), <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.520392958'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.24780617')} == {<ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0.333333334'), <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.333333333'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.333333333')}",
+       "E",
+       "E         Differing items:",
+       "E         {<ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0.231800872')} != {<ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0.333333334')}",
+       "E         {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.520392958')} != {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.333333333')}",
+       "E         {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.24780617')} != {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.333333333')}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     <ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0.333333334'),",
+       "E         ?                                                  ^^^^^^^^",
+       "E         +     <ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0.231800872'),",
+       "E         ?                                                 + ^^^^^^^",
+       "E         -     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.333333333'),",
+       "E         ?                                                        ^^^^^^^^",
+       "E         +     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.520392958'),",
+       "E         ?                                                       +++ ^^^^^",
+       "E         -     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.333333333'),",
+       "E         ?                                                     ^^^^^^^^^",
+       "E         +     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.24780617'),",
+       "E         ?                                                     ^^^^^^^^",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_weights.py::test_the_daily_step_is_capped",
+      "kind": "failed",
+      "fingerprint": "8aadb348eeacf20bda9eeb5d93cce782c6cdfc30b42ac39fcbeba2ec00767831",
+      "lines": [
+       "E       AssertionError: assert {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.625'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.375')} == {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.5'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.5')}",
+       "E",
+       "E         Differing items:",
+       "E         {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.625')} != {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.5')}",
+       "E         {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.375')} != {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.5')}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.5'),",
+       "E         +     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.625'),",
+       "E         ?                                                       ++",
+       "E         -     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.5'),",
+       "E         +     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.375'),",
+       "E         ?                                                     ++",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_weights.py::test_below_the_floor_the_weights_do_not_move",
+      "kind": "failed",
+      "fingerprint": "47cc3cffd2c46bf97f2172675e044cc55532a9521f57b871e8e49b45c4cb9352",
+      "lines": [
+       "E       AssertionError: assert {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.659090909'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.340909091')} == {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.625'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.375')}",
+       "E",
+       "E         Differing items:",
+       "E         {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.659090909')} != {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.625')}",
+       "E         {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.340909091')} != {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.375')}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         -     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.625'),",
+       "E         ?                                                        -",
+       "E         +     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.659090909'),",
+       "E         ?                                                         +++++++",
+       "E         -     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.375'),",
+       "E         ?                                                      ^^",
+       "E         +     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.340909091'),",
+       "E         ?                                                      ^^^^^^^^",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring_properties.py::test_below_the_floor_every_weight_is_equal",
+      "kind": "failed",
+      "fingerprint": "cf019f431df25920593301bcbb921efad7aa7ef9285fc815005bb31cb1b76aee",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = all(<generator object test_below_the_floor_every_weight_is_equal.<locals>.<genexpr> at 0x?>)",
+       "E       Failing test case: test_below_the_floor_every_weight_is_equal(",
+       "E           # The test always failed when commented parts were varied together.",
+       "E           chosen=[<ProviderId.AGY_CLI: 'agy_cli'>,",
+       "E            <ProviderId.CLAUDE_CLI: 'claude_cli'>],",
+       "E           data=data(...),",
+       "E       )",
+       "E       Draw 1: 0  # or any other generated value",
+       "E       Draw 2: 0  # or any other generated value",
+       "E       Draw 3: 183",
+       "E       Draw 4: 149"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

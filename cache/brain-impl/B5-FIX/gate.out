@@ -1,0 +1,9 @@
+gate BR-B5-FIX: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/BR-B5-FIX/run-0008
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+all slots are busy (other gates are running); waiting
+  note: owner order not checked: 'BR-B5-FIX' is not a task label (L<n>)
+GREEN BR-B5-FIX: ledger-exact (16 pytest, 4 mypy, 2 skip entries); pytest-A {'collect': 3, 'failed': 5, 'passed': 17594, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 5, 'passed': 17594, 'skipped': 115}; .cache/linux-gate/BR-B5-FIX/run-0008
+exit=0

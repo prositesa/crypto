@@ -1,0 +1,50 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+........................F............................................... [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+__________________ test_the_nesting_cap_is_exactly_32_levels ___________________
+
+    def test_the_nesting_cap_is_exactly_32_levels() -> None:
+        """32 levels are read (and refused only as not an object); 33 are refused before parsing."""
+        deep = parse_claude_stream([json.dumps(INIT), "[" * 33 + "]" * 33, json.dumps(RESULT)])
+>       assert (deep.fault, deep.fault_line) == (ParseFault.TOO_DEEP, 2)
+E       AssertionError: assert (<ParseFault.NOT_OBJECT: 'NOT_OBJECT'>, 2) == (<ParseFault.TOO_DEEP: 'TOO_DEEP'>, 2)
+E         
+E         At index 0 diff: <ParseFault.NOT_OBJECT: 'NOT_OBJECT'> != <ParseFault.TOO_DEEP: 'TOO_DEEP'>
+E         
+E         Full diff:
+E           (
+E         -     <ParseFault.TOO_DEEP: 'TOO_DEEP'>,
+E         +     <ParseFault.NOT_OBJECT: 'NOT_OBJECT'>,
+E               2,
+E           )
+
+tests/unit/brain/test_cli_parsers.py:212: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_nesting_cap_is_exactly_32_levels
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:53:41.453344+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 117912, "steps": {"snapshot": {"exit": 0, "seconds": 6.2, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1689}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_the_nesting_cap_is_exactly_32_levels", "kind": "failed", "fingerprint": "898ac105a17de682be172cec2818facdfe4b9946d4e60e3bfaab7fc777ced6a6", "lines": ["E       AssertionError: assert (<ParseFault.NOT_OBJECT: 'NOT_OBJECT'>, 2) == (<ParseFault.TOO_DEEP: 'TOO_DEEP'>, 2)", "E", "E         At index 0 diff: <ParseFault.NOT_OBJECT: 'NOT_OBJECT'> != <ParseFault.TOO_DEEP: 'TOO_DEEP'>", "E", "E         Full diff:", "E           (", "E         -     <ParseFault.TOO_DEEP: 'TOO_DEEP'>,", "E         +     <ParseFault.NOT_OBJECT: 'NOT_OBJECT'>,", "E               2,", "E           )"]}], "skips": {}}}}}

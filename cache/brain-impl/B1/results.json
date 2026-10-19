@@ -1,0 +1,422 @@
+[
+ {
+  "id": "M72a",
+  "edit": "the frame cap removed from the header check (decode side)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 265
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload"
+  ]
+ },
+ {
+  "id": "M72b",
+  "edit": "the frame cap removed from encode_frame",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 265
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused"
+  ]
+ },
+ {
+  "id": "M72c",
+  "edit": "the header cap off by one (a frame of exactly 512 KiB refused)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+   "tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload"
+  ]
+ },
+ {
+  "id": "M72d",
+  "edit": "the frame cap doubled to 1 MiB",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_the_link_constants_are_the_plan_values",
+   "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused"
+  ]
+ },
+ {
+  "id": "M81a",
+  "edit": "a uuid4 value mixed into every content id",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 11,
+   "passed": 255
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_content_id_is_the_glossary_formula",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[decision]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[label]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[request]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_of_a_decision_label_and_a_repaired_critique",
+   "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+   "tests/unit/brain/test_ids.py::test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness[canonical_json.py]",
+   "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel"
+  ]
+ },
+ {
+  "id": "M81b",
+  "edit": "a random salt in the cycle id",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 262
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]",
+   "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+   "tests/unit/brain/test_ids.py::test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness[brain_ids.py]",
+   "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel"
+  ]
+ },
+ {
+  "id": "M81c",
+  "edit": "a hash-seeded value (hash of the symbol) in the episode id",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+   "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds"
+  ]
+ },
+ {
+  "id": "F1",
+  "edit": "a float accepted by canonical_json (written as a JSON number)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 7,
+   "passed": 259
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float one]",
+   "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float zero]",
+   "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[negative float]",
+   "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float NaN]",
+   "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float infinity]",
+   "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a list]",
+   "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a nested object]"
+  ]
+ },
+ {
+  "id": "F2",
+  "edit": "a float accepted by loads_strict",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 261
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'1.0']",
+   "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'1e5']",
+   "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":1E-2}']",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version float]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[money as a JSON float]"
+  ]
+ },
+ {
+  "id": "K1",
+  "edit": "canonical keys not sorted",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 14,
+   "passed": 252
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value",
+   "tests/unit/brain/test_ids.py::test_canonical_bytes_are_ascii_sorted_and_without_white_space",
+   "tests/unit/brain/test_ids.py::test_equal_values_give_equal_bytes_whatever_the_order_or_the_container",
+   "tests/unit/brain/test_ids.py::test_content_id_is_the_glossary_formula",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[decision]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[label]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[request]",
+   "tests/unit/brain/test_ids.py::test_golden_ids_of_a_decision_label_and_a_repaired_critique",
+   "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+   "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[keys out of order]"
+  ]
+ },
+ {
+  "id": "K2",
+  "edit": "canonical bytes in raw UTF-8 instead of ASCII escapes",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 263
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value",
+   "tests/unit/brain/test_ids.py::test_loads_strict_reads_back_what_canonical_bytes_wrote",
+   "tests/unit/brain/test_wire.py::test_a_request_holding_raw_utf8_text_is_not_canonical"
+  ]
+ },
+ {
+  "id": "K3",
+  "edit": "a Decimal written with str() instead of its canonical text",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "collect": 1,
+   "failed": 9,
+   "passed": 110
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py",
+   "tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value",
+   "tests/unit/brain/test_ids.py::test_equal_values_give_equal_bytes_whatever_the_order_or_the_container",
+   "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number0-\"1.5\"]",
+   "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number1-\"0\"]",
+   "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number2-\"0\"]",
+   "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number3-\"100\"]",
+   "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number4-\"0.000123\"]",
+   "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number6-\"1000000000000000000000000000000\"]",
+   "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number7-\"0.000000000000000000000000000001\"]"
+  ]
+ },
+ {
+  "id": "K4",
+  "edit": "the nesting pre-check of loads_strict removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 262
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_nesting_is_bounded_when_writing_and_when_reading",
+   "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'[[[[[[[[[[[[[[[[[[[[[[[[']",
+   "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":{\"a\":{\"a\":{\"a\":{\"a\"']",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[ten thousand brackets]"
+  ]
+ },
+ {
+  "id": "K5",
+  "edit": "duplicate keys accepted by loads_strict",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 263
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":1,\"a\":2}']",
+   "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"o\":{\"k\":1,\"k\":1}}']",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a duplicate key]"
+  ]
+ },
+ {
+  "id": "W1",
+  "edit": "the canonical re-encoding check of decode_frame removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 261
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[white space]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a trailing newline]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[keys out of order]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[money not in canonical text]",
+   "tests/unit/brain/test_wire.py::test_a_request_holding_raw_utf8_text_is_not_canonical"
+  ]
+ },
+ {
+  "id": "W2",
+  "edit": "the direction of a verb not checked (every verb accepted on both sides)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[hello sent to a runner]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a request sent to core]"
+  ]
+ },
+ {
+  "id": "W3",
+  "edit": "the version check weakened (any non-null version accepted)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 262
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version 0]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version 2]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version true]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version text]"
+  ]
+ },
+ {
+  "id": "W4",
+  "edit": "a non-object body passed to the model",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[body an array]",
+   "tests/unit/brain/test_wire.py::test_decode_frame_refuses[body a string]"
+  ]
+ },
+ {
+  "id": "W5",
+  "edit": "a server throttle taken as QUOTA (M31 through the reason table)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 265
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_the_reason_table_is_pinned_and_every_reason_has_an_effect_and_a_code"
+  ]
+ },
+ {
+  "id": "W6",
+  "edit": "an ABSTAIN result allowed to carry an answer",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[an answer]",
+   "tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[only a digest]"
+  ]
+ },
+ {
+  "id": "W7",
+  "edit": "pack_ref no longer bound to pack_sha256",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 265
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_a_malformed_request_is_refused[reference of another digest]"
+  ]
+ },
+ {
+  "id": "W8",
+  "edit": "validation errors show their input (a pasted code can leak)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 265
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_the_pasted_code_never_shows_in_repr_errors_or_frame_faults"
+  ]
+ },
+ {
+  "id": "W9",
+  "edit": "a canary accepted as a DECISION call (verb and purpose not bound)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb",
+   "tests/unit/brain/test_wire.py::test_a_canary_sent_as_a_decision_call_is_refused_on_decode"
+  ]
+ },
+ {
+  "id": "W10",
+  "edit": "the lockdown flag no longer tied to LOCKDOWN_VIOLATION",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_wire.py::test_a_malformed_ok_result_is_refused[OK with a broken lockdown]",
+   "tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[broken lockdown under another reason]"
+  ]
+ },
+ {
+  "id": "I1",
+  "edit": "an episode accepted as the subject of a label",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 265
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_malformed_inputs_are_refused[episode as label subject]"
+  ]
+ },
+ {
+  "id": "I2",
+  "edit": "a third attempt (a retry beyond the one repair) given an id",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 265
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_malformed_inputs_are_refused[third attempt]"
+  ]
+ },
+ {
+  "id": "I3",
+  "edit": "the role dropped from the prediction id inputs",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 264
+  },
+  "failing": [
+   "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+   "tests/unit/brain/test_ids.py::test_any_changed_input_changes_the_id"
+  ]
+ }
+]

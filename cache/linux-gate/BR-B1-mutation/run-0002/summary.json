@@ -1,0 +1,52 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused"
+ ],
+ "started_utc": "2026-10-15T19:52:49.535002+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75884,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.5,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 265
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+      "kind": "failed",
+      "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f",
+      "lines": [
+       "E       Failed: DID NOT RAISE FrameError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,1911 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cli_parsers.py tests/unit/brain/test_specs.py tests/unit/brain/test_fixture_conformance.py -q
+.FF....................F....F.....................F..............F...... [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+.............................................................F.F.F...F.. [ 76%]
+FFF.F........F...F...F...F..FFF.F........FF..F.F.F...F..FFF.F........F.. [ 92%]
+.F...F...F..FFF.F........FF..........                                    [100%]
+=================================== FAILURES ===================================
+________ test_the_captured_unsatisfiable_schema_ends_as_error_max_turns ________
+
+    def test_the_captured_unsatisfiable_schema_ends_as_error_max_turns() -> None:
+>       parse = parse_stdout(CLAUDE, _fixture("claude_cli", "s02-schema-unsatisfiable").stdout)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_cli_parsers.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'None'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+________ test_the_captured_signed_out_call_says_success_but_is_an_error ________
+
+    def test_the_captured_signed_out_call_says_success_but_is_an_error() -> None:
+        """O2 claude s10: subtype "success" with is_error true; the parser keys on is_error."""
+>       parse = parse_stdout(CLAUDE, _fixture("claude_cli", "s10-signed-out-call").stdout)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_cli_parsers.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Not logged in · Please run /login'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_________ test_the_structured_output_tool_alone_is_the_clean_lockdown __________
+
+    def test_the_structured_output_tool_alone_is_the_clean_lockdown() -> None:
+        assert lockdown_fault(CLAUDE_SPEC, _claude(INIT, RESULT)) is None
+>       assert lockdown_fault(AGY_SPEC, parse_agy_envelope('{"status":"SUCCESS"}')) is None
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_cli_parsers.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'None'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+______________ test_the_answer_is_never_read_from_the_result_text ______________
+
+    def test_the_answer_is_never_read_from_the_result_text() -> None:
+        """Mutation M04: no structured_output, the JSON only in the result text: INVALID."""
+        parse = _claude(INIT, {k: v for k, v in RESULT.items() if k != "structured_output"})
+>       assert parse.structured_output_json is None
+E       assert '{"side":"HOLD"}' is None
+E        +  where '{"side":"HOLD"}' = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json='{"side":"HOLD"}', structured_fault=None, init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)).structured_output_json
+
+tests/unit/brain/test_cli_parsers.py:310: AssertionError
+_________________ test_each_provider_reads_only_its_own_texts __________________
+
+    def test_each_provider_reads_only_its_own_texts() -> None:
+        claude_text = "Server is temporarily limiting requests (not your usage limit)"
+>       agy = parse_agy_envelope(json.dumps({"status": "ERROR", "error": claude_text}))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_cli_parsers.py:476: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'None'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_______________________ test_the_captured_agy_envelopes ________________________
+
+    def test_the_captured_agy_envelopes() -> None:
+        ok = parse_stdout(AGY, _fixture("agy_cli", "s01-schema-valid").stdout)
+        assert ok.fault is None
+        assert (ok.finals, ok.final_ok, ok.final_subtype) == (1, True, "SUCCESS")
+        assert ok.structured_output_json == '{"n":7,"ok":true}'
+        assert (ok.usage.input_tokens, ok.usage.output_tokens) == (24459, 702)
+        assert (ok.usage.reasoning_tokens, ok.usage.cached_input_tokens) == (658, 0)
+        assert ok.usage.cost_usd_estimate is None
+        assert (ok.num_turns, ok.init_seen, ok.cli_version, ok.model_reported) == (2, False, None, None)
+        unsat = parse_stdout(AGY, _fixture("agy_cli", "s02-schema-unsatisfiable").stdout)
+        assert unsat.final_ok
+>       assert unsat.structured_output_json is None
+E       assert '{"ok":true,"n":7}' is None
+E        +  where '{"ok":true,"n":7}' = StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='SUCCESS', failure_text=None, structured_output_json='{"ok":true,"n":7}', structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=('command',), api_key_source=None, auth_error=None, cli_version=None, model_reported=None, rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=39085, cached_input_tokens=0, output_tokens=2841, reasoning_tokens=2727, cost_usd_estimate=None)).structured_output_json
+
+tests/unit/brain/test_cli_parsers.py:543: AssertionError
+_ test_every_fixture_gives_the_outcome_it_names[agy_cli/s02-schema-unsatisfiable] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s02-schema-unsatisfiable.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       assert None == 'PROV.INVALID_OUTPUT'
+E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{"ok":true,"n":7}', parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='SUCCESS', failure_text=None, structured_output_json='{"ok":true,"n":7}', structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=('command',), api_key_source=None, auth_error=None, cli_version=None, model_reported=None, rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=39085, cached_input_tokens=0, output_tokens=2841, reasoning_tokens=2727, cost_usd_estimate=None))).reason
+E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s02-schema-unsatisfiable.json'), scenario='S02', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='a schema the prompt cannot satisfy (agy does not enforce it)', provenance='CAPTURED', source='.cache/brain-design/captures/agy/03-schema-unsatisfiable.txt (sha256 cc5880d664979d82..., captured 2026-10-15)', derivation='the capture as it is', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\\"ok\\": true, \\"n\\": 7}\\n{\\"n\\":7,\\"ok\\":true,\\"toolAction\\":\\"Completing task\\",\\"toolSummary\\":\\"Task completion\\"}\\n","duration_seconds":41.485322034,"num_turns":2,"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer","minimum":100,"maximum":200}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":39085,"output_tokens":2841,"thinking_tokens":2727,"cache_read_tokens":0,"total_tokens":41926},"denied_actions":[{"action":"command","display_name":"<redacted:account>"}]}\n', stderr='', expect_reason='PROV.INVALID_OUTPUT', expect_detail='no_structured_output', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='14a5cbcb67b0160044acc4abaf8f2523b8c36ece4496434b55471fb730d2d3fb').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+_ test_every_fixture_gives_the_outcome_it_names[agy_cli/s04-exit-zero-failure] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s04-exit-zero-failure.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[agy_cli/s06-answer-only-in-text] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s06-answer-only-in-text.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       assert None == 'PROV.INVALID_OUTPUT'
+E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{"ok":true,"n":7}', parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='SUCCESS', failure_text=None, structured_output_json='{"ok":true,"n":7}', structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source=None, auth_error=None, cli_version=None, model_reported=None, rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=24459, cached_input_tokens=0, output_tokens=702, reasoning_tokens=658, cost_usd_estimate=None))).reason
+E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='no structured_output; the JSON only in response', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)', derivation='the S01 envelope without structured_output (mutation M04)', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\\"ok\\": true, \\"n\\": 7}\\n{\\"n\\":7,\\"ok\\":true,\\"toolAction\\":\\"Finishing task\\",\\"toolSummary\\":\\"Task completion\\"}\\n","duration_seconds":10.473604908,"num_turns":2,"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":24459,"output_tokens":702,"thinking_tokens":658,"cache_read_tokens":0,"total_tokens":25161}}\n', stderr='', expect_reason='PROV.INVALID_OUTPUT', expect_detail='no_structured_output', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='3d472c6d4a63cd04354eb79456f1ae156e64247e4ec496299cc2ce7b32a6f46f').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+__ test_every_fixture_gives_the_outcome_it_names[agy_cli/s10-signed-out-call] __
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s10-signed-out-call.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[agy_cli/s13-quota-with-reset] __
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s13-quota-with-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+__ test_every_fixture_gives_the_outcome_it_names[agy_cli/s14-quota-no-reset] ___
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s14-quota-no-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+__ test_every_fixture_gives_the_outcome_it_names[agy_cli/s15-server-throttle] __
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s15-server-throttle.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+____ test_every_fixture_gives_the_outcome_it_names[agy_cli/s17-overloaded] _____
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s17-overloaded.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+___ test_every_fixture_gives_the_outcome_it_names[agy_cli/s26-unknown-error] ___
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s26-unknown-error.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s02-schema-unsatisfiable] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'None'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s06-answer-only-in-text] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       assert None == 'PROV.INVALID_OUTPUT'
+E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{"side":"HOLD","confidence":0.5}', parse=StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json='{"side":"HOLD","confidence":0.5}', structured_fault=None, init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=('StructuredOutput',), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status='allowed_warning', rate_limit_resets_at_s=1792652400, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=1143, cached_input_tokens=0, output_tokens=79, reasoning_tokens=0, cost_usd_estimate=None))).reason
+E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='no structured_output; the JSON only in result text', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', derivation='the S01 stream without structured_output (mutation M04)', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"type":"system","subtype":"ui_invalidate","event":"ui.render","uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"type":"system","subtype":"init","cwd":"/home/trader/ai-probe/empty","session_id":"<redacted:uuid>","tools":["StructuredOutput"],"mcp_servers":[],"model":"claude-sonnet-5-5","permissionMode":"dontAsk","slash_commands":[],"apiKeySource":"none","claude_code_version":"2.1.292","output_style":"default","agents":["claude","Explore","general-purpose","Plan","statusline-setup"],"skills":[],"plugins":[{"name":"cc-plugin-agents-md","path":"builtin","source":"cc-plugin-agents-md@builtin"},{"name":"cc-plugin-plugin-authoring","path":"builtin","source":"cc-plugin-plugin-authoring@builtin"}],"capabilities":["interrupt_receipt_v1","interrupt_cancel_queued_v1","interrupt_send_now_v1","msg_lifecycle_v1","sdk_mcp_tools_list_changed","sdk_mcp_manifests","mcp_read_resource_v1","mcp_tool_ui_meta_v1","ui_surface_v1"],"analytics_disabled":true,"product_feedback_disabled":true,"uuid":"<redacted:uuid>","memory_paths":{"auto":"/home/trader/.<redacted:long-token>"},"messaging_socket_path":"/tmp/claude-cap.<rand>/tmp/cc-socks/2060.sock","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","per_turn_effort_active":true,"view_mode":"default"}\n{"type":"assistant","message":{"model":"claude-sonnet-5-5","id":"msg_<redacted:id>","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_<redacted:id>","name":"StructuredOutput","input":{"side":"HOLD","confidence":0.5},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":1141},"output_tokens":24,"service_tier":"standard","inference_geo":"global"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.830Z","request_id":"req_<redacted:id>"}\n{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_<redacted:id>","type":"tool_result","content":"Structured output provided successfully"}]},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.852Z","tool_use_result":"Structured output provided successfully"}\n{"type":"rate_limit_event","rate_limit_info":{"status":"allowed_warning","resetsAt":1792652400,"rateLimitType":"seven_day","utilization":0.46,"isUsingOverage":false,"unifiedWindows":{"five_hour":{"utilization":0.13,"resetsAt":1792107000},"seven_day":{"utilization":0.46,"resetsAt":1792652400}}},"uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"duration_api_ms":1694,"stop_reason":"tool_use","session_id":"<redacted:uuid>","total_cost_usd":"<redacted:cost>","usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"output_tokens":79,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":1141,"ephemeral_5m_input_tokens":0},"inference_geo":"global","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage":{"claude-sonnet-5-5":{"inputTokens":2,"outputTokens":79,"cacheReadInputTokens":0,"cacheCreationInputTokens":1141,"webSearchRequests":0,"costUSD":"<redacted:cost>","contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":0,"canonicalModel":"claude-sonnet-5-5","provider":"firstParty","costBasis":"list"}},"permission_denials":[],"terminal_reason":"completed","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"safety_stops":0,"is_error":false,"num_turns":2,"subtype":"success","api_error_status":null,"result":"{\\"side\\":\\"HOLD\\",\\"confidence\\":0.5}","ttft_ms":1855,"type":"result","duration_ms":1901,"uuid":"<redacted:uuid>","ttft_stream_ms":1234,"time_to_request_ms":208,"first_content_frame_ms":1235,"queued_turn_count":0,"result_index":0}\n', stderr='', expect_reason='PROV.INVALID_OUTPUT', expect_detail='no_structured_output', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='2b0256d2608c3fc63932b41fc26f93878130cb6bbbaab17ec33b992099af1830').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s10-signed-out-call] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s10-signed-out-call.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Not logged in · Please run /login'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s13-quota-with-reset] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s13-quota-with-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = "You've hit your session limit · resets 9pm"
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s14-quota-no-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Credit balance is too low'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s15-server-throttle.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Server is temporarily limiting requests (not your usage limit)'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+___ test_every_fixture_gives_the_outcome_it_names[claude_cli/s17-overloaded] ___
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s17-overloaded.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'API Error: Repeated 529 Overloaded errors'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s26-unknown-error] __
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s26-unknown-error.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+>       outcome = evaluate(fixture)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Something unexpected happened (code 42)'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+______ test_an_answer_comes_only_with_no_reason_and_never_from_free_text _______
+
+    def test_an_answer_comes_only_with_no_reason_and_never_from_free_text() -> None:
+        for fixture in corpus():
+            if fixture.kind != "call":
+                continue
+>           outcome = evaluate(fixture)
+                      ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s02-schema-unsatisfiable] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s02-schema-unsatisfiable.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+        result = _wire_result(fixture)
+>       assert (result.outcome is CallOutcome.OK) == (fixture.expect_reason is None)
+E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.INVALID_OUTPUT' is None)
+E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_NCD9T971A0670PXVKS8N23BR30', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.AGY_CLI: 'agy_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='gemini-3-pro', model_reported=None, cli_version='1.3.5', output_json='{"ok":true,"n":7}', output_sha256='9b7f421f4b3fc167ae6b0f4b9cd3de5d7685f852a47059f1846080483ae35beb', started_utc_ns=1792090800000000000, received_utc_ns=1792090803150000000, latency_ms=3150, usage=CallUsage(input_tokens=39085, cached_input_tokens=0, output_tokens=2841, reasoning_tokens=2727, cost_usd_estimate=None), exit_code=0, signal=None, stderr_sha256='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', quota_until_utc_ns=None, lockdown_ok=True).outcome
+E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK
+E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s02-schema-unsatisfiable.json'), scenario='S02', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='a schema the prompt cannot satisfy (agy does not enforce it)', provenance='CAPTURED', source='.cache/brain-design/captures/agy/03-schema-unsatisfiable.txt (sha256 cc5880d664979d82..., captured 2026-10-15)', derivation='the capture as it is', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\\"ok\\": true, \\"n\\": 7}\\n{\\"n\\":7,\\"ok\\":true,\\"toolAction\\":\\"Completing task\\",\\"toolSummary\\":\\"Task completion\\"}\\n","duration_seconds":41.485322034,"num_turns":2,"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer","minimum":100,"maximum":200}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":39085,"output_tokens":2841,"thinking_tokens":2727,"cache_read_tokens":0,"total_tokens":41926},"denied_actions":[{"action":"command","display_name":"<redacted:account>"}]}\n', stderr='', expect_reason='PROV.INVALID_OUTPUT', expect_detail='no_structured_output', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='14a5cbcb67b0160044acc4abaf8f2523b8c36ece4496434b55471fb730d2d3fb').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:226: AssertionError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s04-exit-zero-failure] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s04-exit-zero-failure.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s06-answer-only-in-text] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s06-answer-only-in-text.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+        result = _wire_result(fixture)
+>       assert (result.outcome is CallOutcome.OK) == (fixture.expect_reason is None)
+E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.INVALID_OUTPUT' is None)
+E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_NCD9T971A0670PXVKS8N23BR30', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.AGY_CLI: 'agy_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='gemini-3-pro', model_reported=None, cli_version='1.3.5', output_json='{"ok":true,"n":7}', output_sha256='9b7f421f4b3fc167ae6b0f4b9cd3de5d7685f852a47059f1846080483ae35beb', started_utc_ns=1792090800000000000, received_utc_ns=1792090803150000000, latency_ms=3150, usage=CallUsage(input_tokens=24459, cached_input_tokens=0, output_tokens=702, reasoning_tokens=658, cost_usd_estimate=None), exit_code=0, signal=None, stderr_sha256='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', quota_until_utc_ns=None, lockdown_ok=True).outcome
+E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK
+E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='no structured_output; the JSON only in response', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)', derivation='the S01 envelope without structured_output (mutation M04)', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\\"ok\\": true, \\"n\\": 7}\\n{\\"n\\":7,\\"ok\\":true,\\"toolAction\\":\\"Finishing task\\",\\"toolSummary\\":\\"Task completion\\"}\\n","duration_seconds":10.473604908,"num_turns":2,"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":24459,"output_tokens":702,"thinking_tokens":658,"cache_read_tokens":0,"total_tokens":25161}}\n', stderr='', expect_reason='PROV.INVALID_OUTPUT', expect_detail='no_structured_output', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='3d472c6d4a63cd04354eb79456f1ae156e64247e4ec496299cc2ce7b32a6f46f').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:226: AssertionError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s10-signed-out-call] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s10-signed-out-call.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s13-quota-with-reset] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s13-quota-with-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s14-quota-no-reset] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s14-quota-no-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s15-server-throttle] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s15-server-throttle.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+__ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s17-overloaded] ___
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s17-overloaded.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s26-unknown-error] _
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s26-unknown-error.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s02-schema-unsatisfiable] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'None'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s06-answer-only-in-text] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+        result = _wire_result(fixture)
+>       assert (result.outcome is CallOutcome.OK) == (fixture.expect_reason is None)
+E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.INVALID_OUTPUT' is None)
+E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_FGHHVSKKA3QN2FV76QSKTZ2ZK6', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='sonnet', model_reported='claude-sonnet-5-5', cli_version='2.1.292', output_json='{"side":"HOLD","confidence":0.5}', output_sha256='c84ef9892dd0b152ecf319b5a738d6eadeae66cadca38b79ce0d24c60a68c6bf', started_utc_ns=1792090800000000000, received_utc_ns=1792090803150000000, latency_ms=3150, usage=CallUsage(input_tokens=1143, cached_input_tokens=0, output_tokens=79, reasoning_tokens=0, cost_usd_estimate=None), exit_code=0, signal=None, stderr_sha256='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', quota_until_utc_ns=None, lockdown_ok=True).outcome
+E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK
+E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='no structured_output; the JSON only in result text', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', derivation='the S01 stream without structured_output (mutation M04)', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"type":"system","subtype":"ui_invalidate","event":"ui.render","uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"type":"system","subtype":"init","cwd":"/home/trader/ai-probe/empty","session_id":"<redacted:uuid>","tools":["StructuredOutput"],"mcp_servers":[],"model":"claude-sonnet-5-5","permissionMode":"dontAsk","slash_commands":[],"apiKeySource":"none","claude_code_version":"2.1.292","output_style":"default","agents":["claude","Explore","general-purpose","Plan","statusline-setup"],"skills":[],"plugins":[{"name":"cc-plugin-agents-md","path":"builtin","source":"cc-plugin-agents-md@builtin"},{"name":"cc-plugin-plugin-authoring","path":"builtin","source":"cc-plugin-plugin-authoring@builtin"}],"capabilities":["interrupt_receipt_v1","interrupt_cancel_queued_v1","interrupt_send_now_v1","msg_lifecycle_v1","sdk_mcp_tools_list_changed","sdk_mcp_manifests","mcp_read_resource_v1","mcp_tool_ui_meta_v1","ui_surface_v1"],"analytics_disabled":true,"product_feedback_disabled":true,"uuid":"<redacted:uuid>","memory_paths":{"auto":"/home/trader/.<redacted:long-token>"},"messaging_socket_path":"/tmp/claude-cap.<rand>/tmp/cc-socks/2060.sock","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","per_turn_effort_active":true,"view_mode":"default"}\n{"type":"assistant","message":{"model":"claude-sonnet-5-5","id":"msg_<redacted:id>","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_<redacted:id>","name":"StructuredOutput","input":{"side":"HOLD","confidence":0.5},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":1141},"output_tokens":24,"service_tier":"standard","inference_geo":"global"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.830Z","request_id":"req_<redacted:id>"}\n{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_<redacted:id>","type":"tool_result","content":"Structured output provided successfully"}]},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.852Z","tool_use_result":"Structured output provided successfully"}\n{"type":"rate_limit_event","rate_limit_info":{"status":"allowed_warning","resetsAt":1792652400,"rateLimitType":"seven_day","utilization":0.46,"isUsingOverage":false,"unifiedWindows":{"five_hour":{"utilization":0.13,"resetsAt":1792107000},"seven_day":{"utilization":0.46,"resetsAt":1792652400}}},"uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"duration_api_ms":1694,"stop_reason":"tool_use","session_id":"<redacted:uuid>","total_cost_usd":"<redacted:cost>","usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"output_tokens":79,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":1141,"ephemeral_5m_input_tokens":0},"inference_geo":"global","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage":{"claude-sonnet-5-5":{"inputTokens":2,"outputTokens":79,"cacheReadInputTokens":0,"cacheCreationInputTokens":1141,"webSearchRequests":0,"costUSD":"<redacted:cost>","contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":0,"canonicalModel":"claude-sonnet-5-5","provider":"firstParty","costBasis":"list"}},"permission_denials":[],"terminal_reason":"completed","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"safety_stops":0,"is_error":false,"num_turns":2,"subtype":"success","api_error_status":null,"result":"{\\"side\\":\\"HOLD\\",\\"confidence\\":0.5}","ttft_ms":1855,"type":"result","duration_ms":1901,"uuid":"<redacted:uuid>","ttft_stream_ms":1234,"time_to_request_ms":208,"first_content_frame_ms":1235,"queued_turn_count":0,"result_index":0}\n', stderr='', expect_reason='PROV.INVALID_OUTPUT', expect_detail='no_structured_output', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='2b0256d2608c3fc63932b41fc26f93878130cb6bbbaab17ec33b992099af1830').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:226: AssertionError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s10-signed-out-call] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s10-signed-out-call.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Not logged in · Please run /login'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s13-quota-with-reset] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s13-quota-with-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = "You've hit your session limit · resets 9pm"
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s14-quota-no-reset] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s14-quota-no-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Credit balance is too low'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s15-server-throttle] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s15-server-throttle.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Server is temporarily limiting requests (not your usage limit)'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s17-overloaded] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s17-overloaded.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'API Error: Repeated 529 Overloaded errors'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s26-unknown-error] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s26-unknown-error.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_fixture_conformance.py:178: in _wire_result
+    outcome = evaluate(fixture)
+              ^^^^^^^^^^^^^^^^^
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:652: in parse_stdout
+    return parse_claude_stream(text.splitlines())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:566: in parse_claude_stream
+    _on_claude_event(reading, event, number)
+src/trader_domain/brain_cli.py:539: in _on_claude_event
+    _on_result(reading, event, line)
+src/trader_domain/brain_cli.py:517: in _on_result
+    _take_structured(reading, event)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'Something unexpected happened (code 42)'
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+_______________ test_the_captured_streams_parse_without_a_fault ________________
+
+    def test_the_captured_streams_parse_without_a_fault() -> None:
+        for fixture in corpus():
+            if fixture.kind == "call" and fixture.provenance == "CAPTURED" and fixture.stdout:
+>               outcome = evaluate(fixture)
+                          ^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/cli_fixtures.py:207: in evaluate
+    parse = parse_stdout(fixture.provider, fixture.stdout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:653: in parse_stdout
+    return parse_agy_envelope(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_cli.py:640: in parse_agy_envelope
+    _on_agy_envelope(reading, envelope)
+src/trader_domain/brain_cli.py:609: in _on_agy_envelope
+    _take_structured(reading, envelope)
+src/trader_domain/brain_cli.py:435: in _take_structured
+    final = {"structured_output": _first_object(str(final.get("result", final.get("response"))))[0]}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _first_object(text: str) -> tuple[dict[str, object], str]:
+        """The first strict JSON object of ``text`` and the text after it.
+    
+        Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+        and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+        """
+        if nesting_depth(text) > MAX_NESTING:
+            raise _StrictJsonError(ParseFault.TOO_DEEP)
+        try:
+            value, end = _decoder().raw_decode(text)
+        except _StrictJsonError:
+            raise
+        except (ValueError, RecursionError):
+>           raise _StrictJsonError(ParseFault.NOT_JSON) from None
+E           trader_domain.brain_cli._StrictJsonError: NOT_JSON
+
+src/trader_domain/brain_cli.py:242: _StrictJsonError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_unsatisfiable_schema_ends_as_error_max_turns
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_structured_output_tool_alone_is_the_clean_lockdown
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_answer_is_never_read_from_the_result_text
+FAILED tests/unit/brain/test_cli_parsers.py::test_each_provider_reads_only_its_own_texts
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_agy_envelopes
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s02-schema-unsatisfiable]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s04-exit-zero-failure]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s06-answer-only-in-text]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s10-signed-out-call]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s13-quota-with-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s14-quota-no-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s15-server-throttle]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s17-overloaded]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s26-unknown-error]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s02-schema-unsatisfiable]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s06-answer-only-in-text]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s10-signed-out-call]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s13-quota-with-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s17-overloaded]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s26-unknown-error]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s02-schema-unsatisfiable]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s04-exit-zero-failure]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s06-answer-only-in-text]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s10-signed-out-call]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s13-quota-with-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s14-quota-no-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s15-server-throttle]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s17-overloaded]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s26-unknown-error]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s02-schema-unsatisfiable]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s06-answer-only-in-text]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s10-signed-out-call]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s13-quota-with-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s14-quota-no-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s15-server-throttle]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s17-overloaded]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s26-unknown-error]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_the_captured_streams_parse_without_a_fault
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T03:15:14.779672+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85292, "steps": {"snapshot": {"exit": 0, "seconds": 7.4, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 42, "passed": 427}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_unsatisfiable_schema_ends_as_error_max_turns", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_structured_output_tool_alone_is_the_clean_lockdown", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_answer_is_never_read_from_the_result_text", "kind": "failed", "fingerprint": "f471aff317ef605040c03726901efa763cf6763e8cece02502d55a3914c5de20", "lines": ["E       assert '{\"side\":\"HOLD\"}' is None", "E        +  where '{\"side\":\"HOLD\"}' = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json='{\"side\":\"HOLD\"}', structured_fault=None, init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_v"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_each_provider_reads_only_its_own_texts", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_agy_envelopes", "kind": "failed", "fingerprint": "43dbc8809dd21bc86b6d5888f794480fa73e6976a8cfbf4b7117a26e088de555", "lines": ["E       assert '{\"ok\":true,\"n\":7}' is None", "E        +  where '{\"ok\":true,\"n\":7}' = StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='SUCCESS', failure_text=None, structured_output_json='{\"ok\":true,\"n\":7}', structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=('command',), api_key_source=None, auth_error=None, cli_version=None,"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s02-schema-unsatisfiable]", "kind": "failed", "fingerprint": "e6c01fa0c898e70c81414d7e075df25eda68907aa5ffbfb29ff6bca716af3b31", "lines": ["E       assert None == 'PROV.INVALID_OUTPUT'", "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{\"ok\":true,\"n\":7}', parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='SUCCESS', failure_text=None, structured_output_json='{\"ok\":true,\"n\":7}', structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(),", "E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s02-schema-unsatisfiable.json'), scenario='S02', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='a schema the prompt cannot satisfy (agy does not enforce it)', provenance='CAPTURED', source='.cache/brain-design/captures/agy/03-schema-unsatisfiable.txt (sha256 cc5880d664979d82..., captured 2026-10-"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s04-exit-zero-failure]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s06-answer-only-in-text]", "kind": "failed", "fingerprint": "4ec722b0299623da6fe5fb4ee0afafd0eed8d7d9b6c0a023aea5097a206fe34e", "lines": ["E       assert None == 'PROV.INVALID_OUTPUT'", "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{\"ok\":true,\"n\":7}', parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='SUCCESS', failure_text=None, structured_output_json='{\"ok\":true,\"n\":7}', structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(),", "E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='no structured_output; the JSON only in response', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)'"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s10-signed-out-call]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s13-quota-with-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s14-quota-no-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s15-server-throttle]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s17-overloaded]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s26-unknown-error]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s02-schema-unsatisfiable]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s06-answer-only-in-text]", "kind": "failed", "fingerprint": "f1b10c0517f0b110b603df1cc9b63c0a660cc1e42d1ddb899bcbe5760833136a", "lines": ["E       assert None == 'PROV.INVALID_OUTPUT'", "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', parse=StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', structured_fault=None, init_seen=True, tool", "E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='no structured_output; the JSON only in result text', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., "]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s10-signed-out-call]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s13-quota-with-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s17-overloaded]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s26-unknown-error]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s02-schema-unsatisfiable]", "kind": "failed", "fingerprint": "5607432867c0878ce9ec229335f39cba509f071f7c302931d8a76db2043fb388", "lines": ["E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.INVALID_OUTPUT' is None)", "E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_NCD9T971A0670PXVKS8N23BR30', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.AGY_CLI: 'agy_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='gemini-3-pro', model_reported=None, cli_version='1.3.5', output_json='{\"ok\":true,\"n\":7}', output_sha256='9b7f421f4b3fc167ae6b0f4b9cd3de5", "E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK", "E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s02-schema-unsatisfiable.json'), scenario='S02', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='a schema the prompt cannot satisfy (agy does not enforce it)', provenance='CAPTURED', source='.cache/brain-design/captures/agy/03-schema-unsatisfiable.txt (sha256 cc5880d664979d82..., captured 2026-10-"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s04-exit-zero-failure]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s06-answer-only-in-text]", "kind": "failed", "fingerprint": "f8db47ff8a42c0b17961604d137e6a27b74b0107d88f6a1cdd25d1534b134765", "lines": ["E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.INVALID_OUTPUT' is None)", "E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_NCD9T971A0670PXVKS8N23BR30', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.AGY_CLI: 'agy_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='gemini-3-pro', model_reported=None, cli_version='1.3.5', output_json='{\"ok\":true,\"n\":7}', output_sha256='9b7f421f4b3fc167ae6b0f4b9cd3de5", "E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK", "E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='no structured_output; the JSON only in response', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)'"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s10-signed-out-call]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s13-quota-with-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s14-quota-no-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s15-server-throttle]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s17-overloaded]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s26-unknown-error]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s02-schema-unsatisfiable]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s06-answer-only-in-text]", "kind": "failed", "fingerprint": "229fd99562dc0fe9308e4e42aed45e49bf3d2a2fefe48114b4d5dd2dfcdc7026", "lines": ["E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.INVALID_OUTPUT' is None)", "E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_FGHHVSKKA3QN2FV76QSKTZ2ZK6', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='sonnet', model_reported='claude-sonnet-5-5', cli_version='2.1.292', output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', output_sha256=", "E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK", "E        +  and   'PROV.INVALID_OUTPUT' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json'), scenario='S06', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='no structured_output; the JSON only in result text', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., "]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s10-signed-out-call]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s13-quota-with-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s14-quota-no-reset]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s15-server-throttle]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s17-overloaded]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s26-unknown-error]", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_the_captured_streams_parse_without_a_fault", "kind": "failed", "fingerprint": "4ac30c75862205c1147c4b13164ac5dc097ead2e8d499829112fee16481892a5", "lines": ["E           trader_domain.brain_cli._StrictJsonError: NOT_JSON"]}], "skips": {}}}}}

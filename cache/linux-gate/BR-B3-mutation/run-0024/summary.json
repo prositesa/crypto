@@ -1,0 +1,66 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_targets.py::test_bars_older_than_the_history_bound_change_nothing"
+ ],
+ "started_utc": "2026-10-15T22:21:55.671899+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77468,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 71
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_targets.py::test_bars_older_than_the_history_bound_change_nothing",
+      "kind": "failed",
+      "fingerprint": "55f70c4ea64a954c8872df73cd7a27e97293be3a29320d068f3335ef7bbaa400",
+      "lines": [
+       "E       AssertionError: assert FrozenTargets(stats=SymbolStats(ret_1h=Decimal('-0.000099995'), ret_4h=Decimal('-0E-9'), ret_24h=Decimal('-0E-9'), atr14_1h=Decimal('0.010000000'), sigma_1h=Decimal('0.000099995'), z24=Decimal('-0E-9'), vol_ratio=Decimal('1.000000000'), theta_1h=Decimal('0.000042998'), theta_4h=Decimal('0.000085996'), clim_1h=ClassCounts(up=360, flat=0, down=360), clim_4h=ClassCounts",
+       "E",
+       "E         Matching attributes:",
+       "E         ['regime']",
+       "E         Differing attributes:",
+       "E         ['stats']",
+       "E",
+       "E         Drill down into differing attribute stats:",
+       "E           stats: SymbolStats(ret_1h=Decimal('-0.000099995'), ret_4h=Decimal('-0E-9'), ret_24h=Decimal('-0E-9'), atr14_1h=Decimal('0.010000000'), sigma_1h=Decimal('0.000099995'), z24=Decimal('-0E-9'), vol_ratio=Decimal('1.000000000'), theta_1h=Decimal('0.000042998'), theta_4h=Decimal('0.000085996'), clim_1h=ClassCounts(up=360, flat=0, down=360), clim_4h=ClassCounts(up=0, flat=717, down=0)) != Sym",
+       "E",
+       "E           Full diff:",
+       "E           - SymbolStats(ret_1h=Decimal('-0.000099995'), ret_4h=Decimal('-0E-9'), ret_24h=Decimal('-0E-9'), atr14_1h=Decimal('0.010000000'), sigma_1h=Decimal('0.000100009'), z24=Decimal('-0E-9'), vol_ratio=Decimal('1.000000000'), theta_1h=Decimal('0.000043004'), theta_4h=Decimal('0.000086008'), clim_1h=ClassCounts(up=166, flat=387, down=167), clim_4h=ClassCounts(up=0, flat=717, down=0))",
+       "E           ?                                                                                                                                                        ^^^^^^^^^                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^                        ^ ^^      ^^^^      ^ ^^^",
+       "E           + SymbolStats(ret_1h=Decimal('-0.000099995'), ret_4h=Decimal('-0E-9'), ret_24h=Decimal('-0E-9'), atr14_1h=Decimal('0.010000000'), sigma_1h=Decimal('0.000099995'), z24=Decimal('-0E-9'), vol_ratio=Decimal('1.000000000'), theta_1h=Decimal('0.000042998'), theta_4h=Decimal('0.000085996'), clim_1h=ClassCounts(up=360, flat=0, down=360), clim_4h=ClassCounts(up=0, flat=717, down=0))",
+       "E           ?                                                                                                                                                        ^^^^^^^^^                                                                                  ^^^ ++++++++++++++++++++++++++++++++ ^^^                        ^ ^^      ^^      ^ ^^^"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

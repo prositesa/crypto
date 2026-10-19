@@ -1,0 +1,275 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_catalog.py tests/unit/config/test_defaults.py -q
+........FF..F.................................F......................... [ 33%]
+........................................................................ [ 66%]
+...............................................................F........ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_every_plan_of_every_provider_has_exactly_one_terms_record ________
+
+    def test_every_plan_of_every_provider_has_exactly_one_terms_record() -> None:
+        pairs = [(record.provider, record.plan) for record in TERMS_REGISTER]
+        assert len(set(pairs)) == len(pairs)
+        expected = {(provider, plan) for provider, plans in PLANS_OF.items() for plan in plans}
+>       assert set(pairs) == expected
+E       AssertionError: assert {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>), (<ProviderId.OPENAI_API: 'openai_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_MAX: 'CLAUDE_MAX'>), (<ProviderId.GEMINI_API: 'gemini_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_FREE: 'CLAUDE_FREE'>), (<ProviderId.VIBE_CLI: 'vibe_cli'>, <VendorPlan.MISTRAL_FREE: 'MISTRAL_FREE'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_FREE: 'CHATGPT_FREE'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_PRO_PLUS: 'COPILOT_PRO_PLUS'>), (<ProviderId.KIMI_CLI: 'kimi_cli'>, <VendorPlan.KIMI_PLUS: 'KIMI_PLUS'>), (<ProviderId.GROK_CLI: 'grok_cli'>, <VendorPlan.GROK_PLUS: 'GROK_PLUS'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_GO: 'CHATGPT_GO'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_PRO: 'CHATGPT_PRO'>), (<ProviderId.ANTHROPIC_API: 'anthropic_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_MAX: 'COPILOT_MAX'>), (<ProviderId.VIBE_CLI: 'vibe_cli'>, <VendorPlan.MISTRAL_PRO: 'MISTRAL_PRO'>), (<ProviderId.GROK_CLI: 'grok_cli'>, <VendorPlan.GROK_PREMIUM: 'GROK_PREMIUM'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_FREE: 'COPILOT_FREE'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_PLUS: 'CHATGPT_PLUS'>), (<ProviderId.OLLAMA: 'ollama'>, <VendorPlan.LOCAL: 'LOCAL'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_PRO: 'COPILOT_PRO'>), (<ProviderId.DSH_CLI: 'dsh_cli'>, <VendorPlan.DEEPSEEK_PREPAID: 'DEEPSEEK_PREPAID'>), (<ProviderId.GROK_CLI: 'grok_cli'>, <VendorPlan.GROK_FREE: 'GROK_FREE'>)} == {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>), (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>), (<ProviderId.OPENAI_API: 'openai_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_MAX: 'CLAUDE_MAX'>), (<ProviderId.GEMINI_API: 'gemini_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_FREE: 'CLAUDE_FREE'>), (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_ULTRA: 'GEMINI_AI_ULTRA'>), (<ProviderId.VIBE_CLI: 'vibe_cli'>, <VendorPlan.MISTRAL_FREE: 'MISTRAL_FREE'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_FREE: 'CHATGPT_FREE'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_PRO_PLUS: 'COPILOT_PRO_PLUS'>), (<ProviderId.KIMI_CLI: 'kimi_cli'>, <VendorPlan.KIMI_PLUS: 'KIMI_PLUS'>), (<ProviderId.GROK_CLI: 'grok_cli'>, <VendorPlan.GROK_PLUS: 'GROK_PLUS'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_GO: 'CHATGPT_GO'>), (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_PRO: 'GEMINI_AI_PRO'>), (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_PLUS: 'GEMINI_AI_PLUS'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_PRO: 'CHATGPT_PRO'>), (<ProviderId.ANTHROPIC_API: 'anthropic_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_MAX: 'COPILOT_MAX'>), (<ProviderId.VIBE_CLI: 'vibe_cli'>, <VendorPlan.MISTRAL_PRO: 'MISTRAL_PRO'>), (<ProviderId.GROK_CLI: 'grok_cli'>, <VendorPlan.GROK_PREMIUM: 'GROK_PREMIUM'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_FREE: 'COPILOT_FREE'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>), (<ProviderId.CODEX_CLI: 'codex_cli'>, <VendorPlan.CHATGPT_PLUS: 'CHATGPT_PLUS'>), (<ProviderId.OLLAMA: 'ollama'>, <VendorPlan.LOCAL: 'LOCAL'>), (<ProviderId.COPILOT_CLI: 'copilot_cli'>, <VendorPlan.COPILOT_PRO: 'COPILOT_PRO'>), (<ProviderId.DSH_CLI: 'dsh_cli'>, <VendorPlan.DEEPSEEK_PREPAID: 'DEEPSEEK_PREPAID'>), (<ProviderId.GROK_CLI: 'grok_cli'>, <VendorPlan.GROK_FREE: 'GROK_FREE'>)}
+E         
+E         Extra items in the right set:
+E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_PRO: 'GEMINI_AI_PRO'>)
+E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_ULTRA: 'GEMINI_AI_ULTRA'>)
+E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_PLUS: 'GEMINI_AI_PLUS'>)
+E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>)
+E         
+E         Full diff:
+E           {
+E         -     (
+E         -         <ProviderId.AGY_CLI: 'agy_cli'>,
+E         -         <VendorPlan.GEMINI_AI_PLUS: 'GEMINI_AI_PLUS'>,
+E         -     ),
+E         -     (
+E         -         <ProviderId.AGY_CLI: 'agy_cli'>,
+E         -         <VendorPlan.GEMINI_AI_PRO: 'GEMINI_AI_PRO'>,
+E         -     ),
+E         -     (
+E         -         <ProviderId.AGY_CLI: 'agy_cli'>,
+E         -         <VendorPlan.GEMINI_AI_ULTRA: 'GEMINI_AI_ULTRA'>,
+E         -     ),
+E         -     (
+E         -         <ProviderId.AGY_CLI: 'agy_cli'>,
+E         -         <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>,
+E         -     ),
+E               (
+E                   <ProviderId.ANTHROPIC_API: 'anthropic_api'>,
+E                   <VendorPlan.API_KEY: 'API_KEY'>,
+E               ),
+E               (
+E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                   <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>,
+E               ),
+E               (
+E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                   <VendorPlan.CLAUDE_FREE: 'CLAUDE_FREE'>,
+E               ),
+E               (
+E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                   <VendorPlan.CLAUDE_MAX: 'CLAUDE_MAX'>,
+E               ),
+E               (
+E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                   <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>,
+E               ),
+E               (
+E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                   <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>,
+E               ),
+E               (
+E                   <ProviderId.CODEX_CLI: 'codex_cli'>,
+E                   <VendorPlan.CHATGPT_FREE: 'CHATGPT_FREE'>,
+E               ),
+E               (
+E                   <ProviderId.CODEX_CLI: 'codex_cli'>,
+E                   <VendorPlan.CHATGPT_GO: 'CHATGPT_GO'>,
+E               ),
+E               (
+E                   <ProviderId.CODEX_CLI: 'codex_cli'>,
+E                   <VendorPlan.CHATGPT_PLUS: 'CHATGPT_PLUS'>,
+E               ),
+E               (
+E                   <ProviderId.CODEX_CLI: 'codex_cli'>,
+E                   <VendorPlan.CHATGPT_PRO: 'CHATGPT_PRO'>,
+E               ),
+E               (
+E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,
+E                   <VendorPlan.COPILOT_FREE: 'COPILOT_FREE'>,
+E               ),
+E               (
+E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,
+E                   <VendorPlan.COPILOT_MAX: 'COPILOT_MAX'>,
+E               ),
+E               (
+E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,
+E                   <VendorPlan.COPILOT_PRO: 'COPILOT_PRO'>,
+E               ),
+E               (
+E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,
+E                   <VendorPlan.COPILOT_PRO_PLUS: 'COPILOT_PRO_PLUS'>,
+E               ),
+E               (
+E                   <ProviderId.DSH_CLI: 'dsh_cli'>,
+E                   <VendorPlan.DEEPSEEK_PREPAID: 'DEEPSEEK_PREPAID'>,
+E               ),
+E               (
+E                   <ProviderId.GEMINI_API: 'gemini_api'>,
+E                   <VendorPlan.API_KEY: 'API_KEY'>,
+E               ),
+E               (
+E                   <ProviderId.GROK_CLI: 'grok_cli'>,
+E                   <VendorPlan.GROK_FREE: 'GROK_FREE'>,
+E               ),
+E               (
+E                   <ProviderId.GROK_CLI: 'grok_cli'>,
+E                   <VendorPlan.GROK_PLUS: 'GROK_PLUS'>,
+E               ),
+E               (
+E                   <ProviderId.GROK_CLI: 'grok_cli'>,
+E                   <VendorPlan.GROK_PREMIUM: 'GROK_PREMIUM'>,
+E               ),
+E               (
+E                   <ProviderId.KIMI_CLI: 'kimi_cli'>,
+E                   <VendorPlan.KIMI_PLUS: 'KIMI_PLUS'>,
+E               ),
+E               (
+E                   <ProviderId.OLLAMA: 'ollama'>,
+E                   <VendorPlan.LOCAL: 'LOCAL'>,
+E               ),
+E               (
+E                   <ProviderId.OPENAI_API: 'openai_api'>,
+E                   <VendorPlan.API_KEY: 'API_KEY'>,
+E               ),
+E               (
+E                   <ProviderId.VIBE_CLI: 'vibe_cli'>,
+E                   <VendorPlan.MISTRAL_FREE: 'MISTRAL_FREE'>,
+E               ),
+E               (
+E                   <ProviderId.VIBE_CLI: 'vibe_cli'>,
+E                   <VendorPlan.MISTRAL_PRO: 'MISTRAL_PRO'>,
+E               ),
+E           }
+
+tests/unit/brain/test_catalog.py:217: AssertionError
+___________ test_the_register_rows_equal_section_4_of_the_brain_plan ___________
+
+    def test_the_register_rows_equal_section_4_of_the_brain_plan() -> None:
+        register = {
+            (record.provider.value, record.plan.value): record.status for record in TERMS_REGISTER
+        }
+>       assert register == SECTION_4
+E       AssertionError: assert {('claude_cli', 'CLAUDE_TEAM'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('claude_cli', 'CLAUDE_ENTERPRISE'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('claude_cli', 'CLAUDE_PRO'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('claude_cli', 'CLAUDE_MAX'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('claude_cli', 'CLAUDE_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('codex_cli', 'CHATGPT_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('codex_cli', 'CHATGPT_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('codex_cli', 'CHATGPT_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('codex_cli', 'CHATGPT_GO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('grok_cli', 'GROK_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('grok_cli', 'GROK_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('grok_cli', 'GROK_PREMIUM'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('copilot_cli', 'COPILOT_FREE'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('copilot_cli', 'COPILOT_PRO'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('copilot_cli', 'COPILOT_PRO_PLUS'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('copilot_cli', 'COPILOT_MAX'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('kimi_cli', 'KIMI_PLUS'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('ollama', 'LOCAL'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('vibe_cli', 'MISTRAL_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('vibe_cli', 'MISTRAL_PRO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('dsh_cli', 'DEEPSEEK_PREPAID'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('anthropic_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('openai_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('gemini_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>} == {('claude_cli', 'CLAUDE_TEAM'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('claude_cli', 'CLAUDE_ENTERPRISE'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('claude_cli', 'CLAUDE_PRO'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('claude_cli', 'CLAUDE_MAX'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('claude_cli', 'CLAUDE_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('agy_cli', 'GEMINI_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('agy_cli', 'GEMINI_AI_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('agy_cli', 'GEMINI_AI_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('agy_cli', 'GEMINI_AI_ULTRA'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('codex_cli', 'CHATGPT_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('codex_cli', 'CHATGPT_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('codex_cli', 'CHATGPT_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('codex_cli', 'CHATGPT_GO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('grok_cli', 'GROK_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('grok_cli', 'GROK_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('grok_cli', 'GROK_PREMIUM'): <TermsStatus.UNCLEAR: 'UNCLEAR'>, ('copilot_cli', 'COPILOT_FREE'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('copilot_cli', 'COPILOT_PRO'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('copilot_cli', 'COPILOT_PRO_PLUS'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('copilot_cli', 'COPILOT_MAX'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('kimi_cli', 'KIMI_PLUS'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('ollama', 'LOCAL'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('vibe_cli', 'MISTRAL_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('vibe_cli', 'MISTRAL_PRO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('dsh_cli', 'DEEPSEEK_PREPAID'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('anthropic_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('openai_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('gemini_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>}
+E         
+E         Common items:
+E         {('anthropic_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('claude_cli', 'CLAUDE_ENTERPRISE'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E          ('claude_cli', 'CLAUDE_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('claude_cli', 'CLAUDE_MAX'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E          ('claude_cli', 'CLAUDE_PRO'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E          ('claude_cli', 'CLAUDE_TEAM'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E          ('codex_cli', 'CHATGPT_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('codex_cli', 'CHATGPT_GO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('codex_cli', 'CHATGPT_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('codex_cli', 'CHATGPT_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('copilot_cli', 'COPILOT_FREE'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E          ('copilot_cli', 'COPILOT_MAX'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E          ('copilot_cli', 'COPILOT_PRO'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E          ('copilot_cli', 'COPILOT_PRO_PLUS'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E          ('dsh_cli', 'DEEPSEEK_PREPAID'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('gemini_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('grok_cli', 'GROK_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('grok_cli', 'GROK_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('grok_cli', 'GROK_PREMIUM'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('kimi_cli', 'KIMI_PLUS'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E          ('ollama', 'LOCAL'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E          ('openai_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('vibe_cli', 'MISTRAL_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E          ('vibe_cli', 'MISTRAL_PRO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>}
+E         Right contains 4 more items:
+E         {('agy_cli', 'GEMINI_AI_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('agy_cli', 'GEMINI_AI_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('agy_cli', 'GEMINI_AI_ULTRA'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E          ('agy_cli', 'GEMINI_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>}
+E         
+E         Full diff:
+E           {
+E               ('claude_cli', 'CLAUDE_TEAM'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               ('claude_cli', 'CLAUDE_ENTERPRISE'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               ('claude_cli', 'CLAUDE_PRO'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E               ('claude_cli', 'CLAUDE_MAX'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E               ('claude_cli', 'CLAUDE_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E         -     ('agy_cli', 'GEMINI_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E         -     ('agy_cli', 'GEMINI_AI_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E         -     ('agy_cli', 'GEMINI_AI_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E         -     ('agy_cli', 'GEMINI_AI_ULTRA'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E               ('codex_cli', 'CHATGPT_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E               ('codex_cli', 'CHATGPT_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E               ('codex_cli', 'CHATGPT_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E               ('codex_cli', 'CHATGPT_GO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E               ('grok_cli', 'GROK_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E               ('grok_cli', 'GROK_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E               ('grok_cli', 'GROK_PREMIUM'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,
+E               ('copilot_cli', 'COPILOT_FREE'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               ('copilot_cli', 'COPILOT_PRO'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               ('copilot_cli', 'COPILOT_PRO_PLUS'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               ('copilot_cli', 'COPILOT_MAX'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               ('kimi_cli', 'KIMI_PLUS'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E               ('ollama', 'LOCAL'): <TermsStatus.ALLOWED: 'ALLOWED'>,
+E               ('vibe_cli', 'MISTRAL_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E               ('vibe_cli', 'MISTRAL_PRO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E               ('dsh_cli', 'DEEPSEEK_PREPAID'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E               ('anthropic_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E               ('openai_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E               ('gemini_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,
+E           }
+
+tests/unit/brain/test_catalog.py:228: AssertionError
+______________ test_the_recheck_column_equals_section_4[agy_cli] _______________
+
+provider = <ProviderId.AGY_CLI: 'agy_cli'>
+
+    @pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+    def test_the_recheck_column_equals_section_4(provider: ProviderId) -> None:
+        for plan in PLANS_OF[provider]:
+            record = terms_of(provider, plan)
+>           assert record is not None
+E           assert None is not None
+
+tests/unit/brain/test_catalog.py:235: AssertionError
+_______________ test_the_reasons_that_the_plan_names_are_carried _______________
+
+    def test_the_reasons_that_the_plan_names_are_carried() -> None:
+        assert "B15" in _record("vibe_cli", "MISTRAL_PRO").reason
+        assert "API key" in _record("vibe_cli", "MISTRAL_FREE").reason
+        assert "B15" in _record("dsh_cli", "DEEPSEEK_PREPAID").reason
+        assert "never FINAL" in _record("copilot_cli", "COPILOT_FREE").reason
+        assert "never FINAL" not in _record("copilot_cli", "COPILOT_PRO").reason
+>       assert "leaning NOT ALLOWED" in _record("agy_cli", "GEMINI_AI_PRO").reason
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_catalog.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+provider = 'agy_cli', plan = 'GEMINI_AI_PRO'
+
+    def _record(provider: str, plan: str) -> TermsRecord:
+        record = terms_of(ProviderId(provider), VendorPlan(plan))
+>       assert record is not None, (provider, plan)
+E       AssertionError: ('agy_cli', 'GEMINI_AI_PRO')
+E       assert None is not None
+
+tests/unit/brain/test_catalog.py:142: AssertionError
+_ test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[agy_cli] _
+
+provider = <ProviderId.AGY_CLI: 'agy_cli'>
+
+    @pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+    def test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable(
+        provider: ProviderId,
+    ) -> None:
+        """The enable checks agree with the terms register of trader_domain.brain_catalog.
+    
+        A provider has a terms row on every plan it offers; a provider whose every row is UNAVAILABLE
+        (no officially supported route, M§4) is never accepted as enabled.
+        """
+        records = [terms_of(provider, plan) for plan in PLANS_OF[provider]]
+>       assert None not in records, provider
+E       AssertionError: agy_cli
+E       assert None not in [None, None, None, None]
+
+tests/unit/config/test_defaults.py:463: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_catalog.py::test_every_plan_of_every_provider_has_exactly_one_terms_record
+FAILED tests/unit/brain/test_catalog.py::test_the_register_rows_equal_section_4_of_the_brain_plan
+FAILED tests/unit/brain/test_catalog.py::test_the_recheck_column_equals_section_4[agy_cli]
+FAILED tests/unit/brain/test_catalog.py::test_the_reasons_that_the_plan_names_are_carried
+FAILED tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[agy_cli]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:04:11.015126+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77444, "steps": {"snapshot": {"exit": 0, "seconds": 7.2, "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}", "files": 662, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 213}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_catalog.py::test_every_plan_of_every_provider_has_exactly_one_terms_record", "kind": "failed", "fingerprint": "6f21fceebb556af8adc4d186a6f8956b76e50f0f0d5bdea4cecd35a6f51c45e8", "lines": ["E       AssertionError: assert {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>), (<ProviderId.OPENAI_API: 'openai_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE_MAX: 'CLAUDE_MAX'>), (<ProviderId.GEMINI_API: 'gemini_api'>, <VendorPlan.API_KEY: 'API_KEY'>), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <VendorPlan.CLAUDE", "E", "E         Extra items in the right set:", "E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_PRO: 'GEMINI_AI_PRO'>)", "E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_ULTRA: 'GEMINI_AI_ULTRA'>)", "E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_AI_PLUS: 'GEMINI_AI_PLUS'>)", "E         (<ProviderId.AGY_CLI: 'agy_cli'>, <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>)", "E", "E         Full diff:", "E           {", "E         -     (", "E         -         <ProviderId.AGY_CLI: 'agy_cli'>,", "E         -         <VendorPlan.GEMINI_AI_PLUS: 'GEMINI_AI_PLUS'>,", "E         -     ),", "E         -     (", "E         -         <ProviderId.AGY_CLI: 'agy_cli'>,", "E         -         <VendorPlan.GEMINI_AI_PRO: 'GEMINI_AI_PRO'>,", "E         -     ),", "E         -     (", "E         -         <ProviderId.AGY_CLI: 'agy_cli'>,", "E         -         <VendorPlan.GEMINI_AI_ULTRA: 'GEMINI_AI_ULTRA'>,", "E         -     ),", "E         -     (", "E         -         <ProviderId.AGY_CLI: 'agy_cli'>,", "E         -         <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>,", "E         -     ),", "E               (", "E                   <ProviderId.ANTHROPIC_API: 'anthropic_api'>,", "E                   <VendorPlan.API_KEY: 'API_KEY'>,", "E               ),", "E               (", "E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                   <VendorPlan.CLAUDE_ENTERPRISE: 'CLAUDE_ENTERPRISE'>,", "E               ),", "E               (", "E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                   <VendorPlan.CLAUDE_FREE: 'CLAUDE_FREE'>,", "E               ),", "E               (", "E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                   <VendorPlan.CLAUDE_MAX: 'CLAUDE_MAX'>,", "E               ),", "E               (", "E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                   <VendorPlan.CLAUDE_PRO: 'CLAUDE_PRO'>,", "E               ),", "E               (", "E                   <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                   <VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>,", "E               ),", "E               (", "E                   <ProviderId.CODEX_CLI: 'codex_cli'>,", "E                   <VendorPlan.CHATGPT_FREE: 'CHATGPT_FREE'>,", "E               ),", "E               (", "E                   <ProviderId.CODEX_CLI: 'codex_cli'>,", "E                   <VendorPlan.CHATGPT_GO: 'CHATGPT_GO'>,", "E               ),", "E               (", "E                   <ProviderId.CODEX_CLI: 'codex_cli'>,", "E                   <VendorPlan.CHATGPT_PLUS: 'CHATGPT_PLUS'>,", "E               ),", "E               (", "E                   <ProviderId.CODEX_CLI: 'codex_cli'>,", "E                   <VendorPlan.CHATGPT_PRO: 'CHATGPT_PRO'>,", "E               ),", "E               (", "E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,", "E                   <VendorPlan.COPILOT_FREE: 'COPILOT_FREE'>,", "E               ),", "E               (", "E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,", "E                   <VendorPlan.COPILOT_MAX: 'COPILOT_MAX'>,", "E               ),", "E               (", "E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,", "E                   <VendorPlan.COPILOT_PRO: 'COPILOT_PRO'>,", "E               ),", "E               (", "E                   <ProviderId.COPILOT_CLI: 'copilot_cli'>,"]}, {"id": "tests/unit/brain/test_catalog.py::test_the_register_rows_equal_section_4_of_the_brain_plan", "kind": "failed", "fingerprint": "ccac3a4bd559061d05821d68348eebb339a0163e59b4ac122f3b2ed9c61a54d7", "lines": ["E       AssertionError: assert {('claude_cli', 'CLAUDE_TEAM'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('claude_cli', 'CLAUDE_ENTERPRISE'): <TermsStatus.ALLOWED: 'ALLOWED'>, ('claude_cli', 'CLAUDE_PRO'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('claude_cli', 'CLAUDE_MAX'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>, ('claude_cli', 'CLAUDE_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>, ('codex_cli', '", "E", "E         Common items:", "E         {('anthropic_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('claude_cli', 'CLAUDE_ENTERPRISE'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E          ('claude_cli', 'CLAUDE_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('claude_cli', 'CLAUDE_MAX'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E          ('claude_cli', 'CLAUDE_PRO'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E          ('claude_cli', 'CLAUDE_TEAM'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E          ('codex_cli', 'CHATGPT_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('codex_cli', 'CHATGPT_GO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('codex_cli', 'CHATGPT_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('codex_cli', 'CHATGPT_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('copilot_cli', 'COPILOT_FREE'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E          ('copilot_cli', 'COPILOT_MAX'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E          ('copilot_cli', 'COPILOT_PRO'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E          ('copilot_cli', 'COPILOT_PRO_PLUS'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E          ('dsh_cli', 'DEEPSEEK_PREPAID'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('gemini_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('grok_cli', 'GROK_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('grok_cli', 'GROK_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('grok_cli', 'GROK_PREMIUM'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('kimi_cli', 'KIMI_PLUS'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E          ('ollama', 'LOCAL'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E          ('openai_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('vibe_cli', 'MISTRAL_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E          ('vibe_cli', 'MISTRAL_PRO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>}", "E         Right contains 4 more items:", "E         {('agy_cli', 'GEMINI_AI_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('agy_cli', 'GEMINI_AI_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('agy_cli', 'GEMINI_AI_ULTRA'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E          ('agy_cli', 'GEMINI_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>}", "E", "E         Full diff:", "E           {", "E               ('claude_cli', 'CLAUDE_TEAM'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               ('claude_cli', 'CLAUDE_ENTERPRISE'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               ('claude_cli', 'CLAUDE_PRO'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E               ('claude_cli', 'CLAUDE_MAX'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E               ('claude_cli', 'CLAUDE_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E         -     ('agy_cli', 'GEMINI_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E         -     ('agy_cli', 'GEMINI_AI_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E         -     ('agy_cli', 'GEMINI_AI_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E         -     ('agy_cli', 'GEMINI_AI_ULTRA'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E               ('codex_cli', 'CHATGPT_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E               ('codex_cli', 'CHATGPT_PRO'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E               ('codex_cli', 'CHATGPT_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E               ('codex_cli', 'CHATGPT_GO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E               ('grok_cli', 'GROK_FREE'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E               ('grok_cli', 'GROK_PLUS'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E               ('grok_cli', 'GROK_PREMIUM'): <TermsStatus.UNCLEAR: 'UNCLEAR'>,", "E               ('copilot_cli', 'COPILOT_FREE'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               ('copilot_cli', 'COPILOT_PRO'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               ('copilot_cli', 'COPILOT_PRO_PLUS'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               ('copilot_cli', 'COPILOT_MAX'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               ('kimi_cli', 'KIMI_PLUS'): <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E               ('ollama', 'LOCAL'): <TermsStatus.ALLOWED: 'ALLOWED'>,", "E               ('vibe_cli', 'MISTRAL_FREE'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E               ('vibe_cli', 'MISTRAL_PRO'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E               ('dsh_cli', 'DEEPSEEK_PREPAID'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E               ('anthropic_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E               ('openai_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E               ('gemini_api', 'API_KEY'): <TermsStatus.UNAVAILABLE: 'UNAVAILABLE'>,", "E           }"]}, {"id": "tests/unit/brain/test_catalog.py::test_the_recheck_column_equals_section_4[agy_cli]", "kind": "failed", "fingerprint": "98b0393325e054cb27f90658cc0ef131e4c2bf72dc23d04916c2fc84e15f8b65", "lines": ["E           assert None is not None"]}, {"id": "tests/unit/brain/test_catalog.py::test_the_reasons_that_the_plan_names_are_carried", "kind": "failed", "fingerprint": "2ea34f82a1a51bc9d4eb14a4f1d101f1f911e166956507a787b014b15e0f8b74", "lines": ["E       AssertionError: ('agy_cli', 'GEMINI_AI_PRO')", "E       assert None is not None"]}, {"id": "tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[agy_cli]", "kind": "failed", "fingerprint": "e70b87c61a5a1c8f01401a377b2c0a014ff7d6706f9883d0b10637e94ac40d50", "lines": ["E       AssertionError: agy_cli", "E       assert None not in [None, None, None, None]"]}], "skips": {}}}}}

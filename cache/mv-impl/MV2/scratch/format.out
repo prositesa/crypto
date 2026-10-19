@@ -1,0 +1,206 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+--- src/trader/config/keys.py
++++ src/trader/config/keys.py
+@@ -2095,7 +2095,9 @@
+ # of ``trader_domain.coin_map.CoinMapPolicy``, which the composition root builds from them. The
+ # ranges are technical only (the deviation is at most 0.5, beyond which the power-of-ten search of
+ # the alias check is no longer complete; a confirmation needs two reads and a gap of a second).
+-_MAP_LABEL: Final = "proposed default, not financial advice, to be calibrated (multi-venue task MV2)"
++_MAP_LABEL: Final = (
++    "proposed default, not financial advice, to be calibrated (multi-venue task MV2)"
++)
+ MAP_PRICE_DEV_MAX: Final = Decimal("0.5")
+ MAP_CONFIRM_READS_MAX: Final = 100
+ MAP_CONFIRM_GAP_S_MAX: Final = 86_400
+
+--- src/trader_domain/binance_keys.py
++++ src/trader_domain/binance_keys.py
+@@ -138,10 +138,18 @@
+     _FIX_API_TRADE,
+ )
+ _FUNDS_FLAGS: Final = frozenset({_WITHDRAWALS, _INTERNAL_TRANSFER, _UNIVERSAL_TRANSFER})
+-_OTHER_FLAGS: Final = (_SPOT_AND_MARGIN, _MARGIN, _PORTFOLIO_MARGIN, _VANILLA_OPTIONS, _FIX_API_TRADE)
++_OTHER_FLAGS: Final = (
++    _SPOT_AND_MARGIN,
++    _MARGIN,
++    _PORTFOLIO_MARGIN,
++    _VANILLA_OPTIONS,
++    _FIX_API_TRADE,
++)
+ 
+ 
+-def _stances(*, held: _Stance, futures: _Stance, other: _Stance) -> MappingProxyType[_Flag, _Stance]:
++def _stances(
++    *, held: _Stance, futures: _Stance, other: _Stance
++) -> MappingProxyType[_Flag, _Stance]:
+     """The stance of every flag under one model; the first three never change (M 56, INV-15)."""
+     return MappingProxyType(
+         {
+@@ -205,8 +213,10 @@
+         return finding(KeyReason.TRADE_NOT_ENABLED, KeyVerdict.WARN, FindingScope.KEY, flag.name)
+     if not value:
+         return None
+-    reason = KeyReason.PERMISSION_UNDECIDED if stance is _Stance.UNDECIDED else (
+-        KeyReason.PERMISSION_HELD
++    reason = (
++        KeyReason.PERMISSION_UNDECIDED
++        if stance is _Stance.UNDECIDED
++        else (KeyReason.PERMISSION_HELD)
+     )
+     return finding(reason, KeyVerdict.WARN, FindingScope.KEY, flag.name)
+ 
+@@ -237,11 +247,7 @@
+     """The verdict of a Binance key under ``key_model`` (module docstring); ``restrictions`` None
+     means the read gave no answer, which is UNKNOWN for every right."""
+     model_warning = (
+-        [
+-            finding(
+-                KeyReason.SINGLE_KEY_MODEL, KeyVerdict.WARN, FindingScope.KEY, key_model.value
+-            )
+-        ]
++        [finding(KeyReason.SINGLE_KEY_MODEL, KeyVerdict.WARN, FindingScope.KEY, key_model.value)]
+         if key_model.is_single_key
+         else []
+     )
+
+--- src/trader_domain/coin_map.py
++++ src/trader_domain/coin_map.py
+@@ -492,7 +492,9 @@
+ ) -> bool:
+     """True when ``mark / multiplier`` is within ``dev`` of ``other / other_multiplier`` (relative
+     to the second), compared exactly: |m x M' - m' x M| <= dev x m' x M."""
+-    gap = _EXACT.subtract(_EXACT.multiply(mark, other_multiplier), _EXACT.multiply(other, multiplier))
++    gap = _EXACT.subtract(
++        _EXACT.multiply(mark, other_multiplier), _EXACT.multiply(other, multiplier)
++    )
+     bound = _EXACT.multiply(_EXACT.multiply(dev, other), multiplier)
+     return abs(gap) <= bound
+ 
+
+--- src/trader_domain/venue_keys.py
++++ src/trader_domain/venue_keys.py
+@@ -441,7 +441,9 @@
+         found.append(unreported(FindingScope.KEY, "readOnly"))
+         return None
+     if value == _BYBIT_READ_ONLY:
+-        found.append(finding(KeyReason.READ_ONLY_KEY, KeyVerdict.FAIL, FindingScope.KEY, "readOnly"))
++        found.append(
++            finding(KeyReason.READ_ONLY_KEY, KeyVerdict.FAIL, FindingScope.KEY, "readOnly")
++        )
+         return True
+     return False
+ 
+@@ -495,9 +497,7 @@
+     ip_bound = _bybit_binding(facts, found)
+     expires = _bybit_expiry(facts)
+     if expires is not None and expires <= facts.as_of_ms:
+-        found.append(
+-            finding(KeyReason.KEY_EXPIRED, KeyVerdict.FAIL, FindingScope.KEY, "expiredAt")
+-        )
++        found.append(finding(KeyReason.KEY_EXPIRED, KeyVerdict.FAIL, FindingScope.KEY, "expiredAt"))
+     return KeyPermissions.of_findings(
+         VenueId.BYBIT,
+         facts=rights,
+
+--- tests/unit/venues/test_coin_map.py
++++ tests/unit/venues/test_coin_map.py
+@@ -491,9 +491,9 @@
+     alias_closes = shadow(PUMP_WALK, 11, "0.99941")
+     bars = [series(PUMP, PUMP_WALK), series(PUMPFUN, alias_closes)]
+     reads = two_reads(pump_marks())
+-    assert [(c.coin, c.other_coin, c.power) for c in alias_candidates(pump_rows(), reads, POLICY)] == [
+-        ("PUMPFUN", "PUMP", 0)
+-    ]
++    assert [
++        (c.coin, c.other_coin, c.power) for c in alias_candidates(pump_rows(), reads, POLICY)
++    ] == [("PUMPFUN", "PUMP", 0)]
+     cmap = build(pump_rows(), reads, bars)
+     entry = cmap.entry(PUMPFUN)
+     assert entry is not None
+@@ -510,7 +510,9 @@
+ 
+ def test_an_uncorrelated_coin_at_a_near_price_is_cleared() -> None:
+     other = walk(99, "0.0045873")
+-    cmap = build(pump_rows(), two_reads(pump_marks()), [series(PUMP, PUMP_WALK), series(PUMPFUN, other)])
++    cmap = build(
++        pump_rows(), two_reads(pump_marks()), [series(PUMP, PUMP_WALK), series(PUMPFUN, other)]
++    )
+     assert state(cmap, BYBIT, "PUMPFUNUSDT") == (MatchState.MATCHED, MatchReason.REFERENCE)
+ 
+ 
+@@ -771,7 +773,9 @@
+ def test_price_confirmation_equals_the_exact_oracle(
+     mark: Decimal, other: Decimal, own: int, ref: int, dev: Decimal
+ ) -> None:
+-    exact = abs(Fraction(mark) / own - Fraction(other) / ref) <= Fraction(dev) * Fraction(other) / ref
++    exact = (
++        abs(Fraction(mark) / own - Fraction(other) / ref) <= Fraction(dev) * Fraction(other) / ref
++    )
+     assert coin_map._same_price(mark, own, other, ref, dev) is exact
+ 
+ 
+@@ -782,7 +786,9 @@
+ ) -> None:
+     ratio = Fraction(price) / Fraction(other)
+     powers = [
+-        k for k in range(-60, 61) if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k
++        k
++        for k in range(-60, 61)
++        if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k
+     ]
+     assert near_power_of_ten(price, other, dev) == (min(powers) if powers else None)
+ 
+@@ -821,9 +827,7 @@
+ 
+ @settings(max_examples=150, deadline=None)
+ @given(
+-    data=st.lists(
+-        st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24
+-    ),
++    data=st.lists(st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24),
+     t=st.sampled_from((Decimal("0.95"), Decimal("0.5"), Decimal("0.999"), Decimal(1))),
+ )
+ def test_the_return_correlation_equals_the_exact_oracle(
+
+--- tests/unit/venues/test_venue_keys.py
++++ tests/unit/venues/test_venue_keys.py
+@@ -550,7 +550,9 @@
+ 
+ 
+ def test_m2_4_a_bybit_transfer_permission_is_a_funds_fail() -> None:
+-    judged = judge_bybit(bybit_facts(permissions=bybit_groups("contract", ("AccountTransfer",), "none")))
++    judged = judge_bybit(
++        bybit_facts(permissions=bybit_groups("contract", ("AccountTransfer",), "none"))
++    )
+     assert judged.verdict is FAIL
+     assert judged.funds_access
+     assert judged.transfer is True
+@@ -676,7 +678,9 @@
+         LEVELS, POS_MODES, ISO_MODES, KINDS, ROLES
+     ):
+         judged = judge_okx(
+-            okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role)
++            okx_facts(
++                acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role
++            )
+         )
+         expected = okx_account_expected(level, pos, iso, kind, role)
+         assert rows(judged) == expected, (level, pos, iso, kind, role)
+@@ -817,7 +821,9 @@
+     for level, pos, iso, locked in itertools.product(
+         ("1", "2", "3", "4", "9", None), ("net_mode", "long_short_mode", "x", None), ISO_MODES, TRI
+     ):
+-        check = okx_account_modes(okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked)
++        check = okx_account_modes(
++            okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked
++        )
+         one_way = {"net_mode": True, "long_short_mode": False}.get(pos or "")
+         single = {"1": False, "2": True, "3": False, "4": False}.get(level or "")
+         setup = []
+
+6 files would be reformatted, 5 files already formatted
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:35:15.878805+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55040, "steps": {"snapshot": {"exit": 0, "seconds": 8.1, "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}", "files": 719, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "run": {"exit": 1, "seconds": 0.0, "tail": ""}}}
+  - step run failed with exit 1
+RED MVL-MV2-work: run: 1 finding(s)

@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+............FF....................................                       [100%]
+=================================== FAILURES ===================================
+____________ test_a_malformed_abstain_result_is_refused[an answer] _____________
+
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+changes = {'output_json': '{"schema_id":"brain.forecast.v1"}', 'output_sha256': '6ac7885938408999a0934cbf0f73aeb0421005c1317e1384438458d131e39709'}
+
+    @pytest.mark.parametrize(
+        ("reason", "changes"),
+        [case[1:] for case in _BAD_ABSTAINS],
+        ids=[case[0] for case in _BAD_ABSTAINS],
+    )
+    def test_a_malformed_abstain_result_is_refused(
+        reason: BrainReason, changes: dict[str, object]
+    ) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_wire.py:826: Failed
+__________ test_a_malformed_abstain_result_is_refused[only a digest] ___________
+
+reason = <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+changes = {'output_sha256': 'dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622'}
+
+    @pytest.mark.parametrize(
+        ("reason", "changes"),
+        [case[1:] for case in _BAD_ABSTAINS],
+        ids=[case[0] for case in _BAD_ABSTAINS],
+    )
+    def test_a_malformed_abstain_result_is_refused(
+        reason: BrainReason, changes: dict[str, object]
+    ) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_wire.py:826: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[an answer]
+FAILED tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[only a digest]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:57:00.077583+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77020, "steps": {"snapshot": {"exit": 0, "seconds": 5.6, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 264}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[an answer]", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[only a digest]", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}], "skips": {}}}}}

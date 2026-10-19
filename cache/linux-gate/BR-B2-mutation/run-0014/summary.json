@@ -1,0 +1,65 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_ten_thousand_brackets_are_refused_without_recursion_error",
+  "failed: tests/unit/brain/test_outputs.py::test_nine_levels_are_refused_and_brackets_in_strings_do_not_count"
+ ],
+ "started_utc": "2026-10-15T21:04:51.972517+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83584,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.9,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 315
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_ten_thousand_brackets_are_refused_without_recursion_error",
+      "kind": "failed",
+      "fingerprint": "56f41b6dad14a35d1350ea6b8737a30adc70e4e85e9e1848c5ddaea8a356721f",
+      "lines": [
+       "E           AssertionError: answer: Invalid JSON: recursion limit exceeded at line N column 206; you answered \"{\\\"a\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...",
+       "E           assert 'nested deeper' in 'answer: Invalid JSON: recursion limit exceeded at line N column 206; you answered \"{\\\\\"a\\\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...'",
+       "E            +  where 'answer: Invalid JSON: recursion limit exceeded at line N column 206; you answered \"{\\\\\"a\\\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: Invalid JSON: recursion limit exceeded at line N column 206; you answered \"{\\\\\"a\\\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_nine_levels_are_refused_and_brackets_in_strings_do_not_count",
+      "kind": "failed",
+      "fingerprint": "1e139de45e9398ad68af4fc1adbe4b7c06a15f595e94823e90e4c07f8d943cbf",
+      "lines": [
+       "E           AssertionError: x: Extra inputs are not permitted (and 3 more)",
+       "E           assert 'nested deeper than 8' in 'x: Extra inputs are not permitted (and 3 more)'",
+       "E            +  where 'x: Extra inputs are not permitted (and 3 more)' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='x: Extra inputs are not permitted (and 3 more)').message"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_scoring.py -q
+.................................F...                                    [100%]
+=================================== FAILURES ===================================
+__________________ test_the_scored_inputs_carry_no_trade_pnl ___________________
+
+    def test_the_scored_inputs_carry_no_trade_pnl() -> None:
+        """Mutation M57: a PnL or loss-streak field would have to be added here first."""
+        fields = tuple(field.name for field in dataclasses.fields(ScoredForecast))
+>       assert fields == (
+            "cycle_ms",
+            "symbol",
+            "kind",
+            "label",
+            "resolved_ms",
+            "probs",
+            "clim",
+            "outcome",
+            "confidence_pct",
+        )
+E       AssertionError: assert ('cycle_ms', 'symbol', 'kind', 'label', 'resolved_ms', 'probs', 'clim', 'outcome', 'pnl_r', 'confidence_pct') == ('cycle_ms', 'symbol', 'kind', 'label', 'resolved_ms', 'probs', 'clim', 'outcome', 'confidence_pct')
+E         
+E         At index 8 diff: 'pnl_r' != 'confidence_pct'
+E         Left contains one more item: 'confidence_pct'
+E         
+E         Full diff:
+E           (
+E               'cycle_ms',
+E               'symbol',
+E               'kind',
+E               'label',
+E               'resolved_ms',
+E               'probs',
+E               'clim',
+E               'outcome',
+E         +     'pnl_r',
+E               'confidence_pct',
+E           )
+
+tests/unit/brain/test_scoring.py:454: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_scoring.py::test_the_scored_inputs_carry_no_trade_pnl
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:27:19.159609+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76188, "steps": {"snapshot": {"exit": 0, "seconds": 6.1, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_scoring.py::test_the_scored_inputs_carry_no_trade_pnl", "kind": "failed", "fingerprint": "83e0b9f932b20d3878fa6cbce3cb235a2457c792644ceea25e1fecd1dfce7c41", "lines": ["E       AssertionError: assert ('cycle_ms', 'symbol', 'kind', 'label', 'resolved_ms', 'probs', 'clim', 'outcome', 'pnl_r', 'confidence_pct') == ('cycle_ms', 'symbol', 'kind', 'label', 'resolved_ms', 'probs', 'clim', 'outcome', 'confidence_pct')", "E", "E         At index 8 diff: 'pnl_r' != 'confidence_pct'", "E         Left contains one more item: 'confidence_pct'", "E", "E         Full diff:", "E           (", "E               'cycle_ms',", "E               'symbol',", "E               'kind',", "E               'label',", "E               'resolved_ms',", "E               'probs',", "E               'clim',", "E               'outcome',", "E         +     'pnl_r',", "E               'confidence_pct',", "E           )"]}], "skips": {}}}}}

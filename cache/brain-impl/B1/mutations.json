@@ -1,0 +1,299 @@
+[
+ {
+  "id": "M72a",
+  "edit": "the frame cap removed from the header check (decode side)",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "    if size > MAX_FRAME_BYTES:\n        raise FrameError(FrameFault.TOO_LARGE, f\"{size} bytes > {MAX_FRAME_BYTES}\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "M72b",
+  "edit": "the frame cap removed from encode_frame",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "    if len(payload) > MAX_FRAME_BYTES:\n        raise FrameError(FrameFault.TOO_LARGE, f\"{len(payload)} bytes > {MAX_FRAME_BYTES}\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "M72c",
+  "edit": "the header cap off by one (a frame of exactly 512 KiB refused)",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "    if size > MAX_FRAME_BYTES:\n",
+  "new": "    if size >= MAX_FRAME_BYTES:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "M72d",
+  "edit": "the frame cap doubled to 1 MiB",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "MAX_FRAME_BYTES: Final = 512 * 1024\n",
+  "new": "MAX_FRAME_BYTES: Final = 1024 * 1024\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "M81a",
+  "edit": "a uuid4 value mixed into every content id",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "    digest = hashlib.sha256(canonical_bytes(value)).digest()\n    return prefix",
+  "new": "    import uuid\n\n    digest = hashlib.sha256(canonical_bytes(value) + uuid.uuid4().bytes).digest()\n    return prefix",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "M81b",
+  "edit": "a random salt in the cycle id",
+  "file": "src/trader_domain/brain_ids.py",
+  "old": "return content_id(CYCLE_PREFIX, {\"v\": ID_SCHEME_VERSION, \"boundary_exch_ms\": boundary})",
+  "new": "return content_id(CYCLE_PREFIX, {\"v\": ID_SCHEME_VERSION, \"boundary_exch_ms\": boundary, \"salt\": __import__(\"random\").getrandbits(32)})",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "M81c",
+  "edit": "a hash-seeded value (hash of the symbol) in the episode id",
+  "file": "src/trader_domain/brain_ids.py",
+  "old": "        \"symbol\": _symbol(symbol),\n    }\n    return content_id(EPISODE_PREFIX, fields)",
+  "new": "        \"symbol\": _symbol(symbol),\n        \"seed\": hash(symbol) & 0xFFFF,\n    }\n    return content_id(EPISODE_PREFIX, fields)",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "F1",
+  "edit": "a float accepted by canonical_json (written as a JSON number)",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "    if isinstance(value, float):\n        raise CanonicalJsonError(\"a float is refused: write a Decimal or an integer (GL 0.5)\")\n",
+  "new": "    if isinstance(value, float):\n        return value\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "F2",
+  "edit": "a float accepted by loads_strict",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "            parse_float=_refuse_float,\n",
+  "new": "            parse_float=float,\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "K1",
+  "edit": "canonical keys not sorted",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "        sort_keys=True,\n",
+  "new": "        sort_keys=False,\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "K2",
+  "edit": "canonical bytes in raw UTF-8 instead of ASCII escapes",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "        ensure_ascii=True,\n        allow_nan=False,\n    )\n    return text.encode(\"ascii\")",
+  "new": "        ensure_ascii=False,\n        allow_nan=False,\n    )\n    return text.encode(\"utf-8\")",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "K3",
+  "edit": "a Decimal written with str() instead of its canonical text",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "    return decimal_text(value)\n",
+  "new": "    return str(value)\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "K4",
+  "edit": "the nesting pre-check of loads_strict removed",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "    if nesting_depth(text) > MAX_NESTING:\n",
+  "new": "    if nesting_depth(text) > MAX_NESTING * 1000:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "K5",
+  "edit": "duplicate keys accepted by loads_strict",
+  "file": "src/trader_domain/canonical_json.py",
+  "old": "    if len(result) != len(pairs):\n",
+  "new": "    if len(result) > len(pairs):\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W1",
+  "edit": "the canonical re-encoding check of decode_frame removed",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "    if encode_frame(decoded) != frame:\n        raise FrameError(FrameFault.NOT_CANONICAL, \"not the canonical spelling of the message\")\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W2",
+  "edit": "the direction of a verb not checked (every verb accepted on both sides)",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "        for verb in accept:\n",
+  "new": "        for verb in LinkVerb:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W3",
+  "edit": "the version check weakened (any non-null version accepted)",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "    if type(version) is not int or version != WIRE_VERSION:\n",
+  "new": "    if version is None:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W4",
+  "edit": "a non-object body passed to the model",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "    if not isinstance(body, dict):\n",
+  "new": "    if body is None:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W5",
+  "edit": "a server throttle taken as QUOTA (M31 through the reason table)",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "        _R.SERVER_THROTTLED: _E.FAULT,\n",
+  "new": "        _R.SERVER_THROTTLED: _E.QUOTA,\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W6",
+  "edit": "an ABSTAIN result allowed to carry an answer",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "        elif self.reason is None or self.output_json is not None or self.output_sha256 is not None:\n",
+  "new": "        elif self.reason is None:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W7",
+  "edit": "pack_ref no longer bound to pack_sha256",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "            if self.pack_ref != pack_ref_of(self.pack_sha256):\n",
+  "new": "            if self.pack_ref is None:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W8",
+  "edit": "validation errors show their input (a pasted code can leak)",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "        hide_input_in_errors=True,\n",
+  "new": "        hide_input_in_errors=False,\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W9",
+  "edit": "a canary accepted as a DECISION call (verb and purpose not bound)",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "        if purpose is not None and getattr(self.body, \"purpose\", None) is not purpose:\n",
+  "new": "        if purpose is None and getattr(self.body, \"purpose\", None) is not purpose:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "W10",
+  "edit": "the lockdown flag no longer tied to LOCKDOWN_VIOLATION",
+  "file": "src/trader_domain/brain_wire.py",
+  "old": "        if self.lockdown_ok == (self.reason is BrainReason.LOCKDOWN_VIOLATION):\n",
+  "new": "        if self.lockdown_ok and self.reason is BrainReason.LOCKDOWN_VIOLATION:\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "I1",
+  "edit": "an episode accepted as the subject of a label",
+  "file": "src/trader_domain/brain_ids.py",
+  "old": "\"subject_id\": _matching(subject_id, _PREDICTION, _DECISION, name=\"subject_id\"),",
+  "new": "\"subject_id\": _matching(subject_id, _PREDICTION, _DECISION, _EPISODE, name=\"subject_id\"),",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "I2",
+  "edit": "a third attempt (a retry beyond the one repair) given an id",
+  "file": "src/trader_domain/brain_ids.py",
+  "old": "MAX_ATTEMPT: Final = 1\n",
+  "new": "MAX_ATTEMPT: Final = 2\n",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ },
+ {
+  "id": "I3",
+  "edit": "the role dropped from the prediction id inputs",
+  "file": "src/trader_domain/brain_ids.py",
+  "old": "        \"role\": _role(role),\n    }\n    return content_id(PREDICTION_PREFIX, fields)",
+  "new": "    }\n    return content_id(PREDICTION_PREFIX, fields)",
+  "tests": [
+   "tests/unit/brain/test_ids.py",
+   "tests/unit/brain/test_wire.py"
+  ]
+ }
+]

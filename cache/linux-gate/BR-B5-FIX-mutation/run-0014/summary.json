@@ -1,0 +1,63 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_unreadable_or_far_reset_is_unknown[resets in 0m]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_unreadable_or_far_reset_is_unknown[resets in 0h 0m]"
+ ],
+ "started_utc": "2026-10-16T04:55:19.422474+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 115180,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.3,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1688
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_unreadable_or_far_reset_is_unknown[resets in 0m]",
+      "kind": "failed",
+      "fingerprint": "e5c142eb68aa9ab7036a4f54ab24a618c509b67771ad69bbce4087790dc49aef",
+      "lines": [
+       "E       AssertionError: assert datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc) is None",
+       "E        +  where datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc) = parse_reset('resets in 0m', datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc))"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_unreadable_or_far_reset_is_unknown[resets in 0h 0m]",
+      "kind": "failed",
+      "fingerprint": "5251190e1549fb813c42056cea4ce19e134e731b0ebc1efd43fa9050ef9398a1",
+      "lines": [
+       "E       AssertionError: assert datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc) is None",
+       "E        +  where datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc) = parse_reset('resets in 0h 0m', datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc))"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

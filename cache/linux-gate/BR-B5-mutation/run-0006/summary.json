@@ -1,0 +1,94 @@
+{
+ "label": "BR-B5-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+  "failed: tests/unit/brain/test_specs.py::test_the_anchored_texts_and_their_reasons[claude]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]"
+ ],
+ "started_utc": "2026-10-16T03:15:46.185994+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82756,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 465
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+      "kind": "failed",
+      "fingerprint": "4bf6d4025da029dc85c2f7ca6a3c9d95523ecf0ee082ee815254623cb5db05ca",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>",
+       "E        +  where <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=False, final_subtype='success', failure_text='Server is temporarily limiting requests (not your usage limit)', structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutpu"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+      "kind": "failed",
+      "fingerprint": "638eef4f9d35d155e0c6257da082cc768f568f31ea3f15cab7b5c2b678669b13",
+      "lines": [
+       "E       AssertionError: assert <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>",
+       "E        +  where <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'> = BrainReason.SERVER_THROTTLED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_the_anchored_texts_and_their_reasons[claude]",
+      "kind": "failed",
+      "fingerprint": "a6eea1dcd82d34d853a4e969d3b014441253a306176e17fa98170dba0c6e73be",
+      "lines": [
+       "E           AssertionError: assert (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, <Provenance.DOC: 'DOC'>, False) == (<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, <Provenance.DOC: 'DOC'>, False)",
+       "E",
+       "E             At index 0 diff: <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> != <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>,",
+       "E             +     <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>,",
+       "E                   <Provenance.DOC: 'DOC'>,",
+       "E                   False,",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]",
+      "kind": "failed",
+      "fingerprint": "e7335abe89d06959e801deea974d4b7229fecf4f6deca13647d0004301de987a",
+      "lines": [
+       "E       AssertionError: assert 'PROV.QUOTA_EXHAUSTED' == 'PROV.SERVER_THROTTLED'",
+       "E",
+       "E         - PROV.SERVER_THROTTLED",
+       "E         + PROV.QUOTA_EXHAUSTED"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

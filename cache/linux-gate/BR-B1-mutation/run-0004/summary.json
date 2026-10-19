@@ -1,0 +1,64 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_wire.py::test_the_link_constants_are_the_plan_values",
+  "failed: tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused"
+ ],
+ "started_utc": "2026-10-15T19:53:17.864466+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77972,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 264
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_wire.py::test_the_link_constants_are_the_plan_values",
+      "kind": "failed",
+      "fingerprint": "59f1fb5f06d634db5454571935a7bc3e410ebae20964ccc9a7c5b662e24cdf96",
+      "lines": [
+       "E       assert 1048576 == (512 * 1024)"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+      "kind": "failed",
+      "fingerprint": "dffa57e9156a9e4e2960cb84e5827865d27d6af05a77dde719a7abda0d826f38",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallRequest",
+       "E       user_text",
+       "E         Value error, longer than 98304 bytes in UTF-8 [type=value_error]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,48 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+........................................................................ [  8%]
+......................................................F................. [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_______ test_the_live_stop_sees_the_sign_in_prompt_at_a_line_start_only ________
+
+    def test_the_live_stop_sees_the_sign_in_prompt_at_a_line_start_only() -> None:
+        stderr = _fixture("agy_cli", "s11-signed-out-live-stop").stderr
+        assert live_stop_reason(AGY_SPEC, stderr) is BrainReason.NOT_SIGNED_IN
+        assert live_stop_reason(AGY_SPEC, "Or, paste the authorization code here and press Enter:") is (
+            BrainReason.NOT_SIGNED_IN
+        )
+        prompt = "Authentication required. Please visit the URL to log in:"
+        assert live_stop_reason(AGY_SPEC, prompt) is BrainReason.NOT_SIGNED_IN
+        assert live_stop_reason(AGY_SPEC, f"  \x1b[1m{prompt}\x1b[0m") is BrainReason.NOT_SIGNED_IN
+>       assert live_stop_reason(AGY_SPEC, f"the docs say: {prompt}") is None
+E       assert <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> is None
+E        +  where <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> = live_stop_reason(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARGV: 'ARGV'>, system_via=<SystemVia.PROMPT: 'PROMPT'>, prompt_max_bytes=131071, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.AGY_JSON_ENVELOPE: 'AGY_JSON_ENVELOPE'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('AGY_CLI_DISABLE_AUTO_UPDATE', '1'),), autoupdate_env=('AGY_CLI_DISABLE_AUTO_UPDATE', '1'), status_argv=None, status_parser=<StatusParser.NONE: 'NONE'>, login_argv=(), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'accounts.google.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Or, paste the authorization code here',), sign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'), success_detector=None, logout_argv=None, logout_menu_key='/logout', model_regex='gemini-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset(), lockdown_init_required=False, error_texts=(ErrorText(pattern='Authentication required\\. Please visit the URL to log in:', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (stderr)', resets=False), ErrorText(pattern='authentication failed or timed out', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (envelope error and stderr)', resets=False)), unverified=("model_regex: the slugs of 'agy models' were not captured (B12)", 'menu_keys: the first-run menu was not captured (B6 login transcript)', 'quota and model texts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)')), 'the docs say: Authentication required. Please visit the URL to log in:')
+
+tests/unit/brain/test_cli_parsers.py:884: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_live_stop_sees_the_sign_in_prompt_at_a_line_start_only
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:52:04.827672+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 117144, "steps": {"snapshot": {"exit": 0, "seconds": 5.8, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1689}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_the_live_stop_sees_the_sign_in_prompt_at_a_line_start_only", "kind": "failed", "fingerprint": "7664c7f0a7f3efb48aeb55fbac4e5a822746d83cbaec0cedd50f36ce74af7439", "lines": ["E       assert <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> is None", "E        +  where <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> = live_stop_reason(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout'"]}], "skips": {}}}}}

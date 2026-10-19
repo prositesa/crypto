@@ -1,0 +1,61 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[agy_cli]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_a_human_row_enables_gemini"
+ ],
+ "started_utc": "2026-10-15T19:05:03.720730+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80676,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 328
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[agy_cli]",
+      "kind": "failed",
+      "fingerprint": "b9c788bd4e5b7f988c28a63ccdc7378c561e6747c9cfa283cb1f0fee141fc003",
+      "lines": [
+       "E               trader.config.errors.ConfigError: INVALID_VALUE provider.agy_cli.enabled: API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_a_human_row_enables_gemini",
+      "kind": "failed",
+      "fingerprint": "90ae5021dda18a8bff737e2c32972d63ccc1e65332323af2dc59564ab9e9066f",
+      "lines": [
+       "E           trader.config.errors.ConfigError: INVALID_VALUE provider.agy_cli.enabled: API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

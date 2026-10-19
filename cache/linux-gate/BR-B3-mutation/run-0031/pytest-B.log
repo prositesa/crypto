@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_scoring.py -q
+............F.......F................                                    [100%]
+=================================== FAILURES ===================================
+___________________________ test_hac_factor_goldens ____________________________
+
+    def test_hac_factor_goldens() -> None:
+        blocks = [Decimal(value) for value in (1, 1, -1, -1)]
+>       assert hac_factor(blocks, 1) == Decimal("0.8")
+E       AssertionError: assert Decimal('1') == Decimal('0.8')
+E        +  where Decimal('1') = hac_factor([Decimal('1'), Decimal('1'), Decimal('-1'), Decimal('-1')], 1)
+E        +  and   Decimal('0.8') = Decimal('0.8')
+
+tests/unit/brain/test_scoring.py:142: AssertionError
+_________ test_the_effective_n_adds_the_symbols_and_discounts_overlap __________
+
+    def test_the_effective_n_adds_the_symbols_and_discounts_overlap() -> None:
+        def rows(symbols: tuple[str, ...]) -> list[ScoredForecast]:
+            return [
+                observation(
+                    T0 + index * 900_000, UP if index % 8 < 4 else DOWN, HALF_QUARTERS, symbol=s
+                )
+                for index in range(16)
+                for s in symbols
+            ]
+    
+        one = skill_estimates(
+            rows(("BTCUSDT",)), horizon_s=3_600, cadence_s=900, as_of_ms=T0 + 9 * HOUR_MS
+        )[0]
+        two = skill_estimates(
+            rows(("BTCUSDT", "ETHUSDT")), horizon_s=3_600, cadence_s=900, as_of_ms=T0 + 9 * HOUR_MS
+        )[0]
+        assert one.n == 16
+>       assert 0 < one.n_eff < 16
+E       AssertionError: assert Decimal('16.000000000') < 16
+E        +  where Decimal('16.000000000') = SkillEstimate(mean=Decimal('0.041666667'), sd=Decimal('0.250000000'), n=16, n_eff=Decimal('16.000000000'), se=Decimal('0.062500000'), lcb90=Decimal('-0.038433333'), ucb90=Decimal('0.121766667')).n_eff
+
+tests/unit/brain/test_scoring.py:290: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_scoring.py::test_hac_factor_goldens - AssertionE...
+FAILED tests/unit/brain/test_scoring.py::test_the_effective_n_adds_the_symbols_and_discounts_overlap
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:28:10.859350+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75792, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 35}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_scoring.py::test_hac_factor_goldens", "kind": "failed", "fingerprint": "8880f292ede3eb8e26a14f32da7d951ff089451a9bcb6e19b516e6701bda293d", "lines": ["E       AssertionError: assert Decimal('1') == Decimal('0.8')", "E        +  where Decimal('1') = hac_factor([Decimal('1'), Decimal('1'), Decimal('-1'), Decimal('-1')], 1)", "E        +  and   Decimal('0.8') = Decimal('0.8')"]}, {"id": "tests/unit/brain/test_scoring.py::test_the_effective_n_adds_the_symbols_and_discounts_overlap", "kind": "failed", "fingerprint": "9dd88b971e5c143f8a830b19ca8e474767383b113000505163d0372e6576a663", "lines": ["E       AssertionError: assert Decimal('16.000000000') < 16", "E        +  where Decimal('16.000000000') = SkillEstimate(mean=Decimal('0.041666667'), sd=Decimal('0.250000000'), n=16, n_eff=Decimal('16.000000000'), se=Decimal('0.062500000'), lcb90=Decimal('-0.038433333'), ucb90=Decimal('0.121766667')).n_eff"]}], "skips": {}}}}}

@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_calibration.py -q
+.........F.F.....                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_a_calibrated_cell_keeps_the_identity ___________________
+
+    def test_a_calibrated_cell_keeps_the_identity() -> None:
+        result = calibrate_cell(CELL, rows(CALIBRATED), n_eff=Decimal(400), as_of_ms=AS_OF)
+>       assert result.source is CalibrationSource.IDENTITY
+E       AssertionError: assert <CalibrationSource.FITTED: 'FITTED'> is <CalibrationSource.IDENTITY: 'IDENTITY'>
+E        +  where <CalibrationSource.FITTED: 'FITTED'> = CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1795392000000, a=Decimal('1'), source=<CalibrationSource.FITTED: 'FITTED'>, n_eff=Decimal('400.000000000'), rows=400, eval_rows=240, gain_nats=Decimal('-0.000014473')).source
+E        +  and   <CalibrationSource.IDENTITY: 'IDENTITY'> = CalibrationSource.IDENTITY
+
+tests/unit/brain/test_calibration.py:132: AssertionError
+____ test_the_prior_counts_towards_the_floor_and_own_evidence_then_decides _____
+
+    def test_the_prior_counts_towards_the_floor_and_own_evidence_then_decides() -> None:
+        prior = CalibrationPrior(a=Decimal("0.5"), n_eff=Decimal(60))
+        result = calibrate_cell(CELL, rows(CALIBRATED), n_eff=Decimal(100), as_of_ms=AS_OF, prior=prior)
+        assert result.n_eff == 160
+>       assert result.source is CalibrationSource.IDENTITY
+E       AssertionError: assert <CalibrationSource.FITTED: 'FITTED'> is <CalibrationSource.IDENTITY: 'IDENTITY'>
+E        +  where <CalibrationSource.FITTED: 'FITTED'> = CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1795392000000, a=Decimal('1'), source=<CalibrationSource.FITTED: 'FITTED'>, n_eff=Decimal('160.000000000'), rows=400, eval_rows=240, gain_nats=Decimal('-0.000014473')).source
+E        +  and   <CalibrationSource.IDENTITY: 'IDENTITY'> = CalibrationSource.IDENTITY
+
+tests/unit/brain/test_calibration.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_calibration.py::test_a_calibrated_cell_keeps_the_identity
+FAILED tests/unit/brain/test_calibration.py::test_the_prior_counts_towards_the_floor_and_own_evidence_then_decides
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:20:22.273188+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74632, "steps": {"snapshot": {"exit": 0, "seconds": 5.8, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 15}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_calibration.py::test_a_calibrated_cell_keeps_the_identity", "kind": "failed", "fingerprint": "33b94b5140252ecccc27f818b20224d4b0e0365157071b4bfe48bff13d9cdcef", "lines": ["E       AssertionError: assert <CalibrationSource.FITTED: 'FITTED'> is <CalibrationSource.IDENTITY: 'IDENTITY'>", "E        +  where <CalibrationSource.FITTED: 'FITTED'> = CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1795392000000, a=Decimal('1'), source=<CalibrationSource.FITTED: 'FITTED'>, n_eff=Decimal('400.000000000'), rows=400, eval_rows=240, gain_nats=Decima", "E        +  and   <CalibrationSource.IDENTITY: 'IDENTITY'> = CalibrationSource.IDENTITY"]}, {"id": "tests/unit/brain/test_calibration.py::test_the_prior_counts_towards_the_floor_and_own_evidence_then_decides", "kind": "failed", "fingerprint": "5c7de5398c60669b31c3d1a07f7682e5d7ec3fb2e26a714f95cef2bd6b13d701", "lines": ["E       AssertionError: assert <CalibrationSource.FITTED: 'FITTED'> is <CalibrationSource.IDENTITY: 'IDENTITY'>", "E        +  where <CalibrationSource.FITTED: 'FITTED'> = CellCalibration(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1795392000000, a=Decimal('1'), source=<CalibrationSource.FITTED: 'FITTED'>, n_eff=Decimal('160.000000000'), rows=400, eval_rows=240, gain_nats=Decima", "E        +  and   <CalibrationSource.IDENTITY: 'IDENTITY'> = CalibrationSource.IDENTITY"]}], "skips": {}}}}}

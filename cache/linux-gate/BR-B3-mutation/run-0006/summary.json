@@ -1,0 +1,142 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_targets.py::test_a_gap_is_void_never_flat",
+  "failed: tests/unit/brain/test_scoring_properties.py::test_pla4_a_missing_window_bar_is_never_a_class"
+ ],
+ "started_utc": "2026-10-15T22:17:42.594953+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83700,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 83
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_targets.py::test_a_gap_is_void_never_flat",
+      "kind": "failed",
+      "fingerprint": "183ccf042ef3dd09822a7f188d27105863a8d6998820e7eb8fb52a24a89bac80",
+      "lines": [
+       "E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.VOID: 'VOID'>",
+       "E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('100'), p_end=Decimal('100'), ref_open_ms=1792000980000, end_ms=1792001880000, ready_ms=1792002000000).status",
+       "E        +  and   <LabelStatus.VOID: 'VOID'> = LabelStatus.VOID"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring_properties.py::test_pla4_a_missing_window_bar_is_never_a_class",
+      "kind": "failed",
+      "fingerprint": "0ed318f426ec6fcb7864f95ea70657da6bc6be7c91fb8181c492377eddd69a80",
+      "lines": [
+       "E       AssertionError: assert <OutcomeClass.DOWN: 'DOWN'> is None",
+       "E        +  where <OutcomeClass.DOWN: 'DOWN'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.DOWN: 'DOWN'>, log_return=Decimal('-0.116106127'), p_ref=Decimal('108.74'), p_end=Decimal('96.82'), ref_open_ms=1792000800000, end_ms=1792001700000, ready_ms=1792001820000).outcome",
+       "E       Failing test case: test_pla4_a_missing_window_bar_is_never_a_class(",
+       "E           case=(DirectionTarget(as_of_ms=1_792_000_800_000,",
+       "E             receipt_ms=1_792_000_800_000,",
+       "E             recorded_ms=1_792_000_800_000,",
+       "E             horizon_s=900,",
+       "E             theta=Decimal('1E-9')),",
+       "E            [Candle(symbol='BTCUSDT',",
+       "E              timeframe=<Timeframe.M1: '1m'>,",
+       "E              kind=<CandleKind.TRADE: 'TRADE'>,",
+       "E              source=<CandleSource.REST: 'REST'>,",
+       "E              open_time_ms=1_792_000_800_000,",
+       "E              close_time_ms=1_792_000_859_999,",
+       "E              open=Decimal('108.74'),",
+       "E              high=Decimal('109.57'),",
+       "E              low=Decimal('101.39'),",
+       "E              close=Decimal('102.81'),",
+       "E              volume=Decimal('1'),",
+       "E              quote_volume=Decimal('0'),",
+       "E              trades=1,",
+       "E              taker_buy_volume=Decimal('0'),",
+       "E              taker_buy_quote_volume=Decimal('0'),",
+       "E              closed=True),",
+       "E             Candle(symbol='BTCUSDT',",
+       "E              timeframe=<Timeframe.M1: '1m'>,",
+       "E              kind=<CandleKind.TRADE: 'TRADE'>,",
+       "E              source=<CandleSource.REST: 'REST'>,",
+       "E              open_time_ms=1_792_000_860_000,",
+       "E              close_time_ms=1_792_000_919_999,",
+       "E              open=Decimal('94.16'),",
+       "E              high=Decimal('100.21'),",
+       "E              low=Decimal('92.89'),",
+       "E              close=Decimal('99.74'),",
+       "E              volume=Decimal('1'),",
+       "E              quote_volume=Decimal('0'),",
+       "E              trades=1,",
+       "E              taker_buy_volume=Decimal('0'),",
+       "E              taker_buy_quote_volume=Decimal('0'),",
+       "E              closed=True),",
+       "E             Candle(symbol='BTCUSDT',",
+       "E              timeframe=<Timeframe.M1: '1m'>,",
+       "E              kind=<CandleKind.TRADE: 'TRADE'>,",
+       "E              source=<CandleSource.REST: 'REST'>,",
+       "E              open_time_ms=1_792_000_920_000,",
+       "E              close_time_ms=1_792_000_979_999,",
+       "E              open=Decimal('101.28'),",
+       "E              high=Decimal('101.59'),",
+       "E              low=Decimal('98.23'),",
+       "E              close=Decimal('98.7'),",
+       "E              volume=Decimal('1'),",
+       "E              quote_volume=Decimal('0'),",
+       "E              trades=1,",
+       "E              taker_buy_volume=Decimal('0'),",
+       "E              taker_buy_quote_volume=Decimal('0'),",
+       "E              closed=True),",
+       "E             Candle(symbol='BTCUSDT',",
+       "E              timeframe=<Timeframe.M1: '1m'>,",
+       "E              kind=<CandleKind.TRADE: 'TRADE'>,",
+       "E              source=<CandleSource.REST: 'REST'>,",
+       "E              open_time_ms=1_792_000_980_000,",
+       "E              close_time_ms=1_792_001_039_999,",
+       "E              open=Decimal('101.82'),",
+       "E              high=Decimal('103.1'),",
+       "E              low=Decimal('100.48'),",
+       "E              close=Decimal('102.16'),",
+       "E              volume=Decimal('1'),",
+       "E              quote_volume=Decimal('0'),",
+       "E              trades=1,",
+       "E              taker_buy_volume=Decimal('0'),",
+       "E              taker_buy_quote_volume=Decimal('0'),",
+       "E              closed=True),",
+       "E             Candle(symbol='BTCUSDT',",
+       "E              timeframe=<Timeframe.M1: '1m'>,",
+       "E              kind=<CandleKind.TRADE: 'TRADE'>,",
+       "E              source=<CandleSource.REST: 'REST'>,",
+       "E              open_time_ms=1_792_001_040_000,",
+       "E              close_time_ms=1_792_001_099_999,",
+       "E              open=Decimal('109.51'),",
+       "E              high=Decimal('110.45'),"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

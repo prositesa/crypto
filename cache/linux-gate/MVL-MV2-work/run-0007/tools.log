@@ -1,0 +1,603 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+line-too-long: Line too long (101 > 100)
+  --> src/trader/config/keys.py:24:101
+   |
+22 |     ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` here from the deferred table with
+23 |     their documented defaults. The multi-venue task MV2 (2026-10-16) added ``MV_KEYS``: the four
+24 |     class C ``map.*`` keys of the coin map (AI reach NEVER). A later phase adds the keys it owns here
+   |                                                                                                     ^
+25 |     and nowhere else (GL 4.1 single-definition rule), and removes their rows from
+26 |     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
+   |
+
+line-too-long: Line too long (101 > 100)
+    --> src/trader/config/keys.py:2098:101
+     |
+2096 | # ranges are technical only (the deviation is at most 0.5, beyond which the power-of-ten search of
+2097 | # the alias check is no longer complete; a confirmation needs two reads and a gap of a second).
+2098 | _MAP_LABEL: Final = "proposed default, not financial advice, to be calibrated (multi-venue task MV2)"
+     |                                                                                                     ^
+2099 | MAP_PRICE_DEV_MAX: Final = Decimal("0.5")
+2100 | MAP_CONFIRM_READS_MAX: Final = 100
+     |
+
+line-too-long: Line too long (102 > 100)
+   --> src/trader_domain/binance_keys.py:141:101
+    |
+139 | )
+140 | _FUNDS_FLAGS: Final = frozenset({_WITHDRAWALS, _INTERNAL_TRANSFER, _UNIVERSAL_TRANSFER})
+141 | _OTHER_FLAGS: Final = (_SPOT_AND_MARGIN, _MARGIN, _PORTFOLIO_MARGIN, _VANILLA_OPTIONS, _FIX_API_TRADE)
+    |                                                                                                     ^^
+
+line-too-long: Line too long (101 > 100)
+   --> src/trader_domain/binance_keys.py:144:101
+    |
+144 | def _stances(*, held: _Stance, futures: _Stance, other: _Stance) -> MappingProxyType[_Flag, _Stance]:
+    |                                                                                                     ^
+145 |     """The stance of every flag under one model; the first three never change (M 56, INV-15)."""
+146 |     return MappingProxyType(
+    |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src/trader_domain/binance_keys.py:192:32
+    |
+192 | def _flag_finding(flag: _Flag, value: bool | None, stance: _Stance) -> KeyFinding | None:
+    |                                ^^^^^
+193 |     """The finding one flag owes under its stance, or None."""
+194 |     if value is None:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src/trader_domain/coin_map.py:495:101
+    |
+493 |     """True when ``mark / multiplier`` is within ``dev`` of ``other / other_multiplier`` (relative
+494 |     to the second), compared exactly: |m x M' - m' x M| <= dev x m' x M."""
+495 |     gap = _EXACT.subtract(_EXACT.multiply(mark, other_multiplier), _EXACT.multiply(other, multiplier))
+    |                                                                                                     ^^
+496 |     bound = _EXACT.multiply(_EXACT.multiply(dev, other), multiplier)
+497 |     return abs(gap) <= bound
+    |
+
+line-too-long: Line too long (101 > 100)
+  --> src/trader_domain/venue_keys.py:22:101
+   |
+20 | known. Every finding names its SCOPE, which tells the venue state machine (task MV3) what follows:
+21 |
+22 | * KEY: the key's own permissions, binding or lifetime; a FAIL needs his new key (BLOCKED_PERMISSION).
+   |                                                                                                     ^
+23 | * FUNDS: the key can withdraw or transfer funds; a FAIL is HUMAN-only, HALTs that venue and pauses
+24 |   new entries on every venue until he confirms (plan C26, his answer Q14).
+   |
+
+hardcoded-password-string: Possible hardcoded password assigned to: "PASS"
+   --> src/trader_domain/venue_keys.py:107:12
+    |
+105 |     """The verdict of a key check. UNKNOWN is never PASS."""
+106 |
+107 |     PASS = "PASS"
+    |            ^^^^^^
+108 |     WARN = "WARN"
+109 |     FAIL = "FAIL"
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src/trader_domain/venue_keys.py:444:101
+    |
+442 |         return None
+443 |     if value == _BYBIT_READ_ONLY:
+444 |         found.append(finding(KeyReason.READ_ONLY_KEY, KeyVerdict.FAIL, FindingScope.KEY, "readOnly"))
+    |                                                                                                     ^
+445 |         return True
+446 |     return False
+    |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src/trader_domain/venue_keys.py:450:27
+    |
+449 | def _bybit_rights(
+450 |     facts: BybitKeyFacts, read_only: bool | None, found: list[KeyFinding]
+    |                           ^^^^^^^^^
+451 | ) -> tuple[KeyRights, list[str]]:
+452 |     if facts.permissions is None:
+    |
+
+line-too-long: Line too long (101 > 100)
+ --> tests/unit/config/test_map_keys.py:7:101
+  |
+5 | plan's task MV2 (not read back from ``keys.py``), they carry the label of a proposed default, their
+6 | technical ranges hold at the edges, and their defaults build the L0 ``CoinMapPolicy``.
+7 | ``test_defaults.py`` (coverage of every default) and ``test_properties.py`` (the Python type of every
+  |                                                                                                     ^
+8 | key) take their rows from the table below.
+9 | """
+  |
+
+suspicious-non-cryptographic-random-usage: Standard pseudo-random generators are not suitable for cryptographic purposes
+   --> tests/unit/venues/coin_support.py:180:11
+    |
+178 | def walk(seed: int, start: str, count: int = ALIAS_BARS) -> tuple[Decimal, ...]:
+179 |     """A deterministic random walk of ``count`` closes (moves of at most 0.2% a minute)."""
+180 |     rng = random.Random(seed)
+    |           ^^^^^^^^^^^^^^^^^^^
+181 |     price = Decimal(start)
+182 |     closes: list[Decimal] = []
+    |
+
+suspicious-non-cryptographic-random-usage: Standard pseudo-random generators are not suitable for cryptographic purposes
+   --> tests/unit/venues/coin_support.py:194:11
+    |
+192 |     """``closes`` times ``ratio`` with a tiny independent noise (at most 0.01%): the same token
+193 |     under another ticker, the way an alias trades."""
+194 |     rng = random.Random(seed)
+    |           ^^^^^^^^^^^^^^^^^^^
+195 |     factor = Decimal(ratio)
+196 |     found: list[Decimal] = []
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests/unit/venues/test_coin_map.py:494:101
+    |
+492 |     bars = [series(PUMP, PUMP_WALK), series(PUMPFUN, alias_closes)]
+493 |     reads = two_reads(pump_marks())
+494 |     assert [(c.coin, c.other_coin, c.power) for c in alias_candidates(pump_rows(), reads, POLICY)] == [
+    |                                                                                                     ^^^
+495 |         ("PUMPFUN", "PUMP", 0)
+496 |     ]
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests/unit/venues/test_coin_map.py:513:101
+    |
+511 | def test_an_uncorrelated_coin_at_a_near_price_is_cleared() -> None:
+512 |     other = walk(99, "0.0045873")
+513 |     cmap = build(pump_rows(), two_reads(pump_marks()), [series(PUMP, PUMP_WALK), series(PUMPFUN, other)])
+    |                                                                                                     ^^^^^
+514 |     assert state(cmap, BYBIT, "PUMPFUNUSDT") == (MatchState.MATCHED, MatchReason.REFERENCE)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests/unit/venues/test_coin_map.py:774:101
+    |
+772 |     mark: Decimal, other: Decimal, own: int, ref: int, dev: Decimal
+773 | ) -> None:
+774 |     exact = abs(Fraction(mark) / own - Fraction(other) / ref) <= Fraction(dev) * Fraction(other) / ref
+    |                                                                                                     ^^
+775 |     assert coin_map._same_price(mark, own, other, ref, dev) is exact
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests/unit/venues/test_coin_map.py:785:101
+    |
+783 |     ratio = Fraction(price) / Fraction(other)
+784 |     powers = [
+785 |         k for k in range(-60, 61) if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k
+    |                                                                                                     ^^^^
+786 |     ]
+787 |     assert near_power_of_ten(price, other, dev) == (min(powers) if powers else None)
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests/unit/venues/test_coin_map.py:792:38
+    |
+790 | def test_near_power_of_ten_at_the_edges() -> None:
+791 |     dev = Decimal("0.02")
+792 |     assert near_power_of_ten(Decimal("102"), Decimal(1), dev) == 2
+    |                                      ^^^^^
+793 |     assert near_power_of_ten(Decimal("102.0000001"), Decimal(1), dev) is None
+794 |     assert near_power_of_ten(Decimal("0.0098"), Decimal(1), dev) == -2
+    |
+help: Replace with `102`
+    |
+791 |     dev = Decimal("0.02")
+    -     assert near_power_of_ten(Decimal("102"), Decimal(1), dev) == 2
+792 +     assert near_power_of_ten(Decimal(102), Decimal(1), dev) == 2
+793 |     assert near_power_of_ten(Decimal("102.0000001"), Decimal(1), dev) is None
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests/unit/venues/test_coin_map.py:797:42
+    |
+795 |     assert near_power_of_ten(Decimal("0.0045873"), Decimal("0.00459"), dev) == 0
+796 |     assert near_power_of_ten(Decimal("5.5"), Decimal(1), dev) is None
+797 |     with pytest.raises(ValueError, match="0.5"):
+    |                                          ^^^^^
+798 |         near_power_of_ten(Decimal(1), Decimal(1), Decimal("0.51"))
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests/unit/venues/test_coin_map.py:802:53
+    |
+801 | def oracle_correlated(first: list[Decimal], second: list[Decimal], t: Decimal) -> bool | None:
+802 |     xs = [Fraction(b) / Fraction(a) - 1 for a, b in zip(first, first[1:], strict=False)]
+    |                                                     ^^^
+803 |     ys = [Fraction(b) / Fraction(a) - 1 for a, b in zip(second, second[1:], strict=False)]
+804 |     n = len(xs)
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests/unit/venues/test_coin_map.py:803:53
+    |
+801 | def oracle_correlated(first: list[Decimal], second: list[Decimal], t: Decimal) -> bool | None:
+802 |     xs = [Fraction(b) / Fraction(a) - 1 for a, b in zip(first, first[1:], strict=False)]
+803 |     ys = [Fraction(b) / Fraction(a) - 1 for a, b in zip(second, second[1:], strict=False)]
+    |                                                     ^^^
+804 |     n = len(xs)
+805 |     if n < 3:
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests/unit/venues/test_coin_map.py:842:53
+    |
+840 |     """How far, relative to the larger side, the exact decision is from a tie (None: no
+841 |     variance in a series, which is decided exactly)."""
+842 |     xs = [Fraction(b) / Fraction(a) - 1 for a, b in zip(first, first[1:], strict=False)]
+    |                                                     ^^^
+843 |     ys = [Fraction(b) / Fraction(a) - 1 for a, b in zip(second, second[1:], strict=False)]
+844 |     n = len(xs)
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests/unit/venues/test_coin_map.py:843:53
+    |
+841 |     variance in a series, which is decided exactly)."""
+842 |     xs = [Fraction(b) / Fraction(a) - 1 for a, b in zip(first, first[1:], strict=False)]
+843 |     ys = [Fraction(b) / Fraction(a) - 1 for a, b in zip(second, second[1:], strict=False)]
+    |                                                     ^^^
+844 |     n = len(xs)
+845 |     if n < 3:
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/venues/test_coin_map.py:935:81
+    |
+933 |         MarkRead(1, {"AAA": Decimal(1)})  # type: ignore[dict-item]
+934 |     with pytest.raises(TypeError):
+935 |         CoinListing(row.key, "AAA", "USDT", ContractFamily.CRYPTO_PERPETUAL, 1, False)  # type: ignore[arg-type]
+    |                                                                                 ^^^^^
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/venues/test_coin_map.py:951:24
+    |
+949 | )
+950 | def test_a_policy_outside_its_ranges_is_refused(change: dict[str, object]) -> None:
+951 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+952 |         replace(POLICY, **change)  # type: ignore[arg-type]
+    |
+
+line-too-long: Line too long (101 > 100)
+  --> tests/unit/venues/test_venue_keys.py:8:101
+   |
+ 6 | oracle written out here, over EVERY combination of its flags (the Binance table whole; the Bybit and
+ 7 | OKX tables over their permission flags and over their account and binding flags, joined by a
+ 8 | property over the full product: the verdict is the worst finding, so the two halves compose). UNKNOWN
+   |                                                                                                     ^
+ 9 | is never PASS anywhere.
+10 | """
+   |
+
+complex-structure: `binance_expected` is too complex (17 > 12)
+   --> tests/unit/venues/test_venue_keys.py:179:5
+    |
+179 | def binance_expected(values: dict[str, bool | None], model: ExchangeKeyModel) -> set[Row]:
+    |     ^^^^^^^^^^^^^^^^
+180 |     """The Binance table, written out from SECURITY SC-D03 and the answer of 2026-10-10."""
+181 |     full = model is FULL
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> tests/unit/venues/test_venue_keys.py:179:5
+    |
+179 | def binance_expected(values: dict[str, bool | None], model: ExchangeKeyModel) -> set[Row]:
+    |     ^^^^^^^^^^^^^^^^
+180 |     """The Binance table, written out from SECURITY SC-D03 and the answer of 2026-10-10."""
+181 |     full = model is FULL
+    |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> tests/unit/venues/test_venue_keys.py:524:5
+    |
+522 |     expiry=st.sampled_from(list(EXPIRY)),
+523 | )
+524 | def test_the_bybit_halves_compose_over_the_full_product(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+525 |     read_only: int | None,
+526 |     groups: str,
+    |
+
+too-many-positional-arguments: Too many positional arguments (8 > 7)
+   --> tests/unit/venues/test_venue_keys.py:524:5
+    |
+522 |     expiry=st.sampled_from(list(EXPIRY)),
+523 | )
+524 | def test_the_bybit_halves_compose_over_the_full_product(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+525 |     read_only: int | None,
+526 |     groups: str,
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests/unit/venues/test_venue_keys.py:553:101
+    |
+552 | def test_m2_4_a_bybit_transfer_permission_is_a_funds_fail() -> None:
+553 |     judged = judge_bybit(bybit_facts(permissions=bybit_groups("contract", ("AccountTransfer",), "none")))
+    |                                                                                                     ^^^^^
+554 |     assert judged.verdict is FAIL
+555 |     assert judged.funds_access
+    |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+   --> tests/unit/venues/test_venue_keys.py:592:9
+    |
+590 |     found: list[str | None] = [None, "", "trade,,read_only", " trade", "Trade", "no_withdraw"]
+591 |     for flags in itertools.product((True, False), repeat=len(TOKENS)):
+592 |         found.append(",".join(t for t, on in zip(TOKENS, flags, strict=True) if on))
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+593 |     return found
+    |
+help: Replace for loop with list.extend
+
+line-too-long: Line too long (102 > 100)
+   --> tests/unit/venues/test_venue_keys.py:679:101
+    |
+677 |     ):
+678 |         judged = judge_okx(
+679 |             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role)
+    |                                                                                                     ^^
+680 |         )
+681 |         expected = okx_account_expected(level, pos, iso, kind, role)
+    |
+
+parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+   --> tests/unit/venues/test_venue_keys.py:790:27
+    |
+788 |             trading_locked=locked,
+789 |         )
+790 |         if not indices or any(i not in {0, 1, 2} for i in indices) and 1 not in indices:
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+791 |             one_way = None
+792 |         elif any(i in {1, 2} for i in indices):
+    |
+help: Parenthesize the `and` subexpression
+    |
+789 |         )
+    -         if not indices or any(i not in {0, 1, 2} for i in indices) and 1 not in indices:
+790 +         if not indices or (any(i not in {0, 1, 2} for i in indices) and 1 not in indices):
+791 |             one_way = None
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests/unit/venues/test_venue_keys.py:820:101
+    |
+818 |         ("1", "2", "3", "4", "9", None), ("net_mode", "long_short_mode", "x", None), ISO_MODES, TRI
+819 |     ):
+820 |         check = okx_account_modes(okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked)
+    |                                                                                                     ^^^^^^^^^^^^^
+821 |         one_way = {"net_mode": True, "long_short_mode": False}.get(pos or "")
+822 |         single = {"1": False, "2": True, "3": False, "4": False}.get(level or "")
+    |
+
+Found 35 errors.
+[*] 2 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+    --> src/trader/config/keys.py:2098:21
+     |
+2097 | # the alias check is no longer complete; a confirmation needs two reads and a gap of a second).
+     - _MAP_LABEL: Final = "proposed default, not financial advice, to be calibrated (multi-venue task MV2)"
+2098 + _MAP_LABEL: Final = (
+2099 +     "proposed default, not financial advice, to be calibrated (multi-venue task MV2)"
+2100 + )
+2101 | MAP_PRICE_DEV_MAX: Final = Decimal("0.5")
+     |
+
+unformatted: File would be reformatted
+   --> src/trader_domain/binance_keys.py:141:24
+    |
+140 | _FUNDS_FLAGS: Final = frozenset({_WITHDRAWALS, _INTERNAL_TRANSFER, _UNIVERSAL_TRANSFER})
+    - _OTHER_FLAGS: Final = (_SPOT_AND_MARGIN, _MARGIN, _PORTFOLIO_MARGIN, _VANILLA_OPTIONS, _FIX_API_TRADE)
+141 + _OTHER_FLAGS: Final = (
+142 +     _SPOT_AND_MARGIN,
+143 +     _MARGIN,
+144 +     _PORTFOLIO_MARGIN,
+145 +     _VANILLA_OPTIONS,
+146 +     _FIX_API_TRADE,
+147 + )
+148 |
+149 |
+    - def _stances(*, held: _Stance, futures: _Stance, other: _Stance) -> MappingProxyType[_Flag, _Stance]:
+150 + def _stances(
+151 +     *, held: _Stance, futures: _Stance, other: _Stance
+152 + ) -> MappingProxyType[_Flag, _Stance]:
+153 |     """The stance of every flag under one model; the first three never change (M 56, INV-15)."""
+--------------------------------------------------------------------------------
+215 |         return None
+    -     reason = KeyReason.PERMISSION_UNDECIDED if stance is _Stance.UNDECIDED else (
+    -         KeyReason.PERMISSION_HELD
+216 +     reason = (
+217 +         KeyReason.PERMISSION_UNDECIDED
+218 +         if stance is _Stance.UNDECIDED
+219 +         else (KeyReason.PERMISSION_HELD)
+220 |     )
+--------------------------------------------------------------------------------
+249 |     model_warning = (
+    -         [
+    -             finding(
+    -                 KeyReason.SINGLE_KEY_MODEL, KeyVerdict.WARN, FindingScope.KEY, key_model.value
+    -             )
+    -         ]
+250 +         [finding(KeyReason.SINGLE_KEY_MODEL, KeyVerdict.WARN, FindingScope.KEY, key_model.value)]
+251 |         if key_model.is_single_key
+    |
+
+unformatted: File would be reformatted
+   --> src/trader_domain/coin_map.py:495:27
+    |
+494 |     to the second), compared exactly: |m x M' - m' x M| <= dev x m' x M."""
+    -     gap = _EXACT.subtract(_EXACT.multiply(mark, other_multiplier), _EXACT.multiply(other, multiplier))
+495 +     gap = _EXACT.subtract(
+496 +         _EXACT.multiply(mark, other_multiplier), _EXACT.multiply(other, multiplier)
+497 +     )
+498 |     bound = _EXACT.multiply(_EXACT.multiply(dev, other), multiplier)
+    |
+
+unformatted: File would be reformatted
+   --> src/trader_domain/venue_keys.py:444:22
+    |
+443 |     if value == _BYBIT_READ_ONLY:
+    -         found.append(finding(KeyReason.READ_ONLY_KEY, KeyVerdict.FAIL, FindingScope.KEY, "readOnly"))
+444 +         found.append(
+445 +             finding(KeyReason.READ_ONLY_KEY, KeyVerdict.FAIL, FindingScope.KEY, "readOnly")
+446 +         )
+447 |         return True
+--------------------------------------------------------------------------------
+499 |     if expires is not None and expires <= facts.as_of_ms:
+    -         found.append(
+    -             finding(KeyReason.KEY_EXPIRED, KeyVerdict.FAIL, FindingScope.KEY, "expiredAt")
+    -         )
+500 +         found.append(finding(KeyReason.KEY_EXPIRED, KeyVerdict.FAIL, FindingScope.KEY, "expiredAt"))
+501 |     return KeyPermissions.of_findings(
+    |
+
+unformatted: File would be reformatted
+   --> tests/unit/venues/test_coin_map.py:494:13
+    |
+493 |     reads = two_reads(pump_marks())
+    -     assert [(c.coin, c.other_coin, c.power) for c in alias_candidates(pump_rows(), reads, POLICY)] == [
+    -         ("PUMPFUN", "PUMP", 0)
+    -     ]
+494 +     assert [
+495 +         (c.coin, c.other_coin, c.power) for c in alias_candidates(pump_rows(), reads, POLICY)
+496 +     ] == [("PUMPFUN", "PUMP", 0)]
+497 |     cmap = build(pump_rows(), reads, bars)
+--------------------------------------------------------------------------------
+512 |     other = walk(99, "0.0045873")
+    -     cmap = build(pump_rows(), two_reads(pump_marks()), [series(PUMP, PUMP_WALK), series(PUMPFUN, other)])
+513 +     cmap = build(
+514 +         pump_rows(), two_reads(pump_marks()), [series(PUMP, PUMP_WALK), series(PUMPFUN, other)]
+515 +     )
+516 |     assert state(cmap, BYBIT, "PUMPFUNUSDT") == (MatchState.MATCHED, MatchReason.REFERENCE)
+--------------------------------------------------------------------------------
+775 | ) -> None:
+    -     exact = abs(Fraction(mark) / own - Fraction(other) / ref) <= Fraction(dev) * Fraction(other) / ref
+776 +     exact = (
+777 +         abs(Fraction(mark) / own - Fraction(other) / ref) <= Fraction(dev) * Fraction(other) / ref
+778 +     )
+779 |     assert coin_map._same_price(mark, own, other, ref, dev) is exact
+--------------------------------------------------------------------------------
+788 |     powers = [
+    -         k for k in range(-60, 61) if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k
+789 +         k
+790 +         for k in range(-60, 61)
+791 +         if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k
+792 |     ]
+--------------------------------------------------------------------------------
+829 | @given(
+    -     data=st.lists(
+    -         st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24
+    -     ),
+830 +     data=st.lists(st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24),
+831 |     t=st.sampled_from((Decimal("0.95"), Decimal("0.5"), Decimal("0.999"), Decimal(1))),
+    |
+
+unformatted: File would be reformatted
+   --> tests/unit/venues/test_venue_keys.py:553:26
+    |
+552 | def test_m2_4_a_bybit_transfer_permission_is_a_funds_fail() -> None:
+    -     judged = judge_bybit(bybit_facts(permissions=bybit_groups("contract", ("AccountTransfer",), "none")))
+553 +     judged = judge_bybit(
+554 +         bybit_facts(permissions=bybit_groups("contract", ("AccountTransfer",), "none"))
+555 +     )
+556 |     assert judged.verdict is FAIL
+--------------------------------------------------------------------------------
+680 |         judged = judge_okx(
+    -             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role)
+681 +             okx_facts(
+682 +                 acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role
+683 +             )
+684 |         )
+--------------------------------------------------------------------------------
+823 |     ):
+    -         check = okx_account_modes(okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked)
+824 +         check = okx_account_modes(
+825 +             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked
+826 +         )
+827 |         one_way = {"net_mode": True, "long_short_mode": False}.get(pos or "")
+    |
+
+6 files would be reformatted, 578 files already formatted
+===== mypy: mypy --strict
+src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]
+src/trader/admin/vault/console.py:79: error: Name "msvcrt" is not defined  [name-defined]
+src/trader_domain/coin_map.py:378: error: Left operand of "or" is always false  [redundant-expr]
+src/trader_domain/coin_map.py:380: error: Left operand of "or" is always false  [redundant-expr]
+src/trader_domain/coin_map.py:382: error: Left operand of "or" is always false  [redundant-expr]
+src/trader_domain/coin_map.py:481: error: Left operand of "or" is always false  [redundant-expr]
+src/trader_domain/coin_map.py:630: error: Left operand of "or" is always false  [redundant-expr]
+src/trader_domain/coin_map.py:639: error: Left operand of "or" is always false  [redundant-expr]
+src/trader_domain/coin_map.py:650: error: Left operand of "or" is always false  [redundant-expr]
+src/trader_domain/coin_map.py:931: error: Statement is unreachable  [unreachable]
+tests/unit/venues/test_coin_map.py:277: error: Invalid index type "tuple[str | None, bool]" for "dict[tuple[str, bool], VenueId]"; expected type "tuple[str, bool]"  [index]
+tests/unit/venues/test_coin_map.py:706: error: Argument 14 to "ContractRecord" has incompatible type "**dict[str, Decimal]"; expected "int | None"  [arg-type]
+tests/unit/venues/test_coin_map.py:912: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]
+tests/unit/vault/test_windows_real.py:23: note: Error code "unreachable" not covered by "type: ignore[import-untyped]" comment
+tests/unit/vault/test_windows_real.py:67: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/vault/test_windows_real.py:189: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/vault/test_windows_real.py:211: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/venues/test_venue_keys.py:249: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/venues/test_venue_keys.py:310: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/venues/test_venue_keys.py:326: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/venues/test_venue_keys.py:344: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/venues/test_venue_keys.py:346: error: Unused "type: ignore" comment  [unused-ignore]
+tests/unit/venues/test_venue_keys.py:349: error: Unused "type: ignore" comment  [unused-ignore]
+Found 23 errors in 5 files (checked 571 source files)
+===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 250 files, 1523 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: only the admin package may reach the Credential Manager KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+AR-P-04: the risk engine imports no other core package and no satellite KEPT
+AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+AR-MV: the three venue adapters do not import each other KEPT
+
+Contracts: 17 kept, 0 broken.
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:34:45.382734+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 191440, "steps": {"snapshot": {"exit": 0, "seconds": 7.5, "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}", "files": 719, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "ruff-check": {"exit": 1, "seconds": 0.1, "tail": "    |\n677 |     ):\n678 |         judged = judge_okx(\n679 |             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role)\n    |                                                                                                     ^^\n680 |         )\n681 |         expected = okx_account_expected(level, pos, iso, kind, role)\n    |\n\nparenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear\n   --> tests/unit/venues/test_venue_keys.py:790:27\n    |\n788 |             trading_locked=locked,\n789 |         )\n790 |         if not indices or any(i not in {0, 1, 2} for i in indices) and 1 not in indices:\n    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n791 |             one_way = None\n792 |         elif any(i in {1, 2} for i in indices):\n    |\nhelp: Parenthesize the `and` subexpression\n    |\n789 |         )\n    -         if not indices or any(i not in {0, 1, 2} for i in indices) and 1 not in indices:\n790 +         if not indices or (any(i not in {0, 1, 2} for i in indices) and 1 not in indices):\n791 |             one_way = None\n    |\n\nline-too-long: Line too long (113 > 100)\n   --> tests/unit/venues/test_venue_keys.py:820:101\n    |\n818 |         (\"1\", \"2\", \"3\", \"4\", \"9\", None), (\"net_mode\", \"long_short_mode\", \"x\", None), ISO_MODES, TRI\n819 |     ):\n820 |         check = okx_account_modes(okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked)\n    |                                                                                                     ^^^^^^^^^^^^^\n821 |         one_way = {\"net_mode\": True, \"long_short_mode\": False}.get(pos or \"\")\n822 |         single = {\"1\": False, \"2\": True, \"3\": False, \"4\": False}.get(level or \"\")\n    |\n\nFound 35 errors.\n[*] 2 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option)."}, "ruff-format": {"exit": 1, "seconds": 0.1, "tail": "    -         k for k in range(-60, 61) if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k\n789 +         k\n790 +         for k in range(-60, 61)\n791 +         if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k\n792 |     ]\n--------------------------------------------------------------------------------\n829 | @given(\n    -     data=st.lists(\n    -         st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24\n    -     ),\n830 +     data=st.lists(st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24),\n831 |     t=st.sampled_from((Decimal(\"0.95\"), Decimal(\"0.5\"), Decimal(\"0.999\"), Decimal(1))),\n    |\n\nunformatted: File would be reformatted\n   --> tests/unit/venues/test_venue_keys.py:553:26\n    |\n552 | def test_m2_4_a_bybit_transfer_permission_is_a_funds_fail() -> None:\n    -     judged = judge_bybit(bybit_facts(permissions=bybit_groups(\"contract\", (\"AccountTransfer\",), \"none\")))\n553 +     judged = judge_bybit(\n554 +         bybit_facts(permissions=bybit_groups(\"contract\", (\"AccountTransfer\",), \"none\"))\n555 +     )\n556 |     assert judged.verdict is FAIL\n--------------------------------------------------------------------------------\n680 |         judged = judge_okx(\n    -             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role)\n681 +             okx_facts(\n682 +                 acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role\n683 +             )\n684 |         )\n--------------------------------------------------------------------------------\n823 |     ):\n    -         check = okx_account_modes(okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked)\n824 +         check = okx_account_modes(\n825 +             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked\n826 +         )\n827 |         one_way = {\"net_mode\": True, \"long_short_mode\": False}.get(pos or \"\")\n    |\n\n6 files would be reformatted, 578 files already formatted"}, "mypy": {"exit": 1, "seconds": 4.1, "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\nsrc/trader_domain/coin_map.py:378: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:380: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:382: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:481: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:630: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:639: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:650: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:931: error: Statement is unreachable  [unreachable]\ntests/unit/venues/test_coin_map.py:277: error: Invalid index type \"tuple[str | None, bool]\" for \"dict[tuple[str, bool], VenueId]\"; expected type \"tuple[str, bool]\"  [index]\ntests/unit/venues/test_coin_map.py:706: error: Argument 14 to \"ContractRecord\" has incompatible type \"**dict[str, Decimal]\"; expected \"int | None\"  [arg-type]\ntests/unit/venues/test_coin_map.py:912: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:249: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:310: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:326: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:344: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:346: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:349: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 23 errors in 5 files (checked 571 source files)", "errors": [{"file": "src/trader/admin/vault/console.py", "line": 78, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "src/trader/admin/vault/console.py", "line": 79, "code": "name-defined", "message": "Name \"msvcrt\" is not defined"}, {"file": "src/trader_domain/coin_map.py", "line": 378, "code": "redundant-expr", "message": "Left operand of \"or\" is always false"}, {"file": "src/trader_domain/coin_map.py", "line": 380, "code": "redundant-expr", "message": "Left operand of \"or\" is always false"}, {"file": "src/trader_domain/coin_map.py", "line": 382, "code": "redundant-expr", "message": "Left operand of \"or\" is always false"}, {"file": "src/trader_domain/coin_map.py", "line": 481, "code": "redundant-expr", "message": "Left operand of \"or\" is always false"}, {"file": "src/trader_domain/coin_map.py", "line": 630, "code": "redundant-expr", "message": "Left operand of \"or\" is always false"}, {"file": "src/trader_domain/coin_map.py", "line": 639, "code": "redundant-expr", "message": "Left operand of \"or\" is always false"}, {"file": "src/trader_domain/coin_map.py", "line": 650, "code": "redundant-expr", "message": "Left operand of \"or\" is always false"}, {"file": "src/trader_domain/coin_map.py", "line": 931, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "tests/unit/venues/test_coin_map.py", "line": 277, "code": "index", "message": "Invalid index type \"tuple[str | None, bool]\" for \"dict[tuple[str, bool], VenueId]\"; expected type \"tuple[str, bool]\""}, {"file": "tests/unit/venues/test_coin_map.py", "line": 706, "code": "arg-type", "message": "Argument 14 to \"ContractRecord\" has incompatible type \"**dict[str, Decimal]\"; expected \"int | None\""}, {"file": "tests/unit/venues/test_coin_map.py", "line": 912, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 23, "code": "unreachable", "message": "Statement is unreachable"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 67, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 189, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/vault/test_windows_real.py", "line": 211, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/venues/test_venue_keys.py", "line": 249, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/venues/test_venue_keys.py", "line": 310, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/venues/test_venue_keys.py", "line": 326, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/venues/test_venue_keys.py", "line": 344, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/venues/test_venue_keys.py", "line": 346, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}, {"file": "tests/unit/venues/test_venue_keys.py", "line": 349, "code": "unused-ignore", "message": "Unused \"type: ignore\" comment"}]}, "lint-imports": {"exit": 0, "seconds": 0.7, "tail": "\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 250 files, 1523 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the three venue adapters do not import each other KEPT\n\nContracts: 17 kept, 0 broken."}, "lock-verify": {"exit": 0, "seconds": 0.5, "tail": "lock files: OK"}}}

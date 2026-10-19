@@ -1,0 +1,251 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_registry.py::test_namespace_rows_equal_gl_2_14[promo.gate.vs_champion-H-NEVER]",
+  "failed: tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-set_promotion_policy]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-get_promotion_policy]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-set_promotion_policy]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-get_promotion_policy]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-set_promotion_policy]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-get_promotion_policy]",
+  "failed: tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-]",
+  "failed: tests/unit/config/test_registry.py::test_no_namespace_rule_offers_a_promotion_policy_tool",
+  "failed: tests/unit/config/test_registry.py::test_a_class_a_promotion_key_cannot_be_registered",
+  "failed: tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+  "failed: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[promo.]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[governor]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[analyst]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_a_human_row_sets_a_promotion_key",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start"
+ ],
+ "started_utc": "2026-10-15T19:04:45.319938+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79132,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 20,
+     "passed": 341
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_registry.py::test_namespace_rows_equal_gl_2_14[promo.gate.vs_champion-H-NEVER]",
+      "kind": "failed",
+      "fingerprint": "4e7e0b2b9ab59c65b3d07fe2394a7b4b9c5a56803469e1a003f6f41c65206810",
+      "lines": [
+       "E       AssertionError: assert (<KeyClass.A: 'A'>, <AiReach.WRITE: 'WRITE'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)",
+       "E",
+       "E         At index 0 diff: <KeyClass.A: 'A'> != <KeyClass.H: 'H'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <KeyClass.H: 'H'>,",
+       "E         ?               ^   ^",
+       "E         +     <KeyClass.A: 'A'>,",
+       "E         ?               ^   ^",
+       "E         -     <AiReach.NEVER: 'NEVER'>,",
+       "E         +     <AiReach.WRITE: 'WRITE'>,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only",
+      "kind": "failed",
+      "fingerprint": "4e7e0b2b9ab59c65b3d07fe2394a7b4b9c5a56803469e1a003f6f41c65206810",
+      "lines": [
+       "E       AssertionError: assert (<KeyClass.A: 'A'>, <AiReach.WRITE: 'WRITE'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)",
+       "E",
+       "E         At index 0 diff: <KeyClass.A: 'A'> != <KeyClass.H: 'H'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <KeyClass.H: 'H'>,",
+       "E         ?               ^   ^",
+       "E         +     <KeyClass.A: 'A'>,",
+       "E         ?               ^   ^",
+       "E         -     <AiReach.NEVER: 'NEVER'>,",
+       "E         +     <AiReach.WRITE: 'WRITE'>,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-set_promotion_policy]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-get_promotion_policy]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-set_promotion_policy]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-get_promotion_policy]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-set_promotion_policy]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-get_promotion_policy]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_no_namespace_rule_offers_a_promotion_policy_tool",
+      "kind": "failed",
+      "fingerprint": "ac29ee4fe9b177e73bcb805e43b580c5f85671b91e09de982a4370fc930e5760",
+      "lines": [
+       "E       AssertionError: assert not ({None, 'get_risk_limits', 'set_promotion_policy', 'set_risk_limits', 'get_strategy_report', 'get_playbook', 'set_active_universe', 'get_promotion_policy'} & {'set_promotion_policy', 'get_promotion_policy'})"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_a_class_a_promotion_key_cannot_be_registered",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+      "kind": "failed",
+      "fingerprint": "b8f3aaf4cc2f80315194509ef84af0a237b79969739d75b03fafe969b0f6b67a",
+      "lines": [
+       "E       AssertionError: assert 'promo.' in set()"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[promo.]",
+      "kind": "failed",
+      "fingerprint": "53bbdf63415537c7ff941c8d589515622dbca6cb2bcc0c897d3b027d3bdcbecc",
+      "lines": [
+       "E       AssertionError: promo.*: class differs",
+       "E       assert 'H' == 'A'",
+       "E",
+       "E         - A",
+       "E         + H"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[governor]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[analyst]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_a_human_row_sets_a_promotion_key",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start",
+      "kind": "failed",
+      "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617",
+      "lines": [
+       "E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

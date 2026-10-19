@@ -1,0 +1,91 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[{} Hope this helps.]",
+  "failed: tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[{}\\n{}]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_second_object_after_the_first_is_ambiguous_in_native_mode_too",
+  "failed: tests/unit/brain/test_output_properties.py::test_text_around_a_valid_answer_is_never_accepted"
+ ],
+ "started_utc": "2026-10-15T21:05:49.437708+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 85420,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.1,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 313
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[{} Hope this helps.]",
+      "kind": "failed",
+      "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[{}\\n{}]",
+      "kind": "failed",
+      "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_second_object_after_the_first_is_ambiguous_in_native_mode_too",
+      "kind": "failed",
+      "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_output_properties.py::test_text_around_a_valid_answer_is_never_accepted",
+      "kind": "failed",
+      "fingerprint": "818b57e3e2f5ca193718753229b94624d424de0c37488cc11f7ae0f4ff038bf6",
+      "lines": [
+       "E           assert False",
+       "E            +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='6",
+       "E           Failing explicit example: test_text_around_a_valid_answer_is_never_accepted(",
+       "E               schema_id='brain.decision.v1',",
+       "E               before='',",
+       "E               after='\\nThanks!',",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

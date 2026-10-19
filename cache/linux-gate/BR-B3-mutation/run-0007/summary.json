@@ -1,0 +1,65 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_targets.py::test_the_frozen_reference_is_used_not_the_bar",
+  "failed: tests/unit/brain/test_targets.py::test_a_frozen_reference_sets_the_market_fill"
+ ],
+ "started_utc": "2026-10-15T22:17:56.604545+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 83
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_targets.py::test_the_frozen_reference_is_used_not_the_bar",
+      "kind": "failed",
+      "fingerprint": "9a0fd6e3916dc7231e4fbdf10ea24991520fb7e47e947db52e6a7d76823bcdfa",
+      "lines": [
+       "E       AssertionError: assert Decimal('103') == Decimal('50')",
+       "E        +  where Decimal('103') = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.131709345'), p_ref=Decimal('103'), p_end=Decimal('117.5'), ref_open_ms=1792000980000, end_ms=1792001880000, ready_ms=1792002000000).p_ref",
+       "E        +  and   Decimal('50') = Decimal(50)"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_targets.py::test_a_frozen_reference_sets_the_market_fill",
+      "kind": "failed",
+      "fingerprint": "c63df6616d9115c397e0ceadaf68357441d2cfa4e32fbbfd93076d614ebb0325",
+      "lines": [
+       "E       AssertionError: assert Decimal('100') == Decimal('100.5')",
+       "E        +  where Decimal('100') = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000860000, fill_price=Decimal('100'), exit_open_ms=1792000920000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=Decimal('0.500000000'), ",
+       "E        +  and   Decimal('100.5') = Decimal('100.5')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+.F..........................................................F........... [ 27%]
+........................................................................ [ 54%]
+....................................F................................... [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_________________ test_golden_canonical_bytes_of_a_mixed_value _________________
+
+    def test_golden_canonical_bytes_of_a_mixed_value() -> None:
+>       assert canonical_bytes(MIXED) == MIXED_BYTES
+E       assert b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\xc3\xa9":"\xce\xa9\xe2\x82\xac\xf0\x9f\x98\x80"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":["1.5","0","100","0.000123","-12.5"]}' == b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\\u00e9":"\\u03a9\\u20ac\\ud83d\\ude00"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":["1.5","0","100","0.000123","-12.5"]}'
+E         
+E         At index 42 diff: b'\xc3' != b'\\'
+E         
+E         Full diff:
+E         - (b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\\u00e9":"\\u03a9\\u20ac\\ud83'
+E         ?                                                ^^^^      ^^^    ^ ^  ------
+E         + (b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\xc3\xa9":"\xce\xa9\xe2\x82\xac'
+E         ?                                               +++ ^^     +++ ^   +++ ^^ ^^
+E         -  b'd\\ude00"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":["1.5","0'
+E         ?    -  ^^^^                                                           ---------
+E         +  b'\xf0\x9f\x98\x80"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":'
+E         ?     +++ ^^^^^^^^^^
+E         -  b'","100","0.000123","-12.5"]}')
+E         +  b'["1.5","0","100","0.000123","-12.5"]}')
+E         ?    +++++++++
+
+tests/unit/brain/test_ids.py:143: AssertionError
+___________ test_loads_strict_reads_back_what_canonical_bytes_wrote ____________
+
+    def test_loads_strict_reads_back_what_canonical_bytes_wrote() -> None:
+        parsed = loads_strict(MIXED_BYTES)
+>       assert canonical_bytes(parsed) == MIXED_BYTES
+E       assert b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\xc3\xa9":"\xce\xa9\xe2\x82\xac\xf0\x9f\x98\x80"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":["1.5","0","100","0.000123","-12.5"]}' == b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\\u00e9":"\\u03a9\\u20ac\\ud83d\\ude00"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":["1.5","0","100","0.000123","-12.5"]}'
+E         
+E         At index 42 diff: b'\xc3' != b'\\'
+E         
+E         Full diff:
+E         - (b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\\u00e9":"\\u03a9\\u20ac\\ud83'
+E         ?                                                ^^^^      ^^^    ^ ^  ------
+E         + (b'{"a":{"b":null,"c":true,"d":-7,"f":false,"\xc3\xa9":"\xce\xa9\xe2\x82\xac'
+E         ?                                               +++ ^^     +++ ^   +++ ^^ ^^
+E         -  b'd\\ude00"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":["1.5","0'
+E         ?    -  ^^^^                                                           ---------
+E         +  b'\xf0\x9f\x98\x80"},"m":["BULL","agy_cli"],"q":"\\"\\\\\\n\\t\\u0001/","z":'
+E         ?     +++ ^^^^^^^^^^
+E         -  b'","100","0.000123","-12.5"]}')
+E         +  b'["1.5","0","100","0.000123","-12.5"]}')
+E         ?    +++++++++
+
+tests/unit/brain/test_ids.py:297: AssertionError
+____________ test_a_request_holding_raw_utf8_text_is_not_canonical _____________
+
+    def test_a_request_holding_raw_utf8_text_is_not_canonical() -> None:
+        message = call_request(user_text="price " + chr(0xE9) + chr(0x20AC))
+        payload = payload_of(LinkVerb.CALL_REQUEST, message)
+        escaped = b"price " + chr(0x5C).encode() + b"u00e9" + chr(0x5C).encode() + b"u20ac"
+>       assert escaped in payload
+E       assert b'price \\u00e9\\u20ac' in b'{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cycle_id":"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC","deadline_utc_ns":1792000970000000000,"model_id":"claude-sonnet-4-5","output_schema_id":"brain.forecast.v1","pack_ref":"pk_4862f447f2c7f272","pack_sha256":"4862f447f2c7f272fa2f4aaf89dadb3b1ac09105bd5864f8d1a0c9452bb0a226","purpose":"DECISION","request_id":"req_377HSCQFRBTABCTFQJX6FS2XXT","role":"FORECASTER","system_text":"You are a forecaster.","user_text":"price \xc3\xa9\xe2\x82\xac"},"v":1,"verb":"call.request"}'
+
+tests/unit/brain/test_wire.py:656: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value
+FAILED tests/unit/brain/test_ids.py::test_loads_strict_reads_back_what_canonical_bytes_wrote
+FAILED tests/unit/brain/test_wire.py::test_a_request_holding_raw_utf8_text_is_not_canonical
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:54:54.828037+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77336, "steps": {"snapshot": {"exit": 0, "seconds": 5.3, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 263}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value", "kind": "failed", "fingerprint": "444a4920d4ba5dc467654c3592106f4e3027db19be2a0843ef893d5842b7ed9a", "lines": ["E       assert b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\xc3\\xa9\":\"\\xce\\xa9\\xe2\\x82\\xac\\xf0\\x9f\\x98\\x80\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}' == b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}'", "E", "E         At index 42 diff: b'\\xc3' != b'\\\\'", "E", "E         Full diff:", "E         - (b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83'", "E         ?                                                ^^^^      ^^^    ^ ^  ------", "E         + (b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\xc3\\xa9\":\"\\xce\\xa9\\xe2\\x82\\xac'", "E         ?                                               +++ ^^     +++ ^   +++ ^^ ^^", "E         -  b'd\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0'", "E         ?    -  ^^^^                                                           ---------", "E         +  b'\\xf0\\x9f\\x98\\x80\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":'", "E         ?     +++ ^^^^^^^^^^", "E         -  b'\",\"100\",\"0.000123\",\"-12.5\"]}')", "E         +  b'[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}')", "E         ?    +++++++++"]}, {"id": "tests/unit/brain/test_ids.py::test_loads_strict_reads_back_what_canonical_bytes_wrote", "kind": "failed", "fingerprint": "444a4920d4ba5dc467654c3592106f4e3027db19be2a0843ef893d5842b7ed9a", "lines": ["E       assert b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\xc3\\xa9\":\"\\xce\\xa9\\xe2\\x82\\xac\\xf0\\x9f\\x98\\x80\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}' == b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}'", "E", "E         At index 42 diff: b'\\xc3' != b'\\\\'", "E", "E         Full diff:", "E         - (b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83'", "E         ?                                                ^^^^      ^^^    ^ ^  ------", "E         + (b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\xc3\\xa9\":\"\\xce\\xa9\\xe2\\x82\\xac'", "E         ?                                               +++ ^^     +++ ^   +++ ^^ ^^", "E         -  b'd\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0'", "E         ?    -  ^^^^                                                           ---------", "E         +  b'\\xf0\\x9f\\x98\\x80\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":'", "E         ?     +++ ^^^^^^^^^^", "E         -  b'\",\"100\",\"0.000123\",\"-12.5\"]}')", "E         +  b'[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}')", "E         ?    +++++++++"]}, {"id": "tests/unit/brain/test_wire.py::test_a_request_holding_raw_utf8_text_is_not_canonical", "kind": "failed", "fingerprint": "56387fff4014923c523a4f9c74cb2bd7cc6e764299b411f2ed6f0048014f8275", "lines": ["E       assert b'price \\\\u00e9\\\\u20ac' in b'{\"body\":{\"account_id\":\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\",\"cycle_id\":\"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC\",\"deadline_utc_ns\":1792000970000000000,\"model_id\":\"claude-sonnet-4-5\",\"output_schema_id\":\"brain.forecast.v1\",\"pack_ref\":\"pk_4862f447f2c7f272\",\"pack_sha256\":\"4862f447f2c7f272fa2f4aaf89dadb3b1ac09105bd5864f8d1a0c9452bb0a226\",\"purpose\":\"DECISION\",\"request_id\":\""]}], "skips": {}}}}}

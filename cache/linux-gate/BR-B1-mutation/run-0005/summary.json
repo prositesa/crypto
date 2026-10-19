@@ -1,0 +1,203 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_content_id_is_the_glossary_formula",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[decision]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[label]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[request]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_of_a_decision_label_and_a_repaired_critique",
+  "failed: tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+  "failed: tests/unit/brain/test_ids.py::test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness[canonical_json.py]",
+  "failed: tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel"
+ ],
+ "started_utc": "2026-10-15T19:53:31.666148+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77620,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 255
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_content_id_is_the_glossary_formula",
+      "kind": "failed",
+      "fingerprint": "00f22fdfc850cf9e6a5c6c4c8a2ba5b88f257578380ad9f00dc6644c13971577",
+      "lines": [
+       "E       AssertionError: assert 'opp_JTH6ZE8Z1Z6WH114V97ZCDAVXH' == 'opp_5HSGRBVMCT08Q3HSA72QY51CA8'",
+       "E",
+       "E         - opp_5HSGRBVMCT08Q3HSA72QY51CA8",
+       "E         + opp_JTH6ZE8Z1Z6WH114V97ZCDAVXH"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]",
+      "kind": "failed",
+      "fingerprint": "2b51b68bb026bb7e6367a1848f543d45e2586061bfe1246711fa6c099fc594bc",
+      "lines": [
+       "E       AssertionError: cycle",
+       "E       assert 'cyc_F7BN5JP3XEB4GDDYFEH3E8KTJ5' == 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'",
+       "E",
+       "E         - cyc_FKMEK42F3KGJT9RWC5GW9T5YKC",
+       "E         + cyc_F7BN5JP3XEB4GDDYFEH3E8KTJ5"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+      "kind": "failed",
+      "fingerprint": "495a49a285a51a6f99958e1b757e8b3fcb0736ce8231a200074b5a52e3fa7155",
+      "lines": [
+       "E       AssertionError: episode",
+       "E       assert 'epi_E98NQ1QFBDRJA3F1B22JJ61BKS' == 'epi_H8VRBKF5JR2QNYK66EA7K6PJ5P'",
+       "E",
+       "E         - epi_H8VRBKF5JR2QNYK66EA7K6PJ5P",
+       "E         + epi_E98NQ1QFBDRJA3F1B22JJ61BKS"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[decision]",
+      "kind": "failed",
+      "fingerprint": "ecddb1e3e52f4020698e2f5a4e67df0c17ef2a59e501416b814c0da7777ad86b",
+      "lines": [
+       "E       AssertionError: decision",
+       "E       assert 'dec_KYKWVMKGA6Z2XVVM6629WBHWQD' == 'dec_T0N4VA5DTE7D24TMH8F032NM30'",
+       "E",
+       "E         - dec_T0N4VA5DTE7D24TMH8F032NM30",
+       "E         + dec_KYKWVMKGA6Z2XVVM6629WBHWQD"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+      "kind": "failed",
+      "fingerprint": "9b8cfe3e1eb412c14056776f25f09aa952495e2b518b2fdcbc7c9f882d43844d",
+      "lines": [
+       "E       AssertionError: prediction",
+       "E       assert 'prd_5HRGJEQCV0C0WA2RK4T5PT0A9B' == 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'",
+       "E",
+       "E         - prd_SS7PCGE464EQEGR0GPCYJWJS7T",
+       "E         + prd_5HRGJEQCV0C0WA2RK4T5PT0A9B"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[label]",
+      "kind": "failed",
+      "fingerprint": "ea574ece5d1033ae50a0176e70d929e9621f9deb6f94b42591a32bb080dca327",
+      "lines": [
+       "E       AssertionError: label",
+       "E       assert 'lbl_JGT0N94KP1WFVW75VKDHHFC4ZK' == 'lbl_ZNR2S8VWT5ANQCAVJRDV5FM7BE'",
+       "E",
+       "E         - lbl_ZNR2S8VWT5ANQCAVJRDV5FM7BE",
+       "E         + lbl_JGT0N94KP1WFVW75VKDHHFC4ZK"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[request]",
+      "kind": "failed",
+      "fingerprint": "f94f113b9e69846f83a289dac558a53158d9b37bdfac34951db1799176c86bc3",
+      "lines": [
+       "E       AssertionError: request",
+       "E       assert 'req_STY3A473KQZM0122VNY61E55TF' == 'req_377HSCQFRBTABCTFQJX6FS2XXT'",
+       "E",
+       "E         - req_377HSCQFRBTABCTFQJX6FS2XXT",
+       "E         + req_STY3A473KQZM0122VNY61E55TF"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_of_a_decision_label_and_a_repaired_critique",
+      "kind": "failed",
+      "fingerprint": "d32fde32abacf7f4a224c97172a85135b96cf41c5bbf26b37a20b27aded21b48",
+      "lines": [
+       "E       AssertionError: assert 'lbl_54ECHT5FZAF8D6H6NZYS1BMPS8' == 'lbl_XZGFJ8QK0TKQ97WFV0KZ5XH7FS'",
+       "E",
+       "E         - lbl_XZGFJ8QK0TKQ97WFV0KZ5XH7FS",
+       "E         + lbl_54ECHT5FZAF8D6H6NZYS1BMPS8"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "522f30b856ec08510577d02fc089f0a9d2d4af915559a7561960bb3f811b0a68",
+      "lines": [
+       "E       AssertionError: assert ['cyc_JGP4QBW9X0KS7V2H817RKX55KC', 'epi_6RMYV1Q9BZAM2SMYE2VJ9RBBDW', 'dec_PRYVG2QWMMWPBE2C719A49F94V', 'prd_B3RD5N5BSBETX69JNK5YRP3Y4Z', 'req_2YKNJSGCRBWAHJE0B8J23Z5NXV', '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e352",
+       "E",
+       "E         At index 0 diff: 'cyc_JGP4QBW9X0KS7V2H817RKX55KC' != 'cyc_PNN7ED2184ATFV4AXSN4EJZBEJ'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         -     'cyc_PNN7ED2184ATFV4AXSN4EJZBEJ',",
+       "E         -     'epi_Z0MZ5X5HDQBDTMBQFTRFEPP53F',",
+       "E         -     'dec_H2G8P8P4RCPYJX58XSB9GPRBBE',",
+       "E         -     'prd_TVQZCVYMNGFAGWW7BQXBYV2E06',",
+       "E         -     'req_56K5PMRYXZ7DPKX4Q4NK97J1TB',",
+       "E         +     'cyc_JGP4QBW9X0KS7V2H817RKX55KC',",
+       "E         +     'epi_6RMYV1Q9BZAM2SMYE2VJ9RBBDW',",
+       "E         +     'dec_PRYVG2QWMMWPBE2C719A49F94V',",
+       "E         +     'prd_B3RD5N5BSBETX69JNK5YRP3Y4Z',",
+       "E         +     'req_2YKNJSGCRBWAHJE0B8J23Z5NXV',",
+       "E               '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e35227d',",
+       "E         -     '000000537b22626f6479223a7b22726571756573745f6964223a227265715f4d50313037304e4a464b534835344e4e56445739444d37453557227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d',",
+       "E         ?                                                                     ^ ^     ^ ^ ^ ------  -     ^   ^^^ ^^^^^^^^^^^^^^^",
+       "E         +     '000000537b22626f6479223a7b22726571756573745f6964223a227265715f41435643314e4b52345958303541384d4343594d3544324e5952227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d',",
+       "E         ?                                                                     ^^^ ^^^  ++++++++++++   ^^^ ^ ^     +++ +  ^^   ^ ^",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness[canonical_json.py]",
+      "kind": "failed",
+      "fingerprint": "98e9609c2a47857333d8c09b35c60d06efc4a87e135408e8eec791e905e03976",
+      "lines": [
+       "E       AssertionError: canonical_json.py",
+       "E       assert not ({'uuid', 'decimal', 'typing', 'hashlib', 'itertools', 'trader_domain', 're', 'collections', 'json'} & frozenset({'threading', 'io', 'logging', 'subprocess', 'ssl', 'socket', 'os', 'trader', 'secrets', 'uuid', 'random', 'datetime', 'pathlib', 'shutil', 'tempfile', 'time', 'asyncio'}))"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel",
+      "kind": "failed",
+      "fingerprint": "360b3abe52c0fbadb69d81f2e184f6589782cea144e2bba18c7516eab412f1c7",
+      "lines": [
+       "E       assert b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_Y975E920W9S2FABP2EDJ9ECPAF\"},\"v\":1,\"verb\":\"call.cancel\"}' == b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_377HSCQFRBTABCTFQJX6FS2XXT\"},\"v\":1,\"verb\":\"call.cancel\"}'",
+       "E",
+       "E         At index 31 diff: b'Y' != b'3'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_377HSCQFRBTABCTFQJX6FS2XXT\"},\"v\":'",
+       "E         ?                                            ^ ^^ ^^ ---   ^ ----------",
+       "E         + (b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_Y975E920W9S2FABP2EDJ9ECPAF\"},\"v\":'",
+       "E         ?                                            ^^ ^^^^^^^ ^   +++++++ ^^",
+       "E            b'1,\"verb\":\"call.cancel\"}')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_calibration.py::test_labels_not_known_before_a_day_never_train_its_map"
+ ],
+ "started_utc": "2026-10-15T22:27:58.539181+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 74516,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 16
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_calibration.py::test_labels_not_known_before_a_day_never_train_its_map",
+      "kind": "failed",
+      "fingerprint": "132bce568c7fe85ea08847565929c7e952ac52e94c94a8849a48524d9a0af631",
+      "lines": [
+       "E       AssertionError: assert 240 == 0",
+       "E        +  where 240 = WalkForward(eval_rows=240, gain_nats=Decimal('0.311238671')).eval_rows",
+       "E        +    where WalkForward(eval_rows=240, gain_nats=Decimal('0.311238671')) = walk_forward([CalibrationRow(cycle_ms=1791936000000, symbol='BTCUSDT', resolved_ms=1793664000000, probs=(Fraction(9, 10), Fraction(1, 20), Fraction(1, 20)), outcome=<OutcomeClass.UP: 'UP'>), CalibrationRow(cycle_ms=1791938160000, symbol='BTCUSDT', resolved_ms=1793666160000, probs=(Fraction(9, 10), Fraction(1, 20), F"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

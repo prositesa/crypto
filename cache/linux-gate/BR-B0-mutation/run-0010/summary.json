@@ -1,0 +1,58 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_catalog.py::test_the_unavailable_sentence_is_byte_exact"
+ ],
+ "started_utc": "2026-10-15T19:06:52.270825+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73864,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.3,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 57
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_catalog.py::test_the_unavailable_sentence_is_byte_exact",
+      "kind": "failed",
+      "fingerprint": "be4c7900c55f916cd883397d02a0accb75627060bd443d991f27c9e12d58afdc",
+      "lines": [
+       "E       AssertionError: assert b'Subscription integration unavailable through an officially supported mechanism' == b'Subscription integration unavailable through an officially supported mechanism.'",
+       "E",
+       "E         Full diff:",
+       "E           (b'Subscription integration unavailable through an officially supported mechani'",
+       "E         -  b'sm.')",
+       "E         ?      -",
+       "E         +  b'sm')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

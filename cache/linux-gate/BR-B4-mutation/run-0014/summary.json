@@ -1,0 +1,181 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-16T00:00:57.894993+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 92512,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.5,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 171
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+      "kind": "failed",
+      "fingerprint": "5c46dc76e3fff1e1f1e05b55dbc63352469265c60492c5f2eab996dd7ef58a78",
+      "lines": [
+       "E       AssertionError: assert [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Fraction(5, 8)), (<ProviderId.AGY_CLI: 'agy_cli'>, Fraction(3, 8))] == [(<ProviderId.AGY_CLI: 'agy_cli'>, Fraction(3, 8)), (<ProviderId.CLAUDE_CLI: 'claude_cli'>, Fraction(5, 8))]",
+       "E",
+       "E         At index 0 diff: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, Fraction(5, 8)) != (<ProviderId.AGY_CLI: 'agy_cli'>, Fraction(3, 8))",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         +     (",
+       "E         +         <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E         +         Fraction(5, 8),",
+       "E         +     ),",
+       "E               (",
+       "E                   <ProviderId.AGY_CLI: 'agy_cli'>,",
+       "E                   Fraction(3, 8),",
+       "E               ),",
+       "E         -     (",
+       "E         -         <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E         -         Fraction(5, 8),",
+       "E         -     ),",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte",
+      "kind": "failed",
+      "fingerprint": "ccbb645b985c66eb90caff5a314a874a069286d21589ebbae3b822637ff58aad",
+      "lines": [
+       "E       assert b'{\"clim\":[\"0.3\",\"0.4\",\"0.3\"],\"clim_share\":\"0.25\",\"diversity\":\"NORMAL\",\"horizon_s\":3600,\"members\":[{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\":[\"model-claude_cli\"],\"probs\":[\"0.333333333\",\"0.333333333\",\"0.333333334\"],\"provider\":\"claude_cli\",\"weight\":\"0.2\"},{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\":[\"model-agy_cli\"],\"probs\":[\"0.333333333\",\"0.333333333\",\"0.333",
+       "E",
+       "E         At index 161 diff: b'c' != b'a'",
+       "E",
+       "E         Full diff:",
+       "E           (b'{\"clim\":[\"0.3\",\"0.4\",\"0.3\"],\"clim_share\":\"0.25\",\"diversity\":\"NORMAL\",\"horizo'",
+       "E            b'n_s\":3600,\"members\":[{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\"'",
+       "E         -  b':[\"model-agy_cli\"],\"probs\":[\"0.333333333\",\"0.333333333\",\"0.333333334\"],\"prov'",
+       "E         ?              ^^                                                             ---",
+       "E         +  b':[\"model-claude_cli\"],\"probs\":[\"0.333333333\",\"0.333333333\",\"0.333333334\"],\"p'",
+       "E         ?             ++ ^^^",
+       "E         -  b'ider\":\"agy_cli\",\"weight\":\"0.8\"},{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0'",
+       "E         ?            ^^                  ^                                         ------",
+       "E         +  b'rovider\":\"claude_cli\",\"weight\":\"0.2\"},{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRST'",
+       "E         ?    +++       ++ ^^^                  ^",
+       "E         -  b'\"],\"models\":[\"model-claude_cli\"],\"probs\":[\"0.333333333\",\"0.333333333\",\"0.333'",
+       "E         ?                        -- ^^^                                               ---",
+       "E         +  b'VWXYZ0\"],\"models\":[\"model-agy_cli\"],\"probs\":[\"0.333333333\",\"0.333333333\",\"0.'",
+       "E         ?    ++++++                     ^^",
+       "E         -  b'333334\"],\"provider\":\"claude_cli\",\"weight\":\"0.2\"}],\"ok_voters\":2,\"pack_ref\":\"'",
+       "E         ?                         -- ^^^                  ^",
+       "E         +  b'333333334\"],\"provider\":\"agy_cli\",\"weight\":\"0.8\"}],\"ok_voters\":2,\"pack_ref\":\"'",
+       "E         ?    +++                      ^^                  ^",
+       "E            b'pk_53feea3e51435492\",\"probs\":[\"0.325\",\"0.35\",\"0.325\"],\"quorum_met\":true,\"sch'",
+       "E            b'ema_id\":\"brain.pool.v1\",\"symbol\":\"BTCUSDT\",\"unweighted\":\"0\",\"w_clim\":\"0.25\"}')",
+       "E       Failing test case: test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte(",
+       "E           entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E              model_id='model-claude_cli',",
+       "E              calibration_a=Decimal('1')),",
+       "E             symbol='BTCUSDT',",
+       "E             horizon_s=3600,",
+       "E             pack_ref='pk_53feea3e51435492',",
+       "E             status=<ForecastStatus.ABSTAIN: 'ABSTAIN'>,",
+       "E             probs=None),",
+       "E            PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E              model_id='model-claude_cli',",
+       "E              calibration_a=Decimal('1')),",
+       "E             symbol='BTCUSDT',",
+       "E             horizon_s=3600,",
+       "E             pack_ref='pk_53feea3e51435492',",
+       "E             status=<ForecastStatus.FORECAST: 'FORECAST'>,",
+       "E             probs=probs(*(1, 1, 1))),",
+       "E            PoolForecast(voter=Voter(provider=<ProviderId.AGY_CLI: 'agy_cli'>,",
+       "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E              model_id='model-agy_cli',",
+       "E              calibration_a=Decimal('1')),",
+       "E             symbol='BTCUSDT',",
+       "E             horizon_s=3600,",
+       "E             pack_ref='pk_53feea3e51435492',",
+       "E             status=<ForecastStatus.FORECAST: 'FORECAST'>,",
+       "E             probs=probs(*(1, 1, 1)))],",
+       "E           weights=dict(",
+       "E               [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.001')),",
+       "E                (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0.004'))],",
+       "E           ),",
+       "E           factor=Decimal('1'),",
+       "E       )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+      "kind": "failed",
+      "fingerprint": "aeb7639a995eadc115b0405908b914fbc7de864d8374ccb0ab4327ebe843ac24",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for PoolView",
+       "E         Value error, members are unique and sorted [type=value_error]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "8091c4b7c3c3ab621c8873de3810cfd6eff849e92ed1033df725c64d47a18ed0",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             print(digest())",
+       "E                   ~~~~~~^^",
+       "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in digest",
+       "E             parts, previous = lines_of(number, previous)",
+       "E                               ~~~~~~~~^^^^^^^^^^^^^^^^^^",
+       "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in lines_of",
+       "E             PoolRecord.of(result, cycle_id=CYCLE, at_utc_ns=AT_NS + number),",
+       "E             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E           File \"/work/src/trader_domain/brain_records.py\", line N, in of",
+       "E             view = PoolView.model_validate_json(canonical_bytes(result.view()))",
+       "E           File \"/opt/venv/lib/python3.14/site-packages/pydantic/main.py\", line N, in model_validate_json",
+       "E             return cls.__pydantic_validator__.validate_json(",
+       "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+       "E                 json_data, strict=strict, extra=extra, context=context, by_alias=by_alias, by_name=by_name",
+       "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E             )",
+       "E             ^",
+       "E         pydantic_core._pydantic_core.ValidationError: 1 validation error for PoolView",
+       "E           Value error, members are unique and sorted [type=value_error]",
+       "E             For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-s', '-P', '-c', '\\nfrom tests.unit.brain.ensemble_sets import digest\\nprint(digest())\\nprint(\"hash \" + str(hash(\"brain\")))\\n'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<string>\", line N, in <module>\\n    print(digest())\\n          ~~~~~~^^\\n  File \"/work/tests/unit/brain/ensemble_sets.py\", l"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

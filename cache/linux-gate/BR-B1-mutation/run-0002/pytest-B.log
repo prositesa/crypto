@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+.....................................................................F.. [ 54%]
+........................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_____ test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused ______
+
+    def test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused() -> None:
+        at_cap = _sized_request(MAX_FRAME_BYTES)
+        frame = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, at_cap))
+        assert len(frame) == FRAME_HEADER_BYTES + MAX_FRAME_BYTES
+        assert decode_frame(frame, accept=TO_RUNNER).body == at_cap
+    
+        over = _sized_request(MAX_FRAME_BYTES + 1)
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:457: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:52:49.535002+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75884, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 265}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

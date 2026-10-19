@@ -1,0 +1,43 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+......................................................................F. [ 81%]
+...............F..................................                       [100%]
+=================================== FAILURES ===================================
+_______ test_a_malformed_ok_result_is_refused[OK with a broken lockdown] _______
+
+changes = {'lockdown_ok': False}
+
+    @pytest.mark.parametrize(
+        "changes", [case[1] for case in _BAD_RESULTS], ids=[case[0] for case in _BAD_RESULTS]
+    )
+    def test_a_malformed_ok_result_is_refused(changes: dict[str, object]) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_wire.py:800: Failed
+_ test_a_malformed_abstain_result_is_refused[broken lockdown under another reason] _
+
+reason = <BrainReason.TIMEOUT: 'PROV.TIMEOUT'>, changes = {'lockdown_ok': False}
+
+    @pytest.mark.parametrize(
+        ("reason", "changes"),
+        [case[1:] for case in _BAD_ABSTAINS],
+        ids=[case[0] for case in _BAD_ABSTAINS],
+    )
+    def test_a_malformed_abstain_result_is_refused(
+        reason: BrainReason, changes: dict[str, object]
+    ) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_wire.py:826: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_a_malformed_ok_result_is_refused[OK with a broken lockdown]
+FAILED tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[broken lockdown under another reason]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:57:56.378792+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77228, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 264}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_a_malformed_ok_result_is_refused[OK with a broken lockdown]", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/brain/test_wire.py::test_a_malformed_abstain_result_is_refused[broken lockdown under another reason]", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}], "skips": {}}}}}

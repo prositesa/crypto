@@ -1,0 +1,116 @@
+{
+ "label": "BR-B5-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com/a then https://evil.example/b-HOST-evil.example]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[\\x1b]8;;https://evil.example/\\x1b\\\\https://accounts.google.com/\\x1b]8;;\\x1b\\\\-HOST-evil.example]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_check_login_url[https://accounts.google.com./x-HOST]"
+ ],
+ "started_utc": "2026-10-16T03:16:00.319509+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82492,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.6,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 462
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]",
+      "kind": "failed",
+      "fingerprint": "5876e12037ae699a7f073a50eda36ab2a2e8c8c978ff27bdcd608a38eee109e5",
+      "lines": [
+       "E       AssertionError: assert 'https://accounts.google.com.evil.example/o/oauth2' is None",
+       "E        +  where 'https://accounts.google.com.evil.example/o/oauth2' = LoginView(url='https://accounts.google.com.evil.example/o/oauth2', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example]",
+      "kind": "failed",
+      "fingerprint": "489464e0754ec48e05ef5b4d4ad4d338bbaabdc16ac0e9d178288f78ab9a83f9",
+      "lines": [
+       "E       AssertionError: assert 'https://evil.example/accounts.google.com' is None",
+       "E        +  where 'https://evil.example/accounts.google.com' = LoginView(url='https://evil.example/accounts.google.com', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]",
+      "kind": "failed",
+      "fingerprint": "7d147f3fff44be5dd18dcad59881fa695d680405f16113f151c3948880ee0020",
+      "lines": [
+       "E       AssertionError: assert 'https://sub.accounts.google.com/x' is None",
+       "E        +  where 'https://sub.accounts.google.com/x' = LoginView(url='https://sub.accounts.google.com/x', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com/a then https://evil.example/b-HOST-evil.example]",
+      "kind": "failed",
+      "fingerprint": "525338a537e4bd6215e82453ef96cd61f55ed99daa998fab3289976c849c4b22",
+      "lines": [
+       "E       AssertionError: assert 'https://accounts.google.com/a' is None",
+       "E        +  where 'https://accounts.google.com/a' = LoginView(url='https://accounts.google.com/a', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[\\x1b]8;;https://evil.example/\\x1b\\\\https://accounts.google.com/\\x1b]8;;\\x1b\\\\-HOST-evil.example]",
+      "kind": "failed",
+      "fingerprint": "33146461373d644bfece382df4ff070d7d28cf6d45ecd40d83ecd6f59c2f5c64",
+      "lines": [
+       "E       AssertionError: assert 'https://evil.example/' is None",
+       "E        +  where 'https://evil.example/' = LoginView(url='https://evil.example/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls",
+      "kind": "failed",
+      "fingerprint": "fc4db185c6b15d4056cfe4d9f189bb3a9b7f45d03d1d29d4c14fa80c5c37471e",
+      "lines": [
+       "E           assert None is <UrlRefusal.HOST: 'HOST'>",
+       "E            +  where None = LoginView(url='https://evil-claude.ai/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).refusal",
+       "E            +    where LoginView(url='https://evil-claude.ai/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('https://evil-claude.ai/', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\",
+       "E            +  and   <UrlRefusal.HOST: 'HOST'> = UrlRefusal.HOST"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_check_login_url[https://accounts.google.com./x-HOST]",
+      "kind": "failed",
+      "fingerprint": "c8d692084ba1ec5d302904a58a579ca1f9f7da690e02a59fc512f30bbb4ce828",
+      "lines": [
+       "E       assert None is <UrlRefusal.HOST: 'HOST'>",
+       "E        +  where None = check_login_url('https://accounts.google.com./x', frozenset({'accounts.google.com'}))",
+       "E        +    where frozenset({'accounts.google.com'}) = ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_v"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

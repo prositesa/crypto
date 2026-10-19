@@ -1,0 +1,87 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_defaults.py tests/unit/config/test_loader_fail_closed.py -q
+........................................................................ [ 21%]
+.................................................................F...... [ 43%]
+.................F...................................................... [ 65%]
+........................................................................ [ 87%]
+...........................F..............                               [100%]
+=================================== FAILURES ===================================
+_____ test_true_enables_a_provider_or_is_refused_with_its_reason[vibe_cli] _____
+
+provider = <ProviderId.VIBE_CLI: 'vibe_cli'>
+
+    @pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+    def test_true_enables_a_provider_or_is_refused_with_its_reason(provider: ProviderId) -> None:
+        reg = default_registry()
+        key = reg.resolve(f"provider.{provider.value}.enabled")
+        expected = ENABLE_OUTCOME[provider]
+        if expected is None:
+            assert reg.parse_value(key, "true") is True
+            return
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_defaults.py:441: Failed
+_ test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[vibe_cli] _
+
+provider = <ProviderId.VIBE_CLI: 'vibe_cli'>
+
+    @pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+    def test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable(
+        provider: ProviderId,
+    ) -> None:
+        """The enable checks agree with the terms register of trader_domain.brain_catalog.
+    
+        A provider has a terms row on every plan it offers; a provider whose every row is UNAVAILABLE
+        (no officially supported route, M§4) is never accepted as enabled.
+        """
+        records = [terms_of(provider, plan) for plan in PLANS_OF[provider]]
+        assert None not in records, provider
+        statuses = {record.status for record in records if record is not None}
+        reg = default_registry()
+        key = reg.resolve(f"provider.{provider.value}.enabled")
+        if statuses == {TermsStatus.UNAVAILABLE}:
+>           with pytest.raises(ConfigError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_defaults.py:468: Failed
+___ test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row ____
+
+    def test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row() -> None:
+        """The API-key adapters stay reserved; the five providers of 2026-10-15 wait for their task
+        (B13, B14) or the user's opt-in (B15) of the brain plan."""
+        for name in (
+            "gemini_api",
+            "anthropic_api",
+            "openai_api",
+            "grok_cli",
+            "copilot_cli",
+            "kimi_cli",
+            "vibe_cli",
+            "dsh_cli",
+        ):
+            key = default_registry().resolve(f"provider.{name}.enabled")
+>           assert refused([row(key, "true")]).kinds == {IssueKind.INVALID_VALUE}, name
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [ConfigRow(key='provider.vibe_cli.enabled', key_class=<KeyClass.H: 'H'>, type_name='bool', value_json='true', version=...000001, actor=ActorRef(kind=<ActorKind.HUMAN: 'HUMAN'>, role=None, episode_id=None), rationale=None, evidence_refs=())]
+registry = None
+
+    def refused(rows: Sequence[ConfigRow], registry: Registry | None = None) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_loader_fail_closed.py:44: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[vibe_cli]
+FAILED tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[vibe_cli]
+FAILED tests/unit/config/test_loader_fail_closed.py::test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:04:25.593780+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80068, "steps": {"snapshot": {"exit": 0, "seconds": 7.4, "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}", "files": 662, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 327}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[vibe_cli]", "kind": "failed", "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44", "lines": ["E       Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[vibe_cli]", "kind": "failed", "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32", "lines": ["E           Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row", "kind": "failed", "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44", "lines": ["E       Failed: DID NOT RAISE ConfigError"]}], "skips": {}}}}}

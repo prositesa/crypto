@@ -1,0 +1,81 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_plain_stdout_line_is_read_against_the_table[Credit balance is too low\\n-expected0]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_plain_stdout_line_is_read_against_the_table[Not logged in \\xb7 Please run /login\\n-expected1]"
+ ],
+ "started_utc": "2026-10-16T04:51:32.163424+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116196,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.7,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1688
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_plain_stdout_line_is_read_against_the_table[Credit balance is too low\\n-expected0]",
+      "kind": "failed",
+      "fingerprint": "597c8410163f33f2c0d88003285f738976be336ea245e783c04befcde1fec617",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1') == (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, None, 'claude_cli.text5')",
+       "E",
+       "E         At index 0 diff: <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> != <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1')",
+       "E         - (",
+       "E         -     <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>,",
+       "E         -     None,",
+       "E         -     'claude_cli.text5',",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_plain_stdout_line_is_read_against_the_table[Not logged in \\xb7 Please run /login\\n-expected1]",
+      "kind": "failed",
+      "fingerprint": "e82910f1c32f4a67f180f20eabd34db02b9637b97b55a3ea0301862ca1a64c59",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1') == (<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, None, 'claude_cli.text3')",
+       "E",
+       "E         At index 0 diff: <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> != <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1')",
+       "E         - (",
+       "E         -     <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>,",
+       "E         -     None,",
+       "E         -     'claude_cli.text3',",
+       "E         - )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,87 @@
+ M config/settings/defaults.export.toml
+ M docs/GLOSSARY.md
+ M docs/evidence/step-1b/config-deferred-keys-and-bounds.md
+ M docs/spec/RULES-PRECEDENCE.md
+ M docs/spec/readme-answers.md
+ M pyproject.toml
+ M src/trader/adapters/binance/market_client.py
+ M src/trader/adapters/binance/market_endpoints.py
+ M src/trader/adapters/binance/parse_market_rest.py
+ M src/trader/admin/ctl/exchange.py
+ M src/trader/admin/ctl/market_render_history.py
+ M src/trader/admin/ctl/market_render_observe.py
+ M src/trader/config/consistency.py
+ M src/trader/config/deferred.py
+ M src/trader/config/keys.py
+ M src/trader/config/registry.py
+ M src/trader/config/settings.py
+ M src/trader/marketdata/book_sync.py
+ M src/trader/marketdata/restmeter.py
+ M src/trader/marketdata/state.py
+ M src/trader/sys/marketcheck/checks_hub.py
+ M src/trader/sys/marketcheck/checks_listing.py
+ M src/trader/sys/marketcheck/facts.py
+ M src/trader_domain/contract_family.py
+ M src/trader_domain/market_models.py
+ M tests/architecture/rules/contracts.py
+ M tests/architecture/rules/money.py
+ M tests/architecture/rules/scope.py
+ M tests/architecture/test_import_contracts.py
+ M tests/architecture/test_tripwires.py
+ M tests/unit/binance_market/test_market_client.py
+ M tests/unit/binance_market/test_market_client_loopback.py
+ M tests/unit/binance_market/test_market_endpoints.py
+ M tests/unit/config/test_defaults.py
+ M tests/unit/config/test_key_model_config.py
+ M tests/unit/config/test_loader_fail_closed.py
+ M tests/unit/config/test_properties.py
+ M tests/unit/config/test_registry.py
+ M tests/unit/config/test_secret_names_and_depth.py
+ M tests/unit/domain/data/README.md
+ M tests/unit/domain/test_contract_family.py
+ M tests/unit/scaffold/test_layout.py
+ M tests/unit/store/test_volume.py
+?? src/trader/adapters/binance/parse_instrument_risk.py
+?? src/trader/adapters/bybit/__init__.py
+?? src/trader/adapters/okx/__init__.py
+?? src/trader_domain/risk_codes.py
+?? src/trader_domain/risk_inputs.py
+?? src/trader_domain/risk_intent.py
+?? src/trader_domain/risk_limits.py
+?? src/trader_domain/risk_money.py
+?? src/trader_domain/risk_ports.py
+?? src/trader_domain/risk_records.py
+?? src/trader_domain/risk_verdict.py
+?? src/trader_domain/venue_liquidation.py
+?? src/trader_domain/venues.py
+?? tests/architecture/rules/scope_mv.py
+?? tests/architecture/test_import_contracts_mv.py
+?? tests/architecture/test_risk_static.py
+?? tests/architecture/test_venue_static.py
+?? tests/unit/adapters/__init__.py
+?? tests/unit/adapters/binance/__init__.py
+?? tests/unit/adapters/binance/data/README.md
+?? tests/unit/adapters/binance/data/exchange_info_risk_dapi.json
+?? tests/unit/adapters/binance/data/exchange_info_risk_fapi.json
+?? tests/unit/adapters/binance/test_parse_instrument_risk.py
+?? tests/unit/boundary/test_scope_mv_rule.py
+?? tests/unit/config/test_risk_keys.py
+?? tests/unit/domain/data/venue_instruments_mv0.json
+?? tests/unit/domain/test_contract_segments.py
+?? tests/unit/domain/test_venues.py
+?? tests/unit/risk/__init__.py
+?? tests/unit/risk/fakes.py
+?? tests/unit/risk/input_support.py
+?? tests/unit/risk/money_support.py
+?? tests/unit/risk/strategies.py
+?? tests/unit/risk/support.py
+?? tests/unit/risk/test_inputs.py
+?? tests/unit/risk/test_intent_schema.py
+?? tests/unit/risk/test_limit_set.py
+?? tests/unit/risk/test_reason_codes.py
+?? tests/unit/risk/test_records.py
+?? tests/unit/risk/test_risk_math_golden.py
+?? tests/unit/risk/test_risk_math_properties.py
+?? tests/unit/venues/__init__.py
+?? tests/unit/venues/test_non_ascii_symbols.py
+?? tests/unit/venues/test_segment_guards.py

@@ -1,0 +1,156 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ensemble.py tests/unit/brain/test_ensemble_properties.py tests/unit/brain/test_records.py tests/unit/brain/test_ensemble_determinism.py -q
+FF...................................................................... [ 41%]
+............F........................................................... [ 82%]
+..........................FFF..                                          [100%]
+=================================== FAILURES ===================================
+_______ test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only _______
+
+    def test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only() -> None:
+        first, second = probs(6, 2, 2), probs(1, 3, 6)
+        weights_ = {
+            P.CLAUDE_CLI: Decimal("0.5"),
+            P.AGY_CLI: Decimal("0.3"),
+            P.CODEX_CLI: Decimal("0.2"),
+        }
+        answers = [
+            forecast(P.CLAUDE_CLI, first),
+            forecast(P.AGY_CLI, second),
+            forecast(P.CODEX_CLI, None),
+        ]
+        result = pool(answers, weights_, CLIM, W_CLIM, subject=SUBJECT)
+        brains = weighted([(Fraction(5, 8), first), (Fraction(3, 8), second)])
+>       assert result.probs == mix(Fraction(1, 4), CLIM, brains)
+E       assert (Fraction(147, 400), Fraction(121, 400), Fraction(33, 100)) == (Fraction(123, 320), Fraction(89, 320), Fraction(27, 80))
+E         
+E         At index 0 diff: Fraction(147, 400) != Fraction(123, 320)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(123, 320),
+E         -     Fraction(89, 320),
+E         -     Fraction(27, 80),
+E         ?              ^   ^
+E         +     Fraction(147, 400),
+E         ?              ^^   ^^
+E         +     Fraction(121, 400),
+E         +     Fraction(33, 100),
+E           )
+
+tests/unit/brain/test_ensemble.py:114: AssertionError
+_____________ test_the_only_ok_brain_carries_the_whole_brain_share _____________
+
+    def test_the_only_ok_brain_carries_the_whole_brain_share() -> None:
+        # M39: re-normalised over the OK answers, not over every configured provider.
+        weights_ = {P.CLAUDE_CLI: Decimal("0.5"), P.AGY_CLI: Decimal("0.5")}
+        answer = probs(6, 2, 2)
+        result = pool(
+            [forecast(P.CLAUDE_CLI, answer), forecast(P.AGY_CLI, None)], weights_, CLIM, W_CLIM,
+            subject=SUBJECT,
+        )  # fmt: skip
+>       assert result.members[0].weight == 1
+E       AssertionError: assert Fraction(1, 2) == 1
+E        +  where Fraction(1, 2) = PoolMember(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, models=('model-claude_cli',), accounts=('acc_01JABCDEFGHJKMNPQRSTVWXYZ0',), weight=Fraction(1, 2), probs=(Fraction(3, 5), Fraction(1, 5), Fraction(1, 5))).weight
+
+tests/unit/brain/test_ensemble.py:134: AssertionError
+___ test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent ___
+
+    @given(st.lists(pool_entries(), max_size=6), weight_maps, st.sampled_from(W_CLIMS))
+>   @example([forecast(P.CLAUDE_CLI, None)], {P.CLAUDE_CLI: Decimal(1)}, Decimal("0.25"))
+                   ^^^
+
+tests/unit/brain/test_ensemble_properties.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entries = [PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',...feea3e51435492', status=<ForecastStatus.FORECAST: 'FORECAST'>, probs=(Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)))]
+weights = {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.001'), <ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0.001')}
+w_clim = Decimal('0')
+
+    @given(st.lists(pool_entries(), max_size=6), weight_maps, st.sampled_from(W_CLIMS))
+    @example([forecast(P.CLAUDE_CLI, None)], {P.CLAUDE_CLI: Decimal(1)}, Decimal("0.25"))
+    @example([forecast(P.OLLAMA, probs(8, 1, 1))], {P.OLLAMA: Decimal(1)}, Decimal(0))
+    def test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(
+        entries: list[PoolForecast], weights: dict[Any, Decimal], w_clim: Decimal
+    ) -> None:
+        result = pool(entries, weights, CLIM, w_clim, subject=SUBJECT)
+>       assert result.probs == oracle(entries, weights, w_clim)
+E       assert (Fraction(19, 60), Fraction(11, 30), Fraction(19, 60)) == (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3))
+E         
+E         At index 0 diff: Fraction(19, 60) != Fraction(1, 3)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(1, 3),
+E         ?                 ^
+E         +     Fraction(19, 60),
+E         ?               +  ^^
+E         -     Fraction(1, 3),
+E         +     Fraction(11, 30),
+E         ?               +   +
+E         -     Fraction(1, 3),
+E         ?                 ^
+E         +     Fraction(19, 60),
+E         ?               +  ^^
+E           )
+E       Failing test case: test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(
+E           # The test always failed when commented parts were varied together.
+E           entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',
+E              model_id='model-claude_cli',
+E              calibration_a=Decimal('1')),
+E             symbol='BTCUSDT',
+E             horizon_s=3600,
+E             pack_ref='pk_53feea3e51435492',
+E             status=<ForecastStatus.FORECAST: 'FORECAST'>,
+E             probs=probs(*(1, 1, 1)))],
+E           weights=dict(
+E               [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.001')),
+E                (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0.001'))],
+E           ),
+E           w_clim=Decimal('0'),  # or any other generated value
+E       )
+
+tests/unit/brain/test_ensemble_properties.py:141: AssertionError
+___________________ test_the_sample_journal_has_a_pinned_tip ___________________
+
+    def test_the_sample_journal_has_a_pinned_tip() -> None:
+        # Golden: the canonical bytes of every sample record and the chain formula. A change of any
+        # record's shape or of the chain changes this value (and needs a new record version).
+>       assert verify_chain(LINES)[-1].record_hash == GOLDEN_TIP
+E       AssertionError: assert 'fc2a890e99aebd39d94c8040dd3300e2a9f8fd7001a678b43965c79ec8db71a8' == '7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5'
+E         
+E         - 7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5
+E         + fc2a890e99aebd39d94c8040dd3300e2a9f8fd7001a678b43965c79ec8db71a8
+
+tests/unit/brain/test_records.py:479: AssertionError
+_________________ test_fifty_sets_give_the_golden_digest_here __________________
+
+    def test_fifty_sets_give_the_golden_digest_here() -> None:
+>       assert digest() == GOLDEN_DIGEST
+E       AssertionError: assert 'cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'
+E         
+E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4
+E         + cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17
+
+tests/unit/brain/test_ensemble_determinism.py:54: AssertionError
+_ test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds _
+
+    def test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds() -> None:
+        zero, other = _child_output("0"), _child_output("12345")
+>       assert zero[0] == other[0] == GOLDEN_DIGEST
+E       AssertionError: assert 'cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'
+E         
+E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4
+E         + cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17
+
+tests/unit/brain/test_ensemble_determinism.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only
+FAILED tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share
+FAILED tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent
+FAILED tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:57:43.632687+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 168768, "steps": {"snapshot": {"exit": 0, "seconds": 6.0, "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}", "files": 702, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 169}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only", "kind": "failed", "fingerprint": "8f683b96451de511bd7004d2ee901a2a8866755c28ef88fea9533f214fb0c8dc", "lines": ["E       assert (Fraction(147, 400), Fraction(121, 400), Fraction(33, 100)) == (Fraction(123, 320), Fraction(89, 320), Fraction(27, 80))", "E", "E         At index 0 diff: Fraction(147, 400) != Fraction(123, 320)", "E", "E         Full diff:", "E           (", "E         -     Fraction(123, 320),", "E         -     Fraction(89, 320),", "E         -     Fraction(27, 80),", "E         ?              ^   ^", "E         +     Fraction(147, 400),", "E         ?              ^^   ^^", "E         +     Fraction(121, 400),", "E         +     Fraction(33, 100),", "E           )"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share", "kind": "failed", "fingerprint": "5417c117ac4f60cc5bc70cf7e372d8f5dc721e255deb52b293ce09d838c3dbe3", "lines": ["E       AssertionError: assert Fraction(1, 2) == 1", "E        +  where Fraction(1, 2) = PoolMember(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, models=('model-claude_cli',), accounts=('acc_01JABCDEFGHJKMNPQRSTVWXYZ0',), weight=Fraction(1, 2), probs=(Fraction(3, 5), Fraction(1, 5), Fraction(1, 5))).weight"]}, {"id": "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent", "kind": "failed", "fingerprint": "c0c00b3633760fd0357400b7af7bcdc5201a968b5a062c408e152569b3ca6084", "lines": ["E       assert (Fraction(19, 60), Fraction(11, 30), Fraction(19, 60)) == (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3))", "E", "E         At index 0 diff: Fraction(19, 60) != Fraction(1, 3)", "E", "E         Full diff:", "E           (", "E         -     Fraction(1, 3),", "E         ?                 ^", "E         +     Fraction(19, 60),", "E         ?               +  ^^", "E         -     Fraction(1, 3),", "E         +     Fraction(11, 30),", "E         ?               +   +", "E         -     Fraction(1, 3),", "E         ?                 ^", "E         +     Fraction(19, 60),", "E         ?               +  ^^", "E           )", "E       Failing test case: test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(", "E           # The test always failed when commented parts were varied together.", "E           entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',", "E              model_id='model-claude_cli',", "E              calibration_a=Decimal('1')),", "E             symbol='BTCUSDT',", "E             horizon_s=3600,", "E             pack_ref='pk_53feea3e51435492',", "E             status=<ForecastStatus.FORECAST: 'FORECAST'>,", "E             probs=probs(*(1, 1, 1)))],", "E           weights=dict(", "E               [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.001')),", "E                (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0.001'))],", "E           ),", "E           w_clim=Decimal('0'),  # or any other generated value", "E       )"]}, {"id": "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip", "kind": "failed", "fingerprint": "d06c9ef21da63eb7e39db33e3554f69b1180781a2b3cef98e5b7d7d859f2471e", "lines": ["E       AssertionError: assert 'fc2a890e99aebd39d94c8040dd3300e2a9f8fd7001a678b43965c79ec8db71a8' == '7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5'", "E", "E         - 7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5", "E         + fc2a890e99aebd39d94c8040dd3300e2a9f8fd7001a678b43965c79ec8db71a8"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here", "kind": "failed", "fingerprint": "a7b39b1677c0edc67ed788fb312f494ebd90a57780c013e28897c38eee9d1ab7", "lines": ["E       AssertionError: assert 'cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'", "E", "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4", "E         + cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds", "kind": "failed", "fingerprint": "a7b39b1677c0edc67ed788fb312f494ebd90a57780c013e28897c38eee9d1ab7", "lines": ["E       AssertionError: assert 'cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'", "E", "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4", "E         + cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17"]}], "skips": {}}}}}

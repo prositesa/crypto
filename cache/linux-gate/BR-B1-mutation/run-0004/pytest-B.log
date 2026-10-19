@@ -1,0 +1,46 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+...............................................F.....................F.. [ 54%]
+........................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_________________ test_the_link_constants_are_the_plan_values __________________
+
+    def test_the_link_constants_are_the_plan_values() -> None:
+        assert WIRE_VERSION == 1
+        assert FRAME_HEADER_BYTES == 4
+>       assert MAX_FRAME_BYTES == 512 * 1024 == 524_288
+E       assert 1048576 == (512 * 1024)
+
+tests/unit/brain/test_wire.py:317: AssertionError
+_____ test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused ______
+
+    def test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused() -> None:
+>       at_cap = _sized_request(MAX_FRAME_BYTES)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:451: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_wire.py:447: in _sized_request
+    return call_request(user_text=chr(1) * controls + "a" * plain)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'user_text': '\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x0...1\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01'}
+
+    def call_request(**changes: object) -> BrainCallRequest:
+>       return BrainCallRequest.model_validate(request_fields(**changes))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallRequest
+E       user_text
+E         Value error, longer than 98304 bytes in UTF-8 [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_wire.py:139: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_the_link_constants_are_the_plan_values
+FAILED tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:53:17.864466+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77972, "steps": {"snapshot": {"exit": 0, "seconds": 5.4, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 264}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_the_link_constants_are_the_plan_values", "kind": "failed", "fingerprint": "59f1fb5f06d634db5454571935a7bc3e410ebae20964ccc9a7c5b662e24cdf96", "lines": ["E       assert 1048576 == (512 * 1024)"]}, {"id": "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused", "kind": "failed", "fingerprint": "dffa57e9156a9e4e2960cb84e5827865d27d6af05a77dde719a7abda0d826f38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallRequest", "E       user_text", "E         Value error, longer than 98304 bytes in UTF-8 [type=value_error]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}

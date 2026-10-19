@@ -1,0 +1,64 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_weights.py::test_a_brain_carries_no_trade_pnl"
+ ],
+ "started_utc": "2026-10-15T22:19:06.269425+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76264,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.1,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 31
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_weights.py::test_a_brain_carries_no_trade_pnl",
+      "kind": "failed",
+      "fingerprint": "b3934491f442a7382757d34a4631dd4d3223fec8f1f7e50dacbee303de7a0cbe",
+      "lines": [
+       "E       AssertionError: assert {'pnl_r', 'all_time', 'recent', 'prior', 'cell'} == {'prior', 'cell', 'all_time', 'recent'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'pnl_r'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'all_time',",
+       "E               'cell',",
+       "E         +     'pnl_r',",
+       "E               'prior',",
+       "E               'recent',",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

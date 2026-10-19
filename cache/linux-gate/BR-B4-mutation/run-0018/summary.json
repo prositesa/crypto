@@ -1,0 +1,52 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_records.py::test_a_line_must_be_canonical_and_carry_its_own_hash"
+ ],
+ "started_utc": "2026-10-16T00:02:28.077046+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89412,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 174
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_records.py::test_a_line_must_be_canonical_and_carry_its_own_hash",
+      "kind": "failed",
+      "fingerprint": "91ace4ff344657c03f78bc9f0d6b7a6988c813765abc8ee087419d23bb375725",
+      "lines": [
+       "E       Failed: DID NOT RAISE ChainError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

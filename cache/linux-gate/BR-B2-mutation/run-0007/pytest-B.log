@@ -1,0 +1,117 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_outputs.py tests/unit/brain/test_output_properties.py -q
+........................................................................ [ 22%]
+...............................................................F..F..... [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+...........................F.                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_a_triplet_sums_to_100_plus_or_minus_2[37-False] _____________
+
+up = 37, accepted = False
+
+    @pytest.mark.parametrize(("up", "accepted"), [(37, False), (38, True), (42, True), (43, False)])
+    def test_a_triplet_sums_to_100_plus_or_minus_2(up: int, accepted: bool) -> None:
+        answer = changed(_answer(), "forecasts.0.h1", {"up_pct": up, "flat_pct": 35, "down_pct": 25})
+        result = _parse(text(answer))
+        if accepted:
+            _parsed(result)
+        else:
+>           _refused(result, INVALID, "must be 98 to 102", f"you answered {up + 60}")
+
+tests/unit/brain/test_outputs.py:434: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97')
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('must be 98 to 102', 'you answered 97')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+        assert isinstance(result, Abstain), result
+        assert result.reason is reason, result.message
+        for word in words:
+>           assert word in result.message, result.message
+E           AssertionError: forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97
+E           assert 'must be 98 to 102' in 'forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97'
+E            +  where 'forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97').message
+
+tests/unit/brain/test_outputs.py:100: AssertionError
+_____________ test_a_triplet_sums_to_100_plus_or_minus_2[43-False] _____________
+
+up = 43, accepted = False
+
+    @pytest.mark.parametrize(("up", "accepted"), [(37, False), (38, True), (42, True), (43, False)])
+    def test_a_triplet_sums_to_100_plus_or_minus_2(up: int, accepted: bool) -> None:
+        answer = changed(_answer(), "forecasts.0.h1", {"up_pct": up, "flat_pct": 35, "down_pct": 25})
+        result = _parse(text(answer))
+        if accepted:
+            _parsed(result)
+        else:
+>           _refused(result, INVALID, "must be 98 to 102", f"you answered {up + 60}")
+
+tests/unit/brain/test_outputs.py:434: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('must be 98 to 102', 'you answered 103')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=43, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=43, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_______ test_a_triplet_parses_exactly_within_its_bounds_and_renormalises _______
+
+    @given(
+>       up=st.integers(min_value=-2, max_value=101),
+                   ^^^
+        flat=st.integers(min_value=-2, max_value=101),
+        down=st.integers(min_value=-2, max_value=101),
+    )
+
+tests/unit/brain/test_output_properties.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+up = 1, flat = 4, down = 98
+
+    @given(
+        up=st.integers(min_value=-2, max_value=101),
+        flat=st.integers(min_value=-2, max_value=101),
+        down=st.integers(min_value=-2, max_value=101),
+    )
+    @example(up=1, flat=1, down=96)
+    @example(up=98, flat=1, down=1)
+    @example(up=34, flat=34, down=34)
+    @example(up=33, flat=33, down=33)
+    @example(up=33, flat=33, down=31)
+    @example(up=0, flat=50, down=50)
+    def test_a_triplet_parses_exactly_within_its_bounds_and_renormalises(
+        up: int, flat: int, down: int
+    ) -> None:
+        triplet = {"up_pct": up, "flat_pct": flat, "down_pct": down}
+        answer = changed(valid_answer(PACK, FORECAST), "forecasts.1.h4", triplet)
+        result = _parse(text(answer), FORECAST, SchemaMode.NATIVE)
+        total = up + flat + down
+        valid = all(1 <= value <= 98 for value in (up, flat, down)) and 98 <= total <= 102
+>       assert isinstance(result, Parsed) == valid
+E       AssertionError: assert True == False
+E        +  where True = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=4, down_pct=98), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Parsed)
+E       Failing test case: test_a_triplet_parses_exactly_within_its_bounds_and_renormalises(
+E           up=1,
+E           flat=4,
+E           down=98,
+E       )
+
+tests/unit/brain/test_output_properties.py:198: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[37-False]
+FAILED tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[43-False]
+FAILED tests/unit/brain/test_output_properties.py::test_a_triplet_parses_exactly_within_its_bounds_and_renormalises
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:02:56.654644+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86776, "steps": {"snapshot": {"exit": 0, "seconds": 7.3, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 314}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[37-False]", "kind": "failed", "fingerprint": "fdfaeeec78041ca2a7bfac018f0881b70635bb06d4e1ae539320fd8569bcd760", "lines": ["E           AssertionError: forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97", "E           assert 'must be 98 to 102' in 'forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97'", "E            +  where 'forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97').message"]}, {"id": "tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[43-False]", "kind": "failed", "fingerprint": "c885b39ccc942be82fa5003ca127e81d18c0a0a4e3f7b231b31207ed066e9681", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=43, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=43, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"]}, {"id": "tests/unit/brain/test_output_properties.py::test_a_triplet_parses_exactly_within_its_bounds_and_renormalises", "kind": "failed", "fingerprint": "c683d9b0f44ea1034b2f5937090e4f58dc6fdaa2d3055ec0b962ad471d86981a", "lines": ["E       AssertionError: assert True == False", "E        +  where True = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25", "E       Failing test case: test_a_triplet_parses_exactly_within_its_bounds_and_renormalises(", "E           up=1,", "E           flat=4,", "E           down=98,", "E       )"]}], "skips": {}}}}}

@@ -1,0 +1,55 @@
+{
+ "label": "BR-MUT-dev",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "collect: tests/unit/brain/test_ids.py"
+ ],
+ "started_utc": "2026-10-16T01:36:16.360174+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 88740,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.1,
+   "tail": "{\"files\": 701, \"directories\": 90, \"skipped\": 0}",
+   "files": 701,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py",
+      "kind": "collect",
+      "fingerprint": "2d2ba127978bd91a172dff0b8dc353a43fd6b20edeb4408edc926073fb219b12",
+      "lines": [
+       "E     File \"/work/tests/unit/brain/test_ids.py\", line N",
+       "E       (\"cycle with a newline\", lambda: episode_id_of(CYCLE + \"",
+       "E                                                              ^",
+       "E   SyntaxError: unterminated string literal (detected at line N)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

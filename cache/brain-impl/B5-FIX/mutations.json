@@ -1,0 +1,244 @@
+[
+ {
+  "id": "P1",
+  "edit": "_answered ignores a parse fault (garbage or a cap breach AFTER the result still answers)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        parse.fault is None\n        and parse.finals == 1\n",
+  "new": "        parse.finals == 1\n",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "P2",
+  "edit": "a result with is_error false but a non-success subtype counts as success",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE",
+  "new": "    reading.final_ok = is_error is False",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "C1",
+  "edit": "an answer counts although the runner stopped the call (TIMEOUT / SIGN_IN_PROMPT)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):",
+  "new": "    if exit_code == 0 and signal is None and _answered(spec, parse):",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "C12",
+  "edit": "ANY assistant error (rate_limit, billing, server) read as NOT_SIGNED_IN (guessed sign-in)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if parse.auth_error == _AUTHENTICATION_FAILED:",
+  "new": "    if parse.auth_error is not None:",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "P6",
+  "edit": "an MCP server entry without a text name is not counted (lockdown) (re-indented: the init reader moved into _on_init)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        reading.mcp_servers.append(_name(named))",
+  "new": "        if isinstance(named, str):\n            reading.mcp_servers.append(_name(named))",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "P4",
+  "edit": "agy envelope: the 4 MiB stdout cap doubled",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    elif len(text) > MAX_STDOUT_CHARS:",
+  "new": "    elif len(text) > MAX_STDOUT_CHARS * 2:",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "P9",
+  "edit": "plain stdout no longer searched for the anchored texts",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    texts = (parse.failure_text, stderr_tail, stdout_tail)",
+  "new": "    texts = (parse.failure_text, stderr_tail)",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "A7",
+  "edit": "live stop fires on a sign-in prompt quoted inside a line",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        if any(re.match(pattern, line) for pattern in spec.sign_in_prompts):",
+  "new": "        if any(re.search(pattern, line) for pattern in spec.sign_in_prompts):",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "S1",
+  "edit": "model id matched by prefix only (MODEL_REJECTED bypass)",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "    return re.fullmatch(spec.model_regex, model) is not None",
+  "new": "    return re.match(spec.model_regex, model) is not None",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "T1",
+  "edit": "C1 controls (DEL, NEL U+0085, ...) kept by strip_terminal",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "_CONTROL: Final = re.compile(r\"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f]\")",
+  "new": "_CONTROL: Final = re.compile(r\"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]\")",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "P3",
+  "edit": "CLI JSON nesting cap off by one (33 levels accepted)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if nesting_depth(text) > MAX_NESTING:",
+  "new": "    if nesting_depth(text) > MAX_NESTING + 1:",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "P16",
+  "edit": "answer cap off by one (64 KiB + 1 accepted)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if len(text) > MAX_OUTPUT_JSON_BYTES:",
+  "new": "    if len(text) > MAX_OUTPUT_JSON_BYTES + 1:",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "P13",
+  "edit": "a token count above int64 kept",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_INT64:",
+  "new": "    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value:",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "R9",
+  "edit": "a reset at exactly now accepted",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    return now_utc < moment <= now_utc + MAX_RESET_HORIZON",
+  "new": "    return now_utc <= moment <= now_utc + MAX_RESET_HORIZON",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "O20",
+  "edit": "EXTRACT: a second fence inside the json fence accepted",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    return None if _FENCE in inner else inner",
+  "new": "    return inner",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "N1",
+  "edit": "lockdown_fault ignores an init event that does not report tools/mcp_servers as lists",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if parse.init_unreported:\n        return code_of(\"init_unreported\", parse.init_unreported[0])\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "N2",
+  "edit": "an unreported mcp_servers field is not recorded (tools only)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    fields = ((\"tools\", tools), (\"mcp_servers\", servers))",
+  "new": "    fields = ((\"tools\", tools),)",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "N3",
+  "edit": "an unreported tools field is not recorded (mcp_servers only)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    fields = ((\"tools\", tools), (\"mcp_servers\", servers))",
+  "new": "    fields = ((\"mcp_servers\", servers),)",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "N4",
+  "edit": "a later clean init event erases an earlier unreported field",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    reading.init_unreported.extend(key for key, items in fields if items is None)",
+  "new": "    reading.init_unreported[:] = [key for key, items in fields if items is None]",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "N5",
+  "edit": "the breach names the last unreported field, not the first",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        return code_of(\"init_unreported\", parse.init_unreported[0])",
+  "new": "        return code_of(\"init_unreported\", parse.init_unreported[-1])",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "N6",
+  "edit": "a non-list tools value is read as an empty list again (_items or [] semantics)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    tools = _items(event, \"tools\")\n",
+  "new": "    tools = _items(event, \"tools\") or []\n",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ },
+ {
+  "id": "N7",
+  "edit": "a missing mcp_servers field is read as an empty list again",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    servers = _items(event, \"mcp_servers\")\n",
+  "new": "    servers = _items(event, \"mcp_servers\") or []\n",
+  "tests": [
+   "tests/unit/brain",
+   "tests/integration/brain"
+  ]
+ }
+]

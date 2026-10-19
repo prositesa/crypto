@@ -1,0 +1,185 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_a_blocking_risk_vetoes_whatever_the_majority_says",
+  "failed: tests/unit/brain/test_ensemble.py::test_a_second_risk_of_another_family_may_relieve_one_block",
+  "failed: tests/unit/brain/test_ensemble.py::test_two_blocking_risks_are_never_relieved",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+  "failed: tests/unit/brain/test_records.py::test_a_vetoed_decision_is_recorded_as_the_systems_no_trade",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-15T23:59:14.646902+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 106084,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 168
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_a_blocking_risk_vetoes_whatever_the_majority_says",
+      "kind": "failed",
+      "fingerprint": "881fb9ad888ea9ed24c9dcd0c0c3f6d1bdc5436cdf0618acbf2f6c0b3b16f3bf",
+      "lines": [
+       "E       AssertionError: assert (<OutcomeKind.DECIDED: 'DECIDED'>, <DecisionAction.ENTER_LONG: 'ENTER_LONG'>, <DecisionSource.FINAL: 'FINAL'>, <DecisionAction.ENTER_LONG: 'ENTER_LONG'>) == (<OutcomeKind.DECIDED: 'DECIDED'>, <DecisionAction.NO_TRADE: 'NO_TRADE'>, <DecisionSource.SYSTEM: 'SYSTEM'>, None)",
+       "E",
+       "E         At index 1 diff: <DecisionAction.ENTER_LONG: 'ENTER_LONG'> != <DecisionAction.NO_TRADE: 'NO_TRADE'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               <OutcomeKind.DECIDED: 'DECIDED'>,",
+       "E         -     <DecisionAction.NO_TRADE: 'NO_TRADE'>,",
+       "E         -     <DecisionSource.SYSTEM: 'SYSTEM'>,",
+       "E         -     None,",
+       "E         +     <DecisionAction.ENTER_LONG: 'ENTER_LONG'>,",
+       "E         +     <DecisionSource.FINAL: 'FINAL'>,",
+       "E         +     <DecisionAction.ENTER_LONG: 'ENTER_LONG'>,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_a_second_risk_of_another_family_may_relieve_one_block",
+      "kind": "failed",
+      "fingerprint": "25027733682ef5aa7757efe2f5e4d6b7b916f887ba908aecde2658b390fa9b50",
+      "lines": [
+       "E       assert <DecisionSource.FINAL: 'FINAL'> is <DecisionSource.SYSTEM: 'SYSTEM'>",
+       "E        +  where <DecisionSource.FINAL: 'FINAL'> = DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', re",
+       "E        +    where DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', request_id='req_HEP8NDX8T63NA2J8EG",
+       "E        +  and   <DecisionSource.SYSTEM: 'SYSTEM'> = DecisionSource.SYSTEM"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_two_blocking_risks_are_never_relieved",
+      "kind": "failed",
+      "fingerprint": "399acc107752d88ffaad0091f9908e444bac049c1bcdf02025b44b5654e22cf7",
+      "lines": [
+       "E       AssertionError: assert <DecisionSource.FINAL: 'FINAL'> is <DecisionSource.SYSTEM: 'SYSTEM'>",
+       "E        +  where <DecisionSource.FINAL: 'FINAL'> = DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', re",
+       "E        +  and   <DecisionSource.SYSTEM: 'SYSTEM'> = DecisionSource.SYSTEM"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+      "kind": "failed",
+      "fingerprint": "bdd385f362b302c78921ae67aca04f03b9b680f59bf14fe5879ebf0bc0091dfd",
+      "lines": [
+       "E           assert (<DecisionSource.FINAL: 'FINAL'> is <DecisionSource.SYSTEM: 'SYSTEM'>) == True",
+       "E            +  where <DecisionSource.FINAL: 'FINAL'> = DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0'",
+       "E            +  and   <DecisionSource.SYSTEM: 'SYSTEM'> = DecisionSource.SYSTEM",
+       "E            +  and   True = vetoed([RoleAnswer(role=<Role.BULL: 'BULL'>, provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7', pack_ref='pk_53feea3e51435492', answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LON",
+       "E           Failing test case: test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances(",
+       "E               answers=(lambda pair: [*pair[0], *pair[1]])(",
+       "E                   ([RoleAnswer(role=<Role.BULL: 'BULL'>,",
+       "E                         provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                         account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                         request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7',",
+       "E                         pack_ref='pk_53feea3e51435492',",
+       "E                         answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidati",
+       "E                         reason=None),",
+       "E                        RoleAnswer(role=<Role.RISK: 'RISK'>,",
+       "E                         provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                         account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                         request_id='req_CCB81Q2NNECJCAWRM6CJ1GFKBG',",
+       "E                         pack_ref='pk_53feea3e51435492',",
+       "E                         answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.RISK: 'RISK'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidati",
+       "E                         reason=None)],",
+       "E                       [RoleAnswer(role=<Role.FINAL: 'FINAL'>,",
+       "E                         provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                         account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                         request_id='req_HEP8NDX8T63NA2J8EG3YVFR7T3',",
+       "E                         pack_ref='pk_53feea3e51435492',",
+       "E                         answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price",
+       "E                         reason=None)]),",
+       "E               ),",
+       "E           )",
+       "E           Explanation:",
+       "E               These lines were always and only run by failing test cases:",
+       "E                   /work/src/trader_domain/brain_ensemble.py:N",
+       "E                   /work/tests/unit/brain/test_ensemble_properties.py:N"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_a_vetoed_decision_is_recorded_as_the_systems_no_trade",
+      "kind": "failed",
+      "fingerprint": "5970fd05cfcdc0b2c6319b234a8975008bc0ff8811c06f5da0f7f698021d3eff",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OutcomeView",
+       "E         Value error, a standing BLOCKING objection, and only it, is the SYSTEM's NO_TRADE [type=value_error]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+      "kind": "failed",
+      "fingerprint": "5970fd05cfcdc0b2c6319b234a8975008bc0ff8811c06f5da0f7f698021d3eff",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OutcomeView",
+       "E         Value error, a standing BLOCKING objection, and only it, is the SYSTEM's NO_TRADE [type=value_error]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "a5330ff713d2dc673ec7cfeba9299afc82f00dbf24530fa76430512894b20a2f",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             print(digest())",
+       "E                   ~~~~~~^^",
+       "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in digest",
+       "E             parts, previous = lines_of(number, previous)",
+       "E                               ~~~~~~~~^^^^^^^^^^^^^^^^^^",
+       "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in lines_of",
+       "E             DecisionRecord.of(outcome, cycle_id=CYCLE, at_utc_ns=AT_NS + number),",
+       "E             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E           File \"/work/src/trader_domain/brain_records.py\", line N, in of",
+       "E             outcome=OutcomeView.model_validate_json(canonical_bytes(outcome.view())),",
+       "E                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E           File \"/opt/venv/lib/python3.14/site-packages/pydantic/main.py\", line N, in model_validate_json",
+       "E             return cls.__pydantic_validator__.validate_json(",
+       "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+       "E                 json_data, strict=strict, extra=extra, context=context, by_alias=by_alias, by_name=by_name",
+       "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E             )",
+       "E             ^",
+       "E         pydantic_core._pydantic_core.ValidationError: 1 validation error for OutcomeView",
+       "E           Value error, a standing BLOCKING objection, and only it, is the SYSTEM's NO_TRADE [type=value_error]",
+       "E             For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-s', '-P', '-c', '\\nfrom tests.unit.brain.ensemble_sets import digest\\nprint(digest())\\nprint(\"hash \" + str(hash(\"brain\")))\\n'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<string>\", line N, in <module>\\n    print(digest())\\n          ~~~~~~^^\\n  File \"/work/tests/unit/brain/ensemble_sets.py\", l"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

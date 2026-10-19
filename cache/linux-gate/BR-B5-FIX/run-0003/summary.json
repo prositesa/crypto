@@ -1,0 +1,32 @@
+{
+ "label": "BR-B5-FIX",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-format failed with exit 1"
+ ],
+ "started_utc": "2026-10-16T04:45:39.795276+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 55560,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 763, \"directories\": 94, \"skipped\": 0}",
+   "files": 763,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "ruff-format": {
+   "exit": 1,
+   "seconds": 0.0,
+   "tail": "1251 + def extract_login(text: str, spec: ProviderSpec) -> LoginView:\n1252 +     \"\"\"Read a sign-in screen (the PTY text of the CLI's official sign-in, task B6).\n1253 +\n1254 +     The text is first cleaned by ``strip_terminal``. Every URL-like token (any ``scheme://`` and\n1255 +     ``javascript:``, ``vbscript:``, ``data:``) must pass ``check_login_url`` with the spec's hosts;\n1256 +     the first one that does not refuses the screen. A password or passphrase prompt (English or\n1257 +     Arabic) and token-shaped text (``sk-``, ``eyJ``, ``gh[opsu]_`` and similar prefixes, or a run\n1258 +     of 40 or more base64 characters mixing digits, lower and upper case) are reported; the URLs\n1259 +     themselves are left out of the token check (their state and challenge values look like\n1260 +     tokens by design).\n1261 +     \"\"\"\n1262 +     clean = strip_terminal(text)\n1263 +     urls = [token.rstrip(_URL_TRAILING) for token in _URL_CANDIDATE.findall(clean)]\n1264 +     refusal: UrlRefusal | None = None\n1265 +     refused_host: str | None = None\n1266 +     for url in urls:\n1267 +         refusal = check_login_url(url, spec.login_url_hosts)\n1268 +         if refusal is not None:\n1269 +             refused_host = _host_of(url)\n1270 +             break\n1271 +     rest = _URL_CANDIDATE.sub(\" \", clean)\n1272 +     lines = [line.strip() for line in clean.splitlines()]\n1273 +     device_code = None\n1274 +     if spec.login_kind is LoginKind.DEVICE_CODE:\n1275 +         found = re.search(spec.code_regex, rest)\n1276 +         device_code = None if found is None else found[0]\n1277 +     success = () if spec.success_detector is None else (spec.success_detector,)\n1278 +     return LoginView(\n1279 +         url=urls[0] if urls and refusal is None else None,\n1280 +         refusal=refusal,\n1281 +         refused_host=refused_host,\n1282 +         device_code=device_code,\n1283 +         paste_prompt=_starts_line(spec.paste_prompts, lines),\n1284 +         password_prompt=_PASSWORD_PROMPT.search(clean) is not None,\n1285 +         token_shaped=_token_shaped(rest),\n1286 +         success=_starts_line(success, lines),\n1287 +     )\n     |\n\n1 file would be reformatted, 575 files already formatted"
+  }
+ }
+}

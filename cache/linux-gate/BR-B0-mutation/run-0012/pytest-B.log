@@ -1,0 +1,22 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_catalog.py -q
+........................................................F.               [100%]
+=================================== FAILURES ===================================
+____________________ test_the_chip_warns_after_thirty_days _____________________
+
+    def test_the_chip_warns_after_thirty_days() -> None:
+        assert TERMS_MAX_AGE_DAYS == 30
+        grok = _record("grok_cli", "GROK_PLUS")
+        assert recheck_due(grok, CHECKED) is False
+>       assert recheck_due(grok, date(2026, 11, 14)) is False  # 30 days
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert True is False
+E        +  where True = recheck_due(TermsRecord(provider=<ProviderId.GROK_CLI: 'grok_cli'>, plan=<VendorPlan.GROK_PLUS: 'GROK_PLUS'>, status=<TermsStatus.UNCLEAR: 'UNCLEAR'>, reason='automation ALLOWED (headless mode is documented for bots); trading UNCLEAR: the AUP names advice about derivatives and the Terms ask for human review of Output', source='research/ai-providers.md, decision matrix row xAI Grok', checked_utc=datetime.date(2026, 10, 15), recheck_on=(), recheck_note=''), datetime.date(2026, 11, 14))
+E        +    where datetime.date(2026, 11, 14) = date(2026, 11, 14)
+
+tests/unit/brain/test_catalog.py:302: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_catalog.py::test_the_chip_warns_after_thirty_days
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:07:19.178073+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 73708, "steps": {"snapshot": {"exit": 0, "seconds": 6.3, "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}", "files": 662, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 57}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_catalog.py::test_the_chip_warns_after_thirty_days", "kind": "failed", "fingerprint": "fd912e8b0af9e797ef6de28da8e069c92f83350ab9f73df1000a2d4b60943150", "lines": ["E       AssertionError: assert True is False", "E        +  where True = recheck_due(TermsRecord(provider=<ProviderId.GROK_CLI: 'grok_cli'>, plan=<VendorPlan.GROK_PLUS: 'GROK_PLUS'>, status=<TermsStatus.UNCLEAR: 'UNCLEAR'>, reason='automation ALLOWED (headless mode is documented for bots); trading UNCLEAR: the AUP names advice about derivatives and the Terms ask for human review of Output', source='research/ai-providers.md, decision matrix row ", "E        +    where datetime.date(2026, 11, 14) = date(2026, 11, 14)"]}], "skips": {}}}}}

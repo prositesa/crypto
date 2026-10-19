@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_pack.py -q
+..................................................F..................    [100%]
+=================================== FAILURES ===================================
+___________________ test_the_pack_cap_is_64_kib_at_the_byte ____________________
+
+    def test_the_pack_cap_is_64_kib_at_the_byte() -> None:
+        # Identical bars make the size linear in their count: aim 50 to 250 bytes under the cap.
+        base = _pack_size(_big_pack(1, 1))
+        step = _pack_size(_big_pack(2, 1)) - base
+        bars = (MAX_PACK_BYTES - 50 - base) // step + 1
+        length = _fitted(lambda n: _big_pack(bars, n), _pack_size, MAX_PACK_BYTES)
+        assert _pack_size(_big_pack(bars, length)) == MAX_PACK_BYTES
+>       with pytest.raises(ValidationError, match="65537 bytes; at most 65536"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_pack.py:473: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_pack.py::test_the_pack_cap_is_64_kib_at_the_byte
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:05:08.063440+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75468, "steps": {"snapshot": {"exit": 0, "seconds": 6.6, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 68}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_pack.py::test_the_pack_cap_is_64_kib_at_the_byte", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}], "skips": {}}}}}

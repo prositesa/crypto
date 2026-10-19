@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_weights.py -q
+...................F............                                         [100%]
+=================================== FAILURES ===================================
+______________________ test_a_brain_carries_no_trade_pnl _______________________
+
+    def test_a_brain_carries_no_trade_pnl() -> None:
+        """Mutation M57: the inputs of the weights are skill estimates and nothing else."""
+>       assert set(BrainSkill.model_fields) == {"cell", "all_time", "recent", "prior"}
+E       AssertionError: assert {'pnl_r', 'all_time', 'recent', 'prior', 'cell'} == {'prior', 'cell', 'all_time', 'recent'}
+E         
+E         Extra items in the left set:
+E         'pnl_r'
+E         
+E         Full diff:
+E           {
+E               'all_time',
+E               'cell',
+E         +     'pnl_r',
+E               'prior',
+E               'recent',
+E           }
+
+tests/unit/brain/test_weights.py:267: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_weights.py::test_a_brain_carries_no_trade_pnl - ...
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:19:06.269425+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76264, "steps": {"snapshot": {"exit": 0, "seconds": 6.1, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_weights.py::test_a_brain_carries_no_trade_pnl", "kind": "failed", "fingerprint": "b3934491f442a7382757d34a4631dd4d3223fec8f1f7e50dacbee303de7a0cbe", "lines": ["E       AssertionError: assert {'pnl_r', 'all_time', 'recent', 'prior', 'cell'} == {'prior', 'cell', 'all_time', 'recent'}", "E", "E         Extra items in the left set:", "E         'pnl_r'", "E", "E         Full diff:", "E           {", "E               'all_time',", "E               'cell',", "E         +     'pnl_r',", "E               'prior',", "E               'recent',", "E           }"]}], "skips": {}}}}}

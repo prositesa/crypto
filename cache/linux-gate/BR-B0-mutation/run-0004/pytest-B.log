@@ -1,0 +1,113 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_defaults.py tests/unit/config/test_loader_fail_closed.py -q
+........................................................................ [ 21%]
+.........................................................F.............. [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+............................F.............                               [100%]
+=================================== FAILURES ===================================
+_____ test_true_enables_a_provider_or_is_refused_with_its_reason[agy_cli] ______
+
+provider = <ProviderId.AGY_CLI: 'agy_cli'>
+
+    @pytest.mark.parametrize("provider", list(ProviderId), ids=str)
+    def test_true_enables_a_provider_or_is_refused_with_its_reason(provider: ProviderId) -> None:
+        reg = default_registry()
+        key = reg.resolve(f"provider.{provider.value}.enabled")
+        expected = ENABLE_OUTCOME[provider]
+        if expected is None:
+>           assert reg.parse_value(key, "true") is True
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_defaults.py:439: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x73cb2adef5c0>
+key = Key(name='provider.agy_cli.enabled', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[bool, FieldInfo(annotation=Non...enables it', check=<function _never_true.<locals>.check at 0x73cb2b1116f0>, restrictable=False, secret_reference=False)
+value_json = 'true'
+
+    def parse_value(self, key: AnyKey, value_json: str) -> object:
+        """Validate the JSON text of a value for ``key`` in strict mode and return the value."""
+        raw = load_json_strict(value_json, key.name)
+        try:
+            has_secret = tree_has_secret(raw)
+        except TreeTooDeepError as exc:
+            raise single_issue(
+                IssueKind.MALFORMED_ROW, key.name, "value nests containers too deeply"
+            ) from exc
+        if has_secret:
+            raise single_issue(
+                IssueKind.CREDENTIAL_SHAPED,
+                key.name,
+                "value looks like a secret; configuration holds target names only",
+            )
+        try:
+            value = self.adapter(key).validate_json(value_json, strict=True)
+        except ValidationError as exc:
+            raise ConfigError(pydantic_issues(exc, key.name)) from exc
+        if key.check is not None:
+            problem = key.check(value)
+            if problem is not None:
+>               raise single_issue(IssueKind.INVALID_VALUE, key.name, problem)
+E               trader.config.errors.ConfigError: INVALID_VALUE provider.agy_cli.enabled: API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)
+
+src/trader/config/registry.py:504: ConfigError
+_______________________ test_a_human_row_enables_gemini ________________________
+
+    def test_a_human_row_enables_gemini() -> None:
+        """The user's amendment of M§4 and M§80 (2026-10-15): Gemini is connected on his choice."""
+        key = default_registry().resolve("provider.agy_cli.enabled")
+>       settings = build_settings(valid_bootstrap(), [row(key, "true")])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:588: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+bootstrap = BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/data/logs', run_dir...on(port=8765), ipc=IpcSection(kind=<IpcKind.UNIX_SOCKET: 'unix_socket'>), release=ReleaseSection(current='0.0.0.dev0'))
+rows = [ConfigRow(key='provider.agy_cli.enabled', key_class=<KeyClass.H: 'H'>, type_name='bool', value_json='true', version=1...000001, actor=ActorRef(kind=<ActorKind.HUMAN: 'HUMAN'>, role=None, episode_id=None), rationale=None, evidence_refs=())]
+registry = None
+
+    def build_settings(
+        bootstrap: BootstrapConfig,
+        rows: Iterable[ConfigRow] = (),
+        *,
+        registry: Registry | None = None,
+    ) -> Settings:
+        """Merge defaults and rows, validate everything, and return the settings or refuse.
+    
+        Raises:
+            ConfigError: any problem; ``issues`` lists all of them.
+        """
+        reg = registry if registry is not None else default_registry()
+        issues: list[ConfigIssue] = []
+        groups: dict[str, list[ConfigRow]] = {}
+        for row in rows:
+            groups.setdefault(row.key, []).append(row)
+        values: dict[str, object] = {}
+        versions: dict[str, int] = {}
+        for name in sorted(groups):
+            try:
+                key = reg.resolve(name)
+            except ConfigError as exc:
+                issues.extend(exc.issues)
+                continue
+            found = _current_value(reg, key, groups[name], issues)
+            if found is not None:
+                values[name], versions[name] = found
+        _apply_defaults(reg, values, versions, issues, groups.keys())
+        if not issues:
+            issues.extend(check_consistency(values))
+            # The bootstrap directories against the AI tools' directory as configured (Linux port,
+            # task L5): the bootstrap rule names /home/trader, the key may name another directory.
+            issues.extend(directories_within(bootstrap, values.get(HARNESS_ROOT_KEY)))
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: INVALID_VALUE provider.agy_cli.enabled: API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)
+
+src/trader/config/settings.py:252: ConfigError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[agy_cli]
+FAILED tests/unit/config/test_loader_fail_closed.py::test_a_human_row_enables_gemini
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:05:03.720730+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80676, "steps": {"snapshot": {"exit": 0, "seconds": 7.6, "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}", "files": 662, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 328}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[agy_cli]", "kind": "failed", "fingerprint": "b9c788bd4e5b7f988c28a63ccdc7378c561e6747c9cfa283cb1f0fee141fc003", "lines": ["E               trader.config.errors.ConfigError: INVALID_VALUE provider.agy_cli.enabled: API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_a_human_row_enables_gemini", "kind": "failed", "fingerprint": "90ae5021dda18a8bff737e2c32972d63ccc1e65332323af2dc59564ab9e9066f", "lines": ["E           trader.config.errors.ConfigError: INVALID_VALUE provider.agy_cli.enabled: API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)"]}], "skips": {}}}}}

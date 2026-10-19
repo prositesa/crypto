@@ -1,0 +1,55 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_token_count_above_int64_is_unknown"
+ ],
+ "started_utc": "2026-10-16T04:54:47.164924+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 115044,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1689
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_token_count_above_int64_is_unknown",
+      "kind": "failed",
+      "fingerprint": "f8c0f25a96a86a614cba85c9d22fe7629ca9221c3a58ca050d92973b242e2a48",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for CallUsage",
+       "E       output_tokens",
+       "E         Input should be less than or equal to 9223372036854775807 [type=less_than_equal]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

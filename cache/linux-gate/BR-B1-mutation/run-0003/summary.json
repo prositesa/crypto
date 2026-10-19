@@ -1,0 +1,61 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+  "failed: tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload"
+ ],
+ "started_utc": "2026-10-15T19:53:03.582855+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75028,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 264
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+      "kind": "failed",
+      "fingerprint": "4c01352c79f7ce1a5d8bdf41a51a25d42fdf67f30c0de6a0e87964f7a9dcbf3d",
+      "lines": [
+       "E           trader_domain.brain_wire.FrameError: TOO_LARGE: 524288 bytes > 524288"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_the_header_is_judged_before_the_payload",
+      "kind": "failed",
+      "fingerprint": "4c01352c79f7ce1a5d8bdf41a51a25d42fdf67f30c0de6a0e87964f7a9dcbf3d",
+      "lines": [
+       "E           trader_domain.brain_wire.FrameError: TOO_LARGE: 524288 bytes > 524288"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

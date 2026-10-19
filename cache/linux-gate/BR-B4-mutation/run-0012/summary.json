@@ -1,0 +1,143 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_local_model_never_counts_in_a_discussion_role",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances"
+ ],
+ "started_utc": "2026-10-16T00:00:06.063476+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 135140,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 173
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_local_model_never_counts_in_a_discussion_role",
+      "kind": "failed",
+      "fingerprint": "64e868bc3691053231d4a74b814c7bf3d69c7542da82c364898a6d485affc4f6",
+      "lines": [
+       "E       assert <OutcomeKind.DECIDED: 'DECIDED'> is <OutcomeKind.NO_DECISION: 'NO_DECISION'>",
+       "E        +  where <OutcomeKind.DECIDED: 'DECIDED'> = DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.OLLAMA: 'ollama'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', request_i",
+       "E        +    where DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.OLLAMA: 'ollama'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', request_id='req_R9CZXNSG1125DFEWAWF1K5T4EW",
+       "E        +  and   <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeKind.NO_DECISION"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+      "kind": "failed",
+      "fingerprint": "4808447f151475a6f84bc3c81a9ae8aec44f32849bc91963c3200065c75d16f9",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/work/tests/unit/brain/test_ensemble_properties.py\", line N, in test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+       "  |     def test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances(",
+       "  |                    ^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test",
+       "  |     raise the_error_hypothesis_found",
+       "  | ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/brain/test_ensemble_properties.py\", line N, in test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+       "    |     assert Counter((v.role, v.provider, v.stance) for v in result.votes) == expected",
+       "    | AssertionError: assert Counter({(<Role.BULL: 'BULL'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>, <Stance.LONG: 'LONG'>): 1, (<Role.RISK: 'RISK'>, <ProviderId.OLLAMA: 'ollama'>, <Stance.LONG: 'LONG'>): 1}) == Counter({(<Role.BULL: 'BULL'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>, <Stance.LONG: 'LONG'>): 1})",
+       "    |",
+       "    |   Common items:",
+       "    |   {(<Role.BULL: 'BULL'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>, <Stance.LONG: 'LONG'>): 1}",
+       "    |   Left contains 1 more item:",
+       "    |   {(<Role.RISK: 'RISK'>, <ProviderId.OLLAMA: 'ollama'>, <Stance.LONG: 'LONG'>): 1}",
+       "    |",
+       "    |   Full diff:",
+       "    |     Counter({",
+       "    |         (<Role.BULL: 'BULL'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>, <Stance.LONG: 'LONG'>): 1,",
+       "    |   +     (<Role.RISK: 'RISK'>, <ProviderId.OLLAMA: 'ollama'>, <Stance.LONG: 'LONG'>): 1,",
+       "    |     })",
+       "    | Failing test case: test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances(",
+       "    |     answers=(lambda pair: [*pair[0], *pair[1]])(",
+       "    |         ([RoleAnswer(role=<Role.BULL: 'BULL'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None),",
+       "    |              RoleAnswer(role=<Role.RISK: 'RISK'>,",
+       "    |               provider=<ProviderId.OLLAMA: 'ollama'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_5ZC98B17SQKE0XW90PJBXXPRDV',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.RISK: 'RISK'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None)],",
+       "    |             [RoleAnswer(role=<Role.FINAL: 'FINAL'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_HEP8NDX8T63NA2J8EG3YVFR7T3',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInForce.GTC: 'GTC'>, ttl_min=30), stop=Stop(price='6600",
+       "    |               reason=None)]),",
+       "    |     ),",
+       "    | )",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/brain/test_ensemble_properties.py\", line N, in test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+       "    |     assert result.kind is OutcomeKind.NO_DECISION",
+       "    | AssertionError: assert <OutcomeKind.DECIDED: 'DECIDED'> is <OutcomeKind.NO_DECISION: 'NO_DECISION'>",
+       "    |  +  where <OutcomeKind.DECIDED: 'DECIDED'> = DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.NO_TRADE: 'NO_TRADE'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.OLLAMA: 'ollama'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', request_id='req",
+       "    |  +  and   <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeKind.NO_DECISION",
+       "    | Failing test case: test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances(",
+       "    |     answers=(lambda pair: [*pair[0], *pair[1]])(",
+       "    |         ([RoleAnswer(role=<Role.BULL: 'BULL'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None),",
+       "    |              RoleAnswer(role=<Role.RISK: 'RISK'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_CCB81Q2NNECJCAWRM6CJ1GFKBG',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.RISK: 'RISK'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None)],",
+       "    |             [RoleAnswer(role=<Role.FINAL: 'FINAL'>,",
+       "    |               provider=<ProviderId.OLLAMA: 'ollama'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_R9CZXNSG1125DFEWAWF1K5T4EW',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.NO_TRADE: 'NO_TRADE'>, no_trade_reason=<NoTradeReason.NO_EDGE: 'NO_EDGE'>, entry=Entry(order_kind=<EntryKind.NONE: 'NONE'>, price='', price_low='', price_high='', time_in_force=<EntryTimeInForce.NONE: 'NONE'>, ttl_min=0), stop=Stop(price='', working_type=<S",
+       "    |               reason=None)]),",
+       "    |     ),",
+       "    | )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

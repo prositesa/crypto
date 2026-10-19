@@ -1,0 +1,109 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60-NaN]",
+  "failed: tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60-Infinity]",
+  "failed: tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60--Infinity]",
+  "failed: tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"-NaN]",
+  "failed: tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"-Infinity]",
+  "failed: tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"--Infinity]"
+ ],
+ "started_utc": "2026-10-15T21:01:14.703114+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.0,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 6,
+     "passed": 311
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60-NaN]",
+      "kind": "failed",
+      "fingerprint": "eb3da604da2cc162a99f8c68752a5e24cff09d6c767959405741457d565d8299",
+      "lines": [
+       "E           AssertionError: forecasts[0].confidence_pct: Input should be a valid integer; you answered NaN",
+       "E           assert 'not strict JSON' in 'forecasts[0].confidence_pct: Input should be a valid integer; you answered NaN'",
+       "E            +  where 'forecasts[0].confidence_pct: Input should be a valid integer; you answered NaN' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].confidence_pct: Input should be a valid integer; you answered NaN').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60-Infinity]",
+      "kind": "failed",
+      "fingerprint": "7d2f7ec94cecb0cd7d3f02407c5df4a3cf9600417eb49a8794785f6434dc02ba",
+      "lines": [
+       "E           AssertionError: forecasts[0].confidence_pct: Input should be a valid integer; you answered Infinity",
+       "E           assert 'not strict JSON' in 'forecasts[0].confidence_pct: Input should be a valid integer; you answered Infinity'",
+       "E            +  where 'forecasts[0].confidence_pct: Input should be a valid integer; you answered Infinity' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].confidence_pct: Input should be a valid integer; you answered Infinity').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60--Infinity]",
+      "kind": "failed",
+      "fingerprint": "f3d568b37f44a81b4018c9a38130351ff9bb29881e2727b765fef46476e2e7d3",
+      "lines": [
+       "E           AssertionError: forecasts[0].confidence_pct: Input should be a valid integer; you answered -Infinity",
+       "E           assert 'not strict JSON' in 'forecasts[0].confidence_pct: Input should be a valid integer; you answered -Infinity'",
+       "E            +  where 'forecasts[0].confidence_pct: Input should be a valid integer; you answered -Infinity' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].confidence_pct: Input should be a valid integer; you answered -Infinity').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"-NaN]",
+      "kind": "failed",
+      "fingerprint": "4081f79b888246dc304d4486136fc079404f287817bf088d99b92e1dfbf98d87",
+      "lines": [
+       "E           AssertionError: forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered NaN",
+       "E           assert 'not strict JSON' in 'forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered NaN'",
+       "E            +  where 'forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered NaN' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered NaN').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"-Infinity]",
+      "kind": "failed",
+      "fingerprint": "9059e7a0792666adb4c9719b6e9af610debd79821bc9ed2dcf9dea813b4d67c1",
+      "lines": [
+       "E           AssertionError: forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered Infinity",
+       "E           assert 'not strict JSON' in 'forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered Infinity'",
+       "E            +  where 'forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered Infinity' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered Infinity').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"--Infinity]",
+      "kind": "failed",
+      "fingerprint": "354eb39fe615c540b190d9a07b47be6944f8de1c5bd06389c8492856de2436e5",
+      "lines": [
+       "E           AssertionError: forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered -Infinity",
+       "E           assert 'not strict JSON' in 'forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered -Infinity'",
+       "E            +  where 'forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered -Infinity' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].plan.entry: a price or ratio is a decimal string such as \"67250.5\", never a JSON number; you answered -Infinity').message"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

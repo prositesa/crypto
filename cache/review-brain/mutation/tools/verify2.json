@@ -1,0 +1,137 @@
+{
+ "timeout_s": 600,
+ "mutants": [
+  {
+   "id": "O20",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    return None if _FENCE in inner else inner",
+   "new": "    return inner",
+   "desc": "EXTRACT: a second fence inside the json fence accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_o20_a_fence_marker_inside_a_fenced_answer_is_ambiguous"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "O25",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "_PRICE_TEXT: Final = re.compile(r\"(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,20})?\")",
+   "new": "_PRICE_TEXT: Final = re.compile(r\"[0-9]{1,20}(?:\\.[0-9]{1,20})?\")",
+   "desc": "a price text with leading zeros (\"007.5\") accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_o25_a_price_with_a_leading_zero_is_refused"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "O32",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (_price(decision.stated_risk_reward) >= 0,",
+   "new": "            (_price(decision.stated_risk_reward) >= -1,",
+   "desc": "a negative stated_risk_reward accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_o32_any_negative_stated_risk_reward_is_refused"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "WG15",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        if sum((member.weight for member in self.members), Decimal(0)) > 1:",
+   "new": "        if False:",
+   "desc": "a weight snapshot summing above 1 accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_wg15_a_weight_snapshot_never_sums_above_one"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "T7",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            max(bar.high - bar.low, abs(bar.high - before.close), abs(bar.low - before.close))",
+   "new": "            max(bar.high - bar.low, bar.high - bar.low)",
+   "desc": "ATR14 without the gap terms of the true range",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_t7_atr14_counts_the_gap_terms_of_the_true_range"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "T13",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    if not low < price < high:",
+   "new": "    if not low <= price <= high:",
+   "desc": "MARKET fill exactly at the stop or the take-profit is filled",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_t13_a_market_reference_exactly_at_the_stop_is_not_filled"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "T15",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    window_end = ref_open + (plan.fill_window_s + plan.max_hold_s) * SECOND_MS",
+   "new": "    window_end = ref_open + plan.max_hold_s * SECOND_MS",
+   "desc": "barrier window ignores the fill window (LIMIT label ready too early: partial)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_t15_a_limit_label_waits_for_its_fill_window_and_its_hold"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E1",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL}),",
+   "new": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL, _D.CHECKED}),",
+   "desc": "ADVISORS_R1 -> CHECKED allowed (the moderator skipped)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e1_a_discussion_is_checked_only_after_its_final_round"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "Q2",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if given is None or answer.pack_ref != pack_ref or given.pack_hash != pack_ref:",
+   "new": "    if given is None or answer.pack_ref != pack_ref:",
+   "desc": "an answer whose echoed pack_hash differs counted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_q2_an_answer_echoing_another_pack_is_never_counted"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "Q5",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR})",
+   "new": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.PORTFOLIO})",
+   "desc": "a PORTFOLIO answer fills the BULL/BEAR quorum",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_q5_a_portfolio_answer_never_fills_the_bull_or_bear_seat"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "PL7",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        (edge != 0 and abs(edge) >= Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "new": "        (edge != 0 and abs(edge) > Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "desc": "an edge of exactly min_edge skipped",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_pl7_an_edge_of_exactly_min_edge_is_a_candidate"
+   ],
+   "maxfail": 1
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scoring.py::test_the_scored_inputs_carry_no_trade_pnl"
+ ],
+ "started_utc": "2026-10-15T22:27:19.159609+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76188,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.1,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 36
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_the_scored_inputs_carry_no_trade_pnl",
+      "kind": "failed",
+      "fingerprint": "83e0b9f932b20d3878fa6cbce3cb235a2457c792644ceea25e1fecd1dfce7c41",
+      "lines": [
+       "E       AssertionError: assert ('cycle_ms', 'symbol', 'kind', 'label', 'resolved_ms', 'probs', 'clim', 'outcome', 'pnl_r', 'confidence_pct') == ('cycle_ms', 'symbol', 'kind', 'label', 'resolved_ms', 'probs', 'clim', 'outcome', 'confidence_pct')",
+       "E",
+       "E         At index 8 diff: 'pnl_r' != 'confidence_pct'",
+       "E         Left contains one more item: 'confidence_pct'",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               'cycle_ms',",
+       "E               'symbol',",
+       "E               'kind',",
+       "E               'label',",
+       "E               'resolved_ms',",
+       "E               'probs',",
+       "E               'clim',",
+       "E               'outcome',",
+       "E         +     'pnl_r',",
+       "E               'confidence_pct',",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

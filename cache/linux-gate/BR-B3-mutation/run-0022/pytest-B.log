@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_weights.py -q
+............................F...                                         [100%]
+=================================== FAILURES ===================================
+________ test_w_clim_moves_at_most_a_tenth_a_day_towards_the_best_share ________
+
+    def test_w_clim_moves_at_most_a_tenth_a_day_towards_the_best_share() -> None:
+        perfect = pool_rows(PERFECT)
+        step = w_clim_next(Decimal("0.25"), pool_n_eff=Decimal(300), rows=perfect, as_of_ms=AS_OF)
+>       assert step == Decimal("0.15")
+E       AssertionError: assert Decimal('0E-9') == Decimal('0.15')
+E        +  where Decimal('0.15') = Decimal('0.15')
+
+tests/unit/brain/test_weights.py:327: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_weights.py::test_w_clim_moves_at_most_a_tenth_a_day_towards_the_best_share
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:21:27.673097+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76276, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_weights.py::test_w_clim_moves_at_most_a_tenth_a_day_towards_the_best_share", "kind": "failed", "fingerprint": "b80cb63ec77450f2ff43a18daa1e4658bc938ac76c9b1d1ebd7b1b6129709940", "lines": ["E       AssertionError: assert Decimal('0E-9') == Decimal('0.15')", "E        +  where Decimal('0.15') = Decimal('0.15')"]}], "skips": {}}}}}

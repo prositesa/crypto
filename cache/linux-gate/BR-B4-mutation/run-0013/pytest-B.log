@@ -1,0 +1,276 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ensemble.py tests/unit/brain/test_ensemble_properties.py tests/unit/brain/test_records.py tests/unit/brain/test_ensemble_determinism.py -q
+........................................................................ [ 41%]
+............FF.......................................................... [ 82%]
+...........................FFF.                                          [100%]
+=================================== FAILURES ===================================
+___ test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent ___
+
+    @given(st.lists(pool_entries(), max_size=6), weight_maps, st.sampled_from(W_CLIMS))
+>   @example([forecast(P.CLAUDE_CLI, None)], {P.CLAUDE_CLI: Decimal(1)}, Decimal("0.25"))
+                   ^^^
+
+tests/unit/brain/test_ensemble_properties.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entries = [PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',...feea3e51435492', status=<ForecastStatus.FORECAST: 'FORECAST'>, probs=(Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)))]
+weights = {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.002'), <ProviderId.AGY_CLI: 'agy_cli'>: Decimal('0'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.001')}
+w_clim = Decimal('0')
+
+    @given(st.lists(pool_entries(), max_size=6), weight_maps, st.sampled_from(W_CLIMS))
+    @example([forecast(P.CLAUDE_CLI, None)], {P.CLAUDE_CLI: Decimal(1)}, Decimal("0.25"))
+    @example([forecast(P.OLLAMA, probs(8, 1, 1))], {P.OLLAMA: Decimal(1)}, Decimal(0))
+    def test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(
+        entries: list[PoolForecast], weights: dict[Any, Decimal], w_clim: Decimal
+    ) -> None:
+        result = pool(entries, weights, CLIM, w_clim, subject=SUBJECT)
+>       assert result.probs == oracle(entries, weights, w_clim)
+E       assert (Fraction(60047995031606613, 180143985094819840), Fraction(30023997515803307, 90071992547409920), Fraction(60047995031606613, 180143985094819840)) == (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3))
+E         
+E         At index 0 diff: Fraction(60047995031606613, 180143985094819840) != Fraction(1, 3)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(1, 3),
+E         -     Fraction(1, 3),
+E         -     Fraction(1, 3),
+E         +     Fraction(60047995031606613, 180143985094819840),
+E         +     Fraction(30023997515803307, 90071992547409920),
+E         +     Fraction(60047995031606613, 180143985094819840),
+E           )
+E       Failing test case: test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(
+E           # The test always failed when commented parts were varied together.
+E           entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',
+E              model_id='model-claude_cli',
+E              calibration_a=Decimal('1')),
+E             symbol='BTCUSDT',
+E             horizon_s=3600,
+E             pack_ref='pk_53feea3e51435492',
+E             status=<ForecastStatus.FORECAST: 'FORECAST'>,
+E             probs=probs(*(1, 1, 1))),
+E            PoolForecast(voter=Voter(provider=<ProviderId.CODEX_CLI: 'codex_cli'>,
+E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',
+E              model_id='model-codex_cli',
+E              calibration_a=Decimal('1')),
+E             symbol='BTCUSDT',
+E             horizon_s=3600,
+E             pack_ref='pk_53feea3e51435492',
+E             status=<ForecastStatus.FORECAST: 'FORECAST'>,
+E             probs=probs(*(1, 1, 1)))],
+E           weights=dict(
+E               [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.002')),
+E                (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0')),
+E                (<ProviderId.CODEX_CLI: 'codex_cli'>, Decimal('0.001'))],
+E           ),
+E           w_clim=Decimal('0'),  # or any other generated value
+E       )
+
+tests/unit/brain/test_ensemble_properties.py:141: AssertionError
+_ test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte _
+
+    @given(
+>       st.lists(pool_entries(), max_size=6).flatmap(st.permutations),
+                   ^^^
+        weight_maps,
+        st.sampled_from((Decimal(1), Decimal("0.5"), Decimal("0.25"), Decimal("0.1"))),
+    )
+
+tests/unit/brain/test_ensemble_properties.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_ensemble_properties.py:159: in test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte
+    assert pooled_bytes(entries, scaled, Decimal("0.25")) == pooled_bytes(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_ensemble_properties.py:91: in pooled_bytes
+    return canonical_bytes(pool(entries, weights, CLIM, w_clim, subject=SUBJECT).view())
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_ensemble.py:444: in view
+    weights = grid_shares(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+values = [Fraction(3602879701896397, 4503599627370496), Fraction(3602879701896397, 18014398509481984), Fraction(-1, 18014398509481984)]
+keys = ['agy_cli', 'claude_cli', '~climatology']
+
+    def grid_shares(values: Sequence[Fraction], keys: Sequence[str]) -> tuple[Decimal, ...]:
+        """Non-negative shares that sum to 1 on the 1E-9 grid, the sum kept (largest remainder).
+    
+        A tie of remainders goes to the smaller key: a property of the values, never of their order.
+    
+        Raises:
+            ValueError: the keys are not unique, a share is negative, or the shares do not sum to 1.
+        """
+        if len(set(keys)) != len(keys) or len(keys) != len(values):
+            raise ValueError("one unique key per share")
+        if any(value < 0 for value in values) or sum(values, _ZERO) != 1:
+>           raise ValueError("shares are non-negative and sum to 1")
+E           ValueError: shares are non-negative and sum to 1
+E           Failing test case: test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte(
+E               # The test always failed when commented parts were varied together.
+E               entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                  account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',
+E                  model_id='model-claude_cli',
+E                  calibration_a=Decimal('1')),
+E                 symbol='BTCUSDT',
+E                 horizon_s=3600,
+E                 pack_ref='pk_53feea3e51435492',
+E                 status=<ForecastStatus.ABSTAIN: 'ABSTAIN'>,
+E                 probs=None),
+E                PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                  account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',
+E                  model_id='model-claude_cli',
+E                  calibration_a=Decimal('1')),
+E                 symbol='BTCUSDT',
+E                 horizon_s=3600,
+E                 pack_ref='pk_53feea3e51435492',
+E                 status=<ForecastStatus.FORECAST: 'FORECAST'>,
+E                 probs=probs(*(1, 1, 1))),
+E                PoolForecast(voter=Voter(provider=<ProviderId.AGY_CLI: 'agy_cli'>,
+E                  account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',
+E                  model_id='model-agy_cli',
+E                  calibration_a=Decimal('1')),
+E                 symbol='BTCUSDT',
+E                 horizon_s=3600,
+E                 pack_ref='pk_53feea3e51435492',
+E                 status=<ForecastStatus.FORECAST: 'FORECAST'>,
+E                 probs=probs(*(1, 1, 1)))],
+E               weights=dict(
+E                   [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.001')),
+E                    (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0.004'))],
+E               ),
+E               factor=Decimal('1'),  # or any other generated value
+E           )
+E           Explanation:
+E               These lines were always and only run by failing test cases:
+E                   /work/src/trader_domain/brain_ensemble.py:216
+
+src/trader_domain/brain_ensemble.py:216: ValueError
+_________________ test_fifty_sets_give_the_golden_digest_here __________________
+
+    def test_fifty_sets_give_the_golden_digest_here() -> None:
+>       assert digest() == GOLDEN_DIGEST
+               ^^^^^^^^
+
+tests/unit/brain/test_ensemble_determinism.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/ensemble_sets.py:140: in digest
+    parts, previous = lines_of(number, previous)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/ensemble_sets.py:115: in lines_of
+    verdict = candidate_gate(result, VERDICTS[number % 3], session, NO_COUNTERS)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_ensemble.py:711: in candidate_gate
+    return Candidate(result.subject, side, edge, result.diversity, result.sha256())
+                                                                   ^^^^^^^^^^^^^^^
+src/trader_domain/brain_ensemble.py:475: in sha256
+    return canonical_sha256(self.view())
+                            ^^^^^^^^^^^
+src/trader_domain/brain_ensemble.py:444: in view
+    weights = grid_shares(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+values = [Fraction(5282722362905592153, 30984765436309012480), Fraction(995295517648879681, 7746191359077253120), Fraction(2296...19135907725312), Fraction(7885802947525739011, 30984765436309012480), Fraction(3, 20), Fraction(-1, 18014398509481984)]
+keys = ['agy_cli', 'claude_cli', 'copilot_cli', 'grok_cli', 'ollama', '~climatology']
+
+    def grid_shares(values: Sequence[Fraction], keys: Sequence[str]) -> tuple[Decimal, ...]:
+        """Non-negative shares that sum to 1 on the 1E-9 grid, the sum kept (largest remainder).
+    
+        A tie of remainders goes to the smaller key: a property of the values, never of their order.
+    
+        Raises:
+            ValueError: the keys are not unique, a share is negative, or the shares do not sum to 1.
+        """
+        if len(set(keys)) != len(keys) or len(keys) != len(values):
+            raise ValueError("one unique key per share")
+        if any(value < 0 for value in values) or sum(values, _ZERO) != 1:
+>           raise ValueError("shares are non-negative and sum to 1")
+E           ValueError: shares are non-negative and sum to 1
+
+src/trader_domain/brain_ensemble.py:216: ValueError
+_ test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds _
+
+    def test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds() -> None:
+>       zero, other = _child_output("0"), _child_output("12345")
+                      ^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_ensemble_determinism.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seed = '0'
+
+    def _child_output(seed: str) -> list[str]:
+        done = subprocess.run(
+            [sys.executable, "-s", "-P", "-c", _CHILD],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            cwd=PROJECT_ROOT,
+            env={
+                "PYTHONHASHSEED": seed,
+                "PYTHONPATH": os.pathsep.join((_SOURCE_ROOT, str(PROJECT_ROOT))),
+            },
+            check=False,
+        )
+>       assert done.returncode == 0, done.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E             print(digest())
+E                   ~~~~~~^^
+E           File "/work/tests/unit/brain/ensemble_sets.py", line 140, in digest
+E             parts, previous = lines_of(number, previous)
+E                               ~~~~~~~~^^^^^^^^^^^^^^^^^^
+E           File "/work/tests/unit/brain/ensemble_sets.py", line 115, in lines_of
+E             verdict = candidate_gate(result, VERDICTS[number % 3], session, NO_COUNTERS)
+E           File "/work/src/trader_domain/brain_ensemble.py", line 711, in candidate_gate
+E             return Candidate(result.subject, side, edge, result.diversity, result.sha256())
+E                                                                            ~~~~~~~~~~~~~^^
+E           File "/work/src/trader_domain/brain_ensemble.py", line 475, in sha256
+E             return canonical_sha256(self.view())
+E                                     ~~~~~~~~~^^
+E           File "/work/src/trader_domain/brain_ensemble.py", line 444, in view
+E             weights = grid_shares(
+E                 [*(member.weight for member in self.members), self.unweighted],
+E                 [*keys, _CLIMATOLOGY_KEY],
+E             )
+E           File "/work/src/trader_domain/brain_ensemble.py", line 216, in grid_shares
+E             raise ValueError("shares are non-negative and sum to 1")
+E         ValueError: shares are non-negative and sum to 1
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-s', '-P', '-c', '\nfrom tests.unit.brain.ensemble_sets import digest\nprint(digest())\nprint("hash " + str(hash("brain")))\n'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 3, in <module>\n    print(digest())\n          ~~~~~~^^\n  File "/work/tests/unit/brain/ensemble_sets.py", line 140, in digest\n    parts, previous = lines_of(number, previous)\n                      ~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File "/work/tests/unit/brain/ensemble_sets.py", line 115, in lines_of\n    verdict = candidate_gate(result, VERDICTS[number % 3], session, NO_COUNTERS)\n  File "/work/src/trader_domain/brain_ensemble.py", line 711, in candidate_gate\n    return Candidate(result.subject, side, edge, result.diversity, result.sha256())\n                                                                   ~~~~~~~~~~~~~^^\n  File "/work/src/trader_domain/brain_ensemble.py", line 475, in sha256\n    return canonical_sha256(self.view())\n                            ~~~~~~~~~^^\n  File "/work/src/trader_domain/brain_ensemble.py", line 444, in view\n    weights = grid_shares(\n        [*(member.weight for member in self.members), self.unweighted],\n        [*keys, _CLIMATOLOGY_KEY],\n    )\n  File "/work/src/trader_domain/brain_ensemble.py", line 216, in grid_shares\n    raise ValueError("shares are non-negative and sum to 1")\nValueError: shares are non-negative and sum to 1\n').returncode
+
+tests/unit/brain/test_ensemble_determinism.py:49: AssertionError
+_ test_the_modules_do_no_io_read_no_clock_and_hold_no_float[brain_ensemble.py] _
+
+name = 'brain_ensemble.py'
+
+    @pytest.mark.parametrize("name", _MODULES)
+    def test_the_modules_do_no_io_read_no_clock_and_hold_no_float(name: str) -> None:
+        path = PROJECT_ROOT / "src" / "trader_domain" / name
+        tree = ast.parse(path.read_bytes(), filename=str(path))
+        imported: set[str] = set()
+        called: set[str] = set()
+        floats = 0
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module is not None:
+                imported.add(node.module.split(".")[0])
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                called.add(node.func.id)
+            elif isinstance(node, ast.Constant) and isinstance(node.value, float):
+                floats += 1
+        assert not imported & _BANNED_MODULES, name
+>       assert not called & _BANNED_CALLS, name
+E       AssertionError: brain_ensemble.py
+E       assert not ({'min', 'ValueError', 'NoDecision', 'MappingProxyType', 'sum', 'field', 'range', '_whole', '_mean', '_Voting', 'getattr', '_decimal_in', '_shares', 'len', 'tuple', 'Quorum', 'RiskVeto', 'decide_quorum', 'probs_of', 'list', 'grid_value', 'canonical_sha256', 'EnsemblePolicy', 'Decimal', 'RoleVote', 'type', 'RoleRouting', 'cls', 'dataclass', '_weight', 'structured_view', '_is_local', 'int', 'set', 'grid_shares', '_check_chain', 'pool_edge', 'PoolMember', 'dict', '_counts', 'replace', 'risk_veto', '_voters', 'PoolResult', 'TypeError', 'Skip', 'Candidate', '_decision', 'float', '_member', 'frozenset', '_vote', '_answer_key', 'Context', 'power_map', 'sorted', 'localcontext', '_text', 'DiscussionOutcome', 'all', 'abs', '_advice', 'any', 'Fraction', 'zip', 'grid_probs', 'bool', 'next', 'isinstance'} & frozenset({'hash', '__import__', 'exec', 'id', 'input', 'open', 'eval', 'print', 'pow', 'float'}))
+
+tests/unit/brain/test_ensemble_determinism.py:93: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent
+FAILED tests/unit/brain/test_ensemble_properties.py::test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_the_modules_do_no_io_read_no_clock_and_hold_no_float[brain_ensemble.py]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T00:00:25.749739+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 228848, "steps": {"snapshot": {"exit": 0, "seconds": 5.3, "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}", "files": 702, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 170}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent", "kind": "failed", "fingerprint": "54a4146072856ed7dfdf05b43fd55cbd9c8f0a2e21ef20a6d0e147c8642e36f0", "lines": ["E       assert (Fraction(60047995031606613, 180143985094819840), Fraction(30023997515803307, 90071992547409920), Fraction(60047995031606613, 180143985094819840)) == (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3))", "E", "E         At index 0 diff: Fraction(60047995031606613, 180143985094819840) != Fraction(1, 3)", "E", "E         Full diff:", "E           (", "E         -     Fraction(1, 3),", "E         -     Fraction(1, 3),", "E         -     Fraction(1, 3),", "E         +     Fraction(60047995031606613, 180143985094819840),", "E         +     Fraction(30023997515803307, 90071992547409920),", "E         +     Fraction(60047995031606613, 180143985094819840),", "E           )", "E       Failing test case: test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(", "E           # The test always failed when commented parts were varied together.", "E           entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',", "E              model_id='model-claude_cli',", "E              calibration_a=Decimal('1')),", "E             symbol='BTCUSDT',", "E             horizon_s=3600,", "E             pack_ref='pk_53feea3e51435492',", "E             status=<ForecastStatus.FORECAST: 'FORECAST'>,", "E             probs=probs(*(1, 1, 1))),", "E            PoolForecast(voter=Voter(provider=<ProviderId.CODEX_CLI: 'codex_cli'>,", "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',", "E              model_id='model-codex_cli',", "E              calibration_a=Decimal('1')),", "E             symbol='BTCUSDT',", "E             horizon_s=3600,", "E             pack_ref='pk_53feea3e51435492',", "E             status=<ForecastStatus.FORECAST: 'FORECAST'>,", "E             probs=probs(*(1, 1, 1)))],", "E           weights=dict(", "E               [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.002')),", "E                (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0')),", "E                (<ProviderId.CODEX_CLI: 'codex_cli'>, Decimal('0.001'))],", "E           ),", "E           w_clim=Decimal('0'),  # or any other generated value", "E       )"]}, {"id": "tests/unit/brain/test_ensemble_properties.py::test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte", "kind": "failed", "fingerprint": "e1746aee7055ace83758377665482491be3374f22618ceb74efef3af3c728472", "lines": ["E           ValueError: shares are non-negative and sum to 1", "E           Failing test case: test_neither_the_order_of_the_answers_nor_a_common_weight_factor_changes_a_byte(", "E               # The test always failed when commented parts were varied together.", "E               entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                  account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',", "E                  model_id='model-claude_cli',", "E                  calibration_a=Decimal('1')),", "E                 symbol='BTCUSDT',", "E                 horizon_s=3600,", "E                 pack_ref='pk_53feea3e51435492',", "E                 status=<ForecastStatus.ABSTAIN: 'ABSTAIN'>,", "E                 probs=None),", "E                PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                  account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',", "E                  model_id='model-claude_cli',", "E                  calibration_a=Decimal('1')),", "E                 symbol='BTCUSDT',", "E                 horizon_s=3600,", "E                 pack_ref='pk_53feea3e51435492',", "E                 status=<ForecastStatus.FORECAST: 'FORECAST'>,", "E                 probs=probs(*(1, 1, 1))),", "E                PoolForecast(voter=Voter(provider=<ProviderId.AGY_CLI: 'agy_cli'>,", "E                  account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',", "E                  model_id='model-agy_cli',", "E                  calibration_a=Decimal('1')),", "E                 symbol='BTCUSDT',", "E                 horizon_s=3600,", "E                 pack_ref='pk_53feea3e51435492',", "E                 status=<ForecastStatus.FORECAST: 'FORECAST'>,", "E                 probs=probs(*(1, 1, 1)))],", "E               weights=dict(", "E                   [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.001')),", "E                    (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0.004'))],", "E               ),", "E               factor=Decimal('1'),  # or any other generated value", "E           )", "E           Explanation:", "E               These lines were always and only run by failing test cases:", "E                   /work/src/trader_domain/brain_ensemble.py:N"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here", "kind": "failed", "fingerprint": "eaebc717fc0eb895a51e5e9d937e8e3730e01cbaee7a5c428786732abfdf6e71", "lines": ["E           ValueError: shares are non-negative and sum to 1"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds", "kind": "failed", "fingerprint": "d4b319f0046d6e6956a4c536ec812f305ddb32b838c929734ff0e8f7a652b4e5", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             print(digest())", "E                   ~~~~~~^^", "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in digest", "E             parts, previous = lines_of(number, previous)", "E                               ~~~~~~~~^^^^^^^^^^^^^^^^^^", "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in lines_of", "E             verdict = candidate_gate(result, VERDICTS[number % 3], session, NO_COUNTERS)", "E           File \"/work/src/trader_domain/brain_ensemble.py\", line N, in candidate_gate", "E             return Candidate(result.subject, side, edge, result.diversity, result.sha256())", "E                                                                            ~~~~~~~~~~~~~^^", "E           File \"/work/src/trader_domain/brain_ensemble.py\", line N, in sha256", "E             return canonical_sha256(self.view())", "E                                     ~~~~~~~~~^^", "E           File \"/work/src/trader_domain/brain_ensemble.py\", line N, in view", "E             weights = grid_shares(", "E                 [*(member.weight for member in self.members), self.unweighted],", "E                 [*keys, _CLIMATOLOGY_KEY],", "E             )", "E           File \"/work/src/trader_domain/brain_ensemble.py\", line N, in grid_shares", "E             raise ValueError(\"shares are non-negative and sum to 1\")", "E         ValueError: shares are non-negative and sum to 1", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-s', '-P', '-c', '\\nfrom tests.unit.brain.ensemble_sets import digest\\nprint(digest())\\nprint(\"hash \" + str(hash(\"brain\")))\\n'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<string>\", line N, in <module>\\n    print(digest())\\n          ~~~~~~^^\\n  File \"/work/tests/unit/brain/ensemble_sets.py\", l"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_the_modules_do_no_io_read_no_clock_and_hold_no_float[brain_ensemble.py]", "kind": "failed", "fingerprint": "bc5c4091f0db6f14ad3424378cb6a9dd60d173ce5fca583bb6127856c8dc8b0e", "lines": ["E       AssertionError: brain_ensemble.py", "E       assert not ({'min', 'ValueError', 'NoDecision', 'MappingProxyType', 'sum', 'field', 'range', '_whole', '_mean', '_Voting', 'getattr', '_decimal_in', '_shares', 'len', 'tuple', 'Quorum', 'RiskVeto', 'decide_quorum', 'probs_of', 'list', 'grid_value', 'canonical_sha256', 'EnsemblePolicy', 'Decimal', 'RoleVote', 'type', 'RoleRouting', 'cls', 'dataclass', '_weight', 'structured_view', '_is_loca"]}], "skips": {}}}}}

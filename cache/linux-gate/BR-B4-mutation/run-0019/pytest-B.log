@@ -1,0 +1,64 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ensemble.py tests/unit/brain/test_ensemble_properties.py tests/unit/brain/test_records.py tests/unit/brain/test_ensemble_determinism.py -q
+........................................................................ [ 41%]
+.....................................................................F.. [ 82%]
+..........................FFF..                                          [100%]
+=================================== FAILURES ===================================
+__________ test_the_record_hash_is_the_sha256_of_prev_hash_and_record __________
+
+    def test_the_record_hash_is_the_sha256_of_prev_hash_and_record() -> None:
+        record = SAMPLES[RecordKind.CYCLE_ABORTED]
+        text = json.dumps(
+            {"prev_hash": GENESIS_HASH, "record": json.loads(canonical_bytes(record.body()))},
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        )
+>       assert chain(GENESIS_HASH, record) == hashlib.sha256(text.encode("ascii")).hexdigest()
+E       AssertionError: assert '5d6855b4053eeba34d758a43c045322332ca19211b081b81021196691ed12364' == 'e2873aeb8f0ac6d9020d8d28ce549366c45d86bf4408495f16d7cc0e39869fc1'
+E         
+E         - e2873aeb8f0ac6d9020d8d28ce549366c45d86bf4408495f16d7cc0e39869fc1
+E         + 5d6855b4053eeba34d758a43c045322332ca19211b081b81021196691ed12364
+
+tests/unit/brain/test_records.py:389: AssertionError
+___________________ test_the_sample_journal_has_a_pinned_tip ___________________
+
+    def test_the_sample_journal_has_a_pinned_tip() -> None:
+        # Golden: the canonical bytes of every sample record and the chain formula. A change of any
+        # record's shape or of the chain changes this value (and needs a new record version).
+>       assert verify_chain(LINES)[-1].record_hash == GOLDEN_TIP
+E       AssertionError: assert 'f27bfba448e51a546a6d9b4632fca37d57db3be4afdab90fb43c7769252a7835' == '7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5'
+E         
+E         - 7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5
+E         + f27bfba448e51a546a6d9b4632fca37d57db3be4afdab90fb43c7769252a7835
+
+tests/unit/brain/test_records.py:479: AssertionError
+_________________ test_fifty_sets_give_the_golden_digest_here __________________
+
+    def test_fifty_sets_give_the_golden_digest_here() -> None:
+>       assert digest() == GOLDEN_DIGEST
+E       AssertionError: assert '95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'
+E         
+E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4
+E         + 95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5
+
+tests/unit/brain/test_ensemble_determinism.py:54: AssertionError
+_ test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds _
+
+    def test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds() -> None:
+        zero, other = _child_output("0"), _child_output("12345")
+>       assert zero[0] == other[0] == GOLDEN_DIGEST
+E       AssertionError: assert '95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'
+E         
+E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4
+E         + 95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5
+
+tests/unit/brain/test_ensemble_determinism.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_records.py::test_the_record_hash_is_the_sha256_of_prev_hash_and_record
+FAILED tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T00:02:44.572585+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89832, "steps": {"snapshot": {"exit": 0, "seconds": 7.5, "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}", "files": 702, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 171}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_records.py::test_the_record_hash_is_the_sha256_of_prev_hash_and_record", "kind": "failed", "fingerprint": "3691c01731e581a01f5ef52a90929b8da13b8a9d831349e73276a3b48745d7a8", "lines": ["E       AssertionError: assert '5d6855b4053eeba34d758a43c045322332ca19211b081b81021196691ed12364' == 'e2873aeb8f0ac6d9020d8d28ce549366c45d86bf4408495f16d7cc0e39869fc1'", "E", "E         - e2873aeb8f0ac6d9020d8d28ce549366c45d86bf4408495f16d7cc0e39869fc1", "E         + 5d6855b4053eeba34d758a43c045322332ca19211b081b81021196691ed12364"]}, {"id": "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip", "kind": "failed", "fingerprint": "d03352f9638f337a14ed95e17ada866091ac6be26f3b2df362def462efa66246", "lines": ["E       AssertionError: assert 'f27bfba448e51a546a6d9b4632fca37d57db3be4afdab90fb43c7769252a7835' == '7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5'", "E", "E         - 7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5", "E         + f27bfba448e51a546a6d9b4632fca37d57db3be4afdab90fb43c7769252a7835"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here", "kind": "failed", "fingerprint": "c8d9a606a5b88d16acd863a0fbae80aa4aebed142bd4d6ba5c567a9e886e2e11", "lines": ["E       AssertionError: assert '95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'", "E", "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4", "E         + 95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds", "kind": "failed", "fingerprint": "c8d9a606a5b88d16acd863a0fbae80aa4aebed142bd4d6ba5c567a9e886e2e11", "lines": ["E       AssertionError: assert '95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'", "E", "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4", "E         + 95487ca95fa878adb8aab0c8167e5d7b59afc857e187b7ebb780f6b2c3eca1f5"]}], "skips": {}}}}}

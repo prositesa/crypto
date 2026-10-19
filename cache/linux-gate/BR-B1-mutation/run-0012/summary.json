@@ -1,0 +1,202 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/brain/test_wire.py",
+  "failed: tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value",
+  "failed: tests/unit/brain/test_ids.py::test_equal_values_give_equal_bytes_whatever_the_order_or_the_container",
+  "failed: tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number0-\"1.5\"]",
+  "failed: tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number1-\"0\"]",
+  "failed: tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number2-\"0\"]",
+  "failed: tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number3-\"100\"]",
+  "failed: tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number4-\"0.000123\"]",
+  "failed: tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number6-\"1000000000000000000000000000000\"]",
+  "failed: tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number7-\"0.000000000000000000000000000001\"]"
+ ],
+ "started_utc": "2026-10-15T19:55:08.527500+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73584,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1,
+     "failed": 9,
+     "passed": 110
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_wire.py",
+      "kind": "collect",
+      "fingerprint": "31ca2d7a2b534d0dee5d83bfd1f32bac23069a4ff116e1e7b8f7cb79b46bdd75",
+      "lines": [
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of bytes object at 0x?>(b'\"cost_usd_estimate\":\"0.012\"')",
+       "E    +    where <built-in method count of bytes object at 0x?> = b'{\"body\":{\"account_id\":\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\",\"cli_version\":\"2.1.292\",\"detail_code\":null,\"exit_code\":0,\"lat..._usd_estimate\":\"0.01200\",\"input_tokens\":1200,\"output_tokens\":180,\"reasoning_tokens\":null}},\"v\":1,\"verb\":\"call.result\"}'.count"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value",
+      "kind": "failed",
+      "fingerprint": "d57b502d4009066209f54ebf8a3deb60b98495684c667412346d043ecd44f726",
+      "lines": [
+       "E       assert b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.50\",\"-0.000\",\"1E+2\",\"0.00012300\",\"-12.5\"]}' == b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}'",
+       "E",
+       "E         At index 132 diff: b'0' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E           (b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83'",
+       "E         -  b'd\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0'",
+       "E         ?                                                                              -",
+       "E         +  b'd\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.50\",\"'",
+       "E         ?                                                                           +",
+       "E         -  b'\",\"100\",\"0.000123\",\"-12.5\"]}')",
+       "E         ?        ^^",
+       "E         +  b'-0.000\",\"1E+2\",\"0.00012300\",\"-12.5\"]}')",
+       "E         ?    ++++++    ^^^           ++"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_equal_values_give_equal_bytes_whatever_the_order_or_the_container",
+      "kind": "failed",
+      "fingerprint": "6432c8d4c9bcb33c0ec9baebd5a67d4543b13dd721c6b5036555183b462c2e40",
+      "lines": [
+       "E       assert b'{\"x\":\"2.50\",\"y\":[1,2]}' == b'{\"x\":\"2.5\",\"y\":[1,2]}'",
+       "E",
+       "E         At index 9 diff: b'0' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"x\":\"2.5\",\"y\":[1,2]}')",
+       "E         + (b'{\"x\":\"2.50\",\"y\":[1,2]}')",
+       "E         ?             +"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number0-\"1.5\"]",
+      "kind": "failed",
+      "fingerprint": "3e09b71c3b0bfaafcd7e5ee2d2f0ac49352803972d1a0e931f0d562bcadb6c7a",
+      "lines": [
+       "E       assert b'\"1.50\"' == b'\"1.5\"'",
+       "E",
+       "E         At index 4 diff: b'0' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'\"1.5\"')",
+       "E         + (b'\"1.50\"')",
+       "E         ?        +"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number1-\"0\"]",
+      "kind": "failed",
+      "fingerprint": "49acf978645201dd23f08ce80aefbff317a7f25574fa0949a07d64ef4b8441bc",
+      "lines": [
+       "E       assert b'\"-0.000\"' == b'\"0\"'",
+       "E",
+       "E         At index 1 diff: b'-' != b'0'",
+       "E",
+       "E         Full diff:",
+       "E         - b'\"0\"'",
+       "E         + (b'\"-0.000\"')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number2-\"0\"]",
+      "kind": "failed",
+      "fingerprint": "7ca94c86cd6f412ba1cf53454c97507ab476da23cea36536f6bc634c0849f7f4",
+      "lines": [
+       "E       assert b'\"0E-1000\"' == b'\"0\"'",
+       "E",
+       "E         At index 2 diff: b'E' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - b'\"0\"'",
+       "E         + (b'\"0E-1000\"')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number3-\"100\"]",
+      "kind": "failed",
+      "fingerprint": "71a6cd0a3ec05e5c793110e22e2fea4e87289850a388d4849013c2cc00ea89de",
+      "lines": [
+       "E       assert b'\"1E+2\"' == b'\"100\"'",
+       "E",
+       "E         At index 2 diff: b'E' != b'0'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'\"100\"')",
+       "E         ?      ^^",
+       "E         + (b'\"1E+2\"')",
+       "E         ?      ^^^"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number4-\"0.000123\"]",
+      "kind": "failed",
+      "fingerprint": "5f1205d14bbc8c46817abda3b5770ea58bcaf878a288104880059968de146eea",
+      "lines": [
+       "E       assert b'\"0.00012300\"' == b'\"0.000123\"'",
+       "E",
+       "E         At index 9 diff: b'0' != b'\"'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'\"0.000123\"')",
+       "E         + (b'\"0.00012300\"')",
+       "E         ?             ++"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number6-\"1000000000000000000000000000000\"]",
+      "kind": "failed",
+      "fingerprint": "031d3d56084358751b8bbb2821655de085a5be79488dbb6f51feb15f555aebd6",
+      "lines": [
+       "E       assert b'\"1E+30\"' == b'\"1000000000000000000000000000000\"'",
+       "E",
+       "E         At index 2 diff: b'E' != b'0'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'\"1000000000000000000000000000000\"')",
+       "E         + (b'\"1E+30\"')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_a_decimal_is_written_as_its_canonical_text[number7-\"0.000000000000000000000000000001\"]",
+      "kind": "failed",
+      "fingerprint": "579c2ae5aefe7073a81fd6e651a35615e52793d70f8bc34ed901d6ddf30ecc7f",
+      "lines": [
+       "E       assert b'\"1E-30\"' == b'\"0.000000000000000000000000000001\"'",
+       "E",
+       "E         At index 1 diff: b'1' != b'0'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'\"0.000000000000000000000000000001\"')",
+       "E         + (b'\"1E-30\"')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

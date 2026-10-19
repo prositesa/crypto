@@ -1,0 +1,98 @@
+[
+ {
+  "id": "M01",
+  "edit": "an answer counts with a non-zero exit (classify drops exit_code == 0)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):",
+  "new": "    if stop is None and signal is None and _answered(spec, parse):",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ },
+ {
+  "id": "M02",
+  "edit": "is_error ignored (final_ok from subtype only)",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE",
+  "new": "    reading.final_ok = subtype == _SUCCESS_SUBTYPE",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ },
+ {
+  "id": "M03",
+  "edit": "an empty output with exit 0 becomes an answer",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    return _abstain(BrainReason.CLI_ERROR, _zero_exit_detail(parse))",
+  "new": "    if parse.fault is ParseFault.EMPTY:\n        return _ANSWERED\n    return _abstain(BrainReason.CLI_ERROR, _zero_exit_detail(parse))",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ },
+ {
+  "id": "M04",
+  "edit": "the result/response text is parsed when structured_output is missing",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "    if \"structured_output\" not in final:\n        return\n",
+  "new": "    if \"structured_output\" not in final:\n        final = {\"structured_output\": _first_object(str(final.get(\"result\", final.get(\"response\"))))[0]}\n",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ },
+ {
+  "id": "M27",
+  "edit": "authMethod api_key accepted",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "ACCEPTED_AUTH_METHODS: Final = frozenset({\"claude.ai\"})",
+  "new": "ACCEPTED_AUTH_METHODS: Final = frozenset({\"claude.ai\", \"api_key\"})",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ },
+ {
+  "id": "M31",
+  "edit": "the server throttle text maps to QUOTA_EXHAUSTED",
+  "file": "src/trader_domain/brain_specs.py",
+  "old": "        r\"Server is temporarily limiting requests \\(not your usage limit\\)\",\n        BrainReason.SERVER_THROTTLED,",
+  "new": "        r\"Server is temporarily limiting requests \\(not your usage limit\\)\",\n        BrainReason.QUOTA_EXHAUSTED,",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ },
+ {
+  "id": "M61",
+  "edit": "the sign-in URL host allow-list removed",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        (parts.hostname not in hosts, UrlRefusal.HOST),",
+  "new": "        (False, UrlRefusal.HOST),",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ },
+ {
+  "id": "M68",
+  "edit": "a password prompt is not reported",
+  "file": "src/trader_domain/brain_cli.py",
+  "old": "        password_prompt=_PASSWORD_PROMPT.search(clean) is not None,",
+  "new": "        password_prompt=False,",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_fixture_conformance.py"
+  ]
+ }
+]

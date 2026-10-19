@@ -1,0 +1,58 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_outputs.py tests/unit/brain/test_output_properties.py -q
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+......................................F................................. [ 90%]
+F............................                                            [100%]
+=================================== FAILURES ===================================
+_______________ test_a_forecast_covers_exactly_the_pack_symbols ________________
+
+    def test_a_forecast_covers_exactly_the_pack_symbols() -> None:
+        one = changed(_answer(), "forecasts", _answer()["forecasts"][:1])
+>       _refused(_parse(text(one)), UNGROUNDED, "missing", "ETHUSDT")
+
+tests/unit/brain/test_outputs.py:779: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')),)))
+reason = <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>
+words = ('missing', 'ETHUSDT')
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')),)))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')),))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_____ test_control_and_format_characters_are_stripped_from_free_text_only ______
+
+    def test_control_and_format_characters_are_stripped_from_free_text_only() -> None:
+        answer = changed(_answer(), "forecasts.0.rationale", "up\ttrend\u2028now\x07\u200d\u202e!")
+        result = _parsed(_parse(text(answer)))
+        assert result.answer.forecasts[0].rationale == "up trend now!"  # type: ignore[union-attr]
+        symbol = changed(_answer(), "forecasts.0.symbol", "BTC\u200bUSDT")
+>       _refused(_parse(text(symbol)), UNGROUNDED)
+
+tests/unit/brain/test_outputs.py:1016: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>, words = ()
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTC\u200bUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTC\u200bUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_outputs.py::test_a_forecast_covers_exactly_the_pack_symbols
+FAILED tests/unit/brain/test_outputs.py::test_control_and_format_characters_are_stripped_from_free_text_only
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:03:46.881380+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82032, "steps": {"snapshot": {"exit": 0, "seconds": 7.8, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 315}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_outputs.py::test_a_forecast_covers_exactly_the_pack_symbols", "kind": "failed", "fingerprint": "749a4cf9d1fd341bda7a6e8f573665b30f2fec657d6357ebc301ca4979f6a5f8", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"]}, {"id": "tests/unit/brain/test_outputs.py::test_control_and_format_characters_are_stripped_from_free_text_only", "kind": "failed", "fingerprint": "8c1baa5b393b565c5d76e81af46a0d368454230455cff0cd3fee99e707ae9020", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTC\\u200bUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTC\\u200bUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat"]}], "skips": {}}}}}

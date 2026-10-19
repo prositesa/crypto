@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_weights.py -q
+...........F....................                                         [100%]
+=================================== FAILURES ===================================
+____ test_the_recent_estimate_unless_the_signs_differ[-0.005-0.02--0.0025] _____
+
+all_time = '-0.005', recent = '0.02', chosen = '-0.0025'
+
+    @pytest.mark.parametrize(
+        ("all_time", "recent", "chosen"),
+        [("0.02", "-0.01", "-0.005"), ("-0.005", "0.02", "-0.0025"), ("0.01", "0.03", "0.015")],
+    )
+    def test_the_recent_estimate_unless_the_signs_differ(
+        all_time: str, recent: str, chosen: str
+    ) -> None:
+        """One brain at n_eff 300 shrunk towards 0 with n0 300: half the chosen mean."""
+        skill = brain(CLAUDE, all_time, "300", recent_mean=recent)
+>       assert snapshot([skill]).members[0].skill == Decimal(chosen)
+E       AssertionError: assert Decimal('0.010000000') == Decimal('-0.0025')
+E        +  where Decimal('0.010000000') = MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, n_eff=Decimal('300.000000000'), skill=Decimal('0.010000000'), lcb90=Decimal('0.004767890'), ucb90=Decimal('0.015232110'), trust=Decimal('0.500000000'), target=Decimal('1'), weight=Decimal('1'), excluded=False, local_capped=False).skill
+E        +  and   Decimal('-0.0025') = Decimal('-0.0025')
+
+tests/unit/brain/test_weights.py:218: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_weights.py::test_the_recent_estimate_unless_the_signs_differ[-0.005-0.02--0.0025]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:20:10.573518+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75808, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_weights.py::test_the_recent_estimate_unless_the_signs_differ[-0.005-0.02--0.0025]", "kind": "failed", "fingerprint": "2f8772b4c510f43f09a894f112e86e3a055d389f206c6b006003dd6d4c844589", "lines": ["E       AssertionError: assert Decimal('0.010000000') == Decimal('-0.0025')", "E        +  where Decimal('0.010000000') = MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, n_eff=Decimal('300.000000000'), skill=Decimal('0.010000000'), lcb90=Decimal('0.004767890'), ucb90=Decimal('0.015232110'), trust=Decimal('0.500000000'), target=Decimal('1'), weight=Decimal('1'), excluded=False, local_capped=False).skill", "E        +  and   Decimal('-0.0025') = Decimal('-0.0025')"]}], "skips": {}}}}}

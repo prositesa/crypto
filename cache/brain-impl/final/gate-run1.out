@@ -1,0 +1,7 @@
+gate BR-final: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/BR-final/run-0001
+started tools
+started pytest-A
+started pytest-B
+  note: owner order not checked: 'BR-final' is not a task label (L<n>)
+GREEN BR-final: ledger-exact (16 pytest, 4 mypy, 2 skip entries); pytest-A {'collect': 3, 'failed': 5, 'passed': 17074, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 5, 'passed': 17074, 'skipped': 115}; .cache/linux-gate/BR-final/run-0001
+exit=0

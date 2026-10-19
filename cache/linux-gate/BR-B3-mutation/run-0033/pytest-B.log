@@ -1,0 +1,76 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_scoring.py -q
+.............................F.......                                    [100%]
+=================================== FAILURES ===================================
+__ test_the_confidence_review_is_insufficient_below_n_eff_30_or_without_rows ___
+
+    def test_the_confidence_review_is_insufficient_below_n_eff_30_or_without_rows() -> None:
+        rows = [stated(T0, UP, 72)]
+>       assert confidence_review(rows, as_of_ms=T0 + 9 * HOUR_MS, n_eff=Decimal("29.999999999")) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            INSUFFICIENT_DATA
+        )
+
+tests/unit/brain/test_scoring.py:413: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+observations = [ScoredForecast(cycle_ms=1792000800000, symbol='BTCUSDT', kind=<ScoreKind.FORECAST: 'FORECAST'>, label=<LabelStatus.RE...ion(1, 4)), clim=(Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)), outcome=<OutcomeClass.UP: 'UP'>, confidence_pct=72)]
+as_of_ms = 1792033200000, n_eff = Decimal('29.999999999')
+
+    def confidence_review(
+        observations: Iterable[ScoredForecast], *, as_of_ms: int, n_eff: Decimal
+    ) -> Calibration | Literal["INSUFFICIENT_DATA"]:
+        """Section (c) of a brain's self-review: per bucket of stated confidence, the mean stated
+        confidence against the realised hit rate (the outcome was the forecast's unique top class),
+        with n, over the FORECAST rows that state a confidence and were resolved by ``as_of_ms``.
+    
+        INSUFFICIENT_DATA below ``n_eff`` 30 (AMENDMENT 3) or without such a row; never a guess.
+        Percentages are rounded half to even.
+        """
+        if n_eff < 0:
+            return INSUFFICIENT_DATA
+        buckets: dict[int, list[tuple[int, bool]]] = defaultdict(list)
+        for item in observations:
+            confidence = item.confidence_pct
+            if (
+                item.kind is not ScoreKind.FORECAST
+                or not item.scored
+                or item.resolved_ms > as_of_ms
+                or confidence is None
+                or item.probs is None
+                or item.outcome is None
+            ):
+                continue
+            index = min(confidence // CONFIDENCE_BUCKET_PCT, ECE_BINS - 1)
+            buckets[index].append((confidence, is_hit(item.probs, item.outcome)))
+        if not buckets:
+            return INSUFFICIENT_DATA
+        rows: list[CalibrationBucket] = []
+        for index in sorted(buckets):
+            members = buckets[index]
+            low = index * CONFIDENCE_BUCKET_PCT
+            high = PERCENT if index == ECE_BINS - 1 else low + CONFIDENCE_BUCKET_PCT - 1
+            rows.append(
+                CalibrationBucket(
+                    low_pct=low,
+                    high_pct=high,
+                    stated_pct=round(Fraction(sum(c for c, _ in members), len(members))),
+                    realised_pct=round(
+                        Fraction(PERCENT * sum(1 for _, hit in members if hit), len(members))
+                    ),
+                    n=len(members),
+                )
+            )
+>       return Calibration(n_eff=int(n_eff), buckets=tuple(rows))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for Calibration
+E       n_eff
+E         Input should be greater than or equal to 30 [type=greater_than_equal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal
+
+src/trader_domain/brain_scoring.py:669: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_scoring.py::test_the_confidence_review_is_insufficient_below_n_eff_30_or_without_rows
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:28:37.044666+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77156, "steps": {"snapshot": {"exit": 0, "seconds": 5.8, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_scoring.py::test_the_confidence_review_is_insufficient_below_n_eff_30_or_without_rows", "kind": "failed", "fingerprint": "36ab07537334588cb752c48baa6c80e5de3b3074d3d24e86f993dcc8049d6af6", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for Calibration", "E       n_eff", "E         Input should be greater than or equal to 30 [type=greater_than_equal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"]}], "skips": {}}}}}

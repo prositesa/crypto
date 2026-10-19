@@ -1,0 +1,80 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[37-False]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[43-False]",
+  "failed: tests/unit/brain/test_output_properties.py::test_a_triplet_parses_exactly_within_its_bounds_and_renormalises"
+ ],
+ "started_utc": "2026-10-15T21:02:56.654644+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86776,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.3,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 314
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[37-False]",
+      "kind": "failed",
+      "fingerprint": "fdfaeeec78041ca2a7bfac018f0881b70635bb06d4e1ae539320fd8569bcd760",
+      "lines": [
+       "E           AssertionError: forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97",
+       "E           assert 'must be 98 to 102' in 'forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97'",
+       "E            +  where 'forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].h1: up_pct + flat_pct + down_pct must be 98 to 103; you answered 97').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[43-False]",
+      "kind": "failed",
+      "fingerprint": "c885b39ccc942be82fa5003ca127e81d18c0a0a4e3f7b231b31207ed066e9681",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=43, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=43, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_output_properties.py::test_a_triplet_parses_exactly_within_its_bounds_and_renormalises",
+      "kind": "failed",
+      "fingerprint": "c683d9b0f44ea1034b2f5937090e4f58dc6fdaa2d3055ec0b962ad471d86981a",
+      "lines": [
+       "E       AssertionError: assert True == False",
+       "E        +  where True = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25",
+       "E       Failing test case: test_a_triplet_parses_exactly_within_its_bounds_and_renormalises(",
+       "E           up=1,",
+       "E           flat=4,",
+       "E           down=98,",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

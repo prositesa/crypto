@@ -1,0 +1,70 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[openai_api]",
+  "failed: tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[openai_api]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row"
+ ],
+ "started_utc": "2026-10-15T19:05:39.635680+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80452,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 327
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[openai_api]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[openai_api]",
+      "kind": "failed",
+      "fingerprint": "9817ea376762f6bb0f7ac64d323176bf5f5d73142365bdbaa0645f853b801a32",
+      "lines": [
+       "E           Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

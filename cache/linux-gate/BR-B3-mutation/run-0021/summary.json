@@ -1,0 +1,76 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_targets.py::test_both_barriers_in_one_bar_are_ambiguous_and_scored_as_stop_first",
+  "failed: tests/unit/brain/test_scoring_properties.py::test_pla7_barriers_agree_with_a_brute_force_walk"
+ ],
+ "started_utc": "2026-10-15T22:21:10.611027+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 149108,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 83
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_targets.py::test_both_barriers_in_one_bar_are_ambiguous_and_scored_as_stop_first",
+      "kind": "failed",
+      "fingerprint": "37cb1c80c522f3f80cd01521be756546ff2c89e5dd80dc8198c221377f6f47b8",
+      "lines": [
+       "E       AssertionError: assert <BarrierOutcome.TP_FIRST: 'TP_FIRST'> is <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'>",
+       "E        +  where <BarrierOutcome.TP_FIRST: 'TP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000860000, fill_price=Decimal('100'), exit_open_ms=1792000920000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=D",
+       "E        +  and   <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'> = BarrierOutcome.AMBIGUOUS"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring_properties.py::test_pla7_barriers_agree_with_a_brute_force_walk",
+      "kind": "failed",
+      "fingerprint": "3e1759e5508c0d35768c321fe1eaf58cf2bd24b40f2e43bdfb08616e5a657357",
+      "lines": [
+       "E       AssertionError: assert <BarrierOutcome.TP_FIRST: 'TP_FIRST'> is <BarrierOutcome.AMBIGUOUS: 'AMBIGUOUS'>",
+       "E        +  where <BarrierOutcome.TP_FIRST: 'TP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100.96'), exit_open_ms=1792000800000, r_multiple=Decimal('0.010309278'), mfe_r=Decimal('0.010309278'), mae_",
+       "E       Failing test case: test_pla7_barriers_agree_with_a_brute_force_walk(",
+       "E           # The test always failed when commented parts were varied together.",
+       "E           rows=rows_from_seed(25610769, count),",
+       "E           replacement=rows_from_seed(0, count),  # or any other generated value",
+       "E           long=True,",
+       "E           stop_cents=1,  # or any other generated value",
+       "E           target_cents=97,",
+       "E       )",
+       "E       Explanation:",
+       "E           These lines were always and only run by failing test cases:",
+       "E               /work/src/trader_domain/brain_targets.py:N",
+       "E               /work/src/trader_domain/brain_targets.py:N"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

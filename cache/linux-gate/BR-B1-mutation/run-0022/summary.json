@@ -1,0 +1,59 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_wire.py::test_the_pasted_code_never_shows_in_repr_errors_or_frame_faults"
+ ],
+ "started_utc": "2026-10-15T19:57:28.668741+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77256,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 265
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_wire.py::test_the_pasted_code_never_shows_in_repr_errors_or_frame_faults",
+      "kind": "failed",
+      "fingerprint": "59939e966a874959f1e8be288b4ab04241d2d74d53b95e3992fa081eaeb5c82a",
+      "lines": [
+       "E       assert 'Sx9-pasted-code' not in \"1 validation error for SignInCode\\ncode\\n  String should match pattern '^[\\\\x21-\\\\x7e]{8,2048}$' [type=string_pattern_mismatch, input_value='Sx9-pasted-code with a space', input_type=str]\\n    For further information visit https://errors.pydantic.dev/2.13/v/string_pattern_mismatch\"",
+       "E",
+       "E         'Sx9-pasted-code' is contained here:",
+       "E           1 validation error for SignInCode",
+       "E           code",
+       "E             String should match pattern '^[\\x21-\\x7e]{8,2048}$' [type=string_pattern_mismatch, input_value='Sx9-pasted-code with a space', input_type=str]",
+       "E         ?                                                                                                   +++++++++++++++",
+       "E               For further information visit https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

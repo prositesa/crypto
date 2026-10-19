@@ -1,0 +1,180 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+.................................................F...................... [ 54%]
+........................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+__ test_the_reason_table_is_pinned_and_every_reason_has_an_effect_and_a_code ___
+
+    def test_the_reason_table_is_pinned_and_every_reason_has_an_effect_and_a_code() -> None:
+        table = {reason.value: (reason.state_effect.value, reason.ntc_name) for reason in BrainReason}
+>       assert table == REASONS
+E       AssertionError: assert {'PROV.DISABLED': ('NONE', 'AI_UNAVAILABLE'), 'PROV.TERMS_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.NOT_SIGNED_IN': ('SIGN_IN_NEEDED', 'AI_UNAVAILABLE'), 'PROV.SIGN_IN_IN_PROGRESS': ('NONE', 'AI_UNAVAILABLE'), 'PROV.AUTH_METHOD_REFUSED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.ACCOUNT_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.QUOTA_EXHAUSTED': ('QUOTA', 'AI_UNAVAILABLE'), 'PROV.PACING_DEFERRED': ('NONE', 'AI_UNAVAILABLE'), 'PROV.SLOT_BUSY': ('NONE', 'AI_UNAVAILABLE'), 'PROV.SERVER_THROTTLED': ('QUOTA', 'AI_UNAVAILABLE'), 'PROV.OVERLOADED': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.TIMEOUT': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.CANCELLED': ('NONE', 'AI_UNAVAILABLE'), 'PROV.SPAWN_FAILED': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.VERSION_MISMATCH': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.MODEL_REJECTED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.SANDBOX_UNAVAILABLE': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.NETWORK_UNREACHABLE': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.RESOURCE_LIMIT': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.DEADLINE_TOO_SHORT': ('NONE', 'AI_UNAVAILABLE'), 'PROV.CLI_ERROR': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.LOCKDOWN_VIOLATION': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.OUTPUT_TOO_LARGE': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.INVALID_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.AMBIGUOUS_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.UNGROUNDED_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.STALE_RESPONSE': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.SECRET_IN_PROMPT': ('NONE', 'AI_UNAVAILABLE'), 'PROV.PROMPT_TOO_LARGE': ('NONE', 'AI_UNAVAILABLE'), 'PROV.LATE': ('NONE', 'AI_UNAVAILABLE')} == {'PROV.DISABLED': ('NONE', 'AI_UNAVAILABLE'), 'PROV.TERMS_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.NOT_SIGNED_IN': ('SIGN_IN_NEEDED', 'AI_UNAVAILABLE'), 'PROV.SIGN_IN_IN_PROGRESS': ('NONE', 'AI_UNAVAILABLE'), 'PROV.AUTH_METHOD_REFUSED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.ACCOUNT_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.QUOTA_EXHAUSTED': ('QUOTA', 'AI_UNAVAILABLE'), 'PROV.PACING_DEFERRED': ('NONE', 'AI_UNAVAILABLE'), 'PROV.SLOT_BUSY': ('NONE', 'AI_UNAVAILABLE'), 'PROV.SERVER_THROTTLED': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.OVERLOADED': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.TIMEOUT': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.CANCELLED': ('NONE', 'AI_UNAVAILABLE'), 'PROV.SPAWN_FAILED': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.VERSION_MISMATCH': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.MODEL_REJECTED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.SANDBOX_UNAVAILABLE': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.NETWORK_UNREACHABLE': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.RESOURCE_LIMIT': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.DEADLINE_TOO_SHORT': ('NONE', 'AI_UNAVAILABLE'), 'PROV.CLI_ERROR': ('FAULT', 'AI_UNAVAILABLE'), 'PROV.LOCKDOWN_VIOLATION': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.OUTPUT_TOO_LARGE': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.INVALID_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.AMBIGUOUS_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.UNGROUNDED_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.STALE_RESPONSE': ('NONE', 'MALFORMED_AI_RESPONSE'), 'PROV.SECRET_IN_PROMPT': ('NONE', 'AI_UNAVAILABLE'), 'PROV.PROMPT_TOO_LARGE': ('NONE', 'AI_UNAVAILABLE'), 'PROV.LATE': ('NONE', 'AI_UNAVAILABLE')}
+E         
+E         Common items:
+E         {'PROV.ACCOUNT_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'),
+E          'PROV.AMBIGUOUS_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'),
+E          'PROV.AUTH_METHOD_REFUSED': ('DISABLE', 'AI_UNAVAILABLE'),
+E          'PROV.CANCELLED': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.CLI_ERROR': ('FAULT', 'AI_UNAVAILABLE'),
+E          'PROV.DEADLINE_TOO_SHORT': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.DISABLED': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.INVALID_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'),
+E          'PROV.LATE': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.LOCKDOWN_VIOLATION': ('DISABLE', 'AI_UNAVAILABLE'),
+E          'PROV.MODEL_REJECTED': ('DISABLE', 'AI_UNAVAILABLE'),
+E          'PROV.NETWORK_UNREACHABLE': ('FAULT', 'AI_UNAVAILABLE'),
+E          'PROV.NOT_SIGNED_IN': ('SIGN_IN_NEEDED', 'AI_UNAVAILABLE'),
+E          'PROV.OUTPUT_TOO_LARGE': ('NONE', 'MALFORMED_AI_RESPONSE'),
+E          'PROV.OVERLOADED': ('FAULT', 'AI_UNAVAILABLE'),
+E          'PROV.PACING_DEFERRED': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.PROMPT_TOO_LARGE': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.QUOTA_EXHAUSTED': ('QUOTA', 'AI_UNAVAILABLE'),
+E          'PROV.RESOURCE_LIMIT': ('FAULT', 'AI_UNAVAILABLE'),
+E          'PROV.SANDBOX_UNAVAILABLE': ('DISABLE', 'AI_UNAVAILABLE'),
+E          'PROV.SECRET_IN_PROMPT': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.SIGN_IN_IN_PROGRESS': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.SLOT_BUSY': ('NONE', 'AI_UNAVAILABLE'),
+E          'PROV.SPAWN_FAILED': ('FAULT', 'AI_UNAVAILABLE'),
+E          'PROV.STALE_RESPONSE': ('NONE', 'MALFORMED_AI_RESPONSE'),
+E          'PROV.TERMS_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'),
+E          'PROV.TIMEOUT': ('FAULT', 'AI_UNAVAILABLE'),
+E          'PROV.UNGROUNDED_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'),
+E          'PROV.VERSION_MISMATCH': ('DISABLE', 'AI_UNAVAILABLE')}
+E         Differing items:
+E         {'PROV.SERVER_THROTTLED': ('QUOTA', 'AI_UNAVAILABLE')} != {'PROV.SERVER_THROTTLED': ('FAULT', 'AI_UNAVAILABLE')}
+E         
+E         Full diff:
+E           {
+E               'PROV.DISABLED': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.TERMS_BLOCKED': (
+E                   'DISABLE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.NOT_SIGNED_IN': (
+E                   'SIGN_IN_NEEDED',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.SIGN_IN_IN_PROGRESS': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.AUTH_METHOD_REFUSED': (
+E                   'DISABLE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.ACCOUNT_BLOCKED': (
+E                   'DISABLE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.QUOTA_EXHAUSTED': (
+E                   'QUOTA',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.PACING_DEFERRED': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.SLOT_BUSY': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.SERVER_THROTTLED': (
+E         -         'FAULT',
+E         ?          ^ ---
+E         +         'QUOTA',
+E         ?          ^^^^
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.OVERLOADED': (
+E                   'FAULT',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.TIMEOUT': (
+E                   'FAULT',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.CANCELLED': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.SPAWN_FAILED': (
+E                   'FAULT',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.VERSION_MISMATCH': (
+E                   'DISABLE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.MODEL_REJECTED': (
+E                   'DISABLE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.SANDBOX_UNAVAILABLE': (
+E                   'DISABLE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.NETWORK_UNREACHABLE': (
+E                   'FAULT',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.RESOURCE_LIMIT': (
+E                   'FAULT',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.DEADLINE_TOO_SHORT': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.CLI_ERROR': (
+E                   'FAULT',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.LOCKDOWN_VIOLATION': (
+E                   'DISABLE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.OUTPUT_TOO_LARGE': (
+E                   'NONE',
+E                   'MALFORMED_AI_RESPONSE',
+E               ),
+E               'PROV.INVALID_OUTPUT': (
+E                   'NONE',
+E                   'MALFORMED_AI_RESPONSE',
+E               ),
+E               'PROV.AMBIGUOUS_OUTPUT': (
+E                   'NONE',
+E                   'MALFORMED_AI_RESPONSE',
+E               ),
+E               'PROV.UNGROUNDED_OUTPUT': (
+E                   'NONE',
+E                   'MALFORMED_AI_RESPONSE',
+E               ),
+E               'PROV.STALE_RESPONSE': (
+E                   'NONE',
+E                   'MALFORMED_AI_RESPONSE',
+E               ),
+E               'PROV.SECRET_IN_PROMPT': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.PROMPT_TOO_LARGE': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E               'PROV.LATE': (
+E                   'NONE',
+E                   'AI_UNAVAILABLE',
+E               ),
+E           }
+
+tests/unit/brain/test_wire.py:363: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_the_reason_table_is_pinned_and_every_reason_has_an_effect_and_a_code
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:56:45.629823+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77208, "steps": {"snapshot": {"exit": 0, "seconds": 5.6, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 265}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_the_reason_table_is_pinned_and_every_reason_has_an_effect_and_a_code", "kind": "failed", "fingerprint": "8a794ac2305b3d8583fe14956d25425152f1706f154ac8418a2a30b4c0221b7d", "lines": ["E       AssertionError: assert {'PROV.DISABLED': ('NONE', 'AI_UNAVAILABLE'), 'PROV.TERMS_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.NOT_SIGNED_IN': ('SIGN_IN_NEEDED', 'AI_UNAVAILABLE'), 'PROV.SIGN_IN_IN_PROGRESS': ('NONE', 'AI_UNAVAILABLE'), 'PROV.AUTH_METHOD_REFUSED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.ACCOUNT_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'), 'PROV.QUOTA_EXHAUSTED': ('QUOTA', 'AI_UN", "E", "E         Common items:", "E         {'PROV.ACCOUNT_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'),", "E          'PROV.AMBIGUOUS_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'),", "E          'PROV.AUTH_METHOD_REFUSED': ('DISABLE', 'AI_UNAVAILABLE'),", "E          'PROV.CANCELLED': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.CLI_ERROR': ('FAULT', 'AI_UNAVAILABLE'),", "E          'PROV.DEADLINE_TOO_SHORT': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.DISABLED': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.INVALID_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'),", "E          'PROV.LATE': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.LOCKDOWN_VIOLATION': ('DISABLE', 'AI_UNAVAILABLE'),", "E          'PROV.MODEL_REJECTED': ('DISABLE', 'AI_UNAVAILABLE'),", "E          'PROV.NETWORK_UNREACHABLE': ('FAULT', 'AI_UNAVAILABLE'),", "E          'PROV.NOT_SIGNED_IN': ('SIGN_IN_NEEDED', 'AI_UNAVAILABLE'),", "E          'PROV.OUTPUT_TOO_LARGE': ('NONE', 'MALFORMED_AI_RESPONSE'),", "E          'PROV.OVERLOADED': ('FAULT', 'AI_UNAVAILABLE'),", "E          'PROV.PACING_DEFERRED': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.PROMPT_TOO_LARGE': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.QUOTA_EXHAUSTED': ('QUOTA', 'AI_UNAVAILABLE'),", "E          'PROV.RESOURCE_LIMIT': ('FAULT', 'AI_UNAVAILABLE'),", "E          'PROV.SANDBOX_UNAVAILABLE': ('DISABLE', 'AI_UNAVAILABLE'),", "E          'PROV.SECRET_IN_PROMPT': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.SIGN_IN_IN_PROGRESS': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.SLOT_BUSY': ('NONE', 'AI_UNAVAILABLE'),", "E          'PROV.SPAWN_FAILED': ('FAULT', 'AI_UNAVAILABLE'),", "E          'PROV.STALE_RESPONSE': ('NONE', 'MALFORMED_AI_RESPONSE'),", "E          'PROV.TERMS_BLOCKED': ('DISABLE', 'AI_UNAVAILABLE'),", "E          'PROV.TIMEOUT': ('FAULT', 'AI_UNAVAILABLE'),", "E          'PROV.UNGROUNDED_OUTPUT': ('NONE', 'MALFORMED_AI_RESPONSE'),", "E          'PROV.VERSION_MISMATCH': ('DISABLE', 'AI_UNAVAILABLE')}", "E         Differing items:", "E         {'PROV.SERVER_THROTTLED': ('QUOTA', 'AI_UNAVAILABLE')} != {'PROV.SERVER_THROTTLED': ('FAULT', 'AI_UNAVAILABLE')}", "E", "E         Full diff:", "E           {", "E               'PROV.DISABLED': (", "E                   'NONE',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.TERMS_BLOCKED': (", "E                   'DISABLE',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.NOT_SIGNED_IN': (", "E                   'SIGN_IN_NEEDED',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.SIGN_IN_IN_PROGRESS': (", "E                   'NONE',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.AUTH_METHOD_REFUSED': (", "E                   'DISABLE',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.ACCOUNT_BLOCKED': (", "E                   'DISABLE',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.QUOTA_EXHAUSTED': (", "E                   'QUOTA',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.PACING_DEFERRED': (", "E                   'NONE',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.SLOT_BUSY': (", "E                   'NONE',", "E                   'AI_UNAVAILABLE',", "E               ),", "E               'PROV.SERVER_THROTTLED': (", "E         -         'FAULT',", "E         ?          ^ ---", "E         +         'QUOTA',", "E         ?          ^^^^", "E                   'AI_UNAVAILABLE',", "E               ),"]}], "skips": {}}}}}

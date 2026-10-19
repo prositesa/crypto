@@ -1,0 +1,62 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_fault_after_the_result_is_never_an_answer"
+ ],
+ "started_utc": "2026-10-16T04:48:13.980377+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 114976,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 22.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1689
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_fault_after_the_result_is_never_an_answer",
+      "kind": "failed",
+      "fingerprint": "cdc90eb0eb2cb1ab9f55968f72f5c1bc754524a9d9dd3f60dc1c2d62ffb75d74",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'stdout:NOT_JSON')",
+       "E",
+       "E         At index 0 diff: None != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E         - (",
+       "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,",
+       "E         -     None,",
+       "E         -     'stdout:NOT_JSON',",
+       "E         - )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_two_accounts_of_one_provider_are_one_voter",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-15T23:56:51.337799+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89384,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 172
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_two_accounts_of_one_provider_are_one_voter",
+      "kind": "failed",
+      "fingerprint": "5de2abfa11977eb28c0e232cf0dac2af0801b5e8f446b887e90218b98837132f",
+      "lines": [
+       "E       assert (Fraction(7, 20), Fraction(3, 10), Fraction(7, 20)) == (Fraction(27, 80), Fraction(13, 40), Fraction(27, 80))",
+       "E",
+       "E         At index 0 diff: Fraction(7, 20) != Fraction(27, 80)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Fraction(27, 80),",
+       "E         ?              -   ^",
+       "E         +     Fraction(7, 20),",
+       "E         ?                 ^",
+       "E         -     Fraction(13, 40),",
+       "E         ?              -   ^",
+       "E         +     Fraction(3, 10),",
+       "E         ?                 ^",
+       "E         -     Fraction(27, 80),",
+       "E         ?              -   ^",
+       "E         +     Fraction(7, 20),",
+       "E         ?                 ^",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+      "kind": "failed",
+      "fingerprint": "edc48d89cd779350baeb6c55d5f2205228003b737c724e54356453913a026393",
+      "lines": [
+       "E       AssertionError: assert '932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + 932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "edc48d89cd779350baeb6c55d5f2205228003b737c724e54356453913a026393",
+      "lines": [
+       "E       AssertionError: assert '932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + 932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

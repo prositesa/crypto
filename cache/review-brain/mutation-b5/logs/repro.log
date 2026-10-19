@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+REPRO F1.control init tools [StructuredOutput, Bash] -> (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_tool:Bash')
+REPRO F1.a init WITHOUT a tools key -> (None, None, None)
+REPRO F1.b init tools as a string 'Bash' -> (None, None, None)
+REPRO F1.c init mcp_servers as an object -> (None, None, None)
+REPRO F1.d init WITHOUT an mcp_servers key -> (None, None, None)
+REPRO F2.control init apiKeySource ANTHROPIC_API_KEY -> (<BrainReason.AUTH_METHOD_REFUSED: 'PROV.AUTH_METHOD_REFUSED'>, None, 'api_key_source:ANTHROPIC_API_KEY')
+REPRO F2.a init WITHOUT apiKeySource -> (None, None, None)
+REPRO F2.b init WITHOUT claude_code_version -> (None, None, None)
+REPRO F2.c init apiKeySource as a number 7 -> (None, None, None)
+REPRO F2.d auth status WITHOUT apiProvider -> None
+REPRO F3.U+2028 parse_stdout fault -> NOT_JSON
+REPRO F3.U+2028 classify via parse_stdout -> (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'stdout:NOT_JSON')
+REPRO F3.U+2028 classify via split('\n') -> (None, None, None)
+REPRO F3.U+2029 parse_stdout fault -> NOT_JSON
+REPRO F3.U+2029 classify via parse_stdout -> (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'stdout:NOT_JSON')
+REPRO F3.U+2029 classify via split('\n') -> (None, None, None)
+REPRO F3.U+0085 parse_stdout fault -> NOT_JSON
+REPRO F3.U+0085 classify via parse_stdout -> (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'stdout:NOT_JSON')
+REPRO F3.U+0085 classify via split('\n') -> (None, None, None)
+REPRO F5.control rejected only -> (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, 1792098000000000000, 'rate_limit:rejected')
+REPRO F5.a rejected then warning -> (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')
+REPRO F6.a OSC-8 hidden target after 21 letters -> ('https://accounts.google.com/o/oauth2/auth', None, None)
+REPRO F6.b glued plain URL -> ('https://accounts.google.com/x', None, None)
+REPRO F6.control OSC-8 hidden target after 3 letters -> (None, <UrlRefusal.SCHEME: 'SCHEME'>, 'evil.example')
+REPRO-DONE
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:30:54.265525+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55692, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 762, \"directories\": 94, \"skipped\": 0}", "files": 762, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "run": {"exit": 0, "seconds": 0.7, "tail": ""}}}

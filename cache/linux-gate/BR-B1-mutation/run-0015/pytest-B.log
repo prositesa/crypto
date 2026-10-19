@@ -1,0 +1,147 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+................................FFFFF................................... [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+____________________ test_decode_frame_refuses[white space] ____________________
+
+frame = b'\x00\x00\x00\xd5{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v": 1,"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x00\xd5{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v": 1,"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+________________ test_decode_frame_refuses[a trailing newline] _________________
+
+frame = b'\x00\x00\x00\xd5{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":1,"verb":"hello"}\n'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x00\xd5{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":1,"verb":"hello"}\n'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+_________________ test_decode_frame_refuses[keys out of order] _________________
+
+frame = b'\x00\x00\x00\xd4{"v":1,"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x00\xd4{"v":1,"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+____________ test_decode_frame_refuses[money not in canonical text] ____________
+
+frame = b'\x00\x00\x031{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cli_version":"2.1.292","detail_code":null,"exit...t_usd_estimate":"0.0120","input_tokens":1200,"output_tokens":180,"reasoning_tokens":null}},"v":1,"verb":"call.result"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x031{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cli_version":"2.1.292","detail_code":null,"exit...t_usd_estimate":"0.0120","input_tokens":1200,"output_tokens":180,"reasoning_tokens":null}},"v":1,"verb":"call.result"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+____________ test_a_request_holding_raw_utf8_text_is_not_canonical _____________
+
+    def test_a_request_holding_raw_utf8_text_is_not_canonical() -> None:
+        message = call_request(user_text="price " + chr(0xE9) + chr(0x20AC))
+        payload = payload_of(LinkVerb.CALL_REQUEST, message)
+        escaped = b"price " + chr(0x5C).encode() + b"u00e9" + chr(0x5C).encode() + b"u20ac"
+        assert escaped in payload
+        raw = payload.replace(escaped, ("price " + chr(0xE9) + chr(0x20AC)).encode("utf-8"))
+>       assert fault_of(framed(raw), TO_RUNNER) is FrameFault.NOT_CANONICAL
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:658: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x01\xf5{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cycle_id":"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC","...RECASTER","system_text":"You are a forecaster.","user_text":"price \xc3\xa9\xe2\x82\xac"},"v":1,"verb":"call.request"}'
+accept = frozenset({<LinkVerb.ACCOUNT_CHECK: 'account.check'>, <LinkVerb.CALL_CANCEL: 'call.cancel'>, <LinkVerb.CALL_REQUEST: '....PROBE_CANARY: 'probe.canary'>, <LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, <LinkVerb.SIGNIN_CODE: 'signin.code'>, ...})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[white space]
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[a trailing newline]
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[keys out of order]
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[money not in canonical text]
+FAILED tests/unit/brain/test_wire.py::test_a_request_holding_raw_utf8_text_is_not_canonical
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:55:49.769227+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77004, "steps": {"snapshot": {"exit": 0, "seconds": 5.1, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 261}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[white space]", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a trailing newline]", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[keys out of order]", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[money not in canonical text]", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}, {"id": "tests/unit/brain/test_wire.py::test_a_request_holding_raw_utf8_text_is_not_canonical", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

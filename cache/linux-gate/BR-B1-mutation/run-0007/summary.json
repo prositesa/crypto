@@ -1,0 +1,81 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+  "failed: tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-15T19:53:58.819966+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77260,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 264
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+      "kind": "failed",
+      "fingerprint": "a1272620f9d03607f0e1922dc745a2a95b8331a0a8eaaaa51544e98a784498e2",
+      "lines": [
+       "E       AssertionError: episode",
+       "E       assert 'epi_3DW1XCYRDRD0D9KRTFXCHMGJF2' == 'epi_H8VRBKF5JR2QNYK66EA7K6PJ5P'",
+       "E",
+       "E         - epi_H8VRBKF5JR2QNYK66EA7K6PJ5P",
+       "E         + epi_3DW1XCYRDRD0D9KRTFXCHMGJF2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "d26bd28f36c400a21a84f0c090dd01917581474338d73caa1874a1cdfed4d620",
+      "lines": [
+       "E       AssertionError: assert ['cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', 'epi_WWB5NXA6QDERNM9P5VMQ1K4K92', 'dec_K6R4JNFX9J5JBXBE6XEAYAX3QT', 'prd_AX6RPVGYPRH6676D3ZHB27ZP6S', 'req_6WCXVY5DKDPB0CHG1X71YZPQF0', '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e352",
+       "E",
+       "E         At index 1 diff: 'epi_WWB5NXA6QDERNM9P5VMQ1K4K92' != 'epi_B6RETZB6JB3EZ3D94X0V35R152'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC',",
+       "E         -     'epi_B6RETZB6JB3EZ3D94X0V35R152',",
+       "E         -     'dec_93WMD817ABZ4RF5P8ZY3T31KW6',",
+       "E         +     'epi_WWB5NXA6QDERNM9P5VMQ1K4K92',",
+       "E         +     'dec_K6R4JNFX9J5JBXBE6XEAYAX3QT',",
+       "E               'prd_AX6RPVGYPRH6676D3ZHB27ZP6S',",
+       "E         -     'req_XK0GNVKYWFGN6416FA6HBD4GNP',",
+       "E         +     'req_6WCXVY5DKDPB0CHG1X71YZPQF0',",
+       "E               '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e35227d',",
+       "E               '000000537b22626f6479223a7b22726571756573745f6964223a227265715f373150314d424850514e39333132544d56433934415750355131227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d',",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

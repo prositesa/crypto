@@ -1,0 +1,341 @@
+{
+ "timeout_s": 600,
+ "mutants": [
+  {
+   "id": "C5",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "    if isinstance(value, Mapping):\n        if depth >= MAX_NESTING:",
+   "new": "    if isinstance(value, Mapping):\n        if depth > MAX_NESTING:",
+   "desc": "canonical_bytes writes an object one level deeper than MAX_NESTING",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_c5_object_nesting_is_bounded_when_writing"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "I1",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "any(pattern.fullmatch(value) for pattern in patterns)",
+   "new": "any(pattern.match(value) for pattern in patterns)",
+   "desc": "id inputs matched with match(): a trailing newline is accepted ('$' before \\n)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_i1_an_id_input_with_a_trailing_newline_is_refused"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "I8",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "_matching(scope_id, _CYCLE, _EPISODE, name=\"scope_id\")",
+   "new": "_matching(scope_id, _CYCLE, _EPISODE, _PREDICTION, name=\"scope_id\")",
+   "desc": "a prd_ id accepted as the scope of a request id",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_i8_a_request_is_scoped_by_a_cycle_or_an_episode_only"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "O4",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        ordered = all(first < second for first, second in pairwise(targets))",
+   "new": "        ordered = all(first <= second for first, second in pairwise(targets))",
+   "desc": "ENTER_LONG: two equal take-profits accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_o4_equal_long_take_profits_are_refused"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "S9",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        return self.kind is not ScoreKind.FAILED and self.label is LabelStatus.RESOLVED",
+   "new": "        return self.label is LabelStatus.RESOLVED",
+   "desc": "a technical failure scored (as climatology) instead of counted as availability",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_s9_a_failure_whose_label_resolved_is_never_scored"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "S13",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "    if n_eff < MIN_CALIBRATION_N_EFF:",
+   "new": "    if n_eff <= MIN_CALIBRATION_N_EFF:",
+   "desc": "self-review calibration withheld at exactly n_eff 30",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_s13_the_self_review_shows_calibration_from_exactly_n_eff_30"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "CA1",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if walk.gain_nats >= MIN_GAIN_NATS:",
+   "new": "    if walk.gain_nats > MIN_GAIN_NATS:",
+   "desc": "a map with a gain of exactly 0.002 nats refused",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_ca1_a_gain_of_exactly_0002_nats_is_accepted"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "CA2",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if total_n < min_n_eff:",
+   "new": "    if total_n <= min_n_eff:",
+   "desc": "no fit at exactly n_eff 150",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_ca2_a_cell_at_exactly_n_eff_150_is_fitted"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "CA3",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        zip(means, A_GRID, strict=True), key=lambda item: (item[0], abs(item[1] - 1), item[1])",
+   "new": "        zip(means, A_GRID, strict=True), key=lambda item: (item[0], item[1])",
+   "desc": "a tie of mean losses goes to the smallest a, not the one nearest 1",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_ca3_a_tie_of_mean_losses_goes_to_the_a_nearest_one"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "CA6",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "            losses.append(-math.log(share if round(share, 9) >= _FLOOR else _FLOOR))",
+   "new": "            losses.append(-math.log(share if share > 0 else _FLOOR))",
+   "desc": "calibration fit without the 0.01 probability floor",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_ca6_the_fit_floors_the_outcome_probability_at_001"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "WG2",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        floor_reached = n_q >= policy.min_n_eff",
+   "new": "        floor_reached = n_q > policy.min_n_eff",
+   "desc": "weights stay equal at exactly n_eff 150",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_wg2_weights_move_from_exactly_n_eff_150"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "WG6",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    count = len(active)",
+   "new": "    count = len(members)",
+   "desc": "the equal share 1/K counts excluded brains",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_wg6_an_excluded_brain_changes_no_other_target"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "WG7",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "            if index not in fixed and not member.excluded\n",
+   "new": "            if index not in fixed\n",
+   "desc": "an excluded brain receives the local model's excess",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_wg7_an_excluded_brain_never_receives_the_local_excess"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "WG8",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    start = [value * total_target / total_previous for value in previous]",
+   "new": "    start = list(previous)",
+   "desc": "yesterday's weights not rescaled on a membership change",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_wg8_a_member_leaving_rescales_yesterdays_weights"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "WG12",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        total += prior_n * Fraction(skill.prior.mean)",
+   "new": "        total += 0 * Fraction(skill.prior.mean)",
+   "desc": "the predecessor prior adds n but not its mean (C32)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_wg12_a_successor_cell_takes_its_predecessors_mean"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E12",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED}),",
+   "new": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED, _D.CHECKED}),",
+   "desc": "POOLED -> CHECKED allowed (a decision without any round)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e12_to_e14_checked_follows_the_final_round_only"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E13",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1}),",
+   "new": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1, _D.CHECKED}),",
+   "desc": "CANDIDATE -> CHECKED allowed (a decision without advisors or moderator)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e12_to_e14_checked_follows_the_final_round_only"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E14",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CRITIQUE_R2: frozenset({_D.FINAL}),",
+   "new": "        _D.CRITIQUE_R2: frozenset({_D.FINAL, _D.CHECKED}),",
+   "desc": "CRITIQUE_R2 -> CHECKED allowed (the moderator skipped)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e12_to_e14_checked_follows_the_final_round_only"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E15",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1}),",
+   "new": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1, _D.SKIPPED}),",
+   "desc": "CANDIDATE -> SKIPPED allowed (a candidate silently dropped without NO_DECISION)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e15_a_candidate_is_never_skipped"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E16",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        return self.no_decision(NoDecisionReason.LATE) if late and not self.done else self",
+   "new": "        return self.no_decision(NoDecisionReason.LATE) if late else self",
+   "desc": "expire() on a finished discussion past its deadline raises instead of leaving it",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e16_expire_leaves_a_finished_discussion_alone"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E17",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if (self.phase is _D.SKIPPED) != (self.skip is not None):",
+   "new": "        if False:",
+   "desc": "a SKIPPED state without its skip reason accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e17_e18_a_final_state_names_its_reason"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "E18",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if (self.phase is _D.NO_DECISION) != (self.reason is not None):",
+   "new": "        if False:",
+   "desc": "a NO_DECISION state without its reason accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_e17_e18_a_final_state_names_its_reason"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "W19",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            or self.signed_in is True\n",
+   "new": "            or False\n",
+   "desc": "status.report: a CLI not installed may report signed_in True",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_w19_a_cli_that_is_not_installed_is_never_signed_in"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P12",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "            if first.high_pct > second.low_pct:",
+   "new": "            if first.high_pct > second.low_pct + 1:",
+   "desc": "self-review: overlapping calibration buckets accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_p12_calibration_buckets_may_not_overlap"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "O37",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        ordered = all(first > second for first, second in pairwise(targets))",
+   "new": "        ordered = all(first >= second for first, second in pairwise(targets))",
+   "desc": "ENTER_SHORT: two equal take-profits accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_o37_equal_short_take_profits_are_refused"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "WG16",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        if providers != sorted(set(providers)):",
+   "new": "        if len(providers) != len(set(providers)):",
+   "desc": "a weight snapshot with members out of provider order accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_wg16_weight_snapshot_members_are_sorted_by_provider"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "CA11",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if walk.gain_nats is None:\n        return result(*fallback, walk)",
+   "new": "    if walk.gain_nats is None:\n        return result(IDENTITY_A, CalibrationSource.IDENTITY, walk)",
+   "desc": "above the floor without any walk-forward day the predecessor's prior is dropped",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_ca11_without_a_walk_forward_day_the_prior_map_stays"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "S20",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        same_slot = (old.provider, old.role, old.target_version, old.horizon_s) == (\n",
+   "new": "        same_slot = (old.provider, old.role, self.target_version, old.horizon_s) == (\n",
+   "desc": "a cell of another target version counts as a successor (C32)",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_s20_a_cell_of_another_target_version_is_no_successor"
+   ],
+   "maxfail": 1
+  }
+ ]
+}

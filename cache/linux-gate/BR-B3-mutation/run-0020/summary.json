@@ -1,0 +1,53 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scoring.py::test_log_loss_goldens_and_the_floor"
+ ],
+ "started_utc": "2026-10-15T22:20:58.764671+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76100,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 33
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_log_loss_goldens_and_the_floor",
+      "kind": "failed",
+      "fingerprint": "6eedea15dbb1c4609a4d3bab4215f55ec9662898eefec5343d158c02b3cdf981",
+      "lines": [
+       "E       AssertionError: assert Decimal('20.723265837') == Decimal('4.605170186')",
+       "E        +  where Decimal('20.723265837') = log_loss3((Fraction(0, 1), Fraction(1, 2), Fraction(1, 2)), <OutcomeClass.UP: 'UP'>)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

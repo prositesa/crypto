@@ -1,0 +1,62 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_answer_after_the_runners_deadline_or_sign_in_stop_never_counts"
+ ],
+ "started_utc": "2026-10-16T04:49:20.260347+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 115852,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1689
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_answer_after_the_runners_deadline_or_sign_in_stop_never_counts",
+      "kind": "failed",
+      "fingerprint": "9ba82ea872a865e61890dec751b8c11324344e111e71b0d7cae0a2e49d9a84da",
+      "lines": [
+       "E       AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.TIMEOUT: 'PROV.TIMEOUT'>, None, 'runner:TIMEOUT')",
+       "E",
+       "E         At index 0 diff: None != <BrainReason.TIMEOUT: 'PROV.TIMEOUT'>",
+       "E",
+       "E         Full diff:",
+       "E         + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E         - (",
+       "E         -     <BrainReason.TIMEOUT: 'PROV.TIMEOUT'>,",
+       "E         -     None,",
+       "E         -     'runner:TIMEOUT',",
+       "E         - )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

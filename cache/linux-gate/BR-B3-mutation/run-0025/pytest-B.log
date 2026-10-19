@@ -1,0 +1,554 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_targets.py tests/unit/brain/test_scoring_properties.py -q
+...............................FFF..FFFFFF.F......F..FF.....F...F....... [ 84%]
+..F..........                                                            [100%]
+=================================== FAILURES ===================================
+__________ test_the_reference_is_the_first_minute_at_or_after_receipt __________
+
+    def test_the_reference_is_the_first_minute_at_or_after_receipt() -> None:
+        assert reference_open_ms(T0) == T0
+>       assert reference_open_ms(T0 + 1) == T0 + MINUTE_MS
+E       assert 1792000800000 == (1792000800000 + 60000)
+E        +  where 1792000800000 = reference_open_ms((1792000800000 + 1))
+
+tests/unit/brain/test_targets.py:247: AssertionError
+_____ test_a_resolved_label_uses_the_reference_open_and_the_horizon_close ______
+
+    def test_a_resolved_label_uses_the_reference_open_and_the_horizon_close() -> None:
+        """Mutation M49: the close of the bar that ENDS at P_ref time + h, not one bar later."""
+        label = direction_label(target(), BARS, READY)
+        assert label.status is LabelStatus.RESOLVED
+        assert label.void_reason is None
+>       assert label.p_ref == Decimal(103)
+E       AssertionError: assert Decimal('102') == Decimal('103')
+E        +  where Decimal('102') = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).p_ref
+E        +  and   Decimal('103') = Decimal(103)
+
+tests/unit/brain/test_targets.py:257: AssertionError
+___________ test_the_label_is_pending_until_the_end_plus_the_embargo ___________
+
+    def test_the_label_is_pending_until_the_end_plus_the_embargo() -> None:
+        """Mutation M50: one millisecond before the embargo ends the label is still PENDING."""
+        pending = direction_label(target(), BARS, READY - 1)
+>       assert pending.status is LabelStatus.PENDING
+E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>
+E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).status
+E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING
+
+tests/unit/brain/test_targets.py:267: AssertionError
+_______________ test_a_missing_tail_is_pending_until_void_after ________________
+
+    def test_a_missing_tail_is_pending_until_void_after() -> None:
+        short = BARS[:17]
+>       assert direction_label(target(), short, READY).status is LabelStatus.PENDING
+E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>
+E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).status
+E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.01')), [Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.5'), low=Decimal('100'), close=Decimal('100.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000860000, close_time_ms=1792000919999, open=Decimal('101'), high=Decimal('101.5'), low=Decimal('101'), close=Decimal('101.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000920000, close_time_ms=1792000979999, open=Decimal('102'), high=Decimal('102.5'), low=Decimal('102'), close=Decimal('102.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000980000, close_time_ms=1792001039999, open=Decimal('103'), high=Decimal('103.5'), low=Decimal('103'), close=Decimal('103.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001040000, close_time_ms=1792001099999, open=Decimal('104'), high=Decimal('104.5'), low=Decimal('104'), close=Decimal('104.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001100000, close_time_ms=1792001159999, open=Decimal('105'), high=Decimal('105.5'), low=Decimal('105'), close=Decimal('105.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001160000, close_time_ms=1792001219999, open=Decimal('106'), high=Decimal('106.5'), low=Decimal('106'), close=Decimal('106.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001220000, close_time_ms=1792001279999, open=Decimal('107'), high=Decimal('107.5'), low=Decimal('107'), close=Decimal('107.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001280000, close_time_ms=1792001339999, open=Decimal('108'), high=Decimal('108.5'), low=Decimal('108'), close=Decimal('108.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001340000, close_time_ms=1792001399999, open=Decimal('109'), high=Decimal('109.5'), low=Decimal('109'), close=Decimal('109.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001400000, close_time_ms=1792001459999, open=Decimal('110'), high=Decimal('110.5'), low=Decimal('110'), close=Decimal('110.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001460000, close_time_ms=1792001519999, open=Decimal('111'), high=Decimal('111.5'), low=Decimal('111'), close=Decimal('111.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001520000, close_time_ms=1792001579999, open=Decimal('112'), high=Decimal('112.5'), low=Decimal('112'), close=Decimal('112.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001580000, close_time_ms=1792001639999, open=Decimal('113'), high=Decimal('113.5'), low=Decimal('113'), close=Decimal('113.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001640000, close_time_ms=1792001699999, open=Decimal('114'), high=Decimal('114.5'), low=Decimal('114'), close=Decimal('114.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001700000, close_time_ms=1792001759999, open=Decimal('115'), high=Decimal('115.5'), low=Decimal('115'), close=Decimal('115.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001760000, close_time_ms=1792001819999, open=Decimal('116'), high=Decimal('116.5'), low=Decimal('116'), close=Decimal('116.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)], 1792002000000)
+E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.01')) = target()
+E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING
+
+tests/unit/brain/test_targets.py:301: AssertionError
+_____________________ test_a_forming_end_bar_is_never_read _____________________
+
+    def test_a_forming_end_bar_is_never_read() -> None:
+        """Mutation M48 on the label side: an end bar not marked closed is not there yet."""
+        forming = candle(END - MINUTE_MS, ("117", "117.5", "117", "117.5"), closed=False)
+        bars = [*BARS[:17], forming]
+>       assert direction_label(target(), bars, READY).status is LabelStatus.PENDING
+E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>
+E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).status
+E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.01')), [Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.5'), low=Decimal('100'), close=Decimal('100.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000860000, close_time_ms=1792000919999, open=Decimal('101'), high=Decimal('101.5'), low=Decimal('101'), close=Decimal('101.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000920000, close_time_ms=1792000979999, open=Decimal('102'), high=Decimal('102.5'), low=Decimal('102'), close=Decimal('102.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000980000, close_time_ms=1792001039999, open=Decimal('103'), high=Decimal('103.5'), low=Decimal('103'), close=Decimal('103.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001040000, close_time_ms=1792001099999, open=Decimal('104'), high=Decimal('104.5'), low=Decimal('104'), close=Decimal('104.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001100000, close_time_ms=1792001159999, open=Decimal('105'), high=Decimal('105.5'), low=Decimal('105'), close=Decimal('105.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001160000, close_time_ms=1792001219999, open=Decimal('106'), high=Decimal('106.5'), low=Decimal('106'), close=Decimal('106.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001220000, close_time_ms=1792001279999, open=Decimal('107'), high=Decimal('107.5'), low=Decimal('107'), close=Decimal('107.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001280000, close_time_ms=1792001339999, open=Decimal('108'), high=Decimal('108.5'), low=Decimal('108'), close=Decimal('108.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001340000, close_time_ms=1792001399999, open=Decimal('109'), high=Decimal('109.5'), low=Decimal('109'), close=Decimal('109.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001400000, close_time_ms=1792001459999, open=Decimal('110'), high=Decimal('110.5'), low=Decimal('110'), close=Decimal('110.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001460000, close_time_ms=1792001519999, open=Decimal('111'), high=Decimal('111.5'), low=Decimal('111'), close=Decimal('111.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001520000, close_time_ms=1792001579999, open=Decimal('112'), high=Decimal('112.5'), low=Decimal('112'), close=Decimal('112.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001580000, close_time_ms=1792001639999, open=Decimal('113'), high=Decimal('113.5'), low=Decimal('113'), close=Decimal('113.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001640000, close_time_ms=1792001699999, open=Decimal('114'), high=Decimal('114.5'), low=Decimal('114'), close=Decimal('114.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001700000, close_time_ms=1792001759999, open=Decimal('115'), high=Decimal('115.5'), low=Decimal('115'), close=Decimal('115.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001760000, close_time_ms=1792001819999, open=Decimal('116'), high=Decimal('116.5'), low=Decimal('116'), close=Decimal('116.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001820000, close_time_ms=1792001879999, open=Decimal('117'), high=Decimal('117.5'), low=Decimal('117'), close=Decimal('117.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=False)], 1792002000000)
+E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.01')) = target()
+E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING
+
+tests/unit/brain/test_targets.py:312: AssertionError
+________________ test_the_frozen_reference_is_used_not_the_bar _________________
+
+    def test_the_frozen_reference_is_used_not_the_bar() -> None:
+        """Mutation M53: the reference fixed once is never re-read from the store."""
+        reference = LabelReference(ref_open_ms=REF_OPEN, p_ref=Decimal(50))
+>       label = direction_label(target(), BARS, READY, reference=reference)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_targets.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/brain_targets.py:623: in direction_label
+    p_ref = _reference_price(reference, ref_open, by_open[ref_open])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reference = LabelReference(ref_open_ms=1792000980000, p_ref=Decimal('50'))
+ref_open = 1792000920000
+ref_bar = Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: ..., quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)
+
+    def _reference_price(reference: LabelReference | None, ref_open: int, ref_bar: Candle) -> Decimal:
+        """The frozen ``P_ref`` if one was fixed (never re-read, M53), else the bar's open."""
+        if reference is None:
+            return ref_bar.open
+        if reference.ref_open_ms != ref_open:
+>           raise ValueError("the reference does not belong to this answer's receipt time")
+E           ValueError: the reference does not belong to this answer's receipt time
+
+src/trader_domain/brain_targets.py:538: ValueError
+___________ test_fix_reference_waits_for_the_reference_bar_to_close ____________
+
+    def test_fix_reference_waits_for_the_reference_bar_to_close() -> None:
+>       assert fix_reference(BARS, RECEIPT, REF_OPEN + MINUTE_MS - 1) is None
+E       AssertionError: assert LabelReference(ref_open_ms=1792000920000, p_ref=Decimal('102')) is None
+E        +  where LabelReference(ref_open_ms=1792000920000, p_ref=Decimal('102')) = fix_reference([Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.5'), low=Decimal('100'), close=Decimal('100.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000860000, close_time_ms=1792000919999, open=Decimal('101'), high=Decimal('101.5'), low=Decimal('101'), close=Decimal('101.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000920000, close_time_ms=1792000979999, open=Decimal('102'), high=Decimal('102.5'), low=Decimal('102'), close=Decimal('102.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000980000, close_time_ms=1792001039999, open=Decimal('103'), high=Decimal('103.5'), low=Decimal('103'), close=Decimal('103.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001040000, close_time_ms=1792001099999, open=Decimal('104'), high=Decimal('104.5'), low=Decimal('104'), close=Decimal('104.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001100000, close_time_ms=1792001159999, open=Decimal('105'), high=Decimal('105.5'), low=Decimal('105'), close=Decimal('105.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001160000, close_time_ms=1792001219999, open=Decimal('106'), high=Decimal('106.5'), low=Decimal('106'), close=Decimal('106.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001220000, close_time_ms=1792001279999, open=Decimal('107'), high=Decimal('107.5'), low=Decimal('107'), close=Decimal('107.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001280000, close_time_ms=1792001339999, open=Decimal('108'), high=Decimal('108.5'), low=Decimal('108'), close=Decimal('108.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001340000, close_time_ms=1792001399999, open=Decimal('109'), high=Decimal('109.5'), low=Decimal('109'), close=Decimal('109.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001400000, close_time_ms=1792001459999, open=Decimal('110'), high=Decimal('110.5'), low=Decimal('110'), close=Decimal('110.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001460000, close_time_ms=1792001519999, open=Decimal('111'), high=Decimal('111.5'), low=Decimal('111'), close=Decimal('111.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001520000, close_time_ms=1792001579999, open=Decimal('112'), high=Decimal('112.5'), low=Decimal('112'), close=Decimal('112.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001580000, close_time_ms=1792001639999, open=Decimal('113'), high=Decimal('113.5'), low=Decimal('113'), close=Decimal('113.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001640000, close_time_ms=1792001699999, open=Decimal('114'), high=Decimal('114.5'), low=Decimal('114'), close=Decimal('114.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001700000, close_time_ms=1792001759999, open=Decimal('115'), high=Decimal('115.5'), low=Decimal('115'), close=Decimal('115.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001760000, close_time_ms=1792001819999, open=Decimal('116'), high=Decimal('116.5'), low=Decimal('116'), close=Decimal('116.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001820000, close_time_ms=1792001879999, open=Decimal('117'), high=Decimal('117.5'), low=Decimal('117'), close=Decimal('117.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001880000, close_time_ms=1792001939999, open=Decimal('118'), high=Decimal('118.5'), low=Decimal('118'), close=Decimal('118.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001940000, close_time_ms=1792001999999, open=Decimal('119'), high=Decimal('119.5'), low=Decimal('119'), close=Decimal('119.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792002000000, close_time_ms=1792002059999, open=Decimal('120'), high=Decimal('120.5'), low=Decimal('120'), close=Decimal('120.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792002060000, close_time_ms=1792002119999, open=Decimal('121'), high=Decimal('121.5'), low=Decimal('121'), close=Decimal('121.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792002120000, close_time_ms=1792002179999, open=Decimal('122'), high=Decimal('122.5'), low=Decimal('122'), close=Decimal('122.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792002180000, close_time_ms=1792002239999, open=Decimal('123'), high=Decimal('123.5'), low=Decimal('123'), close=Decimal('123.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792002240000, close_time_ms=1792002299999, open=Decimal('124'), high=Decimal('124.5'), low=Decimal('124'), close=Decimal('124.5'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)], 1792000950000, ((1792000980000 + 60000) - 1))
+
+tests/unit/brain/test_targets.py:327: AssertionError
+____________________ test_a_closed_session_voids_the_label _____________________
+
+    def test_a_closed_session_voids_the_label() -> None:
+        closed = SessionSpan(
+            start_ms=END - MINUTE_MS, end_ms=END + HOUR_MS, session=PackSession.NO_TRADING
+        )
+        label = direction_label(target(), BARS, READY, sessions=[closed])
+>       assert (label.status, label.void_reason) == (LabelStatus.VOID, VoidReason.SESSION_CLOSED)
+E       AssertionError: assert (<LabelStatus.RESOLVED: 'RESOLVED'>, None) == (<LabelStatus.VOID: 'VOID'>, <VoidReason.SESSION_CLOSED: 'SESSION_CLOSED'>)
+E         
+E         At index 0 diff: <LabelStatus.RESOLVED: 'RESOLVED'> != <LabelStatus.VOID: 'VOID'>
+E         
+E         Full diff:
+E           (
+E         -     <LabelStatus.VOID: 'VOID'>,
+E         ?                   ^^     ^^
+E         +     <LabelStatus.RESOLVED: 'RESOLVED'>,
+E         ?                  +++++ ^    +++++ ^
+E         -     <VoidReason.SESSION_CLOSED: 'SESSION_CLOSED'>,
+E         +     None,
+E           )
+
+tests/unit/brain/test_targets.py:338: AssertionError
+_____________ test_the_label_class_uses_the_frozen_theta[103.6-UP] _____________
+
+p_end = '103.6', expected = <OutcomeClass.UP: 'UP'>
+
+    @pytest.mark.parametrize(
+        ("p_end", "expected"),
+        [("103.6", OutcomeClass.UP), ("103.5", OutcomeClass.FLAT), ("102.4", OutcomeClass.DOWN)],
+    )
+    def test_the_label_class_uses_the_frozen_theta(p_end: str, expected: OutcomeClass) -> None:
+        """theta 0.005: ln(103.6/103) = 0.005808, ln(103.5/103) = 0.004843, ln(102.4/103) < -0.0058."""
+        flat = ("103", "103", "103", "103")
+        high, low = max(Decimal(103), Decimal(p_end)), min(Decimal(103), Decimal(p_end))
+        end_bar = ("103", str(high), str(low), p_end)
+        bars = minutes(T0, [flat] * 17 + [end_bar])
+>       assert direction_label(target(theta="0.005"), bars, READY).outcome is expected
+E       AssertionError: assert <OutcomeClass.FLAT: 'FLAT'> is <OutcomeClass.UP: 'UP'>
+E        +  where <OutcomeClass.FLAT: 'FLAT'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).outcome
+E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.005')), [Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000860000, close_time_ms=1792000919999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000920000, close_time_ms=1792000979999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000980000, close_time_ms=1792001039999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001040000, close_time_ms=1792001099999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001100000, close_time_ms=1792001159999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001160000, close_time_ms=1792001219999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001220000, close_time_ms=1792001279999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001280000, close_time_ms=1792001339999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001340000, close_time_ms=1792001399999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001400000, close_time_ms=1792001459999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001460000, close_time_ms=1792001519999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001520000, close_time_ms=1792001579999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001580000, close_time_ms=1792001639999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001640000, close_time_ms=1792001699999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001700000, close_time_ms=1792001759999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001760000, close_time_ms=1792001819999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001820000, close_time_ms=1792001879999, open=Decimal('103'), high=Decimal('103.6'), low=Decimal('103'), close=Decimal('103.6'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)], 1792002000000)
+E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.005')) = target(theta='0.005')
+
+tests/unit/brain/test_targets.py:358: AssertionError
+____________ test_the_label_class_uses_the_frozen_theta[102.4-DOWN] ____________
+
+p_end = '102.4', expected = <OutcomeClass.DOWN: 'DOWN'>
+
+    @pytest.mark.parametrize(
+        ("p_end", "expected"),
+        [("103.6", OutcomeClass.UP), ("103.5", OutcomeClass.FLAT), ("102.4", OutcomeClass.DOWN)],
+    )
+    def test_the_label_class_uses_the_frozen_theta(p_end: str, expected: OutcomeClass) -> None:
+        """theta 0.005: ln(103.6/103) = 0.005808, ln(103.5/103) = 0.004843, ln(102.4/103) < -0.0058."""
+        flat = ("103", "103", "103", "103")
+        high, low = max(Decimal(103), Decimal(p_end)), min(Decimal(103), Decimal(p_end))
+        end_bar = ("103", str(high), str(low), p_end)
+        bars = minutes(T0, [flat] * 17 + [end_bar])
+>       assert direction_label(target(theta="0.005"), bars, READY).outcome is expected
+E       AssertionError: assert <OutcomeClass.FLAT: 'FLAT'> is <OutcomeClass.DOWN: 'DOWN'>
+E        +  where <OutcomeClass.FLAT: 'FLAT'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).outcome
+E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.005')), [Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000860000, close_time_ms=1792000919999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000920000, close_time_ms=1792000979999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000980000, close_time_ms=1792001039999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001040000, close_time_ms=1792001099999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001100000, close_time_ms=1792001159999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001160000, close_time_ms=1792001219999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001220000, close_time_ms=1792001279999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001280000, close_time_ms=1792001339999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001340000, close_time_ms=1792001399999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001400000, close_time_ms=1792001459999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001460000, close_time_ms=1792001519999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001520000, close_time_ms=1792001579999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001580000, close_time_ms=1792001639999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001640000, close_time_ms=1792001699999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001700000, close_time_ms=1792001759999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001760000, close_time_ms=1792001819999, open=Decimal('103'), high=Decimal('103'), low=Decimal('103'), close=Decimal('103'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792001820000, close_time_ms=1792001879999, open=Decimal('103'), high=Decimal('103'), low=Decimal('102.4'), close=Decimal('102.4'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)], 1792002000000)
+E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.005')) = target(theta='0.005')
+
+tests/unit/brain/test_targets.py:358: AssertionError
+____________________________ test_take_profit_first ____________________________
+
+    def test_take_profit_first() -> None:
+        barrier = plan()
+        rows = [
+            ("100", "100.5", "99.5", "100.2"),
+            ("100.2", "101", "100", "100.8"),
+            ("100.8", "102.5", "100.6", "102.1"),
+        ]
+        label = barrier_label(barrier, walk(rows), b_ready(barrier))
+        assert label.status is LabelStatus.RESOLVED
+        assert label.outcome is label.scored_as is BarrierOutcome.TP_FIRST
+        assert not label.ambiguous
+>       assert (label.fill_open_ms, label.fill_price) == (T0 + MINUTE_MS, Decimal(100))
+E       AssertionError: assert (1792000800000, Decimal('100')) == (1792000860000, Decimal('100'))
+E         
+E         At index 0 diff: 1792000800000 != 1792000860000
+E         
+E         Full diff:
+E           (
+E         -     1792000860000,
+E         ?             ^
+E         +     1792000800000,
+E         ?             ^
+E               Decimal('100'),
+E           )
+
+tests/unit/brain/test_targets.py:439: AssertionError
+__________________ test_no_touch_within_max_hold_is_a_timeout __________________
+
+    def test_no_touch_within_max_hold_is_a_timeout() -> None:
+        barrier = plan()
+        rows = [FLAT_ROW] * 9 + [("100", "100.8", "99.8", "100.7")]
+        label = barrier_label(barrier, walk(rows), b_ready(barrier))
+        assert label.outcome is BarrierOutcome.TIMEOUT
+>       assert label.exit_open_ms == T0 + 10 * MINUTE_MS
+E       AssertionError: assert 1792001340000 == (1792000800000 + (10 * 60000))
+E        +  where 1792001340000 = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TIMEOUT: 'TIMEOUT'>, scored_as=<BarrierOutcome.TIMEOUT: 'TIMEOUT'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792001340000, r_multiple=Decimal('0E-9'), mfe_r=Decimal('0.400000000'), mae_r=Decimal('0.400000000'), ready_ms=1792001520000).exit_open_ms
+
+tests/unit/brain/test_targets.py:474: AssertionError
+____________ test_a_market_entry_outside_its_barriers_is_not_filled ____________
+
+    def test_a_market_entry_outside_its_barriers_is_not_filled() -> None:
+        barrier = plan()
+        label = barrier_label(barrier, walk([("98.5", "99", "98.5", "98.8")]), b_ready(barrier))
+>       assert label.outcome is BarrierOutcome.NOT_FILLED
+E       AssertionError: assert <BarrierOutcome.STOP_FIRST: 'STOP_FIRST'> is <BarrierOutcome.NOT_FILLED: 'NOT_FILLED'>
+E        +  where <BarrierOutcome.STOP_FIRST: 'STOP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.STOP_FIRST: 'STOP_FIRST'>, scored_as=<BarrierOutcome.STOP_FIRST: 'STOP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792000860000, r_multiple=Decimal('-1.000000000'), mfe_r=Decimal('0.400000000'), mae_r=Decimal('1.000000000'), ready_ms=1792001520000).outcome
+E        +  and   <BarrierOutcome.NOT_FILLED: 'NOT_FILLED'> = BarrierOutcome.NOT_FILLED
+
+tests/unit/brain/test_targets.py:486: AssertionError
+_________ test_a_barrier_label_waits_for_the_window_even_after_a_touch _________
+
+    def test_a_barrier_label_waits_for_the_window_even_after_a_touch() -> None:
+        barrier = plan()
+        rows = [("100", "102.5", "99.9", "102")]
+>       assert barrier_label(barrier, walk(rows), b_ready(barrier) - 1).status is LabelStatus.PENDING
+E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>
+E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792000860000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=Decimal('0.400000000'), ready_ms=1792001520000).status
+E        +    where BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792000860000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=Decimal('0.400000000'), ready_ms=1792001520000) = barrier_label(BarrierTarget(plan=BarrierPlan(side=<PlanSide.LONG: 'LONG'>, entry_kind=<EntryKind.MARKET: 'MARKET'>, entry=Decimal('100'), stop=Decimal('99'), take_profit=Decimal('102'), max_hold_s=600, fill_window_s=0), as_of_ms=1792000800000, receipt_ms=1792000830000, recorded_ms=1792000831000), [Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.4'), low=Decimal('99.6'), close=Decimal('100'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000860000, close_time_ms=1792000919999, open=Decimal('100'), high=Decimal('102.5'), low=Decimal('99.9'), close=Decimal('102'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)], (1792001580000 - 1))
+E        +      where [Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.4'), low=Decimal('99.6'), close=Decimal('100'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000860000, close_time_ms=1792000919999, open=Decimal('100'), high=Decimal('102.5'), low=Decimal('99.9'), close=Decimal('102'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)] = walk([('100', '102.5', '99.9', '102')])
+E        +      and   1792001580000 = b_ready(BarrierTarget(plan=BarrierPlan(side=<PlanSide.LONG: 'LONG'>, entry_kind=<EntryKind.MARKET: 'MARKET'>, entry=Decimal('100'), stop=Decimal('99'), take_profit=Decimal('102'), max_hold_s=600, fill_window_s=0), as_of_ms=1792000800000, receipt_ms=1792000830000, recorded_ms=1792000831000))
+E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING
+
+tests/unit/brain/test_targets.py:539: AssertionError
+_________________ test_a_frozen_reference_sets_the_market_fill _________________
+
+    def test_a_frozen_reference_sets_the_market_fill() -> None:
+        barrier = plan()
+        rows = [("100", "100.5", "99.5", "100.2"), ("100.2", "102.5", "100", "102")]
+        reference = LabelReference(ref_open_ms=T0 + MINUTE_MS, p_ref=Decimal("100.5"))
+>       label = barrier_label(barrier, walk(rows), b_ready(barrier), reference=reference)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_targets.py:583: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/brain_targets.py:933: in barrier_label
+    walked = _market_walk(plan, by_open, ref_open, reference)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/brain_targets.py:842: in _market_walk
+    price = _reference_price(reference, ref_open, ref_bar)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reference = LabelReference(ref_open_ms=1792000860000, p_ref=Decimal('100.5'))
+ref_open = 1792000800000
+ref_bar = Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: ..., quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True)
+
+    def _reference_price(reference: LabelReference | None, ref_open: int, ref_bar: Candle) -> Decimal:
+        """The frozen ``P_ref`` if one was fixed (never re-read, M53), else the bar's open."""
+        if reference is None:
+            return ref_bar.open
+        if reference.ref_open_ms != ref_open:
+>           raise ValueError("the reference does not belong to this answer's receipt time")
+E           ValueError: the reference does not belong to this answer's receipt time
+
+src/trader_domain/brain_targets.py:538: ValueError
+_______ test_pla2_the_reference_is_the_first_minute_at_or_after_receipt ________
+
+    @given(labelled())
+>   def test_pla2_the_reference_is_the_first_minute_at_or_after_receipt(
+                   ^^^
+        case: tuple[DirectionTarget, list[Candle], int],
+    ) -> None:
+
+tests/unit/brain/test_scoring_properties.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000800001, recorded_ms=1792000800001, horizon_s=900, theta=Dec...lume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_volume=Decimal('0'), closed=True), ...], 0)
+
+    @given(labelled())
+    def test_pla2_the_reference_is_the_first_minute_at_or_after_receipt(
+        case: tuple[DirectionTarget, list[Candle], int],
+    ) -> None:
+        target, bars, _after = case
+        ref_open = reference_open_ms(target.receipt_ms)
+>       assert 0 <= ref_open - target.receipt_ms < MINUTE_MS
+E       AssertionError: assert 0 <= (1792000800000 - 1792000800001)
+E        +  where 1792000800001 = DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000800001, recorded_ms=1792000800001, horizon_s=900, theta=Decimal('1E-9')).receipt_ms
+E       Failing test case: test_pla2_the_reference_is_the_first_minute_at_or_after_receipt(
+E           case=(DirectionTarget(as_of_ms=1_792_000_800_000,
+E             receipt_ms=1_792_000_800_001,
+E             recorded_ms=1_792_000_800_001,
+E             horizon_s=900,
+E             theta=Decimal('1E-9')),
+E            [Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_000_800_000,
+E              close_time_ms=1_792_000_859_999,
+E              open=Decimal('108.74'),
+E              high=Decimal('109.57'),
+E              low=Decimal('101.39'),
+E              close=Decimal('102.81'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_000_860_000,
+E              close_time_ms=1_792_000_919_999,
+E              open=Decimal('94.16'),
+E              high=Decimal('100.21'),
+E              low=Decimal('92.89'),
+E              close=Decimal('99.74'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_000_920_000,
+E              close_time_ms=1_792_000_979_999,
+E              open=Decimal('101.28'),
+E              high=Decimal('101.59'),
+E              low=Decimal('98.23'),
+E              close=Decimal('98.7'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_000_980_000,
+E              close_time_ms=1_792_001_039_999,
+E              open=Decimal('101.82'),
+E              high=Decimal('103.1'),
+E              low=Decimal('100.48'),
+E              close=Decimal('102.16'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_040_000,
+E              close_time_ms=1_792_001_099_999,
+E              open=Decimal('109.51'),
+E              high=Decimal('110.45'),
+E              low=Decimal('98.83'),
+E              close=Decimal('99.21'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_100_000,
+E              close_time_ms=1_792_001_159_999,
+E              open=Decimal('105.85'),
+E              high=Decimal('106.24'),
+E              low=Decimal('89.96'),
+E              close=Decimal('90.92'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_160_000,
+E              close_time_ms=1_792_001_219_999,
+E              open=Decimal('104.21'),
+E              high=Decimal('105.01'),
+E              low=Decimal('102.75'),
+E              close=Decimal('104.64'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_220_000,
+E              close_time_ms=1_792_001_279_999,
+E              open=Decimal('107.54'),
+E              high=Decimal('108.97'),
+E              low=Decimal('92.21'),
+E              close=Decimal('92.7'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_280_000,
+E              close_time_ms=1_792_001_339_999,
+E              open=Decimal('93.55'),
+E              high=Decimal('98.41'),
+E              low=Decimal('92.96'),
+E              close=Decimal('98.01'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_340_000,
+E              close_time_ms=1_792_001_399_999,
+E              open=Decimal('91.5'),
+E              high=Decimal('108.54'),
+E              low=Decimal('90.78'),
+E              close=Decimal('107.57'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_400_000,
+E              close_time_ms=1_792_001_459_999,
+E              open=Decimal('109.25'),
+E              high=Decimal('110.53'),
+E              low=Decimal('95.8'),
+E              close=Decimal('96.57'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_460_000,
+E              close_time_ms=1_792_001_519_999,
+E              open=Decimal('107.11'),
+E              high=Decimal('108.59'),
+E              low=Decimal('105.53'),
+E              close=Decimal('106.47'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_520_000,
+E              close_time_ms=1_792_001_579_999,
+E              open=Decimal('97.37'),
+E              high=Decimal('97.42'),
+E              low=Decimal('90.21'),
+E              close=Decimal('90.66'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_580_000,
+E              close_time_ms=1_792_001_639_999,
+E              open=Decimal('93.69'),
+E              high=Decimal('97.77'),
+E              low=Decimal('93.58'),
+E              close=Decimal('96.9'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True),
+E             Candle(symbol='BTCUSDT',
+E              timeframe=<Timeframe.M1: '1m'>,
+E              kind=<CandleKind.TRADE: 'TRADE'>,
+E              source=<CandleSource.REST: 'REST'>,
+E              open_time_ms=1_792_001_640_000,
+E              close_time_ms=1_792_001_699_999,
+E              open=Decimal('90.19'),
+E              high=Decimal('97.18'),
+E              low=Decimal('88.69'),
+E              close=Decimal('96.82'),
+E              volume=Decimal('1'),
+E              quote_volume=Decimal('0'),
+E              trades=1,
+E              taker_buy_volume=Decimal('0'),
+E              taker_buy_quote_volume=Decimal('0'),
+E              closed=True)],
+E            0),
+E       )
+
+tests/unit/brain/test_scoring_properties.py:171: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_targets.py::test_the_reference_is_the_first_minute_at_or_after_receipt
+FAILED tests/unit/brain/test_targets.py::test_a_resolved_label_uses_the_reference_open_and_the_horizon_close
+FAILED tests/unit/brain/test_targets.py::test_the_label_is_pending_until_the_end_plus_the_embargo
+FAILED tests/unit/brain/test_targets.py::test_a_missing_tail_is_pending_until_void_after
+FAILED tests/unit/brain/test_targets.py::test_a_forming_end_bar_is_never_read
+FAILED tests/unit/brain/test_targets.py::test_the_frozen_reference_is_used_not_the_bar
+FAILED tests/unit/brain/test_targets.py::test_fix_reference_waits_for_the_reference_bar_to_close
+FAILED tests/unit/brain/test_targets.py::test_a_closed_session_voids_the_label
+FAILED tests/unit/brain/test_targets.py::test_the_label_class_uses_the_frozen_theta[103.6-UP]
+FAILED tests/unit/brain/test_targets.py::test_the_label_class_uses_the_frozen_theta[102.4-DOWN]
+FAILED tests/unit/brain/test_targets.py::test_take_profit_first - AssertionEr...
+FAILED tests/unit/brain/test_targets.py::test_no_touch_within_max_hold_is_a_timeout
+FAILED tests/unit/brain/test_targets.py::test_a_market_entry_outside_its_barriers_is_not_filled
+FAILED tests/unit/brain/test_targets.py::test_a_barrier_label_waits_for_the_window_even_after_a_touch
+FAILED tests/unit/brain/test_targets.py::test_a_frozen_reference_sets_the_market_fill
+FAILED tests/unit/brain/test_scoring_properties.py::test_pla2_the_reference_is_the_first_minute_at_or_after_receipt
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:22:08.936657+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82720, "steps": {"snapshot": {"exit": 0, "seconds": 6.4, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 16, "passed": 69}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_targets.py::test_the_reference_is_the_first_minute_at_or_after_receipt", "kind": "failed", "fingerprint": "2671904b12fae7c3cb56d934e085dd560ba44a7b014d8039449a2fd62e2c45c3", "lines": ["E       assert 1792000800000 == (1792000800000 + 60000)", "E        +  where 1792000800000 = reference_open_ms((1792000800000 + 1))"]}, {"id": "tests/unit/brain/test_targets.py::test_a_resolved_label_uses_the_reference_open_and_the_horizon_close", "kind": "failed", "fingerprint": "d38fbc6a62ff813c361002dd56ed001193d11b10983fedd7c93486c9c280e24b", "lines": ["E       AssertionError: assert Decimal('102') == Decimal('103')", "E        +  where Decimal('102') = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).p_ref", "E        +  and   Decimal('103') = Decimal(103)"]}, {"id": "tests/unit/brain/test_targets.py::test_the_label_is_pending_until_the_end_plus_the_embargo", "kind": "failed", "fingerprint": "b33375245e308810a30594d151bf297603c3149084084ac46ad4a5fda00051ff", "lines": ["E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>", "E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).status", "E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING"]}, {"id": "tests/unit/brain/test_targets.py::test_a_missing_tail_is_pending_until_void_after", "kind": "failed", "fingerprint": "5a8155b210fb7c50ae9844d70b5e314981dc7db75f2fc99eae6f09b9b0c35daa", "lines": ["E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>", "E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).status", "E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizo", "E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.01')) = target()", "E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING"]}, {"id": "tests/unit/brain/test_targets.py::test_a_forming_end_bar_is_never_read", "kind": "failed", "fingerprint": "76a4db86ea145cb7fe74f8946d639060521121aa3e915eaa7726a2f58da9cbed", "lines": ["E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>", "E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).status", "E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.132918460'), p_ref=Decimal('102'), p_end=Decimal('116.5'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizo", "E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.01')) = target()", "E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING"]}, {"id": "tests/unit/brain/test_targets.py::test_the_frozen_reference_is_used_not_the_bar", "kind": "failed", "fingerprint": "d9d69fda5e366e57a4d37e7f3150cbf4f1312da854ba2c271e6e8e1a4602fb31", "lines": ["E           ValueError: the reference does not belong to this answer's receipt time"]}, {"id": "tests/unit/brain/test_targets.py::test_fix_reference_waits_for_the_reference_bar_to_close", "kind": "failed", "fingerprint": "f8271df8cb2141d4730938d25c1c96d6f4c5743715a2671b0ca95559362fdc3d", "lines": ["E       AssertionError: assert LabelReference(ref_open_ms=1792000920000, p_ref=Decimal('102')) is None", "E        +  where LabelReference(ref_open_ms=1792000920000, p_ref=Decimal('102')) = fix_reference([Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.5'), low=Decimal('100'), close=Decimal('100.5'), volume=Decimal('1'), quote_vo"]}, {"id": "tests/unit/brain/test_targets.py::test_a_closed_session_voids_the_label", "kind": "failed", "fingerprint": "fa1b07597f926036a90e3707a90b495dcbe50d98a9849dab558c99765b827e36", "lines": ["E       AssertionError: assert (<LabelStatus.RESOLVED: 'RESOLVED'>, None) == (<LabelStatus.VOID: 'VOID'>, <VoidReason.SESSION_CLOSED: 'SESSION_CLOSED'>)", "E", "E         At index 0 diff: <LabelStatus.RESOLVED: 'RESOLVED'> != <LabelStatus.VOID: 'VOID'>", "E", "E         Full diff:", "E           (", "E         -     <LabelStatus.VOID: 'VOID'>,", "E         ?                   ^^     ^^", "E         +     <LabelStatus.RESOLVED: 'RESOLVED'>,", "E         ?                  +++++ ^    +++++ ^", "E         -     <VoidReason.SESSION_CLOSED: 'SESSION_CLOSED'>,", "E         +     None,", "E           )"]}, {"id": "tests/unit/brain/test_targets.py::test_the_label_class_uses_the_frozen_theta[103.6-UP]", "kind": "failed", "fingerprint": "3123b3612015525dfafa0b957120386eca0d5e03ca4289168873c76adcdc2de5", "lines": ["E       AssertionError: assert <OutcomeClass.FLAT: 'FLAT'> is <OutcomeClass.UP: 'UP'>", "E        +  where <OutcomeClass.FLAT: 'FLAT'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).outcome", "E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=9", "E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.005')) = target(theta='0.005')"]}, {"id": "tests/unit/brain/test_targets.py::test_the_label_class_uses_the_frozen_theta[102.4-DOWN]", "kind": "failed", "fingerprint": "5d78064dac3fd16349fd67c34fa185334ec349d6c8849e03fcdc3fcb214c3ba7", "lines": ["E       AssertionError: assert <OutcomeClass.FLAT: 'FLAT'> is <OutcomeClass.DOWN: 'DOWN'>", "E        +  where <OutcomeClass.FLAT: 'FLAT'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000).outcome", "E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.FLAT: 'FLAT'>, log_return=Decimal('0E-9'), p_ref=Decimal('103'), p_end=Decimal('103'), ref_open_ms=1792000920000, end_ms=1792001820000, ready_ms=1792001940000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=9", "E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.005')) = target(theta='0.005')"]}, {"id": "tests/unit/brain/test_targets.py::test_take_profit_first", "kind": "failed", "fingerprint": "02c8400953dfe477139e17173ca27a25c838bf15e6b0643b8cd3f3d256ef34bb", "lines": ["E       AssertionError: assert (1792000800000, Decimal('100')) == (1792000860000, Decimal('100'))", "E", "E         At index 0 diff: 1792000800000 != 1792000860000", "E", "E         Full diff:", "E           (", "E         -     1792000860000,", "E         ?             ^", "E         +     1792000800000,", "E         ?             ^", "E               Decimal('100'),", "E           )"]}, {"id": "tests/unit/brain/test_targets.py::test_no_touch_within_max_hold_is_a_timeout", "kind": "failed", "fingerprint": "00afaef1a470d3149a464afb6a6f14215c3646c76321662242fb754cde196bd8", "lines": ["E       AssertionError: assert 1792001340000 == (1792000800000 + (10 * 60000))", "E        +  where 1792001340000 = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TIMEOUT: 'TIMEOUT'>, scored_as=<BarrierOutcome.TIMEOUT: 'TIMEOUT'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792001340000, r_multiple=Decimal('0E-9'), mfe_r=Decimal('0.400000000'), mae_r=Decimal('0.400000000'), ready_ms=179"]}, {"id": "tests/unit/brain/test_targets.py::test_a_market_entry_outside_its_barriers_is_not_filled", "kind": "failed", "fingerprint": "0e2fdc23bb797edb916d2f5c61f863cd3f2d81a1e9ea665686cc82979cd3b0d6", "lines": ["E       AssertionError: assert <BarrierOutcome.STOP_FIRST: 'STOP_FIRST'> is <BarrierOutcome.NOT_FILLED: 'NOT_FILLED'>", "E        +  where <BarrierOutcome.STOP_FIRST: 'STOP_FIRST'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.STOP_FIRST: 'STOP_FIRST'>, scored_as=<BarrierOutcome.STOP_FIRST: 'STOP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792000860000, r_multiple=Decimal('-1.000000000'), mfe_r=Decimal('0.4000000", "E        +  and   <BarrierOutcome.NOT_FILLED: 'NOT_FILLED'> = BarrierOutcome.NOT_FILLED"]}, {"id": "tests/unit/brain/test_targets.py::test_a_barrier_label_waits_for_the_window_even_after_a_touch", "kind": "failed", "fingerprint": "c438c35ed1f5c7ef134af073226a8e2321c0c0b11afc560a7442fed9a48c39f0", "lines": ["E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>", "E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792000860000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=Deci", "E        +    where BarrierLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, scored_as=<BarrierOutcome.TP_FIRST: 'TP_FIRST'>, ambiguous=False, fill_open_ms=1792000800000, fill_price=Decimal('100'), exit_open_ms=1792000860000, r_multiple=Decimal('2.000000000'), mfe_r=Decimal('2.000000000'), mae_r=Decimal('0.400000000'), ready_ms=179200", "E        +      where [Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.4'), low=Decimal('99.6'), close=Decimal('100'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'), taker_buy_quote_v", "E        +      and   1792001580000 = b_ready(BarrierTarget(plan=BarrierPlan(side=<PlanSide.LONG: 'LONG'>, entry_kind=<EntryKind.MARKET: 'MARKET'>, entry=Decimal('100'), stop=Decimal('99'), take_profit=Decimal('102'), max_hold_s=600, fill_window_s=0), as_of_ms=1792000800000, receipt_ms=1792000830000, recorded_ms=1792000831000))", "E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING"]}, {"id": "tests/unit/brain/test_targets.py::test_a_frozen_reference_sets_the_market_fill", "kind": "failed", "fingerprint": "d9d69fda5e366e57a4d37e7f3150cbf4f1312da854ba2c271e6e8e1a4602fb31", "lines": ["E           ValueError: the reference does not belong to this answer's receipt time"]}, {"id": "tests/unit/brain/test_scoring_properties.py::test_pla2_the_reference_is_the_first_minute_at_or_after_receipt", "kind": "failed", "fingerprint": "ea8a5d62f59adf384b99277660031b8dc8938e1632fee632444af6aebb9db4b0", "lines": ["E       AssertionError: assert 0 <= (1792000800000 - 1792000800001)", "E        +  where 1792000800001 = DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000800001, recorded_ms=1792000800001, horizon_s=900, theta=Decimal('1E-9')).receipt_ms", "E       Failing test case: test_pla2_the_reference_is_the_first_minute_at_or_after_receipt(", "E           case=(DirectionTarget(as_of_ms=1_792_000_800_000,", "E             receipt_ms=1_792_000_800_001,", "E             recorded_ms=1_792_000_800_001,", "E             horizon_s=900,", "E             theta=Decimal('1E-9')),", "E            [Candle(symbol='BTCUSDT',", "E              timeframe=<Timeframe.M1: '1m'>,", "E              kind=<CandleKind.TRADE: 'TRADE'>,", "E              source=<CandleSource.REST: 'REST'>,", "E              open_time_ms=1_792_000_800_000,", "E              close_time_ms=1_792_000_859_999,", "E              open=Decimal('108.74'),", "E              high=Decimal('109.57'),", "E              low=Decimal('101.39'),", "E              close=Decimal('102.81'),", "E              volume=Decimal('1'),", "E              quote_volume=Decimal('0'),", "E              trades=1,", "E              taker_buy_volume=Decimal('0'),", "E              taker_buy_quote_volume=Decimal('0'),", "E              closed=True),", "E             Candle(symbol='BTCUSDT',", "E              timeframe=<Timeframe.M1: '1m'>,", "E              kind=<CandleKind.TRADE: 'TRADE'>,", "E              source=<CandleSource.REST: 'REST'>,", "E              open_time_ms=1_792_000_860_000,", "E              close_time_ms=1_792_000_919_999,", "E              open=Decimal('94.16'),", "E              high=Decimal('100.21'),", "E              low=Decimal('92.89'),", "E              close=Decimal('99.74'),", "E              volume=Decimal('1'),", "E              quote_volume=Decimal('0'),", "E              trades=1,", "E              taker_buy_volume=Decimal('0'),", "E              taker_buy_quote_volume=Decimal('0'),", "E              closed=True),", "E             Candle(symbol='BTCUSDT',", "E              timeframe=<Timeframe.M1: '1m'>,", "E              kind=<CandleKind.TRADE: 'TRADE'>,", "E              source=<CandleSource.REST: 'REST'>,", "E              open_time_ms=1_792_000_920_000,", "E              close_time_ms=1_792_000_979_999,", "E              open=Decimal('101.28'),", "E              high=Decimal('101.59'),", "E              low=Decimal('98.23'),", "E              close=Decimal('98.7'),", "E              volume=Decimal('1'),", "E              quote_volume=Decimal('0'),", "E              trades=1,", "E              taker_buy_volume=Decimal('0'),", "E              taker_buy_quote_volume=Decimal('0'),", "E              closed=True),", "E             Candle(symbol='BTCUSDT',", "E              timeframe=<Timeframe.M1: '1m'>,", "E              kind=<CandleKind.TRADE: 'TRADE'>,", "E              source=<CandleSource.REST: 'REST'>,", "E              open_time_ms=1_792_000_980_000,", "E              close_time_ms=1_792_001_039_999,", "E              open=Decimal('101.82'),", "E              high=Decimal('103.1'),", "E              low=Decimal('100.48'),", "E              close=Decimal('102.16'),", "E              volume=Decimal('1'),", "E              quote_volume=Decimal('0'),", "E              trades=1,", "E              taker_buy_volume=Decimal('0'),", "E              taker_buy_quote_volume=Decimal('0'),", "E              closed=True),", "E             Candle(symbol='BTCUSDT',", "E              timeframe=<Timeframe.M1: '1m'>,", "E              kind=<CandleKind.TRADE: 'TRADE'>,", "E              source=<CandleSource.REST: 'REST'>,", "E              open_time_ms=1_792_001_040_000,", "E              close_time_ms=1_792_001_099_999,", "E              open=Decimal('109.51'),", "E              high=Decimal('110.45'),"]}], "skips": {}}}}}

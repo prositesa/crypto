@@ -1,0 +1,60 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_static_rules.py::test_no_mutable_global_state[vocab.py]"
+ ],
+ "started_utc": "2026-10-15T18:59:35.550668+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 113160,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.3,
+   "tail": "{\"files\": 661, \"directories\": 87, \"skipped\": 0}",
+   "files": 661,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 38.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 2083
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_static_rules.py::test_no_mutable_global_state[vocab.py]",
+      "kind": "failed",
+      "fingerprint": "7733520abf9290b9c4d3c8564f22bfd98a7b45c37a5b5b46424521df24339ec3",
+      "lines": [
+       "E       AssertionError: assert ['vocab.py:N'] == []",
+       "E",
+       "E         Left contains one more item: 'vocab.py:N'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'vocab.py:N',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

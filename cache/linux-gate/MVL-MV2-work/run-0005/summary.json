@@ -1,0 +1,39 @@
+{
+ "label": "MVL-MV2-work",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-16T06:31:49.569506+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 123044,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.3,
+   "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}",
+   "files": 719,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 43.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 867
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

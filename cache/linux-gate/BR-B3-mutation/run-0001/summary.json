@@ -1,0 +1,69 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_targets.py::test_the_forming_bar_is_never_read",
+  "failed: tests/unit/brain/test_scoring_properties.py::test_pla1_bars_not_closed_at_as_of_never_change_the_targets"
+ ],
+ "started_utc": "2026-10-15T22:15:59.807337+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 235288,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.6,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 83
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_targets.py::test_the_forming_bar_is_never_read",
+      "kind": "failed",
+      "fingerprint": "675ef2d100e3ba3a9f081c8b8d943d9de46c4a560d479f04797366577fa3271c",
+      "lines": [
+       "E       AssertionError: assert None == FrozenTargets(stats=SymbolStats(ret_1h=Decimal('-0.009950331'), ret_4h=Decimal('0E-9'), ret_24h=Decimal('0E-9'), atr14_1h=Decimal('1.000000000'), sigma_1h=Decimal('0.009950331'), z24=Decimal('0E-9'), vol_ratio=Decimal('1.000000000'), theta_1h=Decimal('0.004278642'), theta_4h=Decimal('0.008557285'), clim_1h=ClassCounts(up=2, flat=0, down=2), clim_4h=ClassCount",
+       "E        +  where None = frozen_targets_of([Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792098000000, close_time_ms=1792101599999, open=Decimal('100'), high=Decimal('100'), low=Decimal('100'), close=Decimal('100'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal('0'),"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring_properties.py::test_pla1_bars_not_closed_at_as_of_never_change_the_targets",
+      "kind": "failed",
+      "fingerprint": "9f310a041c2bc8273e28935824547dbcb39fc6028011cd8e0a2a2f8f7c6d0fd2",
+      "lines": [
+       "E       AssertionError: assert None == FrozenTargets(stats=SymbolStats(ret_1h=Decimal('-0.011822798'), ret_4h=Decimal('-0.032182202'), ret_24h=Decimal('-0.014756785'), atr14_1h=Decimal('30.142857143'), sigma_1h=Decimal('0.031794619'), z24=Decimal('-0.094739809'), vol_ratio=Decimal('0.987723768'), theta_1h=Decimal('0.013671686'), theta_4h=Decimal('0.027343372'), clim_1h=ClassCounts(up=4, flat=4, do",
+       "E        +  where None = frozen_targets_of(([Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792429200000, close_time_ms=1792432799999, open=Decimal('1000'), high=Decimal('1000'), low=Decimal('1000'), close=Decimal('1000'), volume=Decimal('1'), quote_volume=Decimal('0'), trades=1, taker_buy_volume=Decimal(",
+       "E       Failing test case: test_pla1_bars_not_closed_at_as_of_never_change_the_targets(",
+       "E           # The test always failed when commented parts were varied together.",
+       "E           rows=rows_from_seed(0, count),  # or any other generated value",
+       "E           into_hour=0,  # or any other generated value",
+       "E           flagged_closed=False,  # or any other generated value",
+       "E       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

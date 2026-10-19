@@ -1,0 +1,123 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec0-sonnet-evil]",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec1-opus\\n]",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec2-claude-sonnet-5-5 --tools Bash]",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec3-haiku;x]",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec4-sonnet ]",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec5-gemini-3-pro --sandbox]",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec6-gemini-3-pro\\n]",
+  "failed: tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec7-gemini-3-pro;x]"
+ ],
+ "started_utc": "2026-10-16T04:52:36.414905+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116348,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.7,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 1682
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec0-sonnet-evil]",
+      "kind": "failed",
+      "fingerprint": "4b2c7171fb08aa3fc91c42735be69085fd2f6b3fb095605776d39c960a053ec5",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec1-opus\\n]",
+      "kind": "failed",
+      "fingerprint": "9fefaea74206e33c4bbe670c30bbd053c0fe91bf94c0554f9c1c7c90d3e3d8f7",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec2-claude-sonnet-5-5 --tools Bash]",
+      "kind": "failed",
+      "fingerprint": "4e6c005f804b87dfb4ae6d6179ce9823d3061bccbacde6b68a0c3bf4decd9c36",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec3-haiku;x]",
+      "kind": "failed",
+      "fingerprint": "082a2f055d4e00b31fd6b22cc53d11fca14bb01a74f2bb448308fe610c5e0602",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec4-sonnet ]",
+      "kind": "failed",
+      "fingerprint": "d4cd987eda5222bf83156dd028171f0335cb2032f269dff8d8b3c7213fe16fdc",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec5-gemini-3-pro --sandbox]",
+      "kind": "failed",
+      "fingerprint": "b9d106a76eea3c3113423e7b113121f20024312785b2174468489e6d1f03e6ba",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARG"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec6-gemini-3-pro\\n]",
+      "kind": "failed",
+      "fingerprint": "cbf1a30428233d08023951a7db6487cd32c2e2d8fa0a1bc2f2e46027efcabf20",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARG"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec7-gemini-3-pro;x]",
+      "kind": "failed",
+      "fingerprint": "05660116a087e316d2c2d084d3822ca69af4ac4102a879819ac486ca9069900f",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARG"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,106 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........F..................................F.F....................F..... [ 54%]
+........................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+___________________ test_golden_ids_equal_the_oracle[cycle] ____________________
+
+name = 'cycle'
+make = <function _golden_cases.<locals>.<lambda> at 0x7e16f495eda0>
+golden = 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'
+canonical = b'{"boundary_exch_ms":1792000800000,"v":1}'
+
+    @pytest.mark.parametrize(
+        ("name", "make", "golden", "canonical"),
+        _golden_cases(),
+        ids=[case[0] for case in _golden_cases()],
+    )
+    def test_golden_ids_equal_the_oracle(
+        name: str, make: Callable[[], str], golden: str, canonical: bytes
+    ) -> None:
+        prefix = golden[:4]
+>       assert make() == golden, name
+E       AssertionError: cycle
+E       assert 'cyc_CB8Z4A9WTM2Z0TAYF2STV7G1EW' == 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'
+E         
+E         - cyc_FKMEK42F3KGJT9RWC5GW9T5YKC
+E         + cyc_CB8Z4A9WTM2Z0TAYF2STV7G1EW
+
+tests/unit/brain/test_ids.py:361: AssertionError
+___ test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds ____
+
+    def test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds() -> None:
+        zero, other = _child_output("0"), _child_output("12345")
+>       assert zero[:-1] == other[:-1]
+E       AssertionError: assert ['cyc_KC0GCVBJNF98KV4H1Z5CT32KHH', 'epi_2A19MSN4B9N74XQ2FF8XAGXNHH', 'dec_2RW1QXBAK0SRFN0J6YZJ33QSG6', 'prd_EZK43Q03SAQSJHSF65S1MF5ARQ', 'req_PVGA008SPV7AD676EE9BX0ZJTP', '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e35227d', '000000537b22626f6479223a7b22726571756573745f6964223a227265715f504e5138525948414d5138373247485459534d394d444e335748227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d'] == ['cyc_Q76S3WNRDF6ZTCJ4MNR6314Y9N', 'epi_897GHC0CDCZN7RJYJ5NX7YQG2V', 'dec_SCVD7XP91QPB840WXFJH70WJP7', 'prd_P6784KXNCHNMN3WZKEW20QM8GC', 'req_9MTBENY55HP20XGAJGPJVPJCP8', '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e35227d', '000000537b22626f6479223a7b22726571756573745f6964223a227265715f33484e4354534b47564d57303645473544444b4e57544345354b227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d']
+E         
+E         At index 0 diff: 'cyc_KC0GCVBJNF98KV4H1Z5CT32KHH' != 'cyc_Q76S3WNRDF6ZTCJ4MNR6314Y9N'
+E         
+E         Full diff:
+E           [
+E         -     'cyc_Q76S3WNRDF6ZTCJ4MNR6314Y9N',
+E         -     'epi_897GHC0CDCZN7RJYJ5NX7YQG2V',
+E         -     'dec_SCVD7XP91QPB840WXFJH70WJP7',
+E         -     'prd_P6784KXNCHNMN3WZKEW20QM8GC',
+E         -     'req_9MTBENY55HP20XGAJGPJVPJCP8',
+E         +     'cyc_KC0GCVBJNF98KV4H1Z5CT32KHH',
+E         +     'epi_2A19MSN4B9N74XQ2FF8XAGXNHH',
+E         +     'dec_2RW1QXBAK0SRFN0J6YZJ33QSG6',
+E         +     'prd_EZK43Q03SAQSJHSF65S1MF5ARQ',
+E         +     'req_PVGA008SPV7AD676EE9BX0ZJTP',
+E               '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e35227d',
+E         -     '000000537b22626f6479223a7b22726571756573745f6964223a227265715f33484e4354534b47564d57303645473544444b4e57544345354b227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d',
+E         ?                                                                     ^   ^       ^^^^^  ------------   ----   - ^^^^^^^^
+E         +     '000000537b22626f6479223a7b22726571756573745f6964223a227265715f504e5138525948414d5138373247485459534d394d444e335748227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d',
+E         ?                                                                    ++++++ ^^^^^   ^ +++ +++++++++   ++  ^^^      ++   ^
+E           ]
+
+tests/unit/brain/test_ids.py:532: AssertionError
+_ test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness[brain_ids.py] _
+
+name = 'brain_ids.py'
+
+    @pytest.mark.parametrize("name", _MODULES)
+    def test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness(name: str) -> None:
+        path = PROJECT_ROOT / "src" / "trader_domain" / name
+        tree = ast.parse(path.read_bytes(), filename=str(path))
+        imported: set[str] = set()
+        called: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module is not None:
+                imported.add(node.module.split(".")[0])
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                called.add(node.func.id)
+        assert not imported & _BANNED_MODULES, name
+>       assert not called & _BANNED_CALLS, name
+E       AssertionError: brain_ids.py
+E       assert not ({'content_id', 'type', '__import__', '_whole', 'ValueError', 'any', 'TypeError', '_symbol', '_matching', '_provider', '_role', 'Field', 'TypeAdapter', 'isinstance', '_id_pattern', 'str'} & frozenset({'__import__', 'open', 'print', 'eval', 'input', 'exec'}))
+
+tests/unit/brain/test_ids.py:565: AssertionError
+______________________ test_the_golden_frame_of_a_cancel _______________________
+
+    def test_the_golden_frame_of_a_cancel() -> None:
+        frame = encode_frame(LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=REQUEST)))
+>       assert frame == CANCEL_FRAME
+E       assert b'\x00\x00\x00S{"body":{"request_id":"req_WJ0S7DBCAFVX0JDBH7YC47JZK5"},"v":1,"verb":"call.cancel"}' == b'\x00\x00\x00S{"body":{"request_id":"req_377HSCQFRBTABCTFQJX6FS2XXT"},"v":1,"verb":"call.cancel"}'
+E         
+E         At index 31 diff: b'W' != b'3'
+E         
+E         Full diff:
+E         - (b'\x00\x00\x00S{"body":{"request_id":"req_377HSCQFRBTABCTFQJX6FS2XXT"},"v":'
+E         + (b'\x00\x00\x00S{"body":{"request_id":"req_WJ0S7DBCAFVX0JDBH7YC47JZK5"},"v":'
+E            b'1,"verb":"call.cancel"}')
+
+tests/unit/brain/test_wire.py:417: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]
+FAILED tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds
+FAILED tests/unit/brain/test_ids.py::test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness[brain_ids.py]
+FAILED tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel - ass...
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:53:45.204666+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77668, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 262}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]", "kind": "failed", "fingerprint": "3d340d2b7348df16a5045c3a87b785231b9827a05ff76bf7e07008053708bfe9", "lines": ["E       AssertionError: cycle", "E       assert 'cyc_CB8Z4A9WTM2Z0TAYF2STV7G1EW' == 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'", "E", "E         - cyc_FKMEK42F3KGJT9RWC5GW9T5YKC", "E         + cyc_CB8Z4A9WTM2Z0TAYF2STV7G1EW"]}, {"id": "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds", "kind": "failed", "fingerprint": "32a8e2330c445bf99bf8eb41e6e3824276dceaab9a57a19ab039f2fb21d4496f", "lines": ["E       AssertionError: assert ['cyc_KC0GCVBJNF98KV4H1Z5CT32KHH', 'epi_2A19MSN4B9N74XQ2FF8XAGXNHH', 'dec_2RW1QXBAK0SRFN0J6YZJ33QSG6', 'prd_EZK43Q03SAQSJHSF65S1MF5ARQ', 'req_PVGA008SPV7AD676EE9BX0ZJTP', '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e352", "E", "E         At index 0 diff: 'cyc_KC0GCVBJNF98KV4H1Z5CT32KHH' != 'cyc_Q76S3WNRDF6ZTCJ4MNR6314Y9N'", "E", "E         Full diff:", "E           [", "E         -     'cyc_Q76S3WNRDF6ZTCJ4MNR6314Y9N',", "E         -     'epi_897GHC0CDCZN7RJYJ5NX7YQG2V',", "E         -     'dec_SCVD7XP91QPB840WXFJH70WJP7',", "E         -     'prd_P6784KXNCHNMN3WZKEW20QM8GC',", "E         -     'req_9MTBENY55HP20XGAJGPJVPJCP8',", "E         +     'cyc_KC0GCVBJNF98KV4H1Z5CT32KHH',", "E         +     'epi_2A19MSN4B9N74XQ2FF8XAGXNHH',", "E         +     'dec_2RW1QXBAK0SRFN0J6YZJ33QSG6',", "E         +     'prd_EZK43Q03SAQSJHSF65S1MF5ARQ',", "E         +     'req_PVGA008SPV7AD676EE9BX0ZJTP',", "E               '7b2263616c6c2e726573756c74223a22312e35222c2268656c6c6f223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c227374617475732e7265706f7274223a22312e35227d',", "E         -     '000000537b22626f6479223a7b22726571756573745f6964223a227265715f33484e4354534b47564d57303645473544444b4e57544345354b227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d',", "E         ?                                                                     ^   ^       ^^^^^  ------------   ----   - ^^^^^^^^", "E         +     '000000537b22626f6479223a7b22726571756573745f6964223a227265715f504e5138525948414d5138373247485459534d394d444e335748227d2c2276223a312c2276657262223a2263616c6c2e63616e63656c227d',", "E         ?                                                                    ++++++ ^^^^^   ^ +++ +++++++++   ++  ^^^      ++   ^", "E           ]"]}, {"id": "tests/unit/brain/test_ids.py::test_the_wire_and_id_modules_do_no_io_read_no_clock_and_draw_no_randomness[brain_ids.py]", "kind": "failed", "fingerprint": "5966ed3c73fbe776379adae76ebb8d5798016d035a1c8f778b36ee82d5210292", "lines": ["E       AssertionError: brain_ids.py", "E       assert not ({'content_id', 'type', '__import__', '_whole', 'ValueError', 'any', 'TypeError', '_symbol', '_matching', '_provider', '_role', 'Field', 'TypeAdapter', 'isinstance', '_id_pattern', 'str'} & frozenset({'__import__', 'open', 'print', 'eval', 'input', 'exec'}))"]}, {"id": "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel", "kind": "failed", "fingerprint": "aa63c669dcf35d009096381290bb381fa883f1777b2b5887c9382bbabbdb6f9f", "lines": ["E       assert b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_WJ0S7DBCAFVX0JDBH7YC47JZK5\"},\"v\":1,\"verb\":\"call.cancel\"}' == b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_377HSCQFRBTABCTFQJX6FS2XXT\"},\"v\":1,\"verb\":\"call.cancel\"}'", "E", "E         At index 31 diff: b'W' != b'3'", "E", "E         Full diff:", "E         - (b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_377HSCQFRBTABCTFQJX6FS2XXT\"},\"v\":'", "E         + (b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_WJ0S7DBCAFVX0JDBH7YC47JZK5\"},\"v\":'", "E            b'1,\"verb\":\"call.cancel\"}')"]}], "skips": {}}}}}

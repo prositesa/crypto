@@ -1,0 +1,61 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_wire.py::test_decode_frame_refuses[hello sent to a runner]",
+  "failed: tests/unit/brain/test_wire.py::test_decode_frame_refuses[a request sent to core]"
+ ],
+ "started_utc": "2026-10-15T19:56:03.670409+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 264
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[hello sent to a runner]",
+      "kind": "failed",
+      "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f",
+      "lines": [
+       "E       Failed: DID NOT RAISE FrameError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a request sent to core]",
+      "kind": "failed",
+      "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f",
+      "lines": [
+       "E       Failed: DID NOT RAISE FrameError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

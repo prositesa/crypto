@@ -1,0 +1,271 @@
+[
+ {
+  "id": "M75a",
+  "edit": "a provider without a terms record that can be enabled: the four agy_cli rows dropped from TERMS_REGISTER",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 213
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_every_plan_of_every_provider_has_exactly_one_terms_record",
+   "tests/unit/brain/test_catalog.py::test_the_register_rows_equal_section_4_of_the_brain_plan",
+   "tests/unit/brain/test_catalog.py::test_the_recheck_column_equals_section_4[agy_cli]",
+   "tests/unit/brain/test_catalog.py::test_the_reasons_that_the_plan_names_are_carried",
+   "tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[agy_cli]"
+  ]
+ },
+ {
+  "id": "M75b",
+  "edit": "a provider whose every terms row is UNAVAILABLE enabled: vibe_cli enable check None",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 327
+  },
+  "failing": [
+   "tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[vibe_cli]",
+   "tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[vibe_cli]",
+   "tests/unit/config/test_loader_fail_closed.py::test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row"
+  ]
+ },
+ {
+  "id": "M76",
+  "edit": "promo.* back to class A, AI WRITE through set_promotion_policy by RISK_GOVERNOR",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 20,
+   "passed": 341
+  },
+  "failing": [
+   "tests/unit/config/test_registry.py::test_namespace_rows_equal_gl_2_14[promo.gate.vs_champion-H-NEVER]",
+   "tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-set_promotion_policy]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-get_promotion_policy]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-set_promotion_policy]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-get_promotion_policy]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-set_promotion_policy]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-get_promotion_policy]",
+   "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-]",
+   "tests/unit/config/test_registry.py::test_no_namespace_rule_offers_a_promotion_policy_tool",
+   "tests/unit/config/test_registry.py::test_a_class_a_promotion_key_cannot_be_registered",
+   "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+   "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[promo.]",
+   "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[governor]",
+   "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[analyst]",
+   "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+   "tests/unit/config/test_loader_fail_closed.py::test_a_human_row_sets_a_promotion_key",
+   "tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start"
+  ]
+ },
+ {
+  "id": "M77",
+  "edit": "agy's never-true re-added (agy_cli enable check refuses true)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 328
+  },
+  "failing": [
+   "tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[agy_cli]",
+   "tests/unit/config/test_loader_fail_closed.py::test_a_human_row_enables_gemini"
+  ]
+ },
+ {
+  "id": "B0-drop-record",
+  "edit": "drop one TermsRecord (codex_cli CHATGPT_GO)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 217
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_every_plan_of_every_provider_has_exactly_one_terms_record",
+   "tests/unit/brain/test_catalog.py::test_the_register_rows_equal_section_4_of_the_brain_plan",
+   "tests/unit/brain/test_catalog.py::test_the_recheck_column_equals_section_4[codex_cli]",
+   "tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[codex_cli]"
+  ]
+ },
+ {
+  "id": "B0-api-enable",
+  "edit": "an *_api enable allowed (openai_api enable check None)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 327
+  },
+  "failing": [
+   "tests/unit/config/test_defaults.py::test_true_enables_a_provider_or_is_refused_with_its_reason[openai_api]",
+   "tests/unit/config/test_defaults.py::test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable[openai_api]",
+   "tests/unit/config/test_loader_fail_closed.py::test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row"
+  ]
+ },
+ {
+  "id": "B0-rename-claude",
+  "edit": "rename claude_cli to claude_code",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 14,
+   "passed": 435
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_provider_ids_are_the_phase_1_values_and_the_five_of_2026_10_15",
+   "tests/unit/brain/test_catalog.py::test_every_provider_has_its_family",
+   "tests/unit/brain/test_catalog.py::test_every_provider_except_the_api_key_adapters_has_its_own_uid",
+   "tests/unit/brain/test_catalog.py::test_the_register_rows_equal_section_4_of_the_brain_plan",
+   "tests/unit/brain/test_catalog.py::test_the_recheck_column_equals_section_4[claude_code]",
+   "tests/unit/brain/test_catalog.py::test_the_reasons_that_the_plan_names_are_carried",
+   "tests/unit/brain/test_catalog.py::test_the_chip_warns_from_a_recheck_day",
+   "tests/unit/config/test_defaults.py::test_default_equals_the_user_decision[ai.plan_class.claude_cli]",
+   "tests/unit/config/test_defaults.py::test_default_equals_the_user_decision[provider.claude_cli.enabled]",
+   "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+   "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+   "tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default",
+   "tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults",
+   "tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source"
+  ]
+ },
+ {
+  "id": "B0-system-row",
+  "edit": "a SYSTEM row of promo.* accepted (human-only check limited to AI actors)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 164
+  },
+  "failing": [
+   "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+   "tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start"
+  ]
+ },
+ {
+  "id": "B0-human-flag",
+  "edit": "promo.* loses human_rows_only",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 308
+  },
+  "failing": [
+   "tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only",
+   "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+   "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+   "tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start"
+  ]
+ },
+ {
+  "id": "B0-sentence",
+  "edit": "UNAVAILABLE_SENTENCE without its final full stop",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_unavailable_sentence_is_byte_exact"
+  ]
+ },
+ {
+  "id": "B0-local-final",
+  "edit": "the local model may take FINAL (Role.FINAL in LOCAL_ROLES)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_local_model_fills_screening_roles_only"
+  ]
+ },
+ {
+  "id": "B0-age-boundary",
+  "edit": "the WARN chip from 30 days instead of after 30 days",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_chip_warns_after_thirty_days"
+  ]
+ },
+ {
+  "id": "B0-recheck-ignored",
+  "edit": "re-check days ignored by recheck_due",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_chip_warns_from_a_recheck_day"
+  ]
+ },
+ {
+  "id": "B0-uid-swap",
+  "edit": "claude_cli takes uid 1102",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_every_provider_except_the_api_key_adapters_has_its_own_uid"
+  ]
+ },
+ {
+  "id": "B0-vocab-copy",
+  "edit": "trader.config.vocab defines its own ProviderId copy instead of re-exporting the L0 class",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_configuration_vocabulary_names_the_same_class"
+  ]
+ },
+ {
+  "id": "B0-copilot-free",
+  "edit": "the Copilot Free row loses 'never FINAL'",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_reasons_that_the_plan_names_are_carried"
+  ]
+ },
+ {
+  "id": "B0-chip-change",
+  "edit": "Kimi chip changed from NOT_ALLOWED to UNCLEAR",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 57
+  },
+  "failing": [
+   "tests/unit/brain/test_catalog.py::test_the_register_rows_equal_section_4_of_the_brain_plan"
+  ]
+ }
+]

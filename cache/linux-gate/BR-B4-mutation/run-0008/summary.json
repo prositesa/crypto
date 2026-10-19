@@ -1,0 +1,52 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_two_answers_of_one_call_are_refused_never_ordered"
+ ],
+ "started_utc": "2026-10-15T23:58:58.584966+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89648,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.1,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 174
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_two_answers_of_one_call_are_refused_never_ordered",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

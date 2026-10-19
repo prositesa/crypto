@@ -1,0 +1,114 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_pack.py -q
+F...F................................................................    [100%]
+=================================== FAILURES ===================================
+_____________ test_the_pack_carries_exactly_the_pinned_field_names _____________
+
+    def test_the_pack_carries_exactly_the_pinned_field_names() -> None:
+>       assert _field_names(EvidencePack, set()) == PACK_FIELD_NAMES
+E       AssertionError: assert {'late_answers', 'stated_pct', 'ret_1h', 'ret_24h', 'status', 'realised_pct', 'n_eff', 'family', 'last', 'verdict', 'clim_4h', 'session', 'next_funding_ms', 'lessons', 'rows', 'stated', 'symbol', 'self_review', 'spread_bps', 'ask', 'n', 'repair', 'index', 'regime', 'bid_qty', 'pack_ref', 'buckets', 'bid', 'mark', 'band_high', 'actual', 'answers_7d', 'flat', 'confidence_pct', 'sigma_1h', 'atr14_1h', 'funding', 'z24', 'bars', 'schema_id', 'sections', 'prediction_id', 'symbols', 'band_low', 'balance', 'rate', 'theta_1h', 'confident_misses', 'up', 'horizon_s', 'book', 'ret_4h', 'reasons', 'quality', 'stats', 'account', 'clim_1h', 'late_7d', 'count_7d', 'high_pct', 'invalid_outputs', 'timeframe', 'calibration', 'round_deadline_s', 'low_pct', 'vol_ratio', 'ask_qty', 'as_of_exch_ms', 'first_open_ms', 'theta_4h', 'down', 'message', 'venue', 'tick_size'} == frozenset({'realised_pct', 'ret_1h', 'ret_24h', 'n_eff', 'family', 'session', 'rows', 'stated', 'ask', 'repair', 'regime', 'pack_ref', 'actual', 'answers_7d', 'band_high', 'confidence_pct', 'atr14_1h', 'sigma_1h', 'bars', 'schema_id', 'symbols', 'rate', 'ret_4h', 'reasons', 'count_7d', 'high_pct', 'round_deadline_s', 'vol_ratio', 'as_of_exch_ms', 'down', 'message', 'tick_size', 'late_answers', 'stated_pct', 'status', 'last', 'verdict', 'clim_4h', 'next_funding_ms', 'lessons', 'symbol', 'self_review', 'spread_bps', 'n', 'index', 'bid_qty', 'buckets', 'bid', 'mark', 'flat', 'funding', 'z24', 'sections', 'prediction_id', 'band_low', 'theta_1h', 'confident_misses', 'horizon_s', 'up', 'book', 'quality', 'stats', 'clim_1h', 'account', 'late_7d', 'invalid_outputs', 'timeframe', 'calibration', 'low_pct', 'ask_qty', 'first_open_ms', 'theta_4h', 'venue'})
+E         
+E         Extra items in the left set:
+E         'balance'
+E         
+E         Full diff:
+E         - frozenset({
+E         + {
+E               'account',
+E               'actual',
+E               'answers_7d',
+E               'as_of_exch_ms',
+E               'ask',
+E               'ask_qty',
+E               'atr14_1h',
+E         +     'balance',
+E               'band_high',
+E               'band_low',
+E               'bars',
+E               'bid',
+E               'bid_qty',
+E               'book',
+E               'buckets',
+E               'calibration',
+E               'clim_1h',
+E               'clim_4h',
+E               'confidence_pct',
+E               'confident_misses',
+E               'count_7d',
+E               'down',
+E               'family',
+E               'first_open_ms',
+E               'flat',
+E               'funding',
+E               'high_pct',
+E               'horizon_s',
+E               'index',
+E               'invalid_outputs',
+E               'last',
+E               'late_7d',
+E               'late_answers',
+E               'lessons',
+E               'low_pct',
+E               'mark',
+E               'message',
+E               'n',
+E               'n_eff',
+E               'next_funding_ms',
+E               'pack_ref',
+E               'prediction_id',
+E               'quality',
+E               'rate',
+E               'realised_pct',
+E               'reasons',
+E               'regime',
+E               'repair',
+E               'ret_1h',
+E               'ret_24h',
+E               'ret_4h',
+E               'round_deadline_s',
+E               'rows',
+E               'schema_id',
+E               'sections',
+E               'self_review',
+E               'session',
+E               'sigma_1h',
+E               'spread_bps',
+E               'stated',
+E               'stated_pct',
+E               'stats',
+E               'status',
+E               'symbol',
+E               'symbols',
+E               'theta_1h',
+E               'theta_4h',
+E               'tick_size',
+E               'timeframe',
+E               'up',
+E               'venue',
+E               'verdict',
+E               'vol_ratio',
+E               'z24',
+E         - })
+E         + }
+
+tests/unit/brain/test_pack.py:107: AssertionError
+_____________________ test_golden_pack_reference_and_bytes _____________________
+
+    def test_golden_pack_reference_and_bytes() -> None:
+        assert PACK.pack_ref == "pk_53feea3e51435492"
+        data = pack_bytes(PACK)
+>       assert hashlib.sha256(data).hexdigest() == (
+            "d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021"
+        )
+E       AssertionError: assert '5751d675b5028b3880993c9a233c0dd3edd14634e9cad9947acf7f5cf15f3634' == 'd6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021'
+E         
+E         - d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021
+E         + 5751d675b5028b3880993c9a233c0dd3edd14634e9cad9947acf7f5cf15f3634
+
+tests/unit/brain/test_pack.py:144: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_pack.py::test_the_pack_carries_exactly_the_pinned_field_names
+FAILED tests/unit/brain/test_pack.py::test_golden_pack_reference_and_bytes - ...
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:06:43.718418+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74864, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 67}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_pack.py::test_the_pack_carries_exactly_the_pinned_field_names", "kind": "failed", "fingerprint": "664d526f9f9cac14d5c101bbe4acc20d17f66c5dc8ca25f3eea9a523211304cc", "lines": ["E       AssertionError: assert {'late_answers', 'stated_pct', 'ret_1h', 'ret_24h', 'status', 'realised_pct', 'n_eff', 'family', 'last', 'verdict', 'clim_4h', 'session', 'next_funding_ms', 'lessons', 'rows', 'stated', 'symbol', 'self_review', 'spread_bps', 'ask', 'n', 'repair', 'index', 'regime', 'bid_qty', 'pack_ref', 'buckets', 'bid', 'mark', 'band_high', 'actual', 'answers_7d', 'flat', 'confiden", "E", "E         Extra items in the left set:", "E         'balance'", "E", "E         Full diff:", "E         - frozenset({", "E         + {", "E               'account',", "E               'actual',", "E               'answers_7d',", "E               'as_of_exch_ms',", "E               'ask',", "E               'ask_qty',", "E               'atr14_1h',", "E         +     'balance',", "E               'band_high',", "E               'band_low',", "E               'bars',", "E               'bid',", "E               'bid_qty',", "E               'book',", "E               'buckets',", "E               'calibration',", "E               'clim_1h',", "E               'clim_4h',", "E               'confidence_pct',", "E               'confident_misses',", "E               'count_7d',", "E               'down',", "E               'family',", "E               'first_open_ms',", "E               'flat',", "E               'funding',", "E               'high_pct',", "E               'horizon_s',", "E               'index',", "E               'invalid_outputs',", "E               'last',", "E               'late_7d',", "E               'late_answers',", "E               'lessons',", "E               'low_pct',", "E               'mark',", "E               'message',", "E               'n',", "E               'n_eff',", "E               'next_funding_ms',", "E               'pack_ref',", "E               'prediction_id',", "E               'quality',", "E               'rate',", "E               'realised_pct',", "E               'reasons',", "E               'regime',", "E               'repair',", "E               'ret_1h',", "E               'ret_24h',", "E               'ret_4h',", "E               'round_deadline_s',", "E               'rows',", "E               'schema_id',", "E               'sections',", "E               'self_review',", "E               'session',", "E               'sigma_1h',", "E               'spread_bps',", "E               'stated',", "E               'stated_pct',", "E               'stats',", "E               'status',", "E               'symbol',", "E               'symbols',", "E               'theta_1h',", "E               'theta_4h',", "E               'tick_size',", "E               'timeframe',", "E               'up',", "E               'venue',", "E               'verdict',"]}, {"id": "tests/unit/brain/test_pack.py::test_golden_pack_reference_and_bytes", "kind": "failed", "fingerprint": "ca4e95c09c9ad8cc3de00a2fff7e0d9973debd5088b63f86cf4f1fda1d0dc4ab", "lines": ["E       AssertionError: assert '5751d675b5028b3880993c9a233c0dd3edd14634e9cad9947acf7f5cf15f3634' == 'd6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021'", "E", "E         - d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021", "E         + 5751d675b5028b3880993c9a233c0dd3edd14634e9cad9947acf7f5cf15f3634"]}], "skips": {}}}}}

@@ -1,0 +1,83 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+....FFFF................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_____________________ test_decode_frame_refuses[version 0] _____________________
+
+frame = b'\x00\x00\x00\xd4{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":0,"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\x00\x00\x00\xd4{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":0,"verb":"hello"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))
+
+tests/unit/brain/test_wire.py:649: AssertionError
+_____________________ test_decode_frame_refuses[version 2] _____________________
+
+frame = b'\x00\x00\x00\xd4{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":2,"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\x00\x00\x00\xd4{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":2,"verb":"hello"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))
+
+tests/unit/brain/test_wire.py:649: AssertionError
+___________________ test_decode_frame_refuses[version true] ____________________
+
+frame = b'\x00\x00\x00\xd7{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":true,"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\x00\x00\x00\xd7{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":true,"verb":"hello"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))
+
+tests/unit/brain/test_wire.py:649: AssertionError
+___________________ test_decode_frame_refuses[version text] ____________________
+
+frame = b'\x00\x00\x00\xd6{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":"1","verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>
+E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\x00\x00\x00\xd6{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":"1","verb":"hello"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))
+
+tests/unit/brain/test_wire.py:649: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[version 0] - ...
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[version 2] - ...
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[version true]
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[version text]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:56:17.715059+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78276, "steps": {"snapshot": {"exit": 0, "seconds": 5.4, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 262}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version 0]", "kind": "failed", "fingerprint": "df471e51d5d0a70ac0a742b0498fdc596b099730dd755e0840582b2ab8ba4e68", "lines": ["E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>", "E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\\x00\\x00\\x00\\xd4{\"body\":{\"cli_version\":\"2.1.292\",\"provider_id\":\"claude_cli\",\"start_nonce\":\"0123456789abcdef0123456789abcdef\",\"tree_sha256\":\"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622\"},\"v\":0,\"verb\":\"hello\"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version 2]", "kind": "failed", "fingerprint": "ab9f62b23084c0b6cdca95c155e277073d802d58da7657bd9d9cecbc322f0cb5", "lines": ["E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>", "E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\\x00\\x00\\x00\\xd4{\"body\":{\"cli_version\":\"2.1.292\",\"provider_id\":\"claude_cli\",\"start_nonce\":\"0123456789abcdef0123456789abcdef\",\"tree_sha256\":\"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622\"},\"v\":2,\"verb\":\"hello\"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version true]", "kind": "failed", "fingerprint": "a9c8df5cd817b656d3acafc58ee5b2606e04045d9810688e67cca62fed9fb8d1", "lines": ["E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>", "E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\\x00\\x00\\x00\\xd7{\"body\":{\"cli_version\":\"2.1.292\",\"provider_id\":\"claude_cli\",\"start_nonce\":\"0123456789abcdef0123456789abcdef\",\"tree_sha256\":\"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622\"},\"v\":true,\"verb\":\"hello\"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INST"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[version text]", "kind": "failed", "fingerprint": "eb525e44368c1cc3cb2fe0ecea848fb3491aac1b72ea0278938fb9bb513ad1f5", "lines": ["E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.BAD_VERSION: 'BAD_VERSION'>", "E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\\x00\\x00\\x00\\xd6{\"body\":{\"cli_version\":\"2.1.292\",\"provider_id\":\"claude_cli\",\"start_nonce\":\"0123456789abcdef0123456789abcdef\",\"tree_sha256\":\"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622\"},\"v\":\"1\",\"verb\":\"hello\"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTA"]}], "skips": {}}}}}

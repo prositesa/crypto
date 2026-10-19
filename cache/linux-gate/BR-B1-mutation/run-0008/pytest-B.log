@@ -1,0 +1,369 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+.............FFFFFFF.................................................... [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+___ test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float one] ____
+
+value = 1.0
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param(1.0, id="float one"),
+            pytest.param(0.0, id="float zero"),
+            pytest.param(-2.5, id="negative float"),
+            pytest.param(float("nan"), id="float NaN"),
+            pytest.param(float("inf"), id="float infinity"),
+            pytest.param([1, 2.5], id="float in a list"),
+            pytest.param({"a": {"b": 0.1}}, id="float in a nested object"),
+            pytest.param(Decimal("NaN"), id="Decimal NaN"),
+            pytest.param(Decimal("sNaN"), id="Decimal signalling NaN"),
+            pytest.param(Decimal("Infinity"), id="Decimal infinity"),
+            pytest.param(Decimal("-Infinity"), id="Decimal minus infinity"),
+            pytest.param(Decimal("1E+31"), id="exponent above 30"),
+            pytest.param(Decimal("1E-31"), id="exponent below -30"),
+            pytest.param(Decimal("0." + "1" * 41), id="41 digits"),
+        ],
+    )
+    def test_floats_non_finite_and_out_of_bounds_numbers_are_refused(value: object) -> None:
+>       with pytest.raises(CanonicalJsonError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CanonicalJsonError
+
+tests/unit/brain/test_ids.py:200: Failed
+___ test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float zero] ___
+
+value = 0.0
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param(1.0, id="float one"),
+            pytest.param(0.0, id="float zero"),
+            pytest.param(-2.5, id="negative float"),
+            pytest.param(float("nan"), id="float NaN"),
+            pytest.param(float("inf"), id="float infinity"),
+            pytest.param([1, 2.5], id="float in a list"),
+            pytest.param({"a": {"b": 0.1}}, id="float in a nested object"),
+            pytest.param(Decimal("NaN"), id="Decimal NaN"),
+            pytest.param(Decimal("sNaN"), id="Decimal signalling NaN"),
+            pytest.param(Decimal("Infinity"), id="Decimal infinity"),
+            pytest.param(Decimal("-Infinity"), id="Decimal minus infinity"),
+            pytest.param(Decimal("1E+31"), id="exponent above 30"),
+            pytest.param(Decimal("1E-31"), id="exponent below -30"),
+            pytest.param(Decimal("0." + "1" * 41), id="41 digits"),
+        ],
+    )
+    def test_floats_non_finite_and_out_of_bounds_numbers_are_refused(value: object) -> None:
+>       with pytest.raises(CanonicalJsonError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CanonicalJsonError
+
+tests/unit/brain/test_ids.py:200: Failed
+_ test_floats_non_finite_and_out_of_bounds_numbers_are_refused[negative float] _
+
+value = -2.5
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param(1.0, id="float one"),
+            pytest.param(0.0, id="float zero"),
+            pytest.param(-2.5, id="negative float"),
+            pytest.param(float("nan"), id="float NaN"),
+            pytest.param(float("inf"), id="float infinity"),
+            pytest.param([1, 2.5], id="float in a list"),
+            pytest.param({"a": {"b": 0.1}}, id="float in a nested object"),
+            pytest.param(Decimal("NaN"), id="Decimal NaN"),
+            pytest.param(Decimal("sNaN"), id="Decimal signalling NaN"),
+            pytest.param(Decimal("Infinity"), id="Decimal infinity"),
+            pytest.param(Decimal("-Infinity"), id="Decimal minus infinity"),
+            pytest.param(Decimal("1E+31"), id="exponent above 30"),
+            pytest.param(Decimal("1E-31"), id="exponent below -30"),
+            pytest.param(Decimal("0." + "1" * 41), id="41 digits"),
+        ],
+    )
+    def test_floats_non_finite_and_out_of_bounds_numbers_are_refused(value: object) -> None:
+>       with pytest.raises(CanonicalJsonError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CanonicalJsonError
+
+tests/unit/brain/test_ids.py:200: Failed
+___ test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float NaN] ____
+
+value = nan
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param(1.0, id="float one"),
+            pytest.param(0.0, id="float zero"),
+            pytest.param(-2.5, id="negative float"),
+            pytest.param(float("nan"), id="float NaN"),
+            pytest.param(float("inf"), id="float infinity"),
+            pytest.param([1, 2.5], id="float in a list"),
+            pytest.param({"a": {"b": 0.1}}, id="float in a nested object"),
+            pytest.param(Decimal("NaN"), id="Decimal NaN"),
+            pytest.param(Decimal("sNaN"), id="Decimal signalling NaN"),
+            pytest.param(Decimal("Infinity"), id="Decimal infinity"),
+            pytest.param(Decimal("-Infinity"), id="Decimal minus infinity"),
+            pytest.param(Decimal("1E+31"), id="exponent above 30"),
+            pytest.param(Decimal("1E-31"), id="exponent below -30"),
+            pytest.param(Decimal("0." + "1" * 41), id="41 digits"),
+        ],
+    )
+    def test_floats_non_finite_and_out_of_bounds_numbers_are_refused(value: object) -> None:
+        with pytest.raises(CanonicalJsonError):
+>           canonical_bytes(value)
+
+tests/unit/brain/test_ids.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/canonical_json.py:143: in canonical_bytes
+    text = json.dumps(
+/usr/local/lib/python3.14/json/__init__.py:242: in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x7328be6ff7f0>, o = nan
+_one_shot = True
+
+    def iterencode(self, o, _one_shot=False):
+        """Encode the given object and yield each string
+        representation as available.
+    
+        For example::
+    
+            for chunk in JSONEncoder().iterencode(bigobject):
+                mysocket.write(chunk)
+    
+        """
+        if self.check_circular:
+            markers = {}
+        else:
+            markers = None
+        if self.ensure_ascii:
+            _encoder = encode_basestring_ascii
+        else:
+            _encoder = encode_basestring
+    
+        def floatstr(o, allow_nan=self.allow_nan,
+                _repr=float.__repr__, _inf=INFINITY, _neginf=-INFINITY):
+            # Check for specials.  Note that this type of test is processor
+            # and/or platform-specific, so do tests which don't depend on the
+            # internals.
+    
+            if o != o:
+                text = 'NaN'
+            elif o == _inf:
+                text = 'Infinity'
+            elif o == _neginf:
+                text = '-Infinity'
+            else:
+                return _repr(o)
+    
+            if not allow_nan:
+                raise ValueError(
+                    "Out of range float values are not JSON compliant: " +
+                    repr(o))
+    
+            return text
+    
+    
+        if self.indent is None or isinstance(self.indent, str):
+            indent = self.indent
+        else:
+            indent = ' ' * self.indent
+        if _one_shot and c_make_encoder is not None:
+            _iterencode = c_make_encoder(
+                markers, self.default, _encoder, indent,
+                self.key_separator, self.item_separator, self.sort_keys,
+                self.skipkeys, self.allow_nan)
+        else:
+            _iterencode = _make_iterencode(
+                markers, self.default, _encoder, indent, floatstr,
+                self.key_separator, self.item_separator, self.sort_keys,
+                self.skipkeys, _one_shot)
+>       return _iterencode(o, 0)
+               ^^^^^^^^^^^^^^^^^
+E       ValueError: Out of range float values are not JSON compliant: nan
+
+/usr/local/lib/python3.14/json/encoder.py:263: ValueError
+_ test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float infinity] _
+
+value = inf
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param(1.0, id="float one"),
+            pytest.param(0.0, id="float zero"),
+            pytest.param(-2.5, id="negative float"),
+            pytest.param(float("nan"), id="float NaN"),
+            pytest.param(float("inf"), id="float infinity"),
+            pytest.param([1, 2.5], id="float in a list"),
+            pytest.param({"a": {"b": 0.1}}, id="float in a nested object"),
+            pytest.param(Decimal("NaN"), id="Decimal NaN"),
+            pytest.param(Decimal("sNaN"), id="Decimal signalling NaN"),
+            pytest.param(Decimal("Infinity"), id="Decimal infinity"),
+            pytest.param(Decimal("-Infinity"), id="Decimal minus infinity"),
+            pytest.param(Decimal("1E+31"), id="exponent above 30"),
+            pytest.param(Decimal("1E-31"), id="exponent below -30"),
+            pytest.param(Decimal("0." + "1" * 41), id="41 digits"),
+        ],
+    )
+    def test_floats_non_finite_and_out_of_bounds_numbers_are_refused(value: object) -> None:
+        with pytest.raises(CanonicalJsonError):
+>           canonical_bytes(value)
+
+tests/unit/brain/test_ids.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/canonical_json.py:143: in canonical_bytes
+    text = json.dumps(
+/usr/local/lib/python3.14/json/__init__.py:242: in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x7328be6ff930>, o = inf
+_one_shot = True
+
+    def iterencode(self, o, _one_shot=False):
+        """Encode the given object and yield each string
+        representation as available.
+    
+        For example::
+    
+            for chunk in JSONEncoder().iterencode(bigobject):
+                mysocket.write(chunk)
+    
+        """
+        if self.check_circular:
+            markers = {}
+        else:
+            markers = None
+        if self.ensure_ascii:
+            _encoder = encode_basestring_ascii
+        else:
+            _encoder = encode_basestring
+    
+        def floatstr(o, allow_nan=self.allow_nan,
+                _repr=float.__repr__, _inf=INFINITY, _neginf=-INFINITY):
+            # Check for specials.  Note that this type of test is processor
+            # and/or platform-specific, so do tests which don't depend on the
+            # internals.
+    
+            if o != o:
+                text = 'NaN'
+            elif o == _inf:
+                text = 'Infinity'
+            elif o == _neginf:
+                text = '-Infinity'
+            else:
+                return _repr(o)
+    
+            if not allow_nan:
+                raise ValueError(
+                    "Out of range float values are not JSON compliant: " +
+                    repr(o))
+    
+            return text
+    
+    
+        if self.indent is None or isinstance(self.indent, str):
+            indent = self.indent
+        else:
+            indent = ' ' * self.indent
+        if _one_shot and c_make_encoder is not None:
+            _iterencode = c_make_encoder(
+                markers, self.default, _encoder, indent,
+                self.key_separator, self.item_separator, self.sort_keys,
+                self.skipkeys, self.allow_nan)
+        else:
+            _iterencode = _make_iterencode(
+                markers, self.default, _encoder, indent, floatstr,
+                self.key_separator, self.item_separator, self.sort_keys,
+                self.skipkeys, _one_shot)
+>       return _iterencode(o, 0)
+               ^^^^^^^^^^^^^^^^^
+E       ValueError: Out of range float values are not JSON compliant: inf
+
+/usr/local/lib/python3.14/json/encoder.py:263: ValueError
+_ test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a list] _
+
+value = [1, 2.5]
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param(1.0, id="float one"),
+            pytest.param(0.0, id="float zero"),
+            pytest.param(-2.5, id="negative float"),
+            pytest.param(float("nan"), id="float NaN"),
+            pytest.param(float("inf"), id="float infinity"),
+            pytest.param([1, 2.5], id="float in a list"),
+            pytest.param({"a": {"b": 0.1}}, id="float in a nested object"),
+            pytest.param(Decimal("NaN"), id="Decimal NaN"),
+            pytest.param(Decimal("sNaN"), id="Decimal signalling NaN"),
+            pytest.param(Decimal("Infinity"), id="Decimal infinity"),
+            pytest.param(Decimal("-Infinity"), id="Decimal minus infinity"),
+            pytest.param(Decimal("1E+31"), id="exponent above 30"),
+            pytest.param(Decimal("1E-31"), id="exponent below -30"),
+            pytest.param(Decimal("0." + "1" * 41), id="41 digits"),
+        ],
+    )
+    def test_floats_non_finite_and_out_of_bounds_numbers_are_refused(value: object) -> None:
+>       with pytest.raises(CanonicalJsonError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CanonicalJsonError
+
+tests/unit/brain/test_ids.py:200: Failed
+_ test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a nested object] _
+
+value = {'a': {'b': 0.1}}
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            pytest.param(1.0, id="float one"),
+            pytest.param(0.0, id="float zero"),
+            pytest.param(-2.5, id="negative float"),
+            pytest.param(float("nan"), id="float NaN"),
+            pytest.param(float("inf"), id="float infinity"),
+            pytest.param([1, 2.5], id="float in a list"),
+            pytest.param({"a": {"b": 0.1}}, id="float in a nested object"),
+            pytest.param(Decimal("NaN"), id="Decimal NaN"),
+            pytest.param(Decimal("sNaN"), id="Decimal signalling NaN"),
+            pytest.param(Decimal("Infinity"), id="Decimal infinity"),
+            pytest.param(Decimal("-Infinity"), id="Decimal minus infinity"),
+            pytest.param(Decimal("1E+31"), id="exponent above 30"),
+            pytest.param(Decimal("1E-31"), id="exponent below -30"),
+            pytest.param(Decimal("0." + "1" * 41), id="41 digits"),
+        ],
+    )
+    def test_floats_non_finite_and_out_of_bounds_numbers_are_refused(value: object) -> None:
+>       with pytest.raises(CanonicalJsonError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CanonicalJsonError
+
+tests/unit/brain/test_ids.py:200: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float one]
+FAILED tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float zero]
+FAILED tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[negative float]
+FAILED tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float NaN]
+FAILED tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float infinity]
+FAILED tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a list]
+FAILED tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a nested object]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:54:12.694984+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77360, "steps": {"snapshot": {"exit": 0, "seconds": 5.3, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 259}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float one]", "kind": "failed", "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe", "lines": ["E       Failed: DID NOT RAISE CanonicalJsonError"]}, {"id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float zero]", "kind": "failed", "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe", "lines": ["E       Failed: DID NOT RAISE CanonicalJsonError"]}, {"id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[negative float]", "kind": "failed", "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe", "lines": ["E       Failed: DID NOT RAISE CanonicalJsonError"]}, {"id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float NaN]", "kind": "failed", "fingerprint": "b3f2a8e2dc7c37099b0c7fbd3434880ef8a65fa45c767588b4000e56d71e9c4c", "lines": ["E       ValueError: Out of range float values are not JSON compliant: nan"]}, {"id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float infinity]", "kind": "failed", "fingerprint": "17370d18704a021893c848b591e895bbffcad2092b1a695566d641f0db9e4615", "lines": ["E       ValueError: Out of range float values are not JSON compliant: inf"]}, {"id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a list]", "kind": "failed", "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe", "lines": ["E       Failed: DID NOT RAISE CanonicalJsonError"]}, {"id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a nested object]", "kind": "failed", "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe", "lines": ["E       Failed: DID NOT RAISE CanonicalJsonError"]}], "skips": {}}}}}

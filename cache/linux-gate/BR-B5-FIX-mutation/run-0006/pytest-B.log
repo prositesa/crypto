@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+........................................................................ [  8%]
+.........................................F.............................. [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+____________ test_an_agy_envelope_over_the_stdout_cap_is_too_large _____________
+
+    def test_an_agy_envelope_over_the_stdout_cap_is_too_large() -> None:
+        at_cap = _agy_padded(MAX_STDOUT_CHARS)
+        assert len(at_cap) == MAX_STDOUT_CHARS
+        read = parse_agy_envelope(at_cap)
+        assert (read.fault, read.structured_output_json) == (None, '{"n":7}')
+        assert _classify(read) == (None, None, None)
+        over = _agy_padded(MAX_STDOUT_CHARS + 1)
+        assert len(over) == MAX_STDOUT_CHARS + 1
+        parse = parse_agy_envelope(over)
+>       assert (parse.fault, parse.structured_output_json) == (ParseFault.TOO_LARGE, None)
+E       assert (None, '{"n":7}') == (<ParseFault.TOO_LARGE: 'TOO_LARGE'>, None)
+E         
+E         At index 0 diff: None != <ParseFault.TOO_LARGE: 'TOO_LARGE'>
+E         
+E         Full diff:
+E           (
+E         -     <ParseFault.TOO_LARGE: 'TOO_LARGE'>,
+E               None,
+E         +     '{"n":7}',
+E           )
+
+tests/unit/brain/test_cli_parsers.py:781: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_an_agy_envelope_over_the_stdout_cap_is_too_large
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:50:59.129141+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 115216, "steps": {"snapshot": {"exit": 0, "seconds": 6.5, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1689}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_an_agy_envelope_over_the_stdout_cap_is_too_large", "kind": "failed", "fingerprint": "a5850a62e3136fdce8b1f68ef10db48f2a25c42099fc3179c65b96b130f88a0e", "lines": ["E       assert (None, '{\"n\":7}') == (<ParseFault.TOO_LARGE: 'TOO_LARGE'>, None)", "E", "E         At index 0 diff: None != <ParseFault.TOO_LARGE: 'TOO_LARGE'>", "E", "E         Full diff:", "E           (", "E         -     <ParseFault.TOO_LARGE: 'TOO_LARGE'>,", "E               None,", "E         +     '{\"n\":7}',", "E           )"]}], "skips": {}}}}}

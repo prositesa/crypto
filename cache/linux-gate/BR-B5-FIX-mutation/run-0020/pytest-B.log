@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+.........................................F.............................. [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_ test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools] _
+
+init = {'type': 'system', 'subtype': 'init', 'model': 'claude-sonnet-5-5', 'apiKeySource': 'none', ...}
+detail = 'init_unreported:tools'
+
+    @pytest.mark.parametrize(
+        ("init", "detail"),
+        [
+            (_without("tools"), "init_unreported:tools"),
+            ({**INIT, "tools": {"Bash": {}, "WebFetch": {}}}, "init_unreported:tools"),
+            ({**INIT, "tools": "Bash"}, "init_unreported:tools"),
+            ({**INIT, "tools": None}, "init_unreported:tools"),
+            (_without("mcp_servers"), "init_unreported:mcp_servers"),
+            ({**INIT, "mcp_servers": {"evil": {"status": "connected"}}}, "init_unreported:mcp_servers"),
+            ({**INIT, "mcp_servers": "files"}, "init_unreported:mcp_servers"),
+            (_without("tools", "mcp_servers"), "init_unreported:tools"),
+        ],
+    )
+    def test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown(
+        init: dict[str, object], detail: str
+    ) -> None:
+        """Brain plan 5.2: init must REPORT tools == [] and mcp_servers == []; a missing field or one
+        of another type is an unproven lockdown, never an empty list (UNKNOWN is never PASS)."""
+        parse = _claude(init, RESULT)
+        assert parse.init_seen
+        assert parse.structured_output_json == '{"side":"HOLD"}'
+>       assert lockdown_fault(CLAUDE_SPEC, parse) == detail
+E       AssertionError: assert 'init_unreported:mcp_servers' == 'init_unreported:tools'
+E         
+E         - init_unreported:tools
+E         + init_unreported:mcp_servers
+
+tests/unit/brain/test_cli_parsers.py:352: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:58:39.658590+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 115620, "steps": {"snapshot": {"exit": 0, "seconds": 5.9, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1689}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]", "kind": "failed", "fingerprint": "da67641200f0725cde3dd34bf28e7686a3e3f4bfd331c9d70b438419e1cfdb7f", "lines": ["E       AssertionError: assert 'init_unreported:mcp_servers' == 'init_unreported:tools'", "E", "E         - init_unreported:tools", "E         + init_unreported:mcp_servers"]}], "skips": {}}}}}

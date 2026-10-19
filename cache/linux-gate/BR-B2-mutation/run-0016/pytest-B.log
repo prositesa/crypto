@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_pack.py -q
+.....................................................F...............    [100%]
+=================================== FAILURES ===================================
+________________ test_the_self_review_cap_is_2_kib_at_the_byte _________________
+
+    def test_the_self_review_cap_is_2_kib_at_the_byte() -> None:
+        def size(review: object) -> int:
+            assert isinstance(review, SelfReview)
+            return len(canonical_bytes(review.model_dump(mode="python")))
+    
+        def build(length: int) -> SelfReview:
+            return _review(lessons=("y" * 300, "z" * 300, "x" * length), misses=5)
+    
+        length = _fitted(build, size, SELF_REVIEW_MAX_BYTES)
+        assert size(build(length)) == SELF_REVIEW_MAX_BYTES
+>       with pytest.raises(ValidationError, match="2049 bytes; at most 2048"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_pack.py:556: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_pack.py::test_the_self_review_cap_is_2_kib_at_the_byte
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:05:21.336577+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75252, "steps": {"snapshot": {"exit": 0, "seconds": 7.2, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 68}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_pack.py::test_the_self_review_cap_is_2_kib_at_the_byte", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}], "skips": {}}}}}

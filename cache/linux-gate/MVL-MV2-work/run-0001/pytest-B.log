@@ -1,0 +1,55 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/venues/test_coin_map.py tests/unit/venues/test_venue_keys.py tests/unit/config/test_map_keys.py tests/unit/config/test_defaults.py tests/unit/config/test_properties.py tests/unit/config/test_documented_names.py tests/unit/config/test_export_and_scan.py -q -x --durations=15
+................................F
+=================================== FAILURES ===================================
+_________ test_without_price_reads_a_name_never_matches_across_venues __________
+
+    def test_without_price_reads_a_name_never_matches_across_venues() -> None:
+        cmap = build(live_listings())
+        entries = list(cmap.entries.values())
+        reference_venue = {coin: venue_of(k.segment) for coin, k in cmap.references.items()}
+        anchored = {
+            e.coin
+            for e in entries
+            if venue_of(e.key.segment) is VenueId.BINANCE and e.reason is not MatchReason.NOT_CLASSIFIED
+        }
+        for entry in entries:
+            assert entry.reason is not MatchReason.PRICE_CONFIRMED
+            if entry.match is MatchState.MATCHED and entry.reason is not MatchReason.REFERENCE:
+                assert entry.reason is MatchReason.SAME_VENUE_FIELD
+                assert venue_of(entry.key.segment) is reference_venue[entry.coin]
+            if entry.reason is MatchReason.NOT_CLASSIFIED:
+                continue
+            if entry.coin not in anchored:
+                assert (entry.match, entry.reason) == (
+                    MatchState.ALIAS_SUSPECT,
+                    MatchReason.ALIAS_UNCHECKED,
+                )
+            elif venue_of(entry.key.segment) is not reference_venue.get(entry.coin):
+>               assert (entry.match, entry.reason) == (
+                    MatchState.UNMAPPED,
+                    MatchReason.AWAITING_CONFIRMATION,
+                )
+E               AssertionError: assert (<MatchState.UNMAPPED: 'UNMAPPED'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>) == (<MatchState.UNMAPPED: 'UNMAPPED'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>)
+E                 
+E                 At index 1 diff: <MatchReason.NO_REFERENCE: 'NO_REFERENCE'> != <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>
+E                 
+E                 Full diff:
+E                   (
+E                       <MatchState.UNMAPPED: 'UNMAPPED'>,
+E                 -     <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>,
+E                 +     <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>,
+E                   )
+
+tests/unit/venues/test_coin_map.py:265: AssertionError
+============================= slowest 15 durations =============================
+0.03s call     tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues
+0.02s call     tests/unit/venues/test_coin_map.py::test_every_live_coin_field_parses_and_exactly_these_carry_a_multiplier
+
+(13 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:26:22.126256+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89792, "steps": {"snapshot": {"exit": 0, "seconds": 15.4, "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}", "files": 719, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 32}, "deselected": 0, "failures": [{"id": "tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues", "kind": "failed", "fingerprint": "4e92c155c41a7171cad2703ffa9e99ac85f1f9bdae2dd5ffb1389a443cf213a1", "lines": ["E               AssertionError: assert (<MatchState.UNMAPPED: 'UNMAPPED'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>) == (<MatchState.UNMAPPED: 'UNMAPPED'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>)", "E", "E                 At index 1 diff: <MatchReason.NO_REFERENCE: 'NO_REFERENCE'> != <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>", "E", "E                 Full diff:", "E                   (", "E                       <MatchState.UNMAPPED: 'UNMAPPED'>,", "E                 -     <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>,", "E                 +     <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>,", "E                   )"]}], "skips": {}}}}}

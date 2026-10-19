@@ -1,0 +1,175 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.forecast.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.advisor.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.decision.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.forecast.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.advisor.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.decision.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.forecast.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.advisor.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.decision.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.forecast.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.advisor.v1]",
+  "failed: tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.decision.v1]"
+ ],
+ "started_utc": "2026-10-15T21:03:30.088546+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82152,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 12,
+     "passed": 305
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.forecast.v1]",
+      "kind": "failed",
+      "fingerprint": "1246cab9bb454e5a9543f7af3ad5650ec3756cb6a795919e4b361ce9922aa386",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_0000000000000000', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_0000000000000000', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.advisor.v1]",
+      "kind": "failed",
+      "fingerprint": "156b0873e89dd31bd40a6dd9f57c2c13c131527d97933f45a3d21de694f77b26",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_0000000000000000', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.fund",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_0000000000000000', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref="
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.decision.v1]",
+      "kind": "failed",
+      "fingerprint": "974188da9d133de13fd8cfbfa529a44b01eb7ca863bcf1d96a03c4d169aaf891",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_0000000000000000', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_0000000000000000', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.forecast.v1]",
+      "kind": "failed",
+      "fingerprint": "006dc2bd10e81a401a0779a6e20da054e74bc3ad0d524c00b01444f63dd98767",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<Re",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), re"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.advisor.v1]",
+      "kind": "failed",
+      "fingerprint": "59350541a8c8a19b9b8c3abe5c17b8b09009f75ff190e01fdedede158b8f6584",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='fundin",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', "
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.decision.v1]",
+      "kind": "failed",
+      "fingerprint": "925498077416e9b181f4f50f2dfb66b9f37b2ec65007e60b28165998c569241d",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<EntryTimeInFor",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_force=<E"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.forecast.v1]",
+      "kind": "failed",
+      "fingerprint": "7545c19c5fc7abb7485b6315833559cc4ed6ff69bf7ab6d7ecfaae809761d7a4",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='PK_0000000000000000', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='PK_0000000000000000', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.advisor.v1]",
+      "kind": "failed",
+      "fingerprint": "b7efe2c56f981e224231a30891f4394271242cda3f37d278bf50c9a845dcd30f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='PK_0000000000000000', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.fund",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='PK_0000000000000000', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref="
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.decision.v1]",
+      "kind": "failed",
+      "fingerprint": "71be02b2cdf73df6986c563976d1b65fa00ebcf623f1c20b842ab68d0c62e34b",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='PK_0000000000000000', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='PK_0000000000000000', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.forecast.v1]",
+      "kind": "failed",
+      "fingerprint": "950d25c871e8f7fe6bced650899d5014aa42bef5df31f1f22da68e431603be4c",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e5143549', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e5143549', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.advisor.v1]",
+      "kind": "failed",
+      "fingerprint": "bb4d42b768c311f0b7c5581aeee9bd3445c81fa34530f087663eeadd36341178",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e5143549', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.fundi",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.ADVISOR: 'brain.advisor.v1'>, answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e5143549', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.decision.v1]",
+      "kind": "failed",
+      "fingerprint": "a658128ecf5b7e911eb9a130ae63a9f9deddb65ca5002cabdbd58d996011be3d",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e5143549', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_for",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e5143549', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

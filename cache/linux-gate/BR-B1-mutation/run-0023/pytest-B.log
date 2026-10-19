@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+......................................FF................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+______________ test_a_frame_must_carry_the_body_model_of_its_verb ______________
+
+    def test_a_frame_must_carry_the_body_model_of_its_verb() -> None:
+        wrong: list[tuple[Any, WireModel]] = [
+            (LinkVerb.HELLO, CallCancel(request_id=REQUEST)),
+            (LinkVerb.CALL_REQUEST, probe_request()),
+            (LinkVerb.PROBE_CANARY, call_request()),
+            ("hello", _HELLO),
+        ]
+        for verb, body in wrong:
+>           with pytest.raises(FrameError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:677: Failed
+__________ test_a_canary_sent_as_a_decision_call_is_refused_on_decode __________
+
+    def test_a_canary_sent_as_a_decision_call_is_refused_on_decode() -> None:
+        payload = canonical_bytes({"v": 1, "verb": "call.request", "body": body_of(probe_request())})
+>       assert fault_of(framed(payload), TO_RUNNER) is FrameFault.BAD_BODY
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:684: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x01\x96{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cycle_id":"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC","...BCTFQJX6FS2XXT","role":"FORECASTER","system_text":"","user_text":"Answer with the echo."},"v":1,"verb":"call.request"}'
+accept = frozenset({<LinkVerb.ACCOUNT_CHECK: 'account.check'>, <LinkVerb.CALL_CANCEL: 'call.cancel'>, <LinkVerb.CALL_REQUEST: '....PROBE_CANARY: 'probe.canary'>, <LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, <LinkVerb.SIGNIN_CODE: 'signin.code'>, ...})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb
+FAILED tests/unit/brain/test_wire.py::test_a_canary_sent_as_a_decision_call_is_refused_on_decode
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:57:42.629363+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77048, "steps": {"snapshot": {"exit": 0, "seconds": 5.3, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 264}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb", "kind": "failed", "fingerprint": "28b5283ffea1e861830ac24dfc2c8059c93dcbd01739842aadaf9bf6c7efa773", "lines": ["E           Failed: DID NOT RAISE FrameError"]}, {"id": "tests/unit/brain/test_wire.py::test_a_canary_sent_as_a_decision_call_is_refused_on_decode", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

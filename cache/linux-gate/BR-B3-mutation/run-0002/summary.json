@@ -1,0 +1,66 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_targets.py::test_a_forming_end_bar_is_never_read",
+  "failed: tests/unit/brain/test_targets.py::test_fix_reference_waits_for_the_reference_bar_to_close"
+ ],
+ "started_utc": "2026-10-15T22:16:16.405585+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82088,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 83
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_targets.py::test_a_forming_end_bar_is_never_read",
+      "kind": "failed",
+      "fingerprint": "818863c453c103f487e3cb63bae72f4d571c5d87258fdfde7cdaf31b5a9e5f1e",
+      "lines": [
+       "E       AssertionError: assert <LabelStatus.RESOLVED: 'RESOLVED'> is <LabelStatus.PENDING: 'PENDING'>",
+       "E        +  where <LabelStatus.RESOLVED: 'RESOLVED'> = DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.131709345'), p_ref=Decimal('103'), p_end=Decimal('117.5'), ref_open_ms=1792000980000, end_ms=1792001880000, ready_ms=1792002000000).status",
+       "E        +    where DirectionLabel(status=<LabelStatus.RESOLVED: 'RESOLVED'>, void_reason=None, outcome=<OutcomeClass.UP: 'UP'>, log_return=Decimal('0.131709345'), p_ref=Decimal('103'), p_end=Decimal('117.5'), ref_open_ms=1792000980000, end_ms=1792001880000, ready_ms=1792002000000) = direction_label(DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizo",
+       "E        +      where DirectionTarget(as_of_ms=1792000800000, receipt_ms=1792000950000, recorded_ms=1792000951000, horizon_s=900, theta=Decimal('0.01')) = target()",
+       "E        +  and   <LabelStatus.PENDING: 'PENDING'> = LabelStatus.PENDING"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_targets.py::test_fix_reference_waits_for_the_reference_bar_to_close",
+      "kind": "failed",
+      "fingerprint": "376fcc7eec425ad18ca4b059e421b12bdd4a35eb19759f6264e1e02aebe7d186",
+      "lines": [
+       "E       AssertionError: assert LabelReference(ref_open_ms=1792000980000, p_ref=Decimal('103')) is None",
+       "E        +  where LabelReference(ref_open_ms=1792000980000, p_ref=Decimal('103')) = fix_reference([Candle(symbol='BTCUSDT', timeframe=<Timeframe.M1: '1m'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1792000800000, close_time_ms=1792000859999, open=Decimal('100'), high=Decimal('100.5'), low=Decimal('100'), close=Decimal('100.5'), volume=Decimal('1'), quote_vo"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

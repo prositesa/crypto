@@ -1,0 +1,54 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_catalog.py::test_the_chip_warns_from_a_recheck_day"
+ ],
+ "started_utc": "2026-10-15T19:07:32.673866+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73708,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.1,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 57
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_catalog.py::test_the_chip_warns_from_a_recheck_day",
+      "kind": "failed",
+      "fingerprint": "08984006907d788b07723ee7469ad6bd75502d921217e22024d3f426c975989a",
+      "lines": [
+       "E       AssertionError: assert False is True",
+       "E        +  where False = recheck_due(TermsRecord(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, plan=<VendorPlan.CLAUDE_TEAM: 'CLAUDE_TEAM'>, status=<TermsStatus.ALLOWED: 'ALLOWED'>, reason='Commercial Terms allow it; from 2026-11-12 the Usage Policy asks a qualified person to review high-risk recommendations, so unattended execution is UNCLEAR from that day', source='research/ai-providers.md, d",
+       "E        +    where datetime.date(2026, 11, 12) = date(2026, 11, 12)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

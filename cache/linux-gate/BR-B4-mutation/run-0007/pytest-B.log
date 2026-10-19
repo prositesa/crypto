@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ensemble.py tests/unit/brain/test_ensemble_properties.py tests/unit/brain/test_records.py tests/unit/brain/test_ensemble_determinism.py -q
+........................................................................ [ 41%]
+..F..................................................................... [ 82%]
+...............................                                          [100%]
+=================================== FAILURES ===================================
+________________ test_two_moderators_are_refused_never_ordered _________________
+
+    def test_two_moderators_are_refused_never_ordered() -> None:
+        # M41: no tie between two FINAL answers is broken by their order.
+        answers = [*full_quorum("ENTER_LONG"), role_answer(Role.FINAL, P.CODEX_CLI, ruling("NO_TRADE"))]
+>       with pytest.raises(ValueError, match="two FINAL"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_ensemble.py:754: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ensemble.py::test_two_moderators_are_refused_never_ordered
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:58:41.737593+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88892, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}", "files": 702, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 174}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ensemble.py::test_two_moderators_are_refused_never_ordered", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

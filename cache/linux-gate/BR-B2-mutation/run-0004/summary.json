@@ -1,0 +1,340 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.plan.entry]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.invalidation.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.advisor.v1-target]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-entry.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stop.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-take_profits.0.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-triggers.0.level]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-sizing.value]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stated_ev_r]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.plan.entry]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.invalidation.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.advisor.v1-target]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-entry.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stop.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-take_profits.0.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-triggers.0.level]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-sizing.value]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stated_ev_r]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.plan.entry]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.invalidation.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.advisor.v1-target]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-entry.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stop.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-take_profits.0.price]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-triggers.0.level]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-sizing.value]",
+  "failed: tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stated_ev_r]"
+ ],
+ "started_utc": "2026-10-15T21:02:06.551341+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81564,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 27,
+     "passed": 290
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.plan.entry]",
+      "kind": "failed",
+      "fingerprint": "54afdb5cbcda179938eb3751f77bc707c2b796c3bbe557101a340bca2a6afe2f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.invalidation.price]",
+      "kind": "failed",
+      "fingerprint": "ef66ca1ce77a897c1ed4921f60cb44630010cc25ec1a7090c242ef0a362f169d",
+      "lines": [
+       "E           AssertionError: forecasts[0]: invalidation.price must be below the entry; you answered 66900",
+       "E           assert 'decimal string' in 'forecasts[0]: invalidation.price must be below the entry; you answered 66900'",
+       "E            +  where 'forecasts[0]: invalidation.price must be below the entry; you answered 66900' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.advisor.v1-target]",
+      "kind": "failed",
+      "fingerprint": "c00554afd2dcaa8f18e57ad11e126de1b69f90ce914e2a63861a8c6176cdfe3d",
+      "lines": [
+       "E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000",
+       "E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000'",
+       "E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900, invalidation 66000').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-entry.price]",
+      "kind": "failed",
+      "fingerprint": "61cf5f52abcdcdd1ef787c32ccaf8e1c32113feda333f43ea24eceea29d53e5f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stop.price]",
+      "kind": "failed",
+      "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3",
+      "lines": [
+       "E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price",
+       "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'",
+       "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-take_profits.0.price]",
+      "kind": "failed",
+      "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3",
+      "lines": [
+       "E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price",
+       "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'",
+       "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-triggers.0.level]",
+      "kind": "failed",
+      "fingerprint": "c1ebaf423c8578933c36461d765e6defca35286f28c8ca343afeac2c3ba3cf3f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-sizing.value]",
+      "kind": "failed",
+      "fingerprint": "77f7ad15240afbe5d28786630e636ef72ad95ca57476151c8f9b9a7d341b568f",
+      "lines": [
+       "E           AssertionError: answer: sizing value is above 0 and at most 1",
+       "E           assert 'decimal string' in 'answer: sizing value is above 0 and at most 1'",
+       "E            +  where 'answer: sizing value is above 0 and at most 1' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stated_ev_r]",
+      "kind": "failed",
+      "fingerprint": "0f3252474c4e8cf9876f46a21ae7f39ee02a10033bc9adf3d18073de449bb1c4",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.plan.entry]",
+      "kind": "failed",
+      "fingerprint": "77aa00ea3dd723aba5de7d5566c2b15d58fdac0cc8ad7aa1b6f71c590470e53f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.invalidation.price]",
+      "kind": "failed",
+      "fingerprint": "8557684561606eaec3d515a42385e0673b7ce00429f9f475d53bf9e9b0ef1897",
+      "lines": [
+       "E           AssertionError: forecasts[0]: invalidation.price must be below the entry; you answered 66900.5",
+       "E           assert 'decimal string' in 'forecasts[0]: invalidation.price must be below the entry; you answered 66900.5'",
+       "E            +  where 'forecasts[0]: invalidation.price must be below the entry; you answered 66900.5' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0]: invalidation.price must be below the entry; you answered 66900.5').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.advisor.v1-target]",
+      "kind": "failed",
+      "fingerprint": "8110d56264774e996895727d2ce6b7f148266fa968cd41e676de54e066cd6bf8",
+      "lines": [
+       "E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000",
+       "E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000'",
+       "E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 66900.5, invalidation 66000').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-entry.price]",
+      "kind": "failed",
+      "fingerprint": "d492452876f9940d72f074732ad00186f37a6a73511aec0ac75696af371a56e8",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900.5', price_low='66800', price_high='67000', time_in_",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900.5', price_low='66800', price_high='670"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stop.price]",
+      "kind": "failed",
+      "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3",
+      "lines": [
+       "E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price",
+       "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'",
+       "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-take_profits.0.price]",
+      "kind": "failed",
+      "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3",
+      "lines": [
+       "E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price",
+       "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'",
+       "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-triggers.0.level]",
+      "kind": "failed",
+      "fingerprint": "94819d060ddfbc1a71b0a8925e2bb2569c1cf75ebdeb13fb61cb77d33f2086be",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-sizing.value]",
+      "kind": "failed",
+      "fingerprint": "77f7ad15240afbe5d28786630e636ef72ad95ca57476151c8f9b9a7d341b568f",
+      "lines": [
+       "E           AssertionError: answer: sizing value is above 0 and at most 1",
+       "E           assert 'decimal string' in 'answer: sizing value is above 0 and at most 1'",
+       "E            +  where 'answer: sizing value is above 0 and at most 1' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: sizing value is above 0 and at most 1').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stated_ev_r]",
+      "kind": "failed",
+      "fingerprint": "a7f76773c716ac2b4e916ba15e843ac3952cd49393d77b2b2717cc7a8d20f34f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.plan.entry]",
+      "kind": "failed",
+      "fingerprint": "2c3958013d28953dafcf0b0dd3396e220eba32f6ceb1269a83d2d5e0166c2afd",
+      "lines": [
+       "E           AssertionError: forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500",
+       "E           assert 'decimal string' in 'forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500'",
+       "E            +  where 'forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='forecasts[0].plan: a LONG plan needs stop < entry < take_profit; you answered stop 66000, entry 0.005, take_profit 68500').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.invalidation.price]",
+      "kind": "failed",
+      "fingerprint": "50d7f09bedad0e89fdbeaa8503f1bf76687f65e72d42c696e413a58e4f31ad95",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=3",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=2"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.advisor.v1-target]",
+      "kind": "failed",
+      "fingerprint": "f65271c3883c780c2c9a9447aaefea14c1724d00eb57a23df27ef624fee4c6ee",
+      "lines": [
+       "E           AssertionError: a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000",
+       "E           assert 'decimal string' in 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000'",
+       "E            +  where 'a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='a LONG stance needs invalidation < mark < target (mark 67000); you answered target 0.005, invalidation 66000').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-entry.price]",
+      "kind": "failed",
+      "fingerprint": "7bf1c0fe7c51c8375b964915e11da7d2b922dbc22d9cfb57886210686ce104d7",
+      "lines": [
+       "E           AssertionError: answer: entry needs price_low <= price <= price_high",
+       "E           assert 'decimal string' in 'answer: entry needs price_low <= price <= price_high'",
+       "E            +  where 'answer: entry needs price_low <= price <= price_high' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: entry needs price_low <= price <= price_high').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stop.price]",
+      "kind": "failed",
+      "fingerprint": "3da47fcfcc81f190b8fb1baa61512880cca58817b2954119bfb3d13f84ff24ca",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-take_profits.0.price]",
+      "kind": "failed",
+      "fingerprint": "2a26e6b295dd8e559283289c33b29266e71501077280cbd167ee78952978ebf3",
+      "lines": [
+       "E           AssertionError: answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price",
+       "E           assert 'decimal string' in 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price'",
+       "E            +  where 'answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price' = Abstain(reason=<BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>, message='answer: an ENTER_LONG needs stop < price_low, price_high < take_profits, invalidation < price').message"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-triggers.0.level]",
+      "kind": "failed",
+      "fingerprint": "fcddd18dc8901df09c7feca099244a1ec1ae347e42abcb02c83177f9b98acd86",
+      "lines": [
+       "E       AssertionError: triggers[0].level 0.005 is outside the PERCENT_PRICE band 63650..70350",
+       "E       assert <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'> is <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>",
+       "E        +  where <BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'> = Abstain(reason=<BrainReason.UNGROUNDED_OUTPUT: 'PROV.UNGROUNDED_OUTPUT'>, message='triggers[0].level 0.005 is outside the PERCENT_PRICE band 63650..70350').reason"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-sizing.value]",
+      "kind": "failed",
+      "fingerprint": "61cf5f52abcdcdd1ef787c32ccaf8e1c32113feda333f43ea24eceea29d53e5f",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stated_ev_r]",
+      "kind": "failed",
+      "fingerprint": "06db10dba6983c5b438aae269f33094532884e588b2f92182169cde9943a99a9",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

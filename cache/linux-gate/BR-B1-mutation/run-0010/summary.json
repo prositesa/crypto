@@ -1,0 +1,244 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value",
+  "failed: tests/unit/brain/test_ids.py::test_canonical_bytes_are_ascii_sorted_and_without_white_space",
+  "failed: tests/unit/brain/test_ids.py::test_equal_values_give_equal_bytes_whatever_the_order_or_the_container",
+  "failed: tests/unit/brain/test_ids.py::test_content_id_is_the_glossary_formula",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[decision]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[label]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[request]",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_of_a_decision_label_and_a_repaired_critique",
+  "failed: tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+  "failed: tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel",
+  "failed: tests/unit/brain/test_wire.py::test_decode_frame_refuses[keys out of order]"
+ ],
+ "started_utc": "2026-10-15T19:54:40.688378+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77400,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.2,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 14,
+     "passed": 252
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_canonical_bytes_of_a_mixed_value",
+      "kind": "failed",
+      "fingerprint": "905c631b31c9d455494736a81298b33cf160234fa91804b99d6d1d5557f0417e",
+      "lines": [
+       "E       assert b'{\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"],\"a\":{\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\",\"b\":null,\"c\":true,\"d\":-7,\"f\":false},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\"}' == b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83d\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"]}'",
+       "E",
+       "E         At index 2 diff: b'z' != b'a'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"a\":{\"b\":null,\"c\":true,\"d\":-7,\"f\":false,\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud83'",
+       "E         -  b'd\\\\ude00\"},\"m\":[\"BULL\",\"agy_cli\"],\"q\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\",\"z\":[\"1.5\",\"0'",
+       "E         -  b'\",\"100\",\"0.000123\",\"-12.5\"]}')",
+       "E         + (b'{\"z\":[\"1.5\",\"0\",\"100\",\"0.000123\",\"-12.5\"],\"a\":{\"\\\\u00e9\":\"\\\\u03a9\\\\u20ac\\\\ud'",
+       "E         +  b'83d\\\\ude00\",\"b\":null,\"c\":true,\"d\":-7,\"f\":false},\"m\":[\"BULL\",\"agy_cli\"],\"q'",
+       "E         +  b'\":\"\\\\\"\\\\\\\\\\\\n\\\\t\\\\u0001/\"}')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_canonical_bytes_are_ascii_sorted_and_without_white_space",
+      "kind": "failed",
+      "fingerprint": "4e6eca7095287c5a4e10c24b52109853dec41a87d4fdb9d584de950ddfacf83b",
+      "lines": [
+       "E       assert b'{\"b\":1,\"a\":{\"d\":[1,2],\"c\":\"x y\"}}' == b'{\"a\":{\"c\":\"x y\",\"d\":[1,2]},\"b\":1}'",
+       "E",
+       "E         At index 2 diff: b'b' != b'a'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"a\":{\"c\":\"x y\",\"d\":[1,2]},\"b\":1}')",
+       "E         + (b'{\"b\":1,\"a\":{\"d\":[1,2],\"c\":\"x y\"}}')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_equal_values_give_equal_bytes_whatever_the_order_or_the_container",
+      "kind": "failed",
+      "fingerprint": "9a0ebed5b6ec8145727014b0506311ea3d426835928f3d6d12e82b173ac1fd15",
+      "lines": [
+       "E       assert b'{\"x\":\"2.5\",\"y\":[1,2]}' == b'{\"y\":[1,2],\"x\":\"2.5\"}'",
+       "E",
+       "E         At index 2 diff: b'x' != b'y'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"y\":[1,2],\"x\":\"2.5\"}')",
+       "E         + (b'{\"x\":\"2.5\",\"y\":[1,2]}')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_content_id_is_the_glossary_formula",
+      "kind": "failed",
+      "fingerprint": "4718d850e3fce2023f5718489f70d9ee7a61086d996107df68cb7b1220de1bae",
+      "lines": [
+       "E       AssertionError: assert 'opp_ANTH64NWRC3CM9HVRTGYR2XC9G' == 'opp_5HSGRBVMCT08Q3HSA72QY51CA8'",
+       "E",
+       "E         - opp_5HSGRBVMCT08Q3HSA72QY51CA8",
+       "E         + opp_ANTH64NWRC3CM9HVRTGYR2XC9G"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[cycle]",
+      "kind": "failed",
+      "fingerprint": "c7930b378f6bdb3ad989a12c904040de067ce199af9e85a7779eb091cb65505f",
+      "lines": [
+       "E       AssertionError: cycle",
+       "E       assert 'cyc_M09VS16PW9CDZRD5W3E4DHJ07T' == 'cyc_FKMEK42F3KGJT9RWC5GW9T5YKC'",
+       "E",
+       "E         - cyc_FKMEK42F3KGJT9RWC5GW9T5YKC",
+       "E         + cyc_M09VS16PW9CDZRD5W3E4DHJ07T"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[episode]",
+      "kind": "failed",
+      "fingerprint": "6b8179c528a447ca3aaa9be21bc878081afe8a99cbe1776304029b522b35ecc6",
+      "lines": [
+       "E       AssertionError: episode",
+       "E       assert 'epi_14MK2CQ9AAG7RT14RCBKSE2AXB' == 'epi_H8VRBKF5JR2QNYK66EA7K6PJ5P'",
+       "E",
+       "E         - epi_H8VRBKF5JR2QNYK66EA7K6PJ5P",
+       "E         + epi_14MK2CQ9AAG7RT14RCBKSE2AXB"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[decision]",
+      "kind": "failed",
+      "fingerprint": "247d1d87709a10b1335dfcdd3cf3ff27b76e58baa8df7e6cedecab4665bbd690",
+      "lines": [
+       "E       AssertionError: decision",
+       "E       assert 'dec_YESN3VYDY0A56K9A62XT4FRSE1' == 'dec_T0N4VA5DTE7D24TMH8F032NM30'",
+       "E",
+       "E         - dec_T0N4VA5DTE7D24TMH8F032NM30",
+       "E         + dec_YESN3VYDY0A56K9A62XT4FRSE1"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+      "kind": "failed",
+      "fingerprint": "de466f7d9dc3552574364343f0bf4259f36b9d3d5acd60fa35a3226dfe1840ee",
+      "lines": [
+       "E       AssertionError: prediction",
+       "E       assert 'prd_MJMBFK78CA04J2H406J1ZPQSMP' == 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'",
+       "E",
+       "E         - prd_SS7PCGE464EQEGR0GPCYJWJS7T",
+       "E         + prd_MJMBFK78CA04J2H406J1ZPQSMP"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[label]",
+      "kind": "failed",
+      "fingerprint": "40815ea82aa7380e4ac87baf9cf4f5d23c0ba1a42addced461db179252776571",
+      "lines": [
+       "E       AssertionError: label",
+       "E       assert 'lbl_FXVFAV83DH42SPCX3GK9WSGXFY' == 'lbl_ZNR2S8VWT5ANQCAVJRDV5FM7BE'",
+       "E",
+       "E         - lbl_ZNR2S8VWT5ANQCAVJRDV5FM7BE",
+       "E         + lbl_FXVFAV83DH42SPCX3GK9WSGXFY"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[request]",
+      "kind": "failed",
+      "fingerprint": "0c34ea749a2ce563291601607143f3e7fbc0ef2084915192e19074510b10646b",
+      "lines": [
+       "E       AssertionError: request",
+       "E       assert 'req_ZKY0FZVARPCV6DQQ8A3RGNP28B' == 'req_377HSCQFRBTABCTFQJX6FS2XXT'",
+       "E",
+       "E         - req_377HSCQFRBTABCTFQJX6FS2XXT",
+       "E         + req_ZKY0FZVARPCV6DQQ8A3RGNP28B"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_of_a_decision_label_and_a_repaired_critique",
+      "kind": "failed",
+      "fingerprint": "a4521d2edfaec79ed7bd016b02319107305bc6257e8e147309d9d3782db756b5",
+      "lines": [
+       "E       AssertionError: assert 'lbl_NQBP0R5K48Q3HVBST0TBCHD6N4' == 'lbl_XZGFJ8QK0TKQ97WFV0KZ5XH7FS'",
+       "E",
+       "E         - lbl_XZGFJ8QK0TKQ97WFV0KZ5XH7FS",
+       "E         + lbl_NQBP0R5K48Q3HVBST0TBCHD6N4"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_ids_and_bytes_are_equal_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "eb2eafcb69533b5efb99377a4ea2bc678b6833540452e6e957649d1f308d9d52",
+      "lines": [
+       "E       AssertionError: assert ['cyc_M09VS16PW9CDZRD5W3E4DHJ07T', 'epi_C6VS10JHW4H6HR320Y3E7TDCPJ', 'dec_R0V50C8J0RBZXMJRVWFFT8WQ0C', 'prd_P6ASW6EQPCZME3QNGF56CRXAHM', 'req_0AKE33VJFC4DQAPRKFXCCBF9BP', '7b2263616c6c2e726573756c74223a22312e35222c227374617475732e7265706f7274223a22312e35222c2268656c6c6f223a22312e35222c227369676e696e2e6576656e74223a22312e35222c22696e7374616c6c2e6576656e74223a22312e352",
+       "E",
+       "E         At index 5 diff: '7b2263616c6c2e726573756c74223a22312e35222c227374617475732e7265706f7274223a22312e35222c2268656c6c6f223a22312e35222c227369676e696e2e6576656e74223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35227d' != '7b2263616c6c2e726573756c74223a22312e35222c227374617475732e7265706f7274223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'cyc_M09VS16PW9CDZRD5W3E4DHJ07T',",
+       "E               'epi_C6VS10JHW4H6HR320Y3E7TDCPJ',",
+       "E               'dec_R0V50C8J0RBZXMJRVWFFT8WQ0C',",
+       "E               'prd_P6ASW6EQPCZME3QNGF56CRXAHM',",
+       "E               'req_0AKE33VJFC4DQAPRKFXCCBF9BP',",
+       "E         -     '7b2263616c6c2e726573756c74223a22312e35222c227374617475732e7265706f7274223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35222c227369676e696e2e6576656e74223a22312e35222c2268656c6c6f223a22312e35227d',",
+       "E         +     '7b2263616c6c2e726573756c74223a22312e35222c227374617475732e7265706f7274223a22312e35222c2268656c6c6f223a22312e35222c227369676e696e2e6576656e74223a22312e35222c22696e7374616c6c2e6576656e74223a22312e35227d',",
+       "E               '000000537b2276223a312c2276657262223a2263616c6c2e63616e63656c222c22626f6479223a7b22726571756573745f6964223a227265715f4b534654484752414d315341464d443230305756373151345a35227d7d',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel",
+      "kind": "failed",
+      "fingerprint": "1e02c50f3eda63912f39903890161321c07049d4f0909610d7a20779d7e6956c",
+      "lines": [
+       "E       assert b'\\x00\\x00\\x00S{\"v\":1,\"verb\":\"call.cancel\",\"body\":{\"request_id\":\"req_4DZ8FQJZN05BAYFRQ2S44DA80S\"}}' == b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_377HSCQFRBTABCTFQJX6FS2XXT\"},\"v\":1,\"verb\":\"call.cancel\"}'",
+       "E",
+       "E         At index 6 diff: b'v' != b'b'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'\\x00\\x00\\x00S{\"body\":{\"request_id\":\"req_377HSCQFRBTABCTFQJX6FS2XXT\"},\"v\":'",
+       "E         -  b'1,\"verb\":\"call.cancel\"}')",
+       "E         + (b'\\x00\\x00\\x00S{\"v\":1,\"verb\":\"call.cancel\",\"body\":{\"request_id\":\"req_4DZ8FQ'",
+       "E         +  b'JZN05BAYFRQ2S44DA80S\"}}')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[keys out of order]",
+      "kind": "failed",
+      "fingerprint": "5364dc2155a64f66525562e20cd32e143cce1aa0c0b97a82861acc981c9558dd",
+      "lines": [
+       "E       assert <FrameFault.NOT_JSON: 'NOT_JSON'> is <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'>",
+       "E        +  where <FrameFault.NOT_JSON: 'NOT_JSON'> = fault_of(b'\\x00\\x00\\x00\\xda{\"v\":1,\"v\":1,\"verb\":\"hello\",\"body\":{\"provider_id\":\"claude_cli\",\"cli_version\":\"2.1.292\",\"tree_sha256\":\"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622\",\"start_nonce\":\"0123456789abcdef0123456789abcdef\"}}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.STATUS_"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

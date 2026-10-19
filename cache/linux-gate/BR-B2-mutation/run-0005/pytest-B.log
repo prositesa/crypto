@@ -1,0 +1,1647 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_outputs.py tests/unit/brain/test_output_properties.py -q
+........................................................................ [ 22%]
+.........................................................FFFFFF......... [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+..................F.F........                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_each_percent_of_a_triplet_is_1_to_98[up_pct-h1] _____________
+
+horizon = 'h1', slot = 'up_pct'
+
+    @pytest.mark.parametrize("horizon", ["h1", "h4"])
+    @pytest.mark.parametrize("slot", ["up_pct", "flat_pct", "down_pct"])
+    def test_each_percent_of_a_triplet_is_1_to_98(horizon: str, slot: str) -> None:
+        def triplet(value: int) -> dict[str, int]:
+            others = [name for name in ("up_pct", "flat_pct", "down_pct") if name != slot]
+            rest = 100 - value
+            return {slot: value, others[0]: rest - rest // 2, others[1]: rest // 2}
+    
+        path = f"forecasts.0.{horizon}"
+        for good in (1, 98):
+            _parsed(_parse(text(changed(_answer(), path, triplet(good)))))
+        low = changed(_answer(), path, {**triplet(1), slot: 0})
+        _refused(_parse(text(low)), INVALID, "greater than or equal to 1")
+        high = changed(_answer(), path, {**triplet(98), slot: 99})
+>       _refused(_parse(text(high)), INVALID, "less than or equal to 98")
+
+tests/unit/brain/test_outputs.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('less than or equal to 98',)
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=99, flat_pct=1, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=99, flat_pct=1, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_____________ test_each_percent_of_a_triplet_is_1_to_98[up_pct-h4] _____________
+
+horizon = 'h4', slot = 'up_pct'
+
+    @pytest.mark.parametrize("horizon", ["h1", "h4"])
+    @pytest.mark.parametrize("slot", ["up_pct", "flat_pct", "down_pct"])
+    def test_each_percent_of_a_triplet_is_1_to_98(horizon: str, slot: str) -> None:
+        def triplet(value: int) -> dict[str, int]:
+            others = [name for name in ("up_pct", "flat_pct", "down_pct") if name != slot]
+            rest = 100 - value
+            return {slot: value, others[0]: rest - rest // 2, others[1]: rest // 2}
+    
+        path = f"forecasts.0.{horizon}"
+        for good in (1, 98):
+            _parsed(_parse(text(changed(_answer(), path, triplet(good)))))
+        low = changed(_answer(), path, {**triplet(1), slot: 0})
+        _refused(_parse(text(low)), INVALID, "greater than or equal to 1")
+        high = changed(_answer(), path, {**triplet(98), slot: 99})
+>       _refused(_parse(text(high)), INVALID, "less than or equal to 98")
+
+tests/unit/brain/test_outputs.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('less than or equal to 98',)
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=99, flat_pct=1, down_pct=1), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=99, flat_pct=1, down_pct=1), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+____________ test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h1] ____________
+
+horizon = 'h1', slot = 'flat_pct'
+
+    @pytest.mark.parametrize("horizon", ["h1", "h4"])
+    @pytest.mark.parametrize("slot", ["up_pct", "flat_pct", "down_pct"])
+    def test_each_percent_of_a_triplet_is_1_to_98(horizon: str, slot: str) -> None:
+        def triplet(value: int) -> dict[str, int]:
+            others = [name for name in ("up_pct", "flat_pct", "down_pct") if name != slot]
+            rest = 100 - value
+            return {slot: value, others[0]: rest - rest // 2, others[1]: rest // 2}
+    
+        path = f"forecasts.0.{horizon}"
+        for good in (1, 98):
+            _parsed(_parse(text(changed(_answer(), path, triplet(good)))))
+        low = changed(_answer(), path, {**triplet(1), slot: 0})
+        _refused(_parse(text(low)), INVALID, "greater than or equal to 1")
+        high = changed(_answer(), path, {**triplet(98), slot: 99})
+>       _refused(_parse(text(high)), INVALID, "less than or equal to 98")
+
+tests/unit/brain/test_outputs.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('less than or equal to 98',)
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=99, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=99, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+____________ test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h4] ____________
+
+horizon = 'h4', slot = 'flat_pct'
+
+    @pytest.mark.parametrize("horizon", ["h1", "h4"])
+    @pytest.mark.parametrize("slot", ["up_pct", "flat_pct", "down_pct"])
+    def test_each_percent_of_a_triplet_is_1_to_98(horizon: str, slot: str) -> None:
+        def triplet(value: int) -> dict[str, int]:
+            others = [name for name in ("up_pct", "flat_pct", "down_pct") if name != slot]
+            rest = 100 - value
+            return {slot: value, others[0]: rest - rest // 2, others[1]: rest // 2}
+    
+        path = f"forecasts.0.{horizon}"
+        for good in (1, 98):
+            _parsed(_parse(text(changed(_answer(), path, triplet(good)))))
+        low = changed(_answer(), path, {**triplet(1), slot: 0})
+        _refused(_parse(text(low)), INVALID, "greater than or equal to 1")
+        high = changed(_answer(), path, {**triplet(98), slot: 99})
+>       _refused(_parse(text(high)), INVALID, "less than or equal to 98")
+
+tests/unit/brain/test_outputs.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('less than or equal to 98',)
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=99, down_pct=1), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=99, down_pct=1), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+____________ test_each_percent_of_a_triplet_is_1_to_98[down_pct-h1] ____________
+
+horizon = 'h1', slot = 'down_pct'
+
+    @pytest.mark.parametrize("horizon", ["h1", "h4"])
+    @pytest.mark.parametrize("slot", ["up_pct", "flat_pct", "down_pct"])
+    def test_each_percent_of_a_triplet_is_1_to_98(horizon: str, slot: str) -> None:
+        def triplet(value: int) -> dict[str, int]:
+            others = [name for name in ("up_pct", "flat_pct", "down_pct") if name != slot]
+            rest = 100 - value
+            return {slot: value, others[0]: rest - rest // 2, others[1]: rest // 2}
+    
+        path = f"forecasts.0.{horizon}"
+        for good in (1, 98):
+            _parsed(_parse(text(changed(_answer(), path, triplet(good)))))
+        low = changed(_answer(), path, {**triplet(1), slot: 0})
+        _refused(_parse(text(low)), INVALID, "greater than or equal to 1")
+        high = changed(_answer(), path, {**triplet(98), slot: 99})
+>       _refused(_parse(text(high)), INVALID, "less than or equal to 98")
+
+tests/unit/brain/test_outputs.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('less than or equal to 98',)
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=1, down_pct=99), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=1, down_pct=99), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+____________ test_each_percent_of_a_triplet_is_1_to_98[down_pct-h4] ____________
+
+horizon = 'h4', slot = 'down_pct'
+
+    @pytest.mark.parametrize("horizon", ["h1", "h4"])
+    @pytest.mark.parametrize("slot", ["up_pct", "flat_pct", "down_pct"])
+    def test_each_percent_of_a_triplet_is_1_to_98(horizon: str, slot: str) -> None:
+        def triplet(value: int) -> dict[str, int]:
+            others = [name for name in ("up_pct", "flat_pct", "down_pct") if name != slot]
+            rest = 100 - value
+            return {slot: value, others[0]: rest - rest // 2, others[1]: rest // 2}
+    
+        path = f"forecasts.0.{horizon}"
+        for good in (1, 98):
+            _parsed(_parse(text(changed(_answer(), path, triplet(good)))))
+        low = changed(_answer(), path, {**triplet(1), slot: 0})
+        _refused(_parse(text(low)), INVALID, "greater than or equal to 1")
+        high = changed(_answer(), path, {**triplet(98), slot: 99})
+>       _refused(_parse(text(high)), INVALID, "less than or equal to 98")
+
+tests/unit/brain/test_outputs.py:424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack...on=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+reason = <BrainReason.INVALID_OUTPUT: 'PROV.INVALID_OUTPUT'>
+words = ('less than or equal to 98',)
+
+    def _refused(result: Parsed | Abstain, reason: BrainReason, *words: str) -> str:
+        """Assert an Abstain with ``reason`` whose message holds ``words``; return the message."""
+>       assert isinstance(result, Abstain), result
+E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=1, down_pct=99), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h')))))
+E       assert False
+E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=1, down_pct=99), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='66900', stop='66000', take_profit='68500', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='66000', condition='a 1h close below the stop'), data_used=('BTCUSDT.stats', 'BTCUSDT.bars1h')), SymbolForecast(symbol='ETHUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30), regime_view=<RegimeView.UPTREND: 'UPTREND'>, plan=ForecastPlan(side=<PlanSide.LONG: 'LONG'>, order_kind=<EntryKind.LIMIT: 'LIMIT'>, entry='2490', stop='2400', take_profit='2600', timeframe=<HorizonFrame.H1: '1h'>, max_hold_min=240, p_tp_first_pct=55), confidence_pct=60, rationale='Higher lows on 1h; volume above its mean.', invalidation=Invalidation(price='2400', condition='a 1h close below the stop'), data_used=('ETHUSDT.stats', 'ETHUSDT.bars1h'))))), Abstain)
+
+tests/unit/brain/test_outputs.py:97: AssertionError
+_____ test_each_portable_schema_is_its_models_structure[brain.forecast.v1] _____
+
+schema_id = 'brain.forecast.v1'
+
+    @pytest.mark.parametrize("schema_id", [FORECAST, ADVISOR, DECISION])
+    def test_each_portable_schema_is_its_models_structure(schema_id: str) -> None:
+        """Same properties, required lists, types, enumerations and bounds as the pydantic model."""
+        generated = MODELS[schema_id].model_json_schema()
+        portable = json.loads(schema_bytes(schema_id))
+        del portable["title"], portable["description"]
+>       assert _resolved(generated, generated.get("$defs", {})) == portable
+E       AssertionError: assert {'additionalProperties': False, 'properties': {'schema_id': {'enum': ['brain.forecast.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'forecasts': {'items': {'additionalProperties': False, 'properties': {'symbol': {'maxLength': 32, 'type': 'string'}, 'status': {'enum': ['FORECAST', 'ABSTAIN'], 'type': 'string'}, 'abstain_reason': {'enum': ['NONE', 'INSUFFICIENT_DATA', 'CONFLICTING_SIGNALS', 'DATA_QUALITY', 'SESSION_CLOSED', 'OTHER'], 'type': 'string'}, 'h1': {'additionalProperties': False, 'properties': {'up_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'down_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'h4': {'additionalProperties': False, 'properties': {'up_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'down_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'regime_view': {'enum': ['STRONG_UPTREND', 'UPTREND', 'RANGE', 'BREAKOUT', 'DOWNTREND', 'STRONG_DOWNTREND', 'CHAOTIC', 'PANIC', 'UNKNOWN'], 'type': 'string'}, 'plan': {'additionalProperties': False, 'properties': {'side': {'enum': ['LONG', 'SHORT', 'NONE'], 'type': 'string'}, 'order_kind': {'enum': ['MARKET', 'LIMIT', 'NONE'], 'type': 'string'}, 'entry': {'maxLength': 32, 'type': 'string'}, 'stop': {'maxLength': 32, 'type': 'string'}, 'take_profit': {'maxLength': 32, 'type': 'string'}, 'timeframe': {'enum': ['15m', '1h', '4h'], 'type': 'string'}, 'max_hold_min': {'maximum': 1440, 'minimum': 15, 'type': 'integer'}, 'p_tp_first_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}}, 'required': ['side', 'order_kind', 'entry', 'stop', 'take_profit', 'timeframe', 'max_hold_min', 'p_tp_first_pct'], 'type': 'object'}, 'confidence_pct': {'maximum': 100, 'minimum': 0, 'type': 'integer'}, 'rationale': {'maxLength': 1000, 'type': 'string'}, 'invalidation': {'additionalProperties': False, 'properties': {'price': {'maxLength': 32, 'type': 'string'}, 'condition': {'maxLength': 200, 'type': 'string'}}, 'required': ['price', 'condition'], 'type': 'object'}, 'data_used': {'items': {'maxLength': 40, 'type': 'string'}, 'maxItems': 12, 'type': 'array'}}, 'required': ['symbol', 'status', 'abstain_reason', 'h1', 'h4', 'regime_view', 'plan', 'confidence_pct', 'rationale', 'invalidation', 'data_used'], 'type': 'object'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}}, 'required': ['schema_id', 'pack_hash', 'forecasts'], 'type': 'object'} == {'additionalProperties': False, 'properties': {'forecasts': {'items': {'additionalProperties': False, 'properties': {'abstain_reason': {'enum': ['NONE', 'INSUFFICIENT_DATA', 'CONFLICTING_SIGNALS', 'DATA_QUALITY', 'SESSION_CLOSED', 'OTHER'], 'type': 'string'}, 'confidence_pct': {'maximum': 100, 'minimum': 0, 'type': 'integer'}, 'data_used': {'items': {'maxLength': 40, 'type': 'string'}, 'maxItems': 12, 'type': 'array'}, 'h1': {'additionalProperties': False, 'properties': {'down_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'up_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'h4': {'additionalProperties': False, 'properties': {'down_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'up_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'invalidation': {'additionalProperties': False, 'properties': {'condition': {'maxLength': 200, 'type': 'string'}, 'price': {'maxLength': 32, 'type': 'string'}}, 'required': ['price', 'condition'], 'type': 'object'}, 'plan': {'additionalProperties': False, 'properties': {'entry': {'maxLength': 32, 'type': 'string'}, 'max_hold_min': {'maximum': 1440, 'minimum': 15, 'type': 'integer'}, 'order_kind': {'enum': ['MARKET', 'LIMIT', 'NONE'], 'type': 'string'}, 'p_tp_first_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'side': {'enum': ['LONG', 'SHORT', 'NONE'], 'type': 'string'}, 'stop': {'maxLength': 32, 'type': 'string'}, 'take_profit': {'maxLength': 32, 'type': 'string'}, 'timeframe': {'enum': ['15m', '1h', '4h'], 'type': 'string'}}, 'required': ['side', 'order_kind', 'entry', 'stop', 'take_profit', 'timeframe', 'max_hold_min', 'p_tp_first_pct'], 'type': 'object'}, 'rationale': {'maxLength': 1000, 'type': 'string'}, 'regime_view': {'enum': ['STRONG_UPTREND', 'UPTREND', 'RANGE', 'BREAKOUT', 'DOWNTREND', 'STRONG_DOWNTREND', 'CHAOTIC', 'PANIC', 'UNKNOWN'], 'type': 'string'}, 'status': {'enum': ['FORECAST', 'ABSTAIN'], 'type': 'string'}, 'symbol': {'maxLength': 32, 'type': 'string'}}, 'required': ['symbol', 'status', 'abstain_reason', 'h1', 'h4', 'regime_view', 'plan', 'confidence_pct', 'rationale', 'invalidation', 'data_used'], 'type': 'object'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'schema_id': {'enum': ['brain.forecast.v1'], 'type': 'string'}}, 'required': ['schema_id', 'pack_hash', 'forecasts'], 'type': 'object'}
+E         
+E         Common items:
+E         {'additionalProperties': False,
+E          'required': ['schema_id', 'pack_hash', 'forecasts'],
+E          'type': 'object'}
+E         Differing items:
+E         {'properties': {'schema_id': {'enum': ['brain.forecast.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type':... 'abstain_reason', 'h1', 'h4', 'regime_view', ...], 'type': 'object'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}}} != {'properties': {'forecasts': {'items': {'additionalProperties': False, 'properties': {'abstain_reason': {'enum': [...]...y'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'schema_id': {'enum': ['brain.forecast.v1'], 'type': 'string'}}}
+E         
+E         Full diff:
+E           {
+E               'additionalProperties': False,
+E               'properties': {
+E         +         'schema_id': {
+E         +             'enum': [
+E         +                 'brain.forecast.v1',
+E         +             ],
+E         +             'type': 'string',
+E         +         },
+E         +         'pack_hash': {
+E         +             'maxLength': 19,
+E         +             'type': 'string',
+E         +         },
+E                   'forecasts': {
+E                       'items': {
+E                           'additionalProperties': False,
+E                           'properties': {
+E         +                     'symbol': {
+E         +                         'maxLength': 32,
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'status': {
+E         +                         'enum': [
+E         +                             'FORECAST',
+E         +                             'ABSTAIN',
+E         +                         ],
+E         +                         'type': 'string',
+E         +                     },
+E                               'abstain_reason': {
+E                                   'enum': [
+E                                       'NONE',
+E                                       'INSUFFICIENT_DATA',
+E                                       'CONFLICTING_SIGNALS',
+E                                       'DATA_QUALITY',
+E                                       'SESSION_CLOSED',
+E                                       'OTHER',
+E                                   ],
+E                                   'type': 'string',
+E                               },
+E         -                     'confidence_pct': {
+E         -                         'maximum': 100,
+E         -                         'minimum': 0,
+E         -                         'type': 'integer',
+E         -                     },
+E         -                     'data_used': {
+E         -                         'items': {
+E         -                             'maxLength': 40,
+E         -                             'type': 'string',
+E         -                         },
+E         -                         'maxItems': 12,
+E         -                         'type': 'array',
+E         -                     },
+E                               'h1': {
+E                                   'additionalProperties': False,
+E                                   'properties': {
+E         +                             'up_pct': {
+E         +                                 'maximum': 99,
+E         +                                 'minimum': 1,
+E         +                                 'type': 'integer',
+E         +                             },
+E         +                             'flat_pct': {
+E         +                                 'maximum': 99,
+E         +                                 'minimum': 1,
+E         +                                 'type': 'integer',
+E         +                             },
+E                                       'down_pct': {
+E         -                                 'maximum': 98,
+E         ?                                             ^
+E         +                                 'maximum': 99,
+E         ?                                             ^
+E         -                                 'minimum': 1,
+E         -                                 'type': 'integer',
+E         -                             },
+E         -                             'flat_pct': {
+E         -                                 'maximum': 98,
+E         -                                 'minimum': 1,
+E         -                                 'type': 'integer',
+E         -                             },
+E         -                             'up_pct': {
+E         -                                 'maximum': 98,
+E                                           'minimum': 1,
+E                                           'type': 'integer',
+E                                       },
+E                                   },
+E                                   'required': [
+E                                       'up_pct',
+E                                       'flat_pct',
+E                                       'down_pct',
+E                                   ],
+E                                   'type': 'object',
+E                               },
+E                               'h4': {
+E                                   'additionalProperties': False,
+E                                   'properties': {
+E         +                             'up_pct': {
+E         +                                 'maximum': 99,
+E         +                                 'minimum': 1,
+E         +                                 'type': 'integer',
+E         +                             },
+E         +                             'flat_pct': {
+E         +                                 'maximum': 99,
+E         +                                 'minimum': 1,
+E         +                                 'type': 'integer',
+E         +                             },
+E                                       'down_pct': {
+E         -                                 'maximum': 98,
+E         ?                                             ^
+E         +                                 'maximum': 99,
+E         ?                                             ^
+E         -                                 'minimum': 1,
+E         -                                 'type': 'integer',
+E         -                             },
+E         -                             'flat_pct': {
+E         -                                 'maximum': 98,
+E         -                                 'minimum': 1,
+E         -                                 'type': 'integer',
+E         -                             },
+E         -                             'up_pct': {
+E         -                                 'maximum': 98,
+E                                           'minimum': 1,
+E                                           'type': 'integer',
+E                                       },
+E                                   },
+E                                   'required': [
+E                                       'up_pct',
+E                                       'flat_pct',
+E                                       'down_pct',
+E                                   ],
+E                                   'type': 'object',
+E         -                     },
+E         -                     'invalidation': {
+E         -                         'additionalProperties': False,
+E         -                         'properties': {
+E         -                             'condition': {
+E         -                                 'maxLength': 200,
+E         -                                 'type': 'string',
+E         -                             },
+E         -                             'price': {
+E         -                                 'maxLength': 32,
+E         -                                 'type': 'string',
+E         -                             },
+E         -                         },
+E         -                         'required': [
+E         -                             'price',
+E         -                             'condition',
+E         -                         ],
+E         -                         'type': 'object',
+E         -                     },
+E         -                     'plan': {
+E         -                         'additionalProperties': False,
+E         -                         'properties': {
+E         -                             'entry': {
+E         -                                 'maxLength': 32,
+E         -                                 'type': 'string',
+E         -                             },
+E         -                             'max_hold_min': {
+E         -                                 'maximum': 1440,
+E         -                                 'minimum': 15,
+E         -                                 'type': 'integer',
+E         -                             },
+E         -                             'order_kind': {
+E         -                                 'enum': [
+E         -                                     'MARKET',
+E         -                                     'LIMIT',
+E         -                                     'NONE',
+E         -                                 ],
+E         -                                 'type': 'string',
+E         -                             },
+E         -                             'p_tp_first_pct': {
+E         -                                 'maximum': 99,
+E         -                                 'minimum': 1,
+E         -                                 'type': 'integer',
+E         -                             },
+E         -                             'side': {
+E         -                                 'enum': [
+E         -                                     'LONG',
+E         -                                     'SHORT',
+E         -                                     'NONE',
+E         -                                 ],
+E         -                                 'type': 'string',
+E         -                             },
+E         -                             'stop': {
+E         -                                 'maxLength': 32,
+E         -                                 'type': 'string',
+E         -                             },
+E         -                             'take_profit': {
+E         -                                 'maxLength': 32,
+E         -                                 'type': 'string',
+E         -                             },
+E         -                             'timeframe': {
+E         -                                 'enum': [
+E         -                                     '15m',
+E         -                                     '1h',
+E         -                                     '4h',
+E         -                                 ],
+E         -                                 'type': 'string',
+E         -                             },
+E         -                         },
+E         -                         'required': [
+E         -                             'side',
+E         -                             'order_kind',
+E         -                             'entry',
+E         -                             'stop',
+E         -                             'take_profit',
+E         -                             'timeframe',
+E         -                             'max_hold_min',
+E         -                             'p_tp_first_pct',
+E         -                         ],
+E         -                         'type': 'object',
+E         -                     },
+E         -                     'rationale': {
+E         -                         'maxLength': 1000,
+E         -                         'type': 'string',
+E                               },
+E                               'regime_view': {
+E                                   'enum': [
+E                                       'STRONG_UPTREND',
+E                                       'UPTREND',
+E                                       'RANGE',
+E                                       'BREAKOUT',
+E                                       'DOWNTREND',
+E                                       'STRONG_DOWNTREND',
+E                                       'CHAOTIC',
+E                                       'PANIC',
+E                                       'UNKNOWN',
+E                                   ],
+E                                   'type': 'string',
+E                               },
+E         -                     'status': {
+E         ?                      ^^ ^^^
+E         +                     'plan': {
+E         ?                      ^^ ^
+E         +                         'additionalProperties': False,
+E         -                         'enum': [
+E         ?                           ^^^   ^
+E         +                         'properties': {
+E         ?                          ++++ ^^^^^   ^
+E         -                             'FORECAST',
+E         -                             'ABSTAIN',
+E         ?                              ^^^^^^^ ^
+E         +                             'side': {
+E         ?                              ^^^^ ^^^
+E         +                                 'enum': [
+E         +                                     'LONG',
+E         +                                     'SHORT',
+E         +                                     'NONE',
+E         -                         ],
+E         +                                 ],
+E         ? ++++++++
+E         -                         'type': 'string',
+E         +                                 'type': 'string',
+E         ? ++++++++
+E         -                     },
+E         +                             },
+E         ? ++++++++
+E         -                     'symbol': {
+E         -                         'maxLength': 32,
+E         +                             'order_kind': {
+E         +                                 'enum': [
+E         +                                     'MARKET',
+E         +                                     'LIMIT',
+E         +                                     'NONE',
+E         +                                 ],
+E         -                         'type': 'string',
+E         +                                 'type': 'string',
+E         ? ++++++++
+E         +                             },
+E         +                             'entry': {
+E         +                                 'maxLength': 32,
+E         +                                 'type': 'string',
+E         +                             },
+E         +                             'stop': {
+E         +                                 'maxLength': 32,
+E         +                                 'type': 'string',
+E         +                             },
+E         +                             'take_profit': {
+E         +                                 'maxLength': 32,
+E         +                                 'type': 'string',
+E         +                             },
+E         +                             'timeframe': {
+E         +                                 'enum': [
+E         +                                     '15m',
+E         +                                     '1h',
+E         +                                     '4h',
+E         +                                 ],
+E         +                                 'type': 'string',
+E         +                             },
+E         +                             'max_hold_min': {
+E         +                                 'maximum': 1440,
+E         +                                 'minimum': 15,
+E         +                                 'type': 'integer',
+E         +                             },
+E         +                             'p_tp_first_pct': {
+E         +                                 'maximum': 99,
+E         +                                 'minimum': 1,
+E         +                                 'type': 'integer',
+E         +                             },
+E         +                         },
+E         +                         'required': [
+E         +                             'side',
+E         +                             'order_kind',
+E         +                             'entry',
+E         +                             'stop',
+E         +                             'take_profit',
+E         +                             'timeframe',
+E         +                             'max_hold_min',
+E         +                             'p_tp_first_pct',
+E         +                         ],
+E         +                         'type': 'object',
+E         +                     },
+E         +                     'confidence_pct': {
+E         +                         'maximum': 100,
+E         +                         'minimum': 0,
+E         +                         'type': 'integer',
+E         +                     },
+E         +                     'rationale': {
+E         +                         'maxLength': 1000,
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'invalidation': {
+E         +                         'additionalProperties': False,
+E         +                         'properties': {
+E         +                             'price': {
+E         +                                 'maxLength': 32,
+E         +                                 'type': 'string',
+E         +                             },
+E         +                             'condition': {
+E         +                                 'maxLength': 200,
+E         +                                 'type': 'string',
+E         +                             },
+E         +                         },
+E         +                         'required': [
+E         +                             'price',
+E         +                             'condition',
+E         +                         ],
+E         +                         'type': 'object',
+E         +                     },
+E         +                     'data_used': {
+E         +                         'items': {
+E         +                             'maxLength': 40,
+E         +                             'type': 'string',
+E         +                         },
+E         +                         'maxItems': 12,
+E         +                         'type': 'array',
+E                               },
+E                           },
+E                           'required': [
+E                               'symbol',
+E                               'status',
+E                               'abstain_reason',
+E                               'h1',
+E                               'h4',
+E                               'regime_view',
+E                               'plan',
+E                               'confidence_pct',
+E                               'rationale',
+E                               'invalidation',
+E                               'data_used',
+E                           ],
+E                           'type': 'object',
+E                       },
+E                       'maxItems': 8,
+E                       'minItems': 1,
+E                       'type': 'array',
+E                   },
+E         -         'pack_hash': {
+E         -             'maxLength': 19,
+E         -             'type': 'string',
+E         -         },
+E         -         'schema_id': {
+E         -             'enum': [
+E         -                 'brain.forecast.v1',
+E         -             ],
+E         -             'type': 'string',
+E         -         },
+E               },
+E               'required': [
+E                   'schema_id',
+E                   'pack_hash',
+E                   'forecasts',
+E               ],
+E               'type': 'object',
+E           }
+
+tests/unit/brain/test_outputs.py:1177: AssertionError
+_____ test_each_portable_schema_is_its_models_structure[brain.decision.v1] _____
+
+schema_id = 'brain.decision.v1'
+
+    @pytest.mark.parametrize("schema_id", [FORECAST, ADVISOR, DECISION])
+    def test_each_portable_schema_is_its_models_structure(schema_id: str) -> None:
+        """Same properties, required lists, types, enumerations and bounds as the pydantic model."""
+        generated = MODELS[schema_id].model_json_schema()
+        portable = json.loads(schema_bytes(schema_id))
+        del portable["title"], portable["description"]
+>       assert _resolved(generated, generated.get("$defs", {})) == portable
+E       AssertionError: assert {'additionalProperties': False, 'properties': {'schema_id': {'enum': ['brain.decision.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'symbol': {'maxLength': 32, 'type': 'string'}, 'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, 'no_trade_reason': {'enum': ['NONE', 'NO_EDGE', 'RISK_OBJECTION', 'DATA_QUALITY', 'ADVISOR_CONFLICT', 'BETTER_TO_WAIT', 'SESSION', 'OTHER'], 'type': 'string'}, 'entry': {'additionalProperties': False, 'properties': {'order_kind': {'enum': ['MARKET', 'LIMIT', 'NONE'], 'type': 'string'}, 'price': {'maxLength': 32, 'type': 'string'}, 'price_low': {'maxLength': 32, 'type': 'string'}, 'price_high': {'maxLength': 32, 'type': 'string'}, 'time_in_force': {'enum': ['GTC', 'IOC', 'FOK', 'GTX', 'NONE'], 'type': 'string'}, 'ttl_min': {'maximum': 240, 'minimum': 0, 'type': 'integer'}}, 'required': ['order_kind', 'price', 'price_low', 'price_high', 'time_in_force', 'ttl_min'], 'type': 'object'}, 'stop': {'additionalProperties': False, 'properties': {'price': {'maxLength': 32, 'type': 'string'}, 'working_type': {'enum': ['MARK_PRICE', 'CONTRACT_PRICE', 'NONE'], 'type': 'string'}}, 'required': ['price', 'working_type'], 'type': 'object'}, 'take_profits': {'items': {'additionalProperties': False, 'properties': {'price': {'maxLength': 32, 'type': 'string'}, 'fraction_pct': {'maximum': 100, 'minimum': 1, 'type': 'integer'}}, 'required': ['price', 'fraction_pct'], 'type': 'object'}, 'maxItems': 3, 'type': 'array'}, 'horizon': {'additionalProperties': False, 'properties': {'timeframe': {'enum': ['15m', '1h', '4h'], 'type': 'string'}, 'max_hold_min': {'maximum': 1440, 'minimum': 15, 'type': 'integer'}}, 'required': ['timeframe', 'max_hold_min'], 'type': 'object'}, 'probability_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'h1': {'additionalProperties': False, 'properties': {'up_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'down_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'h4': {'additionalProperties': False, 'properties': {'up_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'down_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'confidence_pct': {'maximum': 100, 'minimum': 0, 'type': 'integer'}, 'sizing': {'additionalProperties': False, 'properties': {'basis': {'enum': ['RISK_FRACTION', 'NOTIONAL_FRACTION', 'NONE'], 'type': 'string'}, 'value': {'maxLength': 16, 'type': 'string'}}, 'required': ['basis', 'value'], 'type': 'object'}, 'leverage_request': {'maximum': 20, 'minimum': 0, 'type': 'integer'}, 'thesis': {'maxLength': 2000, 'type': 'string'}, 'bull_case': {'maxLength': 1000, 'type': 'string'}, 'bear_case': {'maxLength': 1000, 'type': 'string'}, 'rationale': {'maxLength': 1000, 'type': 'string'}, 'invalidation': {'additionalProperties': False, 'properties': {'price': {'maxLength': 32, 'type': 'string'}, 'condition': {'maxLength': 200, 'type': 'string'}}, 'required': ['price', 'condition'], 'type': 'object'}, 'key_risks': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'type': 'array'}, 'reasons_not_to_trade': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'type': 'array'}, 'decisive_factors': {'items': {'additionalProperties': False, 'properties': {'ref': {'maxLength': 40, 'type': 'string'}, 'why': {'maxLength': 200, 'type': 'string'}}, 'required': ['ref', 'why'], 'type': 'object'}, 'maxItems': 8, 'type': 'array'}, 'advisors': {'additionalProperties': False, 'properties': {'followed_bull': {'type': 'boolean'}, 'followed_bear': {'type': 'boolean'}, 'followed_risk': {'type': 'boolean'}, 'deviation_reason': {'maxLength': 200, 'type': 'string'}}, 'required': ['followed_bull', 'followed_bear', 'followed_risk', 'deviation_reason'], 'type': 'object'}, 'self_critique': {'additionalProperties': False, 'properties': {'assumptions': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}, 'contradicting_evidence': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'type': 'array'}, 'what_makes_it_wrong': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}, 'overconfident': {'type': 'boolean'}, 'reacting_to_recent_losses': {'type': 'boolean'}, 'revenge_trade': {'type': 'boolean'}, 'better_than_nothing': {'type': 'boolean'}, 'why': {'maxLength': 200, 'type': 'string'}}, 'required': ['assumptions', 'contradicting_evidence', 'what_makes_it_wrong', 'overconfident', 'reacting_to_recent_losses', 'revenge_trade', 'better_than_nothing', 'why'], 'type': 'object'}, 'stated_risk_reward': {'maxLength': 16, 'type': 'string'}, 'stated_ev_r': {'maxLength': 16, 'type': 'string'}, 'data_used': {'items': {'maxLength': 40, 'type': 'string'}, 'maxItems': 12, 'type': 'array'}, 'triggers': {'items': {'additionalProperties': False, 'properties': {'kind': {'enum': ['PRICE_CROSS', 'VOLUME_RATIO', 'BTC_STATE', 'FUNDING_RANGE', 'TIME_WINDOW'], 'type': 'string'}, 'direction': {'enum': ['ABOVE', 'BELOW', 'NONE'], 'type': 'string'}, 'level': {'maxLength': 32, 'type': 'string'}, 'price_source': {'enum': ['LAST', 'MARK', 'NONE'], 'type': 'string'}, 'confirm': {'enum': ['TOUCH', 'CLOSE_1M', 'CLOSE_5M', 'CLOSE_15M', 'NONE'], 'type': 'string'}, 'timeframe': {'enum': ['1m', '5m', '15m', '1h', 'NONE'], 'type': 'string'}, 'ratio_min': {'maxLength': 16, 'type': 'string'}, 'btc_state': {'enum': ['CALM', 'NO_SHOCK', 'SHOCK_UP', 'SHOCK_DOWN', 'NONE'], 'type': 'string'}, 'funding_min': {'maxLength': 16, 'type': 'string'}, 'funding_max': {'maxLength': 16, 'type': 'string'}, 'start_min': {'maximum': 1440, 'minimum': 0, 'type': 'integer'}, 'end_min': {'maximum': 1440, 'minimum': 0, 'type': 'integer'}}, 'required': ['kind', 'direction', 'level', 'price_source', 'confirm', 'timeframe', 'ratio_min', 'btc_state', 'funding_min', 'funding_max', 'start_min', 'end_min'], 'type': 'object'}, 'maxItems': 4, 'type': 'array'}, 'valid_for_min': {'maximum': 240, 'minimum': 0, 'type': 'integer'}}, 'required': ['schema_id', 'pack_hash', 'symbol', 'action', 'no_trade_reason', 'entry', 'stop', 'take_profits', 'horizon', 'probability_pct', 'h1', 'h4', 'confidence_pct', 'sizing', 'leverage_request', 'thesis', 'bull_case', 'bear_case', 'rationale', 'invalidation', 'key_risks', 'reasons_not_to_trade', 'decisive_factors', 'advisors', 'self_critique', 'stated_risk_reward', 'stated_ev_r', 'data_used', 'triggers', 'valid_for_min'], 'type': 'object'} == {'additionalProperties': False, 'properties': {'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, 'advisors': {'additionalProperties': False, 'properties': {'deviation_reason': {'maxLength': 200, 'type': 'string'}, 'followed_bear': {'type': 'boolean'}, 'followed_bull': {'type': 'boolean'}, 'followed_risk': {'type': 'boolean'}}, 'required': ['followed_bull', 'followed_bear', 'followed_risk', 'deviation_reason'], 'type': 'object'}, 'bear_case': {'maxLength': 1000, 'type': 'string'}, 'bull_case': {'maxLength': 1000, 'type': 'string'}, 'confidence_pct': {'maximum': 100, 'minimum': 0, 'type': 'integer'}, 'data_used': {'items': {'maxLength': 40, 'type': 'string'}, 'maxItems': 12, 'type': 'array'}, 'decisive_factors': {'items': {'additionalProperties': False, 'properties': {'ref': {'maxLength': 40, 'type': 'string'}, 'why': {'maxLength': 200, 'type': 'string'}}, 'required': ['ref', 'why'], 'type': 'object'}, 'maxItems': 8, 'type': 'array'}, 'entry': {'additionalProperties': False, 'properties': {'order_kind': {'enum': ['MARKET', 'LIMIT', 'NONE'], 'type': 'string'}, 'price': {'maxLength': 32, 'type': 'string'}, 'price_high': {'maxLength': 32, 'type': 'string'}, 'price_low': {'maxLength': 32, 'type': 'string'}, 'time_in_force': {'enum': ['GTC', 'IOC', 'FOK', 'GTX', 'NONE'], 'type': 'string'}, 'ttl_min': {'maximum': 240, 'minimum': 0, 'type': 'integer'}}, 'required': ['order_kind', 'price', 'price_low', 'price_high', 'time_in_force', 'ttl_min'], 'type': 'object'}, 'h1': {'additionalProperties': False, 'properties': {'down_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'up_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'h4': {'additionalProperties': False, 'properties': {'down_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'flat_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}, 'up_pct': {'maximum': 98, 'minimum': 1, 'type': 'integer'}}, 'required': ['up_pct', 'flat_pct', 'down_pct'], 'type': 'object'}, 'horizon': {'additionalProperties': False, 'properties': {'max_hold_min': {'maximum': 1440, 'minimum': 15, 'type': 'integer'}, 'timeframe': {'enum': ['15m', '1h', '4h'], 'type': 'string'}}, 'required': ['timeframe', 'max_hold_min'], 'type': 'object'}, 'invalidation': {'additionalProperties': False, 'properties': {'condition': {'maxLength': 200, 'type': 'string'}, 'price': {'maxLength': 32, 'type': 'string'}}, 'required': ['price', 'condition'], 'type': 'object'}, 'key_risks': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'type': 'array'}, 'leverage_request': {'maximum': 20, 'minimum': 0, 'type': 'integer'}, 'no_trade_reason': {'enum': ['NONE', 'NO_EDGE', 'RISK_OBJECTION', 'DATA_QUALITY', 'ADVISOR_CONFLICT', 'BETTER_TO_WAIT', 'SESSION', 'OTHER'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'probability_pct': {'maximum': 99, 'minimum': 1, 'type': 'integer'}, 'rationale': {'maxLength': 1000, 'type': 'string'}, 'reasons_not_to_trade': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'type': 'array'}, 'schema_id': {'enum': ['brain.decision.v1'], 'type': 'string'}, 'self_critique': {'additionalProperties': False, 'properties': {'assumptions': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}, 'better_than_nothing': {'type': 'boolean'}, 'contradicting_evidence': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'type': 'array'}, 'overconfident': {'type': 'boolean'}, 'reacting_to_recent_losses': {'type': 'boolean'}, 'revenge_trade': {'type': 'boolean'}, 'what_makes_it_wrong': {'items': {'maxLength': 200, 'type': 'string'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}, 'why': {'maxLength': 200, 'type': 'string'}}, 'required': ['assumptions', 'contradicting_evidence', 'what_makes_it_wrong', 'overconfident', 'reacting_to_recent_losses', 'revenge_trade', 'better_than_nothing', 'why'], 'type': 'object'}, 'sizing': {'additionalProperties': False, 'properties': {'basis': {'enum': ['RISK_FRACTION', 'NOTIONAL_FRACTION', 'NONE'], 'type': 'string'}, 'value': {'maxLength': 16, 'type': 'string'}}, 'required': ['basis', 'value'], 'type': 'object'}, 'stated_ev_r': {'maxLength': 16, 'type': 'string'}, 'stated_risk_reward': {'maxLength': 16, 'type': 'string'}, 'stop': {'additionalProperties': False, 'properties': {'price': {'maxLength': 32, 'type': 'string'}, 'working_type': {'enum': ['MARK_PRICE', 'CONTRACT_PRICE', 'NONE'], 'type': 'string'}}, 'required': ['price', 'working_type'], 'type': 'object'}, 'symbol': {'maxLength': 32, 'type': 'string'}, 'take_profits': {'items': {'additionalProperties': False, 'properties': {'fraction_pct': {'maximum': 100, 'minimum': 1, 'type': 'integer'}, 'price': {'maxLength': 32, 'type': 'string'}}, 'required': ['price', 'fraction_pct'], 'type': 'object'}, 'maxItems': 3, 'type': 'array'}, 'thesis': {'maxLength': 2000, 'type': 'string'}, 'triggers': {'items': {'additionalProperties': False, 'properties': {'btc_state': {'enum': ['CALM', 'NO_SHOCK', 'SHOCK_UP', 'SHOCK_DOWN', 'NONE'], 'type': 'string'}, 'confirm': {'enum': ['TOUCH', 'CLOSE_1M', 'CLOSE_5M', 'CLOSE_15M', 'NONE'], 'type': 'string'}, 'direction': {'enum': ['ABOVE', 'BELOW', 'NONE'], 'type': 'string'}, 'end_min': {'maximum': 1440, 'minimum': 0, 'type': 'integer'}, 'funding_max': {'maxLength': 16, 'type': 'string'}, 'funding_min': {'maxLength': 16, 'type': 'string'}, 'kind': {'enum': ['PRICE_CROSS', 'VOLUME_RATIO', 'BTC_STATE', 'FUNDING_RANGE', 'TIME_WINDOW'], 'type': 'string'}, 'level': {'maxLength': 32, 'type': 'string'}, 'price_source': {'enum': ['LAST', 'MARK', 'NONE'], 'type': 'string'}, 'ratio_min': {'maxLength': 16, 'type': 'string'}, 'start_min': {'maximum': 1440, 'minimum': 0, 'type': 'integer'}, 'timeframe': {'enum': ['1m', '5m', '15m', '1h', 'NONE'], 'type': 'string'}}, 'required': ['kind', 'direction', 'level', 'price_source', 'confirm', 'timeframe', 'ratio_min', 'btc_state', 'funding_min', 'funding_max', 'start_min', 'end_min'], 'type': 'object'}, 'maxItems': 4, 'type': 'array'}, 'valid_for_min': {'maximum': 240, 'minimum': 0, 'type': 'integer'}}, 'required': ['schema_id', 'pack_hash', 'symbol', 'action', 'no_trade_reason', 'entry', 'stop', 'take_profits', 'horizon', 'probability_pct', 'h1', 'h4', 'confidence_pct', 'sizing', 'leverage_request', 'thesis', 'bull_case', 'bear_case', 'rationale', 'invalidation', 'key_risks', 'reasons_not_to_trade', 'decisive_factors', 'advisors', 'self_critique', 'stated_risk_reward', 'stated_ev_r', 'data_used', 'triggers', 'valid_for_min'], 'type': 'object'}
+E         
+E         Common items:
+E         {'additionalProperties': False,
+E          'required': ['schema_id',
+E                       'pack_hash',
+E                       'symbol',
+E                       'action',
+E                       'no_trade_reason',
+E                       'entry',
+E                       'stop',
+E                       'take_profits',
+E                       'horizon',
+E                       'probability_pct',
+E                       'h1',
+E                       'h4',
+E                       'confidence_pct',
+E                       'sizing',
+E                       'leverage_request',
+E                       'thesis',
+E                       'bull_case',
+E                       'bear_case',
+E                       'rationale',
+E                       'invalidation',
+E                       'key_risks',
+E                       'reasons_not_to_trade',
+E                       'decisive_factors',
+E                       'advisors',
+E                       'self_critique',
+E                       'stated_risk_reward',
+E                       'stated_ev_r',
+E                       'data_used',
+E                       'triggers',
+E                       'valid_for_min'],
+E          'type': 'object'}
+E         Differing items:
+E         {'properties': {'schema_id': {'enum': ['brain.decision.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type':...xLength': 32, 'type': 'string'}, 'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, ...}} != {'properties': {'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, 'advisors': {'additio...object'}, 'bear_case': {'maxLength': 1000, 'type': 'string'}, 'bull_case': {'maxLength': 1000, 'type': 'string'}, ...}}
+E         
+E         Full diff:
+E           {
+E               'additionalProperties': False,
+E               'properties': {
+E         +         'schema_id': {
+E         +             'enum': [
+E         +                 'brain.decision.v1',
+E         +             ],
+E         +             'type': 'string',
+E         +         },
+E         +         'pack_hash': {
+E         +             'maxLength': 19,
+E         +             'type': 'string',
+E         +         },
+E         +         'symbol': {
+E         +             'maxLength': 32,
+E         +             'type': 'string',
+E         +         },
+E                   'action': {
+E                       'enum': [
+E                           'ENTER_LONG',
+E                           'ENTER_SHORT',
+E                           'NO_TRADE',
+E                       ],
+E                       'type': 'string',
+E         -         },
+E         -         'advisors': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'deviation_reason': {
+E         -                     'maxLength': 200,
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'followed_bear': {
+E         -                     'type': 'boolean',
+E         -                 },
+E         -                 'followed_bull': {
+E         -                     'type': 'boolean',
+E         -                 },
+E         -                 'followed_risk': {
+E         -                     'type': 'boolean',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'followed_bull',
+E         -                 'followed_bear',
+E         -                 'followed_risk',
+E         -                 'deviation_reason',
+E         -             ],
+E         -             'type': 'object',
+E         -         },
+E         -         'bear_case': {
+E         -             'maxLength': 1000,
+E         -             'type': 'string',
+E         -         },
+E         -         'bull_case': {
+E         -             'maxLength': 1000,
+E         -             'type': 'string',
+E         -         },
+E         -         'confidence_pct': {
+E         -             'maximum': 100,
+E         -             'minimum': 0,
+E         -             'type': 'integer',
+E         -         },
+E         -         'data_used': {
+E         -             'items': {
+E         -                 'maxLength': 40,
+E         -                 'type': 'string',
+E         -             },
+E         -             'maxItems': 12,
+E         -             'type': 'array',
+E         -         },
+E         -         'decisive_factors': {
+E         -             'items': {
+E         -                 'additionalProperties': False,
+E         -                 'properties': {
+E         -                     'ref': {
+E         -                         'maxLength': 40,
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'why': {
+E         -                         'maxLength': 200,
+E         -                         'type': 'string',
+E         -                     },
+E         -                 },
+E         -                 'required': [
+E         -                     'ref',
+E         -                     'why',
+E         -                 ],
+E         -                 'type': 'object',
+E         -             },
+E         -             'maxItems': 8,
+E         -             'type': 'array',
+E         -         },
+E         -         'entry': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'order_kind': {
+E         -                     'enum': [
+E         -                         'MARKET',
+E         -                         'LIMIT',
+E         -                         'NONE',
+E         -                     ],
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'price': {
+E         -                     'maxLength': 32,
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'price_high': {
+E         -                     'maxLength': 32,
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'price_low': {
+E         -                     'maxLength': 32,
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'time_in_force': {
+E         -                     'enum': [
+E         -                         'GTC',
+E         -                         'IOC',
+E         -                         'FOK',
+E         -                         'GTX',
+E         -                         'NONE',
+E         -                     ],
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'ttl_min': {
+E         -                     'maximum': 240,
+E         -                     'minimum': 0,
+E         -                     'type': 'integer',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'order_kind',
+E         -                 'price',
+E         -                 'price_low',
+E         -                 'price_high',
+E         -                 'time_in_force',
+E         -                 'ttl_min',
+E         -             ],
+E         -             'type': 'object',
+E         -         },
+E         -         'h1': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'down_pct': {
+E         -                     'maximum': 98,
+E         -                     'minimum': 1,
+E         -                     'type': 'integer',
+E         -                 },
+E         -                 'flat_pct': {
+E         -                     'maximum': 98,
+E         -                     'minimum': 1,
+E         -                     'type': 'integer',
+E         -                 },
+E         -                 'up_pct': {
+E         -                     'maximum': 98,
+E         -                     'minimum': 1,
+E         -                     'type': 'integer',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'up_pct',
+E         -                 'flat_pct',
+E         -                 'down_pct',
+E         -             ],
+E         -             'type': 'object',
+E         -         },
+E         -         'h4': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'down_pct': {
+E         -                     'maximum': 98,
+E         -                     'minimum': 1,
+E         -                     'type': 'integer',
+E         -                 },
+E         -                 'flat_pct': {
+E         -                     'maximum': 98,
+E         -                     'minimum': 1,
+E         -                     'type': 'integer',
+E         -                 },
+E         -                 'up_pct': {
+E         -                     'maximum': 98,
+E         -                     'minimum': 1,
+E         -                     'type': 'integer',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'up_pct',
+E         -                 'flat_pct',
+E         -                 'down_pct',
+E         -             ],
+E         -             'type': 'object',
+E         -         },
+E         -         'horizon': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'max_hold_min': {
+E         -                     'maximum': 1440,
+E         -                     'minimum': 15,
+E         -                     'type': 'integer',
+E         -                 },
+E         -                 'timeframe': {
+E         -                     'enum': [
+E         -                         '15m',
+E         -                         '1h',
+E         -                         '4h',
+E         -                     ],
+E         -                     'type': 'string',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'timeframe',
+E         -                 'max_hold_min',
+E         -             ],
+E         -             'type': 'object',
+E         -         },
+E         -         'invalidation': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'condition': {
+E         -                     'maxLength': 200,
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'price': {
+E         -                     'maxLength': 32,
+E         -                     'type': 'string',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'price',
+E         -                 'condition',
+E         -             ],
+E         -             'type': 'object',
+E         -         },
+E         -         'key_risks': {
+E         -             'items': {
+E         -                 'maxLength': 200,
+E         -                 'type': 'string',
+E         -             },
+E         -             'maxItems': 8,
+E         -             'type': 'array',
+E         -         },
+E         -         'leverage_request': {
+E         -             'maximum': 20,
+E         -             'minimum': 0,
+E         -             'type': 'integer',
+E                   },
+E                   'no_trade_reason': {
+E                       'enum': [
+E                           'NONE',
+E                           'NO_EDGE',
+E                           'RISK_OBJECTION',
+E                           'DATA_QUALITY',
+E                           'ADVISOR_CONFLICT',
+E                           'BETTER_TO_WAIT',
+E                           'SESSION',
+E                           'OTHER',
+E                       ],
+E                       'type': 'string',
+E                   },
+E         -         'pack_hash': {
+E         -             'maxLength': 19,
+E         +         'entry': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'order_kind': {
+E         +                     'enum': [
+E         +                         'MARKET',
+E         +                         'LIMIT',
+E         +                         'NONE',
+E         +                     ],
+E         -             'type': 'string',
+E         +                     'type': 'string',
+E         ? ++++++++
+E         +                 },
+E         +                 'price': {
+E         +                     'maxLength': 32,
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'price_low': {
+E         +                     'maxLength': 32,
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'price_high': {
+E         +                     'maxLength': 32,
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'time_in_force': {
+E         +                     'enum': [
+E         +                         'GTC',
+E         +                         'IOC',
+E         +                         'FOK',
+E         +                         'GTX',
+E         +                         'NONE',
+E         +                     ],
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'ttl_min': {
+E         +                     'maximum': 240,
+E         +                     'minimum': 0,
+E         +                     'type': 'integer',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'order_kind',
+E         +                 'price',
+E         +                 'price_low',
+E         +                 'price_high',
+E         +                 'time_in_force',
+E         +                 'ttl_min',
+E         +             ],
+E         +             'type': 'object',
+E         +         },
+E         +         'stop': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'price': {
+E         +                     'maxLength': 32,
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'working_type': {
+E         +                     'enum': [
+E         +                         'MARK_PRICE',
+E         +                         'CONTRACT_PRICE',
+E         +                         'NONE',
+E         +                     ],
+E         +                     'type': 'string',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'price',
+E         +                 'working_type',
+E         +             ],
+E         +             'type': 'object',
+E         +         },
+E         +         'take_profits': {
+E         +             'items': {
+E         +                 'additionalProperties': False,
+E         +                 'properties': {
+E         +                     'price': {
+E         +                         'maxLength': 32,
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'fraction_pct': {
+E         +                         'maximum': 100,
+E         +                         'minimum': 1,
+E         +                         'type': 'integer',
+E         +                     },
+E         +                 },
+E         +                 'required': [
+E         +                     'price',
+E         +                     'fraction_pct',
+E         +                 ],
+E         +                 'type': 'object',
+E         +             },
+E         +             'maxItems': 3,
+E         +             'type': 'array',
+E         +         },
+E         +         'horizon': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'timeframe': {
+E         +                     'enum': [
+E         +                         '15m',
+E         +                         '1h',
+E         +                         '4h',
+E         +                     ],
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'max_hold_min': {
+E         +                     'maximum': 1440,
+E         +                     'minimum': 15,
+E         +                     'type': 'integer',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'timeframe',
+E         +                 'max_hold_min',
+E         +             ],
+E         +             'type': 'object',
+E                   },
+E                   'probability_pct': {
+E                       'maximum': 99,
+E                       'minimum': 1,
+E                       'type': 'integer',
+E                   },
+E         +         'h1': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'up_pct': {
+E         +                     'maximum': 99,
+E         +                     'minimum': 1,
+E         +                     'type': 'integer',
+E         +                 },
+E         +                 'flat_pct': {
+E         +                     'maximum': 99,
+E         +                     'minimum': 1,
+E         +                     'type': 'integer',
+E         +                 },
+E         +                 'down_pct': {
+E         +                     'maximum': 99,
+E         +                     'minimum': 1,
+E         +                     'type': 'integer',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'up_pct',
+E         +                 'flat_pct',
+E         +                 'down_pct',
+E         +             ],
+E         +             'type': 'object',
+E         +         },
+E         +         'h4': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'up_pct': {
+E         +                     'maximum': 99,
+E         +                     'minimum': 1,
+E         +                     'type': 'integer',
+E         +                 },
+E         +                 'flat_pct': {
+E         +                     'maximum': 99,
+E         +                     'minimum': 1,
+E         +                     'type': 'integer',
+E         +                 },
+E         +                 'down_pct': {
+E         +                     'maximum': 99,
+E         +                     'minimum': 1,
+E         +                     'type': 'integer',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'up_pct',
+E         +                 'flat_pct',
+E         +                 'down_pct',
+E         +             ],
+E         +             'type': 'object',
+E         +         },
+E         +         'confidence_pct': {
+E         +             'maximum': 100,
+E         +             'minimum': 0,
+E         +             'type': 'integer',
+E         +         },
+E         +         'sizing': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'basis': {
+E         +                     'enum': [
+E         +                         'RISK_FRACTION',
+E         +                         'NOTIONAL_FRACTION',
+E         +                         'NONE',
+E         +                     ],
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'value': {
+E         +                     'maxLength': 16,
+E         +                     'type': 'string',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'basis',
+E         +                 'value',
+E         +             ],
+E         +             'type': 'object',
+E         +         },
+E         +         'leverage_request': {
+E         +             'maximum': 20,
+E         +             'minimum': 0,
+E         +             'type': 'integer',
+E         +         },
+E         +         'thesis': {
+E         +             'maxLength': 2000,
+E         +             'type': 'string',
+E         +         },
+E         +         'bull_case': {
+E         +             'maxLength': 1000,
+E         +             'type': 'string',
+E         +         },
+E         +         'bear_case': {
+E         +             'maxLength': 1000,
+E         +             'type': 'string',
+E         +         },
+E                   'rationale': {
+E                       'maxLength': 1000,
+E                       'type': 'string',
+E         +         },
+E         +         'invalidation': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'price': {
+E         +                     'maxLength': 32,
+E         +                     'type': 'string',
+E         +                 },
+E         +                 'condition': {
+E         +                     'maxLength': 200,
+E         +                     'type': 'string',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'price',
+E         +                 'condition',
+E         +             ],
+E         +             'type': 'object',
+E         +         },
+E         +         'key_risks': {
+E         +             'items': {
+E         +                 'maxLength': 200,
+E         +                 'type': 'string',
+E         +             },
+E         +             'maxItems': 8,
+E         +             'type': 'array',
+E                   },
+E                   'reasons_not_to_trade': {
+E                       'items': {
+E                           'maxLength': 200,
+E                           'type': 'string',
+E                       },
+E                       'maxItems': 8,
+E                       'type': 'array',
+E                   },
+E         -         'schema_id': {
+E         +         'decisive_factors': {
+E         -             'enum': [
+E         ?               --    ^
+E         +             'items': {
+E         ?              ++  +   ^
+E         -                 'brain.decision.v1',
+E         -             ],
+E         +                 'additionalProperties': False,
+E         +                 'properties': {
+E         +                     'ref': {
+E         +                         'maxLength': 40,
+E         -             'type': 'string',
+E         +                         'type': 'string',
+E         ? ++++++++++++
+E         +                     },
+E         +                     'why': {
+E         +                         'maxLength': 200,
+E         +                         'type': 'string',
+E         +                     },
+E         +                 },
+E         +                 'required': [
+E         +                     'ref',
+E         +                     'why',
+E         +                 ],
+E         +                 'type': 'object',
+E         +             },
+E         +             'maxItems': 8,
+E         +             'type': 'array',
+E         +         },
+E         +         'advisors': {
+E         +             'additionalProperties': False,
+E         +             'properties': {
+E         +                 'followed_bull': {
+E         +                     'type': 'boolean',
+E         +                 },
+E         +                 'followed_bear': {
+E         +                     'type': 'boolean',
+E         +                 },
+E         +                 'followed_risk': {
+E         +                     'type': 'boolean',
+E         +                 },
+E         +                 'deviation_reason': {
+E         +                     'maxLength': 200,
+E         +                     'type': 'string',
+E         +                 },
+E         +             },
+E         +             'required': [
+E         +                 'followed_bull',
+E         +                 'followed_bear',
+E         +                 'followed_risk',
+E         +                 'deviation_reason',
+E         +             ],
+E         +             'type': 'object',
+E                   },
+E                   'self_critique': {
+E                       'additionalProperties': False,
+E                       'properties': {
+E                           'assumptions': {
+E                               'items': {
+E                                   'maxLength': 200,
+E                                   'type': 'string',
+E                               },
+E                               'maxItems': 8,
+E                               'minItems': 1,
+E                               'type': 'array',
+E                           },
+E         -                 'better_than_nothing': {
+E         -                     'type': 'boolean',
+E         -                 },
+E                           'contradicting_evidence': {
+E                               'items': {
+E                                   'maxLength': 200,
+E                                   'type': 'string',
+E                               },
+E                               'maxItems': 8,
+E                               'type': 'array',
+E                           },
+E         -                 'overconfident': {
+E         -                     'type': 'boolean',
+E         -                 },
+E         -                 'reacting_to_recent_losses': {
+E         -                     'type': 'boolean',
+E         -                 },
+E         -                 'revenge_trade': {
+E         -                     'type': 'boolean',
+E         -                 },
+E                           'what_makes_it_wrong': {
+E                               'items': {
+E                                   'maxLength': 200,
+E                                   'type': 'string',
+E                               },
+E                               'maxItems': 8,
+E                               'minItems': 1,
+E                               'type': 'array',
+E         +                 },
+E         +                 'overconfident': {
+E         +                     'type': 'boolean',
+E         +                 },
+E         +                 'reacting_to_recent_losses': {
+E         +                     'type': 'boolean',
+E         +                 },
+E         +                 'revenge_trade': {
+E         +                     'type': 'boolean',
+E         +                 },
+E         +                 'better_than_nothing': {
+E         +                     'type': 'boolean',
+E                           },
+E                           'why': {
+E                               'maxLength': 200,
+E                               'type': 'string',
+E                           },
+E                       },
+E                       'required': [
+E                           'assumptions',
+E                           'contradicting_evidence',
+E                           'what_makes_it_wrong',
+E                           'overconfident',
+E                           'reacting_to_recent_losses',
+E                           'revenge_trade',
+E                           'better_than_nothing',
+E                           'why',
+E                       ],
+E                       'type': 'object',
+E                   },
+E         +         'stated_risk_reward': {
+E         +             'maxLength': 16,
+E         -         'sizing': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'basis': {
+E         -                     'enum': [
+E         -                         'RISK_FRACTION',
+E         -                         'NOTIONAL_FRACTION',
+E         -                         'NONE',
+E         -                     ],
+E         -                     'type': 'string',
+E         ? --------
+E         +             'type': 'string',
+E         -                 },
+E         -                 'value': {
+E         -                     'maxLength': 16,
+E         -                     'type': 'string',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'basis',
+E         -                 'value',
+E         -             ],
+E         -             'type': 'object',
+E                   },
+E                   'stated_ev_r': {
+E                       'maxLength': 16,
+E                       'type': 'string',
+E                   },
+E         +         'data_used': {
+E         -         'stated_risk_reward': {
+E         -             'maxLength': 16,
+E         -             'type': 'string',
+E         -         },
+E         -         'stop': {
+E         -             'additionalProperties': False,
+E         -             'properties': {
+E         -                 'price': {
+E         -                     'maxLength': 32,
+E         -                     'type': 'string',
+E         -                 },
+E         -                 'working_type': {
+E         -                     'enum': [
+E         -                         'MARK_PRICE',
+E         -                         'CONTRACT_PRICE',
+E         -                         'NONE',
+E         -                     ],
+E         -                     'type': 'string',
+E         -                 },
+E         -             },
+E         -             'required': [
+E         -                 'price',
+E         -                 'working_type',
+E         -             ],
+E         -             'type': 'object',
+E         -         },
+E         -         'symbol': {
+E         -             'maxLength': 32,
+E         -             'type': 'string',
+E         -         },
+E         -         'take_profits': {
+E                       'items': {
+E         -                 'additionalProperties': False,
+E         -                 'properties': {
+E         -                     'fraction_pct': {
+E         -                         'maximum': 100,
+E         -                         'minimum': 1,
+E         -                         'type': 'integer',
+E         -                     },
+E         -                     'price': {
+E         -                         'maxLength': 32,
+E         ? --------                             ^^
+E         +                 'maxLength': 40,
+E         ?                              ^^
+E         -                         'type': 'string',
+E         ? --------
+E         +                 'type': 'string',
+E         -                     },
+E         -                 },
+E         ? ----
+E         +             },
+E         +             'maxItems': 12,
+E         -                 'required': [
+E         -                     'price',
+E         -                     'fraction_pct',
+E         -                 ],
+E         -                 'type': 'object',
+E         -             },
+E         -             'maxItems': 3,
+E                       'type': 'array',
+E         -         },
+E         -         'thesis': {
+E         -             'maxLength': 2000,
+E         -             'type': 'string',
+E                   },
+E                   'triggers': {
+E                       'items': {
+E                           'additionalProperties': False,
+E                           'properties': {
+E         +                     'kind': {
+E         +                         'enum': [
+E         +                             'PRICE_CROSS',
+E         +                             'VOLUME_RATIO',
+E         +                             'BTC_STATE',
+E         +                             'FUNDING_RANGE',
+E         +                             'TIME_WINDOW',
+E         +                         ],
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'direction': {
+E         +                         'enum': [
+E         +                             'ABOVE',
+E         +                             'BELOW',
+E         +                             'NONE',
+E         +                         ],
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'level': {
+E         +                         'maxLength': 32,
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'price_source': {
+E         +                         'enum': [
+E         +                             'LAST',
+E         +                             'MARK',
+E         +                             'NONE',
+E         +                         ],
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'confirm': {
+E         +                         'enum': [
+E         +                             'TOUCH',
+E         +                             'CLOSE_1M',
+E         +                             'CLOSE_5M',
+E         +                             'CLOSE_15M',
+E         +                             'NONE',
+E         +                         ],
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'timeframe': {
+E         +                         'enum': [
+E         +                             '1m',
+E         +                             '5m',
+E         +                             '15m',
+E         +                             '1h',
+E         +                             'NONE',
+E         +                         ],
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'ratio_min': {
+E         +                         'maxLength': 16,
+E         +                         'type': 'string',
+E         +                     },
+E                               'btc_state': {
+E                                   'enum': [
+E                                       'CALM',
+E                                       'NO_SHOCK',
+E                                       'SHOCK_UP',
+E                                       'SHOCK_DOWN',
+E                                       'NONE',
+E                                   ],
+E                                   'type': 'string',
+E                               },
+E         -                     'confirm': {
+E         -                         'enum': [
+E         -                             'TOUCH',
+E         -                             'CLOSE_1M',
+E         -                             'CLOSE_5M',
+E         -                             'CLOSE_15M',
+E         -                             'NONE',
+E         -                         ],
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'direction': {
+E         ?                        ^^^^ -
+E         +                     'funding_min': {
+E         ?                      +++  ^^^^
+E         -                         'enum': [
+E         ?                            ^^   ^
+E         +                         'maxLength': 16,
+E         ?                          ++++  ^^^   ^^^
+E         -                             'ABOVE',
+E         -                             'BELOW',
+E         -                             'NONE',
+E         +                         'type': 'string',
+E         +                     },
+E         +                     'funding_max': {
+E         -                         ],
+E         ?                         ^
+E         +                         'maxLength': 16,
+E         ?                         ^^^^^^^^^^^^^^^
+E                                   'type': 'string',
+E         +                     },
+E         +                     'start_min': {
+E         +                         'maximum': 1440,
+E         +                         'minimum': 0,
+E         +                         'type': 'integer',
+E                               },
+E                               'end_min': {
+E                                   'maximum': 1440,
+E                                   'minimum': 0,
+E                                   'type': 'integer',
+E         -                     },
+E         -                     'funding_max': {
+E         -                         'maxLength': 16,
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'funding_min': {
+E         -                         'maxLength': 16,
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'kind': {
+E         -                         'enum': [
+E         -                             'PRICE_CROSS',
+E         -                             'VOLUME_RATIO',
+E         -                             'BTC_STATE',
+E         -                             'FUNDING_RANGE',
+E         -                             'TIME_WINDOW',
+E         -                         ],
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'level': {
+E         -                         'maxLength': 32,
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'price_source': {
+E         -                         'enum': [
+E         -                             'LAST',
+E         -                             'MARK',
+E         -                             'NONE',
+E         -                         ],
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'ratio_min': {
+E         -                         'maxLength': 16,
+E         -                         'type': 'string',
+E         -                     },
+E         -                     'start_min': {
+E         -                         'maximum': 1440,
+E         -                         'minimum': 0,
+E         -                         'type': 'integer',
+E         -                     },
+E         -                     'timeframe': {
+E         -                         'enum': [
+E         -                             '1m',
+E         -                             '5m',
+E         -                             '15m',
+E         -                             '1h',
+E         -                             'NONE',
+E         -                         ],
+E         -                         'type': 'string',
+E                               },
+E                           },
+E                           'required': [
+E                               'kind',
+E                               'direction',
+E                               'level',
+E                               'price_source',
+E                               'confirm',
+E                               'timeframe',
+E                               'ratio_min',
+E                               'btc_state',
+E                               'funding_min',
+E                               'funding_max',
+E                               'start_min',
+E                               'end_min',
+E                           ],
+E                           'type': 'object',
+E                       },
+E                       'maxItems': 4,
+E                       'type': 'array',
+E                   },
+E                   'valid_for_min': {
+E                       'maximum': 240,
+E                       'minimum': 0,
+E                       'type': 'integer',
+E                   },
+E               },
+E               'required': [
+E                   'schema_id',
+E                   'pack_hash',
+E                   'symbol',
+E                   'action',
+E                   'no_trade_reason',
+E                   'entry',
+E                   'stop',
+E                   'take_profits',
+E                   'horizon',
+E                   'probability_pct',
+E                   'h1',
+E                   'h4',
+E                   'confidence_pct',
+E                   'sizing',
+E                   'leverage_request',
+E                   'thesis',
+E                   'bull_case',
+E                   'bear_case',
+E                   'rationale',
+E                   'invalidation',
+E                   'key_risks',
+E                   'reasons_not_to_trade',
+E                   'decisive_factors',
+E                   'advisors',
+E                   'self_critique',
+E                   'stated_risk_reward',
+E                   'stated_ev_r',
+E                   'data_used',
+E                   'triggers',
+E                   'valid_for_min',
+E               ],
+E               'type': 'object',
+E           }
+
+tests/unit/brain/test_outputs.py:1177: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[up_pct-h1]
+FAILED tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[up_pct-h4]
+FAILED tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h1]
+FAILED tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h4]
+FAILED tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[down_pct-h1]
+FAILED tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[down_pct-h4]
+FAILED tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.forecast.v1]
+FAILED tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T21:02:23.679130+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82124, "steps": {"snapshot": {"exit": 0, "seconds": 7.3, "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}", "files": 677, "directories": 88, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 309}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[up_pct-h1]", "kind": "failed", "fingerprint": "f6286dcf553fd6359d52ae0f5f260fa7d86bfceab213635ada24791f272d8931", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=99, flat_pct=1, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30)", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=99, flat_pct=1, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25,"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[up_pct-h4]", "kind": "failed", "fingerprint": "55189ac14e753a8bbc62bae3ac0e02634f3f61583c00a95fbe2a568bf2013244", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=99, flat_pct=1, down_pct=1)", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=99, flat_pct=1"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h1]", "kind": "failed", "fingerprint": "83e221171519be75f051aed2dde90d6321af7c939be3273b0b4d452a16081ab5", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=99, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30)", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=99, down_pct=1), h4=Triplet(up_pct=45, flat_pct=25,"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h4]", "kind": "failed", "fingerprint": "afbc2544c12c803070d5455c4a5b0418b9081c628817ec480dca4991582e4120", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=99, down_pct=1)", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=99"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[down_pct-h1]", "kind": "failed", "fingerprint": "3e19b25da26ec35ad5f2c0d01280c3b1153768a6b862a015cfe02ed03a8592f3", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=1, down_pct=99), h4=Triplet(up_pct=45, flat_pct=25, down_pct=30)", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=1, flat_pct=1, down_pct=99), h4=Triplet(up_pct=45, flat_pct=25,"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[down_pct-h4]", "kind": "failed", "fingerprint": "bdb684c23f58be755ad9c26223a0ecde1bba5da1eb10d0a21c50c79665b1d9f4", "lines": ["E       AssertionError: Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=1, down_pct=99)", "E       assert False", "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.FORECAST: 'brain.forecast.v1'>, answer=ForecastV1(schema_id='brain.forecast.v1', pack_hash='pk_53feea3e51435492', forecasts=(SymbolForecast(symbol='BTCUSDT', status=<ForecastStatus.FORECAST: 'FORECAST'>, abstain_reason=<AbstainReason.NONE: 'NONE'>, h1=Triplet(up_pct=40, flat_pct=35, down_pct=25), h4=Triplet(up_pct=1, flat_pct=1,"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.forecast.v1]", "kind": "failed", "fingerprint": "cdb18362833b8e7465967cd0fe1442d33f46c08dd9282c7413b882575e1f3a2d", "lines": ["E       AssertionError: assert {'additionalProperties': False, 'properties': {'schema_id': {'enum': ['brain.forecast.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'forecasts': {'items': {'additionalProperties': False, 'properties': {'symbol': {'maxLength': 32, 'type': 'string'}, 'status': {'enum': ['FORECAST', 'ABSTAIN'], 'type': 'string'}, 'abstain_reason': {'enum': [", "E", "E         Common items:", "E         {'additionalProperties': False,", "E          'required': ['schema_id', 'pack_hash', 'forecasts'],", "E          'type': 'object'}", "E         Differing items:", "E         {'properties': {'schema_id': {'enum': ['brain.forecast.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type':... 'abstain_reason', 'h1', 'h4', 'regime_view', ...], 'type': 'object'}, 'maxItems': 8, 'minItems': 1, 'type': 'array'}}} != {'properties': {'forecasts': {'items': {'additionalProperties': False, 'properties': {'abstain_reason': {'enum': [...]...y'}, 'pack_hash': {'maxLe", "E", "E         Full diff:", "E           {", "E               'additionalProperties': False,", "E               'properties': {", "E         +         'schema_id': {", "E         +             'enum': [", "E         +                 'brain.forecast.v1',", "E         +             ],", "E         +             'type': 'string',", "E         +         },", "E         +         'pack_hash': {", "E         +             'maxLength': 19,", "E         +             'type': 'string',", "E         +         },", "E                   'forecasts': {", "E                       'items': {", "E                           'additionalProperties': False,", "E                           'properties': {", "E         +                     'symbol': {", "E         +                         'maxLength': 32,", "E         +                         'type': 'string',", "E         +                     },", "E         +                     'status': {", "E         +                         'enum': [", "E         +                             'FORECAST',", "E         +                             'ABSTAIN',", "E         +                         ],", "E         +                         'type': 'string',", "E         +                     },", "E                               'abstain_reason': {", "E                                   'enum': [", "E                                       'NONE',", "E                                       'INSUFFICIENT_DATA',", "E                                       'CONFLICTING_SIGNALS',", "E                                       'DATA_QUALITY',", "E                                       'SESSION_CLOSED',", "E                                       'OTHER',", "E                                   ],", "E                                   'type': 'string',", "E                               },", "E         -                     'confidence_pct': {", "E         -                         'maximum': 100,", "E         -                         'minimum': 0,", "E         -                         'type': 'integer',", "E         -                     },", "E         -                     'data_used': {", "E         -                         'items': {", "E         -                             'maxLength': 40,", "E         -                             'type': 'string',", "E         -                         },", "E         -                         'maxItems': 12,", "E         -                         'type': 'array',", "E         -                     },", "E                               'h1': {", "E                                   'additionalProperties': False,", "E                                   'properties': {", "E         +                             'up_pct': {", "E         +                                 'maximum': 99,", "E         +                                 'minimum': 1,", "E         +                                 'type': 'integer',", "E         +                             },", "E         +                             'flat_pct': {", "E         +                                 'maximum': 99,", "E         +                                 'minimum': 1,", "E         +                                 'type': 'integer',", "E         +                             },", "E                                       'down_pct': {", "E         -                                 'maximum': 98,", "E         ?                                             ^", "E         +                                 'maximum': 99,", "E         ?                                             ^"]}, {"id": "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]", "kind": "failed", "fingerprint": "abf3d98e569ee2aebb4ce37b27e18edf7706dfdfcf7a1f4916dc5749732c9024", "lines": ["E       AssertionError: assert {'additionalProperties': False, 'properties': {'schema_id': {'enum': ['brain.decision.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'symbol': {'maxLength': 32, 'type': 'string'}, 'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, 'no_trade_reason': {'enum': ['NONE', 'NO_EDGE', 'RISK_OBJECTION', 'DATA_QUALITY'", "E", "E         Common items:", "E         {'additionalProperties': False,", "E          'required': ['schema_id',", "E                       'pack_hash',", "E                       'symbol',", "E                       'action',", "E                       'no_trade_reason',", "E                       'entry',", "E                       'stop',", "E                       'take_profits',", "E                       'horizon',", "E                       'probability_pct',", "E                       'h1',", "E                       'h4',", "E                       'confidence_pct',", "E                       'sizing',", "E                       'leverage_request',", "E                       'thesis',", "E                       'bull_case',", "E                       'bear_case',", "E                       'rationale',", "E                       'invalidation',", "E                       'key_risks',", "E                       'reasons_not_to_trade',", "E                       'decisive_factors',", "E                       'advisors',", "E                       'self_critique',", "E                       'stated_risk_reward',", "E                       'stated_ev_r',", "E                       'data_used',", "E                       'triggers',", "E                       'valid_for_min'],", "E          'type': 'object'}", "E         Differing items:", "E         {'properties': {'schema_id': {'enum': ['brain.decision.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type':...xLength': 32, 'type': 'string'}, 'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, ...}} != {'properties': {'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, 'advisors': {'additio...object'}, 'bear_case': {'", "E", "E         Full diff:", "E           {", "E               'additionalProperties': False,", "E               'properties': {", "E         +         'schema_id': {", "E         +             'enum': [", "E         +                 'brain.decision.v1',", "E         +             ],", "E         +             'type': 'string',", "E         +         },", "E         +         'pack_hash': {", "E         +             'maxLength': 19,", "E         +             'type': 'string',", "E         +         },", "E         +         'symbol': {", "E         +             'maxLength': 32,", "E         +             'type': 'string',", "E         +         },", "E                   'action': {", "E                       'enum': [", "E                           'ENTER_LONG',", "E                           'ENTER_SHORT',", "E                           'NO_TRADE',", "E                       ],", "E                       'type': 'string',", "E         -         },", "E         -         'advisors': {", "E         -             'additionalProperties': False,", "E         -             'properties': {", "E         -                 'deviation_reason': {", "E         -                     'maxLength': 200,", "E         -                     'type': 'string',", "E         -                 },", "E         -                 'followed_bear': {", "E         -                     'type': 'boolean',", "E         -                 },", "E         -                 'followed_bull': {", "E         -                     'type': 'boolean',", "E         -                 },", "E         -                 'followed_risk': {", "E         -                     'type': 'boolean',", "E         -                 },"]}], "skips": {}}}}}

@@ -1,0 +1,71 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":1,\"a\":2}']",
+  "failed: tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"o\":{\"k\":1,\"k\":1}}']",
+  "failed: tests/unit/brain/test_wire.py::test_decode_frame_refuses[a duplicate key]"
+ ],
+ "started_utc": "2026-10-15T19:55:36.185631+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77460,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.0,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 263
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":1,\"a\":2}']",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"o\":{\"k\":1,\"k\":1}}']",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a duplicate key]",
+      "kind": "failed",
+      "fingerprint": "70c7b89850f6ae1bfe83a15264f2a7ff3d6bc6a2bc0caba7437f42f1d3836be3",
+      "lines": [
+       "E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.NOT_JSON: 'NOT_JSON'>",
+       "E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\\x00\\x00\\x03B{\"body\":{\"account_id\":\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\",\"cli_version\":\"2.1.292\",\"detail_code\":null,\"exit_code\":0,\"latency_ms\":4000,\"latency_ms\":4000,\"lockdown_ok\":true,\"model\":\"claude-sonnet-4-5\",\"model_reported\":\"claude-sonnet-4-5-20260901\",\"outcome\":\"OK\",\"output_json\":\"{\\\\\"schema_id\\\\\":\\\\\"brain.forecast.v1\\\\\"}"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

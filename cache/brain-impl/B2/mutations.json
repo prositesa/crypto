@@ -1,0 +1,240 @@
+[
+ {
+  "id": "M05",
+  "edit": "NaN and Infinity accepted by the JSON reader",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "parse_constant=_refuse_constant",
+  "new": "parse_constant=Decimal",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M06",
+  "edit": "the duplicate-key check removed",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "object_pairs_hook=_unique_pairs",
+  "new": "object_pairs_hook=dict",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M07",
+  "edit": "extra=ignore on the answer models",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "extra=\"forbid\", strict=True, allow_inf_nan=False)",
+  "new": "extra=\"ignore\", strict=True, allow_inf_nan=False)",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M08",
+  "edit": "a JSON number accepted (as text) in a price or ratio field",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    \"\"\"A price or a ratio travels as a decimal STRING; a JSON number is refused (P4 D-26).\"\"\"\n    if not isinstance(value, str):\n",
+  "new": "    \"\"\"A price or a ratio travels as a decimal STRING; a JSON number is refused (P4 D-26).\"\"\"\n    if isinstance(value, int | float):\n        return str(value)\n    if not isinstance(value, str):\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M09a",
+  "edit": "a percent of a triplet allowed up to 99",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "Pct98 = Annotated[StrictInt, Field(ge=1, le=98)]",
+  "new": "Pct98 = Annotated[StrictInt, Field(ge=1, le=99)]",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M09b",
+  "edit": "confidence_pct allowed up to 101",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "Pct100 = Annotated[StrictInt, Field(ge=0, le=PERCENT)]",
+  "new": "Pct100 = Annotated[StrictInt, Field(ge=0, le=PERCENT + 1)]",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M09c",
+  "edit": "a triplet sum of 103 accepted",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "PERCENT_SUM_HIGH: Final = 102",
+  "new": "PERCENT_SUM_HIGH: Final = 103",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M09d",
+  "edit": "valid_for_min allowed to 241",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "valid_for_min: Annotated[StrictInt, Field(ge=0, le=MAX_VALID_FOR_MIN)]",
+  "new": "valid_for_min: Annotated[StrictInt, Field(ge=0, le=MAX_VALID_FOR_MIN + 1)]",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M10",
+  "edit": "the pack_hash echo not compared with the request's pack_ref",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    if answer.pack_hash != request.pack_ref:\n",
+  "new": "    if answer.pack_hash == \"never\":\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M11a",
+  "edit": "the forecast's symbol set not compared with the pack's",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    if answered != expected:\n",
+  "new": "    if not answered:\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M11b",
+  "edit": "an advisor or decision symbol not checked against the pack",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    if (symbol is not None and answered != symbol) or pack.facts_of(answered) is None:\n",
+  "new": "    if symbol is not None and answered != symbol:\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M12a",
+  "edit": "the 64 KiB cap on an answer removed",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    return _too_large(size) if size > MAX_OUTPUT_BYTES else raw\n",
+  "new": "    return raw\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M12b",
+  "edit": "the 2000-character cap on a thesis removed",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "ThesisText = Annotated[StrictStr, Field(max_length=THESIS_MAX), BeforeValidator(_clean_text)]",
+  "new": "ThesisText = Annotated[StrictStr, BeforeValidator(_clean_text)]",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M12c",
+  "edit": "the nesting cap removed before parsing",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    if nesting_depth(body) > MAX_OUTPUT_NESTING:\n",
+  "new": "    if nesting_depth(body) > 10**9:\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M12d",
+  "edit": "the 64 KiB cap on a pack doubled",
+  "file": "src/trader_domain/brain_pack.py",
+  "old": "        if size > MAX_PACK_BYTES:\n",
+  "new": "        if size > 2 * MAX_PACK_BYTES:\n",
+  "tests": [
+   "tests/unit/brain/test_pack.py"
+  ]
+ },
+ {
+  "id": "M12e",
+  "edit": "the 2 KiB cap on a self-review removed",
+  "file": "src/trader_domain/brain_pack.py",
+  "old": "        if size > SELF_REVIEW_MAX_BYTES:\n",
+  "new": "        if size < 0:\n",
+  "tests": [
+   "tests/unit/brain/test_pack.py"
+  ]
+ },
+ {
+  "id": "M13a",
+  "edit": "prose before the JSON skipped by scanning for a brace",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    body = text.strip()\n    if mode is SchemaMode.EXTRACT and body.startswith(_FENCE):\n",
+  "new": "    body = text.strip()\n    body = body[body.find(\"{\") :] if \"{\" in body else body\n    if mode is SchemaMode.EXTRACT and body.startswith(_FENCE):\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M13b",
+  "edit": "text after the JSON object accepted",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "    if body[end:].strip():\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M47a",
+  "edit": "a free-text field (rationale) read as a decision field",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "{\"thesis\", \"bull_case\", \"bear_case\", \"rationale\", \"key_risks\", \"reasons_not_to_trade\"}",
+  "new": "{\"thesis\", \"bull_case\", \"bear_case\", \"key_risks\", \"reasons_not_to_trade\"}",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M47b",
+  "edit": "the structured view (what a decision reads) includes the thesis",
+  "file": "src/trader_domain/brain_outputs.py",
+  "old": "        if name not in kind.free_text\n",
+  "new": "        if name not in kind.free_text or name == \"thesis\"\n",
+  "tests": [
+   "tests/unit/brain/test_outputs.py",
+   "tests/unit/brain/test_output_properties.py"
+  ]
+ },
+ {
+  "id": "M58a",
+  "edit": "a secret-named field added to the pack",
+  "file": "src/trader_domain/brain_pack.py",
+  "old": "    clim_4h: ClassCounts\n",
+  "new": "    clim_4h: ClassCounts\n    api_token: StrictStr | None = None\n",
+  "tests": [
+   "tests/unit/brain/test_pack.py"
+  ]
+ },
+ {
+  "id": "M58b",
+  "edit": "a balance field added to the pack",
+  "file": "src/trader_domain/brain_pack.py",
+  "old": "    account: None\n",
+  "new": "    account: None\n    balance: PackAmount | None = None\n",
+  "tests": [
+   "tests/unit/brain/test_pack.py"
+  ]
+ }
+]

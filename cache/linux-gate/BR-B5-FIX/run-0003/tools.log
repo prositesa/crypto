@@ -1,0 +1,2585 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+    --> src/trader_domain/brain_cli.py:1:96
+     |
+     - """What a provider's CLI said: output parsers, the call classifier and the sign-in reader (L0).
+     -
+     - "Given the bytes a CLI wrote and how its process ended, did the call give an answer, and if not,
+     - why?" The runner in the trader-brain container (task B6) feeds every finished call through this
+     - module and sends core only the result: an answer text (still to be validated by
+     - ``brain_outputs.parse_output``) or a ``BrainReason``. Raw output is never logged or forwarded.
+     -
+     - * ``parse_claude_stream`` reads Claude Code's ``stream-json`` events: the init event (tools, MCP
+     -   servers, model, API key source, CLI version), tool calls, ``rate_limit_event``,
+     -   ``system/api_retry``, and the one ``result`` event (``structured_output``, ``is_error``,
+     -   usage, ``total_cost_usd``). ``parse_agy_envelope`` reads agy's single JSON envelope. Both give a
+     -   ``StreamParse``. Every line is strict JSON: numbers with a fraction are ``Decimal`` (never a
+     -   float), ``NaN`` and a duplicate key are refused, nesting is judged before parsing. The answer
+     -   is ONLY ``structured_output``: the ``result`` or ``response`` text is never parsed for an answer
+     -   (mutation M04; O2 agy s02 carried a schema-violating answer in ``response``).
+     - * ``classify`` turns a finished call into ``Classification(reason, quota_until_utc_ns,
+     -   detail_code)``. Evidence order (brain plan B5): structured fields first, then the provider's
+     -   anchored string table (``brain_specs.ErrorText``), then the exit code. Unknown is CLI_ERROR,
+     -   never a guessed QUOTA or sign-in. An answer counts only when the process exited 0, the final
+     -   event says success (``is_error`` false: O2 claude s10 had subtype "success" with ``is_error``
+     -   true), ``structured_output`` is an object and the lockdown holds (mutations M01 to M04).
+     - * ``parse_claude_auth_status`` reads ``claude auth status``: only ``authMethod`` ``claude.ai`` is
+     -   accepted; an API key, a key helper, an OAuth token or a third-party provider is
+     -   AUTH_METHOD_REFUSED (mutation M27).
+     - * ``parse_reset`` reads "resets 3:45pm" (the next 15:45 UTC: the child runs with TZ=UTC) and
+     -   "resets Mon 12:00am"; what it cannot read is ``None`` and the caller backs off from 30 minutes,
+     -   doubling up to 6 hours (``quota_backoff_s``).
+     - * ``strip_terminal`` removes CSI, OSC and charset escapes and keeps OSC-8 link targets;
+     -   ``extract_login`` reads a sign-in screen: an https URL on an allowed host (anything else is
+     -   refused, mutation M61), the device code, the paste prompt, a password prompt (refused by the
+     -   runner, mutation M68) and token-shaped text.
+     -
+     - Owner document: the brain plan of 2026-10-15, task B5 (CLI output parsers), section 5.2
+     -     (invocation and lockdown), C13 and C24 (QUOTA, no retry), C17 (sign-in in a PTY), section 6
+     -     (fail closed), mutations M01 to M04, M27, M31, M61, M68; the O2 captures of 2026-10-15
+     -     (``.cache/brain-design/captures/{claude,agy}``, CAPTURED); code.claude.com/docs/en/errors
+     -     (DOC, the texts of ``brain_specs.CLAUDE_ERROR_TEXTS``).
+     - Filled in: the early brain (brain plan task B5, 2026-10-15), Stage A.
+     -
+     - Pure L0: no I/O, no clock read (the caller passes ``now_utc``), no process.
+     - """
+     -
+     - import json
+     - import re
+     - from collections.abc import Callable, Iterable, Mapping, Sequence
+     - from dataclasses import dataclass, field
+     - from datetime import UTC, datetime, timedelta
+     - from decimal import Decimal
+     - from enum import StrEnum
+     - from types import MappingProxyType
+     - from typing import Final, NamedTuple
+     - from urllib.parse import urlsplit
+     -
+     - from trader_domain.brain_catalog import ProviderId, VendorPlan
+     - from trader_domain.brain_specs import (
+     -     ErrorText,
+     -     LoginKind,
+     -     OutputKind,
+     -     ProviderSpec,
+     -     StatusParser,
+     -     spec_of,
+     - )
+     - from trader_domain.brain_wire import (
+     -     MAX_OUTPUT_JSON_BYTES,
+     -     MAX_URL_CHARS,
+     -     BrainReason,
+     -     CallUsage,
+     - )
+     - from trader_domain.canonical_json import MAX_NESTING, nesting_depth
+     - from trader_domain.exchange_models import to_decimal
+     -
+     - MAX_STDOUT_CHARS: Final = 4 * 1024 * 1024
+     - """Brain plan 5.2: stdout is capped at 4 MiB; a longer text is OUTPUT_TOO_LARGE."""
+     - MAX_FAILURE_TEXT_CHARS: Final = 2000
+     - """Engineering bound, no document id: the failure text kept for the anchored table."""
+     - MAX_NAME_CHARS: Final = 64
+     - """Engineering bound, no document id: a tool, server or model name as it is kept."""
+     - MAX_RESET_HORIZON: Final = timedelta(days=8)
+     - """Engineering bound, no document id: the longest vendor window is one week, so a reset more than
+     - 8 days ahead is a misreading and is treated as unknown."""
+     - QUOTA_BACKOFF_FIRST_S: Final = 1800
+     - QUOTA_BACKOFF_MAX_S: Final = 21_600
+     - """Brain plan B5: without a reset time the caller backs off from 30 minutes, doubling to 6 hours."""
+     - MAX_INT64: Final = 2**63 - 1
+     - NS_PER_SECOND: Final = 1_000_000_000
+     -
+     - _HORIZON_S: Final = int(MAX_RESET_HORIZON.total_seconds())
+     - _EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
+     - _ONE_MICROSECOND: Final = timedelta(microseconds=1)
+     - _NS_PER_MICROSECOND: Final = 1000
+     - _AUTHENTICATION_FAILED: Final = "authentication_failed"
+     - _OVERLOADED_STATUS: Final = 529
+     - _RATE_LIMIT_REJECTED: Final = "rejected"
+     - _SUCCESS_SUBTYPE: Final = "success"
+     - _AGY_SUCCESS: Final = "SUCCESS"
+     - _MAX_TURNS_SUBTYPE: Final = "error_max_turns"
+     - _NO_KEY_SOURCE: Final = "none"
+     - _SYNTHETIC_MODEL: Final = "<synthetic>"
+     - _NOT_OBJECT: Final = "not_object"
+     - _TOO_LARGE: Final = "too_large"
+     - _HTTPS: Final = "https"
+     - _HTTPS_PORT: Final = 443
+     - _KILL_SIGNALS: Final = frozenset({1, 2, 9, 15})
+     - """SIGHUP, SIGINT, SIGKILL, SIGTERM: someone stopped the process (no crash)."""
+     - _TIMEOUT_EXITS: Final = frozenset({124, 137, 143})
+     - """timeout(1), 128 + SIGKILL, 128 + SIGTERM: the process was stopped from outside."""
+     - _SPAWN_EXITS: Final = frozenset({126, 127})
+     - """POSIX shells and env(1): the program could not be executed or was not found."""
+     - _AM_PM_HOURS: Final = 12
+     - _LAST_HOUR: Final = 23
+     - _LAST_MINUTE: Final = 59
+     - _DAYS_PER_WEEK: Final = 7
+     -
+     - # --- terminal text --------------------------------------------------------------------------------
+     -
+     - _OSC: Final = r"(?:\x1b\]|\x9d)(?P<osc>[^\x07\x1b\x9c]*)(?:\x07|\x1b\\|\x9c)"
+     - _STRING_SEQUENCE: Final = r"(?:\x1b[PX^_]|[\x90\x98\x9e\x9f])[^\x1b\x9c]*(?:\x1b\\|\x9c)"
+     - _CSI: Final = r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]"
+     - _CHARSET: Final = r"\x1b[()*+\-./][ -~]"
+     - _OTHER_ESCAPE: Final = r"\x1b[ -/]*[0-~]"
+     - _TERMINAL: Final = re.compile(f"{_OSC}|{_STRING_SEQUENCE}|{_CSI}|{_CHARSET}|{_OTHER_ESCAPE}")
+     - _CONTROL: Final = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+     - _OSC_LINK: Final = "8;"
+     - _OSC_LINK_FIELDS: Final = 3
+     - """An OSC-8 hyperlink opens with ``8;<params>;<target>``."""
+     -
+     - # --- anchored texts and sign-in screens -----------------------------------------------------------
+     -
+     - _ERROR_PREFIX: Final = re.compile(r"(?i)^(?:(?:api\s+)?error:\s*)+")
+     - _URL_CANDIDATE: Final = re.compile(
+     -     r"(?i)\b(?:[a-z][a-z0-9+.-]{0,15}://|javascript:|vbscript:|data:)[^\s<>\"'`]+"
+     - )
+     - _URL_TRAILING: Final = ".,;:!?)]}'\""
+     - _TOKEN_PREFIXED: Final = re.compile(
+     -     r"\bsk-[A-Za-z0-9_-]{8,}|\beyJ[A-Za-z0-9_-]{6,}|\b(?:gh[opsu]_|github_pat_)[A-Za-z0-9_]{8,}"
+     -     r"|\bya29\.[A-Za-z0-9._-]{8,}|\bAIza[A-Za-z0-9_-]{8,}|\bxai-[A-Za-z0-9_-]{8,}"
+     - )
+     - _LONG_RUN: Final = re.compile(r"[A-Za-z0-9+/_=-]{40,}")
+     - _DIGIT: Final = re.compile(r"[0-9]")
+     - _LOWER: Final = re.compile(r"[a-z]")
+     - _UPPER: Final = re.compile(r"[A-Z]")
+     - _PASSWORD_PROMPT: Final = re.compile(
+     -     r"(?i)\b(?:password|passphrase)\b"
+     -     "|كلمة المرور"
+     -     "|كلمة السر"
+     - )
+     - """English "password" or "passphrase", or the Arabic words for a password (brain plan B6)."""
+     - _CODE_CHARS: Final = re.compile(r"[^A-Za-z0-9_.:-]")
+     - _CODE_START: Final = re.compile(r"^[^A-Za-z0-9]+")
+     -
+     - # --- reset times ----------------------------------------------------------------------------------
+     -
+     - _RESET_CLAUSE: Final = re.compile(r"(?i)\bresets?\b(?:\s+at)?\s+(?P<when>[^\n·|]{1,80})")
+     - _IN_DELTA: Final = re.compile(
+     -     r"(?i)in\s+(?:(?P<h>\d{1,3})\s*h(?:ours?|rs?)?)?\s*(?:(?P<m>\d{1,4})\s*m(?:in(?:ute)?s?)?)?"
+     - )
+     - _CLOCK_TIME: Final = re.compile(
+     -     r"(?i)(?:(?P<wd>mon|tue|wed|thu|fri|sat|sun)[a-z]{0,6}\.?,?\s+)?"
+     -     r"(?:(?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]{0,6}\.?\s+"
+     -     r"(?P<day>\d{1,2})(?:st|nd|rd|th)?,?\s+(?:at\s+)?)?"
+     -     r"(?P<hh>\d{1,2})(?::(?P<mm>\d{2}))?\s*(?P<ampm>[ap]\.?m\.?)?"
+     -     r"(?:\s*\((?P<tz>[^)]{1,40})\)|\s+(?P<tz2>utc|gmt|z))?"
+     - )
+     - _UTC_NAMES: Final = frozenset({"utc", "etc/utc", "gmt", "etc/gmt", "z", "utc+0", "utc+00:00"})
+     - _WEEKDAYS: Final = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+     - _MONTHS: Final = (
+     -     "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+     - )  # fmt: skip
+     -
+     - # --- Claude auth status ---------------------------------------------------------------------------
+     -
+     - ACCEPTED_AUTH_METHODS: Final = frozenset({"claude.ai"})
+     - """Brain plan B5: only the claude.ai subscription sign-in is accepted (C17)."""
+     - REFUSED_AUTH_METHODS: Final = frozenset({"api_key", "api_key_helper", "oauth_token", "third_party"})
+     - """Brain plan B5, named for the reader; every method outside ``ACCEPTED_AUTH_METHODS`` is refused
+     - (an unknown one included)."""
+     - _FIRST_PARTY: Final = "firstParty"
+     - _CLAUDE_PLANS: Final[Mapping[str, VendorPlan]] = MappingProxyType(
+     -     {
+     -         "free": VendorPlan.CLAUDE_FREE,
+     -         "pro": VendorPlan.CLAUDE_PRO,
+     -         "max": VendorPlan.CLAUDE_MAX,
+     -         "team": VendorPlan.CLAUDE_TEAM,
+     -         "enterprise": VendorPlan.CLAUDE_ENTERPRISE,
+     -     }
+     - )
+     -
+     -
+     - # --- strict JSON ----------------------------------------------------------------------------------
+     -
+     -
+     - class ParseFault(StrEnum):
+     -     """Why a CLI's standard output could not be read as its provider's format."""
+     -
+     -     EMPTY = "EMPTY"
+     -     TOO_LARGE = "TOO_LARGE"
+     -     NOT_JSON = "NOT_JSON"
+     -     TOO_DEEP = "TOO_DEEP"
+     -     NOT_OBJECT = "NOT_OBJECT"
+     -     BAD_EVENT = "BAD_EVENT"
+     -     NO_FINAL = "NO_FINAL"
+     -     TWO_FINALS = "TWO_FINALS"
+     -
+     -
+     - class _StrictJsonError(ValueError):
+     -     def __init__(self, fault: ParseFault) -> None:
+     -         super().__init__(fault.value)
+     -         self.fault = fault
+     -
+     -
+     - def _refuse_constant(text: str) -> object:
+     -     del text
+     -     raise _StrictJsonError(ParseFault.NOT_JSON)
+     -
+     -
+     - def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+     -     result = dict(pairs)
+     -     if len(result) != len(pairs):
+     -         raise _StrictJsonError(ParseFault.NOT_JSON)
+     -     return result
+     -
+     -
+     - def _decoder() -> json.JSONDecoder:
+     -     return json.JSONDecoder(
+     -         parse_float=Decimal, parse_constant=_refuse_constant, object_pairs_hook=_unique_pairs
+     -     )
+     -
+     -
+     - def _first_object(text: str) -> tuple[dict[str, object], str]:
+     -     """The first strict JSON object of ``text`` and the text after it.
+     -
+     -     Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+     -     and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+     -     """
+     -     if nesting_depth(text) > MAX_NESTING:
+     -         raise _StrictJsonError(ParseFault.TOO_DEEP)
+     -     try:
+     -         value, end = _decoder().raw_decode(text)
+     -     except _StrictJsonError:
+     -         raise
+     -     except (ValueError, RecursionError):
+     -         raise _StrictJsonError(ParseFault.NOT_JSON) from None
+     -     if not isinstance(value, dict):
+     -         raise _StrictJsonError(ParseFault.NOT_OBJECT)
+     -     return value, text[end:]
+     -
+     -
+     - def _strict_object(text: str) -> dict[str, object]:
+     -     """``text`` as exactly one strict JSON object (white space around it allowed)."""
+     -     value, rest = _first_object(text.strip())
+     -     if rest.strip():
+     -         raise _StrictJsonError(ParseFault.NOT_JSON)
+     -     return value
+     -
+     -
+     - def _json_text(value: object) -> str:
+     -     """Compact ASCII JSON of a strictly parsed value, keeping key order and number text."""
+     -     if isinstance(value, dict):
+     -         items = (f"{json.dumps(key)}:{_json_text(item)}" for key, item in value.items())
+     -         return "{" + ",".join(items) + "}"
+     -     if isinstance(value, list):
+     -         return "[" + ",".join(_json_text(item) for item in value) + "]"
+     -     if isinstance(value, bool | str) or value is None:
+     -         return json.dumps(value, ensure_ascii=True)
+     -     if isinstance(value, int | Decimal):
+     -         return str(value)
+     -     raise TypeError(f"no JSON text for {type(value).__name__}")
+     -
+     -
+     - def _text(obj: Mapping[str, object], key: str) -> str | None:
+     -     value = obj.get(key)
+     -     return value if isinstance(value, str) else None
+     -
+     -
+     - def _count(obj: Mapping[str, object], key: str) -> int | None:
+     -     value = obj.get(key)
+     -     if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_INT64:
+     -         return None
+     -     return value
+     -
+     -
+     - def _flag(obj: Mapping[str, object], key: str) -> bool | None:
+     -     value = obj.get(key)
+     -     return value if isinstance(value, bool) else None
+     -
+     -
+     - def _mapping(obj: Mapping[str, object], key: str) -> dict[str, object] | None:
+     -     value = obj.get(key)
+     -     return value if isinstance(value, dict) else None
+     -
+     -
+     - def _items(obj: Mapping[str, object], key: str) -> list[object] | None:
+     -     value = obj.get(key)
+     -     return value if isinstance(value, list) else None
+     -
+     -
+     - def _name(value: object) -> str:
+     -     """A name as it is kept: text cut to ``MAX_NAME_CHARS``; anything else is ``?``."""
+     -     return value[:MAX_NAME_CHARS] if isinstance(value, str) and value else "?"
+     -
+     -
+     - def _cost(value: object) -> Decimal | None:
+     -     """A CLI's cost estimate in USD, or ``None`` (a redacted, negative or odd value)."""
+     -     if isinstance(value, bool) or not isinstance(value, int | Decimal):
+     -         return None
+     -     try:
+     -         amount = to_decimal(value)
+     -     except ValueError:
+     -         return None
+     -     return amount if amount >= 0 else None
+     -
+     -
+     - def code_of(*parts: str) -> str:
+     -     """A detail code for ``BrainCallResult.detail_code``: the parts joined by ``:``, restricted to
+     -     letters, digits, ``_ . : -``, starting with a letter or digit, at most 64 characters."""
+     -     text = _CODE_START.sub("", _CODE_CHARS.sub("_", ":".join(parts)))
+     -     return (text or "unknown")[:MAX_NAME_CHARS]
+     -
+     -
+     - # --- the parse of one call's output ---------------------------------------------------------------
+     -
+     -
+     - @dataclass(frozen=True, slots=True)
+     - class StreamParse:
+     -     """What one call's standard output said (Claude's events or agy's envelope).
+     -
+     -     ``structured_output_json`` is the ONLY answer text: the compact JSON of ``structured_output``
+     -     (number text and key order kept, ASCII). ``failure_text`` (the result or error text of a
+     -     final event that is not a success) feeds the anchored table only and is never parsed.
+     -     ``init_unreported`` names, in order, each lockdown field (``tools``, ``mcp_servers``) that an
+     -     init event left out or gave as something other than a list: the lockdown is then unproven, and
+     -     an unproven lockdown is a breach (``lockdown_fault``; UNKNOWN is never PASS).
+     -     """
+     -
+     -     provider: ProviderId
+     -     fault: ParseFault | None
+     -     fault_line: int | None
+     -     finals: int
+     -     final_ok: bool
+     -     final_subtype: str | None
+     -     failure_text: str | None
+     -     structured_output_json: str | None
+     -     structured_fault: str | None
+     -     init_seen: bool
+     -     init_unreported: tuple[str, ...]
+     -     tools: tuple[str, ...]
+     -     mcp_servers: tuple[str, ...]
+     -     tool_uses: tuple[str, ...]
+     -     denied_actions: tuple[str, ...]
+     -     api_key_source: str | None
+     -     auth_error: str | None
+     -     cli_version: str | None
+     -     model_reported: str | None
+     -     rate_limit_status: str | None
+     -     rate_limit_resets_at_s: int | None
+     -     api_error_statuses: tuple[int, ...]
+     -     num_turns: int | None
+     -     usage: CallUsage
+     -
+     -
+     - _NO_USAGE: Final = CallUsage(
+     -     input_tokens=None,
+     -     cached_input_tokens=None,
+     -     output_tokens=None,
+     -     reasoning_tokens=None,
+     -     cost_usd_estimate=None,
+     - )
+     -
+     -
+     - @dataclass(slots=True)
+     - class _Reading:
+     -     """The parse being built (local to one parser call)."""
+     -
+     -     provider: ProviderId
+     -     fault: ParseFault | None = None
+     -     fault_line: int | None = None
+     -     finals: int = 0
+     -     final_ok: bool = False
+     -     final_subtype: str | None = None
+     -     failure_text: str | None = None
+     -     structured_output_json: str | None = None
+     -     structured_fault: str | None = None
+     -     init_seen: bool = False
+     -     init_unreported: list[str] = field(default_factory=list)
+     -     tools: list[str] = field(default_factory=list)
+     -     mcp_servers: list[str] = field(default_factory=list)
+     -     tool_uses: list[str] = field(default_factory=list)
+     -     denied_actions: list[str] = field(default_factory=list)
+     -     api_key_source: str | None = None
+     -     auth_error: str | None = None
+     -     cli_version: str | None = None
+     -     model_reported: str | None = None
+     -     rate_limit_status: str | None = None
+     -     rate_limit_resets_at_s: int | None = None
+     -     api_error_statuses: list[int] = field(default_factory=list)
+     -     num_turns: int | None = None
+     -     usage: CallUsage = _NO_USAGE
+     -
+     -     def refuse(self, fault: ParseFault, line: int | None) -> None:
+     -         if self.fault is None:
+     -             self.fault = fault
+     -             self.fault_line = line
+     -
+     -     def frozen(self) -> StreamParse:
+     -         return StreamParse(
+     -             provider=self.provider,
+     -             fault=self.fault,
+     -             fault_line=self.fault_line,
+     -             finals=self.finals,
+     -             final_ok=self.final_ok,
+     -             final_subtype=self.final_subtype,
+     -             failure_text=self.failure_text,
+     -             structured_output_json=self.structured_output_json,
+     -             structured_fault=self.structured_fault,
+     -             init_seen=self.init_seen,
+     -             init_unreported=tuple(self.init_unreported),
+     -             tools=tuple(self.tools),
+     -             mcp_servers=tuple(self.mcp_servers),
+     -             tool_uses=tuple(self.tool_uses),
+     -             denied_actions=tuple(self.denied_actions),
+     -             api_key_source=self.api_key_source,
+     -             auth_error=self.auth_error,
+     -             cli_version=self.cli_version,
+     -             model_reported=self.model_reported,
+     -             rate_limit_status=self.rate_limit_status,
+     -             rate_limit_resets_at_s=self.rate_limit_resets_at_s,
+     -             api_error_statuses=tuple(self.api_error_statuses),
+     -             num_turns=self.num_turns,
+     -             usage=self.usage,
+     -         )
+     -
+     -
+     - def _failure_text(*parts: str | None) -> str | None:
+     -     text = "\n".join(part for part in parts if part)
+     -     return strip_terminal(text)[:MAX_FAILURE_TEXT_CHARS] if text else None
+     -
+     -
+     - def _take_structured(reading: _Reading, final: Mapping[str, object]) -> None:
+     -     """``structured_output`` of a final event: the one place an answer is read."""
+     -     if "structured_output" not in final:
+     -         return
+     -     structured = final["structured_output"]
+     -     if not isinstance(structured, dict):
+     -         reading.structured_fault = _NOT_OBJECT
+     -         return
+     -     text = _json_text(structured)
+     -     if len(text) > MAX_OUTPUT_JSON_BYTES:
+     -         reading.structured_fault = _TOO_LARGE
+     -         return
+     -     reading.structured_output_json = text
+     -
+     -
+     - # --- Claude stream-json ---------------------------------------------------------------------------
+     -
+     -
+     - def _claude_usage(final: Mapping[str, object]) -> CallUsage:
+     -     """Tokens of the call: input counts fresh, cache-written and cache-read input together."""
+     -     usage = _mapping(final, "usage") or {}
+     -     details = _mapping(usage, "output_tokens_details") or {}
+     -     fresh = _count(usage, "input_tokens")
+     -     written = _count(usage, "cache_creation_input_tokens") or 0
+     -     cached = _count(usage, "cache_read_input_tokens")
+     -     total = None if fresh is None else min(fresh + written + (cached or 0), MAX_INT64)
+     -     return CallUsage(
+     -         input_tokens=total,
+     -         cached_input_tokens=cached,
+     -         output_tokens=_count(usage, "output_tokens"),
+     -         reasoning_tokens=_count(details, "thinking_tokens"),
+     -         cost_usd_estimate=_cost(final.get("total_cost_usd")),
+     -     )
+     -
+     -
+     - def _on_init(reading: _Reading, event: Mapping[str, object]) -> None:
+     -     """The init event: the lockdown proof (brain plan 5.2: it must report ``tools`` and
+     -     ``mcp_servers``, both lists). A field left out or of another type is recorded as unreported,
+     -     never read as an empty list; every entry of a list counts, a nameless one as ``?``."""
+     -     reading.init_seen = True
+     -     tools = _items(event, "tools")
+     -     servers = _items(event, "mcp_servers")
+     -     fields = (("tools", tools), ("mcp_servers", servers))
+     -     reading.init_unreported.extend(key for key, items in fields if items is None)
+     -     reading.tools.extend(_name(tool) for tool in tools or [])
+     -     for server in servers or []:
+     -         named = _text(server, "name") if isinstance(server, dict) else server
+     -         reading.mcp_servers.append(_name(named))
+     -     reading.api_key_source = _text(event, "apiKeySource")
+     -     reading.cli_version = _text(event, "claude_code_version")
+     -     model = _text(event, "model")
+     -     if model:
+     -         reading.model_reported = _name(model)
+     -
+     -
+     - def _on_system(reading: _Reading, event: Mapping[str, object]) -> None:
+     -     subtype = _text(event, "subtype")
+     -     if subtype == "init":
+     -         _on_init(reading, event)
+     -     elif subtype == "api_retry":
+     -         status = _count(event, "error_status")
+     -         if status is not None:
+     -             reading.api_error_statuses.append(status)
+     -
+     -
+     - def _on_assistant(reading: _Reading, event: Mapping[str, object]) -> None:
+     -     error = _text(event, "error")
+     -     if error:
+     -         reading.auth_error = _name(error)
+     -     message = _mapping(event, "message") or {}
+     -     model = _text(message, "model")
+     -     if model and model != _SYNTHETIC_MODEL and reading.model_reported is None:
+     -         reading.model_reported = _name(model)
+     -     for block in _items(message, "content") or []:
+     -         if isinstance(block, dict) and (_text(block, "type") or "").endswith("tool_use"):
+     -             reading.tool_uses.append(_name(block.get("name")))
+     -
+     -
+     - def _on_rate_limit(reading: _Reading, event: Mapping[str, object]) -> None:
+     -     info = _mapping(event, "rate_limit_info") or {}
+     -     reading.rate_limit_status = _text(info, "status")
+     -     reading.rate_limit_resets_at_s = _count(info, "resetsAt")
+     -
+     -
+     - def _on_result(reading: _Reading, event: Mapping[str, object], line: int) -> None:
+     -     reading.finals += 1
+     -     if reading.finals > 1:
+     -         reading.refuse(ParseFault.TWO_FINALS, line)
+     -         return
+     -     subtype = _text(event, "subtype")
+     -     is_error = _flag(event, "is_error")
+     -     reading.final_subtype = subtype
+     -     reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE
+     -     errors = [item for item in _items(event, "errors") or [] if isinstance(item, str)]
+     -     if not reading.final_ok:
+     -         reading.failure_text = _failure_text(_text(event, "result"), *errors)
+     -     _take_structured(reading, event)
+     -     status = _count(event, "api_error_status")
+     -     if status is not None:
+     -         reading.api_error_statuses.append(status)
+     -     reading.num_turns = _count(event, "num_turns")
+     -     reading.usage = _claude_usage(event)
+     -     models = _mapping(event, "modelUsage") or {}
+     -     if reading.model_reported is None and models:
+     -         reading.model_reported = _name(next(iter(models)))
+     -
+     -
+     - def _on_claude_event(reading: _Reading, event: Mapping[str, object], line: int) -> None:
+     -     kind = event.get("type")
+     -     if not isinstance(kind, str):
+     -         reading.refuse(ParseFault.BAD_EVENT, line)
+     -     elif kind == "system":
+     -         _on_system(reading, event)
+     -     elif kind == "assistant":
+     -         _on_assistant(reading, event)
+     -     elif kind == "rate_limit_event":
+     -         _on_rate_limit(reading, event)
+     -     elif kind == "result":
+     -         _on_result(reading, event, line)
+     -
+     -
+     - def parse_claude_stream(lines: Iterable[str]) -> StreamParse:
+     -     """Read Claude Code's ``--output-format stream-json`` (one JSON event per line).
+     -
+     -     The first fault stops the reading: a line that is not one strict JSON object, an event
+     -     without a text ``type``, a second ``result`` event, more than ``MAX_STDOUT_CHARS``, or no
+     -     ``result`` at all. Unknown event types are skipped (the stream grows new kinds).
+     -     """
+     -     reading = _Reading(ProviderId.CLAUDE_CLI)
+     -     size = 0
+     -     seen = False
+     -     for number, raw in enumerate(lines, start=1):
+     -         size += len(raw) + 1
+     -         if size > MAX_STDOUT_CHARS:
+     -             reading.refuse(ParseFault.TOO_LARGE, number)
+     -             break
+     -         line = raw.strip()
+     -         if not line:
+     -             continue
+     -         seen = True
+     -         try:
+     -             event = _strict_object(line)
+     -         except _StrictJsonError as error:
+     -             reading.refuse(error.fault, number)
+     -             break
+     -         _on_claude_event(reading, event, number)
+     -         if reading.fault is not None:
+     -             break
+     -     if not seen:
+     -         reading.refuse(ParseFault.EMPTY, None)
+     -     elif reading.finals == 0:
+     -         reading.refuse(ParseFault.NO_FINAL, None)
+     -     return reading.frozen()
+     -
+     -
+     - # --- agy JSON envelope ----------------------------------------------------------------------------
+     -
+     -
+     - def _agy_usage(envelope: Mapping[str, object]) -> CallUsage:
+     -     usage = _mapping(envelope, "usage") or {}
+     -     return CallUsage(
+     -         input_tokens=_count(usage, "input_tokens"),
+     -         cached_input_tokens=_count(usage, "cache_read_tokens"),
+     -         output_tokens=_count(usage, "output_tokens"),
+     -         reasoning_tokens=_count(usage, "thinking_tokens"),
+     -         cost_usd_estimate=None,
+     -     )
+     -
+     -
+     - def _agy_rest_fault(rest: str) -> ParseFault:
+     -     """A second envelope after the first is TWO_FINALS; any other trailing text is NOT_JSON."""
+     -     try:
+     -         _first_object(rest)
+     -     except _StrictJsonError:
+     -         return ParseFault.NOT_JSON
+     -     return ParseFault.TWO_FINALS
+     -
+     -
+     - def _on_agy_envelope(reading: _Reading, envelope: Mapping[str, object]) -> None:
+     -     status = _text(envelope, "status")
+     -     if status is None:
+     -         reading.refuse(ParseFault.BAD_EVENT, 1)
+     -         return
+     -     reading.finals = 1
+     -     reading.final_subtype = status
+     -     reading.final_ok = status == _AGY_SUCCESS
+     -     if not reading.final_ok:
+     -         reading.failure_text = _failure_text(_text(envelope, "error"))
+     -     _take_structured(reading, envelope)
+     -     for denied in _items(envelope, "denied_actions") or []:
+     -         action = _text(denied, "action") if isinstance(denied, dict) else denied
+     -         reading.denied_actions.append(_name(action))
+     -     reading.num_turns = _count(envelope, "num_turns")
+     -     reading.usage = _agy_usage(envelope)
+     -
+     -
+     - def parse_agy_envelope(text: str) -> StreamParse:
+     -     """Read agy's ``--output-format json``: exactly one strict JSON object with a ``status``.
+     -
+     -     The ``response`` text is never read for an answer: O2 s02 shows agy answering a schema it was
+     -     given with ``status`` SUCCESS and a schema-violating object in ``response`` (agy does not
+     -     enforce the schema; core's validator does, on ``structured_output`` only). The
+     -     ``denied_actions`` agy reports (tool requests its strict permission mode refused) are kept.
+     -     """
+     -     reading = _Reading(ProviderId.AGY_CLI)
+     -     body = text.strip()
+     -     if not body:
+     -         reading.refuse(ParseFault.EMPTY, None)
+     -     elif len(text) > MAX_STDOUT_CHARS:
+     -         reading.refuse(ParseFault.TOO_LARGE, None)
+     -     else:
+     -         try:
+     -             envelope, rest = _first_object(body)
+     -         except _StrictJsonError as error:
+     -             reading.refuse(error.fault, 1)
+     -         else:
+     -             if rest.strip():
+     -                 reading.refuse(_agy_rest_fault(rest.strip()), None)
+     -             else:
+     -                 _on_agy_envelope(reading, envelope)
+     -     return reading.frozen()
+     -
+     -
+     - def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
+     -     """The parse of one call's standard output, by the provider's ``output_kind``.
+     -
+     -     Raises:
+     -         ValueError: the provider has no spec.
+     -     """
+     -     spec = spec_of(provider)
+     -     if spec.output_kind is OutputKind.CLAUDE_STREAM_JSON:
+     -         return parse_claude_stream(text.splitlines())
+     -     return parse_agy_envelope(text)
+     -
+     -
+     - def lockdown_fault(spec: ProviderSpec, parse: StreamParse) -> str | None:
+     -     """The detail code of a lockdown breach, or ``None`` (brain plan 5.2).
+     -
+     -     An init event that does not report ``tools`` and ``mcp_servers`` as lists (the lockdown is
+     -     unproven, and UNKNOWN is never PASS: ``init_unreported:<field>``), a tool the init event
+     -     lists, an MCP server, or a tool the model called, outside the spec's ``lockdown_tools``
+     -     (Claude: StructuredOutput only, O2 s01), is a breach.
+     -     """
+     -     if parse.init_unreported:
+     -         return code_of("init_unreported", parse.init_unreported[0])
+     -     extra_tools = [tool for tool in parse.tools if tool not in spec.lockdown_tools]
+     -     if extra_tools:
+     -         return code_of("init_tool", extra_tools[0])
+     -     if parse.mcp_servers:
+     -         return code_of("mcp_server", parse.mcp_servers[0])
+     -     used = [tool for tool in parse.tool_uses if tool not in spec.lockdown_tools]
+     -     return code_of("tool_use", used[0]) if used else None
+     -
+     -
+     - # --- status and version ---------------------------------------------------------------------------
+     -
+     -
+     - @dataclass(frozen=True, slots=True)
+     - class AuthStatus:
+     -     """What a status probe found; ``None`` is UNKNOWN, and UNKNOWN is never a pass."""
+     -
+     -     signed_in: bool | None
+     -     auth_method: str | None
+     -     api_provider: str | None
+     -     plan: VendorPlan | None
+     -     reason: BrainReason | None
+     -
+     -
+     - _UNKNOWN_STATUS: Final = AuthStatus(
+     -     signed_in=None, auth_method=None, api_provider=None, plan=None, reason=None
+     - )
+     -
+     -
+     - def _auth_reason(
+     -     *, logged_in: bool | None, method: str | None, api: str | None
+     - ) -> BrainReason | None:
+     -     if logged_in is None:
+     -         return BrainReason.CLI_ERROR
+     -     if api is not None and api != _FIRST_PARTY:
+     -         return BrainReason.AUTH_METHOD_REFUSED
+     -     if not logged_in:
+     -         return BrainReason.NOT_SIGNED_IN
+     -     return None if method in ACCEPTED_AUTH_METHODS else BrainReason.AUTH_METHOD_REFUSED
+     -
+     -
+     - def parse_claude_auth_status(text: str) -> AuthStatus:
+     -     """Read ``claude auth status`` (JSON; O2 CAPTURED signed in and signed out).
+     -
+     -     Signed in through ``claude.ai`` with the first-party API: no reason. Signed out
+     -     (``loggedIn`` false): NOT_SIGNED_IN. Any other method or a third-party API provider:
+     -     AUTH_METHOD_REFUSED. Text that is not that JSON: CLI_ERROR. E-mail, organisation and account
+     -     names are never read.
+     -     """
+     -     try:
+     -         status = _strict_object(strip_terminal(text))
+     -     except _StrictJsonError:
+     -         return AuthStatus(
+     -             signed_in=None,
+     -             auth_method=None,
+     -             api_provider=None,
+     -             plan=None,
+     -             reason=BrainReason.CLI_ERROR,
+     -         )
+     -     logged_in = _flag(status, "loggedIn")
+     -     method = _text(status, "authMethod")
+     -     api = _text(status, "apiProvider")
+     -     plan = _CLAUDE_PLANS.get((_text(status, "subscriptionType") or "").lower())
+     -     return AuthStatus(
+     -         signed_in=logged_in,
+     -         auth_method=None if method is None else code_of(method),
+     -         api_provider=None if api is None else code_of(api),
+     -         plan=plan if logged_in else None,
+     -         reason=_auth_reason(logged_in=logged_in, method=method, api=api),
+     -     )
+     -
+     -
+     - def parse_status(provider: ProviderId, text: str) -> AuthStatus:
+     -     """The status probe of ``provider``; a provider without a status command is UNKNOWN.
+     -
+     -     Raises:
+     -         ValueError: the provider has no spec.
+     -     """
+     -     spec = spec_of(provider)
+     -     if spec.status_parser is StatusParser.CLAUDE_AUTH_STATUS_JSON:
+     -         return parse_claude_auth_status(text)
+     -     return _UNKNOWN_STATUS
+     -
+     -
+     - def version_of(spec: ProviderSpec, text: str) -> str | None:
+     -     """The version a CLI's ``--version`` printed, or ``None`` when the text is not that form."""
+     -     match = re.fullmatch(spec.version_regex, strip_terminal(text).strip())
+     -     return None if match is None else match[1]
+     -
+     -
+     - def version_reason(spec: ProviderSpec, text: str) -> BrainReason | None:
+     -     """``None`` for the pinned version, VERSION_MISMATCH for another, CLI_ERROR for no version."""
+     -     version = version_of(spec, text)
+     -     if version is None:
+     -         return BrainReason.CLI_ERROR
+     -     return None if version == spec.version_pin else BrainReason.VERSION_MISMATCH
+     -
+     -
+     - def _anchored_lines(text: str) -> list[str]:
+     -     return [_ERROR_PREFIX.sub("", line.strip()) for line in strip_terminal(text).splitlines()]
+     -
+     -
+     - def live_stop_reason(spec: ProviderSpec, stderr_text: str) -> BrainReason | None:
+     -     """NOT_SIGNED_IN as soon as the CLI's standard error shows its sign-in prompt during a call.
+     -
+     -     O2 agy s10: a signed-out agy prints the prompt and then waits for its own timeout; the runner
+     -     reads standard error as it arrives and stops the call at once (task B6).
+     -     """
+     -     for line in _anchored_lines(stderr_text):
+     -         if any(re.match(pattern, line) for pattern in spec.sign_in_prompts):
+     -             return BrainReason.NOT_SIGNED_IN
+     -     return None
+     -
+     -
+     - # --- classification -------------------------------------------------------------------------------
+     -
+     -
+     - class RunnerStop(StrEnum):
+     -     """Why the RUNNER ended a call itself; only the runner knows, so it tells ``classify``."""
+     -
+     -     TIMEOUT = "TIMEOUT"
+     -     """The outer deadline passed (SIGTERM to the group, SIGKILL 5 s later)."""
+     -     CANCELLED = "CANCELLED"
+     -     """Core sent ``call.cancel``."""
+     -     RSS_LIMIT = "RSS_LIMIT"
+     -     """The process group went over the memory cap."""
+     -     OUTPUT_LIMIT = "OUTPUT_LIMIT"
+     -     """Standard output or standard error went over its cap."""
+     -     SIGN_IN_PROMPT = "SIGN_IN_PROMPT"
+     -     """``live_stop_reason`` saw the sign-in prompt."""
+     -     SPAWN_ERROR = "SPAWN_ERROR"
+     -     """The process could not be started at all."""
+     -
+     -
+     - _DECISIVE_STOPS: Final[Mapping[RunnerStop, BrainReason]] = MappingProxyType(
+     -     {
+     -         RunnerStop.CANCELLED: BrainReason.CANCELLED,
+     -         RunnerStop.RSS_LIMIT: BrainReason.RESOURCE_LIMIT,
+     -         RunnerStop.OUTPUT_LIMIT: BrainReason.OUTPUT_TOO_LARGE,
+     -         RunnerStop.SPAWN_ERROR: BrainReason.SPAWN_FAILED,
+     -     }
+     - )
+     - _LATE_STOPS: Final[Mapping[RunnerStop, BrainReason]] = MappingProxyType(
+     -     {
+     -         RunnerStop.TIMEOUT: BrainReason.TIMEOUT,
+     -         RunnerStop.SIGN_IN_PROMPT: BrainReason.NOT_SIGNED_IN,
+     -     }
+     - )
+     -
+     -
+     - class Classification(NamedTuple):
+     -     """How a call ended: ``reason`` ``None`` is an answer to check (OK); otherwise ABSTAIN."""
+     -
+     -     reason: BrainReason | None
+     -     quota_until_utc_ns: int | None
+     -     detail_code: str | None
+     -
+     -
+     - _ANSWERED: Final = Classification(None, None, None)
+     -
+     -
+     - def _abstain(reason: BrainReason, *detail: str) -> Classification:
+     -     return Classification(reason, None, code_of(*detail))
+     -
+     -
+     - def _utc_ns(moment: datetime) -> int:
+     -     return (moment - _EPOCH) // _ONE_MICROSECOND * _NS_PER_MICROSECOND
+     -
+     -
+     - def _within_horizon(moment: datetime, now_utc: datetime) -> bool:
+     -     return now_utc < moment <= now_utc + MAX_RESET_HORIZON
+     -
+     -
+     - def _identity_fault(spec: ProviderSpec, parse: StreamParse) -> Classification | None:
+     -     """Who answered: an API key, a signed-out account or another CLI version is never an answer."""
+     -     if parse.api_key_source is not None and parse.api_key_source != _NO_KEY_SOURCE:
+     -         return _abstain(BrainReason.AUTH_METHOD_REFUSED, "api_key_source", parse.api_key_source)
+     -     if parse.auth_error == _AUTHENTICATION_FAILED:
+     -         return _abstain(BrainReason.NOT_SIGNED_IN, _AUTHENTICATION_FAILED)
+     -     if parse.cli_version is not None and parse.cli_version != spec.version_pin:
+     -         return _abstain(BrainReason.VERSION_MISMATCH, "version", parse.cli_version)
+     -     return None
+     -
+     -
+     - def _answered(spec: ProviderSpec, parse: StreamParse) -> bool:
+     -     return (
+     -         parse.fault is None
+     -         and parse.finals == 1
+     -         and parse.final_ok
+     -         and parse.structured_output_json is not None
+     -         and (parse.init_seen or not spec.lockdown_init_required)
+     -     )
+     -
+     -
+     - def _structured_failure(parse: StreamParse, now_utc: datetime) -> Classification | None:
+     -     """The provider said why in a field: a rejected rate limit, or HTTP 529 (overloaded)."""
+     -     if parse.rate_limit_status == _RATE_LIMIT_REJECTED:
+     -         until = None
+     -         resets_s = parse.rate_limit_resets_at_s
+     -         now_s = _utc_ns(now_utc) // NS_PER_SECOND
+     -         if resets_s is not None and now_s < resets_s <= now_s + _HORIZON_S:
+     -             until = resets_s * NS_PER_SECOND
+     -         return Classification(BrainReason.QUOTA_EXHAUSTED, until, "rate_limit:rejected")
+     -     if _OVERLOADED_STATUS in parse.api_error_statuses:
+     -         return _abstain(BrainReason.OVERLOADED, "api_status", str(_OVERLOADED_STATUS))
+     -     return None
+     -
+     -
+     - def _match_row(spec: ProviderSpec, line: str) -> tuple[int, ErrorText] | None:
+     -     for index, row in enumerate(spec.error_texts):
+     -         if re.match(row.pattern, line):
+     -             return index, row
+     -     return None
+     -
+     -
+     - def _anchored(
+     -     spec: ProviderSpec, texts: Sequence[str | None], now_utc: datetime
+     - ) -> Classification | None:
+     -     """The first line of the failure text, standard error, then standard output, that starts
+     -     with a text of the provider's table."""
+     -     for text in texts:
+     -         for line in _anchored_lines(text or ""):
+     -             found = _match_row(spec, line)
+     -             if found is None:
+     -                 continue
+     -             index, row = found
+     -             until = None
+     -             if row.resets:
+     -                 moment = parse_reset(line, now_utc)
+     -                 until = None if moment is None else _utc_ns(moment)
+     -             return Classification(row.reason, until, code_of(f"{spec.provider.value}.text{index}"))
+     -     return None
+     -
+     -
+     - def _output_fault(parse: StreamParse) -> Classification | None:
+     -     """Output that holds more than one answer, or too much."""
+     -     if parse.fault is ParseFault.TWO_FINALS:
+     -         return _abstain(BrainReason.AMBIGUOUS_OUTPUT, "two_finals")
+     -     if parse.fault is ParseFault.TOO_LARGE:
+     -         return _abstain(BrainReason.OUTPUT_TOO_LARGE, "stdout")
+     -     if parse.structured_fault == _TOO_LARGE:
+     -         return _abstain(BrainReason.OUTPUT_TOO_LARGE, "answer")
+     -     return None
+     -
+     -
+     - def _final_fault(
+     -     parse: StreamParse, exit_code: int | None, signal: int | None
+     - ) -> Classification | None:
+     -     """The one final event names the failure, or carries an answer that cannot count."""
+     -     if parse.fault is not None or parse.finals != 1:
+     -         return None
+     -     if parse.final_subtype == _MAX_TURNS_SUBTYPE:
+     -         return _abstain(BrainReason.INVALID_OUTPUT, _MAX_TURNS_SUBTYPE)
+     -     if not parse.final_ok:
+     -         return None
+     -     exited_ok = exit_code == 0 and signal is None
+     -     if parse.structured_output_json is not None:
+     -         return _abstain(BrainReason.CLI_ERROR, "exit_with_answer" if not exited_ok else "no_init")
+     -     if not exited_ok:
+     -         return None
+     -     return _abstain(BrainReason.INVALID_OUTPUT, parse.structured_fault or "no_structured_output")
+     -
+     -
+     - def _exit_reason(exit_code: int, parse: StreamParse) -> BrainReason:
+     -     if exit_code in _TIMEOUT_EXITS and parse.finals == 0:
+     -         return BrainReason.TIMEOUT
+     -     if exit_code in _SPAWN_EXITS:
+     -         return BrainReason.SPAWN_FAILED
+     -     return BrainReason.CLI_ERROR
+     -
+     -
+     - def _zero_exit_detail(parse: StreamParse) -> str:
+     -     """Exit 0 without an answer: what the output looked like."""
+     -     if parse.fault is ParseFault.EMPTY:
+     -         return "empty_stdout"
+     -     if parse.fault is not None:
+     -         return code_of("stdout", parse.fault.value)
+     -     return "failure_result" if parse.finals else "no_answer"
+     -
+     -
+     - def _process_end(exit_code: int | None, signal: int | None, parse: StreamParse) -> Classification:
+     -     """The exit code or signal, when nothing said more."""
+     -     if signal is not None:
+     -         reason = BrainReason.TIMEOUT if signal in _KILL_SIGNALS else BrainReason.CLI_ERROR
+     -         return _abstain(reason, "signal", str(signal))
+     -     if exit_code is None:
+     -         return _abstain(BrainReason.CLI_ERROR, "no_exit_status")
+     -     if exit_code != 0:
+     -         return _abstain(_exit_reason(exit_code, parse), "exit", str(exit_code))
+     -     return _abstain(BrainReason.CLI_ERROR, _zero_exit_detail(parse))
+     -
+     -
+     - def _check_now(now_utc: datetime) -> None:
+     -     if now_utc.tzinfo is None or now_utc.utcoffset() != timedelta(0):
+     -         raise ValueError("now_utc must be an aware datetime in UTC")
+     -
+     -
+     - def classify(  # noqa: PLR0913 - the plan's six inputs plus the clock reading and the runner's stop
+     -     provider: ProviderId,
+     -     exit_code: int | None,
+     -     signal: int | None,
+     -     stdout_tail: str,
+     -     stderr_tail: str,
+     -     parse: StreamParse,
+     -     *,
+     -     now_utc: datetime,
+     -     stop: RunnerStop | None = None,
+     - ) -> Classification:
+     -     """How one finished call ended (brain plan B5, "evidence order").
+     -
+     -     1. A lockdown breach (``lockdown_fault``): LOCKDOWN_VIOLATION, whatever else happened; an init
+     -        event that does not report its tools and MCP servers as lists is one (unproven).
+     -     2. The runner's own stop: CANCELLED, RESOURCE_LIMIT, OUTPUT_TOO_LARGE, SPAWN_FAILED.
+     -     3. Who answered: an API key source, an authentication error, another CLI version.
+     -     4. An answer: exit 0, no signal, no stop, one successful final event (``is_error`` false)
+     -        with an object ``structured_output`` (and the init event where the CLI has one). Then
+     -        ``reason`` is ``None``.
+     -     5. Structured failure fields: a rejected ``rate_limit_event`` (QUOTA until its reset), HTTP
+     -        529 (OVERLOADED).
+     -     6. The anchored table, over the failure text, then ``stderr_tail``, then ``stdout_tail``.
+     -     7. The runner's deadline stop (TIMEOUT) or its sign-in stop (NOT_SIGNED_IN).
+     -     8. The answer's own faults: two final events (AMBIGUOUS), a too large output, an unsatisfied
+     -        schema (``error_max_turns``) or a success without ``structured_output`` (INVALID), an
+     -        answer with a failing exit (CLI_ERROR, never OK: mutation M01).
+     -     9. The process end: a kill signal or exit 124/137/143 without a final event is TIMEOUT, exit
+     -        126/127 is SPAWN_FAILED, everything else CLI_ERROR (an exit 0 that carries a failure or
+     -        nothing at all included).
+     -
+     -     Raises:
+     -         ValueError: the provider has no spec, ``parse`` belongs to another provider, both an exit
+     -             code and a signal are given, or ``now_utc`` is not an aware UTC datetime.
+     -     """
+     -     spec = spec_of(provider)
+     -     if parse.provider is not provider:
+     -         raise ValueError("the parse belongs to another provider")
+     -     if exit_code is not None and signal is not None:
+     -         raise ValueError("a process ends with an exit code or by a signal, not both")
+     -     _check_now(now_utc)
+     -     breach = lockdown_fault(spec, parse)
+     -     if breach is not None:
+     -         return Classification(BrainReason.LOCKDOWN_VIOLATION, None, breach)
+     -     if stop is not None and stop in _DECISIVE_STOPS:
+     -         return _abstain(_DECISIVE_STOPS[stop], "runner", stop.value)
+     -     identity = _identity_fault(spec, parse)
+     -     if identity is not None:
+     -         return identity
+     -     if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):
+     -         return _ANSWERED
+     -     texts = (parse.failure_text, stderr_tail, stdout_tail)
+     -     steps: tuple[Callable[[], Classification | None], ...] = (
+     -         lambda: _structured_failure(parse, now_utc),
+     -         lambda: _anchored(spec, texts, now_utc),
+     -         lambda: None if stop is None else _abstain(_LATE_STOPS[stop], "runner", stop.value),
+     -         lambda: _output_fault(parse),
+     -         lambda: _final_fault(parse, exit_code, signal),
+     -     )
+     -     for step in steps:
+     -         found = step()
+     -         if found is not None:
+     -             return found
+     -     return _process_end(exit_code, signal, parse)
+     -
+     -
+     - # --- reset times ----------------------------------------------------------------------------------
+     -
+     -
+     - def quota_backoff_s(unknown_resets: int) -> int:
+     -     """Seconds to wait after the ``unknown_resets``-th QUOTA in a row (counted from 0) without a
+     -     readable reset: 30 minutes, doubling, at most 6 hours (brain plan B5).
+     -
+     -     Raises:
+     -         ValueError: ``unknown_resets`` is negative.
+     -     """
+     -     if unknown_resets < 0:
+     -         raise ValueError("unknown_resets must not be negative")
+     -     if unknown_resets >= QUOTA_BACKOFF_MAX_S.bit_length():
+     -         return QUOTA_BACKOFF_MAX_S
+     -     return min(QUOTA_BACKOFF_FIRST_S << unknown_resets, QUOTA_BACKOFF_MAX_S)
+     -
+     -
+     - def _in_delta(when: str, now_utc: datetime) -> datetime | None:
+     -     match = _IN_DELTA.fullmatch(when)
+     -     if match is None or (match["h"] is None and match["m"] is None):
+     -         return None
+     -     return now_utc + timedelta(hours=int(match["h"] or 0), minutes=int(match["m"] or 0))
+     -
+     -
+     - def _hour_minute(match: re.Match[str]) -> tuple[int, int] | None:
+     -     hour = int(match["hh"])
+     -     minute = int(match["mm"] or 0)
+     -     if minute > _LAST_MINUTE:
+     -         return None
+     -     ampm = match["ampm"]
+     -     if ampm:
+     -         if not 1 <= hour <= _AM_PM_HOURS:
+     -             return None
+     -         hour = hour % _AM_PM_HOURS + (_AM_PM_HOURS if ampm.lower().startswith("p") else 0)
+     -     elif match["mm"] is None or hour > _LAST_HOUR:
+     -         return None
+     -     return hour, minute
+     -
+     -
+     - def _utc_zone(match: re.Match[str]) -> bool:
+     -     zone = match["tz"] or match["tz2"]
+     -     return zone is None or zone.strip().lower() in _UTC_NAMES
+     -
+     -
+     - def _on_date(match: re.Match[str], clock: tuple[int, int], now_utc: datetime) -> datetime | None:
+     -     month = _MONTHS.index(match["mon"][:3].lower()) + 1
+     -     weekday = match["wd"]
+     -     for year in (now_utc.year, now_utc.year + 1):
+     -         try:
+     -             moment = datetime(year, month, int(match["day"]), *clock, tzinfo=UTC)
+     -         except ValueError:
+     -             return None
+     -         if moment > now_utc:
+     -             if weekday and _WEEKDAYS.index(weekday[:3].lower()) != moment.weekday():
+     -                 return None
+     -             return moment
+     -     return None
+     -
+     -
+     - def _next_clock(match: re.Match[str], clock: tuple[int, int], now_utc: datetime) -> datetime:
+     -     moment = now_utc.replace(hour=clock[0], minute=clock[1], second=0, microsecond=0)
+     -     weekday = match["wd"]
+     -     step = timedelta(days=1)
+     -     if weekday:
+     -         ahead = (_WEEKDAYS.index(weekday[:3].lower()) - now_utc.weekday()) % _DAYS_PER_WEEK
+     -         moment += timedelta(days=ahead)
+     -         step = timedelta(days=_DAYS_PER_WEEK)
+     -     return moment if moment > now_utc else moment + step
+     -
+     -
+     - def _moment_of(when: str, now_utc: datetime) -> datetime | None:
+     -     moment = _in_delta(when, now_utc)
+     -     if moment is not None:
+     -         return moment
+     -     match = _CLOCK_TIME.fullmatch(when)
+     -     clock = None if match is None else _hour_minute(match)
+     -     if match is None or clock is None or not _utc_zone(match):
+     -         return None
+     -     if match["mon"]:
+     -         return _on_date(match, clock, now_utc)
+     -     return _next_clock(match, clock, now_utc)
+     -
+     -
+     - def parse_reset(text: str, now_utc: datetime) -> datetime | None:
+     -     """When a usage limit ends, read from "resets <when>" in ``text``, in UTC.
+     -
+     -     The child runs with TZ=UTC, so a bare clock time is UTC: "resets 3:45pm" is the next 15:45
+     -     UTC after ``now_utc``, "resets Mon 12:00am" the next Monday 00:00 (across midnight when it is
+     -     Sunday night), "resets Oct 20, 3pm" that day, "resets in 2h 30m" that much later. A time zone
+     -     in parentheses other than UTC, an ambiguous bare number, an impossible time, or a moment more
+     -     than ``MAX_RESET_HORIZON`` ahead gives ``None``: the caller then backs off
+     -     (``quota_backoff_s``).
+     -
+     -     Raises:
+     -         ValueError: ``now_utc`` is not an aware UTC datetime.
+     -     """
+     -     _check_now(now_utc)
+     -     clause = _RESET_CLAUSE.search(text)
+     -     if clause is None:
+     -         return None
+     -     when = " ".join(clause["when"].split()).rstrip(".,;!")
+     -     try:
+     -         moment = _moment_of(when, now_utc)
+     -         accepted = moment is not None and _within_horizon(moment, now_utc)
+     -     except OverflowError:
+     -         return None
+     -     return moment if accepted else None
+     -
+     -
+     - # --- terminal text and sign-in screens ------------------------------------------------------------
+     -
+     -
+     - def _terminal_piece(match: re.Match[str]) -> str:
+     -     osc = match["osc"]
+     -     if osc is not None and osc.startswith(_OSC_LINK):
+     -         fields = osc.split(";", _OSC_LINK_FIELDS - 1)
+     -         target = fields[-1] if len(fields) == _OSC_LINK_FIELDS else ""
+     -         return f"{target} " if target else ""
+     -     return ""
+     -
+     -
+     - def strip_terminal(text: str) -> str:
+     -     """``text`` without terminal escapes: CSI, OSC, DCS/SOS/PM/APC strings, charset and other ESC
+     -     sequences and control characters are removed; the target of an OSC-8 hyperlink is kept
+     -     (followed by a space) so that the URL a link really opens can be checked; ``\\r\\n`` and a
+     -     lone ``\\r`` become ``\\n``; tabs and newlines stay."""
+     -     plain = _TERMINAL.sub(_terminal_piece, text)
+     -     plain = plain.replace("\r\n", "\n").replace("\r", "\n")
+     -     return _CONTROL.sub("", plain)
+     -
+     -
+     - class UrlRefusal(StrEnum):
+     -     """Why a URL on a sign-in screen was refused (the runner then refuses the sign-in)."""
+     -
+     -     SCHEME = "SCHEME"
+     -     USERINFO = "USERINFO"
+     -     PORT = "PORT"
+     -     HOST = "HOST"
+     -     MALFORMED = "MALFORMED"
+     -
+     -
+     - def check_login_url(url: str, hosts: frozenset[str]) -> UrlRefusal | None:
+     -     """``None`` if ``url`` is an https URL whose host is exactly one of ``hosts``.
+     -
+     -     Refused: another scheme (``http``, ``javascript:``, ``data:``), a user part
+     -     (``https://claude.ai@evil.example/``), a port other than 443, a host that is not in the set
+     -     (a look-alike or a sub-domain included), and anything malformed (white space, a backslash,
+     -     text that is not ASCII, longer than ``MAX_URL_CHARS``). Core checks the same again before
+     -     the portal shows a URL (task B7).
+     -     """
+     -     if len(url) > MAX_URL_CHARS or not url.isascii() or "\\" in url or any(map(str.isspace, url)):
+     -         return UrlRefusal.MALFORMED
+     -     try:
+     -         parts = urlsplit(url)
+     -         port = parts.port
+     -     except ValueError:
+     -         return UrlRefusal.MALFORMED
+     -     checks = (
+     -         (parts.scheme.lower() != _HTTPS, UrlRefusal.SCHEME),
+     -         ("@" in parts.netloc, UrlRefusal.USERINFO),
+     -         (port is not None and port != _HTTPS_PORT, UrlRefusal.PORT),
+     -         (not parts.hostname, UrlRefusal.MALFORMED),
+     -         (parts.hostname not in hosts, UrlRefusal.HOST),
+     -     )
+     -     return next((refusal for failed, refusal in checks if failed), None)
+     -
+     -
+     - @dataclass(frozen=True, slots=True)
+     - class LoginView:
+     -     """What a sign-in screen shows, as the runner may act on it (never the raw text).
+     -
+     -     ``url`` is set only when every URL on the screen passed ``check_login_url``; otherwise
+     -     ``refusal`` names the first failure and ``refused_host`` its host (or ``None``).
+     -     """
+     -
+     -     url: str | None
+     -     refusal: UrlRefusal | None
+     -     refused_host: str | None
+     -     device_code: str | None
+     -     paste_prompt: bool
+     -     password_prompt: bool
+     -     token_shaped: bool
+     -     success: bool
+     -
+     -
+     - def _token_shaped(text: str) -> bool:
+     -     if _TOKEN_PREFIXED.search(text):
+     -         return True
+     -     return any(
+     -         _DIGIT.search(run) and _LOWER.search(run) and _UPPER.search(run)
+     -         for run in _LONG_RUN.findall(text)
+     -     )
+     -
+     -
+     - def _host_of(url: str) -> str | None:
+     -     try:
+     -         host = urlsplit(url).hostname
+     -     except ValueError:
+     -         return None
+     -     return None if host is None else code_of(host)
+     -
+     -
+     - def _starts_line(patterns: Iterable[str], lines: Sequence[str]) -> bool:
+     -     return any(re.match(pattern, line) for pattern in patterns for line in lines)
+     -
+     -
+     - def extract_login(text: str, spec: ProviderSpec) -> LoginView:
+     -     """Read a sign-in screen (the PTY text of the CLI's official sign-in, task B6).
+     -
+     -     The text is first cleaned by ``strip_terminal``. Every URL-like token (any ``scheme://`` and
+     -     ``javascript:``, ``vbscript:``, ``data:``) must pass ``check_login_url`` with the spec's hosts;
+     -     the first one that does not refuses the screen. A password or passphrase prompt (English or
+     -     Arabic) and token-shaped text (``sk-``, ``eyJ``, ``gh[opsu]_`` and similar prefixes, or a run
+     -     of 40 or more base64 characters mixing digits, lower and upper case) are reported; the URLs
+     -     themselves are left out of the token check (their state and challenge values look like
+     -     tokens by design).
+     -     """
+     -     clean = strip_terminal(text)
+     -     urls = [token.rstrip(_URL_TRAILING) for token in _URL_CANDIDATE.findall(clean)]
+     -     refusal: UrlRefusal | None = None
+     -     refused_host: str | None = None
+     -     for url in urls:
+     -         refusal = check_login_url(url, spec.login_url_hosts)
+     -         if refusal is not None:
+     -             refused_host = _host_of(url)
+     -             break
+     -     rest = _URL_CANDIDATE.sub(" ", clean)
+     -     lines = [line.strip() for line in clean.splitlines()]
+     -     device_code = None
+     -     if spec.login_kind is LoginKind.DEVICE_CODE:
+     -         found = re.search(spec.code_regex, rest)
+     -         device_code = None if found is None else found[0]
+     -     success = () if spec.success_detector is None else (spec.success_detector,)
+     -     return LoginView(
+     -         url=urls[0] if urls and refusal is None else None,
+     -         refusal=refusal,
+     -         refused_host=refused_host,
+     -         device_code=device_code,
+     -         paste_prompt=_starts_line(spec.paste_prompts, lines),
+     -         password_prompt=_PASSWORD_PROMPT.search(clean) is not None,
+     -         token_shaped=_token_shaped(rest),
+     -         success=_starts_line(success, lines),
+     -     )
+1    + """What a provider's CLI said: output parsers, the call classifier and the sign-in reader (L0).
+2    +
+3    + "Given the bytes a CLI wrote and how its process ended, did the call give an answer, and if not,
+4    + why?" The runner in the trader-brain container (task B6) feeds every finished call through this
+5    + module and sends core only the result: an answer text (still to be validated by
+6    + ``brain_outputs.parse_output``) or a ``BrainReason``. Raw output is never logged or forwarded.
+7    +
+8    + * ``parse_claude_stream`` reads Claude Code's ``stream-json`` events: the init event (tools, MCP
+9    +   servers, model, API key source, CLI version), tool calls, ``rate_limit_event``,
+10   +   ``system/api_retry``, and the one ``result`` event (``structured_output``, ``is_error``,
+11   +   usage, ``total_cost_usd``). ``parse_agy_envelope`` reads agy's single JSON envelope. Both give a
+12   +   ``StreamParse``. Every line is strict JSON: numbers with a fraction are ``Decimal`` (never a
+13   +   float), ``NaN`` and a duplicate key are refused, nesting is judged before parsing. The answer
+14   +   is ONLY ``structured_output``: the ``result`` or ``response`` text is never parsed for an answer
+15   +   (mutation M04; O2 agy s02 carried a schema-violating answer in ``response``).
+16   + * ``classify`` turns a finished call into ``Classification(reason, quota_until_utc_ns,
+17   +   detail_code)``. Evidence order (brain plan B5): structured fields first, then the provider's
+18   +   anchored string table (``brain_specs.ErrorText``), then the exit code. Unknown is CLI_ERROR,
+19   +   never a guessed QUOTA or sign-in. An answer counts only when the process exited 0, the final
+20   +   event says success (``is_error`` false: O2 claude s10 had subtype "success" with ``is_error``
+21   +   true), ``structured_output`` is an object and the lockdown holds (mutations M01 to M04).
+22   + * ``parse_claude_auth_status`` reads ``claude auth status``: only ``authMethod`` ``claude.ai`` is
+23   +   accepted; an API key, a key helper, an OAuth token or a third-party provider is
+24   +   AUTH_METHOD_REFUSED (mutation M27).
+25   + * ``parse_reset`` reads "resets 3:45pm" (the next 15:45 UTC: the child runs with TZ=UTC) and
+26   +   "resets Mon 12:00am"; what it cannot read is ``None`` and the caller backs off from 30 minutes,
+27   +   doubling up to 6 hours (``quota_backoff_s``).
+28   + * ``strip_terminal`` removes CSI, OSC and charset escapes and keeps OSC-8 link targets;
+29   +   ``extract_login`` reads a sign-in screen: an https URL on an allowed host (anything else is
+30   +   refused, mutation M61), the device code, the paste prompt, a password prompt (refused by the
+31   +   runner, mutation M68) and token-shaped text.
+32   +
+33   + Owner document: the brain plan of 2026-10-15, task B5 (CLI output parsers), section 5.2
+34   +     (invocation and lockdown), C13 and C24 (QUOTA, no retry), C17 (sign-in in a PTY), section 6
+35   +     (fail closed), mutations M01 to M04, M27, M31, M61, M68; the O2 captures of 2026-10-15
+36   +     (``.cache/brain-design/captures/{claude,agy}``, CAPTURED); code.claude.com/docs/en/errors
+37   +     (DOC, the texts of ``brain_specs.CLAUDE_ERROR_TEXTS``).
+38   + Filled in: the early brain (brain plan task B5, 2026-10-15), Stage A.
+39   +
+40   + Pure L0: no I/O, no clock read (the caller passes ``now_utc``), no process.
+41   + """
+42   +
+43   + import json
+44   + import re
+45   + from collections.abc import Callable, Iterable, Mapping, Sequence
+46   + from dataclasses import dataclass, field
+47   + from datetime import UTC, datetime, timedelta
+48   + from decimal import Decimal
+49   + from enum import StrEnum
+50   + from types import MappingProxyType
+51   + from typing import Final, NamedTuple
+52   + from urllib.parse import urlsplit
+53   +
+54   + from trader_domain.brain_catalog import ProviderId, VendorPlan
+55   + from trader_domain.brain_specs import (
+56   +     ErrorText,
+57   +     LoginKind,
+58   +     OutputKind,
+59   +     ProviderSpec,
+60   +     StatusParser,
+61   +     spec_of,
+62   + )
+63   + from trader_domain.brain_wire import (
+64   +     MAX_OUTPUT_JSON_BYTES,
+65   +     MAX_URL_CHARS,
+66   +     BrainReason,
+67   +     CallUsage,
+68   + )
+69   + from trader_domain.canonical_json import MAX_NESTING, nesting_depth
+70   + from trader_domain.exchange_models import to_decimal
+71   +
+72   + MAX_STDOUT_CHARS: Final = 4 * 1024 * 1024
+73   + """Brain plan 5.2: stdout is capped at 4 MiB; a longer text is OUTPUT_TOO_LARGE."""
+74   + MAX_FAILURE_TEXT_CHARS: Final = 2000
+75   + """Engineering bound, no document id: the failure text kept for the anchored table."""
+76   + MAX_NAME_CHARS: Final = 64
+77   + """Engineering bound, no document id: a tool, server or model name as it is kept."""
+78   + MAX_RESET_HORIZON: Final = timedelta(days=8)
+79   + """Engineering bound, no document id: the longest vendor window is one week, so a reset more than
+80   + 8 days ahead is a misreading and is treated as unknown."""
+81   + QUOTA_BACKOFF_FIRST_S: Final = 1800
+82   + QUOTA_BACKOFF_MAX_S: Final = 21_600
+83   + """Brain plan B5: without a reset time the caller backs off from 30 minutes, doubling to 6 hours."""
+84   + MAX_INT64: Final = 2**63 - 1
+85   + NS_PER_SECOND: Final = 1_000_000_000
+86   +
+87   + _HORIZON_S: Final = int(MAX_RESET_HORIZON.total_seconds())
+88   + _EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
+89   + _ONE_MICROSECOND: Final = timedelta(microseconds=1)
+90   + _NS_PER_MICROSECOND: Final = 1000
+91   + _AUTHENTICATION_FAILED: Final = "authentication_failed"
+92   + _OVERLOADED_STATUS: Final = 529
+93   + _RATE_LIMIT_REJECTED: Final = "rejected"
+94   + _SUCCESS_SUBTYPE: Final = "success"
+95   + _AGY_SUCCESS: Final = "SUCCESS"
+96   + _MAX_TURNS_SUBTYPE: Final = "error_max_turns"
+97   + _NO_KEY_SOURCE: Final = "none"
+98   + _SYNTHETIC_MODEL: Final = "<synthetic>"
+99   + _NOT_OBJECT: Final = "not_object"
+100  + _TOO_LARGE: Final = "too_large"
+101  + _HTTPS: Final = "https"
+102  + _HTTPS_PORT: Final = 443
+103  + _KILL_SIGNALS: Final = frozenset({1, 2, 9, 15})
+104  + """SIGHUP, SIGINT, SIGKILL, SIGTERM: someone stopped the process (no crash)."""
+105  + _TIMEOUT_EXITS: Final = frozenset({124, 137, 143})
+106  + """timeout(1), 128 + SIGKILL, 128 + SIGTERM: the process was stopped from outside."""
+107  + _SPAWN_EXITS: Final = frozenset({126, 127})
+108  + """POSIX shells and env(1): the program could not be executed or was not found."""
+109  + _AM_PM_HOURS: Final = 12
+110  + _LAST_HOUR: Final = 23
+111  + _LAST_MINUTE: Final = 59
+112  + _DAYS_PER_WEEK: Final = 7
+113  +
+114  + # --- terminal text --------------------------------------------------------------------------------
+115  +
+116  + _OSC: Final = r"(?:\x1b\]|\x9d)(?P<osc>[^\x07\x1b\x9c]*)(?:\x07|\x1b\\|\x9c)"
+117  + _STRING_SEQUENCE: Final = r"(?:\x1b[PX^_]|[\x90\x98\x9e\x9f])[^\x1b\x9c]*(?:\x1b\\|\x9c)"
+118  + _CSI: Final = r"(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]"
+119  + _CHARSET: Final = r"\x1b[()*+\-./][ -~]"
+120  + _OTHER_ESCAPE: Final = r"\x1b[ -/]*[0-~]"
+121  + _TERMINAL: Final = re.compile(f"{_OSC}|{_STRING_SEQUENCE}|{_CSI}|{_CHARSET}|{_OTHER_ESCAPE}")
+122  + _CONTROL: Final = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+123  + _OSC_LINK: Final = "8;"
+124  + _OSC_LINK_FIELDS: Final = 3
+125  + """An OSC-8 hyperlink opens with ``8;<params>;<target>``."""
+126  +
+127  + # --- anchored texts and sign-in screens -----------------------------------------------------------
+128  +
+129  + _ERROR_PREFIX: Final = re.compile(r"(?i)^(?:(?:api\s+)?error:\s*)+")
+130  + _URL_CANDIDATE: Final = re.compile(
+131  +     r"(?i)\b(?:[a-z][a-z0-9+.-]{0,15}://|javascript:|vbscript:|data:)[^\s<>\"'`]+"
+132  + )
+133  + _URL_TRAILING: Final = ".,;:!?)]}'\""
+134  + _TOKEN_PREFIXED: Final = re.compile(
+135  +     r"\bsk-[A-Za-z0-9_-]{8,}|\beyJ[A-Za-z0-9_-]{6,}|\b(?:gh[opsu]_|github_pat_)[A-Za-z0-9_]{8,}"
+136  +     r"|\bya29\.[A-Za-z0-9._-]{8,}|\bAIza[A-Za-z0-9_-]{8,}|\bxai-[A-Za-z0-9_-]{8,}"
+137  + )
+138  + _LONG_RUN: Final = re.compile(r"[A-Za-z0-9+/_=-]{40,}")
+139  + _DIGIT: Final = re.compile(r"[0-9]")
+140  + _LOWER: Final = re.compile(r"[a-z]")
+141  + _UPPER: Final = re.compile(r"[A-Z]")
+142  + _PASSWORD_PROMPT: Final = re.compile(
+143  +     r"(?i)\b(?:password|passphrase)\b"
+144  +     "|كلمة المرور"
+145  +     "|كلمة السر"
+146  + )
+147  + """English "password" or "passphrase", or the Arabic words for a password (brain plan B6)."""
+148  + _CODE_CHARS: Final = re.compile(r"[^A-Za-z0-9_.:-]")
+149  + _CODE_START: Final = re.compile(r"^[^A-Za-z0-9]+")
+150  +
+151  + # --- reset times ----------------------------------------------------------------------------------
+152  +
+153  + _RESET_CLAUSE: Final = re.compile(r"(?i)\bresets?\b(?:\s+at)?\s+(?P<when>[^\n·|]{1,80})")
+154  + _IN_DELTA: Final = re.compile(
+155  +     r"(?i)in\s+(?:(?P<h>\d{1,3})\s*h(?:ours?|rs?)?)?\s*(?:(?P<m>\d{1,4})\s*m(?:in(?:ute)?s?)?)?"
+156  + )
+157  + _CLOCK_TIME: Final = re.compile(
+158  +     r"(?i)(?:(?P<wd>mon|tue|wed|thu|fri|sat|sun)[a-z]{0,6}\.?,?\s+)?"
+159  +     r"(?:(?P<mon>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]{0,6}\.?\s+"
+160  +     r"(?P<day>\d{1,2})(?:st|nd|rd|th)?,?\s+(?:at\s+)?)?"
+161  +     r"(?P<hh>\d{1,2})(?::(?P<mm>\d{2}))?\s*(?P<ampm>[ap]\.?m\.?)?"
+162  +     r"(?:\s*\((?P<tz>[^)]{1,40})\)|\s+(?P<tz2>utc|gmt|z))?"
+163  + )
+164  + _UTC_NAMES: Final = frozenset({"utc", "etc/utc", "gmt", "etc/gmt", "z", "utc+0", "utc+00:00"})
+165  + _WEEKDAYS: Final = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+166  + _MONTHS: Final = (
+167  +     "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+168  + )  # fmt: skip
+169  +
+170  + # --- Claude auth status ---------------------------------------------------------------------------
+171  +
+172  + ACCEPTED_AUTH_METHODS: Final = frozenset({"claude.ai"})
+173  + """Brain plan B5: only the claude.ai subscription sign-in is accepted (C17)."""
+174  + REFUSED_AUTH_METHODS: Final = frozenset({"api_key", "api_key_helper", "oauth_token", "third_party"})
+175  + """Brain plan B5, named for the reader; every method outside ``ACCEPTED_AUTH_METHODS`` is refused
+176  + (an unknown one included)."""
+177  + _FIRST_PARTY: Final = "firstParty"
+178  + _CLAUDE_PLANS: Final[Mapping[str, VendorPlan]] = MappingProxyType(
+179  +     {
+180  +         "free": VendorPlan.CLAUDE_FREE,
+181  +         "pro": VendorPlan.CLAUDE_PRO,
+182  +         "max": VendorPlan.CLAUDE_MAX,
+183  +         "team": VendorPlan.CLAUDE_TEAM,
+184  +         "enterprise": VendorPlan.CLAUDE_ENTERPRISE,
+185  +     }
+186  + )
+187  +
+188  +
+189  + # --- strict JSON ----------------------------------------------------------------------------------
+190  +
+191  +
+192  + class ParseFault(StrEnum):
+193  +     """Why a CLI's standard output could not be read as its provider's format."""
+194  +
+195  +     EMPTY = "EMPTY"
+196  +     TOO_LARGE = "TOO_LARGE"
+197  +     NOT_JSON = "NOT_JSON"
+198  +     TOO_DEEP = "TOO_DEEP"
+199  +     NOT_OBJECT = "NOT_OBJECT"
+200  +     BAD_EVENT = "BAD_EVENT"
+201  +     NO_FINAL = "NO_FINAL"
+202  +     TWO_FINALS = "TWO_FINALS"
+203  +
+204  +
+205  + class _StrictJsonError(ValueError):
+206  +     def __init__(self, fault: ParseFault) -> None:
+207  +         super().__init__(fault.value)
+208  +         self.fault = fault
+209  +
+210  +
+211  + def _refuse_constant(text: str) -> object:
+212  +     del text
+213  +     raise _StrictJsonError(ParseFault.NOT_JSON)
+214  +
+215  +
+216  + def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+217  +     result = dict(pairs)
+218  +     if len(result) != len(pairs):
+219  +         raise _StrictJsonError(ParseFault.NOT_JSON)
+220  +     return result
+221  +
+222  +
+223  + def _decoder() -> json.JSONDecoder:
+224  +     return json.JSONDecoder(
+225  +         parse_float=Decimal, parse_constant=_refuse_constant, object_pairs_hook=_unique_pairs
+226  +     )
+227  +
+228  +
+229  + def _first_object(text: str) -> tuple[dict[str, object], str]:
+230  +     """The first strict JSON object of ``text`` and the text after it.
+231  +
+232  +     Strict: fractions are ``Decimal``, ``NaN`` and ``Infinity`` and a duplicate key are refused,
+233  +     and nesting deeper than ``MAX_NESTING`` is refused before the (recursive) parser runs.
+234  +     """
+235  +     if nesting_depth(text) > MAX_NESTING:
+236  +         raise _StrictJsonError(ParseFault.TOO_DEEP)
+237  +     try:
+238  +         value, end = _decoder().raw_decode(text)
+239  +     except _StrictJsonError:
+240  +         raise
+241  +     except (ValueError, RecursionError):
+242  +         raise _StrictJsonError(ParseFault.NOT_JSON) from None
+243  +     if not isinstance(value, dict):
+244  +         raise _StrictJsonError(ParseFault.NOT_OBJECT)
+245  +     return value, text[end:]
+246  +
+247  +
+248  + def _strict_object(text: str) -> dict[str, object]:
+249  +     """``text`` as exactly one strict JSON object (white space around it allowed)."""
+250  +     value, rest = _first_object(text.strip())
+251  +     if rest.strip():
+252  +         raise _StrictJsonError(ParseFault.NOT_JSON)
+253  +     return value
+254  +
+255  +
+256  + def _json_text(value: object) -> str:
+257  +     """Compact ASCII JSON of a strictly parsed value, keeping key order and number text."""
+258  +     if isinstance(value, dict):
+259  +         items = (f"{json.dumps(key)}:{_json_text(item)}" for key, item in value.items())
+260  +         return "{" + ",".join(items) + "}"
+261  +     if isinstance(value, list):
+262  +         return "[" + ",".join(_json_text(item) for item in value) + "]"
+263  +     if isinstance(value, bool | str) or value is None:
+264  +         return json.dumps(value, ensure_ascii=True)
+265  +     if isinstance(value, int | Decimal):
+266  +         return str(value)
+267  +     raise TypeError(f"no JSON text for {type(value).__name__}")
+268  +
+269  +
+270  + def _text(obj: Mapping[str, object], key: str) -> str | None:
+271  +     value = obj.get(key)
+272  +     return value if isinstance(value, str) else None
+273  +
+274  +
+275  + def _count(obj: Mapping[str, object], key: str) -> int | None:
+276  +     value = obj.get(key)
+277  +     if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_INT64:
+278  +         return None
+279  +     return value
+280  +
+281  +
+282  + def _flag(obj: Mapping[str, object], key: str) -> bool | None:
+283  +     value = obj.get(key)
+284  +     return value if isinstance(value, bool) else None
+285  +
+286  +
+287  + def _mapping(obj: Mapping[str, object], key: str) -> dict[str, object] | None:
+288  +     value = obj.get(key)
+289  +     return value if isinstance(value, dict) else None
+290  +
+291  +
+292  + def _items(obj: Mapping[str, object], key: str) -> list[object] | None:
+293  +     value = obj.get(key)
+294  +     return value if isinstance(value, list) else None
+295  +
+296  +
+297  + def _name(value: object) -> str:
+298  +     """A name as it is kept: text cut to ``MAX_NAME_CHARS``; anything else is ``?``."""
+299  +     return value[:MAX_NAME_CHARS] if isinstance(value, str) and value else "?"
+300  +
+301  +
+302  + def _cost(value: object) -> Decimal | None:
+303  +     """A CLI's cost estimate in USD, or ``None`` (a redacted, negative or odd value)."""
+304  +     if isinstance(value, bool) or not isinstance(value, int | Decimal):
+305  +         return None
+306  +     try:
+307  +         amount = to_decimal(value)
+308  +     except ValueError:
+309  +         return None
+310  +     return amount if amount >= 0 else None
+311  +
+312  +
+313  + def code_of(*parts: str) -> str:
+314  +     """A detail code for ``BrainCallResult.detail_code``: the parts joined by ``:``, restricted to
+315  +     letters, digits, ``_ . : -``, starting with a letter or digit, at most 64 characters."""
+316  +     text = _CODE_START.sub("", _CODE_CHARS.sub("_", ":".join(parts)))
+317  +     return (text or "unknown")[:MAX_NAME_CHARS]
+318  +
+319  +
+320  + # --- the parse of one call's output ---------------------------------------------------------------
+321  +
+322  +
+323  + @dataclass(frozen=True, slots=True)
+324  + class StreamParse:
+325  +     """What one call's standard output said (Claude's events or agy's envelope).
+326  +
+327  +     ``structured_output_json`` is the ONLY answer text: the compact JSON of ``structured_output``
+328  +     (number text and key order kept, ASCII). ``failure_text`` (the result or error text of a
+329  +     final event that is not a success) feeds the anchored table only and is never parsed.
+330  +     ``init_unreported`` names, in order, each lockdown field (``tools``, ``mcp_servers``) that an
+331  +     init event left out or gave as something other than a list: the lockdown is then unproven, and
+332  +     an unproven lockdown is a breach (``lockdown_fault``; UNKNOWN is never PASS).
+333  +     """
+334  +
+335  +     provider: ProviderId
+336  +     fault: ParseFault | None
+337  +     fault_line: int | None
+338  +     finals: int
+339  +     final_ok: bool
+340  +     final_subtype: str | None
+341  +     failure_text: str | None
+342  +     structured_output_json: str | None
+343  +     structured_fault: str | None
+344  +     init_seen: bool
+345  +     init_unreported: tuple[str, ...]
+346  +     tools: tuple[str, ...]
+347  +     mcp_servers: tuple[str, ...]
+348  +     tool_uses: tuple[str, ...]
+349  +     denied_actions: tuple[str, ...]
+350  +     api_key_source: str | None
+351  +     auth_error: str | None
+352  +     cli_version: str | None
+353  +     model_reported: str | None
+354  +     rate_limit_status: str | None
+355  +     rate_limit_resets_at_s: int | None
+356  +     api_error_statuses: tuple[int, ...]
+357  +     num_turns: int | None
+358  +     usage: CallUsage
+359  +
+360  +
+361  + _NO_USAGE: Final = CallUsage(
+362  +     input_tokens=None,
+363  +     cached_input_tokens=None,
+364  +     output_tokens=None,
+365  +     reasoning_tokens=None,
+366  +     cost_usd_estimate=None,
+367  + )
+368  +
+369  +
+370  + @dataclass(slots=True)
+371  + class _Reading:
+372  +     """The parse being built (local to one parser call)."""
+373  +
+374  +     provider: ProviderId
+375  +     fault: ParseFault | None = None
+376  +     fault_line: int | None = None
+377  +     finals: int = 0
+378  +     final_ok: bool = False
+379  +     final_subtype: str | None = None
+380  +     failure_text: str | None = None
+381  +     structured_output_json: str | None = None
+382  +     structured_fault: str | None = None
+383  +     init_seen: bool = False
+384  +     init_unreported: list[str] = field(default_factory=list)
+385  +     tools: list[str] = field(default_factory=list)
+386  +     mcp_servers: list[str] = field(default_factory=list)
+387  +     tool_uses: list[str] = field(default_factory=list)
+388  +     denied_actions: list[str] = field(default_factory=list)
+389  +     api_key_source: str | None = None
+390  +     auth_error: str | None = None
+391  +     cli_version: str | None = None
+392  +     model_reported: str | None = None
+393  +     rate_limit_status: str | None = None
+394  +     rate_limit_resets_at_s: int | None = None
+395  +     api_error_statuses: list[int] = field(default_factory=list)
+396  +     num_turns: int | None = None
+397  +     usage: CallUsage = _NO_USAGE
+398  +
+399  +     def refuse(self, fault: ParseFault, line: int | None) -> None:
+400  +         if self.fault is None:
+401  +             self.fault = fault
+402  +             self.fault_line = line
+403  +
+404  +     def frozen(self) -> StreamParse:
+405  +         return StreamParse(
+406  +             provider=self.provider,
+407  +             fault=self.fault,
+408  +             fault_line=self.fault_line,
+409  +             finals=self.finals,
+410  +             final_ok=self.final_ok,
+411  +             final_subtype=self.final_subtype,
+412  +             failure_text=self.failure_text,
+413  +             structured_output_json=self.structured_output_json,
+414  +             structured_fault=self.structured_fault,
+415  +             init_seen=self.init_seen,
+416  +             init_unreported=tuple(self.init_unreported),
+417  +             tools=tuple(self.tools),
+418  +             mcp_servers=tuple(self.mcp_servers),
+419  +             tool_uses=tuple(self.tool_uses),
+420  +             denied_actions=tuple(self.denied_actions),
+421  +             api_key_source=self.api_key_source,
+422  +             auth_error=self.auth_error,
+423  +             cli_version=self.cli_version,
+424  +             model_reported=self.model_reported,
+425  +             rate_limit_status=self.rate_limit_status,
+426  +             rate_limit_resets_at_s=self.rate_limit_resets_at_s,
+427  +             api_error_statuses=tuple(self.api_error_statuses),
+428  +             num_turns=self.num_turns,
+429  +             usage=self.usage,
+430  +         )
+431  +
+432  +
+433  + def _failure_text(*parts: str | None) -> str | None:
+434  +     text = "\n".join(part for part in parts if part)
+435  +     return strip_terminal(text)[:MAX_FAILURE_TEXT_CHARS] if text else None
+436  +
+437  +
+438  + def _take_structured(reading: _Reading, final: Mapping[str, object]) -> None:
+439  +     """``structured_output`` of a final event: the one place an answer is read."""
+440  +     if "structured_output" not in final:
+441  +         return
+442  +     structured = final["structured_output"]
+443  +     if not isinstance(structured, dict):
+444  +         reading.structured_fault = _NOT_OBJECT
+445  +         return
+446  +     text = _json_text(structured)
+447  +     if len(text) > MAX_OUTPUT_JSON_BYTES:
+448  +         reading.structured_fault = _TOO_LARGE
+449  +         return
+450  +     reading.structured_output_json = text
+451  +
+452  +
+453  + # --- Claude stream-json ---------------------------------------------------------------------------
+454  +
+455  +
+456  + def _claude_usage(final: Mapping[str, object]) -> CallUsage:
+457  +     """Tokens of the call: input counts fresh, cache-written and cache-read input together."""
+458  +     usage = _mapping(final, "usage") or {}
+459  +     details = _mapping(usage, "output_tokens_details") or {}
+460  +     fresh = _count(usage, "input_tokens")
+461  +     written = _count(usage, "cache_creation_input_tokens") or 0
+462  +     cached = _count(usage, "cache_read_input_tokens")
+463  +     total = None if fresh is None else min(fresh + written + (cached or 0), MAX_INT64)
+464  +     return CallUsage(
+465  +         input_tokens=total,
+466  +         cached_input_tokens=cached,
+467  +         output_tokens=_count(usage, "output_tokens"),
+468  +         reasoning_tokens=_count(details, "thinking_tokens"),
+469  +         cost_usd_estimate=_cost(final.get("total_cost_usd")),
+470  +     )
+471  +
+472  +
+473  + def _on_init(reading: _Reading, event: Mapping[str, object]) -> None:
+474  +     """The init event: the lockdown proof (brain plan 5.2: it must report ``tools`` and
+475  +     ``mcp_servers``, both lists). A field left out or of another type is recorded as unreported,
+476  +     never read as an empty list; every entry of a list counts, a nameless one as ``?``."""
+477  +     reading.init_seen = True
+478  +     tools = _items(event, "tools")
+479  +     servers = _items(event, "mcp_servers")
+480  +     fields = (("tools", tools), ("mcp_servers", servers))
+481  +     reading.init_unreported.extend(key for key, items in fields if items is None)
+482  +     reading.tools.extend(_name(tool) for tool in tools or [])
+483  +     for server in servers or []:
+484  +         named = _text(server, "name") if isinstance(server, dict) else server
+485  +         reading.mcp_servers.append(_name(named))
+486  +     reading.api_key_source = _text(event, "apiKeySource")
+487  +     reading.cli_version = _text(event, "claude_code_version")
+488  +     model = _text(event, "model")
+489  +     if model:
+490  +         reading.model_reported = _name(model)
+491  +
+492  +
+493  + def _on_system(reading: _Reading, event: Mapping[str, object]) -> None:
+494  +     subtype = _text(event, "subtype")
+495  +     if subtype == "init":
+496  +         _on_init(reading, event)
+497  +     elif subtype == "api_retry":
+498  +         status = _count(event, "error_status")
+499  +         if status is not None:
+500  +             reading.api_error_statuses.append(status)
+501  +
+502  +
+503  + def _on_assistant(reading: _Reading, event: Mapping[str, object]) -> None:
+504  +     error = _text(event, "error")
+505  +     if error:
+506  +         reading.auth_error = _name(error)
+507  +     message = _mapping(event, "message") or {}
+508  +     model = _text(message, "model")
+509  +     if model and model != _SYNTHETIC_MODEL and reading.model_reported is None:
+510  +         reading.model_reported = _name(model)
+511  +     for block in _items(message, "content") or []:
+512  +         if isinstance(block, dict) and (_text(block, "type") or "").endswith("tool_use"):
+513  +             reading.tool_uses.append(_name(block.get("name")))
+514  +
+515  +
+516  + def _on_rate_limit(reading: _Reading, event: Mapping[str, object]) -> None:
+517  +     info = _mapping(event, "rate_limit_info") or {}
+518  +     reading.rate_limit_status = _text(info, "status")
+519  +     reading.rate_limit_resets_at_s = _count(info, "resetsAt")
+520  +
+521  +
+522  + def _on_result(reading: _Reading, event: Mapping[str, object], line: int) -> None:
+523  +     reading.finals += 1
+524  +     if reading.finals > 1:
+525  +         reading.refuse(ParseFault.TWO_FINALS, line)
+526  +         return
+527  +     subtype = _text(event, "subtype")
+528  +     is_error = _flag(event, "is_error")
+529  +     reading.final_subtype = subtype
+530  +     reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE
+531  +     errors = [item for item in _items(event, "errors") or [] if isinstance(item, str)]
+532  +     if not reading.final_ok:
+533  +         reading.failure_text = _failure_text(_text(event, "result"), *errors)
+534  +     _take_structured(reading, event)
+535  +     status = _count(event, "api_error_status")
+536  +     if status is not None:
+537  +         reading.api_error_statuses.append(status)
+538  +     reading.num_turns = _count(event, "num_turns")
+539  +     reading.usage = _claude_usage(event)
+540  +     models = _mapping(event, "modelUsage") or {}
+541  +     if reading.model_reported is None and models:
+542  +         reading.model_reported = _name(next(iter(models)))
+543  +
+544  +
+545  + def _on_claude_event(reading: _Reading, event: Mapping[str, object], line: int) -> None:
+546  +     kind = event.get("type")
+547  +     if not isinstance(kind, str):
+548  +         reading.refuse(ParseFault.BAD_EVENT, line)
+549  +     elif kind == "system":
+550  +         _on_system(reading, event)
+551  +     elif kind == "assistant":
+552  +         _on_assistant(reading, event)
+553  +     elif kind == "rate_limit_event":
+554  +         _on_rate_limit(reading, event)
+555  +     elif kind == "result":
+556  +         _on_result(reading, event, line)
+557  +
+558  +
+559  + def parse_claude_stream(lines: Iterable[str]) -> StreamParse:
+560  +     """Read Claude Code's ``--output-format stream-json`` (one JSON event per line).
+561  +
+562  +     The first fault stops the reading: a line that is not one strict JSON object, an event
+563  +     without a text ``type``, a second ``result`` event, more than ``MAX_STDOUT_CHARS``, or no
+564  +     ``result`` at all. Unknown event types are skipped (the stream grows new kinds).
+565  +     """
+566  +     reading = _Reading(ProviderId.CLAUDE_CLI)
+567  +     size = 0
+568  +     seen = False
+569  +     for number, raw in enumerate(lines, start=1):
+570  +         size += len(raw) + 1
+571  +         if size > MAX_STDOUT_CHARS:
+572  +             reading.refuse(ParseFault.TOO_LARGE, number)
+573  +             break
+574  +         line = raw.strip()
+575  +         if not line:
+576  +             continue
+577  +         seen = True
+578  +         try:
+579  +             event = _strict_object(line)
+580  +         except _StrictJsonError as error:
+581  +             reading.refuse(error.fault, number)
+582  +             break
+583  +         _on_claude_event(reading, event, number)
+584  +         if reading.fault is not None:
+585  +             break
+586  +     if not seen:
+587  +         reading.refuse(ParseFault.EMPTY, None)
+588  +     elif reading.finals == 0:
+589  +         reading.refuse(ParseFault.NO_FINAL, None)
+590  +     return reading.frozen()
+591  +
+592  +
+593  + # --- agy JSON envelope ----------------------------------------------------------------------------
+594  +
+595  +
+596  + def _agy_usage(envelope: Mapping[str, object]) -> CallUsage:
+597  +     usage = _mapping(envelope, "usage") or {}
+598  +     return CallUsage(
+599  +         input_tokens=_count(usage, "input_tokens"),
+600  +         cached_input_tokens=_count(usage, "cache_read_tokens"),
+601  +         output_tokens=_count(usage, "output_tokens"),
+602  +         reasoning_tokens=_count(usage, "thinking_tokens"),
+603  +         cost_usd_estimate=None,
+604  +     )
+605  +
+606  +
+607  + def _agy_rest_fault(rest: str) -> ParseFault:
+608  +     """A second envelope after the first is TWO_FINALS; any other trailing text is NOT_JSON."""
+609  +     try:
+610  +         _first_object(rest)
+611  +     except _StrictJsonError:
+612  +         return ParseFault.NOT_JSON
+613  +     return ParseFault.TWO_FINALS
+614  +
+615  +
+616  + def _on_agy_envelope(reading: _Reading, envelope: Mapping[str, object]) -> None:
+617  +     status = _text(envelope, "status")
+618  +     if status is None:
+619  +         reading.refuse(ParseFault.BAD_EVENT, 1)
+620  +         return
+621  +     reading.finals = 1
+622  +     reading.final_subtype = status
+623  +     reading.final_ok = status == _AGY_SUCCESS
+624  +     if not reading.final_ok:
+625  +         reading.failure_text = _failure_text(_text(envelope, "error"))
+626  +     _take_structured(reading, envelope)
+627  +     for denied in _items(envelope, "denied_actions") or []:
+628  +         action = _text(denied, "action") if isinstance(denied, dict) else denied
+629  +         reading.denied_actions.append(_name(action))
+630  +     reading.num_turns = _count(envelope, "num_turns")
+631  +     reading.usage = _agy_usage(envelope)
+632  +
+633  +
+634  + def parse_agy_envelope(text: str) -> StreamParse:
+635  +     """Read agy's ``--output-format json``: exactly one strict JSON object with a ``status``.
+636  +
+637  +     The ``response`` text is never read for an answer: O2 s02 shows agy answering a schema it was
+638  +     given with ``status`` SUCCESS and a schema-violating object in ``response`` (agy does not
+639  +     enforce the schema; core's validator does, on ``structured_output`` only). The
+640  +     ``denied_actions`` agy reports (tool requests its strict permission mode refused) are kept.
+641  +     """
+642  +     reading = _Reading(ProviderId.AGY_CLI)
+643  +     body = text.strip()
+644  +     if not body:
+645  +         reading.refuse(ParseFault.EMPTY, None)
+646  +     elif len(text) > MAX_STDOUT_CHARS:
+647  +         reading.refuse(ParseFault.TOO_LARGE, None)
+648  +     else:
+649  +         try:
+650  +             envelope, rest = _first_object(body)
+651  +         except _StrictJsonError as error:
+652  +             reading.refuse(error.fault, 1)
+653  +         else:
+654  +             if rest.strip():
+655  +                 reading.refuse(_agy_rest_fault(rest.strip()), None)
+656  +             else:
+657  +                 _on_agy_envelope(reading, envelope)
+658  +     return reading.frozen()
+659  +
+660  +
+661  + def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
+662  +     """The parse of one call's standard output, by the provider's ``output_kind``.
+663  +
+664  +     Raises:
+665  +         ValueError: the provider has no spec.
+666  +     """
+667  +     spec = spec_of(provider)
+668  +     if spec.output_kind is OutputKind.CLAUDE_STREAM_JSON:
+669  +         return parse_claude_stream(text.splitlines())
+670  +     return parse_agy_envelope(text)
+671  +
+672  +
+673  + def lockdown_fault(spec: ProviderSpec, parse: StreamParse) -> str | None:
+674  +     """The detail code of a lockdown breach, or ``None`` (brain plan 5.2).
+675  +
+676  +     An init event that does not report ``tools`` and ``mcp_servers`` as lists (the lockdown is
+677  +     unproven, and UNKNOWN is never PASS: ``init_unreported:<field>``), a tool the init event
+678  +     lists, an MCP server, or a tool the model called, outside the spec's ``lockdown_tools``
+679  +     (Claude: StructuredOutput only, O2 s01), is a breach.
+680  +     """
+681  +     if parse.init_unreported:
+682  +         return code_of("init_unreported", parse.init_unreported[0])
+683  +     extra_tools = [tool for tool in parse.tools if tool not in spec.lockdown_tools]
+684  +     if extra_tools:
+685  +         return code_of("init_tool", extra_tools[0])
+686  +     if parse.mcp_servers:
+687  +         return code_of("mcp_server", parse.mcp_servers[0])
+688  +     used = [tool for tool in parse.tool_uses if tool not in spec.lockdown_tools]
+689  +     return code_of("tool_use", used[0]) if used else None
+690  +
+691  +
+692  + # --- status and version ---------------------------------------------------------------------------
+693  +
+694  +
+695  + @dataclass(frozen=True, slots=True)
+696  + class AuthStatus:
+697  +     """What a status probe found; ``None`` is UNKNOWN, and UNKNOWN is never a pass."""
+698  +
+699  +     signed_in: bool | None
+700  +     auth_method: str | None
+701  +     api_provider: str | None
+702  +     plan: VendorPlan | None
+703  +     reason: BrainReason | None
+704  +
+705  +
+706  + _UNKNOWN_STATUS: Final = AuthStatus(
+707  +     signed_in=None, auth_method=None, api_provider=None, plan=None, reason=None
+708  + )
+709  +
+710  +
+711  + def _auth_reason(
+712  +     *, logged_in: bool | None, method: str | None, api: str | None
+713  + ) -> BrainReason | None:
+714  +     if logged_in is None:
+715  +         return BrainReason.CLI_ERROR
+716  +     if api is not None and api != _FIRST_PARTY:
+717  +         return BrainReason.AUTH_METHOD_REFUSED
+718  +     if not logged_in:
+719  +         return BrainReason.NOT_SIGNED_IN
+720  +     return None if method in ACCEPTED_AUTH_METHODS else BrainReason.AUTH_METHOD_REFUSED
+721  +
+722  +
+723  + def parse_claude_auth_status(text: str) -> AuthStatus:
+724  +     """Read ``claude auth status`` (JSON; O2 CAPTURED signed in and signed out).
+725  +
+726  +     Signed in through ``claude.ai`` with the first-party API: no reason. Signed out
+727  +     (``loggedIn`` false): NOT_SIGNED_IN. Any other method or a third-party API provider:
+728  +     AUTH_METHOD_REFUSED. Text that is not that JSON: CLI_ERROR. E-mail, organisation and account
+729  +     names are never read.
+730  +     """
+731  +     try:
+732  +         status = _strict_object(strip_terminal(text))
+733  +     except _StrictJsonError:
+734  +         return AuthStatus(
+735  +             signed_in=None,
+736  +             auth_method=None,
+737  +             api_provider=None,
+738  +             plan=None,
+739  +             reason=BrainReason.CLI_ERROR,
+740  +         )
+741  +     logged_in = _flag(status, "loggedIn")
+742  +     method = _text(status, "authMethod")
+743  +     api = _text(status, "apiProvider")
+744  +     plan = _CLAUDE_PLANS.get((_text(status, "subscriptionType") or "").lower())
+745  +     return AuthStatus(
+746  +         signed_in=logged_in,
+747  +         auth_method=None if method is None else code_of(method),
+748  +         api_provider=None if api is None else code_of(api),
+749  +         plan=plan if logged_in else None,
+750  +         reason=_auth_reason(logged_in=logged_in, method=method, api=api),
+751  +     )
+752  +
+753  +
+754  + def parse_status(provider: ProviderId, text: str) -> AuthStatus:
+755  +     """The status probe of ``provider``; a provider without a status command is UNKNOWN.
+756  +
+757  +     Raises:
+758  +         ValueError: the provider has no spec.
+759  +     """
+760  +     spec = spec_of(provider)
+761  +     if spec.status_parser is StatusParser.CLAUDE_AUTH_STATUS_JSON:
+762  +         return parse_claude_auth_status(text)
+763  +     return _UNKNOWN_STATUS
+764  +
+765  +
+766  + def version_of(spec: ProviderSpec, text: str) -> str | None:
+767  +     """The version a CLI's ``--version`` printed, or ``None`` when the text is not that form."""
+768  +     match = re.fullmatch(spec.version_regex, strip_terminal(text).strip())
+769  +     return None if match is None else match[1]
+770  +
+771  +
+772  + def version_reason(spec: ProviderSpec, text: str) -> BrainReason | None:
+773  +     """``None`` for the pinned version, VERSION_MISMATCH for another, CLI_ERROR for no version."""
+774  +     version = version_of(spec, text)
+775  +     if version is None:
+776  +         return BrainReason.CLI_ERROR
+777  +     return None if version == spec.version_pin else BrainReason.VERSION_MISMATCH
+778  +
+779  +
+780  + def _anchored_lines(text: str) -> list[str]:
+781  +     return [_ERROR_PREFIX.sub("", line.strip()) for line in strip_terminal(text).splitlines()]
+782  +
+783  +
+784  + def live_stop_reason(spec: ProviderSpec, stderr_text: str) -> BrainReason | None:
+785  +     """NOT_SIGNED_IN as soon as the CLI's standard error shows its sign-in prompt during a call.
+786  +
+787  +     O2 agy s10: a signed-out agy prints the prompt and then waits for its own timeout; the runner
+788  +     reads standard error as it arrives and stops the call at once (task B6).
+789  +     """
+790  +     for line in _anchored_lines(stderr_text):
+791  +         if any(re.match(pattern, line) for pattern in spec.sign_in_prompts):
+792  +             return BrainReason.NOT_SIGNED_IN
+793  +     return None
+794  +
+795  +
+796  + # --- classification -------------------------------------------------------------------------------
+797  +
+798  +
+799  + class RunnerStop(StrEnum):
+800  +     """Why the RUNNER ended a call itself; only the runner knows, so it tells ``classify``."""
+801  +
+802  +     TIMEOUT = "TIMEOUT"
+803  +     """The outer deadline passed (SIGTERM to the group, SIGKILL 5 s later)."""
+804  +     CANCELLED = "CANCELLED"
+805  +     """Core sent ``call.cancel``."""
+806  +     RSS_LIMIT = "RSS_LIMIT"
+807  +     """The process group went over the memory cap."""
+808  +     OUTPUT_LIMIT = "OUTPUT_LIMIT"
+809  +     """Standard output or standard error went over its cap."""
+810  +     SIGN_IN_PROMPT = "SIGN_IN_PROMPT"
+811  +     """``live_stop_reason`` saw the sign-in prompt."""
+812  +     SPAWN_ERROR = "SPAWN_ERROR"
+813  +     """The process could not be started at all."""
+814  +
+815  +
+816  + _DECISIVE_STOPS: Final[Mapping[RunnerStop, BrainReason]] = MappingProxyType(
+817  +     {
+818  +         RunnerStop.CANCELLED: BrainReason.CANCELLED,
+819  +         RunnerStop.RSS_LIMIT: BrainReason.RESOURCE_LIMIT,
+820  +         RunnerStop.OUTPUT_LIMIT: BrainReason.OUTPUT_TOO_LARGE,
+821  +         RunnerStop.SPAWN_ERROR: BrainReason.SPAWN_FAILED,
+822  +     }
+823  + )
+824  + _LATE_STOPS: Final[Mapping[RunnerStop, BrainReason]] = MappingProxyType(
+825  +     {
+826  +         RunnerStop.TIMEOUT: BrainReason.TIMEOUT,
+827  +         RunnerStop.SIGN_IN_PROMPT: BrainReason.NOT_SIGNED_IN,
+828  +     }
+829  + )
+830  +
+831  +
+832  + class Classification(NamedTuple):
+833  +     """How a call ended: ``reason`` ``None`` is an answer to check (OK); otherwise ABSTAIN."""
+834  +
+835  +     reason: BrainReason | None
+836  +     quota_until_utc_ns: int | None
+837  +     detail_code: str | None
+838  +
+839  +
+840  + _ANSWERED: Final = Classification(None, None, None)
+841  +
+842  +
+843  + def _abstain(reason: BrainReason, *detail: str) -> Classification:
+844  +     return Classification(reason, None, code_of(*detail))
+845  +
+846  +
+847  + def _utc_ns(moment: datetime) -> int:
+848  +     return (moment - _EPOCH) // _ONE_MICROSECOND * _NS_PER_MICROSECOND
+849  +
+850  +
+851  + def _within_horizon(moment: datetime, now_utc: datetime) -> bool:
+852  +     return now_utc < moment <= now_utc + MAX_RESET_HORIZON
+853  +
+854  +
+855  + def _identity_fault(spec: ProviderSpec, parse: StreamParse) -> Classification | None:
+856  +     """Who answered: an API key, a signed-out account or another CLI version is never an answer."""
+857  +     if parse.api_key_source is not None and parse.api_key_source != _NO_KEY_SOURCE:
+858  +         return _abstain(BrainReason.AUTH_METHOD_REFUSED, "api_key_source", parse.api_key_source)
+859  +     if parse.auth_error == _AUTHENTICATION_FAILED:
+860  +         return _abstain(BrainReason.NOT_SIGNED_IN, _AUTHENTICATION_FAILED)
+861  +     if parse.cli_version is not None and parse.cli_version != spec.version_pin:
+862  +         return _abstain(BrainReason.VERSION_MISMATCH, "version", parse.cli_version)
+863  +     return None
+864  +
+865  +
+866  + def _answered(spec: ProviderSpec, parse: StreamParse) -> bool:
+867  +     return (
+868  +         parse.fault is None
+869  +         and parse.finals == 1
+870  +         and parse.final_ok
+871  +         and parse.structured_output_json is not None
+872  +         and (parse.init_seen or not spec.lockdown_init_required)
+873  +     )
+874  +
+875  +
+876  + def _structured_failure(parse: StreamParse, now_utc: datetime) -> Classification | None:
+877  +     """The provider said why in a field: a rejected rate limit, or HTTP 529 (overloaded)."""
+878  +     if parse.rate_limit_status == _RATE_LIMIT_REJECTED:
+879  +         until = None
+880  +         resets_s = parse.rate_limit_resets_at_s
+881  +         now_s = _utc_ns(now_utc) // NS_PER_SECOND
+882  +         if resets_s is not None and now_s < resets_s <= now_s + _HORIZON_S:
+883  +             until = resets_s * NS_PER_SECOND
+884  +         return Classification(BrainReason.QUOTA_EXHAUSTED, until, "rate_limit:rejected")
+885  +     if _OVERLOADED_STATUS in parse.api_error_statuses:
+886  +         return _abstain(BrainReason.OVERLOADED, "api_status", str(_OVERLOADED_STATUS))
+887  +     return None
+888  +
+889  +
+890  + def _match_row(spec: ProviderSpec, line: str) -> tuple[int, ErrorText] | None:
+891  +     for index, row in enumerate(spec.error_texts):
+892  +         if re.match(row.pattern, line):
+893  +             return index, row
+894  +     return None
+895  +
+896  +
+897  + def _anchored(
+898  +     spec: ProviderSpec, texts: Sequence[str | None], now_utc: datetime
+899  + ) -> Classification | None:
+900  +     """The first line of the failure text, standard error, then standard output, that starts
+901  +     with a text of the provider's table."""
+902  +     for text in texts:
+903  +         for line in _anchored_lines(text or ""):
+904  +             found = _match_row(spec, line)
+905  +             if found is None:
+906  +                 continue
+907  +             index, row = found
+908  +             until = None
+909  +             if row.resets:
+910  +                 moment = parse_reset(line, now_utc)
+911  +                 until = None if moment is None else _utc_ns(moment)
+912  +             return Classification(row.reason, until, code_of(f"{spec.provider.value}.text{index}"))
+913  +     return None
+914  +
+915  +
+916  + def _output_fault(parse: StreamParse) -> Classification | None:
+917  +     """Output that holds more than one answer, or too much."""
+918  +     if parse.fault is ParseFault.TWO_FINALS:
+919  +         return _abstain(BrainReason.AMBIGUOUS_OUTPUT, "two_finals")
+920  +     if parse.fault is ParseFault.TOO_LARGE:
+921  +         return _abstain(BrainReason.OUTPUT_TOO_LARGE, "stdout")
+922  +     if parse.structured_fault == _TOO_LARGE:
+923  +         return _abstain(BrainReason.OUTPUT_TOO_LARGE, "answer")
+924  +     return None
+925  +
+926  +
+927  + def _final_fault(
+928  +     parse: StreamParse, exit_code: int | None, signal: int | None
+929  + ) -> Classification | None:
+930  +     """The one final event names the failure, or carries an answer that cannot count."""
+931  +     if parse.fault is not None or parse.finals != 1:
+932  +         return None
+933  +     if parse.final_subtype == _MAX_TURNS_SUBTYPE:
+934  +         return _abstain(BrainReason.INVALID_OUTPUT, _MAX_TURNS_SUBTYPE)
+935  +     if not parse.final_ok:
+936  +         return None
+937  +     exited_ok = exit_code == 0 and signal is None
+938  +     if parse.structured_output_json is not None:
+939  +         return _abstain(BrainReason.CLI_ERROR, "exit_with_answer" if not exited_ok else "no_init")
+940  +     if not exited_ok:
+941  +         return None
+942  +     return _abstain(BrainReason.INVALID_OUTPUT, parse.structured_fault or "no_structured_output")
+943  +
+944  +
+945  + def _exit_reason(exit_code: int, parse: StreamParse) -> BrainReason:
+946  +     if exit_code in _TIMEOUT_EXITS and parse.finals == 0:
+947  +         return BrainReason.TIMEOUT
+948  +     if exit_code in _SPAWN_EXITS:
+949  +         return BrainReason.SPAWN_FAILED
+950  +     return BrainReason.CLI_ERROR
+951  +
+952  +
+953  + def _zero_exit_detail(parse: StreamParse) -> str:
+954  +     """Exit 0 without an answer: what the output looked like."""
+955  +     if parse.fault is ParseFault.EMPTY:
+956  +         return "empty_stdout"
+957  +     if parse.fault is not None:
+958  +         return code_of("stdout", parse.fault.value)
+959  +     return "failure_result" if parse.finals else "no_answer"
+960  +
+961  +
+962  + def _process_end(exit_code: int | None, signal: int | None, parse: StreamParse) -> Classification:
+963  +     """The exit code or signal, when nothing said more."""
+964  +     if signal is not None:
+965  +         reason = BrainReason.TIMEOUT if signal in _KILL_SIGNALS else BrainReason.CLI_ERROR
+966  +         return _abstain(reason, "signal", str(signal))
+967  +     if exit_code is None:
+968  +         return _abstain(BrainReason.CLI_ERROR, "no_exit_status")
+969  +     if exit_code != 0:
+970  +         return _abstain(_exit_reason(exit_code, parse), "exit", str(exit_code))
+971  +     return _abstain(BrainReason.CLI_ERROR, _zero_exit_detail(parse))
+972  +
+973  +
+974  + def _check_now(now_utc: datetime) -> None:
+975  +     if now_utc.tzinfo is None or now_utc.utcoffset() != timedelta(0):
+976  +         raise ValueError("now_utc must be an aware datetime in UTC")
+977  +
+978  +
+979  + def classify(  # noqa: PLR0913 - the plan's six inputs plus the clock reading and the runner's stop
+980  +     provider: ProviderId,
+981  +     exit_code: int | None,
+982  +     signal: int | None,
+983  +     stdout_tail: str,
+984  +     stderr_tail: str,
+985  +     parse: StreamParse,
+986  +     *,
+987  +     now_utc: datetime,
+988  +     stop: RunnerStop | None = None,
+989  + ) -> Classification:
+990  +     """How one finished call ended (brain plan B5, "evidence order").
+991  +
+992  +     1. A lockdown breach (``lockdown_fault``): LOCKDOWN_VIOLATION, whatever else happened; an init
+993  +        event that does not report its tools and MCP servers as lists is one (unproven).
+994  +     2. The runner's own stop: CANCELLED, RESOURCE_LIMIT, OUTPUT_TOO_LARGE, SPAWN_FAILED.
+995  +     3. Who answered: an API key source, an authentication error, another CLI version.
+996  +     4. An answer: exit 0, no signal, no stop, one successful final event (``is_error`` false)
+997  +        with an object ``structured_output`` (and the init event where the CLI has one). Then
+998  +        ``reason`` is ``None``.
+999  +     5. Structured failure fields: a rejected ``rate_limit_event`` (QUOTA until its reset), HTTP
+1000 +        529 (OVERLOADED).
+1001 +     6. The anchored table, over the failure text, then ``stderr_tail``, then ``stdout_tail``.
+1002 +     7. The runner's deadline stop (TIMEOUT) or its sign-in stop (NOT_SIGNED_IN).
+1003 +     8. The answer's own faults: two final events (AMBIGUOUS), a too large output, an unsatisfied
+1004 +        schema (``error_max_turns``) or a success without ``structured_output`` (INVALID), an
+1005 +        answer with a failing exit (CLI_ERROR, never OK: mutation M01).
+1006 +     9. The process end: a kill signal or exit 124/137/143 without a final event is TIMEOUT, exit
+1007 +        126/127 is SPAWN_FAILED, everything else CLI_ERROR (an exit 0 that carries a failure or
+1008 +        nothing at all included).
+1009 +
+1010 +     Raises:
+1011 +         ValueError: the provider has no spec, ``parse`` belongs to another provider, both an exit
+1012 +             code and a signal are given, or ``now_utc`` is not an aware UTC datetime.
+1013 +     """
+1014 +     spec = spec_of(provider)
+1015 +     if parse.provider is not provider:
+1016 +         raise ValueError("the parse belongs to another provider")
+1017 +     if exit_code is not None and signal is not None:
+1018 +         raise ValueError("a process ends with an exit code or by a signal, not both")
+1019 +     _check_now(now_utc)
+1020 +     breach = lockdown_fault(spec, parse)
+1021 +     if breach is not None:
+1022 +         return Classification(BrainReason.LOCKDOWN_VIOLATION, None, breach)
+1023 +     if stop is not None and stop in _DECISIVE_STOPS:
+1024 +         return _abstain(_DECISIVE_STOPS[stop], "runner", stop.value)
+1025 +     identity = _identity_fault(spec, parse)
+1026 +     if identity is not None:
+1027 +         return identity
+1028 +     if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):
+1029 +         return _ANSWERED
+1030 +     texts = (parse.failure_text, stderr_tail, stdout_tail)
+1031 +     steps: tuple[Callable[[], Classification | None], ...] = (
+1032 +         lambda: _structured_failure(parse, now_utc),
+1033 +         lambda: _anchored(spec, texts, now_utc),
+1034 +         lambda: None if stop is None else _abstain(_LATE_STOPS[stop], "runner", stop.value),
+1035 +         lambda: _output_fault(parse),
+1036 +         lambda: _final_fault(parse, exit_code, signal),
+1037 +     )
+1038 +     for step in steps:
+1039 +         found = step()
+1040 +         if found is not None:
+1041 +             return found
+1042 +     return _process_end(exit_code, signal, parse)
+1043 +
+1044 +
+1045 + # --- reset times ----------------------------------------------------------------------------------
+1046 +
+1047 +
+1048 + def quota_backoff_s(unknown_resets: int) -> int:
+1049 +     """Seconds to wait after the ``unknown_resets``-th QUOTA in a row (counted from 0) without a
+1050 +     readable reset: 30 minutes, doubling, at most 6 hours (brain plan B5).
+1051 +
+1052 +     Raises:
+1053 +         ValueError: ``unknown_resets`` is negative.
+1054 +     """
+1055 +     if unknown_resets < 0:
+1056 +         raise ValueError("unknown_resets must not be negative")
+1057 +     if unknown_resets >= QUOTA_BACKOFF_MAX_S.bit_length():
+1058 +         return QUOTA_BACKOFF_MAX_S
+1059 +     return min(QUOTA_BACKOFF_FIRST_S << unknown_resets, QUOTA_BACKOFF_MAX_S)
+1060 +
+1061 +
+1062 + def _in_delta(when: str, now_utc: datetime) -> datetime | None:
+1063 +     match = _IN_DELTA.fullmatch(when)
+1064 +     if match is None or (match["h"] is None and match["m"] is None):
+1065 +         return None
+1066 +     return now_utc + timedelta(hours=int(match["h"] or 0), minutes=int(match["m"] or 0))
+1067 +
+1068 +
+1069 + def _hour_minute(match: re.Match[str]) -> tuple[int, int] | None:
+1070 +     hour = int(match["hh"])
+1071 +     minute = int(match["mm"] or 0)
+1072 +     if minute > _LAST_MINUTE:
+1073 +         return None
+1074 +     ampm = match["ampm"]
+1075 +     if ampm:
+1076 +         if not 1 <= hour <= _AM_PM_HOURS:
+1077 +             return None
+1078 +         hour = hour % _AM_PM_HOURS + (_AM_PM_HOURS if ampm.lower().startswith("p") else 0)
+1079 +     elif match["mm"] is None or hour > _LAST_HOUR:
+1080 +         return None
+1081 +     return hour, minute
+1082 +
+1083 +
+1084 + def _utc_zone(match: re.Match[str]) -> bool:
+1085 +     zone = match["tz"] or match["tz2"]
+1086 +     return zone is None or zone.strip().lower() in _UTC_NAMES
+1087 +
+1088 +
+1089 + def _on_date(match: re.Match[str], clock: tuple[int, int], now_utc: datetime) -> datetime | None:
+1090 +     month = _MONTHS.index(match["mon"][:3].lower()) + 1
+1091 +     weekday = match["wd"]
+1092 +     for year in (now_utc.year, now_utc.year + 1):
+1093 +         try:
+1094 +             moment = datetime(year, month, int(match["day"]), *clock, tzinfo=UTC)
+1095 +         except ValueError:
+1096 +             return None
+1097 +         if moment > now_utc:
+1098 +             if weekday and _WEEKDAYS.index(weekday[:3].lower()) != moment.weekday():
+1099 +                 return None
+1100 +             return moment
+1101 +     return None
+1102 +
+1103 +
+1104 + def _next_clock(match: re.Match[str], clock: tuple[int, int], now_utc: datetime) -> datetime:
+1105 +     moment = now_utc.replace(hour=clock[0], minute=clock[1], second=0, microsecond=0)
+1106 +     weekday = match["wd"]
+1107 +     step = timedelta(days=1)
+1108 +     if weekday:
+1109 +         ahead = (_WEEKDAYS.index(weekday[:3].lower()) - now_utc.weekday()) % _DAYS_PER_WEEK
+1110 +         moment += timedelta(days=ahead)
+1111 +         step = timedelta(days=_DAYS_PER_WEEK)
+1112 +     return moment if moment > now_utc else moment + step
+1113 +
+1114 +
+1115 + def _moment_of(when: str, now_utc: datetime) -> datetime | None:
+1116 +     moment = _in_delta(when, now_utc)
+1117 +     if moment is not None:
+1118 +         return moment
+1119 +     match = _CLOCK_TIME.fullmatch(when)
+1120 +     clock = None if match is None else _hour_minute(match)
+1121 +     if match is None or clock is None or not _utc_zone(match):
+1122 +         return None
+1123 +     if match["mon"]:
+1124 +         return _on_date(match, clock, now_utc)
+1125 +     return _next_clock(match, clock, now_utc)
+1126 +
+1127 +
+1128 + def parse_reset(text: str, now_utc: datetime) -> datetime | None:
+1129 +     """When a usage limit ends, read from "resets <when>" in ``text``, in UTC.
+1130 +
+1131 +     The child runs with TZ=UTC, so a bare clock time is UTC: "resets 3:45pm" is the next 15:45
+1132 +     UTC after ``now_utc``, "resets Mon 12:00am" the next Monday 00:00 (across midnight when it is
+1133 +     Sunday night), "resets Oct 20, 3pm" that day, "resets in 2h 30m" that much later. A time zone
+1134 +     in parentheses other than UTC, an ambiguous bare number, an impossible time, or a moment more
+1135 +     than ``MAX_RESET_HORIZON`` ahead gives ``None``: the caller then backs off
+1136 +     (``quota_backoff_s``).
+1137 +
+1138 +     Raises:
+1139 +         ValueError: ``now_utc`` is not an aware UTC datetime.
+1140 +     """
+1141 +     _check_now(now_utc)
+1142 +     clause = _RESET_CLAUSE.search(text)
+1143 +     if clause is None:
+1144 +         return None
+1145 +     when = " ".join(clause["when"].split()).rstrip(".,;!")
+1146 +     try:
+1147 +         moment = _moment_of(when, now_utc)
+1148 +         accepted = moment is not None and _within_horizon(moment, now_utc)
+1149 +     except OverflowError:
+1150 +         return None
+1151 +     return moment if accepted else None
+1152 +
+1153 +
+1154 + # --- terminal text and sign-in screens ------------------------------------------------------------
+1155 +
+1156 +
+1157 + def _terminal_piece(match: re.Match[str]) -> str:
+1158 +     osc = match["osc"]
+1159 +     if osc is not None and osc.startswith(_OSC_LINK):
+1160 +         fields = osc.split(";", _OSC_LINK_FIELDS - 1)
+1161 +         target = fields[-1] if len(fields) == _OSC_LINK_FIELDS else ""
+1162 +         return f"{target} " if target else ""
+1163 +     return ""
+1164 +
+1165 +
+1166 + def strip_terminal(text: str) -> str:
+1167 +     """``text`` without terminal escapes: CSI, OSC, DCS/SOS/PM/APC strings, charset and other ESC
+1168 +     sequences and control characters are removed; the target of an OSC-8 hyperlink is kept
+1169 +     (followed by a space) so that the URL a link really opens can be checked; ``\\r\\n`` and a
+1170 +     lone ``\\r`` become ``\\n``; tabs and newlines stay."""
+1171 +     plain = _TERMINAL.sub(_terminal_piece, text)
+1172 +     plain = plain.replace("\r\n", "\n").replace("\r", "\n")
+1173 +     return _CONTROL.sub("", plain)
+1174 +
+1175 +
+1176 + class UrlRefusal(StrEnum):
+1177 +     """Why a URL on a sign-in screen was refused (the runner then refuses the sign-in)."""
+1178 +
+1179 +     SCHEME = "SCHEME"
+1180 +     USERINFO = "USERINFO"
+1181 +     PORT = "PORT"
+1182 +     HOST = "HOST"
+1183 +     MALFORMED = "MALFORMED"
+1184 +
+1185 +
+1186 + def check_login_url(url: str, hosts: frozenset[str]) -> UrlRefusal | None:
+1187 +     """``None`` if ``url`` is an https URL whose host is exactly one of ``hosts``.
+1188 +
+1189 +     Refused: another scheme (``http``, ``javascript:``, ``data:``), a user part
+1190 +     (``https://claude.ai@evil.example/``), a port other than 443, a host that is not in the set
+1191 +     (a look-alike or a sub-domain included), and anything malformed (white space, a backslash,
+1192 +     text that is not ASCII, longer than ``MAX_URL_CHARS``). Core checks the same again before
+1193 +     the portal shows a URL (task B7).
+1194 +     """
+1195 +     if len(url) > MAX_URL_CHARS or not url.isascii() or "\\" in url or any(map(str.isspace, url)):
+1196 +         return UrlRefusal.MALFORMED
+1197 +     try:
+1198 +         parts = urlsplit(url)
+1199 +         port = parts.port
+1200 +     except ValueError:
+1201 +         return UrlRefusal.MALFORMED
+1202 +     checks = (
+1203 +         (parts.scheme.lower() != _HTTPS, UrlRefusal.SCHEME),
+1204 +         ("@" in parts.netloc, UrlRefusal.USERINFO),
+1205 +         (port is not None and port != _HTTPS_PORT, UrlRefusal.PORT),
+1206 +         (not parts.hostname, UrlRefusal.MALFORMED),
+1207 +         (parts.hostname not in hosts, UrlRefusal.HOST),
+1208 +     )
+1209 +     return next((refusal for failed, refusal in checks if failed), None)
+1210 +
+1211 +
+1212 + @dataclass(frozen=True, slots=True)
+1213 + class LoginView:
+1214 +     """What a sign-in screen shows, as the runner may act on it (never the raw text).
+1215 +
+1216 +     ``url`` is set only when every URL on the screen passed ``check_login_url``; otherwise
+1217 +     ``refusal`` names the first failure and ``refused_host`` its host (or ``None``).
+1218 +     """
+1219 +
+1220 +     url: str | None
+1221 +     refusal: UrlRefusal | None
+1222 +     refused_host: str | None
+1223 +     device_code: str | None
+1224 +     paste_prompt: bool
+1225 +     password_prompt: bool
+1226 +     token_shaped: bool
+1227 +     success: bool
+1228 +
+1229 +
+1230 + def _token_shaped(text: str) -> bool:
+1231 +     if _TOKEN_PREFIXED.search(text):
+1232 +         return True
+1233 +     return any(
+1234 +         _DIGIT.search(run) and _LOWER.search(run) and _UPPER.search(run)
+1235 +         for run in _LONG_RUN.findall(text)
+1236 +     )
+1237 +
+1238 +
+1239 + def _host_of(url: str) -> str | None:
+1240 +     try:
+1241 +         host = urlsplit(url).hostname
+1242 +     except ValueError:
+1243 +         return None
+1244 +     return None if host is None else code_of(host)
+1245 +
+1246 +
+1247 + def _starts_line(patterns: Iterable[str], lines: Sequence[str]) -> bool:
+1248 +     return any(re.match(pattern, line) for pattern in patterns for line in lines)
+1249 +
+1250 +
+1251 + def extract_login(text: str, spec: ProviderSpec) -> LoginView:
+1252 +     """Read a sign-in screen (the PTY text of the CLI's official sign-in, task B6).
+1253 +
+1254 +     The text is first cleaned by ``strip_terminal``. Every URL-like token (any ``scheme://`` and
+1255 +     ``javascript:``, ``vbscript:``, ``data:``) must pass ``check_login_url`` with the spec's hosts;
+1256 +     the first one that does not refuses the screen. A password or passphrase prompt (English or
+1257 +     Arabic) and token-shaped text (``sk-``, ``eyJ``, ``gh[opsu]_`` and similar prefixes, or a run
+1258 +     of 40 or more base64 characters mixing digits, lower and upper case) are reported; the URLs
+1259 +     themselves are left out of the token check (their state and challenge values look like
+1260 +     tokens by design).
+1261 +     """
+1262 +     clean = strip_terminal(text)
+1263 +     urls = [token.rstrip(_URL_TRAILING) for token in _URL_CANDIDATE.findall(clean)]
+1264 +     refusal: UrlRefusal | None = None
+1265 +     refused_host: str | None = None
+1266 +     for url in urls:
+1267 +         refusal = check_login_url(url, spec.login_url_hosts)
+1268 +         if refusal is not None:
+1269 +             refused_host = _host_of(url)
+1270 +             break
+1271 +     rest = _URL_CANDIDATE.sub(" ", clean)
+1272 +     lines = [line.strip() for line in clean.splitlines()]
+1273 +     device_code = None
+1274 +     if spec.login_kind is LoginKind.DEVICE_CODE:
+1275 +         found = re.search(spec.code_regex, rest)
+1276 +         device_code = None if found is None else found[0]
+1277 +     success = () if spec.success_detector is None else (spec.success_detector,)
+1278 +     return LoginView(
+1279 +         url=urls[0] if urls and refusal is None else None,
+1280 +         refusal=refusal,
+1281 +         refused_host=refused_host,
+1282 +         device_code=device_code,
+1283 +         paste_prompt=_starts_line(spec.paste_prompts, lines),
+1284 +         password_prompt=_PASSWORD_PROMPT.search(clean) is not None,
+1285 +         token_shaped=_token_shaped(rest),
+1286 +         success=_starts_line(success, lines),
+1287 +     )
+     |
+
+1 file would be reformatted, 575 files already formatted
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:45:39.795276+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55560, "steps": {"snapshot": {"exit": 0, "seconds": 7.1, "tail": "{\"files\": 763, \"directories\": 94, \"skipped\": 0}", "files": 763, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "ruff-format": {"exit": 1, "seconds": 0.0, "tail": "1251 + def extract_login(text: str, spec: ProviderSpec) -> LoginView:\n1252 +     \"\"\"Read a sign-in screen (the PTY text of the CLI's official sign-in, task B6).\n1253 +\n1254 +     The text is first cleaned by ``strip_terminal``. Every URL-like token (any ``scheme://`` and\n1255 +     ``javascript:``, ``vbscript:``, ``data:``) must pass ``check_login_url`` with the spec's hosts;\n1256 +     the first one that does not refuses the screen. A password or passphrase prompt (English or\n1257 +     Arabic) and token-shaped text (``sk-``, ``eyJ``, ``gh[opsu]_`` and similar prefixes, or a run\n1258 +     of 40 or more base64 characters mixing digits, lower and upper case) are reported; the URLs\n1259 +     themselves are left out of the token check (their state and challenge values look like\n1260 +     tokens by design).\n1261 +     \"\"\"\n1262 +     clean = strip_terminal(text)\n1263 +     urls = [token.rstrip(_URL_TRAILING) for token in _URL_CANDIDATE.findall(clean)]\n1264 +     refusal: UrlRefusal | None = None\n1265 +     refused_host: str | None = None\n1266 +     for url in urls:\n1267 +         refusal = check_login_url(url, spec.login_url_hosts)\n1268 +         if refusal is not None:\n1269 +             refused_host = _host_of(url)\n1270 +             break\n1271 +     rest = _URL_CANDIDATE.sub(\" \", clean)\n1272 +     lines = [line.strip() for line in clean.splitlines()]\n1273 +     device_code = None\n1274 +     if spec.login_kind is LoginKind.DEVICE_CODE:\n1275 +         found = re.search(spec.code_regex, rest)\n1276 +         device_code = None if found is None else found[0]\n1277 +     success = () if spec.success_detector is None else (spec.success_detector,)\n1278 +     return LoginView(\n1279 +         url=urls[0] if urls and refusal is None else None,\n1280 +         refusal=refusal,\n1281 +         refused_host=refused_host,\n1282 +         device_code=device_code,\n1283 +         paste_prompt=_starts_line(spec.paste_prompts, lines),\n1284 +         password_prompt=_PASSWORD_PROMPT.search(clean) is not None,\n1285 +         token_shaped=_token_shaped(rest),\n1286 +         success=_starts_line(success, lines),\n1287 +     )\n     |\n\n1 file would be reformatted, 575 files already formatted"}}}

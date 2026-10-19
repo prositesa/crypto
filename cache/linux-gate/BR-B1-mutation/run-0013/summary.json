@@ -1,0 +1,80 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_nesting_is_bounded_when_writing_and_when_reading",
+  "failed: tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'[[[[[[[[[[[[[[[[[[[[[[[[']",
+  "failed: tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":{\"a\":{\"a\":{\"a\":{\"a\"']",
+  "failed: tests/unit/brain/test_wire.py::test_decode_frame_refuses[ten thousand brackets]"
+ ],
+ "started_utc": "2026-10-15T19:55:22.362316+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78828,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 262
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_nesting_is_bounded_when_writing_and_when_reading",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'[[[[[[[[[[[[[[[[[[[[[[[[']",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":{\"a\":{\"a\":{\"a\":{\"a\"']",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[ten thousand brackets]",
+      "kind": "failed",
+      "fingerprint": "5334fbfef3ab3b7d887ee6d11d3d5ceaba8e53614ac8b52c8fbf9c4d83fa2d13",
+      "lines": [
+       "E       AssertionError: assert <FrameFault.NOT_OBJECT: 'NOT_OBJECT'> is <FrameFault.NOT_JSON: 'NOT_JSON'>",
+       "E        +  where <FrameFault.NOT_OBJECT: 'NOT_OBJECT'> = fault_of(b'\\x00\\x00N [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

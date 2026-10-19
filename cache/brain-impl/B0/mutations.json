@@ -1,0 +1,183 @@
+[
+ {
+  "id": "M75a",
+  "edit": "a provider without a terms record that can be enabled: the four agy_cli rows dropped from TERMS_REGISTER",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "    _gemini(VendorPlan.GEMINI_FREE),\n    _gemini(VendorPlan.GEMINI_AI_PLUS),\n    _gemini(VendorPlan.GEMINI_AI_PRO),\n    _gemini(VendorPlan.GEMINI_AI_ULTRA),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/config/test_defaults.py"
+  ]
+ },
+ {
+  "id": "M75b",
+  "edit": "a provider whose every terms row is UNAVAILABLE enabled: vibe_cli enable check None",
+  "file": "src/trader/config/keys.py",
+  "old": "ProviderId.VIBE_CLI: _never_true(_USER_DECISION_B15),",
+  "new": "ProviderId.VIBE_CLI: None,",
+  "tests": [
+   "tests/unit/config/test_defaults.py",
+   "tests/unit/config/test_loader_fail_closed.py"
+  ]
+ },
+ {
+  "id": "M76",
+  "edit": "promo.* back to class A, AI WRITE through set_promotion_policy by RISK_GOVERNOR",
+  "file": "src/trader/config/registry.py",
+  "old": "    NamespaceRule(\n        \"promo.\",\n        KeyClass.H,\n        AiReach.NEVER,\n        \"LEARNING_RESEARCH\",\n        note=\"user-owned promotion criteria: M§38, M§53; RULES-PRECEDENCE void rows 1 and 4\",\n        human_rows_only=True,\n    ),\n",
+  "new": "    NamespaceRule(\n        \"promo.\",\n        KeyClass.A,\n        AiReach.WRITE,\n        \"LEARNING_RESEARCH\",\n        write_tool=\"set_promotion_policy\",\n        write_roles=_RISK_GOVERNOR,\n        read_tools=frozenset({\"get_promotion_policy\"}),\n        note=\"no seed values (GL 0.1 rule 4)\",\n    ),\n",
+  "tests": [
+   "tests/unit/config/test_registry.py",
+   "tests/unit/config/test_documented_names.py",
+   "tests/unit/config/test_loader_fail_closed.py"
+  ]
+ },
+ {
+  "id": "M77",
+  "edit": "agy's never-true re-added (agy_cli enable check refuses true)",
+  "file": "src/trader/config/keys.py",
+  "old": "        ProviderId.AGY_CLI: None,\n",
+  "new": "        ProviderId.AGY_CLI: _never_true(_API_RESERVED),\n",
+  "tests": [
+   "tests/unit/config/test_defaults.py",
+   "tests/unit/config/test_loader_fail_closed.py"
+  ]
+ },
+ {
+  "id": "B0-drop-record",
+  "edit": "drop one TermsRecord (codex_cli CHATGPT_GO)",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "    _codex(VendorPlan.CHATGPT_GO, TermsStatus.UNAVAILABLE, _CODEX_NONE_REASON),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/config/test_defaults.py"
+  ]
+ },
+ {
+  "id": "B0-api-enable",
+  "edit": "an *_api enable allowed (openai_api enable check None)",
+  "file": "src/trader/config/keys.py",
+  "old": "ProviderId.OPENAI_API: _never_true(_API_RESERVED),",
+  "new": "ProviderId.OPENAI_API: None,",
+  "tests": [
+   "tests/unit/config/test_defaults.py",
+   "tests/unit/config/test_loader_fail_closed.py"
+  ]
+ },
+ {
+  "id": "B0-rename-claude",
+  "edit": "rename claude_cli to claude_code",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "CLAUDE_CLI = \"claude_cli\"",
+  "new": "CLAUDE_CLI = \"claude_code\"",
+  "tests": [
+   "tests/unit/brain/test_catalog.py",
+   "tests/unit/config/test_defaults.py",
+   "tests/unit/config/test_registry.py",
+   "tests/unit/config/test_export_and_scan.py"
+  ]
+ },
+ {
+  "id": "B0-system-row",
+  "edit": "a SYSTEM row of promo.* accepted (human-only check limited to AI actors)",
+  "file": "src/trader/config/settings.py",
+  "old": "rule.human_rows_only and row.actor.kind is not ActorKind.HUMAN",
+  "new": "rule.human_rows_only and row.actor.kind is ActorKind.AI",
+  "tests": [
+   "tests/unit/config/test_loader_fail_closed.py"
+  ]
+ },
+ {
+  "id": "B0-human-flag",
+  "edit": "promo.* loses human_rows_only",
+  "file": "src/trader/config/registry.py",
+  "old": "        human_rows_only=True,\n",
+  "new": "",
+  "tests": [
+   "tests/unit/config/test_registry.py",
+   "tests/unit/config/test_loader_fail_closed.py"
+  ]
+ },
+ {
+  "id": "B0-sentence",
+  "edit": "UNAVAILABLE_SENTENCE without its final full stop",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "\"Subscription integration unavailable through an officially supported mechanism.\"",
+  "new": "\"Subscription integration unavailable through an officially supported mechanism\"",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ },
+ {
+  "id": "B0-local-final",
+  "edit": "the local model may take FINAL (Role.FINAL in LOCAL_ROLES)",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "frozenset({Role.FORECASTER, Role.SCREENER})",
+  "new": "frozenset({Role.FORECASTER, Role.SCREENER, Role.FINAL})",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ },
+ {
+  "id": "B0-age-boundary",
+  "edit": "the WARN chip from 30 days instead of after 30 days",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "(today - record.checked_utc).days > TERMS_MAX_AGE_DAYS",
+  "new": "(today - record.checked_utc).days >= TERMS_MAX_AGE_DAYS",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ },
+ {
+  "id": "B0-recheck-ignored",
+  "edit": "re-check days ignored by recheck_due",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "return any(day <= today for day in record.recheck_on)",
+  "new": "return False",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ },
+ {
+  "id": "B0-uid-swap",
+  "edit": "claude_cli takes uid 1102",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "ProviderId.CLAUDE_CLI: 1101,",
+  "new": "ProviderId.CLAUDE_CLI: 1102,",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ },
+ {
+  "id": "B0-vocab-copy",
+  "edit": "trader.config.vocab defines its own ProviderId copy instead of re-exporting the L0 class",
+  "file": "src/trader/config/vocab.py",
+  "old": "from trader_domain.brain_catalog import ProviderId\n",
+  "new": "from trader_domain.brain_catalog import ProviderId as _LowerProviderId\n\nProviderId = StrEnum(\"ProviderId\", {m.name: m.value for m in _LowerProviderId})\n",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ },
+ {
+  "id": "B0-copilot-free",
+  "edit": "the Copilot Free row loses 'never FINAL'",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "    _COPILOT_REASON + \"; Free picks its model automatically, so it is never FINAL\"\n",
+  "new": "    _COPILOT_REASON + \"; Free picks its model automatically\"\n",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ },
+ {
+  "id": "B0-chip-change",
+  "edit": "Kimi chip changed from NOT_ALLOWED to UNCLEAR",
+  "file": "src/trader_domain/brain_catalog.py",
+  "old": "        VendorPlan.KIMI_PLUS,\n        TermsStatus.NOT_ALLOWED,\n",
+  "new": "        VendorPlan.KIMI_PLUS,\n        TermsStatus.UNCLEAR,\n",
+  "tests": [
+   "tests/unit/brain/test_catalog.py"
+  ]
+ }
+]

@@ -1,0 +1,52 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_pack.py::test_the_self_review_cap_is_2_kib_at_the_byte"
+ ],
+ "started_utc": "2026-10-15T21:05:21.336577+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75252,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 68
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_pack.py::test_the_self_review_cap_is_2_kib_at_the_byte",
+      "kind": "failed",
+      "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValidationError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

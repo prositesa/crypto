@@ -1,0 +1,60 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_nameless_mcp_server_breaks_the_lockdown"
+ ],
+ "started_utc": "2026-10-16T04:50:25.533511+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 115712,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1689
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_nameless_mcp_server_breaks_the_lockdown",
+      "kind": "failed",
+      "fingerprint": "ad6c6ef58a60b8a58baeab36f86cacb028c0af475841a42457910f2170f905af",
+      "lines": [
+       "E           AssertionError: assert () == ('?',)",
+       "E",
+       "E             Right contains one more item: '?'",
+       "E",
+       "E             Full diff:",
+       "E             + ()",
+       "E             - (",
+       "E             -     '?',",
+       "E             - )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

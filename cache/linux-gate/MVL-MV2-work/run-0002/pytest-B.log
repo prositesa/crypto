@@ -1,0 +1,155 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/venues/test_coin_map.py tests/unit/venues/test_venue_keys.py tests/unit/config/test_map_keys.py tests/unit/config/test_defaults.py tests/unit/config/test_properties.py tests/unit/config/test_documented_names.py tests/unit/config/test_export_and_scan.py -q --durations=25
+................................F.F..................................... [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 52%]
+........................................................................ [ 62%]
+........................................................................ [ 73%]
+........................................................................ [ 83%]
+........................................................................ [ 94%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_________ test_without_price_reads_a_name_never_matches_across_venues __________
+
+    def test_without_price_reads_a_name_never_matches_across_venues() -> None:
+        cmap = build(live_listings())
+        entries = list(cmap.entries.values())
+        reference_venue = {coin: venue_of(k.segment) for coin, k in cmap.references.items()}
+        anchored = {
+            e.coin
+            for e in entries
+            if venue_of(e.key.segment) is VenueId.BINANCE and e.reason is not MatchReason.NOT_CLASSIFIED
+        }
+        for entry in entries:
+            assert entry.reason is not MatchReason.PRICE_CONFIRMED
+            if entry.match is MatchState.MATCHED and entry.reason is not MatchReason.REFERENCE:
+                assert entry.reason is MatchReason.SAME_VENUE_FIELD
+                assert venue_of(entry.key.segment) is reference_venue[entry.coin]
+            if entry.reason is MatchReason.NOT_CLASSIFIED:
+                continue
+            if entry.coin not in anchored:
+                assert (entry.match, entry.reason) == (
+                    MatchState.ALIAS_SUSPECT,
+                    MatchReason.ALIAS_UNCHECKED,
+                )
+            elif entry.coin in reference_venue and (
+                venue_of(entry.key.segment) is not reference_venue[entry.coin]
+            ):
+                assert (entry.match, entry.reason) == (
+                    MatchState.UNMAPPED,
+                    MatchReason.AWAITING_CONFIRMATION,
+                )
+        reasons = Counter((venue_of(e.key.segment), e.reason) for e in entries)
+>       assert reasons == LIVE_REASONS_WITHOUT_READS
+E       AssertionError: assert Counter({(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277, (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263, (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199, (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122, (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46, (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19, (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8, (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4, (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 2, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 1}) == Counter()
+E         
+E         Left contains 14 more items:
+E         {(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,
+E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,
+E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743,
+E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 2,
+E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 1,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4}
+E         
+E         Full diff:
+E         - Counter()
+E         ?         ^
+E         + Counter({
+E         ?         ^
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4,
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 2,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 1,
+E         + })
+
+tests/unit/venues/test_coin_map.py:272: AssertionError
+______ test_k8_shib1000_and_1000shib_are_one_coin_once_price_confirms_it _______
+
+    def test_k8_shib1000_and_1000shib_are_one_coin_once_price_confirms_it() -> None:
+        cmap = shib_map(two_reads(shib_marks()))
+        assert state(cmap, USD_M, "1000SHIBUSDT") == (MatchState.MATCHED, MatchReason.REFERENCE)
+        for segment, symbol in SHIB_ROWS[1:]:
+            assert state(cmap, segment, symbol) == (MatchState.MATCHED, MatchReason.PRICE_CONFIRMED)
+        entries = cmap.entries_of("SHIB")
+>       assert [(e.key.symbol, e.multiplier) for e in entries] == [
+            ("1000SHIBUSDT", Decimal(1000)),
+            ("SHIB1000USDT", Decimal(1000)),
+            ("SHIB-USDT-SWAP", Decimal(1)),
+        ]
+E       AssertionError: assert [('SHIB1000USDT', Decimal('1000')), ('SHIB-USDT-SWAP', Decimal('1')), ('1000SHIBUSDT', Decimal('1000'))] == [('1000SHIBUSDT', Decimal('1000')), ('SHIB1000USDT', Decimal('1000')), ('SHIB-USDT-SWAP', Decimal('1'))]
+E         
+E         At index 0 diff: ('SHIB1000USDT', Decimal('1000')) != ('1000SHIBUSDT', Decimal('1000'))
+E         
+E         Full diff:
+E           [
+E         -     (
+E         -         '1000SHIBUSDT',
+E         -         Decimal('1000'),
+E         -     ),
+E               (
+E                   'SHIB1000USDT',
+E                   Decimal('1000'),
+E               ),
+E               (
+E                   'SHIB-USDT-SWAP',
+E                   Decimal('1'),
+E               ),
+E         +     (
+E         +         '1000SHIBUSDT',
+E         +         Decimal('1000'),
+E         +     ),
+E           ]
+
+tests/unit/venues/test_coin_map.py:318: AssertionError
+============================= slowest 25 durations =============================
+9.50s call     tests/unit/config/test_properties.py::test_a_name_that_is_not_registered_is_never_accepted
+8.99s call     tests/unit/config/test_properties.py::test_the_highest_version_wins_in_every_input_order
+1.04s call     tests/unit/venues/test_venue_keys.py::test_the_binance_truth_table_over_every_flag[SINGLE_KEY_FULL_TRADING]
+1.01s call     tests/unit/venues/test_venue_keys.py::test_the_binance_truth_table_over_every_flag[SINGLE_KEY_FUTURES]
+0.96s call     tests/unit/venues/test_venue_keys.py::test_the_binance_truth_table_over_every_flag[SEPARATE_READ_TRADE]
+0.81s call     tests/unit/config/test_export_and_scan.py::test_the_module_runs_as_a_command
+0.59s call     tests/unit/config/test_defaults.py::test_no_setting_can_turn_gemini_or_a_reserved_adapter_on
+0.56s call     tests/unit/venues/test_coin_map.py::test_near_power_of_ten_equals_the_exact_oracle
+0.52s call     tests/unit/venues/test_venue_keys.py::test_the_binance_verdict_is_the_preflights
+0.40s call     tests/unit/venues/test_venue_keys.py::test_the_bybit_halves_compose_over_the_full_product
+0.40s call     tests/unit/config/test_properties.py::test_a_bool_key_accepts_only_the_json_booleans
+0.39s call     tests/unit/venues/test_coin_map.py::test_price_confirmation_equals_the_exact_oracle
+0.35s call     tests/unit/venues/test_venue_keys.py::test_the_okx_halves_compose_over_the_full_product
+0.31s call     tests/unit/config/test_map_keys.py::test_a_map_row_is_refused_whoever_writes_it
+0.26s call     tests/unit/config/test_properties.py::test_an_int_key_accepts_only_json_integers_in_range
+0.25s call     tests/unit/venues/test_coin_map.py::test_the_return_correlation_equals_the_exact_oracle
+0.23s call     tests/unit/config/test_properties.py::test_a_value_is_accepted_only_if_it_has_the_documented_type_of_the_key
+0.22s call     tests/unit/venues/test_coin_map.py::test_price_translation_is_exact
+0.19s call     tests/unit/config/test_export_and_scan.py::test_write_defaults_example_writes_utf8_with_lf
+0.18s call     tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+0.17s call     tests/unit/config/test_properties.py::test_parse_bootstrap_returns_or_raises_config_error_on_any_text
+0.16s call     tests/unit/config/test_export_and_scan.py::test_the_export_command_writes_the_given_path
+0.16s call     tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source
+0.14s call     tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults
+0.12s call     tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default
+=========================== short test summary info ============================
+FAILED tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues
+FAILED tests/unit/venues/test_coin_map.py::test_k8_shib1000_and_1000shib_are_one_coin_once_price_confirms_it
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:27:02.057252+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102816, "steps": {"snapshot": {"exit": 0, "seconds": 6.5, "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}", "files": 719, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 35.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 684}, "deselected": 0, "failures": [{"id": "tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues", "kind": "failed", "fingerprint": "65708c4d194ba8fe130200c590268608c08a6b97cb795f3373fed40477a99e47", "lines": ["E       AssertionError: assert Counter({(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277, (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263, (<VenueId.OKX: 'OK", "E", "E         Left contains 14 more items:", "E         {(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,", "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,", "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743,", "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 2,", "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 1,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4}", "E", "E         Full diff:", "E         - Counter()", "E         ?         ^", "E         + Counter({", "E         ?         ^", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4,", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 2,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 1,", "E         + })"]}, {"id": "tests/unit/venues/test_coin_map.py::test_k8_shib1000_and_1000shib_are_one_coin_once_price_confirms_it", "kind": "failed", "fingerprint": "b6a0916c541021b4efe00bf9b173593f5745b261e69e4a39f10a2d0a5593c42a", "lines": ["E       AssertionError: assert [('SHIB1000USDT', Decimal('1000')), ('SHIB-USDT-SWAP', Decimal('1')), ('1000SHIBUSDT', Decimal('1000'))] == [('1000SHIBUSDT', Decimal('1000')), ('SHIB1000USDT', Decimal('1000')), ('SHIB-USDT-SWAP', Decimal('1'))]", "E", "E         At index 0 diff: ('SHIB1000USDT', Decimal('1000')) != ('1000SHIBUSDT', Decimal('1000'))", "E", "E         Full diff:", "E           [", "E         -     (", "E         -         '1000SHIBUSDT',", "E         -         Decimal('1000'),", "E         -     ),", "E               (", "E                   'SHIB1000USDT',", "E                   Decimal('1000'),", "E               ),", "E               (", "E                   'SHIB-USDT-SWAP',", "E                   Decimal('1'),", "E               ),", "E         +     (", "E         +         '1000SHIBUSDT',", "E         +         Decimal('1000'),", "E         +     ),", "E           ]"]}], "skips": {}}}}}

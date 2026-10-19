@@ -1,0 +1,106 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float one]",
+  "failed: tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float zero]",
+  "failed: tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[negative float]",
+  "failed: tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float NaN]",
+  "failed: tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float infinity]",
+  "failed: tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a list]",
+  "failed: tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a nested object]"
+ ],
+ "started_utc": "2026-10-15T19:54:12.694984+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77360,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 259
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float one]",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float zero]",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[negative float]",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float NaN]",
+      "kind": "failed",
+      "fingerprint": "b3f2a8e2dc7c37099b0c7fbd3434880ef8a65fa45c767588b4000e56d71e9c4c",
+      "lines": [
+       "E       ValueError: Out of range float values are not JSON compliant: nan"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float infinity]",
+      "kind": "failed",
+      "fingerprint": "17370d18704a021893c848b591e895bbffcad2092b1a695566d641f0db9e4615",
+      "lines": [
+       "E       ValueError: Out of range float values are not JSON compliant: inf"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a list]",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_floats_non_finite_and_out_of_bounds_numbers_are_refused[float in a nested object]",
+      "kind": "failed",
+      "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe",
+      "lines": [
+       "E       Failed: DID NOT RAISE CanonicalJsonError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

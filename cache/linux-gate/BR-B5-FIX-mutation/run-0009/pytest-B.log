@@ -1,0 +1,239 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+...............................FFFFFFFF................................. [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_____________ test_a_model_id_is_matched_whole[spec0-sonnet-evil] ______________
+
+spec = ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv...prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'sonnet-evil'
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')), 'sonnet-evil')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+________________ test_a_model_id_is_matched_whole[spec1-opus\n] ________________
+
+spec = ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv...prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'opus\n'
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')), 'opus\n')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+____ test_a_model_id_is_matched_whole[spec2-claude-sonnet-5-5 --tools Bash] ____
+
+spec = ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv...prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'claude-sonnet-5-5 --tools Bash'
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')), 'claude-sonnet-5-5 --tools Bash')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+_______________ test_a_model_id_is_matched_whole[spec3-haiku;x] ________________
+
+spec = ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv...prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'haiku;x'
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')), 'haiku;x')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+_______________ test_a_model_id_is_matched_whole[spec4-sonnet ] ________________
+
+spec = ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv...prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'sonnet '
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.ai', 'claude.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')), 'sonnet ')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+________ test_a_model_id_is_matched_whole[spec5-gemini-3-pro --sandbox] ________
+
+spec = ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--versio...xts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'gemini-3-pro --sandbox'
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARGV: 'ARGV'>, system_via=<SystemVia.PROMPT: 'PROMPT'>, prompt_max_bytes=131071, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.AGY_JSON_ENVELOPE: 'AGY_JSON_ENVELOPE'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('AGY_CLI_DISABLE_AUTO_UPDATE', '1'),), autoupdate_env=('AGY_CLI_DISABLE_AUTO_UPDATE', '1'), status_argv=None, status_parser=<StatusParser.NONE: 'NONE'>, login_argv=(), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'accounts.google.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Or, paste the authorization code here',), sign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'), success_detector=None, logout_argv=None, logout_menu_key='/logout', model_regex='gemini-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset(), lockdown_init_required=False, error_texts=(ErrorText(pattern='Authentication required\\. Please visit the URL to log in:', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (stderr)', resets=False), ErrorText(pattern='authentication failed or timed out', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (envelope error and stderr)', resets=False)), unverified=("model_regex: the slugs of 'agy models' were not captured (B12)", 'menu_keys: the first-run menu was not captured (B6 login transcript)', 'quota and model texts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)')), 'gemini-3-pro --sandbox')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+____________ test_a_model_id_is_matched_whole[spec6-gemini-3-pro\n] ____________
+
+spec = ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--versio...xts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'gemini-3-pro\n'
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARGV: 'ARGV'>, system_via=<SystemVia.PROMPT: 'PROMPT'>, prompt_max_bytes=131071, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.AGY_JSON_ENVELOPE: 'AGY_JSON_ENVELOPE'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('AGY_CLI_DISABLE_AUTO_UPDATE', '1'),), autoupdate_env=('AGY_CLI_DISABLE_AUTO_UPDATE', '1'), status_argv=None, status_parser=<StatusParser.NONE: 'NONE'>, login_argv=(), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'accounts.google.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Or, paste the authorization code here',), sign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'), success_detector=None, logout_argv=None, logout_menu_key='/logout', model_regex='gemini-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset(), lockdown_init_required=False, error_texts=(ErrorText(pattern='Authentication required\\. Please visit the URL to log in:', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (stderr)', resets=False), ErrorText(pattern='authentication failed or timed out', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (envelope error and stderr)', resets=False)), unverified=("model_regex: the slugs of 'agy models' were not captured (B12)", 'menu_keys: the first-run menu was not captured (B6 login transcript)', 'quota and model texts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)')), 'gemini-3-pro\n')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+____________ test_a_model_id_is_matched_whole[spec7-gemini-3-pro;x] ____________
+
+spec = ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--versio...xts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)'))
+model = 'gemini-3-pro;x'
+
+    @pytest.mark.parametrize(
+        ("spec", "model"),
+        [
+            (CLAUDE_SPEC, "sonnet-evil"),
+            (CLAUDE_SPEC, "opus\n"),
+            (CLAUDE_SPEC, "claude-sonnet-5-5 --tools Bash"),
+            (CLAUDE_SPEC, "haiku;x"),
+            (CLAUDE_SPEC, "sonnet "),
+            (AGY_SPEC, "gemini-3-pro --sandbox"),
+            (AGY_SPEC, "gemini-3-pro\n"),
+            (AGY_SPEC, "gemini-3-pro;x"),
+        ],
+    )
+    def test_a_model_id_is_matched_whole(spec: ProviderSpec, model: str) -> None:
+        """A valid prefix followed by anything else is refused (MODEL_REJECTED before any process)."""
+>       assert not model_accepted(spec, model)
+E       assert not True
+E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARGV: 'ARGV'>, system_via=<SystemVia.PROMPT: 'PROMPT'>, prompt_max_bytes=131071, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.AGY_JSON_ENVELOPE: 'AGY_JSON_ENVELOPE'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('AGY_CLI_DISABLE_AUTO_UPDATE', '1'),), autoupdate_env=('AGY_CLI_DISABLE_AUTO_UPDATE', '1'), status_argv=None, status_parser=<StatusParser.NONE: 'NONE'>, login_argv=(), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'accounts.google.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Or, paste the authorization code here',), sign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'), success_detector=None, logout_argv=None, logout_menu_key='/logout', model_regex='gemini-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset(), lockdown_init_required=False, error_texts=(ErrorText(pattern='Authentication required\\. Please visit the URL to log in:', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (stderr)', resets=False), ErrorText(pattern='authentication failed or timed out', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (envelope error and stderr)', resets=False)), unverified=("model_regex: the slugs of 'agy models' were not captured (B12)", 'menu_keys: the first-run menu was not captured (B6 login transcript)', 'quota and model texts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)')), 'gemini-3-pro;x')
+
+tests/unit/brain/test_specs.py:358: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec0-sonnet-evil]
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec1-opus\n]
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec2-claude-sonnet-5-5 --tools Bash]
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec3-haiku;x]
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec4-sonnet ]
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec5-gemini-3-pro --sandbox]
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec6-gemini-3-pro\n]
+FAILED tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec7-gemini-3-pro;x]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:52:36.414905+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 116348, "steps": {"snapshot": {"exit": 0, "seconds": 6.7, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 1682}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec0-sonnet-evil]", "kind": "failed", "fingerprint": "4b2c7171fb08aa3fc91c42735be69085fd2f6b3fb095605776d39c960a053ec5", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"]}, {"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec1-opus\\n]", "kind": "failed", "fingerprint": "9fefaea74206e33c4bbe670c30bbd053c0fe91bf94c0554f9c1c7c90d3e3d8f7", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"]}, {"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec2-claude-sonnet-5-5 --tools Bash]", "kind": "failed", "fingerprint": "4e6c005f804b87dfb4ae6d6179ce9823d3061bccbacde6b68a0c3bf4decd9c36", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"]}, {"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec3-haiku;x]", "kind": "failed", "fingerprint": "082a2f055d4e00b31fd6b22cc53d11fca14bb01a74f2bb448308fe610c5e0602", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"]}, {"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec4-sonnet ]", "kind": "failed", "fingerprint": "d4cd987eda5222bf83156dd028171f0335cb2032f269dff8d8b3c7213fe16fdc", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"]}, {"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec5-gemini-3-pro --sandbox]", "kind": "failed", "fingerprint": "b9d106a76eea3c3113423e7b113121f20024312785b2174468489e6d1f03e6ba", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARG"]}, {"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec6-gemini-3-pro\\n]", "kind": "failed", "fingerprint": "cbf1a30428233d08023951a7db6487cd32c2e2d8fa0a1bc2f2e46027efcabf20", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARG"]}, {"id": "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec7-gemini-3-pro;x]", "kind": "failed", "fingerprint": "05660116a087e316d2c2d084d3822ca69af4ac4102a879819ac486ca9069900f", "lines": ["E       assert not True", "E        +  where True = model_accepted(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARG"]}], "skips": {}}}}}

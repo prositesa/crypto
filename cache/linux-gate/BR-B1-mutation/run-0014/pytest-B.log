@@ -1,0 +1,99 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+.................................................FF..................... [ 27%]
+........................................................................ [ 54%]
+.............................F.......................................... [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_ test_loads_strict_refuses_what_canonical_json_never_holds[b'{"a":1,"a":2}'] __
+
+data = b'{"a":1,"a":2}'
+
+    @pytest.mark.parametrize(
+        "data",
+        [
+            b"1.0",
+            b"1e5",
+            b'{"a":1E-2}',
+            b"NaN",
+            b"Infinity",
+            b"-Infinity",
+            b'{"a":[NaN]}',
+            b'{"a":1,"a":2}',
+            b'{"o":{"k":1,"k":1}}',
+            b"\xef\xbb\xbf{}",
+            "{}".encode("utf-16"),
+            b'{"a":"\xc3\x28"}',
+            b"{",
+            b"",
+            b'{"a":1}x',
+            b"[" * 10_000 + b"]" * 10_000,
+            b'{"a":' * 10_000 + b"1" + b"}" * 10_000,
+            b"1" * 5_000,
+        ],
+        ids=lambda data: repr(data[:24]),
+    )
+    def test_loads_strict_refuses_what_canonical_json_never_holds(data: bytes) -> None:
+>       with pytest.raises(CanonicalJsonError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CanonicalJsonError
+
+tests/unit/brain/test_ids.py:291: Failed
+_ test_loads_strict_refuses_what_canonical_json_never_holds[b'{"o":{"k":1,"k":1}}'] _
+
+data = b'{"o":{"k":1,"k":1}}'
+
+    @pytest.mark.parametrize(
+        "data",
+        [
+            b"1.0",
+            b"1e5",
+            b'{"a":1E-2}',
+            b"NaN",
+            b"Infinity",
+            b"-Infinity",
+            b'{"a":[NaN]}',
+            b'{"a":1,"a":2}',
+            b'{"o":{"k":1,"k":1}}',
+            b"\xef\xbb\xbf{}",
+            "{}".encode("utf-16"),
+            b'{"a":"\xc3\x28"}',
+            b"{",
+            b"",
+            b'{"a":1}x',
+            b"[" * 10_000 + b"]" * 10_000,
+            b'{"a":' * 10_000 + b"1" + b"}" * 10_000,
+            b"1" * 5_000,
+        ],
+        ids=lambda data: repr(data[:24]),
+    )
+    def test_loads_strict_refuses_what_canonical_json_never_holds(data: bytes) -> None:
+>       with pytest.raises(CanonicalJsonError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CanonicalJsonError
+
+tests/unit/brain/test_ids.py:291: Failed
+__________________ test_decode_frame_refuses[a duplicate key] __________________
+
+frame = b'\x00\x00\x03B{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cli_version":"2.1.292","detail_code":null,"exit...st_usd_estimate":"0.012","input_tokens":1200,"output_tokens":180,"reasoning_tokens":null}},"v":1,"verb":"call.result"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.NOT_JSON: 'NOT_JSON'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.NOT_JSON: 'NOT_JSON'>
+E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\x00\x00\x03B{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cli_version":"2.1.292","detail_code":null,"exit_code":0,"latency_ms":4000,"latency_ms":4000,"lockdown_ok":true,"model":"claude-sonnet-4-5","model_reported":"claude-sonnet-4-5-20260901","outcome":"OK","output_json":"{\\"schema_id\\":\\"brain.forecast.v1\\"}","output_sha256":"6ac7885938408999a0934cbf0f73aeb0421005c1317e1384438458d131e39709","provider_id":"claude_cli","quota_until_utc_ns":null,"reason":null,"received_utc_ns":1792000824000000000,"request_id":"req_377HSCQFRBTABCTFQJX6FS2XXT","signal":null,"started_utc_ns":1792000820000000000,"stderr_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","usage":{"cached_input_tokens":900,"cost_usd_estimate":"0.012","input_tokens":1200,"output_tokens":180,"reasoning_tokens":null}},"v":1,"verb":"call.result"}', frozenset({<LinkVerb.HELLO: 'hello'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))
+
+tests/unit/brain/test_wire.py:649: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{"a":1,"a":2}']
+FAILED tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{"o":{"k":1,"k":1}}']
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[a duplicate key]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:55:36.185631+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77460, "steps": {"snapshot": {"exit": 0, "seconds": 5.0, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 263}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"a\":1,\"a\":2}']", "kind": "failed", "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe", "lines": ["E       Failed: DID NOT RAISE CanonicalJsonError"]}, {"id": "tests/unit/brain/test_ids.py::test_loads_strict_refuses_what_canonical_json_never_holds[b'{\"o\":{\"k\":1,\"k\":1}}']", "kind": "failed", "fingerprint": "2dbf8a9ab0dbc17b2ee4194da23e277564f396e44e4196ec27e702f8a51a04fe", "lines": ["E       Failed: DID NOT RAISE CanonicalJsonError"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a duplicate key]", "kind": "failed", "fingerprint": "70c7b89850f6ae1bfe83a15264f2a7ff3d6bc6a2bc0caba7437f42f1d3836be3", "lines": ["E       assert <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> is <FrameFault.NOT_JSON: 'NOT_JSON'>", "E        +  where <FrameFault.NOT_CANONICAL: 'NOT_CANONICAL'> = fault_of(b'\\x00\\x00\\x03B{\"body\":{\"account_id\":\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\",\"cli_version\":\"2.1.292\",\"detail_code\":null,\"exit_code\":0,\"latency_ms\":4000,\"latency_ms\":4000,\"lockdown_ok\":true,\"model\":\"claude-sonnet-4-5\",\"model_reported\":\"claude-sonnet-4-5-20260901\",\"outcome\":\"OK\",\"output_json\":\"{\\\\\"schema_id\\\\\":\\\\\"brain.forecast.v1\\\\\"}"]}], "skips": {}}}}}

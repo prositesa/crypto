@@ -1,0 +1,53 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_live_stop_sees_the_sign_in_prompt_at_a_line_start_only"
+ ],
+ "started_utc": "2026-10-16T04:52:04.827672+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 117144,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1689
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_live_stop_sees_the_sign_in_prompt_at_a_line_start_only",
+      "kind": "failed",
+      "fingerprint": "7664c7f0a7f3efb48aeb55fbac4e5a822746d83cbaec0cedd50f36ce74af7439",
+      "lines": [
+       "E       assert <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> is None",
+       "E        +  where <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> = live_stop_reason(ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

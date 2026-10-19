@@ -1,0 +1,249 @@
+[
+ {
+  "id": "M34",
+  "edit": "two accounts vote twice: the provider weight times its number of accounts",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    raw = {provider: _weight(weights.get(provider, Decimal(0)), provider) for provider in voters}",
+  "new": "    raw = {provider: _weight(weights.get(provider, Decimal(0)), provider) * len(voters[provider].accounts) for provider in voters}",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M38a",
+  "edit": "pool: an ABSTAIN counted as HOLD (a FLAT forecast)",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "        if not item.ok or item.pack_ref != subject.pack_ref or item.probs is None:\n            continue\n        voting = voters.setdefault(item.voter.provider, _Voting())\n        voting.models.add(item.voter.model_id)\n        voting.accounts.add(item.voter.account_id)\n        voting.forecasts.append(power_map(item.probs, item.voter.calibration_a))",
+  "new": "        if item.pack_ref != subject.pack_ref:\n            continue\n        held = item.probs if item.probs is not None else (Fraction(0), Fraction(1), Fraction(0))\n        voting = voters.setdefault(item.voter.provider, _Voting())\n        voting.models.add(item.voter.model_id)\n        voting.accounts.add(item.voter.account_id)\n        voting.forecasts.append(power_map(held, item.voter.calibration_a))",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M38b",
+  "edit": "discussion: an advisor's ABSTAIN counted as a vote",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    return not (isinstance(given, AdvisorV1) and given.stance is Stance.ABSTAIN)",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M39",
+  "edit": "re-normalised over every configured provider, not over the OK answers",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    shares = _shares(raw, Fraction(policy.local_weight_cap))",
+  "new": "    shares = {p: s * sum(raw.values(), _ZERO) / (sum((Fraction(w) for w in weights.values()), _ZERO) or 1) for p, s in _shares(raw, Fraction(policy.local_weight_cap)).items()}",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M40a",
+  "edit": "the RISK quorum removed",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    if not finals or not risks or not sides:",
+  "new": "    if not finals or not sides:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M40b",
+  "edit": "the FINAL quorum removed (the first counted answer moderates)",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    if not finals or not risks or not sides:\n        return NoDecision(NoDecisionReason.AI_UNAVAILABLE)\n    return Quorum(final=finals[0], risks=risks, sides=sides)",
+  "new": "    if not risks or not sides:\n        return NoDecision(NoDecisionReason.AI_UNAVAILABLE)\n    return Quorum(final=(finals or [*sides, *risks])[0], risks=risks, sides=sides)",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M41a",
+  "edit": "a tie between two moderators broken by order (the first FINAL wins)",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    if len(finals) > 1:",
+  "new": "    if len(finals) > 99:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M41b",
+  "edit": "two answers of one call settled by order (the duplicate check removed)",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    if len(set(calls)) != len(calls):",
+  "new": "    if len(set(calls)) != len(calls) and False:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M42",
+  "edit": "the risk veto ignored",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    if veto.vetoed:",
+  "new": "    if veto.vetoed and False:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M43a",
+  "edit": "a local model in FINAL or BULL: the routing-time check removed",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "        if _is_local(provider) and role not in LOCAL_ROLES:\n            return False",
+  "new": "        if False:\n            return False",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M43b",
+  "edit": "a local model in FINAL or BULL: the configuration check removed",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "        if _is_local(provider) and role not in LOCAL_ROLES:\n            raise ValueError",
+  "new": "        if False:\n            raise ValueError",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M43c",
+  "edit": "a local model in FINAL or BULL: counted in a discussion",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    if given.symbol != symbol or (_is_local(answer.provider) and answer.role not in LOCAL_ROLES):",
+  "new": "    if given.symbol != symbol:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M44a",
+  "edit": "float shares",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    shares = {provider: weight / total for provider, weight in raw.items()}",
+  "new": "    shares = {provider: Fraction(float(weight / total)) for provider, weight in raw.items()}",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M44b",
+  "edit": "unsorted pool members (the answers' order kept)",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "        for provider in sorted(voters, key=lambda item: item.value)",
+  "new": "        for provider in voters",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M44c",
+  "edit": "unsorted discussion answers (the answers' order kept)",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    counted = sorted((item for item in answers if _counts(item, pack_ref, symbol)), key=_answer_key)",
+  "new": "    counted = [item for item in answers if _counts(item, pack_ref, symbol)]",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M45a",
+  "edit": "pool: an answer reused from an older pack",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "        if not item.ok or item.pack_ref != subject.pack_ref or item.probs is None:",
+  "new": "        if not item.ok or item.probs is None:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "M45b",
+  "edit": "discussion: an answer reused from an older pack",
+  "file": "src/trader_domain/brain_ensemble.py",
+  "old": "    if given is None or answer.pack_ref != pack_ref or given.pack_hash != pack_ref:",
+  "new": "    if given is None:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "R1",
+  "edit": "journal: the canonical-line check removed",
+  "file": "src/trader_domain/brain_records.py",
+  "old": "    if written.line() != line:",
+  "new": "    if written.line() != line and False:",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ },
+ {
+  "id": "R2",
+  "edit": "journal: the chain hashes the record without prev_hash",
+  "file": "src/trader_domain/brain_records.py",
+  "old": "    return canonical_sha256({\"prev_hash\": prev_hash, \"record\": record.body()})",
+  "new": "    return canonical_sha256({\"record\": record.body()})",
+  "tests": [
+   "tests/unit/brain/test_ensemble.py",
+   "tests/unit/brain/test_ensemble_properties.py",
+   "tests/unit/brain/test_records.py",
+   "tests/unit/brain/test_ensemble_determinism.py"
+  ]
+ }
+]

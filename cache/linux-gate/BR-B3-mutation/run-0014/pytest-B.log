@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_weights.py -q
+.....F..........................                                         [100%]
+=================================== FAILURES ===================================
+__________ test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded ___________
+
+    def test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded() -> None:
+        skills = [brain_n(CLAUDE, "0.05"), brain_n(CODEX, "0"), brain(AGY, "-0.05", "400", sd="0.05")]
+        first = snapshot(skills)
+        agy = first.members[0]
+        assert agy.provider is AGY
+>       assert agy.excluded
+E       AssertionError: assert False
+E        +  where False = MemberWeight(provider=<ProviderId.AGY_CLI: 'agy_cli'>, model_id='model-a', cli_major=2, n_eff=Decimal('400.000000000'), skill=Decimal('-0.028571429'), lcb90=Decimal('-0.030993425'), ucb90=Decimal('-0.026149432'), trust=Decimal('0.571428571'), target=Decimal('0.146341464'), weight=Decimal('0.146341464'), excluded=False, local_capped=False).excluded
+
+tests/unit/brain/test_weights.py:155: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_weights.py::test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:19:44.840841+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75796, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_weights.py::test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded", "kind": "failed", "fingerprint": "73bdf103900b6c5b73710eb472148d12a77091248993ea5c060c5198ed74a86b", "lines": ["E       AssertionError: assert False", "E        +  where False = MemberWeight(provider=<ProviderId.AGY_CLI: 'agy_cli'>, model_id='model-a', cli_major=2, n_eff=Decimal('400.000000000'), skill=Decimal('-0.028571429'), lcb90=Decimal('-0.030993425'), ucb90=Decimal('-0.026149432'), trust=Decimal('0.571428571'), target=Decimal('0.146341464'), weight=Decimal('0.146341464'), excluded=False, local_capped=False).excluded"]}], "skips": {}}}}}

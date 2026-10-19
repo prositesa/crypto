@@ -1,0 +1,281 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cli_parsers.py tests/unit/brain/test_specs.py tests/unit/brain/test_fixture_conformance.py -q
+........................................................................ [ 15%]
+....................................................................FFF. [ 30%]
+....FFF...F............................................................. [ 46%]
+........................................................................ [ 61%]
+........................................................................ [ 76%]
+........................................................................ [ 92%]
+.....................................                                    [100%]
+=================================== FAILURES ===================================
+_ test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example] _
+
+text = 'Visit https://accounts.google.com.evil.example/o/oauth2'
+refusal = <UrlRefusal.HOST: 'HOST'>, host = 'accounts.google.com.evil.example'
+
+    @pytest.mark.parametrize(
+        ("text", "refusal", "host"),
+        [
+            (
+                "Visit https://accounts.google.com.evil.example/o/oauth2",
+                UrlRefusal.HOST,
+                "accounts.google.com.evil.example",
+            ),
+            ("Visit https://evil.example/accounts.google.com", UrlRefusal.HOST, "evil.example"),
+            ("Visit https://sub.accounts.google.com/x", UrlRefusal.HOST, "sub.accounts.google.com"),
+            ("Visit https://accounts.google.com@evil.example/", UrlRefusal.USERINFO, "evil.example"),
+            ("Visit https://accounts.google.com:8443/", UrlRefusal.PORT, "accounts.google.com"),
+            ("Visit http://accounts.google.com/o/oauth2", UrlRefusal.SCHEME, "accounts.google.com"),
+            ("Click javascript:alert(document.cookie)", UrlRefusal.SCHEME, None),
+            ("Open data:text/html,<b>x</b>", UrlRefusal.SCHEME, None),
+            (
+                "Visit https://accounts.google.com/a then https://evil.example/b",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+            (
+                "\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+        ],
+    )
+    def test_a_url_off_the_allow_list_refuses_the_screen(
+        text: str, refusal: UrlRefusal, host: str | None
+    ) -> None:
+        """Mutation M61: phishing hosts, look-alikes, user parts, ports, schemes, hidden targets."""
+        view = extract_login(text, AGY_SPEC)
+>       assert view.url is None
+E       AssertionError: assert 'https://accounts.google.com.evil.example/o/oauth2' is None
+E        +  where 'https://accounts.google.com.evil.example/o/oauth2' = LoginView(url='https://accounts.google.com.evil.example/o/oauth2', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url
+
+tests/unit/brain/test_cli_parsers.py:819: AssertionError
+_ test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example] _
+
+text = 'Visit https://evil.example/accounts.google.com'
+refusal = <UrlRefusal.HOST: 'HOST'>, host = 'evil.example'
+
+    @pytest.mark.parametrize(
+        ("text", "refusal", "host"),
+        [
+            (
+                "Visit https://accounts.google.com.evil.example/o/oauth2",
+                UrlRefusal.HOST,
+                "accounts.google.com.evil.example",
+            ),
+            ("Visit https://evil.example/accounts.google.com", UrlRefusal.HOST, "evil.example"),
+            ("Visit https://sub.accounts.google.com/x", UrlRefusal.HOST, "sub.accounts.google.com"),
+            ("Visit https://accounts.google.com@evil.example/", UrlRefusal.USERINFO, "evil.example"),
+            ("Visit https://accounts.google.com:8443/", UrlRefusal.PORT, "accounts.google.com"),
+            ("Visit http://accounts.google.com/o/oauth2", UrlRefusal.SCHEME, "accounts.google.com"),
+            ("Click javascript:alert(document.cookie)", UrlRefusal.SCHEME, None),
+            ("Open data:text/html,<b>x</b>", UrlRefusal.SCHEME, None),
+            (
+                "Visit https://accounts.google.com/a then https://evil.example/b",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+            (
+                "\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+        ],
+    )
+    def test_a_url_off_the_allow_list_refuses_the_screen(
+        text: str, refusal: UrlRefusal, host: str | None
+    ) -> None:
+        """Mutation M61: phishing hosts, look-alikes, user parts, ports, schemes, hidden targets."""
+        view = extract_login(text, AGY_SPEC)
+>       assert view.url is None
+E       AssertionError: assert 'https://evil.example/accounts.google.com' is None
+E        +  where 'https://evil.example/accounts.google.com' = LoginView(url='https://evil.example/accounts.google.com', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url
+
+tests/unit/brain/test_cli_parsers.py:819: AssertionError
+_ test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com] _
+
+text = 'Visit https://sub.accounts.google.com/x'
+refusal = <UrlRefusal.HOST: 'HOST'>, host = 'sub.accounts.google.com'
+
+    @pytest.mark.parametrize(
+        ("text", "refusal", "host"),
+        [
+            (
+                "Visit https://accounts.google.com.evil.example/o/oauth2",
+                UrlRefusal.HOST,
+                "accounts.google.com.evil.example",
+            ),
+            ("Visit https://evil.example/accounts.google.com", UrlRefusal.HOST, "evil.example"),
+            ("Visit https://sub.accounts.google.com/x", UrlRefusal.HOST, "sub.accounts.google.com"),
+            ("Visit https://accounts.google.com@evil.example/", UrlRefusal.USERINFO, "evil.example"),
+            ("Visit https://accounts.google.com:8443/", UrlRefusal.PORT, "accounts.google.com"),
+            ("Visit http://accounts.google.com/o/oauth2", UrlRefusal.SCHEME, "accounts.google.com"),
+            ("Click javascript:alert(document.cookie)", UrlRefusal.SCHEME, None),
+            ("Open data:text/html,<b>x</b>", UrlRefusal.SCHEME, None),
+            (
+                "Visit https://accounts.google.com/a then https://evil.example/b",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+            (
+                "\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+        ],
+    )
+    def test_a_url_off_the_allow_list_refuses_the_screen(
+        text: str, refusal: UrlRefusal, host: str | None
+    ) -> None:
+        """Mutation M61: phishing hosts, look-alikes, user parts, ports, schemes, hidden targets."""
+        view = extract_login(text, AGY_SPEC)
+>       assert view.url is None
+E       AssertionError: assert 'https://sub.accounts.google.com/x' is None
+E        +  where 'https://sub.accounts.google.com/x' = LoginView(url='https://sub.accounts.google.com/x', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url
+
+tests/unit/brain/test_cli_parsers.py:819: AssertionError
+_ test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com/a then https://evil.example/b-HOST-evil.example] _
+
+text = 'Visit https://accounts.google.com/a then https://evil.example/b'
+refusal = <UrlRefusal.HOST: 'HOST'>, host = 'evil.example'
+
+    @pytest.mark.parametrize(
+        ("text", "refusal", "host"),
+        [
+            (
+                "Visit https://accounts.google.com.evil.example/o/oauth2",
+                UrlRefusal.HOST,
+                "accounts.google.com.evil.example",
+            ),
+            ("Visit https://evil.example/accounts.google.com", UrlRefusal.HOST, "evil.example"),
+            ("Visit https://sub.accounts.google.com/x", UrlRefusal.HOST, "sub.accounts.google.com"),
+            ("Visit https://accounts.google.com@evil.example/", UrlRefusal.USERINFO, "evil.example"),
+            ("Visit https://accounts.google.com:8443/", UrlRefusal.PORT, "accounts.google.com"),
+            ("Visit http://accounts.google.com/o/oauth2", UrlRefusal.SCHEME, "accounts.google.com"),
+            ("Click javascript:alert(document.cookie)", UrlRefusal.SCHEME, None),
+            ("Open data:text/html,<b>x</b>", UrlRefusal.SCHEME, None),
+            (
+                "Visit https://accounts.google.com/a then https://evil.example/b",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+            (
+                "\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+        ],
+    )
+    def test_a_url_off_the_allow_list_refuses_the_screen(
+        text: str, refusal: UrlRefusal, host: str | None
+    ) -> None:
+        """Mutation M61: phishing hosts, look-alikes, user parts, ports, schemes, hidden targets."""
+        view = extract_login(text, AGY_SPEC)
+>       assert view.url is None
+E       AssertionError: assert 'https://accounts.google.com/a' is None
+E        +  where 'https://accounts.google.com/a' = LoginView(url='https://accounts.google.com/a', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url
+
+tests/unit/brain/test_cli_parsers.py:819: AssertionError
+_ test_a_url_off_the_allow_list_refuses_the_screen[\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\-HOST-evil.example] _
+
+text = '\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\'
+refusal = <UrlRefusal.HOST: 'HOST'>, host = 'evil.example'
+
+    @pytest.mark.parametrize(
+        ("text", "refusal", "host"),
+        [
+            (
+                "Visit https://accounts.google.com.evil.example/o/oauth2",
+                UrlRefusal.HOST,
+                "accounts.google.com.evil.example",
+            ),
+            ("Visit https://evil.example/accounts.google.com", UrlRefusal.HOST, "evil.example"),
+            ("Visit https://sub.accounts.google.com/x", UrlRefusal.HOST, "sub.accounts.google.com"),
+            ("Visit https://accounts.google.com@evil.example/", UrlRefusal.USERINFO, "evil.example"),
+            ("Visit https://accounts.google.com:8443/", UrlRefusal.PORT, "accounts.google.com"),
+            ("Visit http://accounts.google.com/o/oauth2", UrlRefusal.SCHEME, "accounts.google.com"),
+            ("Click javascript:alert(document.cookie)", UrlRefusal.SCHEME, None),
+            ("Open data:text/html,<b>x</b>", UrlRefusal.SCHEME, None),
+            (
+                "Visit https://accounts.google.com/a then https://evil.example/b",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+            (
+                "\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\",
+                UrlRefusal.HOST,
+                "evil.example",
+            ),
+        ],
+    )
+    def test_a_url_off_the_allow_list_refuses_the_screen(
+        text: str, refusal: UrlRefusal, host: str | None
+    ) -> None:
+        """Mutation M61: phishing hosts, look-alikes, user parts, ports, schemes, hidden targets."""
+        view = extract_login(text, AGY_SPEC)
+>       assert view.url is None
+E       AssertionError: assert 'https://evil.example/' is None
+E        +  where 'https://evil.example/' = LoginView(url='https://evil.example/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url
+
+tests/unit/brain/test_cli_parsers.py:819: AssertionError
+___________________________ test_claude_sign_in_urls ___________________________
+
+    def test_claude_sign_in_urls() -> None:
+        accepted = extract_login(
+            "Browser did not open? Visit: https://claude.ai/oauth/authorize?code=1", CLAUDE_SPEC
+        )
+        assert accepted.url == "https://claude.ai/oauth/authorize?code=1"
+        assert extract_login("https://claude.com/cai/oauth/authorize?x=1.", CLAUDE_SPEC).url == (
+            "https://claude.com/cai/oauth/authorize?x=1"
+        )
+        for phishing in (
+            "https://evil-claude.ai/",
+            "https://claude.ai.evil.example/",
+            "https://accounts.google.com/",
+        ):
+>           assert extract_login(phishing, CLAUDE_SPEC).refusal is UrlRefusal.HOST
+E           assert None is <UrlRefusal.HOST: 'HOST'>
+E            +  where None = LoginView(url='https://evil-claude.ai/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).refusal
+E            +    where LoginView(url='https://evil-claude.ai/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('https://evil-claude.ai/', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+) \\(Claude Code\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{system_file}', '--tools', '', '--disallowedTools', 'mcp__*', '--strict-mcp-config', '--settings', '{"disableAllHooks":true,"disableClaudeAiConnectors":true}', '--permission-mode', 'dontAsk', '--permission-prompts', 'none', '--no-session-persistence', '--disable-slash-commands', '--max-turns', '2'), prompt_via=<PromptVia.STDIN: 'STDIN'>, system_via=<SystemVia.FILE: 'FILE'>, prompt_max_bytes=98304, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.CLAUDE_STREAM_JSON: 'CLAUDE_STREAM_JSON'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('CLAUDE_CONFIG_DIR', '{home}/.claude'), ('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1'), ('DISABLE_AUTOUPDATER', '1'), ('ENABLE_CLAUDEAI_MCP_SERVERS', 'false'), ('CLAUDE_CODE_MAX_RETRIES', '2'), ('API_TIMEOUT_MS', '{api_timeout_ms}')), autoupdate_env=('DISABLE_AUTOUPDATER', '1'), status_argv=('auth', 'status'), status_parser=<StatusParser.CLAUDE_AUTH_STATUS_JSON: 'CLAUDE_AUTH_STATUS_JSON'>, login_argv=('auth', 'login'), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'claude.com', 'claude.ai'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Paste code here if prompted',), sign_in_prompts=(), success_detector='Login successful', logout_argv=('auth', 'logout'), logout_menu_key=None, model_regex='sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset({'StructuredOutput'}), lockdown_init_required=True, error_texts=(ErrorText(pattern="You've hit your session limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=True), ErrorText(pattern="You've hit your weekly limit", reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.UNVERIFIED: 'UNVERIFIED'>, source="the weekly form of the session limit text (brain plan B5 parses 'resets Mon 12:00am')", resets=True), ErrorText(pattern='Server is temporarily limiting requests \\(not your usage limit\\)', reason=<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Not logged in \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/claude/s10-signed-out.txt (result text)', resets=False), ErrorText(pattern='Login expired \xb7 Please run /login', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False), ErrorText(pattern='Credit balance is too low', reason=<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, provenance=<Provenance.DOC: 'DOC'>, source='DOC code.claude.com/docs/en/errors (brain plan task B5)', resets=False)), unverified=('login_url_hosts: claude.ai and claude.com expected, no login transcript captured (B6)', 'menu_keys: the login method menu was not captured (B6 login transcript)', 'paste_prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)')))
+E            +  and   <UrlRefusal.HOST: 'HOST'> = UrlRefusal.HOST
+
+tests/unit/brain/test_cli_parsers.py:837: AssertionError
+__________ test_check_login_url[https://accounts.google.com./x-HOST] ___________
+
+url = 'https://accounts.google.com./x', refusal = <UrlRefusal.HOST: 'HOST'>
+
+    @pytest.mark.parametrize(
+        ("url", "refusal"),
+        [
+            ("https://accounts.google.com/x", None),
+            ("https://ACCOUNTS.GOOGLE.COM/x", None),
+            ("https://accounts.google.com:443/x", None),
+            ("https://accounts.google.com./x", UrlRefusal.HOST),
+            ("https://аccounts.google.com/x", UrlRefusal.MALFORMED),  # noqa: RUF001 - a look-alike
+            ("https://accounts.google.com/a b", UrlRefusal.MALFORMED),
+            ("https://accounts.google.com\\@evil.example/", UrlRefusal.MALFORMED),
+            ("https://accounts.google.com/" + "a" * 2048, UrlRefusal.MALFORMED),
+            ("https://accounts.google.com:99999/", UrlRefusal.MALFORMED),
+            ("https:///x", UrlRefusal.MALFORMED),
+            ("ftp://accounts.google.com/", UrlRefusal.SCHEME),
+            ("javascript:alert(1)", UrlRefusal.SCHEME),
+        ],
+    )
+    def test_check_login_url(url: str, refusal: UrlRefusal | None) -> None:
+>       assert check_login_url(url, AGY_SPEC.login_url_hosts) is refusal
+E       assert None is <UrlRefusal.HOST: 'HOST'>
+E        +  where None = check_login_url('https://accounts.google.com./x', frozenset({'accounts.google.com'}))
+E        +    where frozenset({'accounts.google.com'}) = ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\d+\\.\\d+\\.\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_via=<PromptVia.ARGV: 'ARGV'>, system_via=<SystemVia.PROMPT: 'PROMPT'>, prompt_max_bytes=131071, io_mode=<IoMode.PIPE: 'PIPE'>, output_kind=<OutputKind.AGY_JSON_ENVELOPE: 'AGY_JSON_ENVELOPE'>, schema_mode=<SchemaMode.NATIVE: 'NATIVE'>, env_required=(('AGY_CLI_DISABLE_AUTO_UPDATE', '1'),), autoupdate_env=('AGY_CLI_DISABLE_AUTO_UPDATE', '1'), status_argv=None, status_parser=<StatusParser.NONE: 'NONE'>, login_argv=(), login_kind=<LoginKind.PASTE_CODE: 'PASTE_CODE'>, login_url_hosts=frozenset({'accounts.google.com'}), code_regex='[\\x21-\\x7e]{8,2048}', menu_keys=(), paste_prompts=('Or, paste the authorization code here',), sign_in_prompts=('Authentication required\\. Please visit the URL to log in:', 'Or, paste the authorization code here'), success_detector=None, logout_argv=None, logout_menu_key='/logout', model_regex='gemini-[a-z0-9][a-z0-9.-]{0,62}', lockdown_tools=frozenset(), lockdown_init_required=False, error_texts=(ErrorText(pattern='Authentication required\\. Please visit the URL to log in:', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (stderr)', resets=False), ErrorText(pattern='authentication failed or timed out', reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, provenance=<Provenance.CAPTURED: 'CAPTURED'>, source='CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (envelope error and stderr)', resets=False)), unverified=("model_regex: the slugs of 'agy models' were not captured (B12)", 'menu_keys: the first-run menu was not captured (B6 login transcript)', 'quota and model texts: not captured; they classify as CLI_ERROR until O2 sees them', 'tree_sha256: pinned by the release channel (B10)')).login_url_hosts
+
+tests/unit/brain/test_cli_parsers.py:861: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com/a then https://evil.example/b-HOST-evil.example]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[\x1b]8;;https://evil.example/\x1b\\https://accounts.google.com/\x1b]8;;\x1b\\-HOST-evil.example]
+FAILED tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls - asser...
+FAILED tests/unit/brain/test_cli_parsers.py::test_check_login_url[https://accounts.google.com./x-HOST]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T03:16:00.319509+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82492, "steps": {"snapshot": {"exit": 0, "seconds": 7.6, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 462}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]", "kind": "failed", "fingerprint": "5876e12037ae699a7f073a50eda36ab2a2e8c8c978ff27bdcd608a38eee109e5", "lines": ["E       AssertionError: assert 'https://accounts.google.com.evil.example/o/oauth2' is None", "E        +  where 'https://accounts.google.com.evil.example/o/oauth2' = LoginView(url='https://accounts.google.com.evil.example/o/oauth2', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example]", "kind": "failed", "fingerprint": "489464e0754ec48e05ef5b4d4ad4d338bbaabdc16ac0e9d178288f78ab9a83f9", "lines": ["E       AssertionError: assert 'https://evil.example/accounts.google.com' is None", "E        +  where 'https://evil.example/accounts.google.com' = LoginView(url='https://evil.example/accounts.google.com', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]", "kind": "failed", "fingerprint": "7d147f3fff44be5dd18dcad59881fa695d680405f16113f151c3948880ee0020", "lines": ["E       AssertionError: assert 'https://sub.accounts.google.com/x' is None", "E        +  where 'https://sub.accounts.google.com/x' = LoginView(url='https://sub.accounts.google.com/x', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com/a then https://evil.example/b-HOST-evil.example]", "kind": "failed", "fingerprint": "525338a537e4bd6215e82453ef96cd61f55ed99daa998fab3289976c849c4b22", "lines": ["E       AssertionError: assert 'https://accounts.google.com/a' is None", "E        +  where 'https://accounts.google.com/a' = LoginView(url='https://accounts.google.com/a', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[\\x1b]8;;https://evil.example/\\x1b\\\\https://accounts.google.com/\\x1b]8;;\\x1b\\\\-HOST-evil.example]", "kind": "failed", "fingerprint": "33146461373d644bfece382df4ff070d7d28cf6d45ecd40d83ecd6f59c2f5c64", "lines": ["E       AssertionError: assert 'https://evil.example/' is None", "E        +  where 'https://evil.example/' = LoginView(url='https://evil.example/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).url"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls", "kind": "failed", "fingerprint": "fc4db185c6b15d4056cfe4d9f189bb3a9b7f45d03d1d29d4c14fa80c5c37471e", "lines": ["E           assert None is <UrlRefusal.HOST: 'HOST'>", "E            +  where None = LoginView(url='https://evil-claude.ai/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).refusal", "E            +    where LoginView(url='https://evil-claude.ai/', refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('https://evil-claude.ai/', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\", "E            +  and   <UrlRefusal.HOST: 'HOST'> = UrlRefusal.HOST"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_check_login_url[https://accounts.google.com./x-HOST]", "kind": "failed", "fingerprint": "c8d692084ba1ec5d302904a58a579ca1f9f7da690e02a59fc512f30bbb4ce828", "lines": ["E       assert None is <UrlRefusal.HOST: 'HOST'>", "E        +  where None = check_login_url('https://accounts.google.com./x', frozenset({'accounts.google.com'}))", "E        +    where frozenset({'accounts.google.com'}) = ProviderSpec(provider=<ProviderId.AGY_CLI: 'agy_cli'>, binary_name='agy', version_pin='1.3.5', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+)', tree_sha256=None, argv_template=('-p', '{prompt}', '--output-format', 'json', '--json-schema', '{schema_file}', '--model', '{model}', '--print-timeout', '{print_timeout}'), prompt_v"]}], "skips": {}}}}}

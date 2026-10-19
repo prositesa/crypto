@@ -51,3 +51,10 @@ application; preserve separately. resolve_test is virtualenv/wheels, review/.cac
 Brain/lane ignored evidence dirs are absent from expected sync-state paths; ignored caches of
 other worktrees are not automatically mirrored by the root checkout. Await 588 selected report/
 script files before deletion or claiming reconciliation complete. No source changes; R9 paused.
+
+Evidence export 083321: all 588 verified, scanner clean; 584 saved to shared .cache paths,
+4 differing adhoc logs/summaries kept as sync-conflict copies. Manifest in .cache/reconciliation.
+Brain historical final GREEN 17594/leg; MV2 focused867 pass followed by tool failures, still
+partial. Prepared strict hash/status-checked laptop updater: backup, checkpoint 5 known R8
+files, merge saved WIP FIRST, merge origin/main, existing sync. Object-only simulation passes;
+Windows execution and actual laptop receipt pending. No deletion or new development.

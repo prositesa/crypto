@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+................FF...................................................... [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+___________________ test_decode_frame_refuses[body an array] ___________________
+
+frame = b'\x00\x00\x00 {"body":[],"v":1,"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.BODY_NOT_OBJECT: 'BODY_NOT_OBJECT'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+E       assert <FrameFault.BAD_BODY: 'BAD_BODY'> is <FrameFault.BODY_NOT_OBJECT: 'BODY_NOT_OBJECT'>
+E        +  where <FrameFault.BAD_BODY: 'BAD_BODY'> = fault_of(b'\x00\x00\x00 {"body":[],"v":1,"verb":"hello"}', frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))
+
+tests/unit/brain/test_wire.py:649: AssertionError
+___________________ test_decode_frame_refuses[body a string] ___________________
+
+frame = b'\x00\x00\x00!{"body":"x","v":1,"verb":"hello"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.BODY_NOT_OBJECT: 'BODY_NOT_OBJECT'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+E       assert <FrameFault.BAD_BODY: 'BAD_BODY'> is <FrameFault.BODY_NOT_OBJECT: 'BODY_NOT_OBJECT'>
+E        +  where <FrameFault.BAD_BODY: 'BAD_BODY'> = fault_of(b'\x00\x00\x00!{"body":"x","v":1,"verb":"hello"}', frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))
+
+tests/unit/brain/test_wire.py:649: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[body an array]
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[body a string]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:56:31.656801+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77248, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 264}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[body an array]", "kind": "failed", "fingerprint": "1cbd76f43d2467ecd10522821fd7e418104d52e33b76c4cc3297f349ffc5244e", "lines": ["E       assert <FrameFault.BAD_BODY: 'BAD_BODY'> is <FrameFault.BODY_NOT_OBJECT: 'BODY_NOT_OBJECT'>", "E        +  where <FrameFault.BAD_BODY: 'BAD_BODY'> = fault_of(b'\\x00\\x00\\x00 {\"body\":[],\"v\":1,\"verb\":\"hello\"}', frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[body a string]", "kind": "failed", "fingerprint": "098df55780e6a51d8db912dbe504e04cb34095d15bcbc1633d9d943dfc0e3df9", "lines": ["E       assert <FrameFault.BAD_BODY: 'BAD_BODY'> is <FrameFault.BODY_NOT_OBJECT: 'BODY_NOT_OBJECT'>", "E        +  where <FrameFault.BAD_BODY: 'BAD_BODY'> = fault_of(b'\\x00\\x00\\x00!{\"body\":\"x\",\"v\":1,\"verb\":\"hello\"}', frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.STATUS_REPORT: 'status.report'>}))"]}], "skips": {}}}}}

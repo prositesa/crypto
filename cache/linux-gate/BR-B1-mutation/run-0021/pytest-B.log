@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+................................................F....................... [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+_______ test_a_malformed_request_is_refused[reference of another digest] _______
+
+changes = {'pack_ref': 'pk_0000000000000000'}
+
+    @pytest.mark.parametrize(
+        "changes", [case[1] for case in _BAD_REQUESTS], ids=[case[0] for case in _BAD_REQUESTS]
+    )
+    def test_a_malformed_request_is_refused(changes: dict[str, object]) -> None:
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_wire.py:733: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_a_malformed_request_is_refused[reference of another digest]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:57:14.458108+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76964, "steps": {"snapshot": {"exit": 0, "seconds": 5.5, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 265}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_a_malformed_request_is_refused[reference of another digest]", "kind": "failed", "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce", "lines": ["E       Failed: DID NOT RAISE ValidationError"]}], "skips": {}}}}}

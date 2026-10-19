@@ -1,0 +1,109 @@
+{
+ "label": "BR-B5-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\x1b[1mPassword\\x1b[0m:]"
+ ],
+ "started_utc": "2026-10-16T03:16:15.465253+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82252,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 6,
+     "passed": 463
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]",
+      "kind": "failed",
+      "fingerprint": "e331052f8789d237a24d5f82e4868b060541e45aba4bc3250b0a642a50215c67",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt",
+       "E        +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('Password:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]",
+      "kind": "failed",
+      "fingerprint": "8796d0ea16166454fd07f1b6f5bc5cc750efd40e14d609b02e10a0f4b6b8e179",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt",
+       "E        +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('Enter your passphrase for key:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude "
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]",
+      "kind": "failed",
+      "fingerprint": "59d942dbc957011e332d72f7ce333f2d2981442b67511ec76a20ba6318d50741",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt",
+       "E        +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('PASSWORD for trader:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', "
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:]",
+      "kind": "failed",
+      "fingerprint": "ae876b7516ec6b4b77ec74be82ccee75ca7bcc0d1f22131049b2eaaedfb018a4",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt",
+       "E        +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex="
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631]",
+      "kind": "failed",
+      "fingerprint": "848dea645a4ffc497a1e9129ff3b7c3509f314db4098b2a0f4ea9eda3db7dd6b",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt",
+       "E        +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), ve"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\x1b[1mPassword\\x1b[0m:]",
+      "kind": "failed",
+      "fingerprint": "d58285e314586dccf8b0b3252722853c1acd4134b1af00621883b276b35b81d4",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False).password_prompt",
+       "E        +    where LoginView(url=None, refusal=None, refused_host=None, device_code=None, paste_prompt=False, password_prompt=False, token_shaped=False, success=False) = extract_login('\\x1b[1mPassword\\x1b[0m:', ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

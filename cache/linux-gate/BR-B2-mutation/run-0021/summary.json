@@ -1,0 +1,143 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_pack.py::test_the_pack_carries_exactly_the_pinned_field_names",
+  "failed: tests/unit/brain/test_pack.py::test_golden_pack_reference_and_bytes"
+ ],
+ "started_utc": "2026-10-15T21:06:31.251406+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75368,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 67
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_pack.py::test_the_pack_carries_exactly_the_pinned_field_names",
+      "kind": "failed",
+      "fingerprint": "9508aee306e89a42741970069c63fcf186bfe52b6168aa90895da7dbd3c12494",
+      "lines": [
+       "E       AssertionError: assert {'funding', 'band_low', 'bid_qty', 'ret_24h', 'atr14_1h', 'calibration', 'symbol', 'account', 'symbols', 'reasons', 'vol_ratio', 'bid', 'theta_1h', 'ask', 'rate', 'flat', 'venue', 'bars', 'timeframe', 'ret_4h', 'count_7d', 'late_7d', 'schema_id', 'last', 'as_of_exch_ms', 'round_deadline_s', 'ask_qty', 'buckets', 'down', 'n', 'pack_ref', 'family', 'clim_1h', 'answers_",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_token'",
+       "E",
+       "E         Full diff:",
+       "E         - frozenset({",
+       "E         + {",
+       "E               'account',",
+       "E               'actual',",
+       "E               'answers_7d',",
+       "E         +     'api_token',",
+       "E               'as_of_exch_ms',",
+       "E               'ask',",
+       "E               'ask_qty',",
+       "E               'atr14_1h',",
+       "E               'band_high',",
+       "E               'band_low',",
+       "E               'bars',",
+       "E               'bid',",
+       "E               'bid_qty',",
+       "E               'book',",
+       "E               'buckets',",
+       "E               'calibration',",
+       "E               'clim_1h',",
+       "E               'clim_4h',",
+       "E               'confidence_pct',",
+       "E               'confident_misses',",
+       "E               'count_7d',",
+       "E               'down',",
+       "E               'family',",
+       "E               'first_open_ms',",
+       "E               'flat',",
+       "E               'funding',",
+       "E               'high_pct',",
+       "E               'horizon_s',",
+       "E               'index',",
+       "E               'invalid_outputs',",
+       "E               'last',",
+       "E               'late_7d',",
+       "E               'late_answers',",
+       "E               'lessons',",
+       "E               'low_pct',",
+       "E               'mark',",
+       "E               'message',",
+       "E               'n',",
+       "E               'n_eff',",
+       "E               'next_funding_ms',",
+       "E               'pack_ref',",
+       "E               'prediction_id',",
+       "E               'quality',",
+       "E               'rate',",
+       "E               'realised_pct',",
+       "E               'reasons',",
+       "E               'regime',",
+       "E               'repair',",
+       "E               'ret_1h',",
+       "E               'ret_24h',",
+       "E               'ret_4h',",
+       "E               'round_deadline_s',",
+       "E               'rows',",
+       "E               'schema_id',",
+       "E               'sections',",
+       "E               'self_review',",
+       "E               'session',",
+       "E               'sigma_1h',",
+       "E               'spread_bps',",
+       "E               'stated',",
+       "E               'stated_pct',",
+       "E               'stats',",
+       "E               'status',",
+       "E               'symbol',",
+       "E               'symbols',",
+       "E               'theta_1h',",
+       "E               'theta_4h',",
+       "E               'tick_size',",
+       "E               'timeframe',",
+       "E               'up',",
+       "E               'venue',",
+       "E               'verdict',"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_pack.py::test_golden_pack_reference_and_bytes",
+      "kind": "failed",
+      "fingerprint": "428211e1d6a64dbcb76cd10900e33a2b909b6a5582a83f2ebdbbe93bbf6ca86d",
+      "lines": [
+       "E       AssertionError: assert 'pk_db802f230544c531' == 'pk_53feea3e51435492'",
+       "E",
+       "E         - pk_53feea3e51435492",
+       "E         + pk_db802f230544c531"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]"
+ ],
+ "started_utc": "2026-10-16T04:58:39.658590+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 115620,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1689
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "da67641200f0725cde3dd34bf28e7686a3e3f4bfd331c9d70b438419e1cfdb7f",
+      "lines": [
+       "E       AssertionError: assert 'init_unreported:mcp_servers' == 'init_unreported:tools'",
+       "E",
+       "E         - init_unreported:tools",
+       "E         + init_unreported:mcp_servers"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

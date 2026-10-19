@@ -1,0 +1,96 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scoring.py::test_the_cell_snapshot_goldens",
+  "failed: tests/unit/brain/test_scoring.py::test_an_abstain_scores_as_climatology",
+  "failed: tests/unit/brain/test_scoring.py::test_a_failure_counts_against_availability_only",
+  "failed: tests/unit/brain/test_scoring.py::test_a_successor_takes_thirty_percent_of_the_old_n"
+ ],
+ "started_utc": "2026-10-15T22:27:31.470601+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81044,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.9,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 46
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_the_cell_snapshot_goldens",
+      "kind": "failed",
+      "fingerprint": "b7b17997f0e281486dc580aa6bd6abb8defda222833b1fe88281b514e4bbbebb",
+      "lines": [
+       "E       assert (3, 0, 0) == (3, 1, 0)",
+       "E",
+       "E         At index 1 diff: 0 != 1",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               3,",
+       "E         -     1,",
+       "E         ?     ^",
+       "E         +     0,",
+       "E         ?     ^",
+       "E               0,",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_an_abstain_scores_as_climatology",
+      "kind": "failed",
+      "fingerprint": "5e23d693bcaa8442154f372454cfb25726b1dfa4efa275fada92da7042ecb780",
+      "lines": [
+       "E       AssertionError: assert 0 == 4",
+       "E        +  where 0 = CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=0, n_abstain=0, n_failed=0, n_void=0, n_late=0, availability=None, mean_brier=None, mean_brier_clim=N"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_a_failure_counts_against_availability_only",
+      "kind": "failed",
+      "fingerprint": "ee89fde3577dd92a2b6764778cd2eb09907444bd70991a0cc06e873b5bd8ce83",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.750000000') == Decimal('0.8')",
+       "E        +  where Decimal('0.750000000') = CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=3, n_abstain=0, n_failed=1, n_void=0, n_late=0, availability=Decimal('0.75000000",
+       "E        +  and   Decimal('0.8') = Decimal('0.8')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_a_successor_takes_thirty_percent_of_the_old_n",
+      "kind": "failed",
+      "fingerprint": "fd0a1baff569c0384644fa661e9e83d47c284ac631fe58db59c1163a943826ee",
+      "lines": [
+       "E       AssertionError: assert Decimal('0.900000000') == Decimal('1.2')",
+       "E        +  where Decimal('0.900000000') = SkillPrior(n_eff=Decimal('0.900000000'), mean=Decimal('0.125000000'), sd=Decimal('0.235702260')).n_eff",
+       "E        +  and   Decimal('1.2') = Decimal('1.2')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_veto_ignores_the_order_of_the_risk_answers"
+ ],
+ "started_utc": "2026-10-16T00:01:13.520892+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89308,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 174
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_veto_ignores_the_order_of_the_risk_answers",
+      "kind": "failed",
+      "fingerprint": "0b0a52c2424e3b2acd4e930d256a10739f95dd4c90bcb740d28c2fdd5586f8d7",
+      "lines": [
+       "E       AssertionError: assert 'e2eb77316b12ae203cc9e60cc54a2c7bc0d747ea21484be803f18fe4560aedc1' == '1c53355891b07b17dfa63d9a4c92a5cd8b0c89a710ff63768bd50bb10e46ffe9'",
+       "E",
+       "E         - 1c53355891b07b17dfa63d9a4c92a5cd8b0c89a710ff63768bd50bb10e46ffe9",
+       "E         + e2eb77316b12ae203cc9e60cc54a2c7bc0d747ea21484be803f18fe4560aedc1"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

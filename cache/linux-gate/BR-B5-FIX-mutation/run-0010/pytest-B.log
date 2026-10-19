@@ -1,0 +1,103 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+.....................................FF................................. [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+__________________ test_strip_terminal[a\x85b\x7fc\x9fd-abcd] __________________
+
+raw = 'a\x85b\x7fc\x9fd', clean = 'abcd'
+
+    @pytest.mark.parametrize(
+        ("raw", "clean"),
+        [
+            ("\x1b[31mred\x1b[0m", "red"),
+            ("\x1b[1;32;40mbold\x1b[m", "bold"),
+            ("\x1b]0;window title\x07text", "text"),
+            ("\x1b]8;;https://claude.ai/x\x1b\\click\x1b]8;;\x1b\\", "https://claude.ai/x click"),
+            ("\x1b]8;id=1;https://claude.ai/y\x07here\x1b]8;;\x07", "https://claude.ai/y here"),
+            ("\x1b(Bok\x1b)0", "ok"),
+            ("\x1bPq#0;2;0;0;0\x1b\\done", "done"),
+            ("\x1b7saved\x1b8", "saved"),
+            ("\x9b1mC1\x9b0m", "C1"),
+            ("a\r\nb\rc", "a\nb\nc"),
+            ("nul\x00bell\x07back\x08", "nulbellback"),
+            ("a\x85b\x7fc\x9fd", "abcd"),
+            ("Credit balance\x85 is too low", "Credit balance is too low"),
+            ("tab\tkept\n", "tab\tkept\n"),
+            ("\x1b[", ""),
+            ("plain", "plain"),
+        ],
+    )
+    def test_strip_terminal(raw: str, clean: str) -> None:
+>       assert strip_terminal(raw) == clean
+E       AssertionError: assert 'a\x85b\x7fc\x9fd' == 'abcd'
+E         
+E         - abcd
+E         + a
+E         
+E         + bcd
+
+tests/unit/brain/test_cli_parsers.py:999: AssertionError
+_ test_strip_terminal[Credit balance\x85 is too low-Credit balance is too low] _
+
+raw = 'Credit balance\x85 is too low', clean = 'Credit balance is too low'
+
+    @pytest.mark.parametrize(
+        ("raw", "clean"),
+        [
+            ("\x1b[31mred\x1b[0m", "red"),
+            ("\x1b[1;32;40mbold\x1b[m", "bold"),
+            ("\x1b]0;window title\x07text", "text"),
+            ("\x1b]8;;https://claude.ai/x\x1b\\click\x1b]8;;\x1b\\", "https://claude.ai/x click"),
+            ("\x1b]8;id=1;https://claude.ai/y\x07here\x1b]8;;\x07", "https://claude.ai/y here"),
+            ("\x1b(Bok\x1b)0", "ok"),
+            ("\x1bPq#0;2;0;0;0\x1b\\done", "done"),
+            ("\x1b7saved\x1b8", "saved"),
+            ("\x9b1mC1\x9b0m", "C1"),
+            ("a\r\nb\rc", "a\nb\nc"),
+            ("nul\x00bell\x07back\x08", "nulbellback"),
+            ("a\x85b\x7fc\x9fd", "abcd"),
+            ("Credit balance\x85 is too low", "Credit balance is too low"),
+            ("tab\tkept\n", "tab\tkept\n"),
+            ("\x1b[", ""),
+            ("plain", "plain"),
+        ],
+    )
+    def test_strip_terminal(raw: str, clean: str) -> None:
+>       assert strip_terminal(raw) == clean
+E       AssertionError: assert 'Credit balance\x85 is too low' == 'Credit balance is too low'
+E         
+E         - Credit balance is too low
+E         + Credit balance
+E         
+E         +  is too low
+
+tests/unit/brain/test_cli_parsers.py:999: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_strip_terminal[a\x85b\x7fc\x9fd-abcd]
+FAILED tests/unit/brain/test_cli_parsers.py::test_strip_terminal[Credit balance\x85 is too low-Credit balance is too low]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:53:08.994126+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 116964, "steps": {"snapshot": {"exit": 0, "seconds": 6.2, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1688}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_strip_terminal[a\\x85b\\x7fc\\x9fd-abcd]", "kind": "failed", "fingerprint": "6a3f5850cebc84adea3c896a3802603bf6e776b487634688feb8020f86e79da7", "lines": ["E       AssertionError: assert 'a\\x85b\\x7fc\\x9fd' == 'abcd'", "E", "E         - abcd", "E         + a", "E", "E         + b\u007fc\u009fd"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_strip_terminal[Credit balance\\x85 is too low-Credit balance is too low]", "kind": "failed", "fingerprint": "f5af60d68300a46b21dfe0b2695605529d1018a62984970a31c271f7049aec7a", "lines": ["E       AssertionError: assert 'Credit balance\\x85 is too low' == 'Credit balance is too low'", "E", "E         - Credit balance is too low", "E         + Credit balance", "E", "E         +  is too low"]}], "skips": {}}}}}

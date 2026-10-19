@@ -1,0 +1,205 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+.........................................................FFFFFF......... [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_____ test_another_assistant_error_is_never_a_guessed_sign_in[rate_limit] ______
+
+error = 'rate_limit'
+
+    @pytest.mark.parametrize(
+        "error",
+        ["rate_limit", "billing_error", "server_error", "invalid_request", "unknown", "x"],
+    )
+    def test_another_assistant_error_is_never_a_guessed_sign_in(error: str) -> None:
+        """Only "authentication_failed" (O2 claude s10) is NOT_SIGNED_IN; another error is not."""
+        event = {"type": "assistant", "error": error, "message": {"content": []}}
+        failed = _result(is_error=True, structured_output=None, result="API Error: 429")
+        parse = _claude(INIT, event, failed)
+        assert parse.auth_error == error
+>       assert _classify(parse, exit_code=1) == (BrainReason.CLI_ERROR, None, "exit:1")
+E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')
+E         
+E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'exit:1',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:477: AssertionError
+____ test_another_assistant_error_is_never_a_guessed_sign_in[billing_error] ____
+
+error = 'billing_error'
+
+    @pytest.mark.parametrize(
+        "error",
+        ["rate_limit", "billing_error", "server_error", "invalid_request", "unknown", "x"],
+    )
+    def test_another_assistant_error_is_never_a_guessed_sign_in(error: str) -> None:
+        """Only "authentication_failed" (O2 claude s10) is NOT_SIGNED_IN; another error is not."""
+        event = {"type": "assistant", "error": error, "message": {"content": []}}
+        failed = _result(is_error=True, structured_output=None, result="API Error: 429")
+        parse = _claude(INIT, event, failed)
+        assert parse.auth_error == error
+>       assert _classify(parse, exit_code=1) == (BrainReason.CLI_ERROR, None, "exit:1")
+E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')
+E         
+E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'exit:1',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:477: AssertionError
+____ test_another_assistant_error_is_never_a_guessed_sign_in[server_error] _____
+
+error = 'server_error'
+
+    @pytest.mark.parametrize(
+        "error",
+        ["rate_limit", "billing_error", "server_error", "invalid_request", "unknown", "x"],
+    )
+    def test_another_assistant_error_is_never_a_guessed_sign_in(error: str) -> None:
+        """Only "authentication_failed" (O2 claude s10) is NOT_SIGNED_IN; another error is not."""
+        event = {"type": "assistant", "error": error, "message": {"content": []}}
+        failed = _result(is_error=True, structured_output=None, result="API Error: 429")
+        parse = _claude(INIT, event, failed)
+        assert parse.auth_error == error
+>       assert _classify(parse, exit_code=1) == (BrainReason.CLI_ERROR, None, "exit:1")
+E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')
+E         
+E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'exit:1',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:477: AssertionError
+___ test_another_assistant_error_is_never_a_guessed_sign_in[invalid_request] ___
+
+error = 'invalid_request'
+
+    @pytest.mark.parametrize(
+        "error",
+        ["rate_limit", "billing_error", "server_error", "invalid_request", "unknown", "x"],
+    )
+    def test_another_assistant_error_is_never_a_guessed_sign_in(error: str) -> None:
+        """Only "authentication_failed" (O2 claude s10) is NOT_SIGNED_IN; another error is not."""
+        event = {"type": "assistant", "error": error, "message": {"content": []}}
+        failed = _result(is_error=True, structured_output=None, result="API Error: 429")
+        parse = _claude(INIT, event, failed)
+        assert parse.auth_error == error
+>       assert _classify(parse, exit_code=1) == (BrainReason.CLI_ERROR, None, "exit:1")
+E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')
+E         
+E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'exit:1',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:477: AssertionError
+_______ test_another_assistant_error_is_never_a_guessed_sign_in[unknown] _______
+
+error = 'unknown'
+
+    @pytest.mark.parametrize(
+        "error",
+        ["rate_limit", "billing_error", "server_error", "invalid_request", "unknown", "x"],
+    )
+    def test_another_assistant_error_is_never_a_guessed_sign_in(error: str) -> None:
+        """Only "authentication_failed" (O2 claude s10) is NOT_SIGNED_IN; another error is not."""
+        event = {"type": "assistant", "error": error, "message": {"content": []}}
+        failed = _result(is_error=True, structured_output=None, result="API Error: 429")
+        parse = _claude(INIT, event, failed)
+        assert parse.auth_error == error
+>       assert _classify(parse, exit_code=1) == (BrainReason.CLI_ERROR, None, "exit:1")
+E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')
+E         
+E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'exit:1',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:477: AssertionError
+__________ test_another_assistant_error_is_never_a_guessed_sign_in[x] __________
+
+error = 'x'
+
+    @pytest.mark.parametrize(
+        "error",
+        ["rate_limit", "billing_error", "server_error", "invalid_request", "unknown", "x"],
+    )
+    def test_another_assistant_error_is_never_a_guessed_sign_in(error: str) -> None:
+        """Only "authentication_failed" (O2 claude s10) is NOT_SIGNED_IN; another error is not."""
+        event = {"type": "assistant", "error": error, "message": {"content": []}}
+        failed = _result(is_error=True, structured_output=None, result="API Error: 429")
+        parse = _claude(INIT, event, failed)
+        assert parse.auth_error == error
+>       assert _classify(parse, exit_code=1) == (BrainReason.CLI_ERROR, None, "exit:1")
+E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')
+E         
+E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'exit:1',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:477: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[rate_limit]
+FAILED tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[billing_error]
+FAILED tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[server_error]
+FAILED tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[invalid_request]
+FAILED tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[unknown]
+FAILED tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[x]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:49:52.755145+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 116780, "steps": {"snapshot": {"exit": 0, "seconds": 5.8, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 1684}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[rate_limit]", "kind": "failed", "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')", "E", "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'exit:1',", "E         - )"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[billing_error]", "kind": "failed", "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')", "E", "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'exit:1',", "E         - )"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[server_error]", "kind": "failed", "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')", "E", "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'exit:1',", "E         - )"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[invalid_request]", "kind": "failed", "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')", "E", "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'exit:1',", "E         - )"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[unknown]", "kind": "failed", "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')", "E", "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'exit:1',", "E         - )"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[x]", "kind": "failed", "fingerprint": "333726c3746ceb58f204fa513d57798837d3a960dcea85b5a2e4eae15e345842", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed') == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'exit:1')", "E", "E         At index 0 diff: <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'> != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>, quota_until_utc_ns=None, detail_code='authentication_failed')", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'exit:1',", "E         - )"]}], "skips": {}}}}}

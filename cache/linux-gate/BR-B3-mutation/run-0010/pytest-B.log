@@ -1,0 +1,108 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_weights.py tests/unit/brain/test_scoring_properties.py -q
+...F.F.....................................F.                            [100%]
+=================================== FAILURES ===================================
+________________________ test_the_daily_step_is_capped _________________________
+
+    def test_the_daily_step_is_capped() -> None:
+        """Mutation M56: from 0.5/0.5 towards 0.75/0.25 the weights move by 0.10 a day."""
+        before = snapshot([brain(CLAUDE, "0.05", "100"), brain(CODEX, "0", "100")])
+        assert weights(before) == {CLAUDE: Decimal("0.5"), CODEX: Decimal("0.5")}
+        after = snapshot([brain_n(CLAUDE, "0.05"), brain_n(CODEX, "0")], before)
+>       assert weights(after) == {CLAUDE: Decimal("0.6"), CODEX: Decimal("0.4")}
+E       AssertionError: assert {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.75'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.25')} == {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.6'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.4')}
+E         
+E         Differing items:
+E         {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.75')} != {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.6')}
+E         {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.25')} != {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.4')}
+E         
+E         Full diff:
+E           {
+E         -     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.6'),
+E         ?                                                       ^
+E         +     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.75'),
+E         ?                                                       ^^
+E         -     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.4'),
+E         ?                                                     ^
+E         +     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.25'),
+E         ?                                                     ^^
+E           }
+
+tests/unit/brain/test_weights.py:136: AssertionError
+__________ test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded ___________
+
+    def test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded() -> None:
+        skills = [brain_n(CLAUDE, "0.05"), brain_n(CODEX, "0"), brain(AGY, "-0.05", "400", sd="0.05")]
+        first = snapshot(skills)
+        agy = first.members[0]
+        assert agy.provider is AGY
+        assert agy.excluded
+        assert agy.ucb90 < 0
+        assert agy.target == agy.weight == 0
+        equal = snapshot([brain(p, "0", "100") for p in (CLAUDE, CODEX, AGY)])
+        stepped = snapshot(skills, equal)
+        moves = [abs(member.weight - equal.weight_of(member.provider)) for member in stepped.members]
+>       assert max(moves) <= Decimal("0.1")
+E       AssertionError: assert Decimal('0.416666667') <= Decimal('0.1')
+E        +  where Decimal('0.416666667') = max([Decimal('0.333333334'), Decimal('0.416666667'), Decimal('0.083333333')])
+E        +  and   Decimal('0.1') = Decimal('0.1')
+
+tests/unit/brain/test_weights.py:161: AssertionError
+_________________ test_weights_are_shares_that_keep_every_cap __________________
+
+    @given(st.data())
+>   def test_weights_are_shares_that_keep_every_cap(data: st.DataObject) -> None:
+                   ^^^
+
+tests/unit/brain/test_scoring_properties.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = data(...)
+
+    @given(st.data())
+    def test_weights_are_shares_that_keep_every_cap(data: st.DataObject) -> None:
+        chosen = tuple(
+            data.draw(st.lists(st.sampled_from(PROVIDERS), min_size=1, max_size=4, unique=True))
+        )
+        before = weight_snapshot(
+            data.draw(pools(chosen)), previous=None, w_clim=Decimal("0.25"), as_of_ms=T0
+        )
+        after = weight_snapshot(
+            data.draw(pools(chosen)), previous=before, w_clim=Decimal("0.25"), as_of_ms=T0
+        )
+        for snapshot in (before, after):
+            total = sum(m.weight for m in snapshot.members)
+            assert all(m.weight >= 0 for m in snapshot.members)
+            assert total <= 1
+            if is_free(snapshot) and all(not m.excluded for m in snapshot.members):
+                assert total == 1
+            for member in snapshot.members:
+                if member.provider is ProviderId.OLLAMA and member.local_capped:
+                    assert member.weight <= CAP
+        targets_total = sum(m.target for m in after.members)
+        # The hard local cap wins over the step cap: a local model that was free yesterday and is
+        # capped today drops to the cap at once (test_weights pins that case).
+        cap_kept = all(before.weight_of(m.provider) <= CAP for m in after.members if m.local_capped)
+        if targets_total == 1 and sum(m.weight for m in before.members) == 1 and cap_kept:
+            moves = [abs(m.weight - before.weight_of(m.provider)) for m in after.members]
+>           assert max(moves) <= STEP
+E           AssertionError: assert Decimal('0.5') <= Decimal('0.1')
+E            +  where Decimal('0.5') = max([Decimal('0.5'), Decimal('0.5')])
+E           Failing test case: test_weights_are_shares_that_keep_every_cap(
+E               data=data(...),
+E           )
+E           Draw 1: [<ProviderId.AGY_CLI: 'agy_cli'>,
+E            <ProviderId.CLAUDE_CLI: 'claude_cli'>]
+E           Draw 2: [BrainSkill(cell=ScoreCell(provider=<ProviderId.AGY_CLI: 'agy_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), recent=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), prior=None),
+E            BrainSkill(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), recent=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), prior=None)]
+E           Draw 3: [BrainSkill(cell=ScoreCell(provider=<ProviderId.AGY_CLI: 'agy_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('-0.0001'), sd=Decimal('0'), n=150, n_eff=Decimal('150'), se=Decimal('0E-9'), lcb90=Decimal('-0.0001000000000'), ucb90=Decimal('-0.0001000000000')), recent=SkillEstimate(mean=Decimal('-0.0001'), sd=Decimal('0'), n=150, n_eff=Decimal('150'), se=Decimal('0E-9'), lcb90=Decimal('-0.0001000000000'), ucb90=Decimal('-0.0001000000000')), prior=None),
+E            BrainSkill(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), recent=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), prior=None)]
+
+tests/unit/brain/test_scoring_properties.py:450: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_weights.py::test_the_daily_step_is_capped - Asse...
+FAILED tests/unit/brain/test_weights.py::test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded
+FAILED tests/unit/brain/test_scoring_properties.py::test_weights_are_shares_that_keep_every_cap
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:18:50.150908+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92372, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 42}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_weights.py::test_the_daily_step_is_capped", "kind": "failed", "fingerprint": "79694ee9fb21f73328c46117b5410752547bb5d47269240f53ea99bff47318ea", "lines": ["E       AssertionError: assert {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.75'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.25')} == {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.6'), <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.4')}", "E", "E         Differing items:", "E         {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.75')} != {<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.6')}", "E         {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.25')} != {<ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.4')}", "E", "E         Full diff:", "E           {", "E         -     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.6'),", "E         ?                                                       ^", "E         +     <ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('0.75'),", "E         ?                                                       ^^", "E         -     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.4'),", "E         ?                                                     ^", "E         +     <ProviderId.CODEX_CLI: 'codex_cli'>: Decimal('0.25'),", "E         ?                                                     ^^", "E           }"]}, {"id": "tests/unit/brain/test_weights.py::test_a_brain_with_ucb_below_zero_at_the_floor_is_excluded", "kind": "failed", "fingerprint": "3396a76c0ca6608751b036eac0b3a18db9b63f25440ab268564e88c33c4c3bd3", "lines": ["E       AssertionError: assert Decimal('0.416666667') <= Decimal('0.1')", "E        +  where Decimal('0.416666667') = max([Decimal('0.333333334'), Decimal('0.416666667'), Decimal('0.083333333')])", "E        +  and   Decimal('0.1') = Decimal('0.1')"]}, {"id": "tests/unit/brain/test_scoring_properties.py::test_weights_are_shares_that_keep_every_cap", "kind": "failed", "fingerprint": "631255e20b1c6ae9da7180caa0aefcf9e325d735ea05d1a0d08386cdde8985ba", "lines": ["E           AssertionError: assert Decimal('0.5') <= Decimal('0.1')", "E            +  where Decimal('0.5') = max([Decimal('0.5'), Decimal('0.5')])", "E           Failing test case: test_weights_are_shares_that_keep_every_cap(", "E               data=data(...),", "E           )", "E           Draw 1: [<ProviderId.AGY_CLI: 'agy_cli'>,", "E            <ProviderId.CLAUDE_CLI: 'claude_cli'>]", "E           Draw 2: [BrainSkill(cell=ScoreCell(provider=<ProviderId.AGY_CLI: 'agy_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), recent=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=No", "E            BrainSkill(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), recent=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None", "E           Draw 3: [BrainSkill(cell=ScoreCell(provider=<ProviderId.AGY_CLI: 'agy_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('-0.0001'), sd=Decimal('0'), n=150, n_eff=Decimal('150'), se=Decimal('0E-9'), lcb90=Decimal('-0.0001000000000'), ucb90=Decimal('-0.0001000000000')), recent=SkillEstimate", "E            BrainSkill(cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), all_time=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), recent=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None"]}], "skips": {}}}}}

@@ -1,0 +1,178 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-absent]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-object]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-text]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-object]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-absent]"
+ ],
+ "started_utc": "2026-10-16T04:56:25.025987+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116544,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 13,
+     "passed": 1677
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "90330b2bac38671933fa10928cd2482ce9f89b7a0a2d1110ef779ef1b507478a",
+      "lines": [
+       "E       assert None == 'init_unreported:tools'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "90330b2bac38671933fa10928cd2482ce9f89b7a0a2d1110ef779ef1b507478a",
+      "lines": [
+       "E       assert None == 'init_unreported:tools'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "90330b2bac38671933fa10928cd2482ce9f89b7a0a2d1110ef779ef1b507478a",
+      "lines": [
+       "E       assert None == 'init_unreported:tools'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "90330b2bac38671933fa10928cd2482ce9f89b7a0a2d1110ef779ef1b507478a",
+      "lines": [
+       "E       assert None == 'init_unreported:tools'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+      "kind": "failed",
+      "fingerprint": "5b8b9d6004748919d5386f342b1f6dcd17f528c98660a67e9281f87db3711fbb",
+      "lines": [
+       "E       assert None == 'init_unreported:mcp_servers'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+      "kind": "failed",
+      "fingerprint": "5b8b9d6004748919d5386f342b1f6dcd17f528c98660a67e9281f87db3711fbb",
+      "lines": [
+       "E       assert None == 'init_unreported:mcp_servers'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+      "kind": "failed",
+      "fingerprint": "5b8b9d6004748919d5386f342b1f6dcd17f528c98660a67e9281f87db3711fbb",
+      "lines": [
+       "E       assert None == 'init_unreported:mcp_servers'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "b9a52ffa1b36ce06bd00a53a07253ac3c20722bee77672e1409ad84098b6bdd2",
+      "lines": [
+       "E       assert None == 'init_unreported:tools'",
+       "E        +  where None = lockdown_fault(ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv=('--version',), version_regex='(\\\\d+\\\\.\\\\d+\\\\.\\\\d+) \\\\(Claude Code\\\\)', tree_sha256=None, argv_template=('-p', '--json-schema', '{schema_json}', '--output-format', 'stream-json', '--verbose', '--model', '{model}', '--system-prompt-file', '{s"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-absent]",
+      "kind": "failed",
+      "fingerprint": "dfffd0e09b0d53211e1acabac70e03557e8ac059e7a2e930428440c05bdc9042",
+      "lines": [
+       "E       AssertionError: assert None is <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E        +  where None = Classification(reason=None, quota_until_utc_ns=None, detail_code=None).reason",
+       "E        +  and   <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'> = BrainReason.LOCKDOWN_VIOLATION"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-object]",
+      "kind": "failed",
+      "fingerprint": "dfffd0e09b0d53211e1acabac70e03557e8ac059e7a2e930428440c05bdc9042",
+      "lines": [
+       "E       AssertionError: assert None is <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E        +  where None = Classification(reason=None, quota_until_utc_ns=None, detail_code=None).reason",
+       "E        +  and   <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'> = BrainReason.LOCKDOWN_VIOLATION"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-text]",
+      "kind": "failed",
+      "fingerprint": "dfffd0e09b0d53211e1acabac70e03557e8ac059e7a2e930428440c05bdc9042",
+      "lines": [
+       "E       AssertionError: assert None is <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E        +  where None = Classification(reason=None, quota_until_utc_ns=None, detail_code=None).reason",
+       "E        +  and   <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'> = BrainReason.LOCKDOWN_VIOLATION"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-object]",
+      "kind": "failed",
+      "fingerprint": "dfffd0e09b0d53211e1acabac70e03557e8ac059e7a2e930428440c05bdc9042",
+      "lines": [
+       "E       AssertionError: assert None is <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E        +  where None = Classification(reason=None, quota_until_utc_ns=None, detail_code=None).reason",
+       "E        +  and   <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'> = BrainReason.LOCKDOWN_VIOLATION"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-absent]",
+      "kind": "failed",
+      "fingerprint": "dfffd0e09b0d53211e1acabac70e03557e8ac059e7a2e930428440c05bdc9042",
+      "lines": [
+       "E       AssertionError: assert None is <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E        +  where None = Classification(reason=None, quota_until_utc_ns=None, detail_code=None).reason",
+       "E        +  and   <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'> = BrainReason.LOCKDOWN_VIOLATION"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,67 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ids.py tests/unit/brain/test_wire.py -q
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+..............FF........................................................ [ 81%]
+..................................................                       [100%]
+=================================== FAILURES ===================================
+______________ test_decode_frame_refuses[hello sent to a runner] _______________
+
+frame = b'\x00\x00\x00\xd4{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":1,"verb":"hello"}'
+accept = frozenset({<LinkVerb.ACCOUNT_CHECK: 'account.check'>, <LinkVerb.CALL_CANCEL: 'call.cancel'>, <LinkVerb.CALL_REQUEST: '....PROBE_CANARY: 'probe.canary'>, <LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, <LinkVerb.SIGNIN_CODE: 'signin.code'>, ...})
+fault = <FrameFault.UNKNOWN_VERB: 'UNKNOWN_VERB'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x00\xd4{"body":{"cli_version":"2.1.292","provider_id":"claude_cli","start_nonce":"0123456789abcdef0123456789abcdef","tree_sha256":"dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622"},"v":1,"verb":"hello"}'
+accept = frozenset({<LinkVerb.ACCOUNT_CHECK: 'account.check'>, <LinkVerb.CALL_CANCEL: 'call.cancel'>, <LinkVerb.CALL_REQUEST: '....PROBE_CANARY: 'probe.canary'>, <LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, <LinkVerb.SIGNIN_CODE: 'signin.code'>, ...})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+______________ test_decode_frame_refuses[a request sent to core] _______________
+
+frame = b'\x00\x00\x01\xfb{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cycle_id":"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC","...role":"FORECASTER","system_text":"You are a forecaster.","user_text":"Forecast BTCUSDT."},"v":1,"verb":"call.request"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+fault = <FrameFault.UNKNOWN_VERB: 'UNKNOWN_VERB'>
+
+    @pytest.mark.parametrize(
+        ("frame", "accept", "fault"),
+        [case[1:] for case in _REFUSED],
+        ids=[case[0] for case in _REFUSED],
+    )
+    def test_decode_frame_refuses(frame: bytes, accept: frozenset[LinkVerb], fault: FrameFault) -> None:
+>       assert fault_of(frame, accept) is fault
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_wire.py:649: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+frame = b'\x00\x00\x01\xfb{"body":{"account_id":"acc_01JABCDEFGHJKMNPQRSTVWXYZ0","cycle_id":"cyc_FKMEK42F3KGJT9RWC5GW9T5YKC","...role":"FORECASTER","system_text":"You are a forecaster.","user_text":"Forecast BTCUSDT."},"v":1,"verb":"call.request"}'
+accept = frozenset({<LinkVerb.CALL_RESULT: 'call.result'>, <LinkVerb.HELLO: 'hello'>, <LinkVerb.INSTALL_EVENT: 'install.event'>, <LinkVerb.SIGNIN_EVENT: 'signin.event'>, <LinkVerb.STATUS_REPORT: 'status.report'>})
+
+    def fault_of(frame: bytes, accept: frozenset[LinkVerb]) -> FrameFault:
+>       with pytest.raises(FrameError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FrameError
+
+tests/unit/brain/test_wire.py:297: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[hello sent to a runner]
+FAILED tests/unit/brain/test_wire.py::test_decode_frame_refuses[a request sent to core]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:56:03.670409+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78076, "steps": {"snapshot": {"exit": 0, "seconds": 5.3, "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}", "files": 667, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 264}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[hello sent to a runner]", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}, {"id": "tests/unit/brain/test_wire.py::test_decode_frame_refuses[a request sent to core]", "kind": "failed", "fingerprint": "f69ab8dac0b7214c77fd9cc642efb175815472032b711df0f9dbda8dfaf7de1f", "lines": ["E       Failed: DID NOT RAISE FrameError"]}], "skips": {}}}}}

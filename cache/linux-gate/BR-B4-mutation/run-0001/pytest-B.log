@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ensemble.py tests/unit/brain/test_ensemble_properties.py tests/unit/brain/test_records.py tests/unit/brain/test_ensemble_determinism.py -q
+...F.................................................................... [ 41%]
+........................................................................ [ 82%]
+...........................FF..                                          [100%]
+=================================== FAILURES ===================================
+_______________ test_two_accounts_of_one_provider_are_one_voter ________________
+
+    def test_two_accounts_of_one_provider_are_one_voter() -> None:
+        # M34: the provider's one weight carries the mean of its accounts' forecasts.
+        first, second, other = probs(6, 2, 2), probs(2, 2, 6), probs(3, 4, 3)
+        weights_ = {P.CLAUDE_CLI: Decimal("0.5"), P.AGY_CLI: Decimal("0.5")}
+        answers = [
+            forecast(P.CLAUDE_CLI, first),
+            forecast(P.CLAUDE_CLI, second, account=ACCOUNT_2),
+            forecast(P.AGY_CLI, other),
+        ]
+        result = pool(answers, weights_, CLIM, W_CLIM, subject=SUBJECT)
+        claude_mean = weighted([(HALF, first), (HALF, second)])
+>       assert result.probs == mix(Fraction(1, 4), CLIM, weighted([(HALF, claude_mean), (HALF, other)]))
+E       assert (Fraction(7, 20), Fraction(3, 10), Fraction(7, 20)) == (Fraction(27, 80), Fraction(13, 40), Fraction(27, 80))
+E         
+E         At index 0 diff: Fraction(7, 20) != Fraction(27, 80)
+E         
+E         Full diff:
+E           (
+E         -     Fraction(27, 80),
+E         ?              -   ^
+E         +     Fraction(7, 20),
+E         ?                 ^
+E         -     Fraction(13, 40),
+E         ?              -   ^
+E         +     Fraction(3, 10),
+E         ?                 ^
+E         -     Fraction(27, 80),
+E         ?              -   ^
+E         +     Fraction(7, 20),
+E         ?                 ^
+E           )
+
+tests/unit/brain/test_ensemble.py:160: AssertionError
+_________________ test_fifty_sets_give_the_golden_digest_here __________________
+
+    def test_fifty_sets_give_the_golden_digest_here() -> None:
+>       assert digest() == GOLDEN_DIGEST
+E       AssertionError: assert '932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'
+E         
+E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4
+E         + 932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a
+
+tests/unit/brain/test_ensemble_determinism.py:54: AssertionError
+_ test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds _
+
+    def test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds() -> None:
+        zero, other = _child_output("0"), _child_output("12345")
+>       assert zero[0] == other[0] == GOLDEN_DIGEST
+E       AssertionError: assert '932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'
+E         
+E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4
+E         + 932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a
+
+tests/unit/brain/test_ensemble_determinism.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ensemble.py::test_two_accounts_of_one_provider_are_one_voter
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here
+FAILED tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:56:51.337799+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89384, "steps": {"snapshot": {"exit": 0, "seconds": 6.4, "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}", "files": 702, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 172}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ensemble.py::test_two_accounts_of_one_provider_are_one_voter", "kind": "failed", "fingerprint": "5de2abfa11977eb28c0e232cf0dac2af0801b5e8f446b887e90218b98837132f", "lines": ["E       assert (Fraction(7, 20), Fraction(3, 10), Fraction(7, 20)) == (Fraction(27, 80), Fraction(13, 40), Fraction(27, 80))", "E", "E         At index 0 diff: Fraction(7, 20) != Fraction(27, 80)", "E", "E         Full diff:", "E           (", "E         -     Fraction(27, 80),", "E         ?              -   ^", "E         +     Fraction(7, 20),", "E         ?                 ^", "E         -     Fraction(13, 40),", "E         ?              -   ^", "E         +     Fraction(3, 10),", "E         ?                 ^", "E         -     Fraction(27, 80),", "E         ?              -   ^", "E         +     Fraction(7, 20),", "E         ?                 ^", "E           )"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here", "kind": "failed", "fingerprint": "edc48d89cd779350baeb6c55d5f2205228003b737c724e54356453913a026393", "lines": ["E       AssertionError: assert '932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'", "E", "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4", "E         + 932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a"]}, {"id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds", "kind": "failed", "fingerprint": "edc48d89cd779350baeb6c55d5f2205228003b737c724e54356453913a026393", "lines": ["E       AssertionError: assert '932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'", "E", "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4", "E         + 932b18e92be2e838ae25ce96b5f1d4f9be954db9ace11ccee1b0ccc7852f3d7a"]}], "skips": {}}}}}

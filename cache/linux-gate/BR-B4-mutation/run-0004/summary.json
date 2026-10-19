@@ -1,0 +1,155 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent",
+  "failed: tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-15T23:57:43.632687+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 168768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 6,
+     "passed": 169
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+      "kind": "failed",
+      "fingerprint": "8f683b96451de511bd7004d2ee901a2a8866755c28ef88fea9533f214fb0c8dc",
+      "lines": [
+       "E       assert (Fraction(147, 400), Fraction(121, 400), Fraction(33, 100)) == (Fraction(123, 320), Fraction(89, 320), Fraction(27, 80))",
+       "E",
+       "E         At index 0 diff: Fraction(147, 400) != Fraction(123, 320)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Fraction(123, 320),",
+       "E         -     Fraction(89, 320),",
+       "E         -     Fraction(27, 80),",
+       "E         ?              ^   ^",
+       "E         +     Fraction(147, 400),",
+       "E         ?              ^^   ^^",
+       "E         +     Fraction(121, 400),",
+       "E         +     Fraction(33, 100),",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share",
+      "kind": "failed",
+      "fingerprint": "5417c117ac4f60cc5bc70cf7e372d8f5dc721e255deb52b293ce09d838c3dbe3",
+      "lines": [
+       "E       AssertionError: assert Fraction(1, 2) == 1",
+       "E        +  where Fraction(1, 2) = PoolMember(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, models=('model-claude_cli',), accounts=('acc_01JABCDEFGHJKMNPQRSTVWXYZ0',), weight=Fraction(1, 2), probs=(Fraction(3, 5), Fraction(1, 5), Fraction(1, 5))).weight"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent",
+      "kind": "failed",
+      "fingerprint": "c0c00b3633760fd0357400b7af7bcdc5201a968b5a062c408e152569b3ca6084",
+      "lines": [
+       "E       assert (Fraction(19, 60), Fraction(11, 30), Fraction(19, 60)) == (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3))",
+       "E",
+       "E         At index 0 diff: Fraction(19, 60) != Fraction(1, 3)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Fraction(1, 3),",
+       "E         ?                 ^",
+       "E         +     Fraction(19, 60),",
+       "E         ?               +  ^^",
+       "E         -     Fraction(1, 3),",
+       "E         +     Fraction(11, 30),",
+       "E         ?               +   +",
+       "E         -     Fraction(1, 3),",
+       "E         ?                 ^",
+       "E         +     Fraction(19, 60),",
+       "E         ?               +  ^^",
+       "E           )",
+       "E       Failing test case: test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(",
+       "E           # The test always failed when commented parts were varied together.",
+       "E           entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E              model_id='model-claude_cli',",
+       "E              calibration_a=Decimal('1')),",
+       "E             symbol='BTCUSDT',",
+       "E             horizon_s=3600,",
+       "E             pack_ref='pk_53feea3e51435492',",
+       "E             status=<ForecastStatus.FORECAST: 'FORECAST'>,",
+       "E             probs=probs(*(1, 1, 1)))],",
+       "E           weights=dict(",
+       "E               [(<ProviderId.CLAUDE_CLI: 'claude_cli'>, Decimal('0.001')),",
+       "E                (<ProviderId.AGY_CLI: 'agy_cli'>, Decimal('0.001'))],",
+       "E           ),",
+       "E           w_clim=Decimal('0'),  # or any other generated value",
+       "E       )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+      "kind": "failed",
+      "fingerprint": "d06c9ef21da63eb7e39db33e3554f69b1180781a2b3cef98e5b7d7d859f2471e",
+      "lines": [
+       "E       AssertionError: assert 'fc2a890e99aebd39d94c8040dd3300e2a9f8fd7001a678b43965c79ec8db71a8' == '7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5'",
+       "E",
+       "E         - 7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5",
+       "E         + fc2a890e99aebd39d94c8040dd3300e2a9f8fd7001a678b43965c79ec8db71a8"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+      "kind": "failed",
+      "fingerprint": "a7b39b1677c0edc67ed788fb312f494ebd90a57780c013e28897c38eee9d1ab7",
+      "lines": [
+       "E       AssertionError: assert 'cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "a7b39b1677c0edc67ed788fb312f494ebd90a57780c013e28897c38eee9d1ab7",
+      "lines": [
+       "E       AssertionError: assert 'cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + cd03b753de3daa86a06261f78280ba8067b94dc349e0a2e49bb9de0849fafa17"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

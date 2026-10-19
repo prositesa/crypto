@@ -1,0 +1,194 @@
+{
+ "label": "MVL-MV2-work",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1",
+  "step ruff-format failed with exit 1",
+  "step mypy failed with exit 1"
+ ],
+ "started_utc": "2026-10-16T06:34:45.382734+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 191440,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}",
+   "files": 719,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 1,
+   "seconds": 0.1,
+   "tail": "    |\n677 |     ):\n678 |         judged = judge_okx(\n679 |             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role)\n    |                                                                                                     ^^\n680 |         )\n681 |         expected = okx_account_expected(level, pos, iso, kind, role)\n    |\n\nparenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear\n   --> tests/unit/venues/test_venue_keys.py:790:27\n    |\n788 |             trading_locked=locked,\n789 |         )\n790 |         if not indices or any(i not in {0, 1, 2} for i in indices) and 1 not in indices:\n    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n791 |             one_way = None\n792 |         elif any(i in {1, 2} for i in indices):\n    |\nhelp: Parenthesize the `and` subexpression\n    |\n789 |         )\n    -         if not indices or any(i not in {0, 1, 2} for i in indices) and 1 not in indices:\n790 +         if not indices or (any(i not in {0, 1, 2} for i in indices) and 1 not in indices):\n791 |             one_way = None\n    |\n\nline-too-long: Line too long (113 > 100)\n   --> tests/unit/venues/test_venue_keys.py:820:101\n    |\n818 |         (\"1\", \"2\", \"3\", \"4\", \"9\", None), (\"net_mode\", \"long_short_mode\", \"x\", None), ISO_MODES, TRI\n819 |     ):\n820 |         check = okx_account_modes(okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked)\n    |                                                                                                     ^^^^^^^^^^^^^\n821 |         one_way = {\"net_mode\": True, \"long_short_mode\": False}.get(pos or \"\")\n822 |         single = {\"1\": False, \"2\": True, \"3\": False, \"4\": False}.get(level or \"\")\n    |\n\nFound 35 errors.\n[*] 2 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option)."
+  },
+  "ruff-format": {
+   "exit": 1,
+   "seconds": 0.1,
+   "tail": "    -         k for k in range(-60, 61) if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k\n789 +         k\n790 +         for k in range(-60, 61)\n791 +         if abs(ratio - Fraction(10) ** k) <= Fraction(dev) * Fraction(10) ** k\n792 |     ]\n--------------------------------------------------------------------------------\n829 | @given(\n    -     data=st.lists(\n    -         st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24\n    -     ),\n830 +     data=st.lists(st.tuples(st.integers(1, 10**6), st.integers(1, 10**6)), min_size=2, max_size=24),\n831 |     t=st.sampled_from((Decimal(\"0.95\"), Decimal(\"0.5\"), Decimal(\"0.999\"), Decimal(1))),\n    |\n\nunformatted: File would be reformatted\n   --> tests/unit/venues/test_venue_keys.py:553:26\n    |\n552 | def test_m2_4_a_bybit_transfer_permission_is_a_funds_fail() -> None:\n    -     judged = judge_bybit(bybit_facts(permissions=bybit_groups(\"contract\", (\"AccountTransfer\",), \"none\")))\n553 +     judged = judge_bybit(\n554 +         bybit_facts(permissions=bybit_groups(\"contract\", (\"AccountTransfer\",), \"none\"))\n555 +     )\n556 |     assert judged.verdict is FAIL\n--------------------------------------------------------------------------------\n680 |         judged = judge_okx(\n    -             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role)\n681 +             okx_facts(\n682 +                 acct_lv=level, pos_mode=pos, ct_iso_mode=iso, account_type=kind, role_type=role\n683 +             )\n684 |         )\n--------------------------------------------------------------------------------\n823 |     ):\n    -         check = okx_account_modes(okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked)\n824 +         check = okx_account_modes(\n825 +             okx_facts(acct_lv=level, pos_mode=pos, ct_iso_mode=iso), trading_locked=locked\n826 +         )\n827 |         one_way = {\"net_mode\": True, \"long_short_mode\": False}.get(pos or \"\")\n    |\n\n6 files would be reformatted, 578 files already formatted"
+  },
+  "mypy": {
+   "exit": 1,
+   "seconds": 4.1,
+   "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\nsrc/trader_domain/coin_map.py:378: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:380: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:382: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:481: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:630: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:639: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:650: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc/trader_domain/coin_map.py:931: error: Statement is unreachable  [unreachable]\ntests/unit/venues/test_coin_map.py:277: error: Invalid index type \"tuple[str | None, bool]\" for \"dict[tuple[str, bool], VenueId]\"; expected type \"tuple[str, bool]\"  [index]\ntests/unit/venues/test_coin_map.py:706: error: Argument 14 to \"ContractRecord\" has incompatible type \"**dict[str, Decimal]\"; expected \"int | None\"  [arg-type]\ntests/unit/venues/test_coin_map.py:912: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:249: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:310: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:326: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:344: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:346: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/venues/test_venue_keys.py:349: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 23 errors in 5 files (checked 571 source files)",
+   "errors": [
+    {
+     "file": "src/trader/admin/vault/console.py",
+     "line": 78,
+     "code": "unreachable",
+     "message": "Statement is unreachable"
+    },
+    {
+     "file": "src/trader/admin/vault/console.py",
+     "line": 79,
+     "code": "name-defined",
+     "message": "Name \"msvcrt\" is not defined"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 378,
+     "code": "redundant-expr",
+     "message": "Left operand of \"or\" is always false"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 380,
+     "code": "redundant-expr",
+     "message": "Left operand of \"or\" is always false"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 382,
+     "code": "redundant-expr",
+     "message": "Left operand of \"or\" is always false"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 481,
+     "code": "redundant-expr",
+     "message": "Left operand of \"or\" is always false"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 630,
+     "code": "redundant-expr",
+     "message": "Left operand of \"or\" is always false"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 639,
+     "code": "redundant-expr",
+     "message": "Left operand of \"or\" is always false"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 650,
+     "code": "redundant-expr",
+     "message": "Left operand of \"or\" is always false"
+    },
+    {
+     "file": "src/trader_domain/coin_map.py",
+     "line": 931,
+     "code": "unreachable",
+     "message": "Statement is unreachable"
+    },
+    {
+     "file": "tests/unit/venues/test_coin_map.py",
+     "line": 277,
+     "code": "index",
+     "message": "Invalid index type \"tuple[str | None, bool]\" for \"dict[tuple[str, bool], VenueId]\"; expected type \"tuple[str, bool]\""
+    },
+    {
+     "file": "tests/unit/venues/test_coin_map.py",
+     "line": 706,
+     "code": "arg-type",
+     "message": "Argument 14 to \"ContractRecord\" has incompatible type \"**dict[str, Decimal]\"; expected \"int | None\""
+    },
+    {
+     "file": "tests/unit/venues/test_coin_map.py",
+     "line": 912,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 23,
+     "code": "unreachable",
+     "message": "Statement is unreachable"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 67,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 189,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 211,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/venues/test_venue_keys.py",
+     "line": 249,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/venues/test_venue_keys.py",
+     "line": 310,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/venues/test_venue_keys.py",
+     "line": 326,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/venues/test_venue_keys.py",
+     "line": 344,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/venues/test_venue_keys.py",
+     "line": 346,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/venues/test_venue_keys.py",
+     "line": 349,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    }
+   ]
+  },
+  "lint-imports": {
+   "exit": 0,
+   "seconds": 0.7,
+   "tail": "\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 250 files, 1523 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: only the admin package may reach the Credential Manager KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the three venue adapters do not import each other KEPT\n\nContracts: 17 kept, 0 broken."
+  },
+  "lock-verify": {
+   "exit": 0,
+   "seconds": 0.5,
+   "tail": "lock files: OK"
+  }
+ }
+}

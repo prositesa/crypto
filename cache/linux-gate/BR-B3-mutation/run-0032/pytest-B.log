@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_scoring.py -q
+..F..................................                                    [100%]
+=================================== FAILURES ===================================
+_____________________ test_log_loss_goldens_and_the_floor ______________________
+
+    def test_log_loss_goldens_and_the_floor() -> None:
+        assert log_loss3(THIRD, UP) == Decimal("1.098612289")
+        assert log_loss3(HALF_QUARTERS, UP) == Decimal("0.693147181")
+        assert log_loss3((F(1), F(0), F(0)), UP) == 0
+        floor = Decimal("4.605170186")
+>       assert log_loss3((F(0), F(1, 2), F(1, 2)), UP) == floor
+E       AssertionError: assert Decimal('20.723265837') == Decimal('4.605170186')
+E        +  where Decimal('20.723265837') = log_loss3((Fraction(0, 1), Fraction(1, 2), Fraction(1, 2)), <OutcomeClass.UP: 'UP'>)
+
+tests/unit/brain/test_scoring.py:91: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_scoring.py::test_log_loss_goldens_and_the_floor
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:28:23.877986+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76260, "steps": {"snapshot": {"exit": 0, "seconds": 6.9, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_scoring.py::test_log_loss_goldens_and_the_floor", "kind": "failed", "fingerprint": "6eedea15dbb1c4609a4d3bab4215f55ec9662898eefec5343d158c02b3cdf981", "lines": ["E       AssertionError: assert Decimal('20.723265837') == Decimal('4.605170186')", "E        +  where Decimal('20.723265837') = log_loss3((Fraction(0, 1), Fraction(1, 2), Fraction(1, 2)), <OutcomeClass.UP: 'UP'>)"]}], "skips": {}}}}}

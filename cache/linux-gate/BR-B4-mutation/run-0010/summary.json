@@ -1,0 +1,103 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]"
+ ],
+ "started_utc": "2026-10-15T23:59:31.587578+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89404,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 170
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]",
+      "kind": "failed",
+      "fingerprint": "3001d3ff8acad6ba8107fc6a26d2dbc6e5626285659e73d19900b2613352dee2",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.FINAL: 'FINAL'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: ",
+       "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R",
+       "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]",
+      "kind": "failed",
+      "fingerprint": "c40fddb0fca53e771b8427845c4241d38533b6589eba404fabf68dfec256a43e",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.BULL: 'BULL'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: Se",
+       "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R",
+       "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]",
+      "kind": "failed",
+      "fingerprint": "8c91c753d18c4b92f130e88de80532c47c1e5a99f19448ebadd2caa77407de9b",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.BEAR: 'BEAR'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: Se",
+       "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R",
+       "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]",
+      "kind": "failed",
+      "fingerprint": "b4ff8670f1718f98f5ca72ab636f62c9a790cfc8476760252fb82c0af8af590f",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.RISK: 'RISK'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: Se",
+       "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R",
+       "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]",
+      "kind": "failed",
+      "fingerprint": "16a961721febcbb74247227fff2e1651004312c57c82f4cf46321c66de600065",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.PORTFOLIO: 'PORTFOLIO'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ol",
+       "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R",
+       "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

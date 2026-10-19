@@ -1,0 +1,142 @@
+{
+ "label": "BR-B2-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_outputs.py::test_integer_bounds_hold_exactly[brain.decision.v1-valid_for_min-1-240]",
+  "failed: tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]"
+ ],
+ "started_utc": "2026-10-15T21:03:13.720714+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82576,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 677, \"directories\": 88, \"skipped\": 0}",
+   "files": 677,
+   "directories": 88,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 315
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_integer_bounds_hold_exactly[brain.decision.v1-valid_for_min-1-240]",
+      "kind": "failed",
+      "fingerprint": "f8a44e8987d20f91c7afc8b96e1604f0d9bbccf16c17a163f3600f350deb7695",
+      "lines": [
+       "E       AssertionError: Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000', time_in_fo",
+       "E       assert False",
+       "E        +  where False = isinstance(Parsed(schema_id=<OutputSchemaId.DECISION: 'brain.decision.v1'>, answer=DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, no_trade_reason=<NoTradeReason.NONE: 'NONE'>, entry=Entry(order_kind=<EntryKind.LIMIT: 'LIMIT'>, price='66900', price_low='66800', price_high='67000"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]",
+      "kind": "failed",
+      "fingerprint": "7aa021836c0c5ff5d07ae680d75653b3d745b8754682b9b04aad9b86fe3c4f59",
+      "lines": [
+       "E       AssertionError: assert {'additionalProperties': False, 'properties': {'schema_id': {'enum': ['brain.decision.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type': 'string'}, 'symbol': {'maxLength': 32, 'type': 'string'}, 'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, 'no_trade_reason': {'enum': ['NONE', 'NO_EDGE', 'RISK_OBJECTION', 'DATA_QUALITY'",
+       "E",
+       "E         Common items:",
+       "E         {'additionalProperties': False,",
+       "E          'required': ['schema_id',",
+       "E                       'pack_hash',",
+       "E                       'symbol',",
+       "E                       'action',",
+       "E                       'no_trade_reason',",
+       "E                       'entry',",
+       "E                       'stop',",
+       "E                       'take_profits',",
+       "E                       'horizon',",
+       "E                       'probability_pct',",
+       "E                       'h1',",
+       "E                       'h4',",
+       "E                       'confidence_pct',",
+       "E                       'sizing',",
+       "E                       'leverage_request',",
+       "E                       'thesis',",
+       "E                       'bull_case',",
+       "E                       'bear_case',",
+       "E                       'rationale',",
+       "E                       'invalidation',",
+       "E                       'key_risks',",
+       "E                       'reasons_not_to_trade',",
+       "E                       'decisive_factors',",
+       "E                       'advisors',",
+       "E                       'self_critique',",
+       "E                       'stated_risk_reward',",
+       "E                       'stated_ev_r',",
+       "E                       'data_used',",
+       "E                       'triggers',",
+       "E                       'valid_for_min'],",
+       "E          'type': 'object'}",
+       "E         Differing items:",
+       "E         {'properties': {'schema_id': {'enum': ['brain.decision.v1'], 'type': 'string'}, 'pack_hash': {'maxLength': 19, 'type':...xLength': 32, 'type': 'string'}, 'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, ...}} != {'properties': {'action': {'enum': ['ENTER_LONG', 'ENTER_SHORT', 'NO_TRADE'], 'type': 'string'}, 'advisors': {'additio...object'}, 'bear_case': {'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'additionalProperties': False,",
+       "E               'properties': {",
+       "E         +         'schema_id': {",
+       "E         +             'enum': [",
+       "E         +                 'brain.decision.v1',",
+       "E         +             ],",
+       "E         +             'type': 'string',",
+       "E         +         },",
+       "E         +         'pack_hash': {",
+       "E         +             'maxLength': 19,",
+       "E         +             'type': 'string',",
+       "E         +         },",
+       "E         +         'symbol': {",
+       "E         +             'maxLength': 32,",
+       "E         +             'type': 'string',",
+       "E         +         },",
+       "E                   'action': {",
+       "E                       'enum': [",
+       "E                           'ENTER_LONG',",
+       "E                           'ENTER_SHORT',",
+       "E                           'NO_TRADE',",
+       "E                       ],",
+       "E                       'type': 'string',",
+       "E         -         },",
+       "E         -         'advisors': {",
+       "E         -             'additionalProperties': False,",
+       "E         -             'properties': {",
+       "E         -                 'deviation_reason': {",
+       "E         -                     'maxLength': 200,",
+       "E         -                     'type': 'string',",
+       "E         -                 },",
+       "E         -                 'followed_bear': {",
+       "E         -                     'type': 'boolean',",
+       "E         -                 },",
+       "E         -                 'followed_bull': {",
+       "E         -                     'type': 'boolean',",
+       "E         -                 },",
+       "E         -                 'followed_risk': {",
+       "E         -                     'type': 'boolean',",
+       "E         -                 },"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

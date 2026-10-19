@@ -1,0 +1,30 @@
+{
+ "label": "BR-B5-FIX",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-16T04:46:41.069133+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 59764,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": "{\"files\": 763, \"directories\": 94, \"skipped\": 0}",
+   "files": 763,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 0,
+   "seconds": 0.1,
+   "tail": "All checks passed!"
+  }
+ }
+}

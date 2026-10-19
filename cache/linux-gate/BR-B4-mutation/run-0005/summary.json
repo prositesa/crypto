@@ -1,0 +1,78 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_without_final_or_risk_there_is_no_decision[RISK]",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-15T23:58:03.487344+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 88996,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 172
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_without_final_or_risk_there_is_no_decision[RISK]",
+      "kind": "failed",
+      "fingerprint": "34f1fc7c0ca68b949c25bad40ce0e65f7211f5029114c0d93a14c0263d9517b2",
+      "lines": [
+       "E       AssertionError: assert <OutcomeKind.DECIDED: 'DECIDED'> is <OutcomeKind.NO_DECISION: 'NO_DECISION'>",
+       "E        +  where <OutcomeKind.DECIDED: 'DECIDED'> = DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.ENTER_LONG: 'ENTER_LONG'>, source=<DecisionSource.FINAL: 'FINAL'>, reason=None, final=RoleVote(role=<Role.FINAL: 'FINAL'>, provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', r",
+       "E        +  and   <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeKind.NO_DECISION"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+      "kind": "failed",
+      "fingerprint": "63f6c5db1c804391822ec3795c6e0120543f1e684fd1e17f9bf9b054f70c5ea4",
+      "lines": [
+       "E       AssertionError: assert '4d6a2a745f036f1ade132ab317718d3221d3408728df757d5b7aed378d4eb649' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + 4d6a2a745f036f1ade132ab317718d3221d3408728df757d5b7aed378d4eb649"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "63f6c5db1c804391822ec3795c6e0120543f1e684fd1e17f9bf9b054f70c5ea4",
+      "lines": [
+       "E       AssertionError: assert '4d6a2a745f036f1ade132ab317718d3221d3408728df757d5b7aed378d4eb649' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + 4d6a2a745f036f1ade132ab317718d3221d3408728df757d5b7aed378d4eb649"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

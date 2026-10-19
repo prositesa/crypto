@@ -1,0 +1,56 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scoring.py::test_labels_resolved_after_the_snapshot_are_not_used"
+ ],
+ "started_utc": "2026-10-15T22:27:00.394712+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 84768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.7,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 64
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_labels_resolved_after_the_snapshot_are_not_used",
+      "kind": "failed",
+      "fingerprint": "3ff24b88eacb15f3a9a2951b08c455d6c90c4edb906f4c03abdab93d7a0059df",
+      "lines": [
+       "E       AssertionError: assert CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=3, n_abstain=1, n_failed=0, n_void=0, n_late=0, availability=Decimal('1.000000000'), mean_br",
+       "E",
+       "E         Full diff:",
+       "E         - CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=3, n_abstain=1, n_failed=0, n_void=0, n_late=0, availability=Decimal('1.000000000'), mean_brier=Decimal('0.5729",
+       "E         + CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=3, n_abstain=1, n_failed=0, n_void=0, n_late=0, availability=Decimal('1.000000000'), mean_brier=Decimal('0.8583"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_catalog.py -q
+.....F....................................................               [100%]
+=================================== FAILURES ===================================
+_______________ test_the_local_model_fills_screening_roles_only ________________
+
+    def test_the_local_model_fills_screening_roles_only() -> None:
+>       assert frozenset({Role.FORECASTER, Role.SCREENER}) == LOCAL_ROLES
+E       AssertionError: assert frozenset({<Role.FORECASTER: 'FORECASTER'>, <Role.SCREENER: 'SCREENER'>}) == frozenset({<Role.FORECASTER: 'FORECASTER'>, <Role.SCREENER: 'SCREENER'>, <Role.FINAL: 'FINAL'>})
+E         
+E         Extra items in the right set:
+E         <Role.FINAL: 'FINAL'>
+E         
+E         Full diff:
+E           frozenset({
+E         -     <Role.FINAL: 'FINAL'>,
+E               <Role.FORECASTER: 'FORECASTER'>,
+E               <Role.SCREENER: 'SCREENER'>,
+E           })
+
+tests/unit/brain/test_catalog.py:187: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_catalog.py::test_the_local_model_fills_screening_roles_only
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:07:05.942743+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74116, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}", "files": 662, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 57}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_catalog.py::test_the_local_model_fills_screening_roles_only", "kind": "failed", "fingerprint": "e0698305b6bfa02ed0b7662ddae9635f5555d41d381b154dfc9ddb9b6c29783a", "lines": ["E       AssertionError: assert frozenset({<Role.FORECASTER: 'FORECASTER'>, <Role.SCREENER: 'SCREENER'>}) == frozenset({<Role.FORECASTER: 'FORECASTER'>, <Role.SCREENER: 'SCREENER'>, <Role.FINAL: 'FINAL'>})", "E", "E         Extra items in the right set:", "E         <Role.FINAL: 'FINAL'>", "E", "E         Full diff:", "E           frozenset({", "E         -     <Role.FINAL: 'FINAL'>,", "E               <Role.FORECASTER: 'FORECASTER'>,", "E               <Role.SCREENER: 'SCREENER'>,", "E           })"]}], "skips": {}}}}}

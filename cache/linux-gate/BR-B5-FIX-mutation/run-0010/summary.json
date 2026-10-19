@@ -1,0 +1,71 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_strip_terminal[a\\x85b\\x7fc\\x9fd-abcd]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_strip_terminal[Credit balance\\x85 is too low-Credit balance is too low]"
+ ],
+ "started_utc": "2026-10-16T04:53:08.994126+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 116964,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.2,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1688
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_strip_terminal[a\\x85b\\x7fc\\x9fd-abcd]",
+      "kind": "failed",
+      "fingerprint": "6a3f5850cebc84adea3c896a3802603bf6e776b487634688feb8020f86e79da7",
+      "lines": [
+       "E       AssertionError: assert 'a\\x85b\\x7fc\\x9fd' == 'abcd'",
+       "E",
+       "E         - abcd",
+       "E         + a",
+       "E",
+       "E         + b\u007fc\u009fd"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_strip_terminal[Credit balance\\x85 is too low-Credit balance is too low]",
+      "kind": "failed",
+      "fingerprint": "f5af60d68300a46b21dfe0b2695605529d1018a62984970a31c271f7049aec7a",
+      "lines": [
+       "E       AssertionError: assert 'Credit balance\\x85 is too low' == 'Credit balance is too low'",
+       "E",
+       "E         - Credit balance is too low",
+       "E         + Credit balance",
+       "E",
+       "E         +  is too low"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

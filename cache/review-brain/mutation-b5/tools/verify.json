@@ -1,0 +1,209 @@
+{
+ "timeout_s": 900,
+ "mutants": [
+  {
+   "id": "P1",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        parse.fault is None\n        and parse.finals == 1\n",
+   "new": "        parse.finals == 1\n",
+   "desc": "_answered ignores a parse fault (garbage or a cap breach AFTER the result still answers)",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p1_a_fault_after_the_result_is_never_an_answer"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P2",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE",
+   "new": "    reading.final_ok = is_error is False",
+   "desc": "a result with is_error false but a non-success subtype counts as success",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p2_a_non_success_subtype_is_never_an_answer"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P3",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if nesting_depth(text) > MAX_NESTING:",
+   "new": "    if nesting_depth(text) > MAX_NESTING + 1:",
+   "desc": "CLI JSON nesting cap off by one (33 levels accepted)",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p3_the_nesting_cap_is_exactly_32"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P4",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    elif len(text) > MAX_STDOUT_CHARS:",
+   "new": "    elif len(text) > MAX_STDOUT_CHARS * 2:",
+   "desc": "agy envelope: the 4 MiB stdout cap doubled",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p4_an_agy_envelope_over_the_stdout_cap_is_too_large"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P6",
+   "area": "lockdown",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "            reading.mcp_servers.append(_name(named))",
+   "new": "            if isinstance(named, str):\n                reading.mcp_servers.append(_name(named))",
+   "desc": "an MCP server entry without a text name is not counted (lockdown)",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p6_an_mcp_server_without_a_name_breaks_the_lockdown"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P7",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        items = (f\"{json.dumps(key)}:{_json_text(item)}\" for key, item in value.items())",
+   "new": "        items = (f\"{json.dumps(key, ensure_ascii=False)}:{_json_text(item)}\" for key, item in value.items())",
+   "desc": "answer JSON keys no longer ASCII-escaped",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p7_the_answer_text_is_ascii_also_in_its_keys"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P9",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    texts = (parse.failure_text, stderr_tail, stdout_tail)",
+   "new": "    texts = (parse.failure_text, stderr_tail)",
+   "desc": "plain stdout no longer searched for the anchored texts",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p9_a_plain_stdout_line_is_read_against_the_table"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P10",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if model and model != _SYNTHETIC_MODEL and reading.model_reported is None:",
+   "new": "    if model and reading.model_reported is None:",
+   "desc": "the '<synthetic>' model of an error message reported as the model",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p10_the_synthetic_model_of_an_error_is_never_reported"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P13",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_INT64:",
+   "new": "    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value:",
+   "desc": "a token count above int64 kept",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p13_a_count_above_int64_is_unknown"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "P16",
+   "area": "schema",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if len(text) > MAX_OUTPUT_JSON_BYTES:",
+   "new": "    if len(text) > MAX_OUTPUT_JSON_BYTES + 1:",
+   "desc": "answer cap off by one (64 KiB + 1 accepted)",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_p16_the_answer_cap_is_exact"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "C1",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):",
+   "new": "    if exit_code == 0 and signal is None and _answered(spec, parse):",
+   "desc": "an answer counts although the runner stopped the call (TIMEOUT / SIGN_IN_PROMPT)",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_c1_an_answer_after_the_runners_deadline_or_sign_in_stop_never_counts"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "C12",
+   "area": "classify",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    if parse.auth_error == _AUTHENTICATION_FAILED:",
+   "new": "    if parse.auth_error is not None:",
+   "desc": "ANY assistant error (rate_limit, billing, server) read as NOT_SIGNED_IN (guessed sign-in)",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_c12_another_assistant_error_is_never_a_guessed_sign_in"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "A7",
+   "area": "status",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "        if any(re.match(pattern, line) for pattern in spec.sign_in_prompts):",
+   "new": "        if any(re.search(pattern, line) for pattern in spec.sign_in_prompts):",
+   "desc": "live stop fires on a sign-in prompt quoted inside a line",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_a7_a_quoted_sign_in_prompt_never_stops_a_call"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "R9",
+   "area": "reset",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "    return now_utc < moment <= now_utc + MAX_RESET_HORIZON",
+   "new": "    return now_utc <= moment <= now_utc + MAX_RESET_HORIZON",
+   "desc": "a reset at exactly now accepted",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_r9_a_reset_at_now_is_unknown"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "T1",
+   "area": "signin",
+   "file": "src/trader_domain/brain_cli.py",
+   "old": "_CONTROL: Final = re.compile(r\"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f]\")",
+   "new": "_CONTROL: Final = re.compile(r\"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]\")",
+   "desc": "C1 controls (DEL, NEL U+0085, ...) kept by strip_terminal",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_t1_c1_controls_are_removed"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "S1",
+   "area": "specs",
+   "file": "src/trader_domain/brain_specs.py",
+   "old": "    return re.fullmatch(spec.model_regex, model) is not None",
+   "new": "    return re.match(spec.model_regex, model) is not None",
+   "desc": "model id matched by prefix only (MODEL_REJECTED bypass)",
+   "tests": [
+    "tests/unit/brain/test_review_b5_killers.py::test_k_s1_a_model_id_is_matched_whole"
+   ],
+   "maxfail": 1
+  },
+  {
+   "id": "RG-O20",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    return None if _FENCE in inner else inner",
+   "new": "    return inner",
+   "desc": "EXTRACT: a second fence inside the json fence accepted",
+   "tests": [
+    "tests/unit/brain/test_review_killers.py::test_k_o20_a_fence_marker_inside_a_fenced_answer_is_ambiguous"
+   ],
+   "maxfail": 1
+  }
+ ]
+}

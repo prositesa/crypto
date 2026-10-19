@@ -1,0 +1,91 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain tests/integration/brain -q
+........................................................................ [  4%]
+....................................................FFFF................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_result_that_is_not_a_success_is_never_an_answer[error_during_execution] _
+
+subtype = 'error_during_execution'
+
+    @pytest.mark.parametrize("subtype", ["error_during_execution", "error_max_budget_usd", "", None])
+    def test_a_result_that_is_not_a_success_is_never_an_answer(subtype: str | None) -> None:
+        """``is_error`` false is not enough: the subtype must be "success" as well."""
+        parse = _claude(INIT, _result(subtype=subtype))
+        assert parse.structured_output_json == '{"side":"HOLD"}'
+>       assert not parse.final_ok
+E       assert not True
+E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='error_during_execution', failure_text=None, structured_output_json='{"side":"HOLD"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)).final_ok
+
+tests/unit/brain/test_cli_parsers.py:446: AssertionError
+_ test_a_result_that_is_not_a_success_is_never_an_answer[error_max_budget_usd] _
+
+subtype = 'error_max_budget_usd'
+
+    @pytest.mark.parametrize("subtype", ["error_during_execution", "error_max_budget_usd", "", None])
+    def test_a_result_that_is_not_a_success_is_never_an_answer(subtype: str | None) -> None:
+        """``is_error`` false is not enough: the subtype must be "success" as well."""
+        parse = _claude(INIT, _result(subtype=subtype))
+        assert parse.structured_output_json == '{"side":"HOLD"}'
+>       assert not parse.final_ok
+E       assert not True
+E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='error_max_budget_usd', failure_text=None, structured_output_json='{"side":"HOLD"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)).final_ok
+
+tests/unit/brain/test_cli_parsers.py:446: AssertionError
+___________ test_a_result_that_is_not_a_success_is_never_an_answer[] ___________
+
+subtype = ''
+
+    @pytest.mark.parametrize("subtype", ["error_during_execution", "error_max_budget_usd", "", None])
+    def test_a_result_that_is_not_a_success_is_never_an_answer(subtype: str | None) -> None:
+        """``is_error`` false is not enough: the subtype must be "success" as well."""
+        parse = _claude(INIT, _result(subtype=subtype))
+        assert parse.structured_output_json == '{"side":"HOLD"}'
+>       assert not parse.final_ok
+E       assert not True
+E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='', failure_text=None, structured_output_json='{"side":"HOLD"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)).final_ok
+
+tests/unit/brain/test_cli_parsers.py:446: AssertionError
+_________ test_a_result_that_is_not_a_success_is_never_an_answer[None] _________
+
+subtype = None
+
+    @pytest.mark.parametrize("subtype", ["error_during_execution", "error_max_budget_usd", "", None])
+    def test_a_result_that_is_not_a_success_is_never_an_answer(subtype: str | None) -> None:
+        """``is_error`` false is not enough: the subtype must be "success" as well."""
+        parse = _claude(INIT, _result(subtype=subtype))
+        assert parse.structured_output_json == '{"side":"HOLD"}'
+>       assert not parse.final_ok
+E       assert not True
+E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype=None, failure_text=None, structured_output_json='{"side":"HOLD"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)).final_ok
+
+tests/unit/brain/test_cli_parsers.py:446: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[error_during_execution]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[error_max_budget_usd]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[None]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:48:47.159943+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 116224, "steps": {"snapshot": {"exit": 0, "seconds": 5.7, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1686}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[error_during_execution]", "kind": "failed", "fingerprint": "0e623fb0800ba592dad4e43cfccc4875ae37f6d0dd0cb6380a26866291bd04e1", "lines": ["E       assert not True", "E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='error_during_execution', failure_text=None, structured_output_json='{\"side\":\"HOLD\"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', "]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[error_max_budget_usd]", "kind": "failed", "fingerprint": "fab661c1172c9de24eb30e96820fbe4073281762f12f0c4f977e1449d0a56708", "lines": ["E       assert not True", "E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='error_max_budget_usd', failure_text=None, structured_output_json='{\"side\":\"HOLD\"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', au"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[]", "kind": "failed", "fingerprint": "0d8c5c804c12a9e4cdeafbf84dcbd4f6b76c8756a6afe463079471254d9cd19a", "lines": ["E       assert not True", "E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='', failure_text=None, structured_output_json='{\"side\":\"HOLD\"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_v"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[None]", "kind": "failed", "fingerprint": "412269669d40f9dfc4c50b8be21f6d7fc22f6a0ee5122bba487a53fd0e0477b1", "lines": ["E       assert not True", "E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype=None, failure_text=None, structured_output_json='{\"side\":\"HOLD\"}', structured_fault=None, init_seen=True, init_unreported=(), tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli"]}], "skips": {}}}}}

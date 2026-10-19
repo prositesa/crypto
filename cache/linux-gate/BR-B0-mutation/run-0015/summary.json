@@ -1,0 +1,56 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_catalog.py::test_the_configuration_vocabulary_names_the_same_class"
+ ],
+ "started_utc": "2026-10-15T19:07:59.916866+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 74016,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 57
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_catalog.py::test_the_configuration_vocabulary_names_the_same_class",
+      "kind": "failed",
+      "fingerprint": "aacc46063245731641ac21b8c8577455c4b1f304562fe3c611925c2b80a082a2",
+      "lines": [
+       "E       AssertionError: assert <enum 'ProviderId'> is <enum 'ProviderId'>",
+       "E        +  where <enum 'ProviderId'> = <module 'trader.config.vocab' from '/work/src/trader/config/vocab.py'>.ProviderId",
+       "E        +    where <module 'trader.config.vocab' from '/work/src/trader/config/vocab.py'> = <module 'trader.config' from '/work/src/trader/config/__init__.py'>.vocab",
+       "E        +      where <module 'trader.config' from '/work/src/trader/config/__init__.py'> = trader.config",
+       "E        +  and   <enum 'ProviderId'> = brain_catalog.ProviderId"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

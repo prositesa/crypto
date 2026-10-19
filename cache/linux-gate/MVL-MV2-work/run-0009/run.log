@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+src/trader/config/keys.py:24:101: line-too-long: Line too long (101 > 100)
+src/trader_domain/binance_keys.py:200:32: boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+src/trader_domain/venue_keys.py:22:101: line-too-long: Line too long (101 > 100)
+src/trader_domain/venue_keys.py:107:12: hardcoded-password-string: Possible hardcoded password assigned to: "PASS"
+src/trader_domain/venue_keys.py:452:27: boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+tests/unit/config/test_map_keys.py:7:101: line-too-long: Line too long (101 > 100)
+tests/unit/venues/coin_support.py:180:11: suspicious-non-cryptographic-random-usage: Standard pseudo-random generators are not suitable for cryptographic purposes
+tests/unit/venues/coin_support.py:194:11: suspicious-non-cryptographic-random-usage: Standard pseudo-random generators are not suitable for cryptographic purposes
+tests/unit/venues/test_coin_map.py:798:38: verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+tests/unit/venues/test_coin_map.py:803:42: pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+tests/unit/venues/test_coin_map.py:808:53: zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+tests/unit/venues/test_coin_map.py:809:53: zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+tests/unit/venues/test_coin_map.py:846:53: zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+tests/unit/venues/test_coin_map.py:847:53: zip-instead-of-pairwise: Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+tests/unit/venues/test_coin_map.py:939:81: boolean-positional-value-in-call: Boolean positional value in function call
+tests/unit/venues/test_coin_map.py:955:24: pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+tests/unit/venues/test_venue_keys.py:8:101: line-too-long: Line too long (101 > 100)
+tests/unit/venues/test_venue_keys.py:179:5: complex-structure: `binance_expected` is too complex (17 > 12)
+tests/unit/venues/test_venue_keys.py:179:5: too-many-branches: Too many branches (15 > 12)
+tests/unit/venues/test_venue_keys.py:524:5: too-many-arguments: Too many arguments in function definition (8 > 7)
+tests/unit/venues/test_venue_keys.py:524:5: too-many-positional-arguments: Too many positional arguments (8 > 7)
+tests/unit/venues/test_venue_keys.py:594:9: manual-list-comprehension: Use `list.extend` to create a transformed list
+tests/unit/venues/test_venue_keys.py:794:27: parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+Found 23 errors.
+[*] 2 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:35:46.817006+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 55392, "steps": {"snapshot": {"exit": 0, "seconds": 7.7, "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}", "files": 719, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 4.2, "tail": ""}, "run": {"exit": 1, "seconds": 0.0, "tail": ""}}}

@@ -1,0 +1,120 @@
+{
+ "label": "MVL-MV2-work",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues",
+  "failed: tests/unit/venues/test_coin_map.py::test_k8_shib1000_and_1000shib_are_one_coin_once_price_confirms_it"
+ ],
+ "started_utc": "2026-10-16T06:27:02.057252+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 102816,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.5,
+   "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}",
+   "files": 719,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 35.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 684
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues",
+      "kind": "failed",
+      "fingerprint": "65708c4d194ba8fe130200c590268608c08a6b97cb795f3373fed40477a99e47",
+      "lines": [
+       "E       AssertionError: assert Counter({(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277, (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263, (<VenueId.OKX: 'OK",
+       "E",
+       "E         Left contains 14 more items:",
+       "E         {(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,",
+       "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,",
+       "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743,",
+       "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 2,",
+       "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 1,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4}",
+       "E",
+       "E         Full diff:",
+       "E         - Counter()",
+       "E         ?         ^",
+       "E         + Counter({",
+       "E         ?         ^",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 743,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 466,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4,",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 2,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE_AMBIGUOUS: 'REFERENCE_AMBIGUOUS'>): 1,",
+       "E         + })"
+      ]
+     },
+     {
+      "id": "tests/unit/venues/test_coin_map.py::test_k8_shib1000_and_1000shib_are_one_coin_once_price_confirms_it",
+      "kind": "failed",
+      "fingerprint": "b6a0916c541021b4efe00bf9b173593f5745b261e69e4a39f10a2d0a5593c42a",
+      "lines": [
+       "E       AssertionError: assert [('SHIB1000USDT', Decimal('1000')), ('SHIB-USDT-SWAP', Decimal('1')), ('1000SHIBUSDT', Decimal('1000'))] == [('1000SHIBUSDT', Decimal('1000')), ('SHIB1000USDT', Decimal('1000')), ('SHIB-USDT-SWAP', Decimal('1'))]",
+       "E",
+       "E         At index 0 diff: ('SHIB1000USDT', Decimal('1000')) != ('1000SHIBUSDT', Decimal('1000'))",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         -     (",
+       "E         -         '1000SHIBUSDT',",
+       "E         -         Decimal('1000'),",
+       "E         -     ),",
+       "E               (",
+       "E                   'SHIB1000USDT',",
+       "E                   Decimal('1000'),",
+       "E               ),",
+       "E               (",
+       "E                   'SHIB-USDT-SWAP',",
+       "E                   Decimal('1'),",
+       "E               ),",
+       "E         +     (",
+       "E         +         '1000SHIBUSDT',",
+       "E         +         Decimal('1000'),",
+       "E         +     ),",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

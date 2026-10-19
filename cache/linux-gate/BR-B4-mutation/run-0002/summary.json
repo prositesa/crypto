@@ -1,0 +1,200 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share",
+  "failed: tests/unit/brain/test_ensemble.py::test_an_abstain_changes_no_byte_of_the_pool",
+  "failed: tests/unit/brain/test_ensemble.py::test_without_weight_or_without_answers_the_pool_is_climatology",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent",
+  "failed: tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-15T23:57:08.895743+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89844,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 167
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_pool_is_exact_and_renormalised_over_the_ok_answers_only",
+      "kind": "failed",
+      "fingerprint": "b0ce8f3968b531f7df84a25ac483686f87ae931e559c95e10e3bd6669765760b",
+      "lines": [
+       "E       assert (Fraction(129, 400), Fraction(157, 400), Fraction(57, 200)) == (Fraction(123, 320), Fraction(89, 320), Fraction(27, 80))",
+       "E",
+       "E         At index 0 diff: Fraction(129, 400) != Fraction(123, 320)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Fraction(123, 320),",
+       "E         ?                ^  ^^",
+       "E         +     Fraction(129, 400),",
+       "E         ?                ^  ^^",
+       "E         -     Fraction(89, 320),",
+       "E         -     Fraction(27, 80),",
+       "E         ?              ^   ^",
+       "E         +     Fraction(157, 400),",
+       "E         ?              ^^   ^^",
+       "E         +     Fraction(57, 200),",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_only_ok_brain_carries_the_whole_brain_share",
+      "kind": "failed",
+      "fingerprint": "534483801e5047b1d3eb4653616f1f8884067335f7246a48f3d83d4baa77de1f",
+      "lines": [
+       "E       AssertionError: assert Fraction(1, 2) == 1",
+       "E        +  where Fraction(1, 2) = PoolMember(provider=<ProviderId.AGY_CLI: 'agy_cli'>, models=('model-agy_cli',), accounts=('acc_01JABCDEFGHJKMNPQRSTVWXYZ0',), weight=Fraction(1, 2), probs=(Fraction(0, 1), Fraction(1, 1), Fraction(0, 1))).weight"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_an_abstain_changes_no_byte_of_the_pool",
+      "kind": "failed",
+      "fingerprint": "c86195595bec80ed7bdceedded039eba4ca8b129ef8d6bfaa92de62b7eb709a1",
+      "lines": [
+       "E       assert b'{\"clim\":[\"0.3\",\"0.4\",\"0.3\"],\"clim_share\":\"0.25\",\"diversity\":\"NORMAL\",\"horizon_s\":3600,\"members\":[{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\":[\"model-agy_cli\"],\"probs\":[\"0\",\"1\",\"0\"],\"provider\":\"agy_cli\",\"weight\":\"0.6\"},{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\":[\"model-claude_cli\"],\"probs\":[\"0.5\",\"0.3\",\"0.2\"],\"provider\":\"claude_cli\",\"weight\":\"0.4\"}],\"ok_vot",
+       "E",
+       "E         At index 61 diff: b'N' != b'L'",
+       "E",
+       "E         Full diff:",
+       "E         - (b'{\"clim\":[\"0.3\",\"0.4\",\"0.3\"],\"clim_share\":\"0.25\",\"diversity\":\"LOW\",\"horizon_s'",
+       "E         ?                                                                  --         ---",
+       "E         + (b'{\"clim\":[\"0.3\",\"0.4\",\"0.3\"],\"clim_share\":\"0.25\",\"diversity\":\"NORMAL\",\"horizo'",
+       "E         ?                                                                 +++++",
+       "E         -  b'\":3600,\"members\":[{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\":[\"'",
+       "E         ?                                                                             ---",
+       "E         +  b'n_s\":3600,\"members\":[{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\"'",
+       "E         ?    +++",
+       "E         -  b'model-claude_cli\"],\"probs\":[\"0.5\",\"0.3\",\"0.2\"],\"provider\":\"claude_cli\",\"weig'",
+       "E         ?          -- ^^^                  ^^    --------               -- ^^^",
+       "E         +  b':[\"model-agy_cli\"],\"probs\":[\"0\",\"1\",\"0\"],\"provider\":\"agy_cli\",\"weight\":\"0.6\"'",
+       "E         ?    +++       ^^                  ^^^^                    ^^           +++++++++",
+       "E         +  b'},{\"accounts\":[\"acc_01JABCDEFGHJKMNPQRSTVWXYZ0\"],\"models\":[\"model-claude_cli'",
+       "E         +  b'\"],\"probs\":[\"0.5\",\"0.3\",\"0.2\"],\"provider\":\"claude_cli\",\"weight\":\"0.4\"}],\"ok_'",
+       "E         -  b'ht\":\"1\"}],\"ok_voters\":1,\"pack_ref\":\"pk_53feea3e51435492\",\"probs\":[\"0.45\",\"0.'",
+       "E         ?    --------------        ^                                              ^",
+       "E         +  b'voters\":2,\"pack_ref\":\"pk_53feea3e51435492\",\"probs\":[\"0.225\",\"0.64\",\"0.135\"],'",
+       "E         ?            ^                                              ^^      +++++++++++++",
+       "E         -  b'325\",\"0.225\"],\"quorum_met\":true,\"schema_id\":\"brain.pool.v1\",\"symbol\":\"BTCUSD'",
+       "E         ?    --------------",
+       "E         +  b'\"quorum_met\":true,\"schema_id\":\"brain.pool.v1\",\"symbol\":\"BTCUSDT\",\"unweighted'",
+       "E         ?                                                                  ++++++++++++++",
+       "E         -  b'T\",\"unweighted\":\"0\",\"w_clim\":\"0.25\"}')",
+       "E         ?    --------------",
+       "E         +  b'\":\"0\",\"w_clim\":\"0.25\"}')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_without_weight_or_without_answers_the_pool_is_climatology",
+      "kind": "failed",
+      "fingerprint": "0c82a45ac5d716948838f9edb3a010a687d4e006ce9ec8108ae60c71e3f9c889",
+      "lines": [
+       "E       AssertionError: assert 1 == 0",
+       "E        +  where 1 = PoolResult(subject=PoolSubject(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', horizon_s=3600), w_clim=Decimal('0.25'), clim=(Fraction(3, 10), Fraction(2, 5), Fraction(3, 10)), members=(PoolMember(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, models=('model-claude_cli',), accounts=('acc_01JABCDEFGHJKMNPQRSTVWXYZ0',), weight=Fraction(0, 1), probs=(Fraction(0, 1), Fraction("
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent",
+      "kind": "failed",
+      "fingerprint": "b6c8b8e02a62fd20480bd875a2eb62f369ed82bb5981ef1ad50b1c5dfc1c69b6",
+      "lines": [
+       "E       assert (Fraction(3, 40), Fraction(17, 20), Fraction(3, 40)) == (Fraction(3, 10), Fraction(2, 5), Fraction(3, 10))",
+       "E",
+       "E         At index 0 diff: Fraction(3, 40) != Fraction(3, 10)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     Fraction(3, 10),",
+       "E         ?                 ^",
+       "E         +     Fraction(3, 40),",
+       "E         ?                 ^",
+       "E         -     Fraction(2, 5),",
+       "E         -     Fraction(3, 10),",
+       "E         ?              ^  ^",
+       "E         +     Fraction(17, 20),",
+       "E         ?              ^^  ^",
+       "E         +     Fraction(3, 40),",
+       "E           )",
+       "E       Failing explicit example: test_c_d_the_pool_is_the_oracle_and_abstains_or_stale_answers_are_absent(",
+       "E           entries=[PoolForecast(voter=Voter(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E              account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E              model_id='model-claude_cli',",
+       "E              calibration_a=Decimal('1')),",
+       "E             symbol='BTCUSDT',",
+       "E             horizon_s=3600,",
+       "E             pack_ref='pk_53feea3e51435492',",
+       "E             status=<ForecastStatus.ABSTAIN: 'ABSTAIN'>,",
+       "E             probs=None)],",
+       "E           weights={<ProviderId.CLAUDE_CLI: 'claude_cli'>: Decimal('1')},",
+       "E           w_clim=Decimal('0.25'),",
+       "E       )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+      "kind": "failed",
+      "fingerprint": "2643c332b7f664441c5dd1c58e9497c8cc3757aba8e437d1cb8aa879a01a5d57",
+      "lines": [
+       "E       AssertionError: assert '142328cc59fc2bd5da49463552368a4362405e178020ba83a8cd45769820270d' == '7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5'",
+       "E",
+       "E         - 7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5",
+       "E         + 142328cc59fc2bd5da49463552368a4362405e178020ba83a8cd45769820270d"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+      "kind": "failed",
+      "fingerprint": "a4deae93aa2302fb5bf56386289412ff7d89e397ce7c373974b49d5144aa7edd",
+      "lines": [
+       "E       AssertionError: assert '5c846972bb91a830b1f182f44409604c7cfb0d6f9e257d61119502c19ffde65a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + 5c846972bb91a830b1f182f44409604c7cfb0d6f9e257d61119502c19ffde65a"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "a4deae93aa2302fb5bf56386289412ff7d89e397ce7c373974b49d5144aa7edd",
+      "lines": [
+       "E       AssertionError: assert '5c846972bb91a830b1f182f44409604c7cfb0d6f9e257d61119502c19ffde65a' == 'e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4'",
+       "E",
+       "E         - e992da1c35f19df75e608c704f186631ab14fe89d38b2231704959ffb52151e4",
+       "E         + 5c846972bb91a830b1f182f44409604c7cfb0d6f9e257d61119502c19ffde65a"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,349 @@
+[
+ {
+  "id": "P1",
+  "edit": "_answered ignores a parse fault (garbage or a cap breach AFTER the result still answers)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_a_fault_after_the_result_is_never_an_answer"
+  ]
+ },
+ {
+  "id": "P2",
+  "edit": "a result with is_error false but a non-success subtype counts as success",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 1686
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[error_during_execution]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[error_max_budget_usd]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_result_that_is_not_a_success_is_never_an_answer[None]"
+  ]
+ },
+ {
+  "id": "C1",
+  "edit": "an answer counts although the runner stopped the call (TIMEOUT / SIGN_IN_PROMPT)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_answer_after_the_runners_deadline_or_sign_in_stop_never_counts"
+  ]
+ },
+ {
+  "id": "C12",
+  "edit": "ANY assistant error (rate_limit, billing, server) read as NOT_SIGNED_IN (guessed sign-in)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 6,
+   "passed": 1684
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[rate_limit]",
+   "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[billing_error]",
+   "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[server_error]",
+   "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[invalid_request]",
+   "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[unknown]",
+   "tests/unit/brain/test_cli_parsers.py::test_another_assistant_error_is_never_a_guessed_sign_in[x]"
+  ]
+ },
+ {
+  "id": "P6",
+  "edit": "an MCP server entry without a text name is not counted (lockdown) (re-indented: the init reader moved into _on_init)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_a_nameless_mcp_server_breaks_the_lockdown"
+  ]
+ },
+ {
+  "id": "P4",
+  "edit": "agy envelope: the 4 MiB stdout cap doubled",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_agy_envelope_over_the_stdout_cap_is_too_large"
+  ]
+ },
+ {
+  "id": "P9",
+  "edit": "plain stdout no longer searched for the anchored texts",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 1688
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_a_plain_stdout_line_is_read_against_the_table[Credit balance is too low\\n-expected0]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_plain_stdout_line_is_read_against_the_table[Not logged in \\xb7 Please run /login\\n-expected1]"
+  ]
+ },
+ {
+  "id": "A7",
+  "edit": "live stop fires on a sign-in prompt quoted inside a line",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_the_live_stop_sees_the_sign_in_prompt_at_a_line_start_only"
+  ]
+ },
+ {
+  "id": "S1",
+  "edit": "model id matched by prefix only (MODEL_REJECTED bypass)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 1682
+  },
+  "failing": [
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec0-sonnet-evil]",
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec1-opus\\n]",
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec2-claude-sonnet-5-5 --tools Bash]",
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec3-haiku;x]",
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec4-sonnet ]",
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec5-gemini-3-pro --sandbox]",
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec6-gemini-3-pro\\n]",
+   "tests/unit/brain/test_specs.py::test_a_model_id_is_matched_whole[spec7-gemini-3-pro;x]"
+  ]
+ },
+ {
+  "id": "T1",
+  "edit": "C1 controls (DEL, NEL U+0085, ...) kept by strip_terminal",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 1688
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_strip_terminal[a\\x85b\\x7fc\\x9fd-abcd]",
+   "tests/unit/brain/test_cli_parsers.py::test_strip_terminal[Credit balance\\x85 is too low-Credit balance is too low]"
+  ]
+ },
+ {
+  "id": "P3",
+  "edit": "CLI JSON nesting cap off by one (33 levels accepted)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_the_nesting_cap_is_exactly_32_levels"
+  ]
+ },
+ {
+  "id": "P16",
+  "edit": "answer cap off by one (64 KiB + 1 accepted)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_the_answer_cap_is_exact"
+  ]
+ },
+ {
+  "id": "P13",
+  "edit": "a token count above int64 kept",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_a_token_count_above_int64_is_unknown"
+  ]
+ },
+ {
+  "id": "R9",
+  "edit": "a reset at exactly now accepted",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 1688
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_unreadable_or_far_reset_is_unknown[resets in 0m]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_unreadable_or_far_reset_is_unknown[resets in 0h 0m]"
+  ]
+ },
+ {
+  "id": "O20",
+  "edit": "EXTRACT: a second fence inside the json fence accepted",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 1687
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_a_fence_marker_inside_a_fenced_answer_is_ambiguous[```]",
+   "tests/unit/brain/test_outputs.py::test_a_fence_marker_inside_a_fenced_answer_is_ambiguous[see ``` here]",
+   "tests/unit/brain/test_outputs.py::test_a_fence_marker_inside_a_fenced_answer_is_ambiguous[```json]"
+  ]
+ },
+ {
+  "id": "N1",
+  "edit": "lockdown_fault ignores an init event that does not report tools/mcp_servers as lists",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 13,
+   "passed": 1677
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-absent]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-object]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-text]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-object]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-absent]"
+  ]
+ },
+ {
+  "id": "N2",
+  "edit": "an unreported mcp_servers field is not recorded (tools only)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 1685
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-object]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-absent]"
+  ]
+ },
+ {
+  "id": "N3",
+  "edit": "an unreported tools field is not recorded (mcp_servers only)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 1682
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-absent]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-object]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-text]"
+  ]
+ },
+ {
+  "id": "N4",
+  "edit": "a later clean init event erases an earlier unreported field",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 1682
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]"
+  ]
+ },
+ {
+  "id": "N5",
+  "edit": "the breach names the last unreported field, not the first",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 1689
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]"
+  ]
+ },
+ {
+  "id": "N6",
+  "edit": "a non-list tools value is read as an empty list again (_items or [] semantics)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 1682
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-absent]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-object]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[tools-text]"
+  ]
+ },
+ {
+  "id": "N7",
+  "edit": "a missing mcp_servers field is read as an empty list again",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 1685
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-object]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_answer_with_an_unreported_init_field_is_never_an_answer[mcp-absent]"
+  ]
+ }
+]

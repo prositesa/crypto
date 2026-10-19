@@ -1,0 +1,65 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries"
+ ],
+ "started_utc": "2026-10-15T19:00:45.255803+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 125004,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 661, \"directories\": 87, \"skipped\": 0}",
+   "files": 661,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 74.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 3320
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "kind": "failed",
+      "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+       "E         +     'distribution provides it',",
+       "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+       "E         +     'distribution provides it',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

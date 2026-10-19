@@ -1,0 +1,61 @@
+{
+ "label": "MVL-MV2-work",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues"
+ ],
+ "started_utc": "2026-10-16T06:26:22.126256+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89792,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.4,
+   "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}",
+   "files": 719,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 32
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues",
+      "kind": "failed",
+      "fingerprint": "4e92c155c41a7171cad2703ffa9e99ac85f1f9bdae2dd5ffb1389a443cf213a1",
+      "lines": [
+       "E               AssertionError: assert (<MatchState.UNMAPPED: 'UNMAPPED'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>) == (<MatchState.UNMAPPED: 'UNMAPPED'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>)",
+       "E",
+       "E                 At index 1 diff: <MatchReason.NO_REFERENCE: 'NO_REFERENCE'> != <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>",
+       "E",
+       "E                 Full diff:",
+       "E                   (",
+       "E                       <MatchState.UNMAPPED: 'UNMAPPED'>,",
+       "E                 -     <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>,",
+       "E                 +     <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>,",
+       "E                   )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

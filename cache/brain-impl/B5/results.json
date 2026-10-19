@@ -1,0 +1,193 @@
+[
+ {
+  "id": "M01",
+  "edit": "an answer counts with a non-zero exit (classify drops exit_code == 0)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 5,
+   "passed": 464
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_answer_never_counts_with_a_failing_exit_a_signal_or_a_stop",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s05-nonzero-exit-with-answer]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s05-nonzero-exit-with-answer]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s05-nonzero-exit-with-answer]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s05-nonzero-exit-with-answer]"
+  ]
+ },
+ {
+  "id": "M02",
+  "edit": "is_error ignored (final_ok from subtype only)",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 17,
+   "passed": 452
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error",
+   "tests/unit/brain/test_cli_parsers.py::test_is_error_true_is_never_an_answer",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your session limit \\xb7 resets 9pm-PROV.QUOTA_EXHAUSTED]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your weekly limit \\xb7 resets Mon 12:00am-PROV.QUOTA_EXHAUSTED]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Not logged in \\xb7 Please run /login-PROV.NOT_SIGNED_IN]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Login expired \\xb7 Please run /login-PROV.NOT_SIGNED_IN]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[API Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]",
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[  \\x1b[31mCredit balance is too low\\x1b[0m-PROV.QUOTA_EXHAUSTED]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+   "tests/unit/brain/test_cli_parsers.py::test_the_session_limit_text_alone_gives_the_reset_time",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s04-exit-zero-failure]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s04-exit-zero-failure]"
+  ]
+ },
+ {
+  "id": "M03",
+  "edit": "an empty output with exit 0 becomes an answer",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 6,
+   "passed": 463
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_an_empty_output_is_never_an_answer",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s03-empty-stdout]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s03-empty-stdout]",
+   "tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s03-empty-stdout]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s03-empty-stdout]"
+  ]
+ },
+ {
+  "id": "M04",
+  "edit": "the result/response text is parsed when structured_output is missing",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 42,
+   "passed": 427
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_unsatisfiable_schema_ends_as_error_max_turns",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error",
+   "tests/unit/brain/test_cli_parsers.py::test_the_structured_output_tool_alone_is_the_clean_lockdown",
+   "tests/unit/brain/test_cli_parsers.py::test_the_answer_is_never_read_from_the_result_text",
+   "tests/unit/brain/test_cli_parsers.py::test_each_provider_reads_only_its_own_texts",
+   "tests/unit/brain/test_cli_parsers.py::test_the_captured_agy_envelopes",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s02-schema-unsatisfiable]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s04-exit-zero-failure]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s06-answer-only-in-text]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s10-signed-out-call]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s13-quota-with-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s14-quota-no-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s15-server-throttle]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s17-overloaded]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s26-unknown-error]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s02-schema-unsatisfiable]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s06-answer-only-in-text]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s10-signed-out-call]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s13-quota-with-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s17-overloaded]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s26-unknown-error]",
+   "tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s02-schema-unsatisfiable]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s04-exit-zero-failure]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s06-answer-only-in-text]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s10-signed-out-call]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s13-quota-with-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s14-quota-no-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s15-server-throttle]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s17-overloaded]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s26-unknown-error]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s02-schema-unsatisfiable]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s06-answer-only-in-text]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s10-signed-out-call]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s13-quota-with-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s14-quota-no-reset]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s15-server-throttle]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s17-overloaded]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s26-unknown-error]",
+   "tests/unit/brain/test_fixture_conformance.py::test_the_captured_streams_parse_without_a_fault"
+  ]
+ },
+ {
+  "id": "M27",
+  "edit": "authMethod api_key accepted",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 461
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[]",
+   "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[CLAUDE.AI]",
+   "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[api_key]",
+   "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[api_key_helper]",
+   "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[console]",
+   "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[oauth_token]",
+   "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[third_party]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s25-auth-method-refused]"
+  ]
+ },
+ {
+  "id": "M31",
+  "edit": "the server throttle text maps to QUOTA_EXHAUSTED",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 465
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota",
+   "tests/unit/brain/test_specs.py::test_the_anchored_texts_and_their_reasons[claude]",
+   "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]"
+  ]
+ },
+ {
+  "id": "M61",
+  "edit": "the sign-in URL host allow-list removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 7,
+   "passed": 462
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://evil.example/accounts.google.com-HOST-evil.example]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://sub.accounts.google.com/x-HOST-sub.accounts.google.com]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com/a then https://evil.example/b-HOST-evil.example]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[\\x1b]8;;https://evil.example/\\x1b\\\\https://accounts.google.com/\\x1b]8;;\\x1b\\\\-HOST-evil.example]",
+   "tests/unit/brain/test_cli_parsers.py::test_claude_sign_in_urls",
+   "tests/unit/brain/test_cli_parsers.py::test_check_login_url[https://accounts.google.com./x-HOST]"
+  ]
+ },
+ {
+  "id": "M68",
+  "edit": "a password prompt is not reported",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 6,
+   "passed": 463
+  },
+  "failing": [
+   "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Enter your passphrase for key:]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[PASSWORD for trader:]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631:]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\u0623\\u062f\\u062e\\u0644 \\u0643\\u0644\\u0645\\u0629 \\u0627\\u0644\\u0633\\u0631]",
+   "tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[\\x1b[1mPassword\\x1b[0m:]"
+  ]
+ }
+]

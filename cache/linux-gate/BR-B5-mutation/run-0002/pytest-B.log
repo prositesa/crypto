@@ -1,0 +1,471 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cli_parsers.py tests/unit/brain/test_specs.py tests/unit/brain/test_fixture_conformance.py -q
+..F........................F.......FFFFFFFFF....FF...................... [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+........................................................................ [ 76%]
+...................F.........FF......................................... [ 92%]
+...F.................................                                    [100%]
+=================================== FAILURES ===================================
+________ test_the_captured_signed_out_call_says_success_but_is_an_error ________
+
+    def test_the_captured_signed_out_call_says_success_but_is_an_error() -> None:
+        """O2 claude s10: subtype "success" with is_error true; the parser keys on is_error."""
+        parse = parse_stdout(CLAUDE, _fixture("claude_cli", "s10-signed-out-call").stdout)
+        assert parse.final_subtype == "success"
+>       assert not parse.final_ok
+E       AssertionError: assert not True
+E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault=None, init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error='authentication_failed', cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=1, usage=CallUsage(input_tokens=0, cached_input_tokens=0, output_tokens=0, reasoning_tokens=0, cost_usd_estimate=None)).final_ok
+
+tests/unit/brain/test_cli_parsers.py:155: AssertionError
+____________________ test_is_error_true_is_never_an_answer _____________________
+
+    def test_is_error_true_is_never_an_answer() -> None:
+        """Mutation M02: the result says is_error true; subtype success and an object do not help."""
+        parse = _claude(INIT, _result(is_error=True))
+>       assert _classify(parse) == (BrainReason.CLI_ERROR, None, "failure_result")
+E       AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'failure_result')
+E         
+E         At index 0 diff: None != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'failure_result',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:302: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your session limit \xb7 resets 9pm-PROV.QUOTA_EXHAUSTED] _
+
+text = "You've hit your session limit · resets 9pm"
+reason = <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your weekly limit \xb7 resets Mon 12:00am-PROV.QUOTA_EXHAUSTED] _
+
+text = "You've hit your weekly limit · resets Mon 12:00am"
+reason = <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED] _
+
+text = 'Server is temporarily limiting requests (not your usage limit)'
+reason = <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[Not logged in \xb7 Please run /login-PROV.NOT_SIGNED_IN] _
+
+text = 'Not logged in · Please run /login'
+reason = <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[Login expired \xb7 Please run /login-PROV.NOT_SIGNED_IN] _
+
+text = 'Login expired · Please run /login'
+reason = <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[Credit balance is too low-PROV.QUOTA_EXHAUSTED] _
+
+text = 'Credit balance is too low'
+reason = <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED] _
+
+text = 'Error: Credit balance is too low'
+reason = <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[API Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED] _
+
+text = 'API Error: Credit balance is too low'
+reason = <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[  \x1b[31mCredit balance is too low\x1b[0m-PROV.QUOTA_EXHAUSTED] _
+
+text = '  \x1b[31mCredit balance is too low\x1b[0m'
+reason = <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+___________________ test_a_server_throttle_is_never_a_quota ____________________
+
+    def test_a_server_throttle_is_never_a_quota() -> None:
+        """Mutation M31: the throttle text is SERVER_THROTTLED, a transient FAULT, never QUOTA."""
+        text = "Server is temporarily limiting requests (not your usage limit)"
+        found = _classify(
+            _claude(INIT, _result(is_error=True, structured_output=None, result=text)), exit_code=1
+        )
+        reason = found.reason
+>       assert reason is BrainReason.SERVER_THROTTLED
+E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>
+E        +  where <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'> = BrainReason.SERVER_THROTTLED
+
+tests/unit/brain/test_cli_parsers.py:450: AssertionError
+____________ test_the_session_limit_text_alone_gives_the_reset_time ____________
+
+    def test_the_session_limit_text_alone_gives_the_reset_time() -> None:
+        text = f"You've hit your session limit {DOT} resets 9pm"
+        found = _classify(
+            _claude(INIT, _result(is_error=True, structured_output=None, result=text)), exit_code=1
+        )
+        nine_pm = datetime(2026, 10, 15, 21, 0, tzinfo=UTC)
+>       assert found == (
+            BrainReason.QUOTA_EXHAUSTED,
+            int(nine_pm.timestamp()) * 1_000_000_000,
+            "claude_cli.text0",
+        )
+E       AssertionError: assert Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1') == (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, 1792098000000000000, 'claude_cli.text0')
+E         
+E         At index 0 diff: <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> != <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>
+E         
+E         Full diff:
+E         + Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1')
+E         - (
+E         -     <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>,
+E         -     1792098000000000000,
+E         -     'claude_cli.text0',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:461: AssertionError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s04-exit-zero-failure] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       assert None == 'PROV.CLI_ERROR'
+E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{"side":"HOLD","confidence":0.5}', parse=StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json='{"side":"HOLD","confidence":0.5}', structured_fault=None, init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=('StructuredOutput',), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status='allowed_warning', rate_limit_resets_at_s=1792652400, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=1143, cached_input_tokens=0, output_tokens=79, reasoning_tokens=0, cost_usd_estimate=None))).reason
+E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json'), scenario='S04', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 carrying a failure result', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', derivation='the S01 stream with is_error true on the result event (subtype still success)', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"type":"system","subtype":"ui_invalidate","event":"ui.render","uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"type":"system","subtype":"init","cwd":"/home/trader/ai-probe/empty","session_id":"<redacted:uuid>","tools":["StructuredOutput"],"mcp_servers":[],"model":"claude-sonnet-5-5","permissionMode":"dontAsk","slash_commands":[],"apiKeySource":"none","claude_code_version":"2.1.292","output_style":"default","agents":["claude","Explore","general-purpose","Plan","statusline-setup"],"skills":[],"plugins":[{"name":"cc-plugin-agents-md","path":"builtin","source":"cc-plugin-agents-md@builtin"},{"name":"cc-plugin-plugin-authoring","path":"builtin","source":"cc-plugin-plugin-authoring@builtin"}],"capabilities":["interrupt_receipt_v1","interrupt_cancel_queued_v1","interrupt_send_now_v1","msg_lifecycle_v1","sdk_mcp_tools_list_changed","sdk_mcp_manifests","mcp_read_resource_v1","mcp_tool_ui_meta_v1","ui_surface_v1"],"analytics_disabled":true,"product_feedback_disabled":true,"uuid":"<redacted:uuid>","memory_paths":{"auto":"/home/trader/.<redacted:long-token>"},"messaging_socket_path":"/tmp/claude-cap.<rand>/tmp/cc-socks/2060.sock","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","per_turn_effort_active":true,"view_mode":"default"}\n{"type":"assistant","message":{"model":"claude-sonnet-5-5","id":"msg_<redacted:id>","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_<redacted:id>","name":"StructuredOutput","input":{"side":"HOLD","confidence":0.5},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":1141},"output_tokens":24,"service_tier":"standard","inference_geo":"global"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.830Z","request_id":"req_<redacted:id>"}\n{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_<redacted:id>","type":"tool_result","content":"Structured output provided successfully"}]},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.852Z","tool_use_result":"Structured output provided successfully"}\n{"type":"rate_limit_event","rate_limit_info":{"status":"allowed_warning","resetsAt":1792652400,"rateLimitType":"seven_day","utilization":0.46,"isUsingOverage":false,"unifiedWindows":{"five_hour":{"utilization":0.13,"resetsAt":1792107000},"seven_day":{"utilization":0.46,"resetsAt":1792652400}}},"uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"duration_api_ms":1694,"stop_reason":"tool_use","session_id":"<redacted:uuid>","total_cost_usd":"<redacted:cost>","usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"output_tokens":79,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":1141,"ephemeral_5m_input_tokens":0},"inference_geo":"global","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage":{"claude-sonnet-5-5":{"inputTokens":2,"outputTokens":79,"cacheReadInputTokens":0,"cacheCreationInputTokens":1141,"webSearchRequests":0,"costUSD":"<redacted:cost>","contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":0,"canonicalModel":"claude-sonnet-5-5","provider":"firstParty","costBasis":"list"}},"permission_denials":[],"terminal_reason":"completed","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"safety_stops":0,"is_error":true,"num_turns":2,"subtype":"success","api_error_status":null,"result":"{\\"side\\":\\"HOLD\\",\\"confidence\\":0.5}","structured_output":{"side":"HOLD","confidence":0.5},"ttft_ms":1855,"type":"result","duration_ms":1901,"uuid":"<redacted:uuid>","ttft_stream_ms":1234,"time_to_request_ms":208,"first_content_frame_ms":1235,"queued_turn_count":0,"result_index":0}\n', stderr='', expect_reason='PROV.CLI_ERROR', expect_detail='failure_result', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='0d3c81a2e85d1e8a465d9df02693229094cc9210dad7c78438bd54806444d64f').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s14-quota-no-reset.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       AssertionError: assert 'PROV.CLI_ERROR' == 'PROV.QUOTA_EXHAUSTED'
+E         
+E         - PROV.QUOTA_EXHAUSTED
+E         + PROV.CLI_ERROR
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s15-server-throttle.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       AssertionError: assert 'PROV.CLI_ERROR' == 'PROV.SERVER_THROTTLED'
+E         
+E         - PROV.SERVER_THROTTLED
+E         + PROV.CLI_ERROR
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s04-exit-zero-failure] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+        result = _wire_result(fixture)
+>       assert (result.outcome is CallOutcome.OK) == (fixture.expect_reason is None)
+E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.CLI_ERROR' is None)
+E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_FGHHVSKKA3QN2FV76QSKTZ2ZK6', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='sonnet', model_reported='claude-sonnet-5-5', cli_version='2.1.292', output_json='{"side":"HOLD","confidence":0.5}', output_sha256='c84ef9892dd0b152ecf319b5a738d6eadeae66cadca38b79ce0d24c60a68c6bf', started_utc_ns=1792090800000000000, received_utc_ns=1792090803150000000, latency_ms=3150, usage=CallUsage(input_tokens=1143, cached_input_tokens=0, output_tokens=79, reasoning_tokens=0, cost_usd_estimate=None), exit_code=0, signal=None, stderr_sha256='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', quota_until_utc_ns=None, lockdown_ok=True).outcome
+E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK
+E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json'), scenario='S04', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 carrying a failure result', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', derivation='the S01 stream with is_error true on the result event (subtype still success)', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='{"type":"system","subtype":"ui_invalidate","event":"ui.render","uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"type":"system","subtype":"init","cwd":"/home/trader/ai-probe/empty","session_id":"<redacted:uuid>","tools":["StructuredOutput"],"mcp_servers":[],"model":"claude-sonnet-5-5","permissionMode":"dontAsk","slash_commands":[],"apiKeySource":"none","claude_code_version":"2.1.292","output_style":"default","agents":["claude","Explore","general-purpose","Plan","statusline-setup"],"skills":[],"plugins":[{"name":"cc-plugin-agents-md","path":"builtin","source":"cc-plugin-agents-md@builtin"},{"name":"cc-plugin-plugin-authoring","path":"builtin","source":"cc-plugin-plugin-authoring@builtin"}],"capabilities":["interrupt_receipt_v1","interrupt_cancel_queued_v1","interrupt_send_now_v1","msg_lifecycle_v1","sdk_mcp_tools_list_changed","sdk_mcp_manifests","mcp_read_resource_v1","mcp_tool_ui_meta_v1","ui_surface_v1"],"analytics_disabled":true,"product_feedback_disabled":true,"uuid":"<redacted:uuid>","memory_paths":{"auto":"/home/trader/.<redacted:long-token>"},"messaging_socket_path":"/tmp/claude-cap.<rand>/tmp/cc-socks/2060.sock","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","per_turn_effort_active":true,"view_mode":"default"}\n{"type":"assistant","message":{"model":"claude-sonnet-5-5","id":"msg_<redacted:id>","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_<redacted:id>","name":"StructuredOutput","input":{"side":"HOLD","confidence":0.5},"caller":{"type":"direct"}}],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":1141},"output_tokens":24,"service_tier":"standard","inference_geo":"global"},"input_transformations":[],"diagnostics":null,"context_management":null},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.830Z","request_id":"req_<redacted:id>"}\n{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_<redacted:id>","type":"tool_result","content":"Structured output provided successfully"}]},"parent_tool_use_id":null,"session_id":"<redacted:uuid>","uuid":"<redacted:uuid>","timestamp":"2026-10-15T18:59:24.852Z","tool_use_result":"Structured output provided successfully"}\n{"type":"rate_limit_event","rate_limit_info":{"status":"allowed_warning","resetsAt":1792652400,"rateLimitType":"seven_day","utilization":0.46,"isUsingOverage":false,"unifiedWindows":{"five_hour":{"utilization":0.13,"resetsAt":1792107000},"seven_day":{"utilization":0.46,"resetsAt":1792652400}}},"uuid":"<redacted:uuid>","session_id":"<redacted:uuid>"}\n{"duration_api_ms":1694,"stop_reason":"tool_use","session_id":"<redacted:uuid>","total_cost_usd":"<redacted:cost>","usage":{"input_tokens":2,"cache_creation_input_tokens":1141,"cache_read_input_tokens":0,"output_tokens":79,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":1141,"ephemeral_5m_input_tokens":0},"inference_geo":"global","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage":{"claude-sonnet-5-5":{"inputTokens":2,"outputTokens":79,"cacheReadInputTokens":0,"cacheCreationInputTokens":1141,"webSearchRequests":0,"costUSD":"<redacted:cost>","contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":0,"canonicalModel":"claude-sonnet-5-5","provider":"firstParty","costBasis":"list"}},"permission_denials":[],"terminal_reason":"completed","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"safety_stops":0,"is_error":true,"num_turns":2,"subtype":"success","api_error_status":null,"result":"{\\"side\\":\\"HOLD\\",\\"confidence\\":0.5}","structured_output":{"side":"HOLD","confidence":0.5},"ttft_ms":1855,"type":"result","duration_ms":1901,"uuid":"<redacted:uuid>","ttft_stream_ms":1234,"time_to_request_ms":208,"first_content_frame_ms":1235,"queued_turn_count":0,"result_index":0}\n', stderr='', expect_reason='PROV.CLI_ERROR', expect_detail='failure_result', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='0d3c81a2e85d1e8a465d9df02693229094cc9210dad7c78438bd54806444d64f').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:226: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error
+FAILED tests/unit/brain/test_cli_parsers.py::test_is_error_true_is_never_an_answer
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your session limit \xb7 resets 9pm-PROV.QUOTA_EXHAUSTED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your weekly limit \xb7 resets Mon 12:00am-PROV.QUOTA_EXHAUSTED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Not logged in \xb7 Please run /login-PROV.NOT_SIGNED_IN]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Login expired \xb7 Please run /login-PROV.NOT_SIGNED_IN]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Credit balance is too low-PROV.QUOTA_EXHAUSTED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[API Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[  \x1b[31mCredit balance is too low\x1b[0m-PROV.QUOTA_EXHAUSTED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_session_limit_text_alone_gives_the_reset_time
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s04-exit-zero-failure]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s04-exit-zero-failure]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T03:14:45.429724+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82956, "steps": {"snapshot": {"exit": 0, "seconds": 7.3, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 17, "passed": 452}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error", "kind": "failed", "fingerprint": "f8a2771f4629b779bb21a7bf8f51a6731e07f622f7d9b4c51df80b74cda236ec", "lines": ["E       AssertionError: assert not True", "E        +  where True = StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault=None, init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error='authentication_failed', cli_version="]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_is_error_true_is_never_an_answer", "kind": "failed", "fingerprint": "0be82b70c7f171a6e9d73574ec8602acb78cdd5dce1855c7bd475fd058f18b98", "lines": ["E       AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'failure_result')", "E", "E         At index 0 diff: None != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'failure_result',", "E         - )"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your session limit \\xb7 resets 9pm-PROV.QUOTA_EXHAUSTED]", "kind": "failed", "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[You've hit your weekly limit \\xb7 resets Mon 12:00am-PROV.QUOTA_EXHAUSTED]", "kind": "failed", "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]", "kind": "failed", "fingerprint": "37d8ae19d62cb1250217e06e24d5a578ef57875bca1c9eb2e353b133891856a0", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Not logged in \\xb7 Please run /login-PROV.NOT_SIGNED_IN]", "kind": "failed", "fingerprint": "47ecc08002c891b2292f7c9123a82dff0936c586304a70364223cbce71ffec3a", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Login expired \\xb7 Please run /login-PROV.NOT_SIGNED_IN]", "kind": "failed", "fingerprint": "47ecc08002c891b2292f7c9123a82dff0936c586304a70364223cbce71ffec3a", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.NOT_SIGNED_IN: 'PROV.NOT_SIGNED_IN'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Credit balance is too low-PROV.QUOTA_EXHAUSTED]", "kind": "failed", "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]", "kind": "failed", "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[API Error: Credit balance is too low-PROV.QUOTA_EXHAUSTED]", "kind": "failed", "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[  \\x1b[31mCredit balance is too low\\x1b[0m-PROV.QUOTA_EXHAUSTED]", "kind": "failed", "fingerprint": "d01d12e4cab2064411ac8e61ebca63fb92b6ea3f188ad7547f82052bab9d647c", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>", "E        +  where <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='no"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota", "kind": "failed", "fingerprint": "b1f96fc40d4ae30df4672b2b67a5b34185fa0cfacfdc39d76bd6ad18e69101d8", "lines": ["E       AssertionError: assert <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>", "E        +  where <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'> = BrainReason.SERVER_THROTTLED"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_the_session_limit_text_alone_gives_the_reset_time", "kind": "failed", "fingerprint": "8d4696784b221d1bd40ae0c0973cad5f0aa0025c587a8cb30673c68d58218b20", "lines": ["E       AssertionError: assert Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1') == (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, 1792098000000000000, 'claude_cli.text0')", "E", "E         At index 0 diff: <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'> != <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>", "E", "E         Full diff:", "E         + Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1')", "E         - (", "E         -     <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>,", "E         -     1792098000000000000,", "E         -     'claude_cli.text0',", "E         - )"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s04-exit-zero-failure]", "kind": "failed", "fingerprint": "55c21a74a199dde2998928a594e41073b805fac4c2f8a5ef071883a7b2e649ee", "lines": ["E       assert None == 'PROV.CLI_ERROR'", "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', parse=StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=True, final_subtype='success', failure_text=None, structured_output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', structured_fault=None, init_seen=True, tool", "E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json'), scenario='S04', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 carrying a failure result', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', de"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s14-quota-no-reset]", "kind": "failed", "fingerprint": "c3c1c5828ad2d13dfdeadb42556edbe21e0459f5ed8fadc2f94d001cd2ec70d1", "lines": ["E       AssertionError: assert 'PROV.CLI_ERROR' == 'PROV.QUOTA_EXHAUSTED'", "E", "E         - PROV.QUOTA_EXHAUSTED", "E         + PROV.CLI_ERROR"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]", "kind": "failed", "fingerprint": "997b193180884479e68ad410804b975a9dff66e8ebfecf35cccdcf2e65bbb726", "lines": ["E       AssertionError: assert 'PROV.CLI_ERROR' == 'PROV.SERVER_THROTTLED'", "E", "E         - PROV.SERVER_THROTTLED", "E         + PROV.CLI_ERROR"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s04-exit-zero-failure]", "kind": "failed", "fingerprint": "850f4c86934d7ff1d2f0cbbf96427087962e2e99781c478401306cafe2570d29", "lines": ["E       assert (<CallOutcome.OK: 'OK'> is <CallOutcome.OK: 'OK'>) == ('PROV.CLI_ERROR' is None)", "E        +  where <CallOutcome.OK: 'OK'> = BrainCallResult(request_id='req_FGHHVSKKA3QN2FV76QSKTZ2ZK6', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=None, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', model='sonnet', model_reported='claude-sonnet-5-5', cli_version='2.1.292', output_json='{\"side\":\"HOLD\",\"confidence\":0.5}', output_sha256=", "E        +  and   <CallOutcome.OK: 'OK'> = CallOutcome.OK", "E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json'), scenario='S04', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 carrying a failure result', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)', de"]}], "skips": {}}}}}

@@ -1,0 +1,186 @@
+{
+ "timeout_s": 1500,
+ "fresh_hypothesis_db": true,
+ "mutants": [
+  {
+   "id": "O20",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    return None if _FENCE in inner else inner",
+   "new": "    return inner",
+   "desc": "EXTRACT: a second fence inside the json fence accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "O25",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "_PRICE_TEXT: Final = re.compile(r\"(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,20})?\")",
+   "new": "_PRICE_TEXT: Final = re.compile(r\"[0-9]{1,20}(?:\\.[0-9]{1,20})?\")",
+   "desc": "a price text with leading zeros (\"007.5\") accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "O32",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (_price(decision.stated_risk_reward) >= 0,",
+   "new": "            (_price(decision.stated_risk_reward) >= -1,",
+   "desc": "a negative stated_risk_reward accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "WG15",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        if sum((member.weight for member in self.members), Decimal(0)) > 1:",
+   "new": "        if False:",
+   "desc": "a weight snapshot summing above 1 accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "T7",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            max(bar.high - bar.low, abs(bar.high - before.close), abs(bar.low - before.close))",
+   "new": "            max(bar.high - bar.low, bar.high - bar.low)",
+   "desc": "ATR14 without the gap terms of the true range",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "T13",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    if not low < price < high:",
+   "new": "    if not low <= price <= high:",
+   "desc": "MARKET fill exactly at the stop or the take-profit is filled",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "T15",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    window_end = ref_open + (plan.fill_window_s + plan.max_hold_s) * SECOND_MS",
+   "new": "    window_end = ref_open + plan.max_hold_s * SECOND_MS",
+   "desc": "barrier window ignores the fill window (LIMIT label ready too early: partial)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "E1",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL}),",
+   "new": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL, _D.CHECKED}),",
+   "desc": "ADVISORS_R1 -> CHECKED allowed (the moderator skipped)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "E2",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED}),",
+   "new": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED, _D.ADVISORS_R1}),",
+   "desc": "POOLED -> ADVISORS_R1 allowed (no candidate gate, no episode deadline)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "Q2",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if given is None or answer.pack_ref != pack_ref or given.pack_hash != pack_ref:",
+   "new": "    if given is None or answer.pack_ref != pack_ref:",
+   "desc": "an answer whose echoed pack_hash differs counted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "Q5",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR})",
+   "new": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.PORTFOLIO})",
+   "desc": "a PORTFOLIO answer fills the BULL/BEAR quorum",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  },
+  {
+   "id": "PL7",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        (edge != 0 and abs(edge) >= Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "new": "        (edge != 0 and abs(edge) > Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "desc": "an edge of exactly min_edge skipped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain",
+    "--ignore=tests/unit/brain/test_review_killers.py",
+    "--ignore=tests/unit/brain/test_review_defects.py"
+   ],
+   "maxfail": 50
+  }
+ ]
+}

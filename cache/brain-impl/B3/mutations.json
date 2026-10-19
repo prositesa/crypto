@@ -1,0 +1,278 @@
+[
+ {
+  "id": "M48",
+  "edit": "the forming 1h bar included in the frozen targets",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "        if bar.closed and bar.open_time_ms + HOUR_MS <= as_of_exch_ms:",
+  "new": "        if bar.open_time_ms <= as_of_exch_ms:",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M48b",
+  "edit": "the forming 1m bar included in a label",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "        if bar.closed and bar.open_time_ms + MINUTE_MS <= now_ms:",
+  "new": "        if bar.open_time_ms <= now_ms:",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M49",
+  "edit": "the horizon end one bar late",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "    end = ref_open + target.horizon_s * SECOND_MS\n",
+  "new": "    end = ref_open + target.horizon_s * SECOND_MS + MINUTE_MS\n",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M50",
+  "edit": "a label before the embargo",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "    ready = end + policy.embargo_s * SECOND_MS\n",
+  "new": "    ready = end\n",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M51",
+  "edit": "a late record scored",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "    return recorded_ms > as_of_ms + policy.max_record_lag_s * SECOND_MS",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M52",
+  "edit": "a gap scored as FLAT (a missing middle bar ignored)",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "        if open_ms not in by_open:\n            status, reason = _missing_status(",
+  "new": "        if open_ms not in by_open and open_ms in {ref_open, end - MINUTE_MS}:\n            status, reason = _missing_status(",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M53",
+  "edit": "the reference re-read from the store",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "    return reference.p_ref",
+  "new": "    return ref_bar.open",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M54",
+  "edit": "a weight update uses labels after the snapshot",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "        if not item.scored or item.resolved_ms > as_of_ms or item.outcome is None:",
+  "new": "        if not item.scored or item.outcome is None:",
+  "tests": [
+   "tests/unit/brain/test_scoring.py",
+   "tests/unit/brain/test_scoring_properties.py",
+   "tests/integration/brain/test_replay_scores.py"
+  ]
+ },
+ {
+  "id": "M55",
+  "edit": "weights move below the n_eff floor",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "                trust=n_q / (n_q + n0) if floor_reached else _ZERO,",
+  "new": "                trust=n_q / (n_q + n0),",
+  "tests": [
+   "tests/unit/brain/test_weights.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M56",
+  "edit": "the step cap removed",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "    scale = _ONE if largest <= step_cap else step_cap / largest",
+  "new": "    scale = _ONE",
+  "tests": [
+   "tests/unit/brain/test_weights.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "M57",
+  "edit": "trade PnL feeds the weights (a PnL field on a brain's inputs)",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "    prior: SkillPrior | None = None\n",
+  "new": "    prior: SkillPrior | None = None\n    pnl_r: Stat | None = None\n",
+  "tests": [
+   "tests/unit/brain/test_weights.py"
+  ]
+ },
+ {
+  "id": "M57b",
+  "edit": "trade PnL feeds the scores (a PnL field on a scored forecast)",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "    clim: Probs\n    outcome: OutcomeClass | None\n",
+  "new": "    clim: Probs\n    outcome: OutcomeClass | None\n    pnl_r: Decimal | None = None\n",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ },
+ {
+  "id": "B3-X1",
+  "edit": "an ABSTAIN left out of the skill instead of scoring as climatology",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "        return self.kind is not ScoreKind.FAILED and self.label is LabelStatus.RESOLVED",
+  "new": "        return self.kind is ScoreKind.FORECAST and self.label is LabelStatus.RESOLVED",
+  "tests": [
+   "tests/unit/brain/test_scoring.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "B3-X2",
+  "edit": "exclusion removed",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "                excluded=floor_reached and ucb < 0,",
+  "new": "                excluded=False,",
+  "tests": [
+   "tests/unit/brain/test_weights.py"
+  ]
+ },
+ {
+  "id": "B3-X3",
+  "edit": "the local cap removed",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "                cap_applies=local and not free,",
+  "new": "                cap_applies=False,",
+  "tests": [
+   "tests/unit/brain/test_weights.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "B3-X4",
+  "edit": "the decay sign rule removed",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "    if (old > 0 > new) or (old < 0 < new):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_weights.py"
+  ]
+ },
+ {
+  "id": "B3-X5",
+  "edit": "a calibration map accepted without the 0.002-nat gain",
+  "file": "src/trader_domain/brain_calibration.py",
+  "old": "    if walk.gain_nats >= MIN_GAIN_NATS:",
+  "new": "    if walk.gain_nats >= -1:",
+  "tests": [
+   "tests/unit/brain/test_calibration.py"
+  ]
+ },
+ {
+  "id": "B3-X6",
+  "edit": "the walk-forward trains on labels not yet known",
+  "file": "src/trader_domain/brain_calibration.py",
+  "old": "        train = _groups([row for row in rows if row.resolved_ms <= start])",
+  "new": "        train = _groups([row for row in rows if row.cycle_ms < start])",
+  "tests": [
+   "tests/unit/brain/test_calibration.py"
+  ]
+ },
+ {
+  "id": "B3-X7",
+  "edit": "the HAC factor removed",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "        return gamma_0 / long_run",
+  "new": "        return _ONE",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ },
+ {
+  "id": "B3-X8",
+  "edit": "the log-loss floor removed",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "    floored = max(probs[_outcome_index(outcome)], LOG_LOSS_FLOOR)",
+  "new": "    floored = max(probs[_outcome_index(outcome)], Fraction(1, 10**9))",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ },
+ {
+  "id": "B3-X9",
+  "edit": "an AMBIGUOUS bar scored as take-profit first",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "                outcome = BarrierOutcome.AMBIGUOUS",
+  "new": "                outcome = BarrierOutcome.TP_FIRST",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "B3-X10",
+  "edit": "the daily w_clim step removed",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "    move = max(-W_CLIM_DAILY_STEP, min(W_CLIM_DAILY_STEP, best - current))",
+  "new": "    move = best - current",
+  "tests": [
+   "tests/unit/brain/test_weights.py"
+  ]
+ },
+ {
+  "id": "B3-X11",
+  "edit": "w_clim leaves 0.25 before the pool's n_eff 300",
+  "file": "src/trader_domain/brain_weights.py",
+  "old": "    if pool_n_eff < W_CLIM_FREE_N_EFF:",
+  "new": "    if pool_n_eff < 0:",
+  "tests": [
+   "tests/unit/brain/test_weights.py",
+   "tests/integration/brain/test_replay_scores.py"
+  ]
+ },
+ {
+  "id": "B3-X12",
+  "edit": "the target history not bounded",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "    return run[-(TARGET_HISTORY_HOURS + 1) :]",
+  "new": "    return run",
+  "tests": [
+   "tests/unit/brain/test_targets.py"
+  ]
+ },
+ {
+  "id": "B3-X13",
+  "edit": "the reference before the receipt (latency credit)",
+  "file": "src/trader_domain/brain_targets.py",
+  "old": "    return receipt if remainder == 0 else receipt - remainder + MINUTE_MS",
+  "new": "    return receipt - remainder",
+  "tests": [
+   "tests/unit/brain/test_targets.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "B3-X14",
+  "edit": "the self-review calibration shown below n_eff 30",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "    if n_eff < MIN_CALIBRATION_N_EFF:\n        return INSUFFICIENT_DATA",
+  "new": "    if n_eff < 0:\n        return INSUFFICIENT_DATA",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ }
+]

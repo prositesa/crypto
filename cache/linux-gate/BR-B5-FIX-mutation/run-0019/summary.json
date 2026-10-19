@@ -1,0 +1,195 @@
+{
+ "label": "BR-B5-FIX-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]"
+ ],
+ "started_utc": "2026-10-16T04:58:07.185274+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 114908,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 1682
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init0-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "b43f7a4eb0bd98d3c714f5cdccefbb7c24d2ac1a00768ca0a3389b7bba1da3fa",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:tools')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:tools',",
+       "E             - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init1-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "b43f7a4eb0bd98d3c714f5cdccefbb7c24d2ac1a00768ca0a3389b7bba1da3fa",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:tools')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:tools',",
+       "E             - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init2-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "b43f7a4eb0bd98d3c714f5cdccefbb7c24d2ac1a00768ca0a3389b7bba1da3fa",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:tools')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:tools',",
+       "E             - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init3-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "b43f7a4eb0bd98d3c714f5cdccefbb7c24d2ac1a00768ca0a3389b7bba1da3fa",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:tools')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:tools',",
+       "E             - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init4-init_unreported:mcp_servers]",
+      "kind": "failed",
+      "fingerprint": "ee2c22200b70d13cbd9d496c45a33c9b7059ee226c7856fd60701871e27379fd",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:mcp_servers')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:mcp_servers',",
+       "E             - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init5-init_unreported:mcp_servers]",
+      "kind": "failed",
+      "fingerprint": "ee2c22200b70d13cbd9d496c45a33c9b7059ee226c7856fd60701871e27379fd",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:mcp_servers')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:mcp_servers',",
+       "E             - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init6-init_unreported:mcp_servers]",
+      "kind": "failed",
+      "fingerprint": "ee2c22200b70d13cbd9d496c45a33c9b7059ee226c7856fd60701871e27379fd",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:mcp_servers')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:mcp_servers',",
+       "E             - )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_an_init_event_that_does_not_report_its_tools_as_lists_breaks_the_lockdown[init7-init_unreported:tools]",
+      "kind": "failed",
+      "fingerprint": "b43f7a4eb0bd98d3c714f5cdccefbb7c24d2ac1a00768ca0a3389b7bba1da3fa",
+      "lines": [
+       "E           AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>, None, 'init_unreported:tools')",
+       "E",
+       "E             At index 0 diff: None != <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>",
+       "E",
+       "E             Full diff:",
+       "E             + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)",
+       "E             - (",
+       "E             -     <BrainReason.LOCKDOWN_VIOLATION: 'PROV.LOCKDOWN_VIOLATION'>,",
+       "E             -     None,",
+       "E             -     'init_unreported:tools',",
+       "E             - )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

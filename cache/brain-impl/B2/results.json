@@ -1,0 +1,378 @@
+[
+ {
+  "id": "M05",
+  "edit": "NaN and Infinity accepted by the JSON reader",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 6,
+   "passed": 311
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60-NaN]",
+   "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60-Infinity]",
+   "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"confidence_pct\": 60--Infinity]",
+   "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"-NaN]",
+   "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"-Infinity]",
+   "tests/unit/brain/test_outputs.py::test_nan_and_infinity_are_refused_by_the_json_reader[\"entry\": \"66900\"--Infinity]"
+  ]
+ },
+ {
+  "id": "M06",
+  "edit": "the duplicate-key check removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 314
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change0]",
+   "tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change1]",
+   "tests/unit/brain/test_outputs.py::test_a_duplicate_key_is_refused_at_any_depth[raw_change2]"
+  ]
+ },
+ {
+  "id": "M07",
+  "edit": "extra=ignore on the answer models",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 11,
+   "passed": 306
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_an_unknown_field_is_refused_at_any_depth[brain.forecast.v1-note]",
+   "tests/unit/brain/test_outputs.py::test_an_unknown_field_is_refused_at_any_depth[brain.forecast.v1-forecasts.0.plan.note]",
+   "tests/unit/brain/test_outputs.py::test_an_unknown_field_is_refused_at_any_depth[brain.forecast.v1-forecasts.1.h1.note]",
+   "tests/unit/brain/test_outputs.py::test_an_unknown_field_is_refused_at_any_depth[brain.advisor.v1-supporting.0.note]",
+   "tests/unit/brain/test_outputs.py::test_an_unknown_field_is_refused_at_any_depth[brain.decision.v1-triggers.1.condition]",
+   "tests/unit/brain/test_outputs.py::test_an_unknown_field_is_refused_at_any_depth[brain.decision.v1-self_critique.note]",
+   "tests/unit/brain/test_outputs.py::test_an_unknown_field_is_refused_at_any_depth[brain.decision.v1-entry.note]",
+   "tests/unit/brain/test_outputs.py::test_a_free_text_trigger_has_nowhere_to_go",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.forecast.v1]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]"
+  ]
+ },
+ {
+  "id": "M08",
+  "edit": "a JSON number accepted (as text) in a price or ratio field",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 27,
+   "passed": 290
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.plan.entry]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.forecast.v1-forecasts.0.invalidation.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.advisor.v1-target]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-entry.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stop.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-take_profits.0.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-triggers.0.level]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-sizing.value]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900-brain.decision.v1-stated_ev_r]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.plan.entry]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.forecast.v1-forecasts.0.invalidation.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.advisor.v1-target]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-entry.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stop.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-take_profits.0.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-triggers.0.level]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-sizing.value]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[66900.5-brain.decision.v1-stated_ev_r]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.plan.entry]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.forecast.v1-forecasts.0.invalidation.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.advisor.v1-target]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-entry.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stop.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-take_profits.0.price]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-triggers.0.level]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-sizing.value]",
+   "tests/unit/brain/test_outputs.py::test_a_json_number_in_a_price_or_ratio_field_is_refused[0.005-brain.decision.v1-stated_ev_r]"
+  ]
+ },
+ {
+  "id": "M09a",
+  "edit": "a percent of a triplet allowed up to 99",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 8,
+   "passed": 309
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[up_pct-h1]",
+   "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[up_pct-h4]",
+   "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h1]",
+   "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[flat_pct-h4]",
+   "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[down_pct-h1]",
+   "tests/unit/brain/test_outputs.py::test_each_percent_of_a_triplet_is_1_to_98[down_pct-h4]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.forecast.v1]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]"
+  ]
+ },
+ {
+  "id": "M09b",
+  "edit": "confidence_pct allowed up to 101",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 313
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_integer_bounds_hold_exactly[brain.forecast.v1-forecasts.0.confidence_pct-0-100]",
+   "tests/unit/brain/test_outputs.py::test_integer_bounds_hold_exactly[brain.decision.v1-confidence_pct-0-100]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.forecast.v1]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]"
+  ]
+ },
+ {
+  "id": "M09c",
+  "edit": "a triplet sum of 103 accepted",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 3,
+   "passed": 314
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[37-False]",
+   "tests/unit/brain/test_outputs.py::test_a_triplet_sums_to_100_plus_or_minus_2[43-False]",
+   "tests/unit/brain/test_output_properties.py::test_a_triplet_parses_exactly_within_its_bounds_and_renormalises"
+  ]
+ },
+ {
+  "id": "M09d",
+  "edit": "valid_for_min allowed to 241",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 315
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_integer_bounds_hold_exactly[brain.decision.v1-valid_for_min-1-240]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]"
+  ]
+ },
+ {
+  "id": "M10",
+  "edit": "the pack_hash echo not compared with the request's pack_ref",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 12,
+   "passed": 305
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.forecast.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_0000000000000000-brain.decision.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.forecast.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[-brain.decision.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.forecast.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[PK_0000000000000000-brain.decision.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.forecast.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_pack_hash_must_echo_the_requests_pack_ref[pk_53feea3e5143549-brain.decision.v1]"
+  ]
+ },
+ {
+  "id": "M11a",
+  "edit": "the forecast's symbol set not compared with the pack's",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 315
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_a_forecast_covers_exactly_the_pack_symbols",
+   "tests/unit/brain/test_outputs.py::test_control_and_format_characters_are_stripped_from_free_text_only"
+  ]
+ },
+ {
+  "id": "M11b",
+  "edit": "an advisor or decision symbol not checked against the pack",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 315
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_an_advisor_or_decision_names_a_symbol_of_the_pack[brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_an_advisor_or_decision_names_a_symbol_of_the_pack[brain.decision.v1]"
+  ]
+ },
+ {
+  "id": "M12a",
+  "edit": "the 64 KiB cap on an answer removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 315
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_the_size_cap_is_64_kib_of_utf8",
+   "tests/unit/brain/test_outputs.py::test_the_size_counts_utf8_bytes_not_characters"
+  ]
+ },
+ {
+  "id": "M12b",
+  "edit": "the 2000-character cap on a thesis removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 313
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_free_text_caps_hold_exactly[brain.advisor.v1-thesis-2000]",
+   "tests/unit/brain/test_outputs.py::test_free_text_caps_hold_exactly[brain.decision.v1-thesis-2000]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_each_portable_schema_is_its_models_structure[brain.decision.v1]"
+  ]
+ },
+ {
+  "id": "M12c",
+  "edit": "the nesting cap removed before parsing",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 315
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_ten_thousand_brackets_are_refused_without_recursion_error",
+   "tests/unit/brain/test_outputs.py::test_nine_levels_are_refused_and_brackets_in_strings_do_not_count"
+  ]
+ },
+ {
+  "id": "M12d",
+  "edit": "the 64 KiB cap on a pack doubled",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 68
+  },
+  "failing": [
+   "tests/unit/brain/test_pack.py::test_the_pack_cap_is_64_kib_at_the_byte"
+  ]
+ },
+ {
+  "id": "M12e",
+  "edit": "the 2 KiB cap on a self-review removed",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 68
+  },
+  "failing": [
+   "tests/unit/brain/test_pack.py::test_the_self_review_cap_is_2_kib_at_the_byte"
+  ]
+ },
+ {
+  "id": "M13a",
+  "edit": "prose before the JSON skipped by scanning for a brace",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 6,
+   "passed": 311
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_a_json_fence_is_accepted_in_extract_mode_only",
+   "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[Here is my answer: {}]",
+   "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[```json\\n{}]",
+   "tests/unit/brain/test_outputs.py::test_prose_is_never_scanned_for_a_brace",
+   "tests/unit/brain/test_outputs.py::test_anything_but_one_object_is_refused[[{}]]",
+   "tests/unit/brain/test_output_properties.py::test_text_around_a_valid_answer_is_never_accepted"
+  ]
+ },
+ {
+  "id": "M13b",
+  "edit": "text after the JSON object accepted",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 313
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[{} Hope this helps.]",
+   "tests/unit/brain/test_outputs.py::test_prose_or_extra_text_around_the_json_is_ambiguous[{}\\n{}]",
+   "tests/unit/brain/test_outputs.py::test_a_second_object_after_the_first_is_ambiguous_in_native_mode_too",
+   "tests/unit/brain/test_output_properties.py::test_text_around_a_valid_answer_is_never_accepted"
+  ]
+ },
+ {
+  "id": "M47a",
+  "edit": "a free-text field (rationale) read as a decision field",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 313
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_the_free_text_fields_are_exactly_the_cleaned_ones_and_pinned",
+   "tests/unit/brain/test_outputs.py::test_injection_in_free_text_changes_no_structured_field[brain.decision.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_structured_view_leaves_out_exactly_the_free_text",
+   "tests/unit/brain/test_output_properties.py::test_free_text_never_changes_a_structured_field"
+  ]
+ },
+ {
+  "id": "M47b",
+  "edit": "the structured view (what a decision reads) includes the thesis",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 313
+  },
+  "failing": [
+   "tests/unit/brain/test_outputs.py::test_injection_in_free_text_changes_no_structured_field[brain.advisor.v1]",
+   "tests/unit/brain/test_outputs.py::test_injection_in_free_text_changes_no_structured_field[brain.decision.v1]",
+   "tests/unit/brain/test_outputs.py::test_the_structured_view_leaves_out_exactly_the_free_text",
+   "tests/unit/brain/test_output_properties.py::test_free_text_never_changes_a_structured_field"
+  ]
+ },
+ {
+  "id": "M58a",
+  "edit": "a secret-named field added to the pack",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 67
+  },
+  "failing": [
+   "tests/unit/brain/test_pack.py::test_the_pack_carries_exactly_the_pinned_field_names",
+   "tests/unit/brain/test_pack.py::test_golden_pack_reference_and_bytes"
+  ]
+ },
+ {
+  "id": "M58b",
+  "edit": "a balance field added to the pack",
+  "exit": 1,
+  "verdict": "KILLED",
+  "outcomes": {
+   "failed": 2,
+   "passed": 67
+  },
+  "failing": [
+   "tests/unit/brain/test_pack.py::test_the_pack_carries_exactly_the_pinned_field_names",
+   "tests/unit/brain/test_pack.py::test_golden_pack_reference_and_bytes"
+  ]
+ }
+]

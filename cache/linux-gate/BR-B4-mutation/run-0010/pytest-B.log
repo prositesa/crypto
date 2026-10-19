@@ -1,0 +1,95 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_ensemble.py tests/unit/brain/test_ensemble_properties.py tests/unit/brain/test_records.py tests/unit/brain/test_ensemble_determinism.py -q
+...............................................FFFFF.................... [ 41%]
+........................................................................ [ 82%]
+...............................                                          [100%]
+=================================== FAILURES ===================================
+___________ test_the_local_model_is_refused_outside_its_roles[FINAL] ___________
+
+role = <Role.FINAL: 'FINAL'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+        with pytest.raises(ValueError, match="local model"):
+            RoleRouting(chains={role: (P.OLLAMA, P.CLAUDE_CLI)})
+>       assert not DEFAULT_ROUTING.eligible(P.OLLAMA, role, EVERYONE)
+E       AssertionError: assert not True
+E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.FINAL: 'FINAL'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: SeatState(ready=True, plan=None)})
+E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <Role.RISK: 'RISK'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.FINAL: 'FINAL'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>)}), forecasters=None).eligible
+E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA
+
+tests/unit/brain/test_ensemble.py:545: AssertionError
+___________ test_the_local_model_is_refused_outside_its_roles[BULL] ____________
+
+role = <Role.BULL: 'BULL'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+        with pytest.raises(ValueError, match="local model"):
+            RoleRouting(chains={role: (P.OLLAMA, P.CLAUDE_CLI)})
+>       assert not DEFAULT_ROUTING.eligible(P.OLLAMA, role, EVERYONE)
+E       AssertionError: assert not True
+E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.BULL: 'BULL'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: SeatState(ready=True, plan=None)})
+E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <Role.RISK: 'RISK'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.FINAL: 'FINAL'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>)}), forecasters=None).eligible
+E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA
+
+tests/unit/brain/test_ensemble.py:545: AssertionError
+___________ test_the_local_model_is_refused_outside_its_roles[BEAR] ____________
+
+role = <Role.BEAR: 'BEAR'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+        with pytest.raises(ValueError, match="local model"):
+            RoleRouting(chains={role: (P.OLLAMA, P.CLAUDE_CLI)})
+>       assert not DEFAULT_ROUTING.eligible(P.OLLAMA, role, EVERYONE)
+E       AssertionError: assert not True
+E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.BEAR: 'BEAR'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: SeatState(ready=True, plan=None)})
+E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <Role.RISK: 'RISK'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.FINAL: 'FINAL'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>)}), forecasters=None).eligible
+E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA
+
+tests/unit/brain/test_ensemble.py:545: AssertionError
+___________ test_the_local_model_is_refused_outside_its_roles[RISK] ____________
+
+role = <Role.RISK: 'RISK'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+        with pytest.raises(ValueError, match="local model"):
+            RoleRouting(chains={role: (P.OLLAMA, P.CLAUDE_CLI)})
+>       assert not DEFAULT_ROUTING.eligible(P.OLLAMA, role, EVERYONE)
+E       AssertionError: assert not True
+E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.RISK: 'RISK'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: SeatState(ready=True, plan=None)})
+E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <Role.RISK: 'RISK'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.FINAL: 'FINAL'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>)}), forecasters=None).eligible
+E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA
+
+tests/unit/brain/test_ensemble.py:545: AssertionError
+_________ test_the_local_model_is_refused_outside_its_roles[PORTFOLIO] _________
+
+role = <Role.PORTFOLIO: 'PORTFOLIO'>
+
+    @pytest.mark.parametrize("role", [Role.FINAL, Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO])
+    def test_the_local_model_is_refused_outside_its_roles(role: Role) -> None:
+        # M43: never FINAL, BULL, BEAR or RISK, neither by configuration nor at routing time.
+        with pytest.raises(ValueError, match="local model"):
+            RoleRouting(chains={role: (P.OLLAMA, P.CLAUDE_CLI)})
+>       assert not DEFAULT_ROUTING.eligible(P.OLLAMA, role, EVERYONE)
+E       AssertionError: assert not True
+E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.PORTFOLIO: 'PORTFOLIO'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: SeatState(ready=True, plan=None)})
+E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <Role.RISK: 'RISK'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.FINAL: 'FINAL'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>)}), forecasters=None).eligible
+E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA
+
+tests/unit/brain/test_ensemble.py:545: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]
+FAILED tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T23:59:31.587578+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89404, "steps": {"snapshot": {"exit": 0, "seconds": 6.8, "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}", "files": 702, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 170}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[FINAL]", "kind": "failed", "fingerprint": "3001d3ff8acad6ba8107fc6a26d2dbc6e5626285659e73d19900b2613352dee2", "lines": ["E       AssertionError: assert not True", "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.FINAL: 'FINAL'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: ", "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R", "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BULL]", "kind": "failed", "fingerprint": "c40fddb0fca53e771b8427845c4241d38533b6589eba404fabf68dfec256a43e", "lines": ["E       AssertionError: assert not True", "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.BULL: 'BULL'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: Se", "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R", "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[BEAR]", "kind": "failed", "fingerprint": "8c91c753d18c4b92f130e88de80532c47c1e5a99f19448ebadd2caa77407de9b", "lines": ["E       AssertionError: assert not True", "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.BEAR: 'BEAR'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: Se", "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R", "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[RISK]", "kind": "failed", "fingerprint": "b4ff8670f1718f98f5ca72ab636f62c9a790cfc8476760252fb82c0af8af590f", "lines": ["E       AssertionError: assert not True", "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.RISK: 'RISK'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ollama'>: Se", "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R", "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"]}, {"id": "tests/unit/brain/test_ensemble.py::test_the_local_model_is_refused_outside_its_roles[PORTFOLIO]", "kind": "failed", "fingerprint": "16a961721febcbb74247227fff2e1651004312c57c82f4cf46321c66de600065", "lines": ["E       AssertionError: assert not True", "E        +  where True = eligible(<ProviderId.OLLAMA: 'ollama'>, <Role.PORTFOLIO: 'PORTFOLIO'>, {<ProviderId.CLAUDE_CLI: 'claude_cli'>: SeatState(ready=True, plan=None), <ProviderId.AGY_CLI: 'agy_cli'>: SeatState(ready=True, plan=None), <ProviderId.CODEX_CLI: 'codex_cli'>: SeatState(ready=True, plan=None), <ProviderId.GROK_CLI: 'grok_cli'>: SeatState(ready=True, plan=None), <ProviderId.OLLAMA: 'ol", "E        +    where eligible = RoleRouting(chains=mappingproxy({<Role.BULL: 'BULL'>: (<ProviderId.AGY_CLI: 'agy_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.CLAUDE_CLI: 'claude_cli'>), <Role.BEAR: 'BEAR'>: (<ProviderId.CLAUDE_CLI: 'claude_cli'>, <ProviderId.CODEX_CLI: 'codex_cli'>, <ProviderId.GROK_CLI: 'grok_cli'>, <ProviderId.AGY_CLI: 'agy_cli'>), <R", "E        +    and   <ProviderId.OLLAMA: 'ollama'> = P.OLLAMA"]}], "skips": {}}}}}

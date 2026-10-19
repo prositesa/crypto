@@ -1,0 +1,239 @@
+{
+ "label": "BR-B4-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ensemble.py::test_without_final_or_risk_there_is_no_decision[FINAL]",
+  "failed: tests/unit/brain/test_ensemble.py::test_an_answer_reused_from_an_older_pack_is_never_counted",
+  "failed: tests/unit/brain/test_ensemble.py::test_the_local_model_never_counts_in_a_discussion_role",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_c_removing_abstains_or_reordering_changes_no_byte_of_the_decision",
+  "failed: tests/unit/brain/test_ensemble_properties.py::test_g_free_text_never_changes_a_decision",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+  "failed: tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds"
+ ],
+ "started_utc": "2026-10-15T23:58:18.983400+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 113024,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.0,
+   "tail": "{\"files\": 702, \"directories\": 90, \"skipped\": 0}",
+   "files": 702,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 167
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_without_final_or_risk_there_is_no_decision[FINAL]",
+      "kind": "failed",
+      "fingerprint": "a841f4c68978a1c4962dab6ecab54dba310d1d2cbc064c7fc21a89197f031e99",
+      "lines": [
+       "E           TypeError: a FINAL answer is a brain.decision.v1"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_an_answer_reused_from_an_older_pack_is_never_counted",
+      "kind": "failed",
+      "fingerprint": "a841f4c68978a1c4962dab6ecab54dba310d1d2cbc064c7fc21a89197f031e99",
+      "lines": [
+       "E           TypeError: a FINAL answer is a brain.decision.v1"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble.py::test_the_local_model_never_counts_in_a_discussion_role",
+      "kind": "failed",
+      "fingerprint": "a841f4c68978a1c4962dab6ecab54dba310d1d2cbc064c7fc21a89197f031e99",
+      "lines": [
+       "E           TypeError: a FINAL answer is a brain.decision.v1"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+      "kind": "failed",
+      "fingerprint": "c7b1bb43703a604dcf0033d2a11ec70ecd5bf763d35cf22e1ceee061a8862723",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/work/tests/unit/brain/test_ensemble_properties.py\", line N, in test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+       "  |     def test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances(",
+       "  |                    ^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test",
+       "  |     raise the_error_hypothesis_found",
+       "  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/brain/test_ensemble_properties.py\", line N, in test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+       "    |     assert result.kind is OutcomeKind.NO_DECISION",
+       "    | AssertionError: assert <OutcomeKind.DECIDED: 'DECIDED'> is <OutcomeKind.NO_DECISION: 'NO_DECISION'>",
+       "    |  +  where <OutcomeKind.DECIDED: 'DECIDED'> = DiscussionOutcome(pack_ref='pk_53feea3e51435492', symbol='BTCUSDT', kind=<OutcomeKind.DECIDED: 'DECIDED'>, action=<DecisionAction.NO_TRADE: 'NO_TRADE'>, source=<DecisionSource.SYSTEM: 'SYSTEM'>, reason=None, final=RoleVote(role=<Role.BULL: 'BULL'>, provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', request",
+       "    |  +  and   <OutcomeKind.NO_DECISION: 'NO_DECISION'> = OutcomeKind.NO_DECISION",
+       "    | Failing test case: test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances(",
+       "    |     answers=(lambda pair: [*pair[0], *pair[1]])(",
+       "    |         ([RoleAnswer(role=<Role.BULL: 'BULL'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None),",
+       "    |              RoleAnswer(role=<Role.RISK: 'RISK'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_CCB81Q2NNECJCAWRM6CJ1GFKBG',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.RISK: 'RISK'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None)],",
+       "    |             []),",
+       "    |     ),",
+       "    | )",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/brain/test_ensemble_properties.py\", line N, in test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances",
+       "    |     result = discussion_outcome(answers, pack_ref=PACK_REF, symbol=SYMBOL)",
+       "    |   File \"/work/src/trader_domain/brain_ensemble.py\", line N, in discussion_outcome",
+       "    |     action, source = _decision(quorum.final).action, DecisionSource.FINAL",
+       "    |                      ~~~~~~~~~^^^^^^^^^^^^^^",
+       "    |   File \"/work/src/trader_domain/brain_ensemble.py\", line N, in _decision",
+       "    |     raise TypeError(\"a FINAL answer is a brain.decision.v1\")",
+       "    | TypeError: a FINAL answer is a brain.decision.v1",
+       "    | Failing test case: test_a_b_d_directions_trace_to_an_ok_final_and_abstains_are_never_stances(",
+       "    |     answers=(lambda pair: [*pair[0], *pair[1]])(",
+       "    |         ([RoleAnswer(role=<Role.BULL: 'BULL'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None),",
+       "    |              RoleAnswer(role=<Role.RISK: 'RISK'>,",
+       "    |               provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "    |               account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "    |               request_id='req_CCB81Q2NNECJCAWRM6CJ1GFKBG',",
+       "    |               pack_ref='pk_53feea3e51435492',",
+       "    |               answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.RISK: 'RISK'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(pri",
+       "    |               reason=None)],",
+       "    |             []),",
+       "    |     ),",
+       "    | )",
+       "    | Explanation:",
+       "    |     These lines were always and only run by failing test cases:",
+       "    |         /work/src/trader_domain/brain_ensemble.py:N",
+       "    +------------------------------------"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_c_removing_abstains_or_reordering_changes_no_byte_of_the_decision",
+      "kind": "failed",
+      "fingerprint": "7f74b6e10b7c187671b3878af4727972fe1bdb55ae515443aae22b3b50845bc4",
+      "lines": [
+       "E           TypeError: a FINAL answer is a brain.decision.v1",
+       "E           Failing test case: test_c_removing_abstains_or_reordering_changes_no_byte_of_the_decision(",
+       "E               answers=[RoleAnswer(role=<Role.BULL: 'BULL'>,",
+       "E                 provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                 account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                 request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7',",
+       "E                 pack_ref='pk_53feea3e51435492',",
+       "E                 answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(price",
+       "E                 reason=None),",
+       "E                RoleAnswer(role=<Role.RISK: 'RISK'>,",
+       "E                 provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                 account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                 request_id='req_CCB81Q2NNECJCAWRM6CJ1GFKBG',",
+       "E                 pack_ref='pk_53feea3e51435492',",
+       "E                 answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.RISK: 'RISK'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidation(price",
+       "E                 reason=None)],",
+       "E           )",
+       "E           Explanation:",
+       "E               These lines were always and only run by failing test cases:",
+       "E                   /work/src/trader_domain/brain_ensemble.py:N"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_properties.py::test_g_free_text_never_changes_a_decision",
+      "kind": "failed",
+      "fingerprint": "7074a0b267230944640e5dd30268f6be6f30c16a1878ae2c1504031f1239c665",
+      "lines": [
+       "E           TypeError: a FINAL answer is a brain.decision.v1",
+       "E           Failing test case: test_g_free_text_never_changes_a_decision(",
+       "E               answers=(lambda pair: [*pair[0], *pair[1]])(",
+       "E                   ([RoleAnswer(role=<Role.BULL: 'BULL'>,",
+       "E                         provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                         account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                         request_id='req_K3QCBPXVGS5EQDMWD0KEFRVAQ7',",
+       "E                         pack_ref='pk_53feea3e51435492',",
+       "E                         answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.BULL: 'BULL'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidati",
+       "E                         reason=None),",
+       "E                        RoleAnswer(role=<Role.RISK: 'RISK'>,",
+       "E                         provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                         account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                         request_id='req_CCB81Q2NNECJCAWRM6CJ1GFKBG',",
+       "E                         pack_ref='pk_53feea3e51435492',",
+       "E                         answer=AdvisorV1(schema_id='brain.advisor.v1', pack_hash='pk_53feea3e51435492', role=<AdvisorRole.RISK: 'RISK'>, symbol='BTCUSDT', stance=<Stance.LONG: 'LONG'>, thesis='Trend and volume agree; the band is wide.', supporting=(Claim(ref='BTCUSDT.stats', claim='z24 is 1.2'),), contradicting=(Claim(ref='BTCUSDT.funding', claim='funding is positive'),), invalidation=Invalidati",
+       "E                         reason=None)],",
+       "E                       []),",
+       "E               ),",
+       "E               text='',  # or any other generated value",
+       "E           )",
+       "E           Explanation:",
+       "E               These lines were always and only run by failing test cases:",
+       "E                   /work/src/trader_domain/brain_ensemble.py:N"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_golden_digest_here",
+      "kind": "failed",
+      "fingerprint": "a841f4c68978a1c4962dab6ecab54dba310d1d2cbc064c7fc21a89197f031e99",
+      "lines": [
+       "E           TypeError: a FINAL answer is a brain.decision.v1"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ensemble_determinism.py::test_fifty_sets_give_the_same_digest_in_two_processes_with_different_hash_seeds",
+      "kind": "failed",
+      "fingerprint": "0508de525ac79ddf7cd61cf2449d6dfc42f8bdb406d8cb535701e4ea078ac9ea",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             print(digest())",
+       "E                   ~~~~~~^^",
+       "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in digest",
+       "E             parts, previous = lines_of(number, previous)",
+       "E                               ~~~~~~~~^^^^^^^^^^^^^^^^^^",
+       "E           File \"/work/tests/unit/brain/ensemble_sets.py\", line N, in lines_of",
+       "E             outcome = discussion_outcome(answers_of(number), pack_ref=PACK_REF, symbol=SYMBOL)",
+       "E           File \"/work/src/trader_domain/brain_ensemble.py\", line N, in discussion_outcome",
+       "E             action, source = _decision(quorum.final).action, DecisionSource.FINAL",
+       "E                              ~~~~~~~~~^^^^^^^^^^^^^^",
+       "E           File \"/work/src/trader_domain/brain_ensemble.py\", line N, in _decision",
+       "E             raise TypeError(\"a FINAL answer is a brain.decision.v1\")",
+       "E         TypeError: a FINAL answer is a brain.decision.v1",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-s', '-P', '-c', '\\nfrom tests.unit.brain.ensemble_sets import digest\\nprint(digest())\\nprint(\"hash \" + str(hash(\"brain\")))\\n'], returncode=1, stdout='', stderr='Traceback (most recent call last):\\n  File \"<string>\", line N, in <module>\\n    print(digest())\\n          ~~~~~~^^\\n  File \"/work/tests/unit/brain/ensemble_sets.py\", l"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

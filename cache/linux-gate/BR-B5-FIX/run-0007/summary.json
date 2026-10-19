@@ -1,0 +1,70 @@
+{
+ "label": "BR-B5-FIX",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step mypy failed with exit 1"
+ ],
+ "started_utc": "2026-10-16T04:47:03.175852+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 223636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": "{\"files\": 763, \"directories\": 94, \"skipped\": 0}",
+   "files": 763,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "mypy": {
+   "exit": 1,
+   "seconds": 5.4,
+   "tail": "src/trader/admin/vault/console.py:78: error: Statement is unreachable  [unreachable]\nsrc/trader/admin/vault/console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\ntests/unit/vault/test_windows_real.py:23: error: Statement is unreachable  [unreachable]\ntests/unit/vault/test_windows_real.py:23: note: Error code \"unreachable\" not covered by \"type: ignore[import-untyped]\" comment\ntests/unit/vault/test_windows_real.py:67: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:189: error: Unused \"type: ignore\" comment  [unused-ignore]\ntests/unit/vault/test_windows_real.py:211: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 6 errors in 2 files (checked 564 source files)",
+   "errors": [
+    {
+     "file": "src/trader/admin/vault/console.py",
+     "line": 78,
+     "code": "unreachable",
+     "message": "Statement is unreachable"
+    },
+    {
+     "file": "src/trader/admin/vault/console.py",
+     "line": 79,
+     "code": "name-defined",
+     "message": "Name \"msvcrt\" is not defined"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 23,
+     "code": "unreachable",
+     "message": "Statement is unreachable"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 67,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 189,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    },
+    {
+     "file": "tests/unit/vault/test_windows_real.py",
+     "line": 211,
+     "code": "unused-ignore",
+     "message": "Unused \"type: ignore\" comment"
+    }
+   ]
+  }
+ }
+}

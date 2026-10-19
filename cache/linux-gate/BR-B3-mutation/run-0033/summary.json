@@ -1,0 +1,55 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scoring.py::test_the_confidence_review_is_insufficient_below_n_eff_30_or_without_rows"
+ ],
+ "started_utc": "2026-10-15T22:28:37.044666+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77156,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 36
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_the_confidence_review_is_insufficient_below_n_eff_30_or_without_rows",
+      "kind": "failed",
+      "fingerprint": "36ab07537334588cb752c48baa6c80e5de3b3074d3d24e86f993dcc8049d6af6",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for Calibration",
+       "E       n_eff",
+       "E         Input should be greater than or equal to 30 [type=greater_than_equal]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/greater_than_equal"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,117 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cli_parsers.py tests/unit/brain/test_specs.py tests/unit/brain/test_fixture_conformance.py -q
+.....................................F..........F....................... [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+...............................................................F........ [ 61%]
+........................................................................ [ 76%]
+..............................F......................................... [ 92%]
+.....................................                                    [100%]
+=================================== FAILURES ===================================
+_ test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED] _
+
+text = 'Server is temporarily limiting requests (not your usage limit)'
+reason = <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>
+
+    @pytest.mark.parametrize(
+        ("text", "reason"),
+        [
+            (f"You've hit your session limit {DOT} resets 9pm", BrainReason.QUOTA_EXHAUSTED),
+            (f"You've hit your weekly limit {DOT} resets Mon 12:00am", BrainReason.QUOTA_EXHAUSTED),
+            (
+                "Server is temporarily limiting requests (not your usage limit)",
+                BrainReason.SERVER_THROTTLED,
+            ),
+            (f"Not logged in {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            (f"Login expired {DOT} Please run /login", BrainReason.NOT_SIGNED_IN),
+            ("Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("API Error: Credit balance is too low", BrainReason.QUOTA_EXHAUSTED),
+            ("  \x1b[31mCredit balance is too low\x1b[0m", BrainReason.QUOTA_EXHAUSTED),
+            ("Your usage limit is near", BrainReason.CLI_ERROR),
+            ("Note: Not logged in", BrainReason.CLI_ERROR),
+            ("The model said: Credit balance is too low", BrainReason.CLI_ERROR),
+            ("rate limited, try later", BrainReason.CLI_ERROR),
+        ],
+    )
+    def test_the_claude_texts_count_only_at_the_start_of_a_line(text: str, reason: BrainReason) -> None:
+        parse = _claude(INIT, _result(is_error=True, structured_output=None, result=text))
+>       assert _reason(parse, exit_code=1) is reason
+E       AssertionError: assert <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>
+E        +  where <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=False, final_subtype='success', failure_text='Server is temporarily limiting requests (not your usage limit)', structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutput',), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source='none', auth_error=None, cli_version='2.1.292', model_reported='claude-sonnet-5-5', rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=2, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None)), exit_code=1)
+
+tests/unit/brain/test_cli_parsers.py:438: AssertionError
+___________________ test_a_server_throttle_is_never_a_quota ____________________
+
+    def test_a_server_throttle_is_never_a_quota() -> None:
+        """Mutation M31: the throttle text is SERVER_THROTTLED, a transient FAULT, never QUOTA."""
+        text = "Server is temporarily limiting requests (not your usage limit)"
+        found = _classify(
+            _claude(INIT, _result(is_error=True, structured_output=None, result=text)), exit_code=1
+        )
+        reason = found.reason
+>       assert reason is BrainReason.SERVER_THROTTLED
+E       AssertionError: assert <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>
+E        +  where <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'> = BrainReason.SERVER_THROTTLED
+
+tests/unit/brain/test_cli_parsers.py:450: AssertionError
+______________ test_the_anchored_texts_and_their_reasons[claude] _______________
+
+spec = ProviderSpec(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, binary_name='claude', version_pin='2.1.292', version_argv...prompts and success_detector: not captured (B6 login transcript)', 'tree_sha256: pinned by the release channel (B10)'))
+expected = (("You've hit your session limit · resets 3:45pm", <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, <Provenance...., ('Credit balance is too low', <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, <Provenance.DOC: 'DOC'>, False))
+
+    @pytest.mark.parametrize(
+        ("spec", "expected"),
+        [(CLAUDE_SPEC, CLAUDE_TEXTS), (AGY_SPEC, AGY_TEXTS)],
+        ids=["claude", "agy"],
+    )
+    def test_the_anchored_texts_and_their_reasons(
+        spec: ProviderSpec, expected: tuple[tuple[str, BrainReason, Provenance, bool], ...]
+    ) -> None:
+        """A server throttle is never a QUOTA (mutation M31); each row compiles and says its source."""
+        rows = _rows(spec)
+        assert len(rows) == len(expected)
+        for (pattern, reason, evidence, resets), (line, want, kind, want_resets) in zip(
+            rows, expected, strict=True
+        ):
+            assert re.match(pattern, line), pattern
+>           assert (reason, evidence, resets) == (want, kind, want_resets)
+E           AssertionError: assert (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, <Provenance.DOC: 'DOC'>, False) == (<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, <Provenance.DOC: 'DOC'>, False)
+E             
+E             At index 0 diff: <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> != <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>
+E             
+E             Full diff:
+E               (
+E             -     <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>,
+E             +     <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>,
+E                   <Provenance.DOC: 'DOC'>,
+E                   False,
+E               )
+
+tests/unit/brain/test_specs.py:374: AssertionError
+_ test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s15-server-throttle.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       AssertionError: assert 'PROV.QUOTA_EXHAUSTED' == 'PROV.SERVER_THROTTLED'
+E         
+E         - PROV.SERVER_THROTTLED
+E         + PROV.QUOTA_EXHAUSTED
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]
+FAILED tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota
+FAILED tests/unit/brain/test_specs.py::test_the_anchored_texts_and_their_reasons[claude]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T03:15:46.185994+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82756, "steps": {"snapshot": {"exit": 0, "seconds": 7.1, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 465}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_the_claude_texts_count_only_at_the_start_of_a_line[Server is temporarily limiting requests (not your usage limit)-PROV.SERVER_THROTTLED]", "kind": "failed", "fingerprint": "4bf6d4025da029dc85c2f7ca6a3c9d95523ecf0ee082ee815254623cb5db05ca", "lines": ["E       AssertionError: assert <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>", "E        +  where <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> = _reason(StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=None, fault_line=None, finals=1, final_ok=False, final_subtype='success', failure_text='Server is temporarily limiting requests (not your usage limit)', structured_output_json=None, structured_fault='not_object', init_seen=True, tools=('StructuredOutpu"]}, {"id": "tests/unit/brain/test_cli_parsers.py::test_a_server_throttle_is_never_a_quota", "kind": "failed", "fingerprint": "638eef4f9d35d155e0c6257da082cc768f568f31ea3f15cab7b5c2b678669b13", "lines": ["E       AssertionError: assert <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> is <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>", "E        +  where <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'> = BrainReason.SERVER_THROTTLED"]}, {"id": "tests/unit/brain/test_specs.py::test_the_anchored_texts_and_their_reasons[claude]", "kind": "failed", "fingerprint": "a6eea1dcd82d34d853a4e969d3b014441253a306176e17fa98170dba0c6e73be", "lines": ["E           AssertionError: assert (<BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>, <Provenance.DOC: 'DOC'>, False) == (<BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>, <Provenance.DOC: 'DOC'>, False)", "E", "E             At index 0 diff: <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'> != <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>", "E", "E             Full diff:", "E               (", "E             -     <BrainReason.SERVER_THROTTLED: 'PROV.SERVER_THROTTLED'>,", "E             +     <BrainReason.QUOTA_EXHAUSTED: 'PROV.QUOTA_EXHAUSTED'>,", "E                   <Provenance.DOC: 'DOC'>,", "E                   False,", "E               )"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]", "kind": "failed", "fingerprint": "e7335abe89d06959e801deea974d4b7229fecf4f6deca13647d0004301de987a", "lines": ["E       AssertionError: assert 'PROV.QUOTA_EXHAUSTED' == 'PROV.SERVER_THROTTLED'", "E", "E         - PROV.SERVER_THROTTLED", "E         + PROV.QUOTA_EXHAUSTED"]}], "skips": {}}}}}

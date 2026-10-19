@@ -1,0 +1,10 @@
+gate BR-B5: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/BR-B5/run-0001
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+all slots are busy (other gates are running); waiting
+  note: owner order not checked: 'BR-B5' is not a task label (L<n>)
+  - new pytest error in leg A: tests/contract/transport/test_response_heads.py::test_a_hostile_head_gets_the_documented_outcome_from_each_implementation[httpx2-bracket-in-a-name]
+RED BR-B5: 1 finding(s) against the ledger; pytest-A {'collect': 3, 'error': 1, 'failed': 5, 'passed': 17543, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 5, 'passed': 17543, 'skipped': 115}; .cache/linux-gate/BR-B5/run-0001
+exit=1

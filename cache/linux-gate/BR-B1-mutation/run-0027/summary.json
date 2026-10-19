@@ -1,0 +1,66 @@
+{
+ "label": "BR-B1-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+  "failed: tests/unit/brain/test_ids.py::test_any_changed_input_changes_the_id"
+ ],
+ "started_utc": "2026-10-15T19:58:37.736611+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77424,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 5.8,
+   "tail": "{\"files\": 667, \"directories\": 87, \"skipped\": 0}",
+   "files": 667,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 264
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_ids.py::test_golden_ids_equal_the_oracle[prediction]",
+      "kind": "failed",
+      "fingerprint": "47bbc25964e4f32063e67c3c81f730ac4d1d80ee1567dbe2d454c561807f810c",
+      "lines": [
+       "E       AssertionError: prediction",
+       "E       assert 'prd_0MZ5AGVNEATY1PFXB3RWMH9WZ0' == 'prd_SS7PCGE464EQEGR0GPCYJWJS7T'",
+       "E",
+       "E         - prd_SS7PCGE464EQEGR0GPCYJWJS7T",
+       "E         + prd_0MZ5AGVNEATY1PFXB3RWMH9WZ0"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_ids.py::test_any_changed_input_changes_the_id",
+      "kind": "failed",
+      "fingerprint": "ebd47cdc0cb5fca500aa10f19767a17c76c12b244cd7ee973a7ae4678a3273b2",
+      "lines": [
+       "E       AssertionError: assert 5 == 6",
+       "E        +  where 5 = len({'prd_7G4K0EJBVF1EPQK22HMADCT905', 'prd_3C0Y7K7DCSN4EN7SFCPMQ2859X', 'prd_5E9WM9QQDAKEZ1NB1NT2EF6AVV', 'prd_4B7WYHRYQ5XGXHPSZYTD0C9MR8', 'prd_0MZ5AGVNEATY1PFXB3RWMH9WZ0'})"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

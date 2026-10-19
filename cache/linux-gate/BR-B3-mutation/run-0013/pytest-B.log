@@ -1,0 +1,76 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_scoring.py tests/unit/brain/test_scoring_properties.py -q
+..............FFF............F.................                          [100%]
+=================================== FAILURES ===================================
+________________________ test_the_cell_snapshot_goldens ________________________
+
+    def test_the_cell_snapshot_goldens() -> None:
+        score = cell_score(CELL, four_rows(), as_of_ms=T0 + 5 * HOUR_MS, cadence_s=3_600)
+>       assert (score.n_forecast, score.n_abstain, score.n_failed) == (3, 1, 0)
+E       assert (3, 0, 0) == (3, 1, 0)
+E         
+E         At index 1 diff: 0 != 1
+E         
+E         Full diff:
+E           (
+E               3,
+E         -     1,
+E         ?     ^
+E         +     0,
+E         ?     ^
+E               0,
+E           )
+
+tests/unit/brain/test_scoring.py:177: AssertionError
+____________________ test_an_abstain_scores_as_climatology _____________________
+
+    def test_an_abstain_scores_as_climatology() -> None:
+        """C20: a model's own ABSTAIN is neither free nor penalised beyond the base rate."""
+        abstains = [
+            observation(T0 + index * HOUR_MS, outcome, None, kind=ScoreKind.ABSTAIN)
+            for index, outcome in enumerate((UP, DOWN, FLAT, UP))
+        ]
+        score = cell_score(CELL, abstains, as_of_ms=T0 + 9 * HOUR_MS, cadence_s=3_600)
+        assert score.skill_all.mean == 0
+        assert score.mean_brier == score.mean_brier_clim
+        assert score.mean_log_loss == score.mean_log_loss_clim
+>       assert score.n_abstain == 4
+E       AssertionError: assert 0 == 4
+E        +  where 0 = CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=0, n_abstain=0, n_failed=0, n_void=0, n_late=0, availability=None, mean_brier=None, mean_brier_clim=None, mean_log_loss=None, mean_log_loss_clim=None, skill_all=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), skill_recent=SkillEstimate(mean=Decimal('0'), sd=Decimal('0'), n=0, n_eff=Decimal('0'), se=None, lcb90=None, ucb90=None), bss=None, bss_low90=None, bss_high90=None, ece=None, murphy_rel=None, murphy_res=None, murphy_unc=None, hits=0, hit_rate=None, hit_low=None, hit_high=None).n_abstain
+
+tests/unit/brain/test_scoring.py:205: AssertionError
+_______________ test_a_failure_counts_against_availability_only ________________
+
+    def test_a_failure_counts_against_availability_only() -> None:
+        failed = observation(
+            T0 + 4 * HOUR_MS, None, None, kind=ScoreKind.FAILED, label=LabelStatus.VOID
+        )
+        rows = [*four_rows(), failed]
+        score = cell_score(CELL, rows, as_of_ms=T0 + 9 * HOUR_MS, cadence_s=3_600)
+        plain = cell_score(CELL, four_rows(), as_of_ms=T0 + 9 * HOUR_MS, cadence_s=3_600)
+        assert score.n_failed == 1
+>       assert score.availability == Decimal("0.8")
+E       AssertionError: assert Decimal('0.750000000') == Decimal('0.8')
+E        +  where Decimal('0.750000000') = CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=3, n_abstain=0, n_failed=1, n_void=0, n_late=0, availability=Decimal('0.750000000'), mean_brier=Decimal('0.541666667'), mean_brier_clim=Decimal('0.666666667'), mean_log_loss=Decimal('0.924196241'), mean_log_loss_clim=Decimal('1.098612289'), skill_all=SkillEstimate(mean=Decimal('0.125000000'), sd=Decimal('0.235702260'), n=3, n_eff=Decimal('3.000000000'), se=Decimal('0.136082763'), lcb90=Decimal('-0.049403670'), ucb90=Decimal('0.299403670')), skill_recent=SkillEstimate(mean=Decimal('0.125000051'), sd=Decimal('0.235702242'), n=3, n_eff=Decimal('2.999998146'), se=Decimal('0.136082795'), lcb90=Decimal('-0.049403659'), ucb90=Decimal('0.299403762')), bss=Decimal('0.187500000'), bss_low90=Decimal('-0.148263805'), bss_high90=Decimal('0.523263805'), ece=Decimal('0.166666667'), murphy_rel=Decimal('0.097222222'), murphy_res=Decimal('0E-9'), murphy_unc=Decimal('0.444444444'), hits=2, hit_rate=Decimal('0.666666667'), hit_low=Decimal('0.207654955'), hit_high=Decimal('0.938509685')).availability
+E        +  and   Decimal('0.8') = Decimal('0.8')
+
+tests/unit/brain/test_scoring.py:218: AssertionError
+______________ test_a_successor_takes_thirty_percent_of_the_old_n ______________
+
+    def test_a_successor_takes_thirty_percent_of_the_old_n() -> None:
+        score = cell_score(CELL, four_rows(), as_of_ms=T0 + 9 * HOUR_MS, cadence_s=3_600)
+        prior = successor_prior(score.skill_all)
+>       assert prior.n_eff == Decimal("1.2")
+E       AssertionError: assert Decimal('0.900000000') == Decimal('1.2')
+E        +  where Decimal('0.900000000') = SkillPrior(n_eff=Decimal('0.900000000'), mean=Decimal('0.125000000'), sd=Decimal('0.235702260')).n_eff
+E        +  and   Decimal('1.2') = Decimal('1.2')
+
+tests/unit/brain/test_scoring.py:389: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_scoring.py::test_the_cell_snapshot_goldens - ass...
+FAILED tests/unit/brain/test_scoring.py::test_an_abstain_scores_as_climatology
+FAILED tests/unit/brain/test_scoring.py::test_a_failure_counts_against_availability_only
+FAILED tests/unit/brain/test_scoring.py::test_a_successor_takes_thirty_percent_of_the_old_n
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T22:19:30.977310+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81712, "steps": {"snapshot": {"exit": 0, "seconds": 5.4, "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}", "files": 693, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 43}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_scoring.py::test_the_cell_snapshot_goldens", "kind": "failed", "fingerprint": "b7b17997f0e281486dc580aa6bd6abb8defda222833b1fe88281b514e4bbbebb", "lines": ["E       assert (3, 0, 0) == (3, 1, 0)", "E", "E         At index 1 diff: 0 != 1", "E", "E         Full diff:", "E           (", "E               3,", "E         -     1,", "E         ?     ^", "E         +     0,", "E         ?     ^", "E               0,", "E           )"]}, {"id": "tests/unit/brain/test_scoring.py::test_an_abstain_scores_as_climatology", "kind": "failed", "fingerprint": "5e23d693bcaa8442154f372454cfb25726b1dfa4efa275fada92da7042ecb780", "lines": ["E       AssertionError: assert 0 == 4", "E        +  where 0 = CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=0, n_abstain=0, n_failed=0, n_void=0, n_late=0, availability=None, mean_brier=None, mean_brier_clim=N"]}, {"id": "tests/unit/brain/test_scoring.py::test_a_failure_counts_against_availability_only", "kind": "failed", "fingerprint": "ee89fde3577dd92a2b6764778cd2eb09907444bd70991a0cc06e873b5bd8ce83", "lines": ["E       AssertionError: assert Decimal('0.750000000') == Decimal('0.8')", "E        +  where Decimal('0.750000000') = CellScore(schema_id='brain.score.v1', cell=ScoreCell(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600), as_of_ms=1792033200000, cadence_s=3600, half_life_days=30, n_forecast=3, n_abstain=0, n_failed=1, n_void=0, n_late=0, availability=Decimal('0.75000000", "E        +  and   Decimal('0.8') = Decimal('0.8')"]}, {"id": "tests/unit/brain/test_scoring.py::test_a_successor_takes_thirty_percent_of_the_old_n", "kind": "failed", "fingerprint": "fd0a1baff569c0384644fa661e9e83d47c284ac631fe58db59c1163a943826ee", "lines": ["E       AssertionError: assert Decimal('0.900000000') == Decimal('1.2')", "E        +  where Decimal('0.900000000') = SkillPrior(n_eff=Decimal('0.900000000'), mean=Decimal('0.125000000'), sd=Decimal('0.235702260')).n_eff", "E        +  and   Decimal('1.2') = Decimal('1.2')"]}], "skips": {}}}}}

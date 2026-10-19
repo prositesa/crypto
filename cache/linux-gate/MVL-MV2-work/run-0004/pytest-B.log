@@ -1,0 +1,82 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/venues/test_coin_map.py -q
+................................F....................................... [ 87%]
+..........                                                               [100%]
+=================================== FAILURES ===================================
+_________ test_without_price_reads_a_name_never_matches_across_venues __________
+
+    def test_without_price_reads_a_name_never_matches_across_venues() -> None:
+        cmap = build(live_listings())
+        entries = list(cmap.entries.values())
+        reference_venue = {
+            **{(coin, False): venue_of(k.segment) for coin, k in cmap.references.items()},
+            **{(coin, True): venue_of(k.segment) for coin, k in cmap.tradfi_references.items()},
+        }
+        anchored = {
+            (e.coin, e.tradfi)
+            for e in entries
+            if venue_of(e.key.segment) is VenueId.BINANCE and e.reason is not MatchReason.NOT_CLASSIFIED
+        }
+        for entry in entries:
+            group = (entry.coin, entry.tradfi)
+            assert entry.reason is not MatchReason.PRICE_CONFIRMED
+            if entry.match is MatchState.MATCHED and entry.reason is not MatchReason.REFERENCE:
+                assert entry.reason is MatchReason.SAME_VENUE_FIELD
+                assert venue_of(entry.key.segment) is reference_venue[group]
+            if entry.reason is MatchReason.NOT_CLASSIFIED:
+                continue
+            if group not in anchored:
+                assert (entry.match, entry.reason) == (
+                    MatchState.ALIAS_SUSPECT,
+                    MatchReason.ALIAS_UNCHECKED,
+                )
+            elif group in reference_venue and (
+                venue_of(entry.key.segment) is not reference_venue[group]
+            ):
+                assert (entry.match, entry.reason) == (
+                    MatchState.UNMAPPED,
+                    MatchReason.AWAITING_CONFIRMATION,
+                )
+        reasons = Counter((venue_of(e.key.segment), e.reason) for e in entries)
+>       assert reasons == LIVE_REASONS_WITHOUT_READS
+E       AssertionError: assert Counter({(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277, (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263, (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199, (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122, (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46, (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19, (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8, (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4}) == Counter()
+E         
+E         Left contains 12 more items:
+E         {(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,
+E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,
+E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745,
+E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,
+E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,
+E          (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4}
+E         
+E         Full diff:
+E         - Counter()
+E         ?         ^
+E         + Counter({
+E         ?         ^
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,
+E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,
+E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,
+E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4,
+E         + })
+
+tests/unit/venues/test_coin_map.py:278: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T06:31:15.163153+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78956, "steps": {"snapshot": {"exit": 0, "seconds": 7.7, "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}", "files": 719, "directories": 96, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 81}, "deselected": 0, "failures": [{"id": "tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues", "kind": "failed", "fingerprint": "bffebae20c42b60fdeabb57dcf28a2b5e0b1259ccfae84a6daee2d3ecc7cb71c", "lines": ["E       AssertionError: assert Counter({(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277, (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263, (<VenueId.OKX: 'OK", "E", "E         Left contains 12 more items:", "E         {(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,", "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,", "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745,", "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,", "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,", "E          (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4}", "E", "E         Full diff:", "E         - Counter()", "E         ?         ^", "E         + Counter({", "E         ?         ^", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,", "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,", "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,", "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4,", "E         + })"]}], "skips": {}}}}}

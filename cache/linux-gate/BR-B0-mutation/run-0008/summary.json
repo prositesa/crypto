@@ -1,0 +1,61 @@
+{
+ "label": "BR-B0-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+  "failed: tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start"
+ ],
+ "started_utc": "2026-10-15T19:06:14.771296+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 77696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}",
+   "files": 662,
+   "directories": 87,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 164
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start",
+      "kind": "failed",
+      "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44",
+      "lines": [
+       "E       Failed: DID NOT RAISE ConfigError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,214 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_cli_parsers.py tests/unit/brain/test_specs.py tests/unit/brain/test_fixture_conformance.py -q
+.............................F.......................................... [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+..............................................................F......... [ 76%]
+..................F.......................F...F......................... [ 92%]
+..F..................................                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_an_empty_output_is_never_an_answer ____________________
+
+    def test_an_empty_output_is_never_an_answer() -> None:
+        """Mutation M03: nothing on stdout and exit 0 is CLI_ERROR, never an answer."""
+>       assert _classify(parse_claude_stream([])) == (BrainReason.CLI_ERROR, None, "empty_stdout")
+E       AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'empty_stdout')
+E         
+E         At index 0 diff: None != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>
+E         
+E         Full diff:
+E         + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)
+E         - (
+E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,
+E         -     None,
+E         -     'empty_stdout',
+E         - )
+
+tests/unit/brain/test_cli_parsers.py:319: AssertionError
+___ test_every_fixture_gives_the_outcome_it_names[agy_cli/s03-empty-stdout] ____
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s03-empty-stdout.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       assert None == 'PROV.CLI_ERROR'
+E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source=None, auth_error=None, cli_version=None, model_reported=None, rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=None, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None))).reason
+E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s03-empty-stdout.json'), scenario='S03', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='exit 0 with no output at all', provenance='SYNTHETIC', source="brain plan B5 ('an empty output is ABSTAIN'); mutation M03", derivation='no stdout, exit 0', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='', stderr='', expect_reason='PROV.CLI_ERROR', expect_detail='empty_stdout', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='41267cce3988eaf3c193096cb309da63335b848a039d8e019f0e1d101c78ec4f').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+__ test_every_fixture_gives_the_outcome_it_names[claude_cli/s03-empty-stdout] __
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s03-empty-stdout.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_fixture_gives_the_outcome_it_names(path: Path) -> None:
+        fixture = load(path)
+        if fixture.kind == "not_applicable":
+            assert fixture.not_applicable
+            return
+        outcome = evaluate(fixture)
+>       assert outcome.reason == fixture.expect_reason
+E       assert None == 'PROV.CLI_ERROR'
+E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source=None, auth_error=None, cli_version=None, model_reported=None, rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=None, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None))).reason
+E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s03-empty-stdout.json'), scenario='S03', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 with no output at all', provenance='SYNTHETIC', source="brain plan B5 ('an empty output is ABSTAIN'); mutation M03", derivation='no stdout, exit 0', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0, tzinfo=datetime.timezone.utc), exit_code=0, signal=None, stop=None, model=None, stdout='', stderr='', expect_reason='PROV.CLI_ERROR', expect_detail='empty_stdout', expect_quota_until=None, expect_output_json=None, not_applicable=None, sha256='661733d2538d568af934359fbd5260da5a28b31f7bceb6bf32ab559d17c3db82').expect_reason
+
+tests/unit/brain/test_fixture_conformance.py:162: AssertionError
+______ test_an_answer_comes_only_with_no_reason_and_never_from_free_text _______
+
+    def test_an_answer_comes_only_with_no_reason_and_never_from_free_text() -> None:
+        for fixture in corpus():
+            if fixture.kind != "call":
+                continue
+            outcome = evaluate(fixture)
+>           assert (outcome.output_json is not None) == (outcome.reason is None), fixture.path.name
+E           AssertionError: s03-empty-stdout.json
+E           assert (None is not None) == (None is None)
+E            +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source=None, auth_error=None, cli_version=None, model_reported=None, rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=None, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None))).output_json
+E            +  and   None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_actions=(), api_key_source=None, auth_error=None, cli_version=None, model_reported=None, rate_limit_status=None, rate_limit_resets_at_s=None, api_error_statuses=(), num_turns=None, usage=CallUsage(input_tokens=None, cached_input_tokens=None, output_tokens=None, reasoning_tokens=None, cost_usd_estimate=None))).reason
+
+tests/unit/brain/test_fixture_conformance.py:173: AssertionError
+_ test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s03-empty-stdout] __
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/s03-empty-stdout.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s03-empty-stdout.json'), scenario='S03', provider=<Provider...xpect_output_json=None, not_applicable=None, sha256='41267cce3988eaf3c193096cb309da63335b848a039d8e019f0e1d101c78ec4f')
+
+    def _wire_result(fixture: Fixture) -> BrainCallResult:
+        """The ``call.result`` the runner (task B6) would send for a call fixture."""
+        outcome = evaluate(fixture)
+        parse = outcome.parse
+        assert parse is not None
+        started = int(fixture.now_utc.timestamp()) * NS_PER_SECOND
+        reason = None if outcome.reason is None else BrainReason(outcome.reason)
+        answer = outcome.output_json
+        cycle = cycle_id_of(started // 1_000_000)
+        quota = None
+        if outcome.quota_until_utc is not None:
+            moment = datetime.strptime(outcome.quota_until_utc, "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=UTC
+            )
+            quota = int(moment.timestamp()) * NS_PER_SECOND
+>       return BrainCallResult(
+            request_id=request_id_of(cycle, Role.FORECASTER, fixture.provider, 0),
+            outcome=CallOutcome.OK if reason is None else CallOutcome.ABSTAIN,
+            reason=reason,
+            detail_code=outcome.detail_code,
+            provider_id=fixture.provider,
+            account_id=ACCOUNT,
+            model=MODELS[fixture.provider],
+            model_reported=parse.model_reported,
+            cli_version=SPECS[fixture.provider].version_pin,
+            output_json=answer,
+            output_sha256=None
+            if answer is None
+            else hashlib.sha256(answer.encode("utf-8")).hexdigest(),
+            started_utc_ns=started,
+            received_utc_ns=started + LATENCY_MS * 1_000_000,
+            latency_ms=LATENCY_MS,
+            usage=parse.usage,
+            exit_code=fixture.exit_code,
+            signal=fixture.signal,
+            stderr_sha256=hashlib.sha256(fixture.stderr.encode("utf-8")).hexdigest(),
+            quota_until_utc_ns=quota,
+            lockdown_ok=lockdown_fault(SPECS[fixture.provider], parse) is None,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallResult
+E         Value error, an OK result carries an answer and no reason [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_fixture_conformance.py:191: ValidationError
+_ test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s03-empty-stdout] _
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/s03-empty-stdout.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
+    def test_every_call_fixture_makes_a_valid_wire_result(path: Path) -> None:
+        """The B5 outcome fits the B1 ``call.result`` invariants: OK carries the answer and its digest,
+        ABSTAIN a reason and no answer, QUOTA alone a reset, a clean lockdown unless the reason is
+        LOCKDOWN_VIOLATION."""
+        fixture = load(path)
+        if fixture.kind != "call":
+            return
+>       result = _wire_result(fixture)
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fixture_conformance.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s03-empty-stdout.json'), scenario='S03', provider=<Provi...xpect_output_json=None, not_applicable=None, sha256='661733d2538d568af934359fbd5260da5a28b31f7bceb6bf32ab559d17c3db82')
+
+    def _wire_result(fixture: Fixture) -> BrainCallResult:
+        """The ``call.result`` the runner (task B6) would send for a call fixture."""
+        outcome = evaluate(fixture)
+        parse = outcome.parse
+        assert parse is not None
+        started = int(fixture.now_utc.timestamp()) * NS_PER_SECOND
+        reason = None if outcome.reason is None else BrainReason(outcome.reason)
+        answer = outcome.output_json
+        cycle = cycle_id_of(started // 1_000_000)
+        quota = None
+        if outcome.quota_until_utc is not None:
+            moment = datetime.strptime(outcome.quota_until_utc, "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=UTC
+            )
+            quota = int(moment.timestamp()) * NS_PER_SECOND
+>       return BrainCallResult(
+            request_id=request_id_of(cycle, Role.FORECASTER, fixture.provider, 0),
+            outcome=CallOutcome.OK if reason is None else CallOutcome.ABSTAIN,
+            reason=reason,
+            detail_code=outcome.detail_code,
+            provider_id=fixture.provider,
+            account_id=ACCOUNT,
+            model=MODELS[fixture.provider],
+            model_reported=parse.model_reported,
+            cli_version=SPECS[fixture.provider].version_pin,
+            output_json=answer,
+            output_sha256=None
+            if answer is None
+            else hashlib.sha256(answer.encode("utf-8")).hexdigest(),
+            started_utc_ns=started,
+            received_utc_ns=started + LATENCY_MS * 1_000_000,
+            latency_ms=LATENCY_MS,
+            usage=parse.usage,
+            exit_code=fixture.exit_code,
+            signal=fixture.signal,
+            stderr_sha256=hashlib.sha256(fixture.stderr.encode("utf-8")).hexdigest(),
+            quota_until_utc_ns=quota,
+            lockdown_ok=lockdown_fault(SPECS[fixture.provider], parse) is None,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallResult
+E         Value error, an OK result carries an answer and no reason [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_fixture_conformance.py:191: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cli_parsers.py::test_an_empty_output_is_never_an_answer
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s03-empty-stdout]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s03-empty-stdout]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s03-empty-stdout]
+FAILED tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s03-empty-stdout]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T03:15:00.378205+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82284, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}", "files": 764, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 463}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cli_parsers.py::test_an_empty_output_is_never_an_answer", "kind": "failed", "fingerprint": "c5a6aab700c050eeb645e97d80838c7990457fd79c7eae30b45619d5ea16e05d", "lines": ["E       AssertionError: assert Classification(reason=None, quota_until_utc_ns=None, detail_code=None) == (<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, None, 'empty_stdout')", "E", "E         At index 0 diff: None != <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>", "E", "E         Full diff:", "E         + Classification(reason=None, quota_until_utc_ns=None, detail_code=None)", "E         - (", "E         -     <BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>,", "E         -     None,", "E         -     'empty_stdout',", "E         - )"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[agy_cli/s03-empty-stdout]", "kind": "failed", "fingerprint": "86f1eabc6baa95b79bdaf732b55eb7bcad2ba4b83e5d398c0d9b81505beace4d", "lines": ["E       assert None == 'PROV.CLI_ERROR'", "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied_act", "E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s03-empty-stdout.json'), scenario='S03', provider=<ProviderId.AGY_CLI: 'agy_cli'>, title='exit 0 with no output at all', provenance='SYNTHETIC', source=\"brain plan B5 ('an empty output is ABSTAIN'); mutation M03\", derivation='no stdout, exit 0', kind='call', now_utc=datetime.datetime(2026, 10, 15, 19, 0"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s03-empty-stdout]", "kind": "failed", "fingerprint": "4ad356e12f95e82ef0279c9ba4ece56b17364851c4563a064d3520efc40f2123", "lines": ["E       assert None == 'PROV.CLI_ERROR'", "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), deni", "E        +  and   'PROV.CLI_ERROR' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s03-empty-stdout.json'), scenario='S03', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='exit 0 with no output at all', provenance='SYNTHETIC', source=\"brain plan B5 ('an empty output is ABSTAIN'); mutation M03\", derivation='no stdout, exit 0', kind='call', now_utc=datetime.datetime(2026, 10, "]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_an_answer_comes_only_with_no_reason_and_never_from_free_text", "kind": "failed", "fingerprint": "1b45dceae08aac909ede09f1b101f41096f9e2da8810f9d196c7d6b8d8651242", "lines": ["E           AssertionError: s03-empty-stdout.json", "E           assert (None is not None) == (None is None)", "E            +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied", "E            +  and   None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=StreamParse(provider=<ProviderId.AGY_CLI: 'agy_cli'>, fault=<ParseFault.EMPTY: 'EMPTY'>, fault_line=None, finals=0, final_ok=False, final_subtype=None, failure_text=None, structured_output_json=None, structured_fault=None, init_seen=False, tools=(), mcp_servers=(), tool_uses=(), denied"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[agy_cli/s03-empty-stdout]", "kind": "failed", "fingerprint": "4dd8399283cb43fff592882a8115060d838691e12b96a5d782e9126f19696063", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallResult", "E         Value error, an OK result carries an answer and no reason [type=value_error]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_fixture_conformance.py::test_every_call_fixture_makes_a_valid_wire_result[claude_cli/s03-empty-stdout]", "kind": "failed", "fingerprint": "4dd8399283cb43fff592882a8115060d838691e12b96a5d782e9126f19696063", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallResult", "E         Value error, an OK result carries an answer and no reason [type=value_error]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}

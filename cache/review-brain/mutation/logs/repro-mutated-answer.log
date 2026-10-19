@@ -1,0 +1,143 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+ATTEMPT 0 exit 1 23.4 s
+REPRO-FAIL-OUTPUT-BEGIN
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_a_mutated_answer_is_parsed_or_abstains_with_a_clean_message _______
+
+    @given(data=st.data(), schema_id=st.sampled_from(SCHEMAS), mode=st.sampled_from(SchemaMode))
+>   def test_a_mutated_answer_is_parsed_or_abstains_with_a_clean_message(
+                   ^^^
+        data: st.DataObject, schema_id: str, mode: SchemaMode
+    ) -> None:
+
+tests/unit/brain/test_output_properties.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = data(...), schema_id = 'brain.decision.v1'
+mode = <SchemaMode.NATIVE: 'NATIVE'>
+
+    @given(data=st.data(), schema_id=st.sampled_from(SCHEMAS), mode=st.sampled_from(SchemaMode))
+    def test_a_mutated_answer_is_parsed_or_abstains_with_a_clean_message(
+        data: st.DataObject, schema_id: str, mode: SchemaMode
+    ) -> None:
+        answer = valid_answer(PACK, schema_id)
+        path = data.draw(st.sampled_from(_nodes(answer)))
+        operation = data.draw(st.sampled_from(("delete", "replace", "wrap", "extra")))
+        value = data.draw(JSON_SCALARS)
+        raw = json.dumps(_mutated(answer, path, operation, value), allow_nan=True)
+>       result = _parse(raw, schema_id, mode)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_output_properties.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = '{"schema_id": "brain.decision.v1", "pack_hash": "pk_53feea3e51435492", "symbol": "BTCUSDT", "action": "ENTER_LONG", "...: "", "btc_state": "CALM", "funding_min": "", "funding_max": "", "start_min": 0, "end_min": 0}], "valid_for_min": 120}'
+schema_id = 'brain.decision.v1', mode = <SchemaMode.NATIVE: 'NATIVE'>
+
+    def _parse(raw: str | bytes, schema_id: str, mode: SchemaMode) -> Parsed | Abstain:
+>       return parse_output(raw, schema_id, REQUESTS[schema_id], PACK, mode=mode)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_output_properties.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = '{"schema_id": "brain.decision.v1", "pack_hash": "pk_53feea3e51435492", "symbol": "BTCUSDT", "action": "ENTER_LONG", "...: "", "btc_state": "CALM", "funding_min": "", "funding_max": "", "start_min": 0, "end_min": 0}], "valid_for_min": 120}'
+schema_id = 'brain.decision.v1'
+request = BrainCallRequest(request_id='req_K0FAG2HPX5S53WM4Z5DA7XK1DB', cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', role=<Role.FI...arter', user_text='pack', model_id='claude-sonnet-4-5', account_id='acc_01JABCDEFGHJKMNPQRSTVWXYZ0', deadline_utc_ns=1)
+pack = EvidencePack(schema_id='brain.pack.v1', as_of_exch_ms=1792000800000, pack_ref='pk_53feea3e51435492', symbols=(SymbolFa...SDT.book', 'ETHUSDT.funding', 'ETHUSDT.mark', 'ETHUSDT.quality', 'ETHUSDT.regime', 'ETHUSDT.session', 'ETHUSDT.stats'))
+mode = <SchemaMode.NATIVE: 'NATIVE'>, symbol = None
+policy = GroundingPolicy(max_entry_deviation=Decimal('0.03'))
+
+    def parse_output(
+        raw: str | bytes,
+        schema_id: str,
+        request: BrainCallRequest,
+        pack: EvidencePack,
+        *,
+        mode: SchemaMode = SchemaMode.NATIVE,
+        symbol: str | None = None,
+        policy: GroundingPolicy = DEFAULT_GROUNDING,
+    ) -> Parsed | Abstain:
+        """Check one answer against its schema, its request and its evidence pack.
+    
+        ``symbol`` is the candidate of an advisor or decision call (its answer must name it); without
+        it any symbol of the pack is accepted. Never raises for any ``raw``.
+    
+        Raises:
+            ValueError: the caller's request, pack and symbol do not belong together.
+            TypeError: ``raw`` is neither text nor bytes.
+        """
+        target = _checked_call(schema_id, request, pack, symbol)
+        text = _text_of(raw)
+        if isinstance(text, Abstain):
+            return text
+        body = _extracted(text, mode)
+        if isinstance(body, Abstain):
+            return body
+        exact = _strict_json(body)
+        if isinstance(exact, Abstain):
+            return exact
+        try:
+>           answer = _MODELS[target].model_validate_json(exact)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/trader_domain/brain_outputs.py:1578: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.EN...min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.action is DecisionAction.NO_TRADE:
+            fault = _no_trade_fault(self)
+        else:
+>           fault = _entry_fault(self) or _geometry_fault(self) or _numbers_fault(self)
+                                          ^^^^^^^^^^^^^^^^^^^^^
+
+src/trader_domain/brain_outputs.py:898: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+decision = DecisionV1(schema_id='brain.decision.v1', pack_hash='pk_53feea3e51435492', symbol='BTCUSDT', action=<DecisionAction.EN...min='', btc_state=<BtcState.CALM: 'CALM'>, funding_min='', funding_max='', start_min=0, end_min=0)), valid_for_min=120)
+
+    def _geometry_fault(decision: DecisionV1) -> str | None:
+        """Stop, take-profits and invalidation on the correct sides of the whole entry zone."""
+        entry = decision.entry
+        low, price, high = _price(entry.price_low), _price(entry.price), _price(entry.price_high)
+        if not low <= price <= high:
+            return "entry needs price_low <= price <= price_high"
+        stop, invalid = _price(decision.stop.price), _price(decision.invalidation.price)
+>       targets = [_price(item.price) for item in decision.take_profits]
+                   ^^^^^^^^^^^^^^^^^^
+
+src/trader_domain/brain_outputs.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = ''
+
+    def _price(text: str) -> Decimal:
+        """The Decimal of a price text that a check has already found non-empty."""
+>       return Decimal(text)
+               ^^^^^^^^^^^^^
+E       decimal.InvalidOperation: [<class 'decimal.ConversionSyntax'>]
+E       Failing test case: test_a_mutated_answer_is_parsed_or_abstains_with_a_clean_message(
+E           data=data(...),
+E           schema_id='brain.decision.v1',
+E           mode=<SchemaMode.NATIVE: 'NATIVE'>,  # or any other generated value
+E       )
+E       Draw 1: ('take_profits', 1, 'price')
+E       Draw 2: 'replace'
+E       Draw 3: ''
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEECQQBBFUEBQQSA') as a decorator on your test function
+
+src/trader_domain/brain_outputs.py:477: InvalidOperation
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_output_properties.py::test_a_mutated_answer_is_parsed_or_abstains_with_a_clean_message
+1 failed in 21.26s
+
+
+REPRO-FAIL-OUTPUT-END
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T01:11:30.700680+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 278968, "steps": {"snapshot": {"exit": 0, "seconds": 7.4, "tail": "{\"files\": 701, \"directories\": 90, \"skipped\": 0}", "files": 701, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "run": {"exit": 0, "seconds": 23.5, "tail": ""}}}

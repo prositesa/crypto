@@ -1,0 +1,180 @@
+{
+ "label": "BR-B5-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[CLAUDE.AI]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[api_key]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[api_key_helper]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[console]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[oauth_token]",
+  "failed: tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[third_party]",
+  "failed: tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s25-auth-method-refused]"
+ ],
+ "started_utc": "2026-10-16T03:15:31.496502+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82308,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.5,
+   "tail": "{\"files\": 764, \"directories\": 94, \"skipped\": 0}",
+   "files": 764,
+   "directories": 94,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 461
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[]",
+      "kind": "failed",
+      "fingerprint": "bf48c88b7518c0fff44e1fd44d038a7df7b013a06b606c509b3508651eba5f79",
+      "lines": [
+       "E       AssertionError: assert frozenset({'api_key', 'claude.ai'}) == frozenset({'claude.ai'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_key'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         +     'api_key',",
+       "E               'claude.ai',",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[CLAUDE.AI]",
+      "kind": "failed",
+      "fingerprint": "bf48c88b7518c0fff44e1fd44d038a7df7b013a06b606c509b3508651eba5f79",
+      "lines": [
+       "E       AssertionError: assert frozenset({'api_key', 'claude.ai'}) == frozenset({'claude.ai'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_key'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         +     'api_key',",
+       "E               'claude.ai',",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[api_key]",
+      "kind": "failed",
+      "fingerprint": "bf48c88b7518c0fff44e1fd44d038a7df7b013a06b606c509b3508651eba5f79",
+      "lines": [
+       "E       AssertionError: assert frozenset({'api_key', 'claude.ai'}) == frozenset({'claude.ai'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_key'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         +     'api_key',",
+       "E               'claude.ai',",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[api_key_helper]",
+      "kind": "failed",
+      "fingerprint": "bf48c88b7518c0fff44e1fd44d038a7df7b013a06b606c509b3508651eba5f79",
+      "lines": [
+       "E       AssertionError: assert frozenset({'api_key', 'claude.ai'}) == frozenset({'claude.ai'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_key'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         +     'api_key',",
+       "E               'claude.ai',",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[console]",
+      "kind": "failed",
+      "fingerprint": "bf48c88b7518c0fff44e1fd44d038a7df7b013a06b606c509b3508651eba5f79",
+      "lines": [
+       "E       AssertionError: assert frozenset({'api_key', 'claude.ai'}) == frozenset({'claude.ai'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_key'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         +     'api_key',",
+       "E               'claude.ai',",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[oauth_token]",
+      "kind": "failed",
+      "fingerprint": "bf48c88b7518c0fff44e1fd44d038a7df7b013a06b606c509b3508651eba5f79",
+      "lines": [
+       "E       AssertionError: assert frozenset({'api_key', 'claude.ai'}) == frozenset({'claude.ai'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_key'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         +     'api_key',",
+       "E               'claude.ai',",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[third_party]",
+      "kind": "failed",
+      "fingerprint": "bf48c88b7518c0fff44e1fd44d038a7df7b013a06b606c509b3508651eba5f79",
+      "lines": [
+       "E       AssertionError: assert frozenset({'api_key', 'claude.ai'}) == frozenset({'claude.ai'})",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'api_key'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E         +     'api_key',",
+       "E               'claude.ai',",
+       "E           })"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s25-auth-method-refused]",
+      "kind": "failed",
+      "fingerprint": "c6898c86108c54b560ea25626bbbc6a28c3711eaeeae9e6998ed9ea74ee5d6b8",
+      "lines": [
+       "E       assert None == 'PROV.AUTH_METHOD_REFUSED'",
+       "E        +  where None = Outcome(reason=None, detail_code=None, quota_until_utc=None, output_json=None, parse=None).reason",
+       "E        +  and   'PROV.AUTH_METHOD_REFUSED' = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s25-auth-method-refused.json'), scenario='S25', provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, title='signed in with an API key instead of claude.ai', provenance='SYNTHETIC', source='derived from CAPTURED .cache/brain-design/captures/claude/c01-status-in.txt (sha256 1b53eb14bdab2a02..., ca"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,85 @@
+[
+ {
+  "id": "M54",
+  "edit": "a weight update uses labels after the snapshot",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "        if not item.scored or item.resolved_ms > as_of_ms or item.outcome is None:",
+  "new": "        if not item.scored or item.outcome is None:",
+  "tests": [
+   "tests/unit/brain/test_scoring.py",
+   "tests/unit/brain/test_scoring_properties.py",
+   "tests/integration/brain/test_replay_scores.py"
+  ]
+ },
+ {
+  "id": "M57b",
+  "edit": "trade PnL feeds the scores (a PnL field on a scored forecast)",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "    clim: Probs\n    outcome: OutcomeClass | None\n",
+  "new": "    clim: Probs\n    outcome: OutcomeClass | None\n    pnl_r: Decimal | None = None\n",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ },
+ {
+  "id": "B3-X1",
+  "edit": "an ABSTAIN left out of the skill instead of scoring as climatology",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "        return self.kind is not ScoreKind.FAILED and self.label is LabelStatus.RESOLVED",
+  "new": "        return self.kind is ScoreKind.FORECAST and self.label is LabelStatus.RESOLVED",
+  "tests": [
+   "tests/unit/brain/test_scoring.py",
+   "tests/unit/brain/test_scoring_properties.py"
+  ]
+ },
+ {
+  "id": "B3-X5",
+  "edit": "a calibration map accepted without the 0.002-nat gain",
+  "file": "src/trader_domain/brain_calibration.py",
+  "old": "    if walk.gain_nats >= MIN_GAIN_NATS:",
+  "new": "    if walk.gain_nats >= -1:",
+  "tests": [
+   "tests/unit/brain/test_calibration.py"
+  ]
+ },
+ {
+  "id": "B3-X6",
+  "edit": "the walk-forward trains on labels not yet known",
+  "file": "src/trader_domain/brain_calibration.py",
+  "old": "        train = _groups([row for row in rows if row.resolved_ms <= start])",
+  "new": "        train = _groups([row for row in rows if row.cycle_ms < start])",
+  "tests": [
+   "tests/unit/brain/test_calibration.py"
+  ]
+ },
+ {
+  "id": "B3-X7",
+  "edit": "the HAC factor removed",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "        return gamma_0 / long_run",
+  "new": "        return _ONE",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ },
+ {
+  "id": "B3-X8",
+  "edit": "the log-loss floor removed",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "    floored = max(probs[_outcome_index(outcome)], LOG_LOSS_FLOOR)",
+  "new": "    floored = max(probs[_outcome_index(outcome)], Fraction(1, 10**9))",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ },
+ {
+  "id": "B3-X14",
+  "edit": "the self-review calibration shown below n_eff 30",
+  "file": "src/trader_domain/brain_scoring.py",
+  "old": "    if n_eff < MIN_CALIBRATION_N_EFF:\n        return INSUFFICIENT_DATA",
+  "new": "    if n_eff < 0:\n        return INSUFFICIENT_DATA",
+  "tests": [
+   "tests/unit/brain/test_scoring.py"
+  ]
+ }
+]

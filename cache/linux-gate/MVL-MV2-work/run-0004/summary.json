@@ -1,0 +1,85 @@
+{
+ "label": "MVL-MV2-work",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues"
+ ],
+ "started_utc": "2026-10-16T06:31:15.163153+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78956,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.7,
+   "tail": "{\"files\": 719, \"directories\": 96, \"skipped\": 0}",
+   "files": 719,
+   "directories": 96,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 81
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/venues/test_coin_map.py::test_without_price_reads_a_name_never_matches_across_venues",
+      "kind": "failed",
+      "fingerprint": "bffebae20c42b60fdeabb57dcf28a2b5e0b1259ccfae84a6daee2d3ecc7cb71c",
+      "lines": [
+       "E       AssertionError: assert Counter({(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467, (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277, (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263, (<VenueId.OKX: 'OK",
+       "E",
+       "E         Left contains 12 more items:",
+       "E         {(<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,",
+       "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,",
+       "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745,",
+       "E          (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,",
+       "E          (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,",
+       "E          (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4}",
+       "E",
+       "E         Full diff:",
+       "E         - Counter()",
+       "E         ?         ^",
+       "E         + Counter({",
+       "E         ?         ^",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.REFERENCE: 'REFERENCE'>): 745,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 467,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 277,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 263,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.NOT_CLASSIFIED: 'NOT_CLASSIFIED'>): 199,",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.NO_REFERENCE: 'NO_REFERENCE'>): 122,",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.SAME_VENUE_FIELD: 'SAME_VENUE_FIELD'>): 78,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 46,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.ALIAS_UNCHECKED: 'ALIAS_UNCHECKED'>): 19,",
+       "E         +     (<VenueId.BINANCE: 'BINANCE'>, <MatchReason.AWAITING_CONFIRMATION: 'AWAITING_CONFIRMATION'>): 12,",
+       "E         +     (<VenueId.BYBIT: 'BYBIT'>, <MatchReason.REFERENCE: 'REFERENCE'>): 8,",
+       "E         +     (<VenueId.OKX: 'OKX'>, <MatchReason.REFERENCE: 'REFERENCE'>): 4,",
+       "E         + })"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

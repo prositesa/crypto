@@ -1,0 +1,750 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_registry.py tests/unit/config/test_documented_names.py tests/unit/config/test_loader_fail_closed.py -q
+...................F.................................................... [ 19%]
+..............................................FFFFFFFFFFFFF............. [ 39%]
+......................F................................................. [ 59%]
+........................................................................ [ 79%]
+............................................................FFFFF....... [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_namespace_rows_equal_gl_2_14[promo.gate.vs_champion-H-NEVER] _______
+
+registry = <trader.config.registry.Registry object at 0x7c8425a27cb0>
+name = 'promo.gate.vs_champion', cls = <KeyClass.H: 'H'>
+reach = <AiReach.NEVER: 'NEVER'>
+
+    @pytest.mark.parametrize(("name", "cls", "reach"), GL_2_14_SAMPLES)
+    def test_namespace_rows_equal_gl_2_14(
+        registry: Registry, name: str, cls: KeyClass, reach: AiReach
+    ) -> None:
+        rule = registry.rule_for(name)
+        assert rule is not None, name
+>       assert (rule.cls, rule.ai_reach) == (cls, reach)
+E       AssertionError: assert (<KeyClass.A: 'A'>, <AiReach.WRITE: 'WRITE'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E         
+E         At index 0 diff: <KeyClass.A: 'A'> != <KeyClass.H: 'H'>
+E         
+E         Full diff:
+E           (
+E         -     <KeyClass.H: 'H'>,
+E         ?               ^   ^
+E         +     <KeyClass.A: 'A'>,
+E         ?               ^   ^
+E         -     <AiReach.NEVER: 'NEVER'>,
+E         +     <AiReach.WRITE: 'WRITE'>,
+E           )
+
+tests/unit/config/test_registry.py:85: AssertionError
+__ test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only __
+
+registry = <trader.config.registry.Registry object at 0x7c8425a27cb0>
+
+    def test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only(
+        registry: Registry,
+    ) -> None:
+        rule = registry.rule_for("promo.gate.vs_champion")
+        assert rule is not None
+        assert rule.prefix == "promo."
+>       assert (rule.cls, rule.ai_reach) == (H, NEVER)
+E       AssertionError: assert (<KeyClass.A: 'A'>, <AiReach.WRITE: 'WRITE'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)
+E         
+E         At index 0 diff: <KeyClass.A: 'A'> != <KeyClass.H: 'H'>
+E         
+E         Full diff:
+E           (
+E         -     <KeyClass.H: 'H'>,
+E         ?               ^   ^
+E         +     <KeyClass.A: 'A'>,
+E         ?               ^   ^
+E         -     <AiReach.NEVER: 'NEVER'>,
+E         +     <AiReach.WRITE: 'WRITE'>,
+E           )
+
+tests/unit/config/test_registry.py:469: AssertionError
+_ test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-set_promotion_policy] _
+
+tool = 'set_promotion_policy', role = 'RISK_GOVERNOR'
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424e67930>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+_ test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-get_promotion_policy] _
+
+tool = 'get_promotion_policy', role = 'RISK_GOVERNOR'
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424b14980>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+_______ test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-] ________
+
+tool = '', role = 'RISK_GOVERNOR'
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424b3a190>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+_ test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-set_promotion_policy] _
+
+tool = 'set_promotion_policy', role = 'FINAL_DECISION'
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424e67a10>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+_ test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-get_promotion_policy] _
+
+tool = 'get_promotion_policy', role = 'FINAL_DECISION'
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424b171c0>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+_______ test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-] _______
+
+tool = '', role = 'FINAL_DECISION'
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424b398d0>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+____ test_no_ai_path_reads_or_writes_a_promotion_key[-set_promotion_policy] ____
+
+tool = 'set_promotion_policy', role = ''
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424b14b40>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+____ test_no_ai_path_reads_or_writes_a_promotion_key[-get_promotion_policy] ____
+
+tool = 'get_promotion_policy', role = ''
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424b39a90>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+______________ test_no_ai_path_reads_or_writes_a_promotion_key[-] ______________
+
+tool = '', role = ''
+
+    @pytest.mark.parametrize("tool", PROMOTION_TOOLS)
+    @pytest.mark.parametrize("role", PROMOTION_ROLES)
+    def test_no_ai_path_reads_or_writes_a_promotion_key(tool: str, role: str) -> None:
+>       reg = Registry([_int_key("promo.test.min_trades")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424b15940>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...ec(kind=<DefaultKind.VALUE: 'VALUE'>, value=1), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+____________ test_no_namespace_rule_offers_a_promotion_policy_tool _____________
+
+    def test_no_namespace_rule_offers_a_promotion_policy_tool() -> None:
+        tools = {rule.write_tool for rule in NAMESPACE_RULES}
+        tools |= {tool for rule in NAMESPACE_RULES for tool in rule.read_tools}
+>       assert not tools & {"set_promotion_policy", "get_promotion_policy"}
+E       AssertionError: assert not ({None, 'get_risk_limits', 'set_promotion_policy', 'set_risk_limits', 'get_strategy_report', 'get_playbook', 'set_active_universe', 'get_promotion_policy'} & {'set_promotion_policy', 'get_promotion_policy'})
+
+tests/unit/config/test_registry.py:489: AssertionError
+______________ test_a_class_a_promotion_key_cannot_be_registered _______________
+
+    def test_a_class_a_promotion_key_cannot_be_registered() -> None:
+>       error = _build_fails(_int_key("promo.test.min_trades", cls=A, seeded=False))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_registry.py:493: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+keys = (Key(name='promo.test.min_trades', cls=<KeyClass.A: 'A'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...PTIONAL_UNSET: 'OPTIONAL_UNSET'>, value=None), source='test', check=None, restrictable=False, secret_reference=False),)
+kwargs = {}
+
+    def _build_fails(*keys: AnyKey, **kwargs: object) -> ConfigError:
+>       with pytest.raises(ConfigError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_registry.py:249: Failed
+____ test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai _____
+
+    def test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai() -> None:
+        human_only = [rule for rule in NAMESPACE_RULES if rule.human_rows_only]
+>       assert "promo." in {rule.prefix for rule in human_only}
+E       AssertionError: assert 'promo.' in set()
+
+tests/unit/config/test_registry.py:499: AssertionError
+____ test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[promo.] _____
+
+rule = NamespaceRule(prefix='promo.', cls=<KeyClass.A: 'A'>, ai_reach=<AiReach.WRITE: 'WRITE'>, owner='LEARNING_RESEARCH', wr...ERNOR'}), read_tools=frozenset({'get_promotion_policy'}), note='no seed values (GL 0.1 rule 4)', human_rows_only=False)
+
+    @pytest.mark.parametrize("rule", NAMESPACE_RULES, ids=[rule.prefix for rule in NAMESPACE_RULES])
+    def test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14(rule: NamespaceRule) -> None:
+        rows = _gl_2_14_rows()
+        token = _token_of(rule)
+        assert token in rows, f"GL 2.14 has no row for {token}"
+        owner, cls, reach = rows[token]
+        assert owner == rule.owner, f"{token}: owner document differs"
+>       assert cls.split()[0] == rule.cls.value, f"{token}: class differs"
+E       AssertionError: promo.*: class differs
+E       assert 'H' == 'A'
+E         
+E         - A
+E         + H
+
+tests/unit/config/test_documented_names.py:95: AssertionError
+____________ test_only_the_user_may_write_a_promotion_key[governor] ____________
+
+actor = ActorRef(kind=<ActorKind.AI: 'AI'>, role='RISK_GOVERNOR', episode_id='ep_01TEST')
+
+    @pytest.mark.parametrize(
+        "actor", [GOVERNOR, ANALYST, SYSTEM], ids=["governor", "analyst", "system"]
+    )
+    def test_only_the_user_may_write_a_promotion_key(actor: ActorRef) -> None:
+        """RULES-PRECEDENCE void rows 1 and 4: no AI approves the promotion policy, and no SYSTEM
+        actor sets the user's criteria either (an AI or SYSTEM row is SYS.CLASS_VIOLATION)."""
+        key = _promotion_key()
+>       error = refused([row(key, "50", actor=actor)], Registry([key]))
+                                                       ^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:612: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424bd8910>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...(kind=<DefaultKind.VALUE: 'VALUE'>, value=100), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+____________ test_only_the_user_may_write_a_promotion_key[analyst] _____________
+
+actor = ActorRef(kind=<ActorKind.AI: 'AI'>, role='MARKET_ANALYST', episode_id='ep_01TEST')
+
+    @pytest.mark.parametrize(
+        "actor", [GOVERNOR, ANALYST, SYSTEM], ids=["governor", "analyst", "system"]
+    )
+    def test_only_the_user_may_write_a_promotion_key(actor: ActorRef) -> None:
+        """RULES-PRECEDENCE void rows 1 and 4: no AI approves the promotion policy, and no SYSTEM
+        actor sets the user's criteria either (an AI or SYSTEM row is SYS.CLASS_VIOLATION)."""
+        key = _promotion_key()
+>       error = refused([row(key, "50", actor=actor)], Registry([key]))
+                                                       ^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:612: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c842497a4a0>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...(kind=<DefaultKind.VALUE: 'VALUE'>, value=100), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+_____________ test_only_the_user_may_write_a_promotion_key[system] _____________
+
+actor = ActorRef(kind=<ActorKind.SYSTEM: 'SYSTEM'>, role=None, episode_id=None)
+
+    @pytest.mark.parametrize(
+        "actor", [GOVERNOR, ANALYST, SYSTEM], ids=["governor", "analyst", "system"]
+    )
+    def test_only_the_user_may_write_a_promotion_key(actor: ActorRef) -> None:
+        """RULES-PRECEDENCE void rows 1 and 4: no AI approves the promotion policy, and no SYSTEM
+        actor sets the user's criteria either (an AI or SYSTEM row is SYS.CLASS_VIOLATION)."""
+        key = _promotion_key()
+>       error = refused([row(key, "50", actor=actor)], Registry([key]))
+                                                       ^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:612: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c84249e2c10>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...(kind=<DefaultKind.VALUE: 'VALUE'>, value=100), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+____________________ test_a_human_row_sets_a_promotion_key _____________________
+
+    def test_a_human_row_sets_a_promotion_key() -> None:
+        key = _promotion_key()
+>       settings = build_settings(valid_bootstrap(), [row(key, "50")], registry=Registry([key]))
+                                                                                ^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:620: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c8424979f60>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...(kind=<DefaultKind.VALUE: 'VALUE'>, value=100), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+___ test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start ____
+
+    def test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start() -> None:
+        key = _promotion_key()
+        rows = [row(key, "50", actor=SYSTEM), row(key, "60", version=2)]
+>       assert refused(rows, Registry([key])).kinds == {IssueKind.CLASS_VIOLATION}
+                             ^^^^^^^^^^^^^^^
+
+tests/unit/config/test_loader_fail_closed.py:628: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.config.registry.Registry object at 0x7c84249e1710>
+keys = [Key(name='promo.test.min_trades', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...(kind=<DefaultKind.VALUE: 'VALUE'>, value=100), source='test', check=None, restrictable=False, secret_reference=False)]
+families = (), rules = None
+
+    def __init__(
+        self,
+        keys: Iterable[AnyKey],
+        *,
+        families: Iterable[KeyFamily] = (),
+        rules: Sequence[NamespaceRule] | None = None,
+    ) -> None:
+        """Validate every definition; a defective registry raises ``REGISTRY_INVALID``."""
+        self._rules = tuple(rules) if rules is not None else NAMESPACE_RULES
+        self._families = tuple(families)
+        issues: list[ConfigIssue] = []
+        by_name: dict[str, AnyKey] = {}
+        adapters: dict[str, TypeAdapter[object]] = {}
+        for key in keys:
+            if key.name in by_name:
+                issues.append(ConfigIssue(IssueKind.REGISTRY_INVALID, key.name, "defined twice"))
+                continue
+            by_name[key.name] = key
+            adapter = self._adapter_of(key, issues)
+            if adapter is not None:
+                adapters[key.name] = adapter
+        if issues:
+>           raise ConfigError(issues)
+E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A
+
+src/trader/config/registry.py:358: ConfigError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_registry.py::test_namespace_rows_equal_gl_2_14[promo.gate.vs_champion-H-NEVER]
+FAILED tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-set_promotion_policy]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-get_promotion_policy]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-set_promotion_policy]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-get_promotion_policy]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-set_promotion_policy]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-get_promotion_policy]
+FAILED tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-]
+FAILED tests/unit/config/test_registry.py::test_no_namespace_rule_offers_a_promotion_policy_tool
+FAILED tests/unit/config/test_registry.py::test_a_class_a_promotion_key_cannot_be_registered
+FAILED tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai
+FAILED tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[promo.]
+FAILED tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[governor]
+FAILED tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[analyst]
+FAILED tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]
+FAILED tests/unit/config/test_loader_fail_closed.py::test_a_human_row_sets_a_promotion_key
+FAILED tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-15T19:04:45.319938+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79132, "steps": {"snapshot": {"exit": 0, "seconds": 7.1, "tail": "{\"files\": 662, \"directories\": 87, \"skipped\": 0}", "files": 662, "directories": 87, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 20, "passed": 341}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_registry.py::test_namespace_rows_equal_gl_2_14[promo.gate.vs_champion-H-NEVER]", "kind": "failed", "fingerprint": "4e7e0b2b9ab59c65b3d07fe2394a7b4b9c5a56803469e1a003f6f41c65206810", "lines": ["E       AssertionError: assert (<KeyClass.A: 'A'>, <AiReach.WRITE: 'WRITE'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E         At index 0 diff: <KeyClass.A: 'A'> != <KeyClass.H: 'H'>", "E", "E         Full diff:", "E           (", "E         -     <KeyClass.H: 'H'>,", "E         ?               ^   ^", "E         +     <KeyClass.A: 'A'>,", "E         ?               ^   ^", "E         -     <AiReach.NEVER: 'NEVER'>,", "E         +     <AiReach.WRITE: 'WRITE'>,", "E           )"]}, {"id": "tests/unit/config/test_registry.py::test_the_promotion_namespace_is_the_users_with_no_tool_and_human_rows_only", "kind": "failed", "fingerprint": "4e7e0b2b9ab59c65b3d07fe2394a7b4b9c5a56803469e1a003f6f41c65206810", "lines": ["E       AssertionError: assert (<KeyClass.A: 'A'>, <AiReach.WRITE: 'WRITE'>) == (<KeyClass.H: 'H'>, <AiReach.NEVER: 'NEVER'>)", "E", "E         At index 0 diff: <KeyClass.A: 'A'> != <KeyClass.H: 'H'>", "E", "E         Full diff:", "E           (", "E         -     <KeyClass.H: 'H'>,", "E         ?               ^   ^", "E         +     <KeyClass.A: 'A'>,", "E         ?               ^   ^", "E         -     <AiReach.NEVER: 'NEVER'>,", "E         +     <AiReach.WRITE: 'WRITE'>,", "E           )"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-set_promotion_policy]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-get_promotion_policy]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[RISK_GOVERNOR-]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-set_promotion_policy]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-get_promotion_policy]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[FINAL_DECISION-]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-set_promotion_policy]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-get_promotion_policy]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_ai_path_reads_or_writes_a_promotion_key[-]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_registry.py::test_no_namespace_rule_offers_a_promotion_policy_tool", "kind": "failed", "fingerprint": "ac29ee4fe9b177e73bcb805e43b580c5f85671b91e09de982a4370fc930e5760", "lines": ["E       AssertionError: assert not ({None, 'get_risk_limits', 'set_promotion_policy', 'set_risk_limits', 'get_strategy_report', 'get_playbook', 'set_active_universe', 'get_promotion_policy'} & {'set_promotion_policy', 'get_promotion_policy'})"]}, {"id": "tests/unit/config/test_registry.py::test_a_class_a_promotion_key_cannot_be_registered", "kind": "failed", "fingerprint": "596300676fa3a12458c70ea5b182c3deed0319485ed96d8cc4c50dbb313e9d44", "lines": ["E       Failed: DID NOT RAISE ConfigError"]}, {"id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai", "kind": "failed", "fingerprint": "b8f3aaf4cc2f80315194509ef84af0a237b79969739d75b03fafe969b0f6b67a", "lines": ["E       AssertionError: assert 'promo.' in set()"]}, {"id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[promo.]", "kind": "failed", "fingerprint": "53bbdf63415537c7ff941c8d589515622dbca6cb2bcc0c897d3b027d3bdcbecc", "lines": ["E       AssertionError: promo.*: class differs", "E       assert 'H' == 'A'", "E", "E         - A", "E         + H"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[governor]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[analyst]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_only_the_user_may_write_a_promotion_key[system]", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_a_human_row_sets_a_promotion_key", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}, {"id": "tests/unit/config/test_loader_fail_closed.py::test_a_superseded_system_row_of_a_promotion_key_still_refuses_the_start", "kind": "failed", "fingerprint": "00175aa6ec43cb6f7aab805522677db3e42cb7a1201a1cf5aa9c7d5db3659617", "lines": ["E           trader.config.errors.ConfigError: REGISTRY_INVALID promo.test.min_trades: class H differs from the namespace row class A"]}], "skips": {}}}}}

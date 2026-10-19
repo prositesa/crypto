@@ -1,0 +1,64 @@
+{
+ "label": "BR-B3-mutation",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_scoring.py::test_hac_factor_goldens",
+  "failed: tests/unit/brain/test_scoring.py::test_the_effective_n_adds_the_symbols_and_discounts_overlap"
+ ],
+ "started_utc": "2026-10-15T22:28:10.859350+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75792,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "{\"files\": 693, \"directories\": 90, \"skipped\": 0}",
+   "files": 693,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 35
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_hac_factor_goldens",
+      "kind": "failed",
+      "fingerprint": "8880f292ede3eb8e26a14f32da7d951ff089451a9bcb6e19b516e6701bda293d",
+      "lines": [
+       "E       AssertionError: assert Decimal('1') == Decimal('0.8')",
+       "E        +  where Decimal('1') = hac_factor([Decimal('1'), Decimal('1'), Decimal('-1'), Decimal('-1')], 1)",
+       "E        +  and   Decimal('0.8') = Decimal('0.8')"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scoring.py::test_the_effective_n_adds_the_symbols_and_discounts_overlap",
+      "kind": "failed",
+      "fingerprint": "9dd88b971e5c143f8a830b19ca8e474767383b113000505163d0372e6576a663",
+      "lines": [
+       "E       AssertionError: assert Decimal('16.000000000') < 16",
+       "E        +  where Decimal('16.000000000') = SkillEstimate(mean=Decimal('0.041666667'), sd=Decimal('0.250000000'), n=16, n_eff=Decimal('16.000000000'), se=Decimal('0.062500000'), lcb90=Decimal('-0.038433333'), ucb90=Decimal('0.121766667')).n_eff"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

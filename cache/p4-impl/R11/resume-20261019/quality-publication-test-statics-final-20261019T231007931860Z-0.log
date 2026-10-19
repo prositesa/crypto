@@ -1,0 +1,15 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\marketdata\test_quality_publication.py:398:42
+    |
+396 |         else world.store.invalidate_all
+397 |     )
+398 |     with pytest.raises(ValueError, match="connection|reason"):
+    |                                          ^^^^^^^^^^^^^^^^^^^
+399 |         action("")
+400 |     assert world.store.capture_quality_pass() == original
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.
+
+--- STDERR ---

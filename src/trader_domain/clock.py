@@ -373,6 +373,189 @@ class OffsetEstimate:
 
 
 @dataclass(frozen=True, slots=True)
+class OffsetObservation:
+    """One supplied host reading and the exact sample selected for its estimate.
+
+    This is arithmetic evidence, not source authentication or entry permission.
+    In particular, signing usability can coexist with a NO_TRADE offset alarm.
+    """
+
+    host_utc_ns: int
+    monotonic_ns: int
+    selected_sample: OffsetSample | None
+    estimate: OffsetEstimate
+
+
+def _detached_offset_sample(sample: OffsetSample) -> OffsetSample:
+    if type(sample) is not OffsetSample:
+        raise ValueError("an exact OffsetSample is required")
+    return OffsetSample(
+        offset_ns=sample.offset_ns,
+        rtt_ns=sample.rtt_ns,
+        uncertainty_ns=sample.uncertainty_ns,
+        anchor_utc_ns=sample.anchor_utc_ns,
+        anchor_mono_ns=sample.anchor_mono_ns,
+        server_time_ms=sample.server_time_ms,
+    )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ClockOffsetSnapshot:
+    """Detached estimator originals for pure projection of supplied host readings.
+
+    Export has the estimator's SINGLE OWNER contract. A composition owner must
+    couple actual producer changes to its publication; this object alone proves
+    neither cross-thread consistency nor a governing source generation.
+    """
+
+    policy: ClockOffsetPolicy
+    samples: tuple[OffsetSample, ...]
+    invalidated: bool
+
+    def __post_init__(self) -> None:
+        """Revalidate and detach originals, including nested frozen objects."""
+        if type(self.policy) is not ClockOffsetPolicy:
+            raise ValueError("an exact ClockOffsetPolicy is required")
+        raw = self.policy.model_dump(mode="python", warnings="error")
+        if set(self.policy.__dict__) != set(raw):
+            raise ValueError("clock policy has unknown original fields")
+        policy = ClockOffsetPolicy.model_validate(raw, strict=True)
+        if type(self.samples) is not tuple or len(self.samples) > policy.sample_count:
+            raise ValueError("samples must be a tuple within the original policy bound")
+        if type(self.invalidated) is not bool:
+            raise ValueError("invalidated state must be an explicit boolean")
+        if self.invalidated and self.samples:
+            raise ValueError("invalidated state must be explicit and have no samples")
+        samples = tuple(_detached_offset_sample(sample) for sample in self.samples)
+        object.__setattr__(self, "policy", policy)
+        object.__setattr__(self, "samples", samples)
+
+    def project(self, *, host_utc_ns: int, monotonic_ns: int) -> OffsetObservation:
+        """Use CURRENT host UTC plus selected offset semantics, without a clock read.
+
+        A backwards monotonic reading retains the original CLOCK_STEPPED result.
+        No anchored-monotonic substitute or implicit host-time fallback is used.
+        """
+        if type(host_utc_ns) is not int or type(monotonic_ns) is not int:
+            raise ValueError("host readings must be integer nanoseconds")
+        observed = _project_offset(
+            self.policy, self.samples, host_utc_ns, monotonic_ns, invalidated=self.invalidated
+        )
+        selected = observed.selected_sample
+        return OffsetObservation(
+            host_utc_ns,
+            monotonic_ns,
+            None if selected is None else _detached_offset_sample(selected),
+            observed.estimate,
+        )
+
+
+def _offset_allowance_ns(policy: ClockOffsetPolicy, elapsed_ns: int) -> int:
+    return WALL_CLOCK_ALLOWANCE_NS + elapsed_ns * policy.drift_bound_ppm // PPM_DIVISOR
+
+
+def _sample_cause(
+    policy: ClockOffsetPolicy, sample: OffsetSample, mono_now: int, utc_now: int
+) -> OffsetReason | None:
+    age_ns = mono_now - sample.anchor_mono_ns
+    if age_ns < 0:
+        return OffsetReason.CLOCK_STEPPED
+    if age_ns > policy.max_sample_age_s * NS_PER_S:
+        return OffsetReason.SAMPLES_STALE
+    skew_ns = (utc_now - sample.anchor_utc_ns) - age_ns
+    if abs(skew_ns) > _offset_allowance_ns(policy, age_ns):
+        return OffsetReason.CLOCK_STEPPED
+    return None
+
+
+def _estimate_without_sample(
+    samples: tuple[OffsetSample, ...], causes: set[OffsetReason], *, invalidated: bool
+) -> OffsetEstimate:
+    if samples:
+        reasons = tuple(sorted(causes, key=list(OffsetReason).index))
+    elif invalidated:
+        reasons = (OffsetReason.INVALIDATED,)
+    else:
+        reasons = (OffsetReason.NO_SAMPLE,)
+    return OffsetEstimate(
+        state=ClockOffsetState.NO_TRADE,
+        reasons=reasons,
+        offset_ns=None,
+        uncertainty_ns=None,
+        rtt_ns=None,
+        sample_age_ns=None,
+        samples_usable=0,
+        samples_held=len(samples),
+    )
+
+
+def _estimate_from(
+    policy: ClockOffsetPolicy, best: OffsetSample, usable: int, mono_now: int, held: int
+) -> OffsetEstimate:
+    age_ns = mono_now - best.anchor_mono_ns
+    uncertainty_ns = best.uncertainty_ns + age_ns * policy.drift_bound_ppm // PPM_DIVISOR
+    alarm_ns = policy.offset_alarm_ms * NS_PER_MS
+    cap_ns = policy.max_uncertainty_ms * NS_PER_MS
+    reasons: list[OffsetReason] = []
+    if abs(best.offset_ns) >= alarm_ns:
+        reasons.append(OffsetReason.OFFSET_ALARM)
+    elif abs(best.offset_ns) + uncertainty_ns >= alarm_ns:
+        # The true offset lies in offset +/- uncertainty: it may be at or above the alarm, and
+        # the measurement cannot exclude it. Fail closed (review finding F1).
+        reasons.append(OffsetReason.OFFSET_UNRESOLVED)
+    elif abs(best.offset_ns) >= int(alarm_ns * policy.degraded_fraction):
+        reasons.append(OffsetReason.OFFSET_NEAR_ALARM)
+    if uncertainty_ns >= cap_ns:
+        reasons.append(OffsetReason.UNCERTAINTY_TOO_LARGE)
+    elif uncertainty_ns >= int(cap_ns * policy.degraded_fraction):
+        reasons.append(OffsetReason.UNCERTAINTY_ELEVATED)
+    if age_ns >= policy.resync_interval_s * NS_PER_S:
+        reasons.append(OffsetReason.RESYNC_OVERDUE)
+    if any(reason in _NO_TRADE_REASONS for reason in reasons):
+        state = ClockOffsetState.NO_TRADE
+    elif reasons:
+        state = ClockOffsetState.DEGRADED
+    else:
+        state = ClockOffsetState.OK
+    return OffsetEstimate(
+        state=state,
+        reasons=tuple(reasons),
+        offset_ns=best.offset_ns,
+        uncertainty_ns=uncertainty_ns,
+        rtt_ns=best.rtt_ns,
+        sample_age_ns=age_ns,
+        samples_usable=usable,
+        samples_held=held,
+    )
+
+
+def _project_offset(
+    policy: ClockOffsetPolicy,
+    samples: tuple[OffsetSample, ...],
+    utc_now: int,
+    mono_now: int,
+    *,
+    invalidated: bool,
+) -> OffsetObservation:
+    usable: list[OffsetSample] = []
+    causes: set[OffsetReason] = set()
+    for sample in samples:
+        cause = _sample_cause(policy, sample, mono_now, utc_now)
+        if cause is None:
+            usable.append(sample)
+        else:
+            causes.add(cause)
+    if not usable:
+        estimate = _estimate_without_sample(samples, causes, invalidated=invalidated)
+        selected = None
+    else:
+        best = min(usable, key=lambda sample: (sample.rtt_ns, -sample.anchor_mono_ns))
+        estimate = _estimate_from(policy, best, len(usable), mono_now, len(samples))
+        selected = best
+    return OffsetObservation(utc_now, mono_now, selected, estimate)
+
+
+@dataclass(frozen=True, slots=True)
 class RoundReport:
     """What one measuring round did. ``attempted`` is at most ``sample_count``."""
 
@@ -451,6 +634,16 @@ class ClockOffsetEstimator:
     def samples(self) -> tuple[OffsetSample, ...]:
         """The held samples, oldest first (a copy)."""
         return tuple(self._samples)
+
+    def snapshot(self) -> ClockOffsetSnapshot:
+        """Export detached originals under the existing single-owner discipline.
+
+        This performs no clock read and grants no publication/entry authority.
+        Later record/invalidate calls cannot change the exported snapshot.
+        """
+        return ClockOffsetSnapshot(
+            policy=self._policy, samples=tuple(self._samples), invalidated=self._invalidated
+        )
 
     # -- measuring ---------------------------------------------------------------------------
 
@@ -551,7 +744,7 @@ class ClockOffsetEstimator:
         )
 
     def _allowance_ns(self, elapsed_ns: int) -> int:
-        return WALL_CLOCK_ALLOWANCE_NS + elapsed_ns * self._policy.drift_bound_ppm // PPM_DIVISOR
+        return _offset_allowance_ns(self._policy, elapsed_ns)
 
     # -- answering ---------------------------------------------------------------------------
 
@@ -573,87 +766,9 @@ class ClockOffsetEstimator:
         """
         mono_now = self._clock.monotonic_ns()
         utc_now = self._clock.now_utc_ns()
-        usable: list[OffsetSample] = []
-        causes: set[OffsetReason] = set()
-        for sample in self._samples:
-            cause = self._sample_cause(sample, mono_now, utc_now)
-            if cause is None:
-                usable.append(sample)
-            else:
-                causes.add(cause)
-        if not usable:
-            return self._estimate_without_sample(causes)
-        best = min(usable, key=lambda sample: (sample.rtt_ns, -sample.anchor_mono_ns))
-        return self._estimate_from(best, len(usable), mono_now)
-
-    def _sample_cause(
-        self, sample: OffsetSample, mono_now: int, utc_now: int
-    ) -> OffsetReason | None:
-        age_ns = mono_now - sample.anchor_mono_ns
-        if age_ns < 0:
-            return OffsetReason.CLOCK_STEPPED
-        if age_ns > self._policy.max_sample_age_s * NS_PER_S:
-            return OffsetReason.SAMPLES_STALE
-        skew_ns = (utc_now - sample.anchor_utc_ns) - age_ns
-        if abs(skew_ns) > self._allowance_ns(age_ns):
-            return OffsetReason.CLOCK_STEPPED
-        return None
-
-    def _estimate_without_sample(self, causes: set[OffsetReason]) -> OffsetEstimate:
-        if self._samples:
-            reasons = tuple(sorted(causes, key=list(OffsetReason).index))
-        elif self._invalidated:
-            reasons = (OffsetReason.INVALIDATED,)
-        else:
-            reasons = (OffsetReason.NO_SAMPLE,)
-        return OffsetEstimate(
-            state=ClockOffsetState.NO_TRADE,
-            reasons=reasons,
-            offset_ns=None,
-            uncertainty_ns=None,
-            rtt_ns=None,
-            sample_age_ns=None,
-            samples_usable=0,
-            samples_held=len(self._samples),
-        )
-
-    def _estimate_from(self, best: OffsetSample, usable: int, mono_now: int) -> OffsetEstimate:
-        policy = self._policy
-        age_ns = mono_now - best.anchor_mono_ns
-        uncertainty_ns = best.uncertainty_ns + age_ns * policy.drift_bound_ppm // PPM_DIVISOR
-        alarm_ns = policy.offset_alarm_ms * NS_PER_MS
-        cap_ns = policy.max_uncertainty_ms * NS_PER_MS
-        reasons: list[OffsetReason] = []
-        if abs(best.offset_ns) >= alarm_ns:
-            reasons.append(OffsetReason.OFFSET_ALARM)
-        elif abs(best.offset_ns) + uncertainty_ns >= alarm_ns:
-            # The true offset lies in offset +/- uncertainty: it may be at or above the alarm, and
-            # the measurement cannot exclude it. Fail closed (review finding F1).
-            reasons.append(OffsetReason.OFFSET_UNRESOLVED)
-        elif abs(best.offset_ns) >= int(alarm_ns * policy.degraded_fraction):
-            reasons.append(OffsetReason.OFFSET_NEAR_ALARM)
-        if uncertainty_ns >= cap_ns:
-            reasons.append(OffsetReason.UNCERTAINTY_TOO_LARGE)
-        elif uncertainty_ns >= int(cap_ns * policy.degraded_fraction):
-            reasons.append(OffsetReason.UNCERTAINTY_ELEVATED)
-        if age_ns >= policy.resync_interval_s * NS_PER_S:
-            reasons.append(OffsetReason.RESYNC_OVERDUE)
-        if any(reason in _NO_TRADE_REASONS for reason in reasons):
-            state = ClockOffsetState.NO_TRADE
-        elif reasons:
-            state = ClockOffsetState.DEGRADED
-        else:
-            state = ClockOffsetState.OK
-        return OffsetEstimate(
-            state=state,
-            reasons=tuple(reasons),
-            offset_ns=best.offset_ns,
-            uncertainty_ns=uncertainty_ns,
-            rtt_ns=best.rtt_ns,
-            sample_age_ns=age_ns,
-            samples_usable=usable,
-            samples_held=len(self._samples),
-        )
+        return _project_offset(
+            self._policy, tuple(self._samples), utc_now, mono_now, invalidated=self._invalidated
+        ).estimate
 
     def corrected_utc_ns(self) -> int:
         """Host UTC plus the estimated offset: the best estimate of exchange time now.

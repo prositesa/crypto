@@ -28,7 +28,7 @@ def main():
     frame.update(src="cache/recorder/xv_replay_frames.json",dst="/data/recorder/xv_replay_frames.json")
     check=("import hashlib,json,sys; from pathlib import Path; p=Path(sys.argv[1]); "
            "assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[2]; "
-           "b=json.loads(p.read_bytes()); assert b['schema']==1; "
+           "b=json.loads(p.read_bytes()); assert b['schema']==2; "
            "assert set(b['venues'])=={'binance','bybit','okx','kraken'}; "
            "print('SELFTEST: PASS xv_replay_frames SHA256/JSON')")
     frame["after"]=["/data/recorder/venv/bin/python","-I","-c",check,frame["dst"],frame_sha]

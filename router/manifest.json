@@ -223,7 +223,7 @@
     "/data/recorder/venv/bin/python",
     "-I",
     "-c",
-    "import hashlib,json,sys; from pathlib import Path; p=Path(sys.argv[1]); assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[2]; b=json.loads(p.read_bytes()); assert b['schema']==1; assert set(b['venues'])=={'binance','bybit','okx','kraken'}; print('SELFTEST: PASS xv_replay_frames SHA256/JSON')",
+    "import hashlib,json,sys; from pathlib import Path; p=Path(sys.argv[1]); assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[2]; b=json.loads(p.read_bytes()); assert b['schema']==2; assert set(b['venues'])=={'binance','bybit','okx','kraken'}; print('SELFTEST: PASS xv_replay_frames SHA256/JSON')",
     "/data/recorder/xv_replay_frames.json",
     "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
    ],

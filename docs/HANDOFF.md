@@ -32,7 +32,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
-- REVIEWED COUNTER FIX STAGED, SAME claim: canonical source11fcb86e is exactly one
+- REVIEWED COUNTER FIX DEPLOYED14:42UTC, SAME claim: source11fcb86e is exactly one
   in-place COUNTS reset line from87; no feed/latency/durability changes. Staged under the
   synchronizer's own lock, auto_deploy held FALSE before writes; no staging/watcher race.
   Baseline500c869f/splita4550e2b change source SHA pins only; prior source/scripts/wrappers/
@@ -40,10 +40,18 @@ commit. History stays in git; this file says only what is true now.
   Linux220 run=200PASS/20known behavior skips; dedicated10+13 PASS. Initial sandbox Docker
   pipe refusal retained as INFRA, successful local-permission receipts use distinct labels.
   Candidate report regression2PASS and old-source true negative retained; root read review
-  agrees with independent reviewer. NOT YET DEPLOYED. Next publish reviewed bytes and run
-  source-only safe-backup preflight, sync deploy ONLY xv_tops/xv_replay/xv_split_replay;
-  then actual12hashes/native aftercheck/runtime check, restore auto after successful match.
-  Existing live latency RED remains; this telemetry repair does not fix or waive it.
+  agrees with independent reviewer. Published20 exact objects at sync-state04f9f3d before
+  sync deploy ONLY xv_tops/xv_replay/xv_split_replay. Unrelated helper/start/tape backups
+  4208/4207/8151s were safely beyond1800s. SOURCE+baseline succeeded; first native10s
+  splittool check FAILED and tool alone rolled back; summary retained, full first failure
+  metrics unavailable (synchronizer truncation). Identical check retried with diagnostic
+  capture via deploy: PASS60k=31113+28887, CPU.268/.252core, full-window p99~1.8/1.7ms;
+  terminal one-sample tails16.900/2.062ms retained, coldmax60/74ms retained. Do not invent
+  a cause or relabel firstFAIL; possible tail/start timing remains verification debt.
+  All12 actual remote SHA match, final dry-run empty; native after metadata restored and
+  auto_deploy=TRUE again. Six processes and currentnonzero books verified14:44; next
+  source11f >=600s growth/fullPIDledger, then actual2tenminute counter reports. Current
+  snapshot pass does not waive earlier live RED/24h/60day debt. Canonical files FROZEN.
 
 - R10 D6 COMPLETE narrow current-record golden: literal4015B fixture34ed528f and
   testf1929990 independently root-reviewed;3PASS plus Ruff/format/mypy. Full current
@@ -51,8 +59,18 @@ commit. History stays in git; this file says only what is true now.
   fabricated persisted-context version or D7 claim. Contract fixture identity corrected
   to distinct historical intent IDs disjoint candidate;3-line-only independent review,
   updateda1606dbc39/39PASS6.57s plus statics (gate-contracts-distinct-intents.xml).
-  Earlier receipts remain. D7 context codec is still new-file WIP owned by venues_review;
-  root/agent do not edit its files concurrently. R10/mutations/fullDocker remain incomplete.
+  Earlier receipts remain. D7 pure context codec fc13032f and isolated-child tests5cd1fec1
+  reviewed independently CLOSED;42PASS on exact Windows/Linux bytes, Ruff/format/mypyPASS.
+  Contextv1 binds all6 dependencies, exact prestate/fullVol/ATR/scenario/matrix/policy,
+  untouched guard/ceiling wire and fixed audit coordinates; external hash mandatory,
+  strict canonical decode, no derived-stat rebuild/lateststate/live fetch. Fresh isolated
+  child reconstructs only stored bytes; complete GateAnswer and old-record bytes equal.
+  Legacy seals unchanged; R11 must persist context-to-audit association and original
+  engine release, no minimal-protective/priorreuse claim. D6/D7 are component proofs,
+  R10 NOT accepted. Existing contracttest now venues_review owns genuine approved2account
+  D2 control; router_tests owns NEW test_r10_mutation_controls.py for10 missing direct
+  controls. Cataloguev2 has54 compiled variants=44staticready/10control-needed, NONE RUN.
+  Whole LinuxR10 gate/mutation acceptance and later tasks remain.
 
 - CHECKPOINT 2026-10-19 14:31UTC, SAME session/claim: Linux/router-only clarification
   committed2d220b44 and explicitly pushed to origin/main. Read-only actual remote hashes

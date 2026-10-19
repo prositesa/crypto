@@ -103,19 +103,48 @@ addsD3UTF8; independentASTreviewCLOSED,256LinuxPASS36.58s/667stable/statics4PASS
 Separate3oldfixture repairs reviewed+committed9d281ed9: depthmin(book10s,raw5s),
 independent syntheticSBOXwireLIVEfacts+freshACTIVE (neverretagPAPER), missingdepth
 exactBOTHraw/publiccodes.128LinuxPASS7.61s/667stable/statics3PASS, all7oldfailedIDs
-covered. No gates/limits/numericaloracles weakened. Fullgate2 NOTRUNyet.
+covered. No gates/limits/numericaloracles weakened. Fullgate2 nowGREEN asbelow.
 V6catalog489a5e2958rows/279pins nowhistorical: primaryrubric found2realcontrolgaps
 BEFOREanyrun. FinalTESTonly verify_gates43d65738/contracts8009951d addunmasked
 resealedfuturequalitynow+1 andapproved.576 opposite.8/.80ties/min50/57.6USD.
 Bothfullmodules120LinuxPASS20.80s/667stable, statics2PASS; independentfinalreview
 CLOSED71e33ab9. Tie-only difference publicretainedencodingnormalform, notfinancial
 outputchange. Finalv7catalog99fec7bb SAME58rows/56runnable+2eq/279pins; only2test
-pins/selectorschanged, no prod/localmutationedits. Checkpointfreeze/wholegate2 and
-immutablebundle execution NEXT; NOprepare/baseline/mutantsrun yet. Fourfileignored runner
-1854c7c7/ce6680a6/e0be445d/cb6bc21a independentlyreviewedCLOSED after processgroup
-kill/drain, atomicreceipts, privatepyc andstrictwalkSTOP repairs. Root readsource;
-freezecanonical/fullgateactualimage/bundle before execution. Do not edit ANY
-tracked files/HANDOFF during mutationrun; ignored router evidence may grow.
+pins/selectorschanged, no prod/localmutationedits. Authoritativefullgate2run0002
+GREEN at12337caf:21950PASS/5knownFAIL/115SKIP/3knowncollect perleg; actualb04image,
+no newledger/limitwaiver. R10NOTaccepted: v7actualrun0002 bundle0002d18e4b73 has46
+greenbaselines/54automatickills/2survivors/2equivalents0credit,896canonicalunchanged/
+privatefullinventoryrestored. Rootfirst29e3b7dd8 accepts24; last29peer36fb2a11 accepts
+28behavioral+1publicnormalform only. M93golden stopsatCALCprerequisite,notliteralgolden:
+zero primarycredit independent79b2c74a. Thus53accepted/3unresolved/2eq. Original
+run0001INFRA EACCES /work/.claude beforeanybaseline/mutant kept; actualprobece959
+originalwork/scratchroot0755 vs explicit1777 allwriteUID1000. Reviewedaf9hostONLY
+3tmpfsmodeoptions keepssourceRO/networknone/UID1000; bundle0001unchanged.
+RootfourTESTcontrols e80d37e8/3a20812e/eb3274bb/6566c541: genuine raw5/economic10
+same-depthjudgedpositive isolatesM33V; separatelyproducedhealthySymbol/currentglobal
+NTC isolatesM35GLOBAL (oldglobalcodepropagatedtosymbol); longDecimalexactliteral+
+fulltypedgoldenrecordrebuild forM93. Fourfullmodules233LinuxPASS15.88s/667stable,
+Ruff/format/strictmypy4PASS, independentfinalreviewCLOSED6a240a41. No productionchange.
+Nextcheckpoint/sync,v8finalpins/selectors+ASTreuseproof for53unchangedexecutions,
+newimmutablebaseline/run ONLY3unresolved, finalcurrenttreewholegate beforeR10accept.
+R11productNOTstarted; cache-onlydesign61132b5a/d2d450a9 showsactualmissingguard/H-1/
+atomiccontext-audit-reserve/dispatchedguardcoverage dependencies, notimplementations.
+NoANYtracked/HANDOFF editsduringmutationrun. Fourfileignored runner nowhostaf9,
+commonce66/innere0be/pytestcb6b; processgroupcleanup/strictwalk/privatepyc proofs retained.
+Useradditionalthirdpartybotadvice/Polymarket193k/final2min5m/CPI asksreadscrutinyand
+currentcode comparison; previous179implementationcontinues. Existingcacheuser-advice-
+20261019 holds13foundationaudit1bdf89ad/21dataauditb2d5fac1/26primaryfactcheck664a5efe/
+independent971b2dd6. Puretestedrisk/datafoundations !=liveexecution/Lab/Intel/learning;
+LinuxsealedvaultNOTdone, legacyWindowsbackendleftforLX/P5, noWindowsinstallerneeded.
+Rawrecorderscollectactualtops/tape/OI/funding/liquidations !=completeintegratedfeatures.
+NoPolymarketbinaryadapter/ledger;193knoidentifiedwallet/fill/flow/costproof. Example
+100sharesbothask.49: published.07fee=>gross2-fees3.49860=-1.49860, notbacktest;
+q.98loss.98 erases49grosswins. Current5mexampleChainlink60sTWAPnotBinancecandle.
+CPI14Oct08:30Eastern12:30UTCcalendarverified; 'tomorrow' stale19Oct, exactotherprices/
+IV/OIessayunverified. One48heventcannotproveCPIirrelevant.20%fee/expectedprofit,
+70%APIutilization,10MUSD24hvolume areunadoptedproposals; correctedinitialshorthand
+audit inSAMEfiles, originalbyteshistory, nevernewuserthresholds. NoRL/lib/data
+subscription/Polymarketexecution/DeFi/transfer/training/livepermissionfromreview.
 Native readonly real17.2 callbackmodel aarch64 PASS13781messages x3 each4/16/64/256KiB,
 p99 .356/1.291/5.085/19.979ms,256KiB due-task20.073ms/queue1270. Only model, not real
 livechunks orcausalproof; actualstdlibTLSreadloop may aggregate beyond256KiB.
@@ -131,8 +160,9 @@ ea0c3a8a. Fullpath SHADOWharness260b73e9/tests67862f9c/helpera44b321e FROZEN;
 10LinuxfunctionalPASS2.698s receipt022ace25 afteroriginal9PASS/1unsuitablebytecode
 proofFAIL retained; fixedASTcomparisononly. Reusesexactacceptedreplay500c logic,
 observedSink+terminalconservation; outerCPUincludesreadback/tempcleanup, original
-innerCPUretained, original .7/20/120/120.05 intact. Root mustreadreviewbeforepacedrun.
-No10s/120s/native/staging/deploy. AutoTRUE/canonical11f frozen; holdsharedlock+auto
+innerCPUretained, original .7/20/120/120.05 intact. Rootfullreadno localpipelineblocker;
+newLOCALpaced2armsupervisor c87bc46c/readiness SOURCEONLY notprepared/executed;
+rootmustreadall488linesbefore120s. No10s/120s/native/staging/deploy. AutoTRUE/canonical11f frozen; holdsharedlock+auto
 beforestage. R11cache-onlydesign resumed, R11productNOTSTARTEDuntilR10acceptance.
 EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
 and docs/HANDOFF.md. /data ext4 NVMe755GB available; on-disk reserve count unverified.

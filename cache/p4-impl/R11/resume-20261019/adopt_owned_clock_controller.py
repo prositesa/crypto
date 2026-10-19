@@ -20,6 +20,8 @@ review = (HERE / args.review).resolve(strict=True)
 assert review.parent == HERE and review.suffix == ".json" and not review.is_symlink()
 assert hashlib.sha256(review.read_bytes()).hexdigest() == args.sha256
 api = json.loads(api_bytes)
+assert hashlib.sha256((HERE / "owned-clock-controller-test-plan.json").read_bytes()).hexdigest() == "178aa777ab2268c9150948cb1c8a9af7e2357e6dad85070752b8b79ef255ff3c"
+assert hashlib.sha256((HERE / "owned-clock-controller-test-plan.md").read_bytes()).hexdigest() == "352f8e04e5b6bab461b7ac606829ad67991c1910fbfa249853994fd9a550e609"
 for name, pin in api["source_pins"].items():
     value = (ROOT / name).read_bytes()
     assert (hashlib.sha256(value).hexdigest(), len(value)) == (pin["sha256"], pin["bytes"]), name
@@ -53,6 +55,7 @@ result = {
     "utc": datetime.now(UTC).isoformat(), "claim_commit": head,
     "api_sha256": hashlib.sha256(api_bytes).hexdigest(), "independent_review": {"path": args.review, "sha256": args.sha256},
     "verified_pins": len(api["source_pins"]), "saved_baselines": saved, "canonical_count": len(paths), "clock_functions_frozen": 69,
+    "root_full_test_plan_read": "178aa777/352f8e04 allOC01-15; exactnewpath is claimed test_owned_clock_source.py, superseding only tentativeplan name",
     "source_owner": "/root/router_tests: memory_store.py +NEW clock_source.py ONLY",
     "test_owner": "/root/recorder_review: NEW test_owned_clock_source.py +explicit8constructor/config-helper migrations in oldmemory/cashmemory/capture ONLY",
     "semantics": "STRICT WHOLErootcandidateCAS/no rebase/retry; onlyinvalidation boundedLATESTroot shell/nondroppable; allactualsource/copy/projection/returngraphworkofflock; requiredfixedconfig/originalfull7policyfields/nativechecks BEFOREreconstruction; no imported external estimator/sample/history.",

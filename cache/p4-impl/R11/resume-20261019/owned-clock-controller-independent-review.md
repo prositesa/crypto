@@ -1,0 +1,17 @@
+# Independent owned-clock controller API review
+
+Closed without a design blocker for the internal prerequisite at 2026-10-19T23:45:10.574611+00:00. Reviewed the complete JSON `daacf6c6` and Markdown `0ed320d5`; all 23 pinned files still match exact bytes and hashes. This is design clearance only, before implementation or runtime proof.
+
+The chosen whole-root CAS is coherent. Capture the actual private root before any source/clock callbacks, measure outside locks, prepare all candidate/return graphs, then install only if that same pointer remains current. Every competing book/audit/clock publication makes the candidate stale. Carry `base.clock` through the financial `_prepare` root; only two current `_Root` construction sites exist. A clock-only race may return financial `Stale` with an unchanged public admission stamp, which must never be treated as success.
+
+Invalidation needs the separate latest-root path: prebuild its strict empty invalidated child and detached result, then use latest financial references in one bounded native root shell under the publication lock. It must not lose to an unrelated book update or allocate/copy external graphs inside the lock. Repeated equal invalidations need fresh identity. Failure before the swap raises and preserves genuine concurrent changes; it does not establish successful invalidation.
+
+The most important implementation trap is original policy validation. Before any `model_dump`, reconstruction or `ClockOffsetSnapshot` construction, require exactly the seven declared original fields and exact native scalar types. The old snapshot constructor can refill an omitted default. Apply the strict owned check to config and public inspection construction without changing old clock functions. Legitimate default-created policies remain valid without requiring every field in `fields_set`.
+
+Private root/prober policies, caller config and every public capture/installed sample/installed view/invalidation view must have separate nested graphs. Only the configured private source may produce a candidate; public samples/snapshots cannot be submitted back. Prepare all fallible copies before publication and preserve any real reentrant invalidation or commit on failure/cancellation. Returned estimates/install results describe a historical capture or swap, not a fresh health lease.
+
+The exact eight constructor calls independently match the proposal: six in `test_memory_store.py`, one in `test_cash_memory.py`, and one in `test_memory_publication_capture.py`; no production call exists. Supply explicit config even in the unsupported durable-negative case, preserving its intended `InvalidCommit`. Keep all financial expectations, nondurable/empty-book behavior, duplicate ordering and safety-reduction source independence. These paths can still lose an ordinary root CAS race.
+
+Source/test review must prove the existing 69 clock functions and financial final CAS unchanged, actual root/book/audit/receipt retention in races, strict original-policy/default controls and all outward alias/failure paths. The existing external estimator writers in ClockSync/Hub/adapter/admin are still later integration work. This proposal grants no source authentication, complete temporal certificate, ENTRY authority or full R11 acceptance.
+
+No source/test/docs/memory edits, product imports, tests, Docker, Git, sync, router or network operations were performed. Only this cache review pair was written.

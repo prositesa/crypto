@@ -119,9 +119,16 @@
               "sha256": "261a9e54396edc9f84fdaaa2d246f98abf30b94b946890bd258a9d4853608ccf",
               "kind": "test_source_read_not_rerun",
               "note": "Missing mandatory role gives no decision."
+            },
+            {
+              "path": "src/trader_domain/brain_ensemble.py",
+              "line": 1322,
+              "sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8",
+              "kind": "implementation",
+              "note": "Outcome votes contain only quorum.sides and quorum.risks; PORTFOLIO answer is not retained here."
             }
           ],
-          "remaining": "Pure votes retained; end-to-end runtime/display not complete."
+          "remaining": "Only BULL/BEAR-side and RISK votes are retained in DiscussionOutcome; PORTFOLIO is omitted. Pure quorum permits only one side advisor. Full four-role dissent use/display is not implemented."
         },
         {
           "component": "Required missing-data veto",
@@ -186,8 +193,8 @@
         "179"
       ],
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
-      "conflict_and_resolution": "Raw AI confidence remains recorded-never-sized. Measurable means evidence/horizon/calibration, not raw confidence risk authority. Advisory Risk cannot override deterministic Risk.",
-      "missing_acceptance": "Real decision pipeline must reject unsupported required evidence, retain alternative and dissent and distinguish calibrated from raw confidence; urgent protection stays available.",
+      "conflict_and_resolution": "Raw AI confidence remains recorded-never-sized. Measurable means evidence/horizon/calibration, not raw confidence risk authority. Advisory Risk cannot override deterministic Risk. Existing C22 quorum is FINAL+RISK+one BULL/BEAR and omits PORTFOLIO from outcome votes; the new dissent/adversarial requirements require an explicit phase-plan amendment, not a claim that old permissive quorum already satisfies them.",
+      "missing_acceptance": "Real pipeline must reject unsupported required evidence, retain an alternative and all material Bull/Bear/Risk/Portfolio dissent (including Portfolio currently omitted), use calibrated versus raw confidence honestly, and keep urgent protection available.",
       "checks_rerun": false,
       "specification_references": [
         {
@@ -1783,7 +1790,7 @@
         "164"
       ],
       "duplicate_scope": "Overlapping subrequirements/shared mechanisms only; unique obligations retained.",
-      "conflict_and_resolution": "Advisory Risk relief never relieves independent deterministic Risk veto. Review may tighten entry, not block urgent protection.",
+      "conflict_and_resolution": "Advisory Risk relief never relieves independent deterministic Risk veto. Review may tighten entry, not block urgent protection. Existing one-side C22 fallback can proceed without Bear. The new mandatory counterargument requirement is stronger; implement a validated adversarial review requirement rather than silently retaining that fallback as complete.",
       "missing_acceptance": "Applicable risk-increasing entry requires real Bear attack or explicit NO_TRADE/validated clip; retain dissent and preserve emergency protection when analytics are absent.",
       "checks_rerun": false,
       "specification_references": [

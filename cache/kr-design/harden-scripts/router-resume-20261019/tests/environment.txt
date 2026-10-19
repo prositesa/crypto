@@ -1,0 +1,21 @@
+2026-10-19 router predeployment Linux test environment
+
+Initial `docker image inspect` (default and escalated) exited 1:
+failed to connect to dockerDesktopLinuxEngine named pipe: system cannot find the file specified.
+
+Docker Desktop was already installed at:
+C:\Program Files\Docker\Docker\Docker Desktop.exe
+Started existing Docker Desktop using Start-Process -FilePath <path> -WindowStyle Hidden.
+No download or update was performed.
+`docker desktop status` then reported starting and finally running.
+`docker version --format '{{.Server.Version}}'` reported server 29.8.2.
+Pinned image inspect succeeded, local image ID and RepoDigest both identify:
+sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170
+
+Execution:
+C:/Python314/python.exe -I .cache/kr-design/harden-scripts/router-resume-20261019/tests/run_router_predeploy_tests.py
+The saved runner records each exact Docker argv in *-command.json and results.json.
+Each suite has a read-only /src host mount, copies into /tmp tmpfs, and uses /data tmpfs.
+START_SCRIPT_TEST=1 is set, enabling start/restart behavior tests skipped by docker_unittest.py.
+Containers use --network none and --pull=never with the existing pinned image.
+No source changes, router commands, package installs, or mutation tests were run by this agent.

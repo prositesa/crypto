@@ -1,0 +1,165 @@
+test_403_again_and_again_stops_bybit_after_three_bans (tests.test_bybit.Answers.test_403_again_and_again_stops_bybit_after_three_bans) ... ok
+test_403_during_the_data_walk_stops_without_flooding (tests.test_bybit.Answers.test_403_during_the_data_walk_stops_without_flooding) ... ok
+test_403_pauses_every_bybit_request_15_minutes_then_goes_on (tests.test_bybit.Answers.test_403_pauses_every_bybit_request_15_minutes_then_goes_on) ... ok
+test_429_5xx_timeouts_and_rate_codes_back_off_and_retry (tests.test_bybit.Answers.test_429_5xx_timeouts_and_rate_codes_back_off_and_retry) ... ok
+test_a_row_of_the_wrong_shape_is_refused_and_nothing_written (tests.test_bybit.Answers.test_a_row_of_the_wrong_shape_is_refused_and_nothing_written) ... ok
+test_error_code_fails_that_file_only_and_the_next_run_completes_it (tests.test_bybit.Answers.test_error_code_fails_that_file_only_and_the_next_run_completes_it) ... ok
+test_gzip_answers_are_decoded (tests.test_bybit.Answers.test_gzip_answers_are_decoded) ... ok
+test_fetch_without_manifests_needs_the_universe (tests.test_bybit.FailedRefresh.test_fetch_without_manifests_needs_the_universe) ... ok
+test_sync_works_from_the_last_manifests_when_the_universe_cannot_be_read (tests.test_bybit.FailedRefresh.test_sync_works_from_the_last_manifests_when_the_universe_cannot_be_read) ... ok
+test_a_recorded_file_whose_window_grew_is_fetched_again_not_adopted (tests.test_bybit.Fetch.test_a_recorded_file_whose_window_grew_is_fetched_again_not_adopted) ... ok
+test_daily_files_left_beside_a_sealed_month_are_swept (tests.test_bybit.Fetch.test_daily_files_left_beside_a_sealed_month_are_swept) ... ok
+test_fetch_writes_complete_ascending_files_and_marks_the_venue_complete (tests.test_bybit.Fetch.test_fetch_writes_complete_ascending_files_and_marks_the_venue_complete) ... ok
+test_funding_paged_backwards_for_an_hourly_contract (tests.test_bybit.Fetch.test_funding_paged_backwards_for_an_hourly_contract) ... ok
+test_kline_pages_are_windows_of_1000_minutes_fetched_after_the_manifest (tests.test_bybit.Fetch.test_kline_pages_are_windows_of_1000_minutes_fetched_after_the_manifest) ... ok
+test_new_month_is_sealed_from_daily_files_and_rest_for_the_missing_day (tests.test_bybit.Fetch.test_new_month_is_sealed_from_daily_files_and_rest_for_the_missing_day) ... ok
+test_second_fetch_makes_no_request (tests.test_bybit.Fetch.test_second_fetch_makes_no_request) ... ok
+test_sync_next_day_fetches_only_the_new_day_of_live_symbols (tests.test_bybit.Fetch.test_sync_next_day_fetches_only_the_new_day_of_live_symbols) ... ok
+test_a_damaged_file_is_fetched_again (tests.test_bybit.Resume.test_a_damaged_file_is_fetched_again) ... ok
+test_lost_ledger_files_are_adopted_without_requests (tests.test_bybit.Resume.test_lost_ledger_files_are_adopted_without_requests) ... ok
+test_manifest_that_does_not_match_its_summary_is_built_again (tests.test_bybit.Resume.test_manifest_that_does_not_match_its_summary_is_built_again) ... ok
+test_torn_ledger_tail_is_cut_and_the_file_adopted (tests.test_bybit.Resume.test_torn_ledger_tail_is_cut_and_the_file_adopted) ... ok
+test_list_writes_manifests_with_matching_summaries_and_no_data (tests.test_bybit.UniverseAndPlan.test_list_writes_manifests_with_matching_summaries_and_no_data) ... ok
+test_plan_months_then_days_delisted_stop_at_delivery_delisted_first (tests.test_bybit.UniverseAndPlan.test_plan_months_then_days_delisted_stop_at_delivery_delisted_first) ... ok
+test_universe_keeps_usdt_perpetuals_live_and_delisted (tests.test_bybit.UniverseAndPlan.test_universe_keeps_usdt_perpetuals_live_and_delisted) ... ok
+test_a_second_instance_starts_nothing (tests.test_core.CommandLine.test_a_second_instance_starts_nothing) ... ok
+test_a_second_loop_starts_nothing (tests.test_core.CommandLine.test_a_second_loop_starts_nothing) ... ok
+test_fetch_both_venues_logs_to_root_and_marks_both_complete (tests.test_core.CommandLine.test_fetch_both_venues_logs_to_root_and_marks_both_complete) ... ok
+test_list_prints_the_totals (tests.test_core.CommandLine.test_list_prints_the_totals) ... ok
+test_one_venue_failing_does_not_stop_the_other (tests.test_core.CommandLine.test_one_venue_failing_does_not_stop_the_other) ... ok
+test_root_comes_from_the_environment (tests.test_core.CommandLine.test_root_comes_from_the_environment) ... ok
+test_sync_runs_both_venues (tests.test_core.CommandLine.test_sync_runs_both_venues) ... ok
+test_sync_without_venues_enabled_touches_okx_only (tests.test_core.CommandLine.test_sync_without_venues_enabled_touches_okx_only) ... ok
+test_usage (tests.test_core.CommandLine.test_usage) ... ok
+test_ledger_last_row_wins_and_compaction_drops_rows_of_missing_files (tests.test_core.Files.test_ledger_last_row_wins_and_compaction_drops_rows_of_missing_files) ... ok
+test_unit_read_check_rejects_rows_outside_or_out_of_order (tests.test_core.Files.test_unit_read_check_rejects_rows_outside_or_out_of_order) ... ok
+test_write_atomic_leaves_no_tmp (tests.test_core.Files.test_write_atomic_leaves_no_tmp) ... ok
+test_a_folder_or_file_linked_outside_root_is_refused (tests.test_core.Keys.test_a_folder_or_file_linked_outside_root_is_refused) ... ok
+test_a_manifest_row_with_a_bad_key_is_skipped_not_written (tests.test_core.Keys.test_a_manifest_row_with_a_bad_key_is_skipped_not_written) ... ok
+test_keys_of_another_shape_are_refused (tests.test_core.Keys.test_keys_of_another_shape_are_refused) ... ok
+test_loop_survives_a_failed_night (tests.test_core.Loop.test_loop_survives_a_failed_night) ... ok
+test_next_sync_is_16_utc (tests.test_core.Loop.test_next_sync_is_16_utc) ... ok
+test_summary_holds_rows_and_sha256 (tests.test_core.ManifestSummary.test_summary_holds_rows_and_sha256) ... ok
+test_byte_cap (tests.test_core.Pacing.test_byte_cap) ... ok
+test_default_pace_is_far_below_the_documented_limits (tests.test_core.Pacing.test_default_pace_is_far_below_the_documented_limits) ... ok
+test_pacer_spacing_ban_and_block (tests.test_core.Pacing.test_pacer_spacing_ban_and_block) ... ok
+test_empty_when_the_life_ends_before_it_starts (tests.test_core.Planning.test_empty_when_the_life_ends_before_it_starts) ... ok
+test_monthly_only_dataset_keeps_no_current_month (tests.test_core.Planning.test_monthly_only_dataset_keeps_no_current_month) ... ok
+test_months_then_days_and_nothing_past_today (tests.test_core.Planning.test_months_then_days_and_nothing_past_today) ... ok
+test_utc8_days (tests.test_core.Planning.test_utc8_days) ... ok
+test_delisted_files_end_at_the_cut (tests.test_kraken.Fetch.test_delisted_files_end_at_the_cut) ... ok
+test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete (tests.test_kraken.Fetch.test_fetch_writes_complete_files_in_ms_and_marks_kraken_complete) ... ok
+test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests (tests.test_kraken.Fetch.test_funding_costs_one_call_per_symbol_and_requests_follow_the_manifests) ... ok
+test_live_symbols_first_then_delisted_ones (tests.test_kraken.Fetch.test_live_symbols_first_then_delisted_ones) ... ok
+test_lost_ledger_files_are_adopted_without_requests (tests.test_kraken.Fetch.test_lost_ledger_files_are_adopted_without_requests) ... ok
+test_new_month_is_sealed_from_daily_files (tests.test_kraken.Fetch.test_new_month_is_sealed_from_daily_files) ... ok
+test_second_fetch_makes_no_request (tests.test_kraken.Fetch.test_second_fetch_makes_no_request) ... ok
+test_sync_next_day_fetches_only_the_new_day (tests.test_kraken.Fetch.test_sync_next_day_fetches_only_the_new_day) ... ok
+test_command_line_takes_kraken (tests.test_kraken.Governance.test_command_line_takes_kraken) ... ok
+test_constants (tests.test_kraken.Governance.test_constants) ... ok
+test_fetch_of_three_venues_marks_all_three_complete (tests.test_kraken.Governance.test_fetch_of_three_venues_marks_all_three_complete) ... ok
+test_kraken_failing_does_not_stop_the_others (tests.test_kraken.Governance.test_kraken_failing_does_not_stop_the_others) ... ok
+test_pace_comes_from_the_environment (tests.test_kraken.Governance.test_pace_comes_from_the_environment) ... ok
+test_safe_path_takes_kraken_keys_and_refuses_the_rest (tests.test_kraken.Governance.test_safe_path_takes_kraken_keys_and_refuses_the_rest) ... ok
+test_sync_touches_kraken_only_when_enabled (tests.test_kraken.Governance.test_sync_touches_kraken_only_when_enabled) ... ok
+test_venues_enabled_governs_kraken (tests.test_kraken.Governance.test_venues_enabled_governs_kraken) ... ok
+test_funding_is_read_first_in_each_stage (tests.test_kraken.Order.test_funding_is_read_first_in_each_stage)
+Kraken serves about one year of funding (U-KR-14): each stage starts with it. ... ok
+test_an_empty_candle_page_with_more_steps_from_forward (tests.test_kraken.Paging.test_an_empty_candle_page_with_more_steps_from_forward)
+A page with no candle but more_candles true (a window before the data) does not end the walk. ... ok
+test_an_empty_window_with_more_steps_since_forward (tests.test_kraken.Paging.test_an_empty_window_with_more_steps_since_forward) ... ok
+test_analytics_pages_of_2000_buckets (tests.test_kraken.Paging.test_analytics_pages_of_2000_buckets) ... ok
+test_klines_follow_more_candles (tests.test_kraken.Paging.test_klines_follow_more_candles) ... ok
+test_a_pid_that_cannot_be_written_is_logged_and_the_work_goes_on (tests.test_kraken.PidLines.test_a_pid_that_cannot_be_written_is_logged_and_the_work_goes_on) ... ok
+test_a_refused_second_instance_leaves_the_holders_pid (tests.test_kraken.PidLines.test_a_refused_second_instance_leaves_the_holders_pid) ... ok
+test_fetch_and_sync_write_their_pid_after_taking_the_lock (tests.test_kraken.PidLines.test_fetch_and_sync_write_their_pid_after_taking_the_lock) ... ok
+test_the_loop_writes_its_pid_into_the_loop_lock (tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_loop_lock) ... ok
+test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs (tests.test_kraken.PidLines.test_the_loop_writes_its_pid_into_the_work_lock_while_it_syncs) ... ok
+test_top_40 (tests.test_kraken.Pins.test_top_40) ... ok
+test_dataset_scopes (tests.test_kraken.Plan.test_dataset_scopes) ... ok
+test_start_days_of_an_old_symbol (tests.test_kraken.Plan.test_start_days_of_an_old_symbol) ... ok
+test_a_failing_statvfs_does_not_stop_the_archive (tests.test_kraken.Reserve.test_a_failing_statvfs_does_not_stop_the_archive) ... ok
+test_above_the_reserve_plus_60_gb_there_is_no_daily_error (tests.test_kraken.Reserve.test_above_the_reserve_plus_60_gb_there_is_no_daily_error) ... ok
+test_after_the_pause_the_next_run_completes (tests.test_kraken.Reserve.test_after_the_pause_the_next_run_completes) ... ok
+test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left (tests.test_kraken.Reserve.test_below_the_reserve_no_data_file_is_written_and_one_gap_row_is_left) ... ok
+test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left (tests.test_kraken.Reserve.test_below_the_reserve_plus_60_gb_an_error_once_a_day_gives_the_days_left) ... ok
+test_free_space_is_what_an_unprivileged_writer_may_use (tests.test_kraken.Reserve.test_free_space_is_what_an_unprivileged_writer_may_use) ... ok
+test_it_resumes_by_itself_only_above_10_percent_plus_30_gb (tests.test_kraken.Reserve.test_it_resumes_by_itself_only_above_10_percent_plus_30_gb) ... ok
+test_okx_files_are_guarded_too (tests.test_kraken.Reserve.test_okx_files_are_guarded_too) ... ok
+test_the_error_is_logged_once_an_hour_while_paused (tests.test_kraken.Reserve.test_the_error_is_logged_once_an_hour_while_paused) ... ok
+test_the_real_guard_reads_statvfs (tests.test_kraken.Reserve.test_the_real_guard_reads_statvfs) ... ok
+test_a_clean_run_writes_no_cap (tests.test_kraken.RpsCap.test_a_clean_run_writes_no_cap) ... ok
+test_a_refusal_in_the_first_universe_step_survives_the_first_plan (tests.test_kraken.RpsCap.test_a_refusal_in_the_first_universe_step_survives_the_first_plan) ... ok
+test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day (tests.test_kraken.RpsCap.test_a_refusal_writes_the_cap_and_keeps_the_first_sync_day) ... ok
+test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2 (tests.test_kraken.RpsCap.test_every_later_run_is_capped_at_1_even_when_the_environment_asks_for_2) ... ok
+test_a_broken_part_fails_its_check_and_the_selftest (tests.test_kraken.SelfTest.test_a_broken_part_fails_its_check_and_the_selftest) ... ok
+test_a_network_attempt_fails_the_selftest (tests.test_kraken.SelfTest.test_a_network_attempt_fails_the_selftest) ... ok
+test_in_process_it_takes_no_lock_and_restores_what_it_swapped (tests.test_kraken.SelfTest.test_in_process_it_takes_no_lock_and_restores_what_it_swapped) ... ok
+test_the_command_passes_offline_and_writes_nothing_under_root (tests.test_kraken.SelfTest.test_the_command_passes_offline_and_writes_nothing_under_root) ... ok
+test_a_bad_unit_fails_alone_and_the_next_run_completes_it (tests.test_kraken.Shapes.test_a_bad_unit_fails_alone_and_the_next_run_completes_it) ... ok
+test_an_invalid_symbol_for_funding_is_nodata (tests.test_kraken.Shapes.test_an_invalid_symbol_for_funding_is_nodata) ... ok
+test_the_error_shapes (tests.test_kraken.Shapes.test_the_error_shapes) ... ok
+test_the_three_answer_shapes_as_captured (tests.test_kraken.Shapes.test_the_three_answer_shapes_as_captured) ... ok
+test_time_units_are_checked (tests.test_kraken.Shapes.test_time_units_are_checked) ... ok
+test_kraken_in_venues_enabled_is_fetched (tests.test_kraken.StartScript.test_kraken_in_venues_enabled_is_fetched) ... ok
+test_the_start_script_admits_kraken (tests.test_kraken.StartScript.test_the_start_script_admits_kraken) ... ok
+test_5xx_timeouts_and_unreadable_answers_back_off_without_a_strike (tests.test_kraken.Strikes.test_5xx_timeouts_and_unreadable_answers_back_off_without_a_strike) ... ok
+test_a_429_with_a_1015_page_is_a_strike_with_no_backoff_retry (tests.test_kraken.Strikes.test_a_429_with_a_1015_page_is_a_strike_with_no_backoff_retry)
+The plan's case: a fake 429 whose body is Cloudflare's 1015 HTML page. The first pauses Kraken ... ok
+test_a_good_answer_between_refusals_resets_the_strikes (tests.test_kraken.Strikes.test_a_good_answer_between_refusals_resets_the_strikes) ... ok
+test_every_kind_of_refusal_is_a_strike (tests.test_kraken.Strikes.test_every_kind_of_refusal_is_a_strike) ... ok
+test_one_refusal_pauses_kraken_ten_minutes_then_it_goes_on (tests.test_kraken.Strikes.test_one_refusal_pauses_kraken_ten_minutes_then_it_goes_on) ... ok
+test_pace_is_one_request_a_second (tests.test_kraken.Strikes.test_pace_is_one_request_a_second)
+kr-design RC-KR2 and U-KR-12: 1 request/s; the lead raises VENUES_KRAKEN_RPS to 2 after a clean 24 h. ... ok
+test_two_refusals_during_the_data_walk_stop_without_flooding (tests.test_kraken.Strikes.test_two_refusals_during_the_data_walk_stop_without_flooding) ... ok
+test_two_refusals_in_a_row_stop_kraken_until_the_next_run (tests.test_kraken.Strikes.test_two_refusals_in_a_row_stop_kraken_until_the_next_run) ... ok
+test_a_fetch_has_no_budget (tests.test_kraken.SyncBudget.test_a_fetch_has_no_budget) ... ok
+test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest (tests.test_kraken.SyncBudget.test_a_sync_takes_no_new_file_after_its_budget_and_the_next_sync_takes_the_rest) ... ok
+test_the_budget_covers_okx_files_and_bybit_too (tests.test_kraken.SyncBudget.test_the_budget_covers_okx_files_and_bybit_too) ... ok
+test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists (tests.test_kraken.Universe.test_a_failed_ticker_read_keeps_the_top_set_only_when_one_exists) ... ok
+test_live_and_expired_pf_with_snapshots_categories_cuts_and_state (tests.test_kraken.Universe.test_live_and_expired_pf_with_snapshots_categories_cuts_and_state) ... ok
+test_the_cut_probe_reads_daily_then_minute_candles_once (tests.test_kraken.Universe.test_the_cut_probe_reads_daily_then_minute_candles_once) ... ok
+test_the_top_set_is_sticky_and_grows (tests.test_kraken.Universe.test_the_top_set_is_sticky_and_grows) ... ok
+test_sync_works_from_the_last_manifest_when_a_listing_or_the_instruments_fail (tests.test_okx.FailedListing.test_sync_works_from_the_last_manifest_when_a_listing_or_the_instruments_fail) ... ok
+test_fetch_keeps_the_zips_as_published_and_verified (tests.test_okx.Fetch.test_fetch_keeps_the_zips_as_published_and_verified) ... ok
+test_funding_gap_is_patched_with_monthly_family_files_once (tests.test_okx.Fetch.test_funding_gap_is_patched_with_monthly_family_files_once) ... ok
+test_listing_uses_utc8_windows_of_at_most_10_days_over_the_whole_archive (tests.test_okx.Fetch.test_listing_uses_utc8_windows_of_at_most_10_days_over_the_whole_archive) ... ok
+test_open_interest_daily_and_hourly_files (tests.test_okx.Fetch.test_open_interest_daily_and_hourly_files) ... ok
+test_second_fetch_makes_no_request (tests.test_okx.Fetch.test_second_fetch_makes_no_request) ... ok
+test_an_instrument_that_vanishes_is_kept_as_gone_and_51001_is_recorded_as_no_data (tests.test_okx.Sync.test_an_instrument_that_vanishes_is_kept_as_gone_and_51001_is_recorded_as_no_data) ... ok
+test_hourly_open_interest_older_than_okx_keeps_is_not_asked (tests.test_okx.Sync.test_hourly_open_interest_older_than_okx_keeps_is_not_asked) ... ok
+test_monthly_etag_check_fetches_a_republished_file_again (tests.test_okx.Sync.test_monthly_etag_check_fetches_a_republished_file_again) ... ok
+test_sync_lists_only_recent_days_and_fetches_the_new_ones (tests.test_okx.Sync.test_sync_lists_only_recent_days_and_fetches_the_new_ones) ... ok
+test_a_listed_file_that_is_gone_is_reported_and_asked_again (tests.test_okx.Verification.test_a_listed_file_that_is_gone_is_reported_and_asked_again) ... ok
+test_listing_entries_off_the_okx_archive_are_refused (tests.test_okx.Verification.test_listing_entries_off_the_okx_archive_are_refused) ... ok
+test_md5_mismatch_is_not_kept_and_the_next_run_gets_it (tests.test_okx.Verification.test_md5_mismatch_is_not_kept_and_the_next_run_gets_it) ... ok
+test_without_checksum_headers_size_and_zip_parse_check_decide (tests.test_okx.Verification.test_without_checksum_headers_size_and_zip_parse_check_decide) ... ok
+test_a_failed_start_puts_back_this_deploys_sync_prev_files_and_starts_the_old_ones (tests.test_restart_venues.RestartVenues.test_a_failed_start_puts_back_this_deploys_sync_prev_files_and_starts_the_old_ones) ... ok
+test_a_holder_that_is_not_venues_py_is_refused_and_left_alone (tests.test_restart_venues.RestartVenues.test_a_holder_that_is_not_venues_py_is_refused_and_left_alone) ... ok
+/usr/local/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_a_holder_without_a_pid_line_is_found_through_proc (tests.test_restart_venues.RestartVenues.test_a_holder_without_a_pid_line_is_found_through_proc) ... ok
+test_a_lock_whose_pid_line_is_not_its_holder_is_refused_and_nothing_is_stopped (tests.test_restart_venues.RestartVenues.test_a_lock_whose_pid_line_is_not_its_holder_is_refused_and_nothing_is_stopped) ... ok
+test_a_process_that_ignores_sigterm_ends_the_restart_with_nothing_started (tests.test_restart_venues.RestartVenues.test_a_process_that_ignores_sigterm_ends_the_restart_with_nothing_started) ... ok
+test_a_start_without_the_fetch_line_naming_kraken_fails (tests.test_restart_venues.RestartVenues.test_a_start_without_the_fetch_line_naming_kraken_fails) ... ok
+test_already_running_counts_as_a_failure (tests.test_restart_venues.RestartVenues.test_already_running_counts_as_a_failure) ... ok
+test_an_old_sync_prev_from_an_earlier_deploy_is_kept (tests.test_restart_venues.RestartVenues.test_an_old_sync_prev_from_an_earlier_deploy_is_kept) ... ok
+test_the_loop_and_the_fetch_are_stopped_by_their_locks_and_started_again_with_kraken (tests.test_restart_venues.RestartVenues.test_the_loop_and_the_fetch_are_stopped_by_their_locks_and_started_again_with_kraken) ... ok
+test_with_every_venue_complete_only_the_loop_line_is_needed (tests.test_restart_venues.RestartVenues.test_with_every_venue_complete_only_the_loop_line_is_needed) ... ok
+test_with_nothing_running_it_only_starts (tests.test_restart_venues.RestartVenues.test_with_nothing_running_it_only_starts) ... ok
+test_lf_endings_no_pgrep_no_delete_no_kill_9 (tests.test_restart_venues.ScriptText.test_lf_endings_no_pgrep_no_delete_no_kill_9) ... ok
+test_sh_n (tests.test_restart_venues.ScriptText.test_sh_n) ... ok
+test_no_pgrep_and_lf_endings (tests.test_start_venues.ShellSyntax.test_no_pgrep_and_lf_endings) ... ok
+test_sh_n (tests.test_start_venues.ShellSyntax.test_sh_n) ... ok
+test_a_missing_app_starts_nothing (tests.test_start_venues.StartVenues.test_a_missing_app_starts_nothing) ... ok
+test_first_start_fetches_both_venues_and_starts_the_loop_then_a_second_start_starts_nothing (tests.test_start_venues.StartVenues.test_first_start_fetches_both_venues_and_starts_the_loop_then_a_second_start_starts_nothing) ... ok
+test_only_the_venue_without_complete_is_fetched (tests.test_start_venues.StartVenues.test_only_the_venue_without_complete_is_fetched) ... ok
+test_venues_enabled_with_crlf_and_unknown_names (tests.test_start_venues.StartVenues.test_venues_enabled_with_crlf_and_unknown_names) ... ok
+test_with_both_complete_only_the_loop_starts (tests.test_start_venues.StartVenues.test_with_both_complete_only_the_loop_starts) ... ok
+test_without_venues_enabled_only_okx_is_fetched (tests.test_start_venues.StartVenues.test_without_venues_enabled_only_okx_is_fetched) ... ok
+
+----------------------------------------------------------------------
+Ran 153 tests in 53.681s
+
+OK

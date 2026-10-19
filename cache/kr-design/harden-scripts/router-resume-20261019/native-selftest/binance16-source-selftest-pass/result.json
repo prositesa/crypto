@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "seconds": 10,
+  "aggregate_rate": 6000,
+  "aggregate_required": 60000,
+  "epoch_ns": 220365178913405,
+  "deadline_ns": 220375178913405,
+  "clock": "shared host perf_counter_ns",
+  "ready": {
+    "kraken-btc-eth": {
+      "kind": "ready",
+      "worker": "kraken-btc-eth",
+      "pid": 14373,
+      "frames_required": 31113,
+      "index_sha256": "3783f4fa1cd9eae289360d0a1c09104cec9412fcab5e2374ac402595c8c3e845"
+    },
+    "kraken-other": {
+      "kind": "ready",
+      "worker": "kraken-other",
+      "pid": 14374,
+      "frames_required": 28887,
+      "index_sha256": "d972714978f821afc25a069b814286e1dba734e59f801b927a22ea2793514712"
+    }
+  },
+  "workers": {
+    "kraken-btc-eth": {
+      "worker": "kraken-btc-eth",
+      "pid": 14373,
+      "seconds": 10,
+      "epoch_ns": 220365178913405,
+      "deadline_ns": 220375178913405,
+      "started_ns": 220365179918349,
+      "completed_ns": 220375180096505,
+      "frames_required": 31113,
+      "received": 31113,
+      "decoded": 31113,
+      "handled": 31113,
+      "production_count": 31113,
+      "index_sha256": "3783f4fa1cd9eae289360d0a1c09104cec9412fcab5e2374ac402595c8c3e845",
+      "expected_index_sha256": "3783f4fa1cd9eae289360d0a1c09104cec9412fcab5e2374ac402595c8c3e845",
+      "connections": 1,
+      "outgoing_mismatch": false,
+      "cpu_s": 2.56,
+      "cpu_cores": 0.256,
+      "task_errors": [],
+      "decode_errors": 0,
+      "handler_errors": 0,
+      "semantic_errors": 0,
+      "recorded_symbols": [
+        "PF_ETHUSD",
+        "PF_XBTUSD"
+      ],
+      "missing_symbols": [],
+      "foreign_symbols": [],
+      "top_rows": 180,
+      "index_rows": 1,
+      "foreign_worker_rows": 0,
+      "unexpected_gaps": [],
+      "lag_rows": [
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.703,
+          "loop_max_ms": 60.45,
+          "frames": 31113,
+          "cpu_s": 2.56,
+          "symbols": {
+            "PF_ETHUSD": {
+              "p50": 5726447.269,
+              "p99": 5734208.871
+            },
+            "PF_XBTUSD": {
+              "p50": 5724708.198,
+              "p99": 5734213.982
+            }
+          },
+          "rt_ns": 1792418647028583601,
+          "worker": "kraken-btc-eth"
+        }
+      ],
+      "lag_windows": [
+        {
+          "window": 0,
+          "samples": 924,
+          "p99_ms": 1.648322,
+          "max_ms": 60.559605
+        },
+        {
+          "window": 1,
+          "samples": 1,
+          "p99_ms": 1.078741,
+          "max_ms": 1.078741
+        }
+      ],
+      "loop_p99_ms": 1.703,
+      "terminal_sample_after_interval_and_delivery": true,
+      "full_duration_arm64": false,
+      "storage_device": 19,
+      "temporary_root": "/tmp/xv-split-replay-kraken-btc-eth-jizectdf",
+      "transport_options": {
+        "open_timeout": 20,
+        "close_timeout": 5,
+        "max_size": 4194304,
+        "ping_interval": 20,
+        "ping_timeout": 20,
+        "compression": null
+      },
+      "reserve_guard_reads": "/data/tape",
+      "problems": [],
+      "pipeline_pass": true
+    },
+    "kraken-other": {
+      "worker": "kraken-other",
+      "pid": 14374,
+      "seconds": 10,
+      "epoch_ns": 220365178913405,
+      "deadline_ns": 220375178913405,
+      "started_ns": 220365179843176,
+      "completed_ns": 220375179661775,
+      "frames_required": 28887,
+      "received": 28887,
+      "decoded": 28887,
+      "handled": 28887,
+      "production_count": 28887,
+      "index_sha256": "d972714978f821afc25a069b814286e1dba734e59f801b927a22ea2793514712",
+      "expected_index_sha256": "d972714978f821afc25a069b814286e1dba734e59f801b927a22ea2793514712",
+      "connections": 1,
+      "outgoing_mismatch": false,
+      "cpu_s": 2.5700000000000003,
+      "cpu_cores": 0.257,
+      "task_errors": [],
+      "decode_errors": 0,
+      "handler_errors": 0,
+      "semantic_errors": 0,
+      "recorded_symbols": [
+        "PF_ADAUSD",
+        "PF_BNBUSD",
+        "PF_DOGEUSD",
+        "PF_HYPEUSD",
+        "PF_LINKUSD",
+        "PF_NEARUSD",
+        "PF_SOLUSD",
+        "PF_STRKUSD",
+        "PF_TAOUSD",
+        "PF_XRPUSD",
+        "PF_ZECUSD"
+      ],
+      "missing_symbols": [],
+      "foreign_symbols": [],
+      "top_rows": 655,
+      "index_rows": 0,
+      "foreign_worker_rows": 0,
+      "unexpected_gaps": [],
+      "lag_rows": [
+        {
+          "lag": "kraken",
+          "loop_p99_ms": 1.772,
+          "loop_max_ms": 74.538,
+          "frames": 28887,
+          "cpu_s": 2.56,
+          "symbols": {
+            "PF_ADAUSD": {
+              "p50": 5728995.89,
+              "p99": 5734247.864
+            },
+            "PF_BNBUSD": {
+              "p50": 5728085.094,
+              "p99": 5734211.59
+            },
+            "PF_DOGEUSD": {
+              "p50": 5726484.353,
+              "p99": 5734247.642
+            },
+            "PF_HYPEUSD": {
+              "p50": 5725138.822,
+              "p99": 5732564.092
+            },
+            "PF_LINKUSD": {
+              "p50": 5727121.676,
+              "p99": 5734250.736
+            },
+            "PF_NEARUSD": {
+              "p50": 5727746.089,
+              "p99": 5734319.796
+            },
+            "PF_SOLUSD": {
+              "p50": 5729022.952,
+              "p99": 5734262.841
+            },
+            "PF_STRKUSD": {
+              "p50": 5725828.669,
+              "p99": 5734659.597
+            },
+            "PF_TAOUSD": {
+              "p50": 5726531.433,
+              "p99": 5734248.174
+            },
+            "PF_XRPUSD": {
+              "p50": 5726470.167,
+              "p99": 5735125.12
+            },
+            "PF_ZECUSD": {
+              "p50": 5726431.682,
+              "p99": 5734234.317
+            }
+          },
+          "rt_ns": 1792418647034629267,
+          "worker": "kraken-other"
+        }
+      ],
+      "lag_windows": [
+        {
+          "window": 0,
+          "samples": 918,
+          "p99_ms": 1.768641,
+          "max_ms": 74.639331
+        },
+        {
+          "window": 1,
+          "samples": 1,
+          "p99_ms": 1.785493,
+          "max_ms": 1.785493
+        }
+      ],
+      "loop_p99_ms": 1.785493,
+      "terminal_sample_after_interval_and_delivery": true,
+      "full_duration_arm64": false,
+      "storage_device": 19,
+      "temporary_root": "/tmp/xv-split-replay-kraken-other-xmyfbbs5",
+      "transport_options": {
+        "open_timeout": 20,
+        "close_timeout": 5,
+        "max_size": 4194304,
+        "ping_interval": 20,
+        "ping_timeout": 20,
+        "compression": null
+      },
+      "reserve_guard_reads": "/data/tape",
+      "problems": [],
+      "pipeline_pass": true
+    }
+  },
+  "errors": [],
+  "child_exit_codes": {
+    "kraken-btc-eth": 0,
+    "kraken-other": 0
+  },
+  "routing": {
+    "cycle_length": 15528,
+    "cycle_route_sha256": "a1923ab83a6a159a88c229651e642168d32e64a2f9433c1f988bb3c79b6aef76",
+    "algorithm": "global index i selects original clip[i%cycle]; due=epoch+(i+1)/6000; owner(product), non-product controls=majors",
+    "products": {
+      "kraken-btc-eth": [
+        "PF_XBTUSD",
+        "PF_ETHUSD"
+      ],
+      "kraken-other": [
+        "PF_ZECUSD",
+        "PF_SOLUSD",
+        "PF_XRPUSD",
+        "PF_NEARUSD",
+        "PF_HYPEUSD",
+        "PF_DOGEUSD",
+        "PF_STRKUSD",
+        "PF_LINKUSD",
+        "PF_BNBUSD",
+        "PF_TAOUSD",
+        "PF_ADAUSD"
+      ]
+    },
+    "indices_sha256": {
+      "kraken-btc-eth": "3783f4fa1cd9eae289360d0a1c09104cec9412fcab5e2374ac402595c8c3e845",
+      "kraken-other": "d972714978f821afc25a069b814286e1dba734e59f801b927a22ea2793514712"
+    },
+    "counts": {
+      "kraken-btc-eth": 31113,
+      "kraken-other": 28887
+    },
+    "index_hash_format": "SHA256 of concatenated unsigned big-endian uint64 original global indices"
+  },
+  "aggregate_received": 60000,
+  "aggregate_cpu_s": 5.130000000000001,
+  "aggregate_cpu_cores": 0.5130000000000001,
+  "source_sha256": "87ed3190102123f274ac01da09b30b684f5547de73307fc0ddb9d8e6055e4d03",
+  "bundle_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+  "limitations": [
+    "In-memory receive replay excludes network and WebSocket framing; report is a production pipeline capacity measurement.",
+    "Temporary output is on the tempfile filesystem, not necessarily production NVMe; production storage latency is not established by this replay.",
+    "Captured quiet-market 10s frame mix is repeated at cascade message rates; an actual cascade can have different message sizes and book depth.",
+    "Fresh capture covers all13 NAME_TABLE symbols each venue; full RC-KR4 acceptance also requires live first-day lag and nonzero data.",
+    "in-memory receive transport; WS framing/network excluded",
+    "temporary output device; production storage throughput/durability excluded",
+    "captured quiet-market13-product mix repeated unmodified; different cascade mix/depth not established",
+    "read-only offline name admission; startup REST/locks not exercised;24h live lag/first-day checks remain"
+  ],
+  "problems": [],
+  "pipeline_pass": true,
+  "rc_kr4_acceptance": "INCOMPLETE: pipeline scope and production first-day/24h requirements remain"
+}

@@ -23,6 +23,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- VERIFIED LAPTOP EXECUTION receipt, 2026-10-19 09:23:54 (report timestamp): native
+  sync downloaded .cache/reconciliation/consolidation-20261019-092354.json; canonical
+  C:/Users/NSDAA/CRYPTO. Both Copilot worktrees were retired AFTER full archive readback
+  and unchanged-source verification: copilot-prewarm-animated-barnacle (863 files),
+  prositesa-redesigned-umbrella (44,491 files). Private recovery ZIPs remain under
+  .cache/reconciliation/secret/20261019-092354/ in canonical CRYPTO; excluded from GitHub.
+  This run found no additional pending patches or review folder. Existing R9/MV2 pending
+  code remains UNREVIEWED; an empty report.pending does not complete those tasks.
+  User terminal confirms final laptop main 128f890b, state up1/down18/conflicts0.
+  Router SSH timed out; no successful router synchronization/deploy established here.
+  Earlier Copilot execution-pending notes below are historical, superseded by this receipt.
+  No claim that Copilot can never recreate worktrees or that every home file was cleaned.
+  Exact next: keep assistants in original CRYPTO with existing shared memory; project
+  development remains PAUSED until user resumes. R8 full disk gate stays INCOMPLETE.
+  Loose-file duplicate deletion still unconfirmed. Invoke sync with explicit --repo when
+  outside CRYPTO; prior home-directory failure was a CWD error, not proof .git is missing.
+
+
 - Uploaded loose-file batch follow-up: inspected all 26 attachments, compared hashes to
   batch 1. The 16 PyPI JSON files are byte-identical metadata, no source/unique progress;
   user now asks all related research inside canonical folder, so preserved ORIGINAL

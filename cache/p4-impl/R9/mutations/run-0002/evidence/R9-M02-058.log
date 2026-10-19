@@ -1,0 +1,12 @@
+..............F......................................................... [ 44%]
+........................................................................ [ 88%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+______ test_market_entry_is_converted_to_a_priced_provenance_bound_limit ______
+tests\unit\risk\test_engine_rules.py:173: in test_market_entry_is_converted_to_a_priced_provenance_bound_limit
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_market_entry_is_converted_to_a_priced_provenance_bound_limit
+1 failed, 162 passed in 4.73s

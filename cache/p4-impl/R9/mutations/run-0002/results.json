@@ -11979,6 +11979,2088 @@
         "tests/unit/risk/test_engine_execution_caps.py"
       ],
       "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "exit": "timeout",
+      "id": "R9-M02-051",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-051.log",
+      "mutant_bundle_sha256": "9eec6d56ad2111971b38fc1dd9cc1d2be34a58caf202b367cb679b040cb75fd1",
+      "mutant_source_sha256": "5c76049c3d1cd00a3d396b200d4afc7d36d43e42a121dc20f4547998d9dc230e",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 300.016,
+      "status": "infrastructure_error"
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a849511cd841d7c4cc29d59852837407271d7302c7fbf8d531553ab449292a24'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8ec217a9affd62565286b6b97c6504c2ec4c076053c5e2c768eec5561ec911d4'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]"
+          ],
+          "message": "AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.LI...ION_BUFFER'>,)\n  \n  At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>\n  Use -v to get more diff",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print"
+          ],
+          "message": "AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.CE...G_HEADROOM'>,)\n  \n  At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>\n  Use -v to get more diff",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_collateral_delta_uses_every_published_low_stop_once[none]"
+          ],
+          "message": "AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.CE...G_HEADROOM'>,)\n  \n  At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>\n  Use -v to get more diff",
+          "type": ""
+        }
+      ],
+      "failures": 7,
+      "id": "R9-M02-052",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-052.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-052.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-052.log",
+      "mutant_bundle_sha256": "b7f2e61501a8934ff198bf44c62d8e7d2c671eddb48ceed47b4bcb5233d2385e",
+      "mutant_source_sha256": "6de1c43deaa627511d6b490bd6a42dff5bf7dbdfc21e34ca5e4251daf7f406af",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 6.032,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8ca1c42'), approval_hash='59dcc247d252ed2af416c9563f49c00ecd983934998b21e5268f74989a314e9b'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...8ca1c42'), approval_hash='802de98b39f3262391b9cfca4fbba2338af6d4179b98ec915c9ee328c324859e'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='28fd70b8faa9b6018eb98f09311642024518d491da09d1a7ccee0d3de4265cb1'), protection_approval=None).verdict\n +  and   <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'> = RiskCode.LIMIT_COIN_COLLATERAL",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='595952319cd1be6e134f24025af39df536c065e4ae62819f06fe085a93389569'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='485f4bffdb2c81184909602a4beb0e9f8319008e99ef299986d48ceb4be36070'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d8da12c5fea5a50e504a47f2365180c9fc1aa74e12559a52757c4d9caba23837'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='dd8ccf3399a6da059f0dfcd54624d2f9281d8af91845c96cfdc9daccf7758b7a'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='b33c1646ede246ee0d1ab4558354f9838d0eee378674a7f87ad7b4d19b549308'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='2bd5fa79472042cde31e582699818c837f748667284a751624fcf97c88de3f28'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='fdbf1a6c77f1567b7c1ba88e45715f2d1014e5f61173c8e5ffe7f88d9f3e44e2'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='712736d880d19d314dd9880a266e42ee84be898af1b22650d2cf9f467f354b16'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='a7b71089ec20789caa81b66e2415d2841b58f96e5cf2127f3816ac490b3a5d9b'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='52b91e6497995f3bc2b8a544e070fdedf6b6b6eff8a00d693d9f9452f4a11d78'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d0f8c0faf0322f4faa7445c52bba234379d5ecf18ee0436296cabd156555237c'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='99767137141ba0ee67254998eb7e75a11baf8f977386f32e18544256cf8a4f82'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d4fc72abc9b444e2af2b2ce749aeeefaba336b0b1fc01c4dd11fb5a2aaee1b9e'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='a5d1f180af78ed7023123671c8bb7a554515a632e769986c291f746f78565f48'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='2bbf9e141edb675991d8f3e9869ce9a4ece9fb82c6f7ea1e40c81815cb533a7d'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='fe6bf7b3694e117108c179ab79d009851877e7c9cf0e26b2165600565e5b199a'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='bb286db869378c3223f974f53786768a1373600cf3335fda1b1331db9be81123'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='9a93890f95c40350c1c11f3cf967641c69ffe0e35e3278de7b618313bc05c1c5'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='eca8f670a46b9d8369129260050e798c3ad367fd43549d34668d5da38ee0f4ce'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c48e67ba2735445f3942831cac90b4454bb6c04d98d12fec88cc6e8bd5c2f6f3'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='693b5e160f37dfd86ffb585bb9720f4a3698aee9f7fb5a9000ee6a0b53a4a148'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='0ef51901c87c1e3ec72425857a9e1c47d91f73e61f195f245784254bf685a530'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='f44e600365d600690138234bb67155819531c71c30fb4e2d8bca23897aae69e6'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='87f7ec19bdf9ea23ffccf44dde523bc7603ec3e8c8c0d20054248276f22ac59c'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_position_stress_clips_at_the_lowest_feasible_leverage"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='705f2341c8acddbc2226b479e6be616fbcf2dab694c1ef70ce992da7bbca7070'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='d1facfc7d1483e2c229524e9389888e3f892f4e2d613c604d21c73e8d33aff8a'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c66d499ba34dc6f4d9941afa8d47b4bf395be598ddba561c2e187544590a49c2'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='94228682b4fdde4573adecef746b52a02268c73b9b08c1999b78645771b5aa95'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='09e8bffafad7e60481ddb5f2628be18743f2ac77ed5f8eeff32ed35473bc8947'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='e972e3c85101893278ee861c852df018b7da2941e7794abe33ab4464325a61d5'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='028a95c7f85f9bc04013f69bdc4a4582f5d3fa348b56ae48c1025b02dd4d177a'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='4560fb7f184d73ada773464ad1b691b5639dfb8c041da861d17ec4b193d12cdc'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_volume_cap_clips_at_the_exact_measured_quote_share"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.VOLUME_TOO_LOW: 'RISK.VOLUME_TOO_LOW'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='fa2b80bca70b8bc6ee388a369b43b18fd3a1646d4b5b21eb5040e848448726b7'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_depth_cap_uses_only_the_side_that_will_be_taken[LONG]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='351c8b4b8067278c19eb50f22097594d4b0fa63b3cd1b5e7e43de87118c743a2'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='e8a5ce4841f559127a58dce8885efe77ff4cdcc45db24ca33c5b3c08af5560fe'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_fresh_measured_impact_can_only_lower_the_order_size"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.DEPTH_TOO_THIN: 'RISK.DEPTH_TOO_THIN'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='86b3220f0330f3d72ca4c3831c6f8d24cdd3fd264bdb0ea351d64c4af9817ad0'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='9e5fd43a3e1b8888bd8d5c31a56aca07aab22c92fb6f66a65e8962910b93b1de'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[LIMIT-.750-.500-.001-.001-.750]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='a02d098ffb571852b9543b9e8ef9a3086ab32684336b526a056bad10bc6ae067'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.750-.600-.001-.001-.600]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='7b8995ec4713ebce66ec6881c565c2c315779949d68bf3bc23306eb29e2c255b'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.600-.750-.001-.001-.600]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='639b66af77a19f529fccca17ae20408612a7526394ec339f422065d82225a15f'), protection_approval=None).verdict",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750]"
+          ],
+          "message": "AssertionError: assert <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>\n +  where <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='acec2fbabc185273e7ef70a1d499c76324579437d80609866dbf0a0989bc18ad'), protection_approval=None).verdict",
+          "type": ""
+        }
+      ],
+      "failures": 44,
+      "id": "R9-M02-053",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-053.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-053.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-053.log",
+      "mutant_bundle_sha256": "e6056fcc201368f5728def291a794fd0d29dda771e74bb128be9c2f49794ba65",
+      "mutant_source_sha256": "60142c611d08807d3a93e1172034a7c765afa6abbbaeeefd555a23229bf7a61b",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 6.863,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]"
+          ],
+          "message": "AssertionError: assert (<RiskCode.LI...T_LEVERAGE'>,) == (<RiskCode.LI...ION_BUFFER'>,)\n  \n  At index 0 diff: <RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>\n  Use -v to get more diff",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True]"
+          ],
+          "message": "AssertionError: (<RiskCode.LIMIT_LEVERAGE: 'RISK.LIMIT_LEVERAGE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3845be8e9efc49bb2286bd4ecdc5d085faa659d97847d0f05ca90a5e740468d9'), approval=None, protection_approval=None).approval",
+          "type": ""
+        }
+      ],
+      "failures": 2,
+      "id": "R9-M02-054",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-054.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-054.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-054.log",
+      "mutant_bundle_sha256": "9c67c7d11c8f7ce5efdd790dfc6f0f71a2960880ba8d3516cc29336ba1238d63",
+      "mutant_source_sha256": "0f1bc9f50684d48af2312ae9cb9d2021c3253bd2496b22beb03f14bb86db643c",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 6.089,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_small_manual_entry_passes_full_chain_and_independent_verification"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_market_entry_is_converted_to_a_priced_provenance_bound_limit"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_dry_run_has_no_dispatch_payload_or_reservation"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_a_duplicate_approval_never_bypasses_current_state_trip"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b795fd1509b3f3d6167479bdde5adb75737dd129c697442fa8ac951a51b94cc2'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a849511cd841d7c4cc29d59852837407271d7302c7fbf8d531553ab449292a24'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8ec217a9affd62565286b6b97c6504c2ec4c076053c5e2c768eec5561ec911d4'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_changed_policy_cannot_reuse_an_old_approval"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision\n +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision\n +    where RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c').decision\n +    where RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c').decision\n +    where RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision\n +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision\n +    where RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c').decision\n +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='939d53e9fefbc9c8ff0366e7b8a3226a87c40d308973140a96fab31e0be94c3c'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c').decision\n +    where RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c') = GateAnswer(verdict=RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='9c65f9912ecf55fa1f4fcd8ef911029ca5ef52767c2000cabd6867bce103d97c'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_ordinary_families_size_base_units_at_the_declared_limit[LONG-CRYPTO_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_ordinary_families_size_base_units_at_the_declared_limit[LONG-QUARTERLY_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7').decision\n +    where RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7') = GateAnswer(verdict=RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_ordinary_families_size_base_units_at_the_declared_limit[LONG-TRADIFI_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa').decision\n +    where RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa') = GateAnswer(verdict=RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-CRYPTO_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').decision\n +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-QUARTERLY_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7').decision\n +    where RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7') = GateAnswer(verdict=RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b6cdf33e31801e94ec25ac7cb3c6dcf8132d2335798f8955078bc34c634f23d7'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-TRADIFI_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa').decision\n +    where RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa') = GateAnswer(verdict=RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cce84d7f65d069f6f7e9b41085a96e299abb889a087616cbf6fe72b02ac945aa'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4').decision\n +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_short_inverse_funding_uses_larger_adverse_rate_in_usd[ETH-2500]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84').decision\n +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84') = GateAnswer(verdict=RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='5b77e3c4574bd14faec0433e795abef70936c55885973fd1228eb960153e9d84'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1000-.010-False]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').decision\n +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e').decision\n +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e') = GateAnswer(verdict=RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='0f508c1c798fb8793c728e30c20874415a565d5fe66d3103281dffdcb5b9388e'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_non_round_held_entry_does_not_block_an_unrelated_ordinary_entry"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='ed5da68eba05785ede3035da02e83cecd4fc33796ff39e4577223c8176b64d72').decision\n +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='ed5da68eba05785ede3035da02e83cecd4fc33796ff39e4577223c8176b64d72') = GateAnswer(verdict=RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='ed5da68eba05785ede3035da02e83cecd4fc33796ff39e4577223c8176b64d72'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_collateral_delta_uses_every_published_low_stop_once[working]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='266c1d3c8ef351e912fbce198edb9f1b0a2ee40ce9ae3271afc172bc9675bb9d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_verify_independence",
+            "test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget"
+          ],
+          "message": "AssertionError: assert (None is not None) is True\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='6f01503a21072cc3fa6cd828e280915843e5db486d2f98be83e4fe3b78525b7f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-False-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-False-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved1]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_budget_caps",
+            "test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved1]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_only_the_paying_pool_available_balance_can_fund_the_order[100-1.000]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[dispatched]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[other_pool]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_one_position_limit_counts_held_working_and_undispatched_symbols[none]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='cceb44663647cbfec97bdef9cb27a937d3752849c675d6103bd0479c2452472f'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='f06bd77920cf64a57f2a64a1f463eed2f52483015bdb028674184002771aaad9'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='89451defc1b63dbd5be4c3ac8b5e3c003c364855cd0ac91c4ff39f2af7660a06'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_controlled_live_uses_the_smaller_capital_base_for_the_request[FULL-10000-10]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='c8ae90e9847f583c9b72309c0abb7be2961fec93848f2edf3562b5260e4643f0'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_volume_cap_clips_at_the_exact_measured_quote_share"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_depth_cap_uses_only_the_side_that_will_be_taken[LONG]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_depth_cap_uses_only_the_side_that_will_be_taken[SHORT]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_fresh_measured_impact_can_only_lower_the_order_size"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[False]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[LIMIT-.750-.500-.001-.001-.750]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.750-.600-.001-.001-.600]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.600-.750-.001-.001-.600]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_execution_caps",
+            "test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750]"
+          ],
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "type": ""
+        }
+      ],
+      "failures": 99,
+      "id": "R9-M02-055",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-055.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-055.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-055.log",
+      "mutant_bundle_sha256": "2e647456460b4b85c0561e2e1dd6d3eeba7e9725ad17d20b607cf43dc7df1da2",
+      "mutant_source_sha256": "cb624ccc0e0f6c77093f302eb758fd0fc55f5df28e0edcc27ae94b92266615e0",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 7.065,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_small_manual_entry_passes_full_chain_and_independent_verification"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_market_entry_is_converted_to_a_priced_provenance_bound_limit"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_dry_run_has_no_dispatch_payload_or_reservation"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999').decision\n +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3fe9057fbe1179f47240a8925dc0e04bd4da23b219a158a7840a1a6710f8d999'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_a_duplicate_approval_never_bypasses_current_state_trip"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b795fd1509b3f3d6167479bdde5adb75737dd129c697442fa8ac951a51b94cc2'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a849511cd841d7c4cc29d59852837407271d7302c7fbf8d531553ab449292a24'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8ec217a9affd62565286b6b97c6504c2ec4c076053c5e2c768eec5561ec911d4'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_changed_policy_cannot_reuse_an_old_approval"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_indep01_a_double_sizing_defect_is_caught_before_approval"
+          ],
+          "message": "AssertionError: assert (<RiskCode.SI...OW_MINIMUM'>,) == (<RiskCode.CA...LC_FAILURE'>,)\n  \n  At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>\n  Use -v to get more diff",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision\n +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision\n +    where RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988').decision\n +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b').decision\n +    where RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b') = GateAnswer(verdict=RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b3f1df12c627cb9309d5ac9cfe52f75e83ca17a947144c8db4a7a6550185736b'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4').decision\n +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'C...ing_scope=None, management_action=None, policy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4') = GateAnswer(verdict=RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8fd242b18d4d3217f8f647e7a05ed8dbde9efb5e318c19c5e58ea00b13f086e4'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1]"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='c58bb0a2ac4434abd7c118c0de327de99ddb9c0b1466b43e68803d8619c8d988'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').decision\n +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_collateral_delta_uses_every_published_low_stop_once[working]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f0cc947db9c02744cc08eba3aeee64672806ca277111e7c1e2ca9c707f2f4fb8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='266c1d3c8ef351e912fbce198edb9f1b0a2ee40ce9ae3271afc172bc9675bb9d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        }
+      ],
+      "failures": 20,
+      "id": "R9-M02-056",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-056.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-056.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-056.log",
+      "mutant_bundle_sha256": "05744c5e8a3546f00559f87b39eef7dd181635a60940b2c18365efeee49f2ea7",
+      "mutant_source_sha256": "3904ec92c0bc656733dc2de0f58bc66ac0053f8ae88eeb6769efb43fb8b79d5d",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 5.92,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[at-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-underlying-RISK.LIMIT_UNDERLYING]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='de37b125c8aaca296f857d21366f27a37ae99039953ded3987ea3a7869d2d0b8'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='a7bbadc6a2e1a5867f58bc4b609f4dc4886e770fe99e3a7feb2b395a73b4bc3d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-open-RISK.LIMIT_OPEN_RISK]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-cluster-RISK.LIMIT_CORRELATION]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='b36f1916fcc25bcf77dfcc1c4868cba660288352260ef730497631a0c183bd2d'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-sector-RISK.LIMIT_SECTOR]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f303d2195b25089fadf28d3cf7ed9a3d3840d86ccf0cb88e35d3aeb16d67abf5'), approval=None, protection_approval=None).approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_book_caps",
+            "test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[larger-True-family-RISK.LIMIT_FAMILY]"
+          ],
+          "message": "AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='f4189c1fec882a3cc9852c4128f7c274e87c2057705f79d604d48db9987d6c3a'), approval=None, protection_approval=None).approval",
+          "type": ""
+        }
+      ],
+      "failures": 18,
+      "id": "R9-M02-057",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-057.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-057.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-057.log",
+      "mutant_bundle_sha256": "15e344462a697c33437c235032189c17a57d4a41465e275e0a0dc27facb85098",
+      "mutant_source_sha256": "33a28c5cbf934d0b0bb4483a099c8a82be66c036c8fdaf673f45b4377ea32110",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 5.994,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_market_entry_is_converted_to_a_priced_provenance_bound_limit"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).approval",
+          "type": ""
+        }
+      ],
+      "failures": 1,
+      "id": "R9-M02-058",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-058.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-058.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-058.log",
+      "mutant_bundle_sha256": "b6f4397ef664c49cb5c06b44b51e7612f9282313fde251e88addc5a7ef03309a",
+      "mutant_source_sha256": "a1d1f26804263f0e932e38d990fbb62c864d81ed673479168a0c52a398e2d41f",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 6.933,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 0,
+      "failure_details": [],
+      "failures": 0,
+      "id": "R9-M02-059",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-059.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-059.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-059.log",
+      "mutant_bundle_sha256": "83d37c038e222de964bd281702756ca8822eb08ab07fe43eea59775254731661",
+      "mutant_source_sha256": "cb0cf7475d482a6f330e628a7b9f72dbdb991cd867fcfc2e048afc74f4536ac3",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 7.169,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "survived",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    {
+      "baseline": "1d9ae04a2d0658ce",
+      "byte_exact_restored": true,
+      "case_inventory_sha256": "0bd1ec2ca307b16a24da3641ee06f03acb7736820d74d5d4208ede6c00be8def",
+      "errors": 0,
+      "exit": 1,
+      "failure_details": [
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_widened_protection_keeps_the_whole_position_and_creates_no_entry"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8').decision\n +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8') = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_management_dry_run_has_no_executable_payload"
+          ],
+          "message": "AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d').decision\n +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d') = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='af07322cc85c35e0cfbfdadda6d4a03762abc34cb846e9a830ae706c4783805d'), approval=None, protection_approval=None).verdict\n +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_engine_rules",
+            "test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter"
+          ],
+          "message": "AssertionError: assert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='4830082f9c99ed8b9c8825b375691557c954f3ce9618471ef170200ccf16fcd8'), approval=None, protection_approval=None).protection_approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]"
+          ],
+          "message": "AssertionError: assert (<RiskCode.LI..._PER_TRADE'>,) == (<RiskCode.CE...G_HEADROOM'>,)\n  \n  At index 0 diff: <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>\n  Use -v to get more diff",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-3-True]"
+          ],
+          "message": "AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='3bc8f06ced759e567433e842776651770ae700850e57c47354a89126a89675c0'), approval=None, protection_approval=None).protection_approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True]"
+          ],
+          "message": "AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='186c9a17c9ff22b9d2ab0cff2ed04daea79eeffe42779845155103b8913e5ff0'), approval=None, protection_approval=None).protection_approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]"
+          ],
+          "message": "AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='8e102389c43ff389c4e6c85c0fa6220f7e1e00912a4f1f151030c9b3f4a574e5'), approval=None, protection_approval=None).protection_approval",
+          "type": ""
+        },
+        {
+          "assertion_failure": true,
+          "case": [
+            "tests.unit.risk.test_families",
+            "test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]"
+          ],
+          "message": "AssertionError: (<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='bc7de79d4b5855e619383c4aebd467ddea68d268aac827dcb80008b6133ae327'), approval=None, protection_approval=None).protection_approval",
+          "type": ""
+        }
+      ],
+      "failures": 8,
+      "id": "R9-M02-060",
+      "import_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-060.imports.json",
+      "junit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-060.xml",
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002\\evidence\\R9-M02-060.log",
+      "mutant_bundle_sha256": "fba856c0b1cc77ea1aed605c4ce79949bbd981056d9edf701dcadd717fbed93b",
+      "mutant_source_sha256": "8fb8e55bda7af49b0b7598042bfca44a053677096bc4720044cc3cd7bb1c70ca",
+      "old_matches": 1,
+      "path": "src/trader_domain/risk_evaluate.py",
+      "seconds": 7.943,
+      "skipped": 0,
+      "skipped_inventory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
     }
   ],
   "run_dir": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\mutations\\run-0002",

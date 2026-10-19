@@ -7,6 +7,43 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT21:59UTC supersedes older status below. SAME claim/canonicalcheckout/memory.
+Checkpoint036dffac adds pure ClockOffsetSnapshot.project_bracket, sourced08f4f54,
+newtest4f3ce968. Existing57qualifiedfunctionbytes andENTIREoldmoduleAST unchanged
+afterremovingexact8newdefs+one method. Old U+offset/thresholds/point/signing/readorder
+intact. New exactcompletepolicy/types BEFOREdefaultrebuild; detachedsnapshot/before/
+after graphs. Exact p0/<Q/=Q/>Q signedintervals, stableoriginalslotrank+ALLbetter
+intervaldisjointness acrossclosedbracket; separate membership/state+orderedreasons/
+inclusiveuncertaintybounds. No hostreads/sourceauth/ENTRYauthority.
+FIRST actual Windows183PASS0.70s=164new+19snapshot, command0/noinfra/deselection/
+fail/error/skip. Actual3.14.6/gate500/-B/UUIDprivatefreshpaths/3actualorigins and
+beforeafterCURRENTpins EXACT. clock-bracket-windows-071a6d252bd24ee48b63d7d89da990d3
+receiptcb63b1f2/XMLa9cb8ebc. ONLYactualLinux319PASS33.48s=164new+19snapshot+
+100estimator+32alarm+4arch, includesbotholdasynccontrols. All911canonicalbefore/
+after/CURRENTexact,6externalpins/actualorigins; pinnedb04/3.14.8/UID1000/networknone/
+ROrepo/privatecache/gate500, exactowned1795d78a exited0/noOOM/cleanup0/rawinspect.
+clock-bracket-linux-c207b8726fbf47f6a30fbac4a19baadd receiptf52131f4/imports66d7b604/
+XMLb57daa6c; rootactualread6070dc6a provesexactXML/collection/Windows subset/allpins.
+Independentfullsource/tests/statics/helpers/rawreviewCLOSED JSON23412814/MD71c92c4e.
+HFupdatedAFTERall911currentreadbacks. Source/newtestRuff/format/strictmypyPASS;
+initialsourceformat/linelength andtestcomplexity/branchcount errorskept andfixed
+BEFOREruntime. No repeats, runtimeRED/fullR11gate/mutations/performance/deployclaim.
+Cashf7f03ab4 selectiveproof57/57 EXACT atmainf7/sync-state95659baf includesSAME2
+actualClaude notes+final81/77proofsandreviews. No wholecachemirrorclaim/exclusions
+unchanged. Cash/sourcefiles FROZEN; allacceptedcash/clock focusedchecks retained.
+NEXT EXACT sameR11: rootreview finite StageA-originals producerproposal oncewritten,
+bindactualorderedbars/completeness/decisionbars/timeframe/actualBarClock/method to
+FULLstoredDerived including fieldsomittedbyderived_hash; claim exactsourcepaths,
+commit+sync BEFOREimplementation. Actualowner/sourcehooks/completejointtemporal
+certificate/18conditionalpreludes/engine/recheck/lifecycle/durability/fullR11 unfinished.
+Cache-only source-owner-clock-amendment393af978 rootfullyread, independentdesign
+reviewpending; oldv3originals preserved unchanged. Trustedfinalmono/UTC/mono,current
+U+offset, preparedscalarchecks+actualimmutableobservationassociation underSAMElock
+beforeONEswap, NO projector/estimator/codec/arbitrarycallback inside. No partial
+StageBprofile accepted or actual clockusable/sourceauth inferred. Countmetadata
+UNFIXED/versionedgolden/replay/priorcompatdebt remains; no historicalbyte rewrite.
+User continuousuntilusagecap ACTIVE; no new lane/checkout/provider memory/approval.
+
 CURRENT21:40UTC supersedes older status below. SAME canonicalproject/claim/actualmemory.
 Checkpointf7f03ab4 implements mandatory captured-cash budget in SAME memorycommit,
 source500414a2/test4fab804f/newtesta4d5e84a. EVERYnovelENTRY/ADD internally derives

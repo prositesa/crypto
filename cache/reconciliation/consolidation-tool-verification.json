@@ -1,12 +1,16 @@
 {
-  "focused_tests": 14,
+  "focused_tests": 180,
   "result": "PASS",
   "ruff": "PASS",
   "format": "PASS",
   "mypy": "PASS",
-  "windows_execution": "NOT_RUN",
-  "laptop_cleanup": "PENDING",
+  "windows_execution": "NEW_FIX_NOT_RUN",
+  "laptop_cleanup": "COPILOT_PENDING; BRAIN_LANE_PREVIOUSLY_CONFIRMED",
   "R8_full_gate": "INCOMPLETE",
   "MV2": "PARTIAL",
-  "R9": "PARTIAL_PAUSED"
+  "R9": "PARTIAL_PAUSED",
+  "suites": [
+    "test_laptop_consolidation",
+    "test_sync_state"
+  ]
 }

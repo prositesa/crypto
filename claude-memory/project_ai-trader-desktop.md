@@ -10,6 +10,15 @@ metadata:
 
 ## Latest verified state: transcript reconciliation, 2026-10-19
 
+- Latest Copilot fix: source clean in both generated copies, but umbrella contains >43k
+  ignored cache files and long-path warnings. New sync contexts redirect to original
+  checkout for cache/memory; WIP remains preserved. Existing consolidation discovers current
+  Copilot names and detached prewarm, supports extended Windows paths, refuses unreadable
+  inventories/unmerged commits. 180 tests + lint/format/types pass. Windows run and actual
+  cleanup receipt pending. Stop parallel Copilot sessions before cleanup; use original
+  CRYPTO thereafter. Client-side generation of worktrees is not disabled by this change.
+
+
 - LATEST Copilot receipt: old crispy-system path no longer exists (uploaded check failed
   throughout). Git sync now lists replacement copilot-prewarm-animated-barnacle and
   prositesa-redesigned-umbrella; canonical laptop main c45f75e1 is clean and received our

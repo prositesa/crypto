@@ -83,3 +83,7 @@ canonical folder. Read HANDOFF and the resulting consolidation manifest before r
 Latest Copilot follow-up: old path absent; current sync shows two replacement worktrees.
 Use dynamic git worktree listing, not old names. Laptop main received c45f75e1. See latest
 HANDOFF/project note; physical one-folder consolidation is still not fully confirmed.
+
+Copilot follow-up fix ready: 180 tests pass. Linked sync now uses original cache/memory;
+consolidation handles current Copilot names, detached copies and long paths, and refuses
+unreadable inventory. Actual laptop run still pending; client worktree mode remains separate.

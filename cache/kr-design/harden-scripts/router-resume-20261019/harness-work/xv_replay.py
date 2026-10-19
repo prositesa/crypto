@@ -161,6 +161,8 @@ def assess(result: dict) -> list[str]:
         problems.append("unexpected production gap rows")
     if result.get("missing_symbols"):
         problems.append("production did not publish every expected symbol")
+    if result["duration_s"] == 120 and not result.get("lag_rows"):
+        problems.append("production lag reporter wrote no actual windows")
     return problems
 
 
@@ -281,13 +283,15 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
                   "frames_required": wire.target, "frames_processed": processed,
                   "elapsed_s": round(elapsed, 6), "measured_frames_s": round(processed / elapsed, 3),
                   "cpu_s": round(cpu, 6), "cpu_cores": round(cpu / elapsed, 6),
-                  "loop_windows": len(measured_windows), "loop_p99_ms": max((row["p99_ms"] for row in measured_windows), default=None),
+                  "loop_windows": len(measured_windows),
+                  "loop_p99_ms": max([row["p99_ms"] for row in measured_windows] +
+                                     [row["loop_p99_ms"] for row in lag], default=None),
                   "full_interval_lag_windows": measured_windows, "lag_terminal_sample_after_delivery": lag_samples[-1][0] >= wire.completed_at,
                   "lag_rows": lag, "top_rows": sum("bid" in row for row in rows),
                   "recorded_symbols": sorted({row["symbol"] for row in rows if "bid" in row}),
                   "task_errors": errors, "resubscribe_messages": 0, "connections": wire.connections,
                   "unexpected_gap_rows": [row for row in rows if "gap" in row and row.get("why") != "start"],
-                  "missing_symbols": sorted(set(symbols) - set(sink.top_calls)) if duration == 120 else [],
+                  "missing_symbols": sorted(set(symbols) - {row["symbol"] for row in rows if "bid" in row}) if duration == 120 else [],
                   "handler_errors": audit["handler_errors"], "semantic_errors": audit["semantic_errors"], "decode_errors": audit["decode_errors"],
                   "decoded_frames": audit["decoded"], "handled_frames": audit["handled"],
                   "production_sha256": SOURCE_SHA256, "bundle_sha256": BUNDLE_SHA256,
@@ -318,7 +322,7 @@ def selftest(xv, bundle):
         assert result["resubscribe_messages"] == 0, result
     failing = {"frames_processed": 2, "frames_required": 3, "elapsed_s": 130, "duration_s": 120,
                "cpu_cores": 0.8, "loop_windows": 1, "loop_p99_ms": 21, "top_rows": 1,
-               "task_errors": [], "resubscribe_messages": 0}
+               "task_errors": [], "resubscribe_messages": 0, "lag_rows": [{"loop_p99_ms": 21}]}
     assert len(assess(failing)) == 4
     print("SELFTEST: PASS xv_replay: original frame hashes, production identity, four offline pipelines, failure thresholds")
 

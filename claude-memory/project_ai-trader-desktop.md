@@ -11,7 +11,37 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
-CURRENT18:14UTC supersedes older status below: SAMEClaude memory/repo/claim.
+CURRENT18:46UTC supersedes older status below: SAMEClaude memory/repo/claim.
+PureContextV2 added existingrisk_replayfb496bfb/testb18d94cb, v1all20ASTd8c6d89a/
+oldliteral4015B34ed528f unchanged. Exactouter2/nested1, originalnullablecanonical
+supplierwires separatefrompolicy, completeexpectedanswer/hash/sealedpayloadkind+
+hash andexplicitopaquereleaseSHA. Capture/cited_record pureactualstored-evaluation/
+completeanswercompare/binding+independentverify; replayrequires3externalanchors
+H2/release/fullcanonicalrecordbytes. WrongH/releasebeforeeval, fullrecordbytecompare,
+noresultrecordincontext/noselfanchor/defaultrelease/measuredartifact/dispatchclaim.
+Windowsfirst103cases101PASS/1messageregexFAIL/1tmp_pathsetupERROR, preserved; only
+affected3canonical+initiallyunrunchild4PASS3.93s underprojectcachetemp, fbsourceunchanged.
+Uniqueunion103PASS, NOTsecondfullsuite/firstGREEN. Ruffformat2PASS/strictmypy1PASS.
+Review47814cd8/a7ac7fd5CLOSEDlimited. ONEactualLinux3.14.8/b04/x86_64 sixmodules
+181PASS23.43s(58v2+42v1+3golden+55cites+5gates+18vol),0failerror skip/all900inputs
+unchanged/9exactpins+origins/gate500/privatefreshpycache/ownedcleanup0. Receipt
+context-v2-linux-2a0dcdfe60da4815b95ad4a3468b7428/receipt.json7d91e672. Rootreadback
+complete, noR11fullgate/mutations/app/sourceauth/durable/deploymentacceptance.
+Useragainasks180+adviceintegrated: docs2308d58b truthfulall179normalized+179status
+rowsunchanged/skip36/original113partial57planned9missing snapshotnotnewacceptance.
+Advice13foundation21data26claims mappedbyphase, nounverifiedprofit/RLsupremacy/
+newvenue/library/threshold/liveexperimentadoption. AllworkSAMEcanonicalrepo/memory.
+NEXTreviewedatomicmemorycontracte3e7d8d/f97a8f6d+concreteAPIdraft; FIRSTreserve(spec)
+orunchangedledgeronly, recomputekerneltransitionagainstCAS notrawledgeroverwrite.
+Exactoriginalrequestretryreturnsoriginalreceipt; changedcontentconflicts. Nofake
+recheckreplacement/deletion/symbol-wideexclusion/RESTOREDdurablebaseline. Shared
+bookrevision/scopedstates/oneledger/sharedaudithead/atomiccontext-record-state-
+reserve-IDpublicationpendingimplementation. Realengine/sourcevaluetokens/coverage/
+lifecycle/recheck/safetyreductions/P5durability remainexplicit. Sameactual2Claude
+files only; .codexappglobaltools unchanged. Lastsyncrouterreachable/known5drift,
+nofreshhealth/deployacceptance. OldR10/H1/citationchecksreused, newcodecheckpoint
+andGitHubpublicationproofnext. Originalhistoricalmemorybytesuntouched.
+PRIOR18:14UTC checkpoint below is historical where superseded above.
 R11 remainsINPROGRESS: optionalcheck-record refs nowimplementedONLYenvelope/helper,
 risk_records2eb44a64/risk_verdict16f377f4/test_check_citationsc9280248. Independent
 optional ceiling_set_sha256/guard_facts_sha256/facts_seq/decision_context_sha256;

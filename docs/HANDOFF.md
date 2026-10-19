@@ -32,6 +32,28 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- REVIEWED COUNTER FIX STAGED, SAME claim: canonical source11fcb86e is exactly one
+  in-place COUNTS reset line from87; no feed/latency/durability changes. Staged under the
+  synchronizer's own lock, auto_deploy held FALSE before writes; no staging/watcher race.
+  Baseline500c869f/splita4550e2b change source SHA pins only; prior source/scripts/wrappers/
+  manifest preserved in diagnostics/report-counter-work/previous. Canonical mandatory
+  Linux220 run=200PASS/20known behavior skips; dedicated10+13 PASS. Initial sandbox Docker
+  pipe refusal retained as INFRA, successful local-permission receipts use distinct labels.
+  Candidate report regression2PASS and old-source true negative retained; root read review
+  agrees with independent reviewer. NOT YET DEPLOYED. Next publish reviewed bytes and run
+  source-only safe-backup preflight, sync deploy ONLY xv_tops/xv_replay/xv_split_replay;
+  then actual12hashes/native aftercheck/runtime check, restore auto after successful match.
+  Existing live latency RED remains; this telemetry repair does not fix or waive it.
+
+- R10 D6 COMPLETE narrow current-record golden: literal4015B fixture34ed528f and
+  testf1929990 independently root-reviewed;3PASS plus Ruff/format/mypy. Full current
+  check record and its body SHA independently pinned, typed standalone readback; no
+  fabricated persisted-context version or D7 claim. Contract fixture identity corrected
+  to distinct historical intent IDs disjoint candidate;3-line-only independent review,
+  updateda1606dbc39/39PASS6.57s plus statics (gate-contracts-distinct-intents.xml).
+  Earlier receipts remain. D7 context codec is still new-file WIP owned by venues_review;
+  root/agent do not edit its files concurrently. R10/mutations/fullDocker remain incomplete.
+
 - CHECKPOINT 2026-10-19 14:31UTC, SAME session/claim: Linux/router-only clarification
   committed2d220b44 and explicitly pushed to origin/main. Read-only actual remote hashes
   match all12 canonical payloads. Sync's drift5 reflects inventory omissions, not those

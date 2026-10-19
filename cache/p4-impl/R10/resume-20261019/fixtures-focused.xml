@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="87" time="2.581" timestamp="2026-10-19T15:51:02.970888+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_verify_independence" name="test_verifier_uses_no_risk_calculation_imports" time="0.037" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_management_checks_whole_held_risk_and_downward_brakes" time="0.013"><failure message="AssertionError: assert False&#10; +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='67287f3371465ea5951425fc21cc03172efb0c390924be3dedcdbf1ba3471c91')))">def test_management_checks_whole_held_risk_and_downward_brakes() -&gt; None:
+        intent, inputs, limits, current, derived, policy, answer = _management_case()
+&gt;       assert verify_approval(intent, inputs, limits, current, derived, policy, answer)
+E       AssertionError: assert False
+E        +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='67287f3371465ea5951425fc21cc03172efb0c390924be3dedcdbf1ba3471c91')))
+
+tests\unit\risk\test_verify_independence.py:474: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_guard_maintenance_covers_the_bound_tier_after_entry" time="0.016" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_fresher_real_bracket_source_wins_before_source_tie_breaking" time="0.016" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_live_consent_binds_ceiling_hash_instead_of_current_working_limits" time="0.010"><failure message="AssertionError: assert False is True&#10; +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=179161920...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;Contrac...9cfc729'), approval_hash='99da91950760e65ec4b0a625d7740a44707905a7bc29171bde349a652adab6a9'), protection_approval=None))&#10; +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;Contrac...9cfc729'), approval_hash='99da91950760e65ec4b0a625d7740a44707905a7bc29171bde349a652adab6a9'), protection_approval=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='3cff4e21920dd631ee8e8937f6073e30b98d5a0c3...92d0a8593a2fb76e28b9a06377f9cfc729'), approval_hash='99da91950760e65ec4b0a625d7740a44707905a7bc29171bde349a652adab6a9'))">def test_live_consent_binds_ceiling_hash_instead_of_current_working_limits() -&gt; None:
+        intent, inputs, limits, _, derived, policy, answer = _case()
+        assert answer.approval is not None
+        assert answer.approval.provenance is not None
+        assert policy.guard_leverage is not None
+        assert policy.guard is not None
+        assert policy.ceiling is not None
+        assert policy.ceiling.sha256 != limits.content_hash
+        intent = intent.model_copy(update={"book": RiskBook.LIVE})
+        current = state(book=RiskBook.LIVE, equity=D(10000), now_ns=NOW_UTC_NS)
+        table = inputs.brackets[0].model_copy(
+            update={"source": BracketSource.SIGNED_READ, "as_of_utc_ns": NOW_UTC_NS}
+        )
+        bound_hash = canonical_sha256(table.model_dump())
+        facts = replace(
+            policy.guard.venues[VenueId.BINANCE],
+            unrestored=False,
+            venue_switch=VenueSwitch(state=VenueSwitchState.STARTED, reason=None),
+            withdrawal_permission=PermissionState.OFF,
+        )
+        snapshot = replace(policy.guard, live_on=True, halt=False, venues={VenueId.BINANCE: facts})
+        policy = replace(
+            policy,
+            guard=snapshot,
+            guard_leverage=policy.guard_leverage.model_copy(update={"bracket_sha256": bound_hash}),
+        )
+        operating = inputs.venue_operating[0].model_copy(update={"live_lock_passed": True})
+        assert policy.ceiling is not None
+        for consent_hash, expected in ((policy.ceiling.sha256, True), (limits.content_hash, False)):
+            consent = LiveAuthorization(
+                confirmation_id=LVA_ID,
+                limit_set_hash=consent_hash,
+                stage=LiveStage.FULL,
+                confirmed_utc_ns=NOW_UTC_NS,
+            )
+            inputs = inputs.model_copy(
+                update={
+                    "book": RiskBook.LIVE,
+                    "brackets": (table,),
+                    "venue_operating": (operating,),
+                    "live_authorization": consent,
+                    "venue_authorizations": (make_vau(limit_set_hash=consent_hash),),
+                }
+            )
+            verdict = answer.verdict.model_copy(
+                update={
+                    "intent_id": intent.intent_id,
+                    "book": RiskBook.LIVE,
+                    "inputs_hash": canonical_sha256(inputs.model_dump()),
+                    "policy_hash": policy.policy_hash,
+                }
+            )
+            provenance = answer.approval.provenance.model_copy(
+                update={
+                    "guard_snapshot_sha256": sha256(encode(snapshot)).hexdigest(),
+                    "bracket_sha256": bound_hash,
+                }
+            )
+            approval = answer.approval.model_copy(
+                update={
+                    "intent_id": intent.intent_id,
+                    "book": RiskBook.LIVE,
+                    "inputs_hash": verdict.inputs_hash,
+                    "verdict_hash": verdict.verdict_hash,
+                    "provenance": provenance,
+                }
+            ).sealed()
+&gt;           assert (
+                verify_approval(
+                    intent,
+                    inputs,
+                    limits,
+                    current,
+                    derived,
+                    policy,
+                    GateAnswer(verdict=verdict, approval=approval),
+                )
+                is expected
+            )
+E           AssertionError: assert False is True
+E            +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=179161920...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINA..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;Contrac...9cfc729'), approval_hash='99da91950760e65ec4b0a625d7740a44707905a7bc29171bde349a652adab6a9'), protection_approval=None))
+E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;Contrac...9cfc729'), approval_hash='99da91950760e65ec4b0a625d7740a44707905a7bc29171bde349a652adab6a9'), protection_approval=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=ApprovedOrderIntent(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', verdict_hash='3cff4e21920dd631ee8e8937f6073e30b98d5a0c3...92d0a8593a2fb76e28b9a06377f9cfc729'), approval_hash='99da91950760e65ec4b0a625d7740a44707905a7bc29171bde349a652adab6a9'))
+
+tests\unit\risk\test_verify_independence.py:654: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_management_risk_keeps_raw_declared_stop_after_tick_rounding" time="0.012"><failure message="AssertionError: assert False&#10; +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='d644a8a91347483144685e1ea30aeb7db6927ac658f90378cb903c132d919e4b')))">def test_management_risk_keeps_raw_declared_stop_after_tick_rounding() -&gt; None:
+        intent, inputs, limits, current, derived, policy, answer = _management_case()
+        assert answer.protection_approval is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        raw, attached = D("81518.64"), D("81518.7")
+        request = intent.protection.stop.model_copy(update={"trigger_price": raw})
+        intent = intent.model_copy(
+            update={"protection": intent.protection.model_copy(update={"stop": request})}
+        )
+        protected = answer.protection_approval
+        protected = protected.model_copy(
+            update={
+                "stop": protected.stop.model_copy(update={"trigger_price": attached}),
+                "provenance": protected.provenance.model_copy(update={"declared_stop": raw}),
+            }
+        ).sealed()
+        answer = GateAnswer(verdict=answer.verdict, approval=None, protection_approval=protected)
+&gt;       assert verify_approval(intent, inputs, limits, current, derived, policy, answer)
+E       AssertionError: assert False
+E        +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='d644a8a91347483144685e1ea30aeb7db6927ac658f90378cb903c132d919e4b')))
+
+tests\unit\risk\test_verify_independence.py:686: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_resealed_derived_policy_mismatches_are_independently_refused" time="0.013" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_management_requires_known_matching_guard_leverage_after_resealing" time="0.013" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_current_authority_deadline_is_checked_independently_of_creation_time" time="0.016" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_funding_intervals_and_payload_instrument_identity_are_required" time="0.013" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget" time="0.014"><failure message="AssertionError: assert False is True&#10; +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...8ca1c42'), approval_hash='a636cf8a350aa355622daafa9c5311b3be6e0259a68935dc3d04ff487038efe1'), protection_approval=None))&#10; +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...8ca1c42'), approval_hash='a636cf8a350aa355622daafa9c5311b3be6e0259a68935dc3d04ff487038efe1'), protection_approval=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b9ab3d5f62b966a3c8aa795bf0bc93d21eda6be02...b89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='a636cf8a350aa355622daafa9c5311b3be6e0259a68935dc3d04ff487038efe1'))">def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget() -&gt; None:
+        intent, inputs, limits, current, derived, policy, answer = _case()
+        assert policy.guard is not None
+        assert answer.approval is not None
+        assert answer.approval.provenance is not None
+        inverse = make_coin_m_spec()
+        coin = make_pool(
+            venue=ContractVenue.COIN_M,
+            asset="BTC",
+            wallet_balance=D("0.2"),
+            margin_balance=D("0.2"),
+            available_balance=D("0.2"),
+        )
+        account = inputs.accounts[0].model_copy(update={"pools": (*inputs.accounts[0].pools, coin)})
+        reserve = make_reservation(
+            symbol=inverse.symbol,
+            venue=inverse.venue,
+            quantity=D(1),
+            entry_price=D("82760"),
+            stop_price=D(60000),
+            margin_asset="BTC",
+            margin=D("0.00121"),
+        )
+        inputs = inputs.model_copy(
+            update={
+                "accounts": (account,),
+                "instruments": (*inputs.instruments, inverse),
+                "fees": (*inputs.fees, make_fees(inverse.symbol, inverse.venue)),
+                "markets": (*inputs.markets, make_market(inverse.symbol, inverse.venue)),
+                "reservations": (reserve,),
+            }
+        )
+        derived = replace(
+            derived,
+            instruments=(
+                *derived.instruments,
+                replace(derived.instruments[0], key=inverse.key),
+            ),
+        )
+        policy = replace(
+            policy,
+            funding=(
+                *policy.funding,
+                FundingSample(
+                    symbol=inverse.symbol,
+                    venue=inverse.venue,
+                    predicted_rate=D(0),
+                    last_rate=D(0),
+                    as_of_utc_ns=NOW_UTC_NS,
+                ),
+            ),
+        )
+        assert inputs.markets[0].mark is not None
+        # The undispatched inverse LONG lowers the pool's worst stop to 60,000.
+        # Its K is over $4,500, far beyond the $49 trade budget; its own W is only ~$38.
+        k = D("0.2") * (inputs.markets[0].mark.index_price - D(60000)) * D("1.002")
+        assert k &gt; D(4000)
+        snapshot = policy.guard
+        assert snapshot is not None
+        for total, expected in ((D(10000), True), (k / 2, False)):
+            changed = replace(snapshot, headroom_total_usd=total)
+            policy = replace(policy, guard=changed)
+            verdict = answer.verdict.model_copy(
+                update={
+                    "inputs_hash": canonical_sha256(inputs.model_dump()),
+                    "derived_hash": derived.derived_hash,
+                    "policy_hash": policy.policy_hash,
+                }
+            )
+            provenance = answer.approval.provenance.model_copy(
+                update={
+                    "guard_snapshot_sha256": sha256(encode(changed)).hexdigest(),
+                }
+            )
+            approval = answer.approval.model_copy(
+                update={
+                    "inputs_hash": verdict.inputs_hash,
+                    "verdict_hash": verdict.verdict_hash,
+                    "provenance": provenance,
+                }
+            ).sealed()
+&gt;           assert (
+                verify_approval(
+                    intent,
+                    inputs,
+                    limits,
+                    current,
+                    derived,
+                    policy,
+                    GateAnswer(verdict=verdict, approval=approval),
+                )
+                is expected
+            )
+E           AssertionError: assert False is True
+E            +  where False = verify_approval(TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000), RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...nMatch.MATCHED: 'MATCHED'&gt;, coin='BTC', multiplier=Decimal('1'), reference_symbol='BTCUSDT', as_of_ms=1791619201000),)), RiskLimitSet(status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, max_risk_per_trade_fraction=Decimal('0.005'...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72), RiskState(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, scope=RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False), DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT...BTC', &lt;PositionDirection.LONG: 'LONG'&gt;): Decimal('0.3'), ('BTC', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')})), EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...2498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)), GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...8ca1c42'), approval_hash='a636cf8a350aa355622daafa9c5311b3be6e0259a68935dc3d04ff487038efe1'), protection_approval=None))
+E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...8ca1c42'), approval_hash='a636cf8a350aa355622daafa9c5311b3be6e0259a68935dc3d04ff487038efe1'), protection_approval=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b9ab3d5f62b966a3c8aa795bf0bc93d21eda6be02...b89c08b40bd9f69c8c67ead8c2e8ca1c42'), approval_hash='a636cf8a350aa355622daafa9c5311b3be6e0259a68935dc3d04ff487038efe1'))
+
+tests\unit\risk\test_verify_independence.py:941: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_add_risk_budget_covers_held_and_new_quantity_as_one_trade" time="0.017" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_resealed_double_quantity_is_caught_by_independent_budget" time="0.013" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_missing_provenance_and_wrong_snapshot_fail_even_with_valid_seals" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[STALE]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[GAP]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[DESYNC]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[CROSSED]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[INVALID]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[DISCONNECTED]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[UNKNOWN]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_global_state_closes_a_resealed_open_report[NO_TRADE]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_global_state_closes_a_resealed_open_report[UNKNOWN]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_symbol_exclusion_and_provisional_status_are_independent_vetoes[excluded]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_symbol_exclusion_and_provisional_status_are_independent_vetoes[provisional]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_quality_age_is_inclusive_and_not_the_approval_ttl[-1-True]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_quality_age_is_inclusive_and_not_the_approval_ttl[0-True]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_quality_age_is_inclusive_and_not_the_approval_ttl[1-False]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unjudged_book_requires_a_fresh_depth_sample[missing]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unjudged_book_requires_a_fresh_depth_sample[old]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unjudged_book_requires_a_fresh_depth_sample[future]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[ai_available-None]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[ai_available-False]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[db_ok-False]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[audit_ok-None]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[malformed_ai_response-True]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[network_down]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[exchange_degraded]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[exchange_inconsistent]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[withdrawal_permission_detected]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_account_modes_do_not_trust_the_open_report[one_way]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_account_modes_do_not_trust_the_open_report[single_asset_ok]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_account_modes_do_not_trust_the_open_report[trading_locked]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_mapping_must_be_matched_before_sizing[UNMAPPED]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_mapping_must_be_matched_before_sizing[CONFLICT]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_mapping_must_be_matched_before_sizing[ALIAS_SUSPECT]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unknown_gate_configuration_or_guard_provenance_never_approves[gate_policy]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unknown_gate_configuration_or_guard_provenance_never_approves[guard_origin]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[entry_blocked]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[daily_latch]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[unrestored]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[stale]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_global_guard_blockers_apply_to_the_same_virtual_book[halt]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_global_guard_blockers_apply_to_the_same_virtual_book[total_latch]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_enabled_integrity_requires_its_own_current_unflagged_fact[False-False-False]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_enabled_integrity_requires_its_own_current_unflagged_fact[True-True-False]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_enabled_integrity_requires_its_own_current_unflagged_fact[True-False-True]" time="0.015" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_another_held_instruments_quality_is_checked_after_resealing" time="0.026" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_duplicate_keyed_rows_are_revalidated_before_independent_gates" time="0.014" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_nontrading_and_unknown_status_block_entry_but_allow_close[PRE_DELIVERING]" time="0.023" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_nontrading_and_unknown_status_block_entry_but_allow_close[SETTLING]" time="0.023" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_nontrading_and_unknown_status_block_entry_but_allow_close[PENDING_TRADING]" time="0.025" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_nontrading_and_unknown_status_block_entry_but_allow_close[MYSTERY]" time="0.025" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_unknown_family_is_never_allowed_even_with_valid_prices_and_quality" time="0.022" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_known_family_must_also_be_in_the_explicit_allowed_set" time="0.018" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[NONE-LONG]" time="0.034" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[NONE-SHORT]" time="0.033" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[LONG-LONG]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[LONG-SHORT]" time="0.035" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[SHORT-LONG]" time="0.034" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[SHORT-SHORT]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[UNRECOGNIZED-LONG]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_position_control_is_directional_and_unknown_text_is_fail_closed[UNRECOGNIZED-SHORT]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_quarterly_delivery_cutoff_uses_injected_time_and_exact_boundary[172799999]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_quarterly_delivery_cutoff_uses_injected_time_and_exact_boundary[172800000]" time="0.020" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_quarterly_delivery_cutoff_uses_injected_time_and_exact_boundary[172800001]" time="0.034" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_no_funding_is_normal_for_delivery_contracts[QUARTERLY_DELIVERY]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_no_funding_is_normal_for_delivery_contracts[COIN_M_DELIVERY]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_perpetual_missing_funding_is_not_confused_with_delivery_no_funding" time="0.022" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract" time="0.029" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_unknown_and_ambiguous_tradfi_sessions_are_closed[absent]" time="0.021" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_unknown_and_ambiguous_tradfi_sessions_are_closed[empty]" time="0.021" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_unknown_and_ambiguous_tradfi_sessions_are_closed[gap]" time="0.021" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_unknown_and_ambiguous_tradfi_sessions_are_closed[overlap]" time="0.019"><failure message="AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.SE...ION_CLOSED'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'&gt;&#10;  Use -v to get more diff">kind = 'overlap'
+
+    @pytest.mark.parametrize("kind", ["absent", "empty", "gap", "overlap"])
+    def test_unknown_and_ambiguous_tradfi_sessions_are_closed(kind: str) -&gt; None:
+        case = family_case(family_spec("XAU", ContractFamily.TRADIFI_PERPETUAL), price=D(100))
+        approved_case(case)
+        intent, inputs, limits, state, derived, policy = case
+        spec, market = inputs.instruments[0], inputs.markets[0]
+        now = inputs.now_utc_ns // NS_PER_MS
+        regular = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now - 86_400_000,
+            end_ms=now + 86_400_000,
+        )
+        sessions: tuple[SessionSegment, ...] | None
+        if kind == "absent":
+            sessions = None
+        elif kind == "empty":
+            sessions = ()
+        elif kind == "gap":
+            sessions = (regular.model_copy(update={"start_ms": now + 1}),)
+        else:
+            sessions = (regular, regular.model_copy(update={"end_ms": now + 1000}))
+        market = market.model_copy(
+            update={
+                "sessions": sessions,
+                "sessions_as_of_utc_ns": None if sessions is None else inputs.now_utc_ns,
+            }
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+&gt;       assert evaluate_gates(intent, inputs, limits, state, policy).codes == (RiskCode.SESSION_CLOSED,)
+E       AssertionError: assert (&lt;RiskCode.CA...LC_FAILURE'&gt;,) == (&lt;RiskCode.SE...ION_CLOSED'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'&gt;
+E         Use -v to get more diff
+
+tests\unit\risk\test_engine_family_gates.py:203: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_preclose_cutoff_has_a_real_open_session_positive_control[1799999]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_preclose_cutoff_has_a_real_open_session_positive_control[1800000]" time="0.021" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_preclose_cutoff_has_a_real_open_session_positive_control[1800001]" time="0.033" /></testsuite></testsuites>

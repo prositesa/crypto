@@ -1,7 +1,52 @@
 {
   "schema": "r11-clock-plan-prerequisite-proposal-v1",
   "status": "CACHE_ONLY_PROPOSAL_ROOT_ADOPTION_AND_EXACT_CLAIM_REQUIRED",
-  "source_pins": {},
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_stats.py": {
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "bytes": 60624
+    },
+    "src/trader_domain/risk_limits.py": {
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+      "bytes": 36183
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/candles.py": {
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "bytes": 46179
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+      "bytes": 45585
+    },
+    "src/trader/risk/cash.py": {
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+      "bytes": 10978
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "bytes": 41357
+    },
+    "src/trader/risk/stage_a.py": {
+      "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+      "bytes": 12115
+    }
+  },
   "next_claim_proposed": {
     "existing_source": "src/trader_domain/clock.py: add only ClockBracketRead and SystemClock.read_bracket",
     "new_source": "src/trader_domain/clock_plan.py",
@@ -11,8 +56,11 @@
   },
   "api": {
     "ClockBracketRead": "frozen/slots/kw_only required monotonic_before_ns:int,host_utc_ns:int,monotonic_after_ns:int; exact nonbool scalars only; raw reversed order is refused by compile/check",
-    "SystemClock.read_bracket": "Direct native clock-module monotonic_ns,time_ns,monotonic_ns in that order; validate exact native types and M1>=M0, then three-scalar DTO. No provider/estimator/caller callback/overridden self.now dispatch; native exception or reversed bracket fails with no successful partial result. No ManualClock/Clock interface change",
-    "ClockDependency": ["SELECTED_BRANCH", "SELECTED_BRANCH_AND_USABLE_SET"],
+    "SystemClock.read_bracket": "Direct native clock-module monotonic_ns,time_ns,monotonic_ns in that order; wrong native scalar types raise TypeError and own M1<M0 raises ValueError BEFORE DTO construction. No provider/estimator/caller callback/overridden self.now dispatch; native exception has no successful partial result. A manually constructed raw DTO may carry reverse order; final checker returns READ_ORDER_CHANGED. No ManualClock/Clock interface change",
+    "ClockDependency": [
+      "SELECTED_BRANCH",
+      "SELECTED_BRANCH_AND_USABLE_SET"
+    ],
     "compile_clock_plan": "compile_clock_plan(snapshot:ClockOffsetSnapshot,*,reference:ClockBracketRead,dependency:ClockDependency)->CompiledClockPlan",
     "check_clock_plan": "check_clock_plan(plan:CompiledClockPlan,*,reading:ClockBracketRead)->ClockMatch|ClockMismatch",
     "ClockMatch": "fixed primitive tuple(corrected_utc_ns,uncertainty_at_M0_ns,uncertainty_at_M1_ns,exchange_now_ms,upper_uncertainty_ms,final_usable_membership_stable)",
@@ -93,13 +141,34 @@
     "Final publication reading is distinct; complete69 actual clauses/joint bar predicates must prove original stored semantics remain valid. Final projected BarClock is not an authorized replacement of initial BarClock"
   ],
   "missing_real_owner_support": [
-    {"ref": "src/trader/risk/memory_store.py:232-237,899-903", "gap": "_Root has no governing frame/clock/publication link; actual _publication is repository threading.Lock, not a joined source owner"},
-    {"ref": "src/trader/risk/memory_store.py:915-948,969-980", "gap": "read/lookup/load_context and initial commit root capture do not take shared publication lock; future owner must couple all captures/writers, not add outer check-call mutex"},
-    {"ref": "src/trader/marketdata/clock_sync.py:145-156,165-175,187-206", "gap": "Estimator record/invalidate/async measurement and port-visible readers lack governing publication hook. Callback AFTER mutable estimator update is not atomic across threads; real probe/candidate-install/read-facade seam needs assignment"},
-    {"ref": "src/trader_domain/risk_ports.py:96-229,368-388", "gap": "Read protocols and RiskGate interface only; no shared producer revision/collector/writer binding or real R11 engine"},
-    {"ref": "src/trader_domain/market_ports.py:639-670", "gap": "Cheap immutable market snapshots are ENTRY-quality readers, not joint governing source capture or exit dependencies"},
-    {"ref": "src/trader/marketdata/loopmon.py:78-86;src/trader_domain/risk_inputs.py:1120", "gap": "Signing-usable lag estimate is not actual entry clock_usable producer mapping. That rule/source association remains missing"},
-    {"ref": ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json", "gap": "69 historical source-read rows INCLUDE P01-P18. Full actual consumed compiler and applicability/arguments/results of conditional operations are not implemented by this clock plan"}
+    {
+      "ref": "src/trader/risk/memory_store.py:232-237,899-903",
+      "gap": "_Root has no governing frame/clock/publication link; actual _publication is repository threading.Lock, not a joined source owner"
+    },
+    {
+      "ref": "src/trader/risk/memory_store.py:915-948,969-980",
+      "gap": "read/lookup/load_context and initial commit root capture do not take shared publication lock; future owner must couple all captures/writers, not add outer check-call mutex"
+    },
+    {
+      "ref": "src/trader/marketdata/clock_sync.py:145-156,165-175,187-206",
+      "gap": "Estimator record/invalidate/async measurement and port-visible readers lack governing publication hook. Callback AFTER mutable estimator update is not atomic across threads; real probe/candidate-install/read-facade seam needs assignment"
+    },
+    {
+      "ref": "src/trader_domain/risk_ports.py:96-229,368-388",
+      "gap": "Read protocols and RiskGate interface only; no shared producer revision/collector/writer binding or real R11 engine"
+    },
+    {
+      "ref": "src/trader_domain/market_ports.py:639-670",
+      "gap": "Cheap immutable market snapshots are ENTRY-quality readers, not joint governing source capture or exit dependencies"
+    },
+    {
+      "ref": "src/trader/marketdata/loopmon.py:78-86;src/trader_domain/risk_inputs.py:1120",
+      "gap": "Signing-usable lag estimate is not actual entry clock_usable producer mapping. That rule/source association remains missing"
+    },
+    {
+      "ref": ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json",
+      "gap": "69 historical source-read rows INCLUDE P01-P18. Full actual consumed compiler and applicability/arguments/results of conditional operations are not implemented by this clock plan"
+    }
   ],
   "owner_boundary_retained": "All actual producer hooks/port-visible owned values and public captures share SAME repository/governing root lock; duplicate-first/source-root/book/head CAS, trusted FINAL read, complete69 proof, small actual immutable evidence+PublicationLink/root shells BEFORE one swap. No generic capability/sequence/token owner or partial ENTRY method in this slice",
   "inventory_arity": "69 IDs are categories INCLUDING P01-P18, not69constant runtime clauses. Actual account/key/bar/sample collections can expand them. Only clock samples have existing64bound; no data omitted to force fixed temporal count",
@@ -117,6 +186,97 @@
     "no_routine_repetition": "No old319clock/60StageA/81cash rerun absent new concrete concern",
     "execution": "Root authorizes after actual source/test final freeze, never by this proposal"
   },
-  "validation": {"source_reads_only": true, "product_calls": 0, "tests": 0, "tracked_edits": 0, "git_sync_router_docs_memory_actions": 0},
-  "markdown_sha256": "PENDING_READER_HASH"
+  "validation": {
+    "source_reads_only": true,
+    "product_calls": 0,
+    "tests": 0,
+    "tracked_edits": 0,
+    "git_sync_router_docs_memory_actions": 0,
+    "all_original10_current_pins_exact": {
+      "src/trader_domain/risk_evaluate.py": true,
+      "src/trader_domain/risk_stats.py": true,
+      "src/trader_domain/risk_limits.py": true,
+      "src/trader_domain/risk_inputs.py": true,
+      "src/trader_domain/candles.py": true,
+      "src/trader_domain/risk_replay.py": true,
+      "src/trader_domain/risk_records.py": true,
+      "src/trader_domain/clock.py": true,
+      "src/trader/risk/cash.py": true,
+      "src/trader/risk/memory_store.py": true
+    },
+    "v4_original_unchanged": true
+  },
+  "markdown_sha256": "762ada0f4c4e2dd5a2d5be702f9410c6f4a8b00232a82b167b20e88c3877d872",
+  "design_pins": {
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.md": {
+      "sha256": "df0bd9f0a42a79a6763f4e793509b59b44e52cdd3403329c417855fc413995d1",
+      "bytes": 8006
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-owner-clock-root-adoption.json": {
+      "sha256": "06bc8ca70e7a7fb835cc3487d3b01fa67f46913032d599052f1135101623d36b",
+      "bytes": 624
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": {
+      "sha256": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+      "bytes": 55347
+    },
+    ".cache/p4-impl/R11/resume-20261019/stage-a-originals-api.json": {
+      "sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e",
+      "bytes": 17122
+    },
+    ".cache/p4-impl/R11/resume-20261019/stage-a-originals-root-adoption.json": {
+      "sha256": "48b17e1f449c81d38a4829f1cce8069bd822564dd1b3a35b2af46e182cfdba46",
+      "bytes": 4903
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-api.json": {
+      "sha256": "88e3cc751f80466faaa3a9707a670aa5a866cd69ee8b2ddbc576a49f8cfa4c5c",
+      "bytes": 11201
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-root-adoption.json": {
+      "sha256": "2aacedea5bc4955ccc84348e546a89ad97848a05b56b97a0572853fd8b57b461",
+      "bytes": 2744
+    }
+  },
+  "producer_and_old_test_pins": {
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader/marketdata/loopmon.py": {
+      "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+      "bytes": 7997
+    },
+    "tests/unit/domain/test_clock.py": {
+      "sha256": "4a3452310f1065f139878ac26a8ff432ea083a0a3beaa8ca367755e48d8b508f",
+      "bytes": 2666
+    }
+  },
+  "preserved_first_reviewed": {
+    "clock-plan-api.json": {
+      "path": ".cache/p4-impl/R11/resume-20261019/clock-plan-history/first-written/clock-plan-api.json",
+      "sha256": "895f5000b4ea48017218e4b4ba477b3dad8b045843dc823c3ef500d59f4f1670"
+    },
+    "clock-plan-api.md": {
+      "path": ".cache/p4-impl/R11/resume-20261019/clock-plan-history/first-written/clock-plan-api.md",
+      "sha256": "d3783a45b56cd3979da788cc3ace7486dcca8c436c6f886033388671ad94723b"
+    }
+  },
+  "preserved_reviewed_before_explicit_error_sentence": {
+    "json": "clock-plan-history/reviewed-9b04c10c/clock-plan-api.json",
+    "json_sha256": "9b04c10c71a28528c5b85fb75cd9435bad1613518d35c10adc40cf97d8761687",
+    "md": "clock-plan-history/reviewed-9b04c10c/clock-plan-api.md",
+    "md_sha256": "bf116c6c6ff08a875d6f685d0f9f03a776de2c6eb033154f26a383b27c39f93b"
+  }
 }

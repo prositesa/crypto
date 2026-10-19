@@ -1,0 +1,276 @@
+{
+  "schema": "r11-clock-plan-prerequisite-proposal-v1",
+  "status": "CACHE_ONLY_PROPOSAL_ROOT_ADOPTION_AND_EXACT_CLAIM_REQUIRED",
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_stats.py": {
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "bytes": 60624
+    },
+    "src/trader_domain/risk_limits.py": {
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+      "bytes": 36183
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/candles.py": {
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "bytes": 46179
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+      "bytes": 45585
+    },
+    "src/trader/risk/cash.py": {
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+      "bytes": 10978
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "bytes": 41357
+    },
+    "src/trader/risk/stage_a.py": {
+      "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+      "bytes": 12115
+    }
+  },
+  "next_claim_proposed": {
+    "existing_source": "src/trader_domain/clock.py: add only ClockBracketRead and SystemClock.read_bracket",
+    "new_source": "src/trader_domain/clock_plan.py",
+    "new_test": "tests/unit/clock/test_clock_plan.py",
+    "unchanged": "All current clock definitions/functions after removing new DTO/method; all StageA/replay/stats/method/cash/memory/old wire paths",
+    "acceptance": "Necessary concrete clock predicate/read prerequisite only; no actual source-owner or ENTRY acceptance"
+  },
+  "api": {
+    "ClockBracketRead": "frozen/slots/kw_only required monotonic_before_ns:int,host_utc_ns:int,monotonic_after_ns:int; exact nonbool scalars only; raw reversed order is refused by compile/check",
+    "SystemClock.read_bracket": "Direct native clock-module monotonic_ns,time_ns,monotonic_ns in that order; validate exact native types and M1>=M0, then three-scalar DTO. No provider/estimator/caller callback/overridden self.now dispatch; native exception or reversed bracket fails with no successful partial result. No ManualClock/Clock interface change",
+    "ClockDependency": [
+      "SELECTED_BRANCH",
+      "SELECTED_BRANCH_AND_USABLE_SET"
+    ],
+    "compile_clock_plan": "compile_clock_plan(snapshot:ClockOffsetSnapshot,*,reference:ClockBracketRead,dependency:ClockDependency)->CompiledClockPlan",
+    "check_clock_plan": "check_clock_plan(plan:CompiledClockPlan,*,reading:ClockBracketRead)->ClockMatch|ClockMismatch",
+    "ClockMatch": "fixed primitive tuple(corrected_utc_ns,uncertainty_at_M0_ns,uncertainty_at_M1_ns,exchange_now_ms,upper_uncertainty_ms,final_usable_membership_stable)",
+    "ClockMismatch": {
+      "READ_ORDER_CHANGED": "final M1<M0",
+      "SELECTED_SAMPLE_CHANGED": "original sample does not cover entire bracket or a better sample can intervene",
+      "HEALTH_COMPONENT_CHANGED": "selected age bracket is outside original full ordered-reason component",
+      "USABLE_SET_CHANGED": "required actual reference usable set is not preserved",
+      "values": "StrEnum strings equal member names; no RiskCode/approval/verdict"
+    },
+    "all_required": true,
+    "no_default_dependency": true,
+    "permission": "No ENTRY/valid-clock/source-auth or complete-certificate flag; stable selected NO_TRADE may mathematically match"
+  },
+  "CompiledClockPlan_required_values": {
+    "originals": "Detached exact original ClockOffsetSnapshot and detached reference reading",
+    "dependency": "Exact required ClockDependency supplied by actual future consumer/compiler, not request self-asserted completeness",
+    "selected_sample_index": "Original stable tuple slot",
+    "scalar_policy": "Native immutable Q,p,W,maxAge,resync,alarm,cap and CONDITIONAL cap-elevated threshold; no alarm-near threshold is needed",
+    "scalar_sample_rows": "Separate copied native integer slot/rank/RTT/offset/uncertainty/UTC-anchor/mono-anchor/server-time operands for ALL <=64 samples; no aliases into nested model/source graph",
+    "health_age_interval": "Exact integer half-open connected component of complete selected state AND ordered reasons, clipped to sample age [0,maxAge+1)",
+    "reference_state_reasons": "Actual public reference result, including stable selected NO_TRADE/signing distinction",
+    "reference_usable_mask": "Actual original usable-set bitmask; required constant over reference bracket in set mode. Selected-only mode claims no reference count/membership preservation"
+  },
+  "CompiledClockPlan_exact_fields": {
+    "source_snapshot": "ClockOffsetSnapshot",
+    "reference": "ClockBracketRead",
+    "dependency": "ClockDependency",
+    "selected_sample_index": "int",
+    "reference_usable_mask": "int",
+    "reference_state": "ClockOffsetState",
+    "reference_reasons": "tuple[OffsetReason,...]",
+    "health_age_interval_ns": "tuple[int,int]",
+    "_operands": "_ClockPlanOperands: private frozen flat scalar layout; separately owns all policy/sample/rank/dependency/slot/mask/component operands. No nested model/sample alias/callback. Internal exact layout remains author choice"
+  },
+  "compile_boundary": [
+    "Outside any publication lock check type(snapshot)isClockOffsetSnapshot BEFORE dynamic project_bracket dispatch, then exact read/dependency types and ordered reference bracket",
+    "Use current public project_bracket for strict ORIGINAL complete declared policy/native-type validation and detachment BEFORE defaults can repair a graph",
+    "Require stable actual selected sample plus stable complete ordered state/reasons over whole reference bracket; no sample/invalidation produces no plan",
+    "Derive all flat operands from retained owned originals, not supplied precomputed values/hashes/generation",
+    "Compute exact selected health component respecting actual branch short-circuit. Require full reference age bracket inside it",
+    "Set mode requires exact reference usable mask throughout. Direct constructed/reflectively modified plan is untrusted; future owner recompiles its own retained original source/reference outside lock",
+    "Wrong class/scalar types raise TypeError; missing read attrs and unsupported/unstable reference selection/health/requiredmask or reversed reference raise ValueError, not AttributeError or repaired reference. Existing strict snapshot projection validation failures propagate"
+  ],
+  "exact_health_component": {
+    "notation": "a=mono-anchorM;u=b+floor(a*p/Q);c=abs(offset);A=alarm_ns;C=cap_ns;R=resync_ns;H=maxAge_ns;Q=1000000",
+    "initial": "integer age [0,H+1)",
+    "offset": "If c>=A, ALARM constant and no further offset threshold. Else preserve reference u>=A-c (UNRESOLVED) or u<A-c. NEAR/no-NEAR is constant label from actual reference reasons; no int(A*f) recomputation is required",
+    "cap": "If referenceu>=C preserve u>=C and DO NOT evaluate int(C*f). Else preserve u<C, evaluate D=int(C*actual_float_f) outside lock exactly as original consumed branch and preserve reference u>=D or u<D",
+    "resync": "reference RESYNC means a>=R, else a<R",
+    "crossing": "u>=z crosses at0 if z<=b; otherwise ceil(Q*(z-b)/p) if p>0, never if p=0. True adds inclusive lower, false adds exclusive upper. Impossible reference predicates fail",
+    "exactness": "Intersection is full ordered-reason connected component, not only state. Reason replacement at unresolved/cap is retained",
+    "overflow": "Do not eagerly evaluate unconsumed alarm-near/elevated float products. Preserve actual reference projection success/failure. No new bitwidth/drift caps, clipping or Fraction reinterpretation of float policy"
+  },
+  "final_scalar_checker": {
+    "allowed": "Known owned flat integer comparisons/multiplication/floor/ceil division over <=64 scalar sample rows and fixed health checks; small primitive result tuple. Check reads ONLY plan._operands plus supplied three scalars, NEVER source_snapshot/reference/estimate/model fields",
+    "prohibited": "project/project_bracket/estimator/provider/codec/Pydantic/full model reconstruction/arbitrary callbacks/await/float threshold conversion",
+    "selected": "Original selected sample interval covers full closed final [M0,M1]; every better-ranked exact usable interval is disjoint. Use p<Q/=Q/>Q signed inversion and original tuple slot tie rank",
+    "health": "Both final selected endpoint ages in exact compiled connected component; uncertainty extrema are u(M0),u(M1)",
+    "set_mode": "For EVERY reference-present slot require full final cover; for EVERY reference-absent slot require final disjointness. This preserves SAME reference set, not merely final constancy; conservatively preserves actual count too",
+    "selected_mode": "No count/set equality guarantee. Report final membership stability separately if worse-ranked rows change",
+    "current_time": "T=actual supplied U+original selected offset, never anchorUTC+elapsedMono+offset",
+    "projections": "exchange_now_ms=T//1000000; upper_uncertainty_ms=(u(M1)+999999)//1000000. These are arithmetic scalars, not guaranteed native-valid BarClock values",
+    "native_domain": "Negative/oversized corrected projection must be checked by actual future BarClock/candle consumer domain outside lock or compiled existing bounds. No new range here",
+    "runtime_bound": "Existing64-row operation bound is not hard wall-time bound on unrestricted big integers; no new numeric/latency/retry budget",
+    "cheap_shape_errors": "Exact plan/read classes and three native scalar checks only; wrong class/type TypeError, missing reading attr ValueError; no full plan graph validation under lock"
+  },
+  "chronology": {
+    "within_read": "M1>=M0 required; concrete native method refuses reversed own bracket",
+    "versus_reference": "NO final>=reference guard. An earlier supplied reading can match the same arithmetic component",
+    "future_owner": "Actual execution order, source chronology and consumed T>=evaluation condition belong to actual source owner/complete temporal compiler; mathematical match is not publication freshness or an elapsed-TTL rule"
+  },
+  "actual_stage_a_join_later": [
+    "Composition owner captures actual governing/repository/clock source and trusted initial mono/UTC/mono",
+    "Compile/check own plan outside publication lock; use actual corrected T and ceiling of UPPER uncertainty to construct actual BarClock BEFORE derive_inputs",
+    "Build genuine actual inputs.now=T, retaining original market/quality timestamps, run derive/evaluate/verify/V2, then existing StageA three-anchor factory binds actual originals",
+    "Never retrofit upper uncertainty or rewrite now on old context/derived. Direct StageACapture or copied bracket still has no owner authority",
+    "Final publication reading is distinct; complete69 actual clauses/joint bar predicates must prove original stored semantics remain valid. Final projected BarClock is not an authorized replacement of initial BarClock"
+  ],
+  "missing_real_owner_support": [
+    {
+      "ref": "src/trader/risk/memory_store.py:232-237,899-903",
+      "gap": "_Root has no governing frame/clock/publication link; actual _publication is repository threading.Lock, not a joined source owner"
+    },
+    {
+      "ref": "src/trader/risk/memory_store.py:915-948,969-980",
+      "gap": "read/lookup/load_context and initial commit root capture do not take shared publication lock; future owner must couple all captures/writers, not add outer check-call mutex"
+    },
+    {
+      "ref": "src/trader/marketdata/clock_sync.py:145-156,165-175,187-206",
+      "gap": "Estimator record/invalidate/async measurement and port-visible readers lack governing publication hook. Callback AFTER mutable estimator update is not atomic across threads; real probe/candidate-install/read-facade seam needs assignment"
+    },
+    {
+      "ref": "src/trader_domain/risk_ports.py:96-229,368-388",
+      "gap": "Read protocols and RiskGate interface only; no shared producer revision/collector/writer binding or real R11 engine"
+    },
+    {
+      "ref": "src/trader_domain/market_ports.py:639-670",
+      "gap": "Cheap immutable market snapshots are ENTRY-quality readers, not joint governing source capture or exit dependencies"
+    },
+    {
+      "ref": "src/trader/marketdata/loopmon.py:78-86;src/trader_domain/risk_inputs.py:1120",
+      "gap": "Signing-usable lag estimate is not actual entry clock_usable producer mapping. That rule/source association remains missing"
+    },
+    {
+      "ref": ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json",
+      "gap": "69 historical source-read rows INCLUDE P01-P18. Full actual consumed compiler and applicability/arguments/results of conditional operations are not implemented by this clock plan"
+    }
+  ],
+  "owner_boundary_retained": "All actual producer hooks/port-visible owned values and public captures share SAME repository/governing root lock; duplicate-first/source-root/book/head CAS, trusted FINAL read, complete69 proof, small actual immutable evidence+PublicationLink/root shells BEFORE one swap. No generic capability/sequence/token owner or partial ENTRY method in this slice",
+  "inventory_arity": "69 IDs are categories INCLUDING P01-P18, not69constant runtime clauses. Actual account/key/bar/sample collections can expand them. Only clock samples have existing64bound; no data omitted to force fixed temporal count",
+  "tests_proposed_not_run": [
+    "Exact independent health inversions plus public projection parity below/equality/above every ordered-reason boundary, replacement, same-state/different-reasons, p0/<Q/=Q/>Q and original tie ranks",
+    "Interior-only better sample fails; required reference mask differs from stable finalmask fails; selected-only mode can match changing worse membership without count guarantee",
+    "Huge alarm/cap/offset/uncertainty on UNCONSUMED float branches preserves actual public success; actual consumed overflow remains failure; no invented bit/drift cap",
+    "Strict complete original policy/native types, missing fields/defaults/extras, detached source/flat rows/reference, no hidden reads or project/codec/model calls in final checker",
+    "Concrete native mono/UTC/mono call order and each failure propagation, no successful partial output; old clock definitions/functions source/AST unchanged",
+    "Upperceil differs from lower while health stable, actual U+offset retained; negative/oversized scalar projection not mislabeled BarClock-valid; no entryhealth inference"
+  ],
+  "root_tentative_focused_scope": {
+    "Windows": "New test_clock_plan plus unchanged tests/unit/domain/test_clock.py,9existing core functions",
+    "Linux": "same plus4exact architecture tripwires(hostclockmodule,actualclockreads,scope,noimport/mutable)",
+    "no_routine_repetition": "No old319clock/60StageA/81cash rerun absent new concrete concern",
+    "execution": "Root authorizes after actual source/test final freeze, never by this proposal"
+  },
+  "validation": {
+    "source_reads_only": true,
+    "product_calls": 0,
+    "tests": 0,
+    "tracked_edits": 0,
+    "git_sync_router_docs_memory_actions": 0,
+    "all_original10_current_pins_exact": {
+      "src/trader_domain/risk_evaluate.py": true,
+      "src/trader_domain/risk_stats.py": true,
+      "src/trader_domain/risk_limits.py": true,
+      "src/trader_domain/risk_inputs.py": true,
+      "src/trader_domain/candles.py": true,
+      "src/trader_domain/risk_replay.py": true,
+      "src/trader_domain/risk_records.py": true,
+      "src/trader_domain/clock.py": true,
+      "src/trader/risk/cash.py": true,
+      "src/trader/risk/memory_store.py": true
+    },
+    "v4_original_unchanged": true
+  },
+  "markdown_sha256": "bf116c6c6ff08a875d6f685d0f9f03a776de2c6eb033154f26a383b27c39f93b",
+  "design_pins": {
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.md": {
+      "sha256": "df0bd9f0a42a79a6763f4e793509b59b44e52cdd3403329c417855fc413995d1",
+      "bytes": 8006
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-owner-clock-root-adoption.json": {
+      "sha256": "06bc8ca70e7a7fb835cc3487d3b01fa67f46913032d599052f1135101623d36b",
+      "bytes": 624
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": {
+      "sha256": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+      "bytes": 55347
+    },
+    ".cache/p4-impl/R11/resume-20261019/stage-a-originals-api.json": {
+      "sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e",
+      "bytes": 17122
+    },
+    ".cache/p4-impl/R11/resume-20261019/stage-a-originals-root-adoption.json": {
+      "sha256": "48b17e1f449c81d38a4829f1cce8069bd822564dd1b3a35b2af46e182cfdba46",
+      "bytes": 4903
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-api.json": {
+      "sha256": "88e3cc751f80466faaa3a9707a670aa5a866cd69ee8b2ddbc576a49f8cfa4c5c",
+      "bytes": 11201
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-bracket-root-adoption.json": {
+      "sha256": "2aacedea5bc4955ccc84348e546a89ad97848a05b56b97a0572853fd8b57b461",
+      "bytes": 2744
+    }
+  },
+  "producer_and_old_test_pins": {
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader/marketdata/loopmon.py": {
+      "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+      "bytes": 7997
+    },
+    "tests/unit/domain/test_clock.py": {
+      "sha256": "4a3452310f1065f139878ac26a8ff432ea083a0a3beaa8ca367755e48d8b508f",
+      "bytes": 2666
+    }
+  },
+  "preserved_first_reviewed": {
+    "clock-plan-api.json": {
+      "path": ".cache/p4-impl/R11/resume-20261019/clock-plan-history/first-written/clock-plan-api.json",
+      "sha256": "895f5000b4ea48017218e4b4ba477b3dad8b045843dc823c3ef500d59f4f1670"
+    },
+    "clock-plan-api.md": {
+      "path": ".cache/p4-impl/R11/resume-20261019/clock-plan-history/first-written/clock-plan-api.md",
+      "sha256": "d3783a45b56cd3979da788cc3ace7486dcca8c436c6f886033388671ad94723b"
+    }
+  }
+}

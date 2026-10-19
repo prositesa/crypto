@@ -33,6 +33,8 @@ All arguments/DTO fields are required, with no default dependency. `ClockBracket
 
 `SystemClock.read_bracket` performs direct existing clock-module native calls in literal order `time.monotonic_ns()`, `time.time_ns()`, `time.monotonic_ns()`, validates native scalar types and `M1>=M0`, then constructs the three-scalar record. It reads no estimator/provider and dispatches through no caller callback or overridable `self.now_*` method. A native exception or reversed native read propagates/refuses, with no partial successful record. Existing `now_utc_ns`, `now_utc`, `monotonic_ns`, estimator and signing/corrected methods are unchanged. No ManualClock or structural Clock interface change is proposed. The future composition root must own the actual concrete instance/call site; arbitrary structural `Clock` conformance does not establish that trust.
 
+Specifically, the concrete native method raises `TypeError` for non-native-integer readings and `ValueError` for its own `M1<M0` before constructing its DTO. A manually constructed raw DTO may still carry a reversed bracket so the final checker can return `READ_ORDER_CHANGED`.
+
 ## Plan data and validation
 
 The public required fields are exact:

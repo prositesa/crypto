@@ -1,0 +1,51 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 34
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]",
+   "kind": "failed",
+   "fingerprint": "9f1a110dbed2c2df2188a1ac2cc93adf6d9adebba7ed9f8cd4e1c7cd3f4f15a1",
+   "lines": [
+    "E   AssertionError: assert 27 == 21",
+    "E    +  where 27 = FenceLeverageResult(max_leverage=27, allowed=True).max_leverage",
+    "E    +    where FenceLeverageResult(max_leverage=27, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.005-39]",
+   "kind": "failed",
+   "fingerprint": "b9607b8171c68c77dc1e0259475dbce9ca486ecabdaf6847449d5f0fe5fb68e5",
+   "lines": [
+    "E   AssertionError: assert 49 == 39",
+    "E    +  where 49 = FenceLeverageResult(max_leverage=49, allowed=True).max_leverage",
+    "E    +    where FenceLeverageResult(max_leverage=49, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=39))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.7-.011-42]",
+   "kind": "failed",
+   "fingerprint": "cf44ef5903a07eaf3b3a04763c0d67e77a4958cd16fea00f74520425971e4582",
+   "lines": [
+    "E   AssertionError: assert 49 == 42",
+    "E    +  where 49 = FenceLeverageResult(max_leverage=49, allowed=True).max_leverage",
+    "E    +    where FenceLeverageResult(max_leverage=49, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.7'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.011'), guard_l_max=125, ceiling_l_max=125, target_leverage=42))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.051-13]",
+   "kind": "failed",
+   "fingerprint": "b33eaced88607015e08665624cb10791733508370293ed124a0c1e34c36b0362",
+   "lines": [
+    "E   AssertionError: assert 14 == 13",
+    "E    +  where 14 = FenceLeverageResult(max_leverage=14, allowed=True).max_leverage",
+    "E    +    where FenceLeverageResult(max_leverage=14, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.051'), guard_l_max=125, ceiling_l_max=125, target_leverage=13))"
+   ]
+  }
+ ],
+ "skips": {}
+}

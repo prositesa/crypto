@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_all_early_failures_are_reported_in_catalogue_order ____________
+tests/unit/risk/test_engine_rules.py:299: in test_all_early_failures_are_reported_in_catalogue_order
+    assert answer.verdict.reason_codes == catalogue_order(expected)
+E   AssertionError: assert (<RiskCode.NO_STOP: 'RISK.NO_STOP'>,) == (<RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>, <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>)
+E     
+E     Right contains 4 more items, first extra item: <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>
+E     
+E     Full diff:
+E       (
+E           <RiskCode.NO_STOP: 'RISK.NO_STOP'>,
+E     -     <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,
+E     -     <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,
+E     -     <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>,
+E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_rules.py::test_all_early_failures_are_reported_in_catalogue_order
+1 failed in 0.20s

@@ -1,0 +1,41 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 35
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg",
+   "kind": "failed",
+   "fingerprint": "e458282fc2a7810582ce8efe28fe43903415c827cfe278457b2741f23ab992d4",
+   "lines": [
+    "E   AssertionError: assert Decimal('80.00000000') == Decimal('54.76')",
+    "E    +  where Decimal('80.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('200.00000000'), day_start_equity_usd=Decimal('200.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('200'), open_at_risk_usd=Decimal('11.31740000'), pending_entries=1, headroom",
+    "E    +  and   Decimal('54.76') = D('54.76')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_virtual_inverse_pending_reserves_usd_w_funding_gap_and_coin_k",
+   "kind": "failed",
+   "fingerprint": "0efda6691ebd75eebc4658958c9af5adc9f77abf9dee60febd43aff220cba6f3",
+   "lines": [
+    "E   AssertionError: assert Decimal('80.00000000') == Decimal('59.76')",
+    "E    +  where Decimal('80.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('200.00000000'), day_start_equity_usd=Decimal('200.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('200'), open_at_risk_usd=Decimal('6.66420203'), pending_entries=1, headroom_",
+    "E    +  and   Decimal('59.76') = D('59.76')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_virtual_scopes_deduplicate_pairs_and_sum_total_reference_and_gap",
+   "kind": "failed",
+   "fingerprint": "0b2a6ef6831b71e6dc9850442cc1587a445663bf89e1c5d3e7605dfe57b60615",
+   "lines": [
+    "E   AssertionError: assert Decimal('160.00000000') == Decimal('129.76')",
+    "E    +  where Decimal('160.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('200.00000000'), day_start_equity_usd=Decimal('200.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('200'), open_at_risk_usd=Decimal('10.00000000'), pending_entries=0, headroo",
+    "E    +  and   Decimal('129.76') = D('129.76')"
+   ]
+  }
+ ],
+ "skips": {}
+}

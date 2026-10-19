@@ -1,0 +1,24 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 37
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m104_funding_is_added_to_w_and_guard_margin_reservations_only_tighten",
+   "kind": "failed",
+   "fingerprint": "e11ac374f10ababbcdc6310ff9242258ab8f59d48018a3c5216bf584a05ca795",
+   "lines": [
+    "E   AssertionError: assert not True",
+    "E    +  where True = FenceRiskResult(loss_usd=Decimal('9.00000000'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('10.00000000'), allowed=True).allowed",
+    "E    +    where FenceRiskResult(loss_usd=Decimal('9.00000000'), notional_usd=Decimal('100.00000000'), budget_usd=Decimal('10.00000000'), allowed=True) = fence_risk(FenceRiskCase(legs=(FenceLeg(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100'), quantity=Decimal('1'), contract_size=None),), declared_stop=Decimal('91'), fee_rate=Decimal('0'), slippage_allowance=Decimal('0'), equity_gu",
+    "E    +      where FenceRiskCase(legs=(FenceLeg(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100'), quantity=Decimal('1'), contract_size=None),), declared_stop=Decimal('91'), fee_rate=Decimal('0'), slippage_allowance=Decimal('0'), equity_guard_usd=Decimal('10'), ceiling_fraction=Decimal('1'), guard_step_fraction=Decimal('1'), canary_cap_fraction=None, fence_margin=Decimal('0.02'), re",
+    "E    +        where Decimal('1') = D(1)",
+    "E    +        and   Decimal('0.02') = D('.02')"
+   ]
+  }
+ ],
+ "skips": {}
+}

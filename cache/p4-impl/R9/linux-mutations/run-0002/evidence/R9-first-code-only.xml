@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.200" timestamp="2026-10-19T10:16:27.807957+00:00" hostname="891d79960e27"><testcase classname="tests.unit.risk.test_engine_rules" name="test_all_early_failures_are_reported_in_catalogue_order" time="0.007"><failure message="AssertionError: assert (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;,) == (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;, &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;, &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;, &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;, &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;)&#10;  &#10;  Right contains 4 more items, first extra item: &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;,&#10;  -     &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;,&#10;  -     &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,&#10;  -     &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;,&#10;  -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,&#10;    )">tests/unit/risk/test_engine_rules.py:299: in test_all_early_failures_are_reported_in_catalogue_order
+    assert answer.verdict.reason_codes == catalogue_order(expected)
+E   AssertionError: assert (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;,) == (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;, &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;, &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;, &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;, &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;)
+E     
+E     Right contains 4 more items, first extra item: &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;
+E     
+E     Full diff:
+E       (
+E           &lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;,
+E     -     &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;,
+E     -     &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,
+E     -     &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;,
+E     -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,
+E       )</failure></testcase></testsuite></testsuites>

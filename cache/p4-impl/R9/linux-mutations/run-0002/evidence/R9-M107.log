@@ -1,0 +1,18 @@
+....FF................................                                   [100%]
+=================================== FAILURES ===================================
+_ test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.01--.001-.01] _
+tests/unit/risk/test_ceilings.py:293: in test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face
+    assert result.adverse_rate == D(adverse)
+E   AssertionError: assert Decimal('0.001') == Decimal('0.01')
+E    +  where Decimal('0.001') = FenceFundingResult(adverse_rate=Decimal('0.001'), next_payment_usd=Decimal('0.20000000'), covered=True).adverse_rate
+E    +  and   Decimal('0.01') = D('.01')
+_ test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.003--.01-.01] _
+tests/unit/risk/test_ceilings.py:293: in test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face
+    assert result.adverse_rate == D(adverse)
+E   AssertionError: assert Decimal('0.003') == Decimal('0.01')
+E    +  where Decimal('0.003') = FenceFundingResult(adverse_rate=Decimal('0.003'), next_payment_usd=Decimal('0.60000000'), covered=True).adverse_rate
+E    +  and   Decimal('0.01') = D('.01')
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_ceilings.py::test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.01--.001-.01]
+FAILED tests/unit/risk/test_ceilings.py::test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.003--.01-.01]
+2 failed, 36 passed in 0.15s

@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 36
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.01--.001-.01]",
+   "kind": "failed",
+   "fingerprint": "17069b54e7baca24bf4e7230de5fd6462b0c50aa1ccb9137b036728dff630255",
+   "lines": [
+    "E   AssertionError: assert Decimal('0.001') == Decimal('0.01')",
+    "E    +  where Decimal('0.001') = FenceFundingResult(adverse_rate=Decimal('0.001'), next_payment_usd=Decimal('0.20000000'), covered=True).adverse_rate",
+    "E    +  and   Decimal('0.01') = D('.01')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.003--.01-.01]",
+   "kind": "failed",
+   "fingerprint": "d367dda0fb9fcd7f742637f7d8607a6fa19b8983d37fd55ccdc74663569366aa",
+   "lines": [
+    "E   AssertionError: assert Decimal('0.003') == Decimal('0.01')",
+    "E    +  where Decimal('0.003') = FenceFundingResult(adverse_rate=Decimal('0.003'), next_payment_usd=Decimal('0.60000000'), covered=True).adverse_rate",
+    "E    +  and   Decimal('0.01') = D('.01')"
+   ]
+  }
+ ],
+ "skips": {}
+}

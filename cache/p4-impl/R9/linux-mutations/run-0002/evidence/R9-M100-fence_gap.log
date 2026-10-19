@@ -1,0 +1,13 @@
+..................F...................                                   [100%]
+=================================== FAILURES ===================================
+_____ test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves ______
+tests/unit/risk/test_ceilings.py:420: in test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves
+    assert not fence_gap(replace(case, fence_margin=D(".02"))).allowed
+E   AssertionError: assert not True
+E    +  where True = FenceGapResult(allowed=True, exposure_usd=Decimal('20.24000000'), budget_usd=Decimal('20.24000000')).allowed
+E    +    where FenceGapResult(allowed=True, exposure_usd=Decimal('20.24000000'), budget_usd=Decimal('20.24000000')) = fence_gap(FenceGapCase(notional_usd=Decimal('200'), target_leverage=10, fee_rate=Decimal('0.0006'), headroom_gap_usd=Decimal('20.24'), fence_margin=Decimal('0.02'), reserved_gap_usd=Decimal('0'), gap_budget_on=True))
+E    +      where FenceGapCase(notional_usd=Decimal('200'), target_leverage=10, fee_rate=Decimal('0.0006'), headroom_gap_usd=Decimal('20.24'), fence_margin=Decimal('0.02'), reserved_gap_usd=Decimal('0'), gap_budget_on=True) = replace(FenceGapCase(notional_usd=Decimal('200'), target_leverage=10, fee_rate=Decimal('0.0006'), headroom_gap_usd=Decimal('20.24'), fence_margin=Decimal('0'), reserved_gap_usd=Decimal('0'), gap_budget_on=True), fence_margin=Decimal('0.02'))
+E    +        where Decimal('0.02') = D('.02')
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_ceilings.py::test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves
+1 failed, 37 passed in 0.15s

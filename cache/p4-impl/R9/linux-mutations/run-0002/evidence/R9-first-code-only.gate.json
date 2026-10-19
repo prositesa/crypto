@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_all_early_failures_are_reported_in_catalogue_order",
+   "kind": "failed",
+   "fingerprint": "5d49c4e2e9dc7f508bf8b694049c3448dc7cf1e1154f6b5d2e9ede03c946cc95",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.NO_STOP: 'RISK.NO_STOP'>,) == (<RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>, <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>)",
+    "E",
+    "E     Right contains 4 more items, first extra item: <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E           <RiskCode.NO_STOP: 'RISK.NO_STOP'>,",
+    "E     -     <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,",
+    "E     -     <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,",
+    "E     -     <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>,",
+    "E     -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "websockets-callback-native-receipt-v1",
+  "argv": [
+    "ssh",
+    "-T",
+    "-i",
+    "C:\\Users\\NSDAA\\.ssh\\trader_vps_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "--",
+    "trader@172.31.0.2",
+    "/data/recorder/venv/bin/python -I -B - --layout router --repeat 3"
+  ],
+  "helpers": {
+    "websockets_callback_model.py": {
+      "bytes": 19083,
+      "sha256": "042a2126e0867dcb42a9438b413bffd782a01627e667b646187a2560a19370dd"
+    },
+    "test_websockets_callback_model.py": {
+      "bytes": 3064,
+      "sha256": "8174d493f83464f8c1b6b00fb49a48d69626ae61de8c32baa00650a31e8a084d"
+    },
+    "run_callback_model_local.py": {
+      "bytes": 2614,
+      "sha256": "efc3367aa653d752d6a360f2b2457ab7b46d64c8dfc5347bd0de5d6863906b48"
+    },
+    "run_callback_model_native.py": {
+      "bytes": 3589,
+      "sha256": "4f93b5b1ed405da9038af1916d2981828200e815e7a1b8dd258b3e255be43173"
+    },
+    "websockets17-module-pins.json": {
+      "bytes": 4645,
+      "sha256": "39efbebac6fb4e1b77f77eca9ccae02b8ddc0db99463628bb0bd9492e425f92e"
+    },
+    "websockets-callback-local-receipt.json": {
+      "bytes": 25966,
+      "sha256": "31f85c409c2ee59becb2b48120b67c151f4e2fddff4e079e6a09ac67e71a693e"
+    }
+  },
+  "stdin_sha256": "042a2126e0867dcb42a9438b413bffd782a01627e667b646187a2560a19370dd",
+  "started_rt_ns": 1792421427025263100,
+  "finished_rt_ns": 1792421428933421800,
+  "ssh_exit_code": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 299, in <module>\n  File \"<stdin>\", line 270, in main\n  File \"<stdin>\", line 88, in load_package\nValueError: websockets Python source differs: __init__.py\n",
+  "scope": "Actual ARM parser/Assembler model only; no live chunks, TLS/full pipeline or causality evidence."
+}

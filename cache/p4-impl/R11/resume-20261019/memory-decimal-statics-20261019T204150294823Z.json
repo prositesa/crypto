@@ -1,0 +1,59 @@
+{
+  "before": {
+    "src/trader/risk/memory_store.py": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "tests/unit/risk/test_memory_store.py": "93d0dccc609dd2419b98e7403906647f67931d0dda6e9026e43e74dd8978bd13"
+  },
+  "after": {
+    "src/trader/risk/memory_store.py": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "tests/unit/risk/test_memory_store.py": "93d0dccc609dd2419b98e7403906647f67931d0dda6e9026e43e74dd8978bd13"
+  },
+  "stable": true,
+  "runs": [
+    {
+      "label": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_memory_store.py:825:5\n    |\n823 |     )\n824 |     fees = tuple(make_fees(spec.symbol, spec.venue) for spec in raw[1].instruments)\n825 |     assert len(fees) == 2 and all(fee.taker_rate > 0 for fee in fees)\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n826 |     inputs = RiskInputs.model_validate(\n827 |         plain_object(raw[1].model_copy(update={\"fees\": fees}))\n    |\nhelp: Break down assertion into multiple parts\n    |\n824 |     fees = tuple(make_fees(spec.symbol, spec.venue) for spec in raw[1].instruments)\n    -     assert len(fees) == 2 and all(fee.taker_rate > 0 for fee in fees)\n825 +     assert len(fees) == 2\n826 +     assert all(fee.taker_rate > 0 for fee in fees)\n827 |     inputs = RiskInputs.model_validate(\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ]
+}

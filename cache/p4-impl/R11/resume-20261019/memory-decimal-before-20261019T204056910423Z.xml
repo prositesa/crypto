@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="2.550" timestamp="2026-10-19T23:40:58.075368+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_memory_store" name="test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.5-.25-False]" time="0.567"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_ports.GateAnswer'&gt;
+value = GateAnswer(verdict=RiskVerdict(intent_id='ti_TGX7GHGEKX2PZN4N8NTTYVSDQN', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...bef151a'), approval_hash='4624376313c31ca7afdefa804de96cafe58e725070304766b2848bbe0b9ed808'), protection_approval=None)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            # Use each model's public JSON wire contract. In particular TradeIntent
+            # stores Decimal but its PriceText input deliberately requires strings.
+            # Comparing the original raw graph still rejects omitted forged extras,
+            # type coercion or other normalization; H1 Fractions never use this path.
+&gt;           copied = kind.model_validate_json(value.model_dump_json(warnings="error"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E           verdict.utilization.11.headroom_after
+E             a Decimal or its text, never a float or an int [type=exact_decimal, input_value='0E-8', input_type=str]
+
+src\trader\risk\memory_store.py:207: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+available = '1000.5', cash_headroom = '.25', negative_zero = False
+
+    @pytest.mark.parametrize(
+        ("available", "cash_headroom", "negative_zero"),
+        [("1000.5", ".25", False), ("1000.25000001", "1E-8", False), ("1000.5", ".25", True)],
+    )
+    def test_real_sequential_boundary_publishes_typed_decimal_utilization(
+        available: str, cash_headroom: str, negative_zero: bool
+    ) -&gt; None:
+        repo, unit, case = _fee_boundary_unit(D(available))
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert unit.answer.approval.target_leverage == 1
+        uses = unit.answer.verdict.utilization
+        pool = next(use for use in uses if use.code is RiskCode.INSUFFICIENT_MARGIN)
+        zero = next(use for use in uses if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
+        assert type(pool.headroom_after) is Decimal
+        assert Fraction(pool.headroom_after) == Fraction(cash_headroom)
+        assert zero.headroom_after == 0
+        assert str(zero.headroom_after) == "0E-8"
+        # Independent fixture arithmetic: q5 * P100 * existing taker1/2000 = .25.
+        # This is a codec regression, not a cash-hold implementation or joint-cap fix.
+        assert case[1].fees[0].taker_rate == D(".0005")
+        assert Fraction(pool.headroom_after) == Fraction(available) - 500 - Fraction(2001, 4)
+        original = canonical_bytes(plain_object(unit.answer))
+        if negative_zero:
+            raw = unit.answer.model_dump(warnings="error")
+            for use in raw["verdict"]["utilization"]:
+                if use["code"] is RiskCode.LIMIT_OPEN_POSITIONS:
+                    use["headroom_after"] = D("-0E-8")
+            equivalent = GateAnswer.model_validate(raw)
+            # A validated typed zero representation of the SAME actual full answer,
+            # never a fabricated financial approval or changed expected context.
+            assert canonical_bytes(plain_object(equivalent)) == original
+            assert verify_approval(*case, equivalent)
+            unit = replace(unit, answer=equivalent)
+        before = _snapshot(repo)
+&gt;       result = repo.commit(unit)
+                 ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:901: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:731: in _prepare
+    answer = _model(GateAnswer, unit.answer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_ports.GateAnswer'&gt;
+value = GateAnswer(verdict=RiskVerdict(intent_id='ti_TGX7GHGEKX2PZN4N8NTTYVSDQN', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...bef151a'), approval_hash='4624376313c31ca7afdefa804de96cafe58e725070304766b2848bbe0b9ed808'), protection_approval=None)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            # Use each model's public JSON wire contract. In particular TradeIntent
+            # stores Decimal but its PriceText input deliberately requires strings.
+            # Comparing the original raw graph still rejects omitted forged extras,
+            # type coercion or other normalization; H1 Fractions never use this path.
+            copied = kind.model_validate_json(value.model_dump_json(warnings="error"))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:211: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.25000001-1E-8-False]" time="0.541"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_ports.GateAnswer'&gt;
+value = GateAnswer(verdict=RiskVerdict(intent_id='ti_TGX7GHGEKX2PZN4N8NTTYVSDQN', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...bef151a'), approval_hash='cf2367b30bf6617fffe9ecaaee4fcd20a88ab9a5d67ccd9980936092399a3097'), protection_approval=None)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            # Use each model's public JSON wire contract. In particular TradeIntent
+            # stores Decimal but its PriceText input deliberately requires strings.
+            # Comparing the original raw graph still rejects omitted forged extras,
+            # type coercion or other normalization; H1 Fractions never use this path.
+&gt;           copied = kind.model_validate_json(value.model_dump_json(warnings="error"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 2 validation errors for GateAnswer
+E           verdict.utilization.10.headroom_after
+E             a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E-8', input_type=str]
+E           verdict.utilization.11.headroom_after
+E             a Decimal or its text, never a float or an int [type=exact_decimal, input_value='0E-8', input_type=str]
+
+src\trader\risk\memory_store.py:207: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+available = '1000.25000001', cash_headroom = '1E-8', negative_zero = False
+
+    @pytest.mark.parametrize(
+        ("available", "cash_headroom", "negative_zero"),
+        [("1000.5", ".25", False), ("1000.25000001", "1E-8", False), ("1000.5", ".25", True)],
+    )
+    def test_real_sequential_boundary_publishes_typed_decimal_utilization(
+        available: str, cash_headroom: str, negative_zero: bool
+    ) -&gt; None:
+        repo, unit, case = _fee_boundary_unit(D(available))
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert unit.answer.approval.target_leverage == 1
+        uses = unit.answer.verdict.utilization
+        pool = next(use for use in uses if use.code is RiskCode.INSUFFICIENT_MARGIN)
+        zero = next(use for use in uses if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
+        assert type(pool.headroom_after) is Decimal
+        assert Fraction(pool.headroom_after) == Fraction(cash_headroom)
+        assert zero.headroom_after == 0
+        assert str(zero.headroom_after) == "0E-8"
+        # Independent fixture arithmetic: q5 * P100 * existing taker1/2000 = .25.
+        # This is a codec regression, not a cash-hold implementation or joint-cap fix.
+        assert case[1].fees[0].taker_rate == D(".0005")
+        assert Fraction(pool.headroom_after) == Fraction(available) - 500 - Fraction(2001, 4)
+        original = canonical_bytes(plain_object(unit.answer))
+        if negative_zero:
+            raw = unit.answer.model_dump(warnings="error")
+            for use in raw["verdict"]["utilization"]:
+                if use["code"] is RiskCode.LIMIT_OPEN_POSITIONS:
+                    use["headroom_after"] = D("-0E-8")
+            equivalent = GateAnswer.model_validate(raw)
+            # A validated typed zero representation of the SAME actual full answer,
+            # never a fabricated financial approval or changed expected context.
+            assert canonical_bytes(plain_object(equivalent)) == original
+            assert verify_approval(*case, equivalent)
+            unit = replace(unit, answer=equivalent)
+        before = _snapshot(repo)
+&gt;       result = repo.commit(unit)
+                 ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:901: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:731: in _prepare
+    answer = _model(GateAnswer, unit.answer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_ports.GateAnswer'&gt;
+value = GateAnswer(verdict=RiskVerdict(intent_id='ti_TGX7GHGEKX2PZN4N8NTTYVSDQN', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...bef151a'), approval_hash='cf2367b30bf6617fffe9ecaaee4fcd20a88ab9a5d67ccd9980936092399a3097'), protection_approval=None)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            # Use each model's public JSON wire contract. In particular TradeIntent
+            # stores Decimal but its PriceText input deliberately requires strings.
+            # Comparing the original raw graph still rejects omitted forged extras,
+            # type coercion or other normalization; H1 Fractions never use this path.
+            copied = kind.model_validate_json(value.model_dump_json(warnings="error"))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:211: InvalidCommit</failure></testcase><testcase classname="tests.unit.risk.test_memory_store" name="test_real_sequential_boundary_publishes_typed_decimal_utilization[1000.5-.25-True]" time="0.561"><failure message="trader.risk.memory_store.InvalidCommit: invalid nested domain fields">kind = &lt;class 'trader_domain.risk_ports.GateAnswer'&gt;
+value = GateAnswer(verdict=RiskVerdict(intent_id='ti_TGX7GHGEKX2PZN4N8NTTYVSDQN', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...bef151a'), approval_hash='4624376313c31ca7afdefa804de96cafe58e725070304766b2848bbe0b9ed808'), protection_approval=None)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            # Use each model's public JSON wire contract. In particular TradeIntent
+            # stores Decimal but its PriceText input deliberately requires strings.
+            # Comparing the original raw graph still rejects omitted forged extras,
+            # type coercion or other normalization; H1 Fractions never use this path.
+&gt;           copied = kind.model_validate_json(value.model_dump_json(warnings="error"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E           verdict.utilization.11.headroom_after
+E             a Decimal or its text, never a float or an int [type=exact_decimal, input_value='-0E-8', input_type=str]
+
+src\trader\risk\memory_store.py:207: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+available = '1000.5', cash_headroom = '.25', negative_zero = True
+
+    @pytest.mark.parametrize(
+        ("available", "cash_headroom", "negative_zero"),
+        [("1000.5", ".25", False), ("1000.25000001", "1E-8", False), ("1000.5", ".25", True)],
+    )
+    def test_real_sequential_boundary_publishes_typed_decimal_utilization(
+        available: str, cash_headroom: str, negative_zero: bool
+    ) -&gt; None:
+        repo, unit, case = _fee_boundary_unit(D(available))
+        assert unit.answer.approval is not None
+        assert unit.answer.approval.quantity == D(5)
+        assert unit.answer.approval.target_leverage == 1
+        uses = unit.answer.verdict.utilization
+        pool = next(use for use in uses if use.code is RiskCode.INSUFFICIENT_MARGIN)
+        zero = next(use for use in uses if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
+        assert type(pool.headroom_after) is Decimal
+        assert Fraction(pool.headroom_after) == Fraction(cash_headroom)
+        assert zero.headroom_after == 0
+        assert str(zero.headroom_after) == "0E-8"
+        # Independent fixture arithmetic: q5 * P100 * existing taker1/2000 = .25.
+        # This is a codec regression, not a cash-hold implementation or joint-cap fix.
+        assert case[1].fees[0].taker_rate == D(".0005")
+        assert Fraction(pool.headroom_after) == Fraction(available) - 500 - Fraction(2001, 4)
+        original = canonical_bytes(plain_object(unit.answer))
+        if negative_zero:
+            raw = unit.answer.model_dump(warnings="error")
+            for use in raw["verdict"]["utilization"]:
+                if use["code"] is RiskCode.LIMIT_OPEN_POSITIONS:
+                    use["headroom_after"] = D("-0E-8")
+            equivalent = GateAnswer.model_validate(raw)
+            # A validated typed zero representation of the SAME actual full answer,
+            # never a fabricated financial approval or changed expected context.
+            assert canonical_bytes(plain_object(equivalent)) == original
+            assert verify_approval(*case, equivalent)
+            unit = replace(unit, answer=equivalent)
+        before = _snapshot(repo)
+&gt;       result = repo.commit(unit)
+                 ^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_memory_store.py:901: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\risk\memory_store.py:697: in commit
+    candidate, returned = self._prepare(base, unit, request, key, content, expected)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader\risk\memory_store.py:731: in _prepare
+    answer = _model(GateAnswer, unit.answer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = &lt;class 'trader_domain.risk_ports.GateAnswer'&gt;
+value = GateAnswer(verdict=RiskVerdict(intent_id='ti_TGX7GHGEKX2PZN4N8NTTYVSDQN', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...bef151a'), approval_hash='4624376313c31ca7afdefa804de96cafe58e725070304766b2848bbe0b9ed808'), protection_approval=None)
+
+    def _model[ModelT: BaseModel](kind: type[ModelT], value: ModelT) -&gt; ModelT:
+        if type(value) is not kind:
+            raise InvalidCommit("an exact domain model is required")
+        try:
+            # Use each model's public JSON wire contract. In particular TradeIntent
+            # stores Decimal but its PriceText input deliberately requires strings.
+            # Comparing the original raw graph still rejects omitted forged extras,
+            # type coercion or other normalization; H1 Fractions never use this path.
+            copied = kind.model_validate_json(value.model_dump_json(warnings="error"))
+            if not _same_shape(value, copied):
+                raise InvalidCommit("domain fields need structural revalidation")
+        except (ValueError, TypeError, RecursionError) as exc:
+&gt;           raise InvalidCommit("invalid nested domain fields") from exc
+E           trader.risk.memory_store.InvalidCommit: invalid nested domain fields
+
+src\trader\risk\memory_store.py:211: InvalidCommit</failure></testcase></testsuite></testsuites>

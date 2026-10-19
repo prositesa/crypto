@@ -1,0 +1,21 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_memory_store.py:825:5
+    |
+823 |     )
+824 |     fees = tuple(make_fees(spec.symbol, spec.venue) for spec in raw[1].instruments)
+825 |     assert len(fees) == 2 and all(fee.taker_rate > 0 for fee in fees)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+826 |     inputs = RiskInputs.model_validate(
+827 |         plain_object(raw[1].model_copy(update={"fees": fees}))
+    |
+help: Break down assertion into multiple parts
+    |
+824 |     fees = tuple(make_fees(spec.symbol, spec.venue) for spec in raw[1].instruments)
+    -     assert len(fees) == 2 and all(fee.taker_rate > 0 for fee in fees)
+825 +     assert len(fees) == 2
+826 +     assert all(fee.taker_rate > 0 for fee in fees)
+827 |     inputs = RiskInputs.model_validate(
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

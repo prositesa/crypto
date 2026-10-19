@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 120
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-depth]",
+   "kind": "failed",
+   "fingerprint": "e15d8dbe24546a20efa24f7b87e074830099cca8f29672a64daae9f1b5ddda54",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  }
+ ],
+ "skips": {}
+}

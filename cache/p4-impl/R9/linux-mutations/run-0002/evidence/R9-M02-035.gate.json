@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size",
+   "kind": "failed",
+   "fingerprint": "c7422d6db4b1c48262777f292c5acf8f4dd0978d94c247696b9933c8ce2dbef4",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,123 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 9,
+  "passed": 112
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[exchange_max]",
+   "kind": "failed",
+   "fingerprint": "f4878baf130498331b0d038d14e601068990fb928f1cc8b1b31c5b9d01567d07",
+   "lines": [
+    "E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>",
+    "E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_C",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode.LIMI"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[book_cap]",
+   "kind": "failed",
+   "fingerprint": "87544762b41aea05bcb91fa59e3cac7b529a660c3a46ec029d9cd70ebe9dacda",
+   "lines": [
+    "E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>",
+    "E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_C",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode.LIMI"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap",
+   "kind": "failed",
+   "fingerprint": "95d38139268f38d3423d436a9f25ed9b39e2b2acb3bfb681a1f1c296ae3dd3a5",
+   "lines": [
+    "E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>",
+    "E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_C",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode.LIMI",
+    "E    +  and   <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'> = RiskCode.INSUFFICIENT_MARGIN"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit",
+   "kind": "failed",
+   "fingerprint": "b1a06a003d03742048bf2991bdba5d8579e493a012fd053893d35bf3c2d9b674",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>,) == (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> != <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,",
+    "E     +     <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]",
+   "kind": "failed",
+   "fingerprint": "be74b1d42ac89a3b2ce246d57b8ad736df958c8ce894666fa435eff34bca4a8f",
+   "lines": [
+    "E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>",
+    "E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_C",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode.LIMI"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]",
+   "kind": "failed",
+   "fingerprint": "e740de20924bd230684c20c0f4208848c58e293c673cbf5debf165d1d5319447",
+   "lines": [
+    "E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>",
+    "E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_C",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode.LIMI"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]",
+   "kind": "failed",
+   "fingerprint": "6efaf98703982123e556bde423efecb6c98a7fc6402530342db729a80c8e5a9f",
+   "lines": [
+    "E   AssertionError: assert <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> is <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>",
+    "E    +  where <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_C",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>), binding_constraint=<RiskCode.LIMI",
+    "E    +  and   <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'> = RiskCode.LIMIT_COIN_COLLATERAL"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge",
+   "kind": "failed",
+   "fingerprint": "ebdbaced301f45feba5fe6f1d4a5dbf43e4fe9aea2d63f62cdca0aed47bbdfee",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>,) == (<RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,",
+    "E     ?                      ^^^^^^^^ -- --               ^^^^^^^^ -- --",
+    "E     +     <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>,",
+    "E     ?                      ^                 ^",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+   "kind": "failed",
+   "fingerprint": "34218037e11ee142f0e3b8a60d28d757da9db5ef06e5800e09697def129236b9",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,",
+    "E     +     <RiskCode.LIMIT_CVAR: 'RISK.LIMIT_CVAR'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

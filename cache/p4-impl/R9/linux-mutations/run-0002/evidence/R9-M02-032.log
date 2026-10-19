@@ -1,0 +1,15 @@
+.............................F.......................................... [ 59%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+__ test_a9_zero_measured_collateral_does_not_activate_its_separate_allowance ___
+tests/unit/risk/test_engine_boundaries.py:270: in test_a9_zero_measured_collateral_does_not_activate_its_separate_allowance
+    answer = _approved(case)
+             ^^^^^^^^^^^^^^^
+tests/unit/risk/test_engine_boundaries.py:44: in _approved
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='566b6b0d2bdae8a829f2aa9d0054ccc310da6bba3290097d2b7935547c6910df', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='1f1bfc55749ef7011cb6dcc4a61ef4a26a9e2ceeffc5551a79de09d9f107b12f', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_a9_zero_measured_collateral_does_not_activate_its_separate_allowance
+1 failed, 120 passed in 2.30s

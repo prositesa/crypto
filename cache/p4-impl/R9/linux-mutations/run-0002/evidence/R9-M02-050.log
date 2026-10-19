@@ -1,0 +1,31 @@
+........................................................................ [ 59%]
+.............................F.F.................                        [100%]
+=================================== FAILURES ===================================
+_ test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge _
+tests/unit/risk/test_families.py:173: in test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+    assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E   AssertionError: assert (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,) == (<RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,
+E     +     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,
+E       )
+_ test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps _
+tests/unit/risk/test_families.py:237: in test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_ACCOUNT_EXPOSURE,)
+E   AssertionError: assert (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)
+E     
+E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,
+E     +     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+FAILED tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps
+2 failed, 119 passed in 2.07s

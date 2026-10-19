@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import tomllib
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path, PurePosixPath
@@ -498,6 +500,55 @@ def run_review(review: Review) -> dict:
             "/work",
         ],
     )
+    installed_raw = r.raw(r.run / "installed-packages.log")
+    lock_raw = r.raw(ROOT / "requirements-dev.lock")
+    project_raw = r.raw(ROOT / "pyproject.toml")
+    lock_manifest = r.read(ROOT / "deps/lock-manifest.json")
+    normalize = lambda name: re.sub(r"[-_.]+", "-", name).lower()
+    lock_pins = dict(
+        (normalize(name), version)
+        for name, version in re.findall(
+            r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([A-Za-z0-9][A-Za-z0-9._+!-]*)",
+            (lock_raw or b"").decode("utf-8"),
+            re.MULTILINE,
+        )
+    )
+    try:
+        installed_rows = json.loads(installed_raw) if installed_raw is not None else None
+        if not isinstance(installed_rows, list) or not installed_rows:
+            raise ValueError("Installed package evidence must be a nonempty JSON array")
+        installed = {}
+        for package in installed_rows:
+            if (
+                not isinstance(package, dict)
+                or not isinstance(package.get("name"), str)
+                or not isinstance(package.get("version"), str)
+            ):
+                raise ValueError("Invalid installed package row")
+            name = normalize(package["name"])
+            if name in installed:
+                raise ValueError("Duplicate normalized installed package " + name)
+            installed[name] = package
+        project = tomllib.loads((project_raw or b"").decode("utf-8"))["project"]
+        project_name = normalize(project["name"])
+        pip_version = lock_manifest["targets"]["x86_64"]["pip"]
+        r.check(
+            "actual installed versions match every dev lock pin",
+            bool(lock_pins)
+            and all(
+                installed.get(name, {}).get("version") == version
+                for name, version in lock_pins.items()
+            ),
+        )
+        r.check(
+            "installed extras only pinned image pip and editable project",
+            set(installed) == set(lock_pins) | {"pip", project_name}
+            and installed.get("pip", {}).get("version") == pip_version
+            and installed.get(project_name, {}).get("version") == project["version"]
+            and installed.get(project_name, {}).get("editable_project_location") == "/work",
+        )
+    except (ValueError, KeyError, TypeError, UnicodeError) as error:
+        r.check("parse and verify actual installed packages", False, str(error))
     gate_script = r.raw(ROOT / "scripts/linux_gate.py")
     r.check(
         "gate implementation pinned in runtime",
@@ -683,15 +734,12 @@ def main() -> int:
     run, output = args.run_dir.resolve(), args.output.resolve()
     if not run.is_relative_to(REVIEW / "linux-mutations") or run == REVIEW / "linux-mutations":
         parser.error("--run-dir must name one explicit Linux mutation run")
-    if (
-        not output.is_relative_to(REVIEW)
-        or any(
-            output.is_relative_to(REVIEW / p)
-            for p in ("mutations", "linux-mutations", "linux-mutation-bundles")
-        )
-        or output.suffix != ".json"
+    if output.parent != REVIEW or not re.fullmatch(
+        r"linux-mutation-review(?:-[A-Za-z0-9_-]+)?\.json", output.name
     ):
-        parser.error("Output must be a separate review JSON directly in the R9 cache area")
+        parser.error(
+            "Output must be a linux-mutation-review[-name].json directly in the R9 cache area"
+        )
     review = Review(run)
     try:
         report = run_review(review)
@@ -708,6 +756,8 @@ def main() -> int:
             "evidence_files_sha256": review.read_hashes,
         }
     report["review_script_sha256"] = sha(Path(__file__).read_bytes())
+    if str(output) in review.read_hashes:
+        parser.error("Review output would overwrite input evidence")
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
         json.dumps(

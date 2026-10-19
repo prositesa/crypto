@@ -1,0 +1,116 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 9,
+  "passed": 112
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints[105-99]",
+   "kind": "failed",
+   "fingerprint": "c92ab4b6192e7f08cf919bab58895479284c029afae0d3b4dacd8d744aac4929",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size[.1960-.8-4]",
+   "kind": "failed",
+   "fingerprint": "41386363c97b2305e61dc036689dfba5401cb701a152abf0d15c480de48f5b17",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+   "kind": "failed",
+   "fingerprint": "0e3ffab729579442cedba5ea689a74d97cae8799a8cdb3ce4f6d01ab631770ab",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]",
+   "kind": "failed",
+   "fingerprint": "62aa552cee638135329c26d687621a09c38300446962864af6ca8209e4aec54a",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance",
+   "kind": "failed",
+   "fingerprint": "90dc9bcf453c8b484ec1cf580be65e2c8a0c1fb993d525c98ee14af20d9803b6",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier",
+   "kind": "failed",
+   "fingerprint": "3294cca92d8a1801562c0c852135c88ec8004f659a65a3fc0490be457e9609d3",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]",
+   "kind": "failed",
+   "fingerprint": "552eca41d83389627a5fb5764af52e7a8599ac7c045980af372510fd291a3b85",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print",
+   "kind": "failed",
+   "fingerprint": "eb43584d8bf23d721aad8e3511d84c264d1d0187cf8f87d6ad446be56291e44a",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[none]",
+   "kind": "failed",
+   "fingerprint": "eb43584d8bf23d721aad8e3511d84c264d1d0187cf8f87d6ad446be56291e44a",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 119
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge",
+   "kind": "failed",
+   "fingerprint": "a7cf3dd18fbbef41dd5f19fbca0e0b863830348b15be7df9b519ae4f4b585d27",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,) == (<RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,",
+    "E     +     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+   "kind": "failed",
+   "fingerprint": "83cabaaef931765a74c194ea8f24cbc15f6f87e5a49e56c7b772d5951a2a4199",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,",
+    "E     +     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

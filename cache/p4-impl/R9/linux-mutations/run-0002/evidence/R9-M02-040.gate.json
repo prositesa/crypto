@@ -1,0 +1,871 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 78,
+  "passed": 43
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints[95-94]",
+   "kind": "failed",
+   "fingerprint": "991d2d05f781e41b7ba7a5d1e0b69c9e26152b30fdca23574678b6cf270aa8b7",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints[105-99]",
+   "kind": "failed",
+   "fingerprint": "991d2d05f781e41b7ba7a5d1e0b69c9e26152b30fdca23574678b6cf270aa8b7",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-mark]",
+   "kind": "failed",
+   "fingerprint": "60fc04d9b448c15f9ab89c755d324717aec243003ba9a3f19eb21b0c75447de9",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-funding]",
+   "kind": "failed",
+   "fingerprint": "baeba03b2f1c4933dc909070239961476a9793b24e7b5838e707ba434e0531d8",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-volume]",
+   "kind": "failed",
+   "fingerprint": "9531eef2a54525508a0db06071bb7481b8ee9c94ecd1bb9ef8096f21fa022250",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[-1-impact]",
+   "kind": "failed",
+   "fingerprint": "c0933bafa3732d0655766f0e2424fdaa01b35ef24b6ef416008290463a6f1c0f",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-mark]",
+   "kind": "failed",
+   "fingerprint": "550fdd1a79ccacb1d429c31faba4a9c7572b5110518fb035984576a448e613b0",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-funding]",
+   "kind": "failed",
+   "fingerprint": "4016c5e9a4efbc88c39861f832454b140ac64c4005abfbbb131700f70b8a950a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-volume]",
+   "kind": "failed",
+   "fingerprint": "bb036635535b9dea6ae989085d143d0388dd598a9b5c38ed7c26e1ae468e384e",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-impact]",
+   "kind": "failed",
+   "fingerprint": "a97fc069c5feed13a56cc9c3c1e2df8149ba9155181067b73fa16e889d6fca4f",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[1-impact]",
+   "kind": "failed",
+   "fingerprint": "c92256b9b20e900135e77e2677e5e6a4915609fa28fa7ff6a613209c14a21198",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order",
+   "kind": "failed",
+   "fingerprint": "80c47dab0c086afbc9e4b56e85b1f2bf00a0622bad30927ccc7ea366e9575b9d",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_one_funding_interval_is_valid_and_covers_the_next_payment",
+   "kind": "failed",
+   "fingerprint": "4af1d0b020a225856bdd0c0a64ed9a9f6bc77b312dc44c5f220f499bc6182d0b",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[exchange_max]",
+   "kind": "failed",
+   "fingerprint": "5a62efd3fcd109798b51a76437a870f2e851c1e34cfbb0a01c379c8fda43108b",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint[book_cap]",
+   "kind": "failed",
+   "fingerprint": "523da0ac9f5d79a4713694c1fe90db1dc3e37a125b64755577009788699f3479",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_a9_zero_measured_collateral_does_not_activate_its_separate_allowance",
+   "kind": "failed",
+   "fingerprint": "3bd470e778cc692e091e070fa0bed60b5fb64b5ba026fa53b6143425300a4d67",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap",
+   "kind": "failed",
+   "fingerprint": "6e481e4a20a208a50546402586f4f9b499e8f510d0a31618b7ead3dc64736855",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exact_minimum_quantity_and_notional_are_admissible[lot]",
+   "kind": "failed",
+   "fingerprint": "b7ddfddcd76b0d57c419aaa3be4ce42b6b4fd616083b1d7b0c0e2051ee7c5470",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exact_minimum_quantity_and_notional_are_admissible[notional]",
+   "kind": "failed",
+   "fingerprint": "991d2d05f781e41b7ba7a5d1e0b69c9e26152b30fdca23574678b6cf270aa8b7",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exact_minimum_quantity_and_notional_are_admissible[market]",
+   "kind": "failed",
+   "fingerprint": "0e5e63be158e42fd2e8f5eb28b1f6fa105e2083228e26eed3a8330e9b02dd4fd",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size[.1959-1-5]",
+   "kind": "failed",
+   "fingerprint": "57dcb8a1b11c4e04628008bb5829237eb83d1a0e820cfcaed574814e491e2726",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size[.1960-.8-4]",
+   "kind": "failed",
+   "fingerprint": "72c1d2e624dff3eed99863cd8d2d61265396c785c27bf81d4eca8c87aa7d24fe",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive",
+   "kind": "failed",
+   "fingerprint": "4e589f05fde61a472c9dae961e1ed9085e1d6cc5b92e68f10f09b21639c20d96",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit",
+   "kind": "failed",
+   "fingerprint": "f9c45b5393e6e249a0ffc2a071c197a5fbab05834eb7858f748e4144257c60c4",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_quantity_search_never_revisits_a_candidate_at_one_leverage",
+   "kind": "failed",
+   "fingerprint": "991d2d05f781e41b7ba7a5d1e0b69c9e26152b30fdca23574678b6cf270aa8b7",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification",
+   "kind": "failed",
+   "fingerprint": "69610a1e6ea0c5ae514d1f8d054ac5f2f282a3ebcd77be89de91e987349b6ad3",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_market_entry_is_converted_to_a_priced_provenance_bound_limit",
+   "kind": "failed",
+   "fingerprint": "4c7d3ab722365a996a7d64c516d8006c7c2e956c7b93be78db9908728542ffbe",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_dry_run_has_no_dispatch_payload_or_reservation",
+   "kind": "failed",
+   "fingerprint": "94a7b314637a5ea63994d8af10f80679670c260b09ba7c25532b722d9b341469",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_a_duplicate_approval_never_bypasses_current_state_trip",
+   "kind": "failed",
+   "fingerprint": "4c7d3ab722365a996a7d64c516d8006c7c2e956c7b93be78db9908728542ffbe",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1]",
+   "kind": "failed",
+   "fingerprint": "cb23a020ea3e47f4a6243daa098628f62bb93ed07a9e7c8418d4c9eb23fe135d",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+   "kind": "failed",
+   "fingerprint": "8c32a5bf11318763e2c5e6fbcd97dc544244cf3988304ecc2b4f18f91336c916",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]",
+   "kind": "failed",
+   "fingerprint": "9061105f509ce3126c19270eb7e082fc7705167a9e9a18080d6795c9d3c8d6bc",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_changed_policy_cannot_reuse_an_old_approval",
+   "kind": "failed",
+   "fingerprint": "4c7d3ab722365a996a7d64c516d8006c7c2e956c7b93be78db9908728542ffbe",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_widened_protection_keeps_the_whole_position_and_creates_no_entry",
+   "kind": "failed",
+   "fingerprint": "7bcbdb539782eb8306b0dd219640a4bd67d22e37ab27f16f41084b0a6f387586",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_management_dry_run_has_no_executable_payload",
+   "kind": "failed",
+   "fingerprint": "fa261e5868f4982f1de8b97fa0db109a367c25cc582c678e64308612fc4fffd2",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_indep01_a_double_sizing_defect_is_caught_before_approval",
+   "kind": "failed",
+   "fingerprint": "c8c4d39d2d791954111440a12ac3c095903054801deafbef0977d81150f4c276",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter",
+   "kind": "failed",
+   "fingerprint": "5a92cc9e9bb8427566a39c6dde3708d646edd5d4e611ae1d3ed9ad64518b58f7",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]",
+   "kind": "failed",
+   "fingerprint": "a769d8d047216199df6cff07f01258ef6f6a51da431988e622a952fb3a4b429f",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]",
+   "kind": "failed",
+   "fingerprint": "defcf57b2b92f3269b35b029ca16a7f507c4f2f7daf87ca1f21cc6f6a6abbff1",
+   "lines": [
+    "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "0a9dbb23159dccecb8f7c3e4d979168051e17b11064bd58cedaeae9362677a13",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "05605ad37e86d2f95377bb57b5c1a81bb4540730f579f100d3a8e67625c4d305",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "61a4f0b0694ec907768b7f559f3ec9ea6e4efba284a9efb9a05ba94029c74ec0",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "3ca2088b8fbf96c2f36e0f94302e38dba7e04f79d7bbcf4f3a4bc42e953c350b",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "84b650de7baa49fc43f28451aa1b55714d121640a336d9401bbab009a5585066",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "9cdec3272582d978160fe7a39684dc239fe344a07923435a5e63f505f97e78e5",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "033250b32b5023c35e1305e0e13fb6c097ba02b7f507a0fe5710565e38077963",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "15e56872b9564994a95a03183c77e89ab96433fb4cb54ba147f00cab3be5925c",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[LONG-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "44d81f55648ab40f53d16c8a8c5ba58dc1a67ffcb990c34820b4d43d40df3f3e",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[LONG-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "896d738469b74ec65332a39045f72389b6fa812dc96a0db1b3fdbc20d9401614",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_RJ56Y4XM51RHDN3MQ342YGR5RQ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[LONG-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "6a854d1926d04b0fd7e16ec7f69ebeee69295867b6dc95588ee874a02c669fa6",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_P45YW8TV4QDGRC6958Z5XT69V7', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "60adfc4246bab3b2b388670b7b792e2a48c86e98e0c615d77059629ae2bf6285",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_034YDX7SQCGM6HQDTVCQ3F72WX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "25f4fdf20fd45a9f11b6d435ca009cc223a3fcd48230ea8813e3e45109b7c621",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_8NBFBGBPW8HJ4XQ0ENWFN6GENF', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_ordinary_families_size_base_units_at_the_declared_limit[SHORT-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "6b874f518f84f07b5b787e96c54d5ad853034124aabb457e99b99b12e7dd5951",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_7Q32FJA10P8ZGB0RW9Y47BFFMX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000]",
+   "kind": "failed",
+   "fingerprint": "950e5dcf7675c1223b6004c831437c4ff7ed5673a30d30247b903ae1759f3b96",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[ETH-2500]",
+   "kind": "failed",
+   "fingerprint": "e09e38f64341a3e64778f22bfb9bec1f4c6e709e1b8a378d6b874c1bdbbbbab3",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0]",
+   "kind": "failed",
+   "fingerprint": "75b98fbef2bda228674f81e2e4e63cfe8a096375fb1c9fd8143e493937319bd8",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1]",
+   "kind": "failed",
+   "fingerprint": "604a192127732d9237d387884dc7b97fb83afe035de4b9d92b727c24e6cb9f96",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1000-.010-False]",
+   "kind": "failed",
+   "fingerprint": "69111b122288dcacacec59936f78dd71718f5c979f598264d901dba108ea3e19",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]",
+   "kind": "failed",
+   "fingerprint": "69111b122288dcacacec59936f78dd71718f5c979f598264d901dba108ea3e19",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge",
+   "kind": "failed",
+   "fingerprint": "5e6acfa997aa80cbee84a5e09c1206a13c139690f16708fc49cbf78d1b3c82e9",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps",
+   "kind": "failed",
+   "fingerprint": "7bfabd9d9604a39135230975df1f7a5e6bc3ffc0f3871a4479bc27ceb1e89db2",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+   "kind": "failed",
+   "fingerprint": "dbf53ba0c3ba3f6da8fda86c405a1e813d7dc339299263472ddc78f96fa10fd0",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance",
+   "kind": "failed",
+   "fingerprint": "6da4328399d1504bc82e91671e702c0dbb557b2f004204d6f8a4af47926d09ac",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier",
+   "kind": "failed",
+   "fingerprint": "d9cd079c1681f0043cf75f91d81d581f8ae7f3313221aac0e30faa3944f2e746",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]",
+   "kind": "failed",
+   "fingerprint": "017ba6b66b25fabc1fac018416df7fc0197937406aa16ce44c6f3767efbf4a95",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True]",
+   "kind": "failed",
+   "fingerprint": "d5eb333ea1ee899a77c95d5c9ae34bb0032ebf8fd2d35a22f97d9a57b6f46a45",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1]",
+   "kind": "failed",
+   "fingerprint": "42299ad72074e8577434c6f037b77203fdafdb4462348148a9a8f225ef4724f3",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]",
+   "kind": "failed",
+   "fingerprint": "e40000e9c00c53f8cae81f488d2fb67d62d313c4980bf7e4748ff4b4cd6bad3f",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-3-True]",
+   "kind": "failed",
+   "fingerprint": "2e329e4e788d989fa2072ec997ae4627a01fc20f62f4a1b9e658fc39d0272b23",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True]",
+   "kind": "failed",
+   "fingerprint": "1878a8079421f06c96be58daa348499e02d91ac4fe442ef8815293e72b180714",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approve"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print",
+   "kind": "failed",
+   "fingerprint": "e40000e9c00c53f8cae81f488d2fb67d62d313c4980bf7e4748ff4b4cd6bad3f",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_entry_does_not_block_an_unrelated_ordinary_entry",
+   "kind": "failed",
+   "fingerprint": "540d7aeb497c3cea3330d80c047f9ea3e45b4ea0299b2608e71b02c612549019",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]",
+   "kind": "failed",
+   "fingerprint": "34007a77c979faa95f57e35b3521a0455d20cee08b77a6752cae849a43bcc426",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]",
+   "kind": "failed",
+   "fingerprint": "60798ba3c84ed194e931ce44ad518d9de8a0d2ad0a715287164e77d2c3021130",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[none]",
+   "kind": "failed",
+   "fingerprint": "e40000e9c00c53f8cae81f488d2fb67d62d313c4980bf7e4748ff4b4cd6bad3f",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[working]",
+   "kind": "failed",
+   "fingerprint": "3582a3dc0fd4f9d0b53982338227f5be052f8c0ab93fdb0553dee479598d4982",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched]",
+   "kind": "failed",
+   "fingerprint": "955691c089512c5a08e32564c2bdd40b6c30e97986c05c291370d8d1fce51b47",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered]",
+   "kind": "failed",
+   "fingerprint": "2c285887e022fbf2d1d04e7027e9401cecc20ac9ec53cdc77f55b706a9f61247",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,89 @@
+....F..............................F.........................FF......... [ 59%]
+................................FFF......F...F...                        [100%]
+=================================== FAILURES ===================================
+____ test_exchange_percent_price_band_includes_both_exact_endpoints[105-99] ____
+tests/unit/risk/test_engine_boundaries.py:100: in test_exchange_percent_price_band_includes_both_exact_endpoints
+    answer = _approved(case)
+             ^^^^^^^^^^^^^^^
+tests/unit/risk/test_engine_boundaries.py:44: in _approved
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='1f1bfc55749ef7011cb6dcc4a61ef4a26a9e2ceeffc5551a79de09d9f107b12f', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size[.1960-.8-4] _
+tests/unit/risk/test_engine_boundaries.py:352: in test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size
+    answer = _approved(case)
+             ^^^^^^^^^^^^^^^
+tests/unit/risk/test_engine_boundaries.py:44: in _approved
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='60157658fc6e19dee937eebc52be130c0525e8f5199361a316a5b49b9e0b6e42', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='d0eeb980496c4c7bff2bc1b05c9f608f370a7109545db7f62766a08297cae577', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='afd242fa1fa5d1eaa7007914e5e621a30fe886bf1b43d5cad25a20d4af5c8979'), approval=None, protection_approval=None).approval
+__ test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2] __
+tests/unit/risk/test_engine_rules.py:249: in test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e976919c4403f4503838fe5e6f079aa9c4e5216b817487d5106010c78441736d', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='a849511cd841d7c4cc29d59852837407271d7302c7fbf8d531553ab449292a24'), approval=None, protection_approval=None).approval
+__ test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3] __
+tests/unit/risk/test_engine_rules.py:249: in test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e976919c4403f4503838fe5e6f079aa9c4e5216b817487d5106010c78441736d', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='8ec217a9affd62565286b6b97c6504c2ec4c076053c5e2c768eec5561ec911d4'), approval=None, protection_approval=None).approval
+_ test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance _
+tests/unit/risk/test_families.py:286: in test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='7cf910490f962f68c033f4e0ffc776856ba323bfd5092d4dca9e185e004d8918', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='261593ceebe4e4505c7705b99eb545948cb8ac47226b348922e0eba7d184637e', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+_ test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier _
+tests/unit/risk/test_families.py:297: in test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='7cf910490f962f68c033f4e0ffc776856ba323bfd5092d4dca9e185e004d8918', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='261593ceebe4e4505c7705b99eb545948cb8ac47226b348922e0eba7d184637e', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+_ test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False] _
+tests/unit/risk/test_families.py:369: in test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin
+    assert answer.verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.LIMIT_LIQUIDATION_BUFFER: 'RISK.LIMIT_LIQUIDATION_BUFFER'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+_____ test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print ______
+tests/unit/risk/test_families.py:529: in test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+____ test_inverse_collateral_delta_uses_every_published_low_stop_once[none] ____
+tests/unit/risk/test_families.py:693: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints[105-99]
+FAILED tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size[.1960-.8-4]
+FAILED tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]
+FAILED tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]
+FAILED tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+FAILED tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+FAILED tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]
+FAILED tests/unit/risk/test_families.py::test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[none]
+9 failed, 112 passed in 2.26s

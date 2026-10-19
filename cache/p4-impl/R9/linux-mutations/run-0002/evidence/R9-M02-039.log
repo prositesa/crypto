@@ -1,0 +1,15 @@
+.................F...................................................... [ 59%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+_________ test_input_freshness_includes_the_exact_age_limit[0-volume] __________
+tests/unit/risk/test_engine_boundaries.py:204: in test_input_freshness_includes_the_exact_age_limit
+    answer = _approved(case)
+             ^^^^^^^^^^^^^^^
+tests/unit/risk/test_engine_boundaries.py:44: in _approved
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='355842fb9531729786d0d391001d9ccefdd999e359c7d353c07d08cdc8648e7c', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='c3d4b96022a1035a880c799ecff6d808e63f1e4c5db3cffbd5412adadc0e52f1', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit[0-volume]
+1 failed, 120 passed in 2.06s

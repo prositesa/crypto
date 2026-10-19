@@ -48,15 +48,17 @@ commit. History stays in git; this file says only what is true now.
   account guard facts (no live balance/latch/authority copying), pure GR-1 arithmetic,
   separate sealed management payload and optional policy_hash with legacy hash compatibility.
   Entry/verifier implementation and family coverage are now integrated. Latest combined
-  native snapshot: 233 passed, .cache/p4-impl/R9/focused-final.xml; ruff/mypy PASS on all
-  13 relevant source/test files. This is before the final verifier guard-leverage-map
-  audit fix, which still needs its affected regression. Full R9 gate and mutation
-  acceptance remain PENDING; R9 is NOT complete.
+  native snapshot AFTER audit corrections: 258 passed, focused-after-review.xml, with
+  15 pinned source/test hashes in focused-after-review-source.json under .cache/p4-impl/R9;
+  ruff/mypy PASS on 13 relevant source/test files. The prior 233-pass focused-final.xml
+  is retained as earlier evidence, not substituted for corrected-case coverage.
+  Full R9 gate and mutation acceptance remain PENDING; R9 is NOT complete.
   Native architecture follow-up: 291 passed/one Windows pywin32 process-lock-closure
   failure (windows vault imports, not changed by R9); no clean full native claim.
   HYG-1 __all__ AugAssign issue fixed without changing the scanner. Full Docker is required.
-  Exact current step: finish the verifier constraint audit, freeze/commit the integrated
-  R9 snapshot, run its original full Docker gate and the pinned mutation catalogue;
+  Exact current step: commit this integrated R9 checkpoint, finish actual binding-cap
+  cases (book, stress/margin/CVaR, execution) in the three assigned new test files,
+  then run the pinned mutation catalogue and original full R9 Docker gate;
   fix genuine findings without changing ledger/scanners/product limits. Do not redo R8.
   Continue subsequent existing plan tasks after their gates, with small commits and sync.
   No autonomous real-money activation or secrets in chat; router changes use sync deploy.
@@ -94,22 +96,31 @@ commit. History stays in git; this file says only what is true now.
   inverse hedge delta retained at zero combined collateral D, G7 post-order tier and
   actual-wallet ADD. G7 feasible clipping now uses existing R/C LIMIT_LEVERAGE instead
   of attempting an invalid approval with rejection-only LIMIT_LIQUIDATION_BUFFER.
-  Internal same-task ownership: entry source stable; its helper prepares pinned mutants
-  only under existing R9 cache. Verifier helper owns final audit fix in risk_verify/test;
-  family helper is read-only auditing now. Root owns contracts/tests/docs/memory/evidence
-  and integration. No concurrent same-file edits.
-  Final audit is batching guard leverage_in_force binding, current authority expiry margin,
+  Internal same-task ownership: production source frozen; entry helper owns new
+  test_engine_book_caps and cache-only pinned mutant runner/catalogue; verifier helper
+  owns new test_engine_budget_caps; family helper owns new test_engine_execution_caps.
+  Root owns contracts/engine_rules/property/support/docs/memory/evidence/integration.
+  No concurrent same-file edits. New tests must use real raw inputs, no fake cap arithmetic.
+  Final verifier audit fixed guard leverage_in_force binding, current authority expiry margin,
   positive funding interval count and payload family/margin identity in the verifier.
   Q24 explicitly keeps coin K outside G6 trade risk and G10 fast cost; pending reservation
-  K belongs once in G9 account headroom (SI PLAN4.5 line596/GR1 G9), source fix underway.
-  NEW CONFIRMED audit blockers after that native snapshot: RK-46 ADD budgets only its new
-  leg instead of the whole weighted-entry trade; G9 subtracts signed positive stop PnL
-  as old risk credit; inverse held delta uses _exact on non-terminating fractions; K baseline
-  omits published working/dispatched longs and uncovered liquidation stops. Authors are
-  correcting these before freezing any Docker/mutation snapshot; 233 passes do NOT cover
-  those counterexamples. G9 uses the proved Lipschitz bound from published old loss
+  K belongs once in G9 account headroom (SI PLAN4.5 line596/GR1 G9), now corrected.
+  CORRECTED audit blockers with 13 new family regressions: RK-46 ADD budgets the whole
+  weighted-entry trade including full costs; G9 no longer credits signed positive stop
+  PnL; inverse held USD delta rounds outward instead of rejecting common non-terminating
+  fractions; K baseline includes published working/dispatched longs and uncovered LP.
+  The 258-case receipt covers these controls; prior 233 passes did not. G9 uses the proved
+  Lipschitz bound from published old loss
   max(0,-X_old), clamping loss and funding increments separately; never credit positive X
-  or recompute guard headroom from core balances. New family regressions are assigned.
+  or recompute guard headroom from core balances. Catalogue preparation has 142 unique
+  source bundles, no mutants executed yet. Ordinary inactive-cap tests were insufficient;
+  binding fixture expansion remains explicit work, not claimed mutation coverage.
+  Execution-cap probe then found another evaluator/verifier mismatch: with paying-pool
+  available100 and undispatched same-pool margin25, entry sized100 and verifier rejected,
+  instead of clipping to75. Root applied subtraction once in candidate.pool_available,
+  filtering undispatched same-(segment,asset), exact Fraction FX before final downward USD
+  rounding. Ruff/mypy pass; affected execution controls pending. Prior258 source receipt
+  predates this narrow source change. No full gate has started while fixtures are changing.
   Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
   inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
   facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve

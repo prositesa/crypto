@@ -1,0 +1,48 @@
+{
+  "schema": "phase4-citations-independent-review-v1",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER_WITHIN_LIMITED_ENVELOPE_CONTRACT_LINUX_INFRA_UNRESOLVED",
+  "scope": "Read-only two-source diff and all 55 new parametrized cases. No authority, source completeness, application producer, persistence or phase acceptance claim.",
+  "frozen": {
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "tests/unit/risk/test_check_citations.py": "c9280248c3220f73f2cc5384edd9d55fe72ed0f8c87ac150e694ecdd5194c9e8"
+  },
+  "pins": {
+    "path": ".cache/p4-impl/R11/resume-20261019/citations-reviewed-pins.json",
+    "sha256": "4f85eb78126cb2710f22ac40137f5ee75a3b3414b0eb9b45d536c9850784becb",
+    "remaining_five_test_files_equal_head": true
+  },
+  "source_observations": [
+    {"reference": "src/trader_domain/risk_records.py:404", "finding": "Four independent optional citations use existing strict lowercase Sha256Hex or nonnegative StrictInt. exclude_if(None) retains absent legacy canonical bodies. Zero facts_seq remains serialized. No pair requirement or invented sequence upper bound is introduced."},
+    {"reference": "src/trader_domain/risk_verdict.py:668", "finding": "check_record retains the existing intent/book/venue/action checks and passes only explicit keyword citations to the record. It neither infers sources from policy/derived hashes nor authenticates source contents."},
+    {"reference": "tests/unit/risk/test_check_citations.py:57", "finding": "A fixed literal pre-existing approved golden independently pins file and body hashes; explicit None and wire null normalize to the same old bytes. Existing five compatibility modules are unchanged and selected for eventual Linux execution."},
+    {"reference": "tests/unit/risk/test_check_citations.py:114", "finding": "Independent stdlib canonical body encoding checks the supplied-citation seal; all four citation change/remove/null operations are tested without resealing. Existing valid record remains verifiable."},
+    {"reference": "tests/unit/risk/test_check_citations.py:149", "finding": "Wrong hash encodings/coercible types and invalid strict sequences are rejected; zero and large valid sequence retain their exact values. Rejected verdict does not acquire inferred citations and cited record extends the old chain unchanged."}
+  ],
+  "linux_attempt": {
+    "receipt": ".cache/p4-impl/R11/resume-20261019/citations-linux-464a0cd237b6428c897c205a3e0bc572/receipt.json",
+    "receipt_sha256": "736b5eb1c5ea2779c87dd96e4b6f13fa2d381be5085529a5f1e61034fad1badd",
+    "classification": "INFRA_BEFORE_CONTAINER_AND_PYTEST",
+    "error_type": "RuntimeError",
+    "error_message": "pinned existing image unavailable; no pull permitted",
+    "exact_engine_or_access_cause": "Not preserved by helper and not inferred from this generic message; root owns separate read-only diagnosis.",
+    "watched_count": 899,
+    "files_unchanged": true,
+    "pins_file_unchanged": true,
+    "focused_acceptance": false,
+    "phase_acceptance": false,
+    "imports_or_xml_present": false,
+    "attempts_by_this_agent": 1
+  },
+  "helper_preservation_gap": {
+    "reference": ".cache/p4-impl/R11/resume-20261019/check_citations.py:77",
+    "finding": "linux captures docker image inspect into image, then raises on nonzero before persisting that captured command/exit/stdout/stderr. Main preserves generic exception and full inventory; raw image-inspect diagnostic is lost. Generic failure is not proof image is absent.",
+    "impact": "Diagnostic fidelity only; no incorrect GREEN, tests or container creation. Original INFRA receipt remains immutable.",
+    "change_performed": false
+  },
+  "limits": [
+    "No raw XML/import proof exists for this failed pre-container attempt; no Linux PASS is claimed.",
+    "Source/read review does not establish source authority, citation completeness, executable context linkage, storage, live execution or Phase4 acceptance.",
+    "No retries, Docker diagnoses, dependency operations or canonical writes were performed after the failed attempt."
+  ]
+}

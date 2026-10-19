@@ -18,4 +18,5 @@ The saved runner records each exact Docker argv in *-command.json and results.js
 Each suite has a read-only /src host mount, copies into /tmp tmpfs, and uses /data tmpfs.
 START_SCRIPT_TEST=1 is set, enabling start/restart behavior tests skipped by docker_unittest.py.
 Containers use --network none and --pull=never with the existing pinned image.
-No source changes, router commands, package installs, or mutation tests were run by this agent.
+No source changes, router commands, package installs, or separately saved mutation-test harnesses were run by this agent.
+

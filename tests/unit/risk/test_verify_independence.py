@@ -252,7 +252,7 @@ def _case() -> tuple[
         venue_terms=None,
         engine_version="p4-r9",
         gate_policy=GatePolicy(
-            instrument_max_age_ns=10_000_000_000,
+            instrument_max_age_ns=120_000_000_000,
             depth_snapshot_max_age_ns=10_000_000_000,
             operating_max_age_ns=10_000_000_000,
             fee_max_age_ns=10_000_000_000,

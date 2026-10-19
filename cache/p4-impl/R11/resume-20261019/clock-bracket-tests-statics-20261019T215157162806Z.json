@@ -1,0 +1,46 @@
+{
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/clock/test_offset_bracket.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\clock-bracket-tests-statics-20261019T215157162806Z-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/clock/test_offset_bracket.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\clock-bracket-tests-statics-20261019T215157162806Z-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/clock/test_offset_bracket.py"
+      ],
+      "exit": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\clock-bracket-tests-statics-20261019T215157162806Z-2.log"
+    }
+  ],
+  "pins": {
+    "tests/unit/clock/test_offset_bracket.py": "4f3ce968468826f7c4bb5d791e8e93d2f8a7422eea0ce40a28b706c1509b7212",
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73"
+  },
+  "runtime_tests": 0
+}

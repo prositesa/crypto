@@ -1,0 +1,22 @@
+unnecessary-from-float: [*] Verbose method `from_float` in `Fraction` construction
+   --> tests\unit\clock\test_offset_bracket.py:547:23
+    |
+545 |     fraction = 0.29
+546 |     assert int(NS_PER_MS * fraction) == 290_000
+547 |     assert math.floor(Fraction.from_float(fraction) * NS_PER_MS) == 289_999
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+548 |     view = _view(_sample(offset=offset), offset_alarm_ms=1, degraded_fraction=fraction)
+549 |     point = view.project(host_utc_ns=UTC, monotonic_ns=MONO)
+    |
+help: Replace with `Fraction` constructor
+    |
+546 |     assert int(NS_PER_MS * fraction) == 290_000
+    -     assert math.floor(Fraction.from_float(fraction) * NS_PER_MS) == 289_999
+547 +     assert math.floor(Fraction(fraction) * NS_PER_MS) == 289_999
+548 |     view = _view(_sample(offset=offset), offset_alarm_ms=1, degraded_fraction=fraction)
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.
+
+STDERR

@@ -1,0 +1,747 @@
+{
+  "schema": "r10-root-primary-oracle-first29-read-review-v1",
+  "reviewer": "/root",
+  "run_results_sha256": "2680059e67cdd166df17b0891589a2a0bb119bb5b12a8ae0b9d2f9aca37b1cd1",
+  "host_receipt_sha256": "d891aa004433b3f244a75065c0d3f261c8a2ea90d23c84d4168eaa23342666ef",
+  "catalogue_sha256": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc",
+  "baseline_groups": 46,
+  "all_baselines_green_zero_skips": true,
+  "canonical896_unchanged": true,
+  "private_inventory_restored": true,
+  "rows": [
+    {
+      "id": "R10-M30-V",
+      "automatic_status": "killed",
+      "root_assessment": "All7bad raw states verify True after legitimate resealing, violating the direct independentFalse assertion at98. Healthy original prerequisite passed.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "5fa149335f6fa3c48b4b1c79f346147bc5d2767767c87e5b398a21492967a24c",
+      "baseline_id": "31f316b82cd9696faf19",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[STALE]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        },
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[GAP]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        },
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[DESYNC]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        },
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[CROSSED]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        },
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[INVALID]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        },
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[DISCONNECTED]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        },
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[UNKNOWN]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M31-V",
+      "automatic_status": "killed",
+      "root_assessment": "UNKNOWN alone reaches the direct not_verified assertion at98; no schema or seal failure.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "7a3993feed28230c142b652f0350cb56be80e71266ab3a36412f23fc8824fc33",
+      "baseline_id": "31f316b82cd9696faf19",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_resealed_open_report_never_authorizes_bad_raw_symbol_state"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_resealed_open_report_never_authorizes_bad_raw_symbol_state[UNKNOWN]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:98: in test_resealed_open_report_never_authorizes_bad_raw_symbol_state",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M32-E",
+      "automatic_status": "killed",
+      "root_assessment": "Quality3s+1 opens raw GateReport for both symbol/global at123, while younger/equality cases stay in inventory. Direct raw oracle.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "ee6c3fa2be1371b60fe5109193feff532f79e366e062f4acfae545e0588cd5bc",
+      "baseline_id": "bc865e499cc0a95d4989",
+      "targets": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_quality_age_is_not_the_longer_executable_approval_ttl[3000000001-False-symbol]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl",
+            "    assert report.open is allowed",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        },
+        {
+          "case": "test_quality_age_is_not_the_longer_executable_approval_ttl[3000000001-False-global]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl",
+            "    assert report.open is allowed",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M32-V",
+      "automatic_status": "killed",
+      "root_assessment": "Resealed3s+1 independently returnsTrue at139; the economic freshness budget remains longer.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "8c5100d1f554d38166e2511aedb389295ade41e821c8bace951fb4742e622809",
+      "baseline_id": "e09d12b022c323467c6c",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_raw_quality_age_is_inclusive_and_not_the_approval_ttl[1-False]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:139: in test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+            "    assert _verified(_resealed(case, inputs=inputs)) is expected",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M33-E",
+      "automatic_status": "killed",
+      "root_assessment": "Raw report loses MISSING_ORDER_BOOK and retains LIQUIDITY_UNKNOWN; exact two-code assertion219 fails. Credit raw reason propagation, not a falsely claimed open trade.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "527fcbc21e468b32b96ed2d6d1eff2a0d3669b10fc47f19aec360610797ed7f1",
+      "baseline_id": "488849defb98aa59189a",
+      "targets": [
+        "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:219: in test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+            "    assert report.codes == expected",
+            "E   AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>)",
+            "E     ",
+            "E     At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M33-V",
+      "automatic_status": "survived",
+      "root_assessment": "SURVIVOR. Selected case uses gate external-depth10s and independent economic depth10s; missing/future/old all independently fail. Fix a genuine approved baseline with raw5s versus economic10s and old5s+1, plus judged-book economics control. No mutant kill credit.",
+      "accepted_kill_credit": 0,
+      "xml_sha256": "53d2873d30662dcf4ccb2caede0c963d9996290399f63b94ac80397eb251774d",
+      "baseline_id": "6a0de99ca61ce33e6a01",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample"
+      ],
+      "failure_sites": []
+    },
+    {
+      "id": "R10-M34-V",
+      "automatic_status": "killed",
+      "root_assessment": "NO_TRADE/UNKNOWN global states independently authorize resealed answers at112. Direct veto failure.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "197bc4478e8b1eef95c3a64734c8fad3f39e6dc82dc111406b39cd1e678cb6cd",
+      "baseline_id": "3c3f460cac35095b2730",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_global_state_closes_a_resealed_open_report"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_raw_global_state_closes_a_resealed_open_report[NO_TRADE]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:112: in test_raw_global_state_closes_a_resealed_open_report",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        },
+        {
+          "case": "test_raw_global_state_closes_a_resealed_open_report[UNKNOWN]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:112: in test_raw_global_state_closes_a_resealed_open_report",
+            "    assert not _verified(_resealed(case, inputs=inputs))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M35-E",
+      "automatic_status": "killed",
+      "root_assessment": "Exact rawcode set154 loses the3symbol codes while global ABNORMAL remains. This directly tests original symbol NTC propagation.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "9bb2737e94240c589441b3d123bd992ee2620ab3291e6537352b30f6ef430496",
+      "baseline_id": "f3c525619f7742398526",
+      "targets": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:154: in test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim",
+            "    assert set(report.codes) == expected",
+            "E   AssertionError: assert {<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>} == {<RiskCode.INVALID_PRICE: 'NTC.INVALID_PRICE'>, <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>, <RiskCode.",
+            "E     ",
+            "E     Extra items in the right set:"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M35-GLOBAL-E",
+      "automatic_status": "survived",
+      "root_assessment": "SURVIVOR. Phase3 projection copies global ABNORMAL_LATENCY into SymbolQuality, so deleting the global update leaves the same code. Add separately produced clean symbol/current faulty global control, preserving actual producers and no raw timestamp fabrication.",
+      "accepted_kill_credit": 0,
+      "xml_sha256": "88f1c704625aeaf1a3b9099a3b59efba137a4bf2176b2bc99301ae050f1dc19f",
+      "baseline_id": "f3c525619f7742398526",
+      "targets": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim"
+      ],
+      "failure_sites": []
+    },
+    {
+      "id": "R10-M36-E",
+      "automatic_status": "killed",
+      "root_assessment": "Known captured Saturday TradFi schedule yields empty raw codes instead of SESSION_CLOSED at170. Direct raw session veto.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "da59fcc9fd591089ee9f59c2f02dbfa6969954d7076dbf37b1eac89f5df5d178",
+      "baseline_id": "5a1f547faa946782e7af",
+      "targets": [
+        "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract",
+          "trace_head": [
+            "tests/unit/risk/test_engine_family_gates.py:170: in test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract",
+            "    assert report.codes == (RiskCode.SESSION_CLOSED,)",
+            "E   AssertionError: assert () == (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)",
+            "E     ",
+            "E     Right contains one more item: <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M37-E",
+      "automatic_status": "killed",
+      "root_assessment": "Valid inverse reductions with blocked entry facts no longer return RISK_REDUCING. Exact reduction contract181 fails; not an escaped exception.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "894a81adc169d06887149224e4adfa6b054e2d8767c1592f04b0fbe0c3365178",
+      "baseline_id": "b187f9893aa4717dbb27",
+      "targets": [
+        "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gate_properties.py:75: in test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+            "    action=st.sampled_from((\"REDUCE\", \"CLOSE\", \"MOVE_PROTECTION\")),",
+            "               ^^^",
+            "tests/unit/risk/test_engine_gate_properties.py:181: in test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+            "    assert answer.verdict.effect is IntentEffect.RISK_REDUCING"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M43-SCHEMA",
+      "automatic_status": "killed",
+      "root_assessment": "Forbidden benchmark field becomes public RiskInputs schema field and direct field-ban assertion95 fails. Scope is data-model surface, not proof of live trade influence.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "427d87102c744597fdddf79ac50f2ab7a4c394db58deb7483a841011acecc710",
+      "baseline_id": "eaf19b4560b67161454a",
+      "targets": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs",
+          "trace_head": [
+            "tests/unit/risk/test_r10_mutation_controls.py:95: in test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs",
+            "    assert not {",
+            "E   AssertionError: assert not {'benchmark'}"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M90-CODES",
+      "automatic_status": "killed",
+      "root_assessment": "Deterministic catalogue-order assertion214 fails on the complete shuffled catalogue. No hash-only or random-test claim.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "7697462c84f95d64015b2237c690a599879dfe5dabb987bc4a3539548bb7b099",
+      "baseline_id": "bd3483775ef1cb8c7ca9",
+      "targets": [
+        "tests/unit/risk/test_reason_codes.py::test_c5_the_order_is_deterministic"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_c5_the_order_is_deterministic",
+          "trace_head": [
+            "tests/unit/risk/test_reason_codes.py:214: in test_c5_the_order_is_deterministic",
+            "    assert catalogue_order(shuffled) == tuple(every)",
+            "E   AssertionError: assert (<RiskCode.STOP_BEYOND_LIQUIDATION: 'RISK.STOP_BEYOND_LIQUIDATION'>, <RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'>, <RiskCode.STOP_ALREADY_CROSSED: 'RISK.STOP_ALREADY_CROSSED'>, <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_",
+            "E     ",
+            "E     At index 0 diff: <RiskCode.STOP_BEYOND_LIQUIDATION: 'RISK.STOP_BEYOND_LIQUIDATION'> != <RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M91-CLOCK",
+      "automatic_status": "killed",
+      "root_assessment": "Valid complete record hash57 changes after host-time substitution; supplied fixed coordinates and independent literalbody SHA remain pinned. Direct audit determinism regression.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "6a1741da681cab24f913f3f5c5e2f6d2e0fb3877fce124464d9ffc2e5d9f74b6",
+      "baseline_id": "d9d9a70758fff6ba4e3a",
+      "targets": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "trace_head": [
+            "tests/unit/risk/test_r10_record_golden.py:57: in test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+            "    assert actual.record_hash == BODY_SHA256",
+            "E   AssertionError: assert '5aaf66470bf98246708eee2f58b6404fb6d4f5794ca6d70f3eb2ddff704601da' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+            "E     ",
+            "E     - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M91-UUID",
+      "automatic_status": "killed",
+      "root_assessment": "A well-formed random previous64hex changes complete record hash57. No malformedshape/import exception credit.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "977986d6ffa84599fd7aa1d63e3e492086b7391ae19176e550f6610802c2b55c",
+      "baseline_id": "d9d9a70758fff6ba4e3a",
+      "targets": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "trace_head": [
+            "tests/unit/risk/test_r10_record_golden.py:57: in test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+            "    assert actual.record_hash == BODY_SHA256",
+            "E   AssertionError: assert 'c595aebf7d372e55ed75228ed47145b6ce82f619dd9d8b9068d1d2445128f465' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+            "E     ",
+            "E     - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M92-RECORD",
+      "automatic_status": "killed",
+      "root_assessment": "Dropping3binding hashes changes full recordbody SHA57. The literal and independent hash oracle remain unchanged.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "32c9a63dca8942ceb2c35e5f72241d2e7c0a0a22528c01ef4fc2d61db94cfd39",
+      "baseline_id": "d9d9a70758fff6ba4e3a",
+      "targets": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "trace_head": [
+            "tests/unit/risk/test_r10_record_golden.py:57: in test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+            "    assert actual.record_hash == BODY_SHA256",
+            "E   AssertionError: assert '43deb79407631d949e185c5ec3dd302628716c3d853847cfdc1047117182cdfa' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+            "E     ",
+            "E     - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-M93-MONEY",
+      "automatic_status": "killed",
+      "root_assessment": "UNACCEPTED AS PRIMARY GOLDEN KILL. Changing plain Decimal->float-string causes CALC_FAILURE before the literal monetary assertion, at approved_case prerequisite54. This is a positive pipeline regression, but cannot be advertised as direct full monetary-golden coverage. Reuse existing direct canonical-text selector and/or typed full-golden readback; retain this original outcome.",
+      "accepted_kill_credit": 0,
+      "xml_sha256": "b271c4e99b2ee247beae5e6117a888cc47993165aec66c4217d29b5297e92232",
+      "baseline_id": "d9d9a70758fff6ba4e3a",
+      "targets": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "trace_head": [
+            "tests/unit/risk/test_r10_record_golden.py:52: in test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+            "    answer = approved_case(case)  # actual gates, evaluator and independent verifier",
+            "             ^^^^^^^^^^^^^^^^^^^",
+            "tests/unit/risk/gate_support.py:54: in approved_case",
+            "    assert answer.verdict.decision in {"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-HELD-V",
+      "automatic_status": "killed",
+      "root_assessment": "Actual second held instrument stale quality independently verifiesTrue after resealing at366. Direct held-source veto failure.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "92954a7e15f7fefd0b10b5b64ba834e56b6a2207989af1b75e5835676a9cecd1",
+      "baseline_id": "046fe701d201b61fc7a0",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_another_held_instruments_quality_is_checked_after_resealing",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:366: in test_another_held_instruments_quality_is_checked_after_resealing",
+            "    assert not _verified(_resealed(case, inputs=raw[1].model_copy(update={\"markets\": markets})))",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000",
+            "E    +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<Co"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-HELD-E",
+      "automatic_status": "killed",
+      "root_assessment": "Genuine held candidate, raw_gate _refused helper72 unexpectedlyopen before prior/sizing. Direct report oracle, no late CALC credit.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "e14b05b9f9b24c842cd77e7a28556375926e6e19375af725b0636fb8bbedcc23",
+      "baseline_id": "3f5a1c765d1d7c1fee24",
+      "targets": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing",
+          "trace_head": [
+            "tests/unit/risk/test_r10_mutation_controls.py:140: in test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing",
+            "    _refused((case[0], inputs, *case[2:]), (RiskCode.STALE_MARKET_DATA,), prior=prior)",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused",
+            "    assert not report.open",
+            "E   AssertionError: assert not True"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-DELIVERY-CLOCK-E",
+      "automatic_status": "killed",
+      "root_assessment": "Host-clock substitution closes a legitimate currently open injected-clock delivery case at approved_case raw report51. Direct fixed-clock positive regression, not downstream exception.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "c34cfeeaf7a325ba16bf1e08a0e44c4ff0360c864313776cbf83dc4556e3e254",
+      "baseline_id": "0a57af466d91afb59331",
+      "targets": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock",
+          "trace_head": [
+            "tests/unit/risk/test_r10_mutation_controls.py:164: in test_delivery_cutoff_reads_only_injected_now_even_under_a_hostile_host_clock",
+            "    approved_case(changed)",
+            "tests/unit/risk/gate_support.py:51: in approved_case",
+            "    assert report.open, report.codes",
+            "           ^^^^^^^^^^^"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-FUTURE-E",
+      "automatic_status": "killed",
+      "root_assessment": "now+1 symbol/global quality wrongly opens rawreport123. Negative age boundary reached independently.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "f9acdb4e0ec0194ff246a3b48651723d082d101f0a08cf3de670e09d1be6800d",
+      "baseline_id": "bc865e499cc0a95d4989",
+      "targets": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_quality_age_is_not_the_longer_executable_approval_ttl[-1-False-symbol]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl",
+            "    assert report.open is allowed",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        },
+        {
+          "case": "test_quality_age_is_not_the_longer_executable_approval_ttl[-1-False-global]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl",
+            "    assert report.open is allowed",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-FUTURE-V",
+      "automatic_status": "killed",
+      "root_assessment": "Both new now+1 rawquality cases returnTrue at177 with repaired valid seals and unchanged depth; baseline5cases green. Direct future-age oracle.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "88295ba322afa58ec4cacbc06408e63f9011f30be07fb10c917ea8d98b437f91",
+      "baseline_id": "ac32bf51538702eaf75e",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+        "tests/unit/risk/test_verify_gates.py::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals[symbol]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:177: in test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals",
+            "    assert not _verified(resealed)",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000"
+          ]
+        },
+        {
+          "case": "test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals[global]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:177: in test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals",
+            "    assert not _verified(resealed)",
+            "E   AssertionError: assert not True",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-QUALITY-EQUALITY-E",
+      "automatic_status": "killed",
+      "root_assessment": "Exactly3s symbol/global quality is improperly closed at123. Equality inclusivity positive oracle.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "68b1a4fd05010141cf1571c0ddbe5dda861fcc22d84ff4af58c3152be3a6d392",
+      "baseline_id": "bc865e499cc0a95d4989",
+      "targets": [
+        "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_quality_age_is_not_the_longer_executable_approval_ttl[3000000000-True-symbol]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl",
+            "    assert report.open is allowed",
+            "E   AssertionError: assert False is True",
+            "E    +  where False = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        },
+        {
+          "case": "test_quality_age_is_not_the_longer_executable_approval_ttl[3000000000-True-global]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_gates.py:123: in test_quality_age_is_not_the_longer_executable_approval_ttl",
+            "    assert report.open is allowed",
+            "E   AssertionError: assert False is True",
+            "E    +  where False = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-SESSION-EQUALITY-E",
+      "automatic_status": "killed",
+      "root_assessment": "Exact nanosecond preclose equality raw report erroneouslyopen at helper72; prior+futureboundary inventories match.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "629ddfacf087da5709c5d41dee760c3345772351fb1a995b676d3f5987d07fe6",
+      "baseline_id": "14a4c47a86b250649289",
+      "targets": [
+        "tests/unit/risk/test_engine_family_gates.py::test_preclose_cutoff_has_a_real_open_session_positive_control",
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff[1000000-False]",
+          "trace_head": [
+            "tests/unit/risk/test_r10_mutation_controls.py:233: in test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff",
+            "    _refused(changed, (RiskCode.SESSION_CLOSED,))",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused",
+            "    assert not report.open",
+            "E   AssertionError: assert not True"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-SESSION-GAP-E",
+      "automatic_status": "killed",
+      "root_assessment": "Actual gap horizon wrongly raw-open at helper72. Removing continuity is detected without economic masking.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "597f44440bc2939b5dab145865505e6a1333562fa180436c430e62c3e6e606bc",
+      "baseline_id": "5e369c3e4ece26024726",
+      "targets": [
+        "tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group[gap]",
+          "trace_head": [
+            "tests/unit/risk/test_r10_mutation_controls.py:201: in test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group",
+            "    _refused(changed, (RiskCode.SESSION_CLOSED,))",
+            "tests/unit/risk/test_r10_mutation_controls.py:72: in _refused",
+            "    assert not report.open",
+            "E   AssertionError: assert not True"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-SESSION-UNKNOWN-E",
+      "automatic_status": "killed",
+      "root_assessment": "Unknown current/future captured segments raw-open at288 while valid known positive controls retained.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "598cca1e45c3279d207c22daf180d705de0116a359c13ad98411be1111af0993",
+      "baseline_id": "f4ccade0de9460b3a935",
+      "targets": [
+        "tests/unit/risk/test_engine_family_gates.py::test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff[unknown_current-False]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_family_gates.py:288: in test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff",
+            "    assert report.open is expected_open",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        },
+        {
+          "case": "test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff[unknown_future-False]",
+          "trace_head": [
+            "tests/unit/risk/test_engine_family_gates.py:288: in test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff",
+            "    assert report.open is expected_open",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-SESSION-NS-E",
+      "automatic_status": "proven_equivalent_not_executed",
+      "root_assessment": "Valid integer schema proves exactrational andfloored millisecond comparisons equivalent for integer endpoints/cutoffs. Not executed; zero killcredit.",
+      "accepted_kill_credit": 0
+    },
+    {
+      "id": "R10-SESSION-EQUALITY-V",
+      "automatic_status": "killed",
+      "root_assessment": "Resealed independent verifier returnsTrue at506 for exactly the forbidden cutoff equality, with valid original approval and controls.",
+      "accepted_kill_credit": 1,
+      "xml_sha256": "1f49b286042054f08301c7d58b550fdc86bf879ec98ea58c864d4ed726e50d9d",
+      "baseline_id": "182b0439d949c28df703",
+      "targets": [
+        "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality"
+      ],
+      "failure_sites": [
+        {
+          "case": "test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[1000000-False]",
+          "trace_head": [
+            "tests/unit/risk/test_verify_gates.py:506: in test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality",
+            "    assert _verified((*resealed[:-1], GateAnswer(verdict=verdict, approval=approval))) is allowed",
+            "E   AssertionError: assert True is False",
+            "E    +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R10-SESSION-NS-V",
+      "automatic_status": "proven_equivalent_not_executed",
+      "root_assessment": "Same valid integer endpoint/cutoff proof as evaluator; not executed, zero killcredit.",
+      "accepted_kill_credit": 0
+    }
+  ],
+  "accepted_primary_kills": 24,
+  "survivors": [
+    "R10-M33-V",
+    "R10-M35-GLOBAL-E"
+  ],
+  "golden_primary_not_reached": [
+    "R10-M93-MONEY"
+  ],
+  "equivalents_zero_credit": [
+    "R10-SESSION-NS-E",
+    "R10-SESSION-NS-V"
+  ],
+  "acceptance_complete": false,
+  "next": "Keep run0002 exact; after gate2 finishes repair only meaningful unmasked tests/selectors, rebaseline affected sets and rerun only unresolved mutants in a new immutable bundle. Whole gate must cover final changed tests before R10 acceptance."
+}

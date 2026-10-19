@@ -161,13 +161,13 @@ class Capture:
                         self.kept += keep
                 if keep != len(chunk):
                     self.overflow.set()
-        except (OSError, ValueError) as exc:
+        except BaseException as exc:
             with self.lock:
                 self.error = type(exc).__name__ + ": " + str(exc)
         finally:
             try:
                 self.stream.close()
-            except OSError as exc:
+            except BaseException as exc:
                 with self.lock:
                     self.error = type(exc).__name__ + ": " + str(exc)
 
@@ -283,7 +283,10 @@ class Supervisor:
                 if capture.started:
                     capture.thread.join(timeout=DRAIN_TIMEOUT_S)
                 else:
-                    capture.stream.close()
+                    try:
+                        capture.stream.close()
+                    except (OSError, ValueError) as exc:
+                        capture.error = type(exc).__name__ + ": " + str(exc)
             for label, capture in zip(("stdout", "stderr"), captures):
                 row[label] = capture.result()
             row["finished_utc"] = utc()

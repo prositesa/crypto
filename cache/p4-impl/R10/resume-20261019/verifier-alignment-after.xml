@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="79" time="1.949" timestamp="2026-10-19T16:59:35.002011+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[STALE]" time="0.015" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[GAP]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[DESYNC]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[CROSSED]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[INVALID]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[DISCONNECTED]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_resealed_open_report_never_authorizes_bad_raw_symbol_state[UNKNOWN]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_global_state_closes_a_resealed_open_report[NO_TRADE]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_global_state_closes_a_resealed_open_report[UNKNOWN]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_symbol_exclusion_and_provisional_status_are_independent_vetoes[excluded]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_symbol_exclusion_and_provisional_status_are_independent_vetoes[provisional]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_quality_age_is_inclusive_and_not_the_approval_ttl[-1-True]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_quality_age_is_inclusive_and_not_the_approval_ttl[0-True]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_quality_age_is_inclusive_and_not_the_approval_ttl[1-False]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unjudged_book_requires_a_fresh_depth_sample[missing]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unjudged_book_requires_a_fresh_depth_sample[old]" time="0.012" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unjudged_book_requires_a_fresh_depth_sample[future]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[ai_available-None]" time="0.013" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[ai_available-False]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[db_ok-False]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[audit_ok-None]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_raw_operating_faults_are_not_overridden_by_empty_gate_codes[malformed_ai_response-True]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[network_down]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[exchange_degraded]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[exchange_inconsistent]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_venue_raw_faults_are_independently_checked[withdrawal_permission_detected]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_account_modes_do_not_trust_the_open_report[one_way]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_account_modes_do_not_trust_the_open_report[single_asset_ok]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_account_modes_do_not_trust_the_open_report[trading_locked]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_mapping_must_be_matched_before_sizing[UNMAPPED]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_mapping_must_be_matched_before_sizing[CONFLICT]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_candidate_mapping_must_be_matched_before_sizing[ALIAS_SUSPECT]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unknown_gate_configuration_or_guard_provenance_never_approves[gate_policy]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_unknown_gate_configuration_or_guard_provenance_never_approves[guard_origin]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[entry_blocked]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[daily_latch]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[unrestored]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom[stale]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_global_guard_blockers_apply_to_the_same_virtual_book[halt]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_virtual_global_guard_blockers_apply_to_the_same_virtual_book[total_latch]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_enabled_integrity_requires_its_own_current_unflagged_fact[False-False-False]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_enabled_integrity_requires_its_own_current_unflagged_fact[True-True-False]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_enabled_integrity_requires_its_own_current_unflagged_fact[True-False-True]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_another_held_instruments_quality_is_checked_after_resealing" time="0.024" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_duplicate_keyed_rows_are_revalidated_before_independent_gates" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[False-BYBIT]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[False-OKX]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[None-BYBIT]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[None-OKX]" time="0.014" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[True-BYBIT]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_foreign_p5_withdrawal_detection_is_a_global_raw_veto[True-OKX]" time="0.011" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[continuous]" time="0.022" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[missing_horizon]" time="0.020" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[gap]" time="0.020" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[overlap]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[wrong_group]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[unknown_future]" time="0.020" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[closed_future]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[unknown_current]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[closed_current]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_needs_known_unique_open_coverage_through_the_horizon[overlap_inside_long_current]" time="0.019" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[0-True]" time="0.023" /><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[999999-True]" time="0.019"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer&#10;  Value error, the approval belongs to another verdict [type=value_error, input_value={'verdict': RiskVerdict(i...e2c2a39f87ac6e4ac50b2')}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">offset_ns = 999999, allowed = True
+
+    @pytest.mark.parametrize(
+        ("offset_ns", "allowed"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]
+    )
+    def test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality(
+        offset_ns: int, *, allowed: bool
+    ) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns
+        close = now // 1_000_000 + case[2].tradfi_pre_close_cutoff_s * 1000 + 1
+        session = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now // 1_000_000 - 86_400_000,
+            end_ms=close,
+        )
+        inputs = case[1].model_copy(
+            update={
+                "now_utc_ns": now + offset_ns,
+                "markets": (market.model_copy(update={"sessions": (session,)}),),
+            }
+        )
+        resealed = _resealed(case, inputs=inputs)
+        answer = resealed[-1]
+        assert answer.approval is not None
+        # The adversary also adjusts the executable deadline, leaving every raw fact
+        # timestamp unchanged so the nanosecond schedule boundary is the tested veto.
+        approval = answer.approval.model_copy(
+            update={"valid_until_utc_ns": inputs.now_utc_ns + case[5].verdict_max_age_ns}
+        ).sealed()
+&gt;       assert _verified((*resealed[:-1], GateAnswer(verdict=answer.verdict, approval=approval))) is allowed
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E         Value error, the approval belongs to another verdict [type=value_error, input_value={'verdict': RiskVerdict(i...e2c2a39f87ac6e4ac50b2')}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_verify_gates.py:461: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[1000000-False]" time="0.021"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer&#10;  Value error, the approval belongs to another verdict [type=value_error, input_value={'verdict': RiskVerdict(i...7e38bba2abaf9a73f3154')}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">offset_ns = 1000000, allowed = False
+
+    @pytest.mark.parametrize(
+        ("offset_ns", "allowed"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]
+    )
+    def test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality(
+        offset_ns: int, *, allowed: bool
+    ) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns
+        close = now // 1_000_000 + case[2].tradfi_pre_close_cutoff_s * 1000 + 1
+        session = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now // 1_000_000 - 86_400_000,
+            end_ms=close,
+        )
+        inputs = case[1].model_copy(
+            update={
+                "now_utc_ns": now + offset_ns,
+                "markets": (market.model_copy(update={"sessions": (session,)}),),
+            }
+        )
+        resealed = _resealed(case, inputs=inputs)
+        answer = resealed[-1]
+        assert answer.approval is not None
+        # The adversary also adjusts the executable deadline, leaving every raw fact
+        # timestamp unchanged so the nanosecond schedule boundary is the tested veto.
+        approval = answer.approval.model_copy(
+            update={"valid_until_utc_ns": inputs.now_utc_ns + case[5].verdict_max_age_ns}
+        ).sealed()
+&gt;       assert _verified((*resealed[:-1], GateAnswer(verdict=answer.verdict, approval=approval))) is allowed
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E         Value error, the approval belongs to another verdict [type=value_error, input_value={'verdict': RiskVerdict(i...7e38bba2abaf9a73f3154')}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_verify_gates.py:461: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_verify_gates" name="test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[1000001-False]" time="0.021"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer&#10;  Value error, the approval belongs to another verdict [type=value_error, input_value={'verdict': RiskVerdict(i...e81253ad38359f2747326')}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/value_error">offset_ns = 1000001, allowed = False
+
+    @pytest.mark.parametrize(
+        ("offset_ns", "allowed"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]
+    )
+    def test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality(
+        offset_ns: int, *, allowed: bool
+    ) -&gt; None:
+        case = _tradfi_case()
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now = case[1].now_utc_ns
+        close = now // 1_000_000 + case[2].tradfi_pre_close_cutoff_s * 1000 + 1
+        session = SessionSegment(
+            group=spec.session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now // 1_000_000 - 86_400_000,
+            end_ms=close,
+        )
+        inputs = case[1].model_copy(
+            update={
+                "now_utc_ns": now + offset_ns,
+                "markets": (market.model_copy(update={"sessions": (session,)}),),
+            }
+        )
+        resealed = _resealed(case, inputs=inputs)
+        answer = resealed[-1]
+        assert answer.approval is not None
+        # The adversary also adjusts the executable deadline, leaving every raw fact
+        # timestamp unchanged so the nanosecond schedule boundary is the tested veto.
+        approval = answer.approval.model_copy(
+            update={"valid_until_utc_ns": inputs.now_utc_ns + case[5].verdict_max_age_ns}
+        ).sealed()
+&gt;       assert _verified((*resealed[:-1], GateAnswer(verdict=answer.verdict, approval=approval))) is allowed
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for GateAnswer
+E         Value error, the approval belongs to another verdict [type=value_error, input_value={'verdict': RiskVerdict(i...e81253ad38359f2747326')}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_verify_gates.py:461: ValidationError</failure></testcase><testcase classname="tests.unit.risk.test_verify_independence" name="test_verifier_uses_no_risk_calculation_imports" time="0.039" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_management_checks_whole_held_risk_and_downward_brakes" time="0.020" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_guard_maintenance_covers_the_bound_tier_after_entry" time="0.016" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_fresher_real_bracket_source_wins_before_source_tie_breaking" time="0.017" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_live_consent_binds_ceiling_hash_instead_of_current_working_limits" time="0.019" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_management_risk_keeps_raw_declared_stop_after_tick_rounding" time="0.015" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_resealed_derived_policy_mismatches_are_independently_refused" time="0.012" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_management_requires_known_matching_guard_leverage_after_resealing" time="0.018" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_current_authority_deadline_is_checked_independently_of_creation_time" time="0.015" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_funding_intervals_and_payload_instrument_identity_are_required" time="0.013" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget" time="0.043" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_add_risk_budget_covers_held_and_new_quantity_as_one_trade" time="0.017" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_resealed_double_quantity_is_caught_by_independent_budget" time="0.012" /><testcase classname="tests.unit.risk.test_verify_independence" name="test_missing_provenance_and_wrong_snapshot_fail_even_with_valid_seals" time="0.012" /></testsuite></testsuites>

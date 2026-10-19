@@ -1,0 +1,21 @@
+{
+  "command": [
+    "ssh",
+    "-T",
+    "-i",
+    "C:\\Users\\NSDAA\\.ssh\\trader_vps_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "--",
+    "trader@172.31.0.2",
+    "/data/recorder/venv/bin/python -I -B -"
+  ],
+  "stdin_sha256": "426289ea5f3610ad445135f5d87abadb9da993b0367c2ce9800f9b090d5b55f9",
+  "started_utc": "2026-10-19T13:59:21.799331+00:00",
+  "exit": 0,
+  "finished_utc": "2026-10-19T13:59:38.554814+00:00"
+}

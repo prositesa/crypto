@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "xv_tops.py": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d",
+    "test_binance_observations.py": "1f25e9d8900508ab65f44b82f7c1ab13dac4f07b91f0a54c6eafedf5cd3ab93e",
+    "run_checks.py": "6b0d6cad15ecf16d84c4e5a420b5a2500186b241ed6b1a56f0c0a54654872092"
+  },
+  "runs": [
+    {
+      "name": "focused",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder,dst=/repo/.cache/recorder,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics,dst=/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\websockets,dst=/vendor/websockets,readonly",
+        "--tmpfs",
+        "/tmp:rw,noexec,nosuid,size=64m",
+        "--workdir",
+        "/repo",
+        "--env",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/test_binance_observations.py",
+        "-v"
+      ],
+      "started_rt_ns": 1792423138571660100,
+      "finished_rt_ns": 1792423140774353500,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_delegate_once_same_bytes_return_and_exception_identity_despite_clock_or_record_fault (__main__.ActualConnectionControls.test_delegate_once_same_bytes_return_and_exception_identity_despite_clock_or_record_fault) ... ok\ntest_flusher_existing_calls_errors_cancellation_and_clock_faults_preserved (__main__.ActualConnectionControls.test_flusher_existing_calls_errors_cancellation_and_clock_faults_preserved) ... ok\ntest_lag_keeps_existing_shape_and_fields_additive_only_for_observed_sink (__main__.ActualConnectionControls.test_lag_keeps_existing_shape_and_fields_additive_only_for_observed_sink) ... ok\ntest_real_17_factory_options_and_three_connections_two_windows_payload_equivalence (__main__.ActualConnectionControls.test_real_17_factory_options_and_three_connections_two_windows_payload_equivalence) ... Executing <Task finished name='Task-17' coro=<ActualConnectionControls.test_real_17_factory_options_and_three_connections_two_windows_payload_equivalence() done, defined at /repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/test_binance_observations.py:214> result=None created at /usr/local/lib/python3.14/asyncio/runners.py:110> took 0.187 seconds\nok\ntest_run_venue_factory_keyword_only_for_observed_binance (__main__.ActualConnectionControls.test_run_venue_factory_keyword_only_for_observed_binance) ... Executing <Task finished name='Task-22' coro=<ActualConnectionControls.test_run_venue_factory_keyword_only_for_observed_binance() done, defined at /repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/test_binance_observations.py:163> result=None created at /usr/local/lib/python3.14/asyncio/runners.py:110> took 0.110 seconds\nok\ntest_sink_observer_fault_does_not_skip_or_replace_original_offer_exception (__main__.ActualConnectionControls.test_sink_observer_fault_does_not_skip_or_replace_original_offer_exception) ... ok\ntest_actual_feed_sink_outputs_equal_receivedtops_before_conflation (__main__.PureObservations.test_actual_feed_sink_outputs_equal_receivedtops_before_conflation) ... ok\ntest_clock_faults_and_backward_time_never_produce_valid_measurements (__main__.PureObservations.test_clock_faults_and_backward_time_never_produce_valid_measurements) ... ok\ntest_fixed_histograms_two_windows_stable_references_and_overflow (__main__.PureObservations.test_fixed_histograms_two_windows_stable_references_and_overflow) ... ok\ntest_source_scope_keeps_old_sink_workers_payloads_constants_and_other_helpers (__main__.PureObservations.test_source_scope_keeps_old_sink_workers_payloads_constants_and_other_helpers) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.670s\n\nOK\n"
+    },
+    {
+      "name": "source-selftest",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder,dst=/repo/.cache/recorder,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics,dst=/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics,readonly",
+        "--mount",
+        "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\websockets,dst=/vendor/websockets,readonly",
+        "--tmpfs",
+        "/tmp:rw,noexec,nosuid,size=64m",
+        "--workdir",
+        "/repo",
+        "--env",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "python",
+        "-I",
+        "-B",
+        "-c",
+        "import sys,runpy;sys.path.insert(0,'/vendor');sys.argv=['xv_tops.py','--selftest'];runpy.run_path('/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/xv_tops.py',run_name='__main__')"
+      ],
+      "started_rt_ns": 1792423140774993800,
+      "finished_rt_ns": 1792423142118059000,
+      "exit_code": 0,
+      "stdout": "PASS  websockets is 17.2 (the recorder's pin)\nPASS  Kraken workers partition all13 products exactly once with disjoint output ownership\nPASS  exactly one Kraken worker subscribes the PF_USDTUSD index\nPASS  split start/reconnect/reserve/silent/stop gaps cover only owned books and the owned FX index\nPASS  legacy venue path compatibility: .xv-<venue>.lock, xv/<venue>/, xv/<venue>.log\nPASS  13 Kraken-floor coins on 4 venues (BTC is PF_XBTUSD)\nPASS  Binance bookTicker on /public/stream, OKX on 443\nPASS  compression=None on every connect; a start gap row, then the first top\nPASS  the heap book: 2,000 best-level removals match a brute-force top\nPASS  a Kraken book seq jump resubscribes that product and writes a seq gap row\nPASS  top rows: the first change at once, the latest merged one when the 100 ms end\nPASS  the reserve guard: below 10 % + 20 GB a disk_reserve gap, above + 30 GB a forced top\nPASS  nothing is deleted by age: days from 2019 on are kept (finished ones gzipped)\nPASS  the 1 s summary: last, max bid, min ask, rows and age per second, and the gap rows\nPASS  a lag row: loop p99 and max, frames, CPU seconds, per-symbol latency p50 and p99\nPASS  a venue with no top row in 10 minutes gets a gap row why silent\nPASS  Binance bounded observations preserve receivedtops and two independent windows\nPASS  no network request was made\nSELFTEST: PASS (18 of 18 checks passed; no network was used)\n",
+      "stderr": ""
+    }
+  ]
+}

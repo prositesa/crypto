@@ -160,6 +160,57 @@ class PureObservations(unittest.TestCase):
 
 
 class ActualConnectionControls(unittest.IsolatedAsyncioTestCase):
+    async def test_run_venue_factory_keyword_only_for_observed_binance(self):
+        for venue, enabled in [("binance", True), ("binance", False), ("bybit", False), ("okx", False), ("kraken", False)]:
+            stop = asyncio.Event()
+            files = MemoryFiles()
+            sink = xv.ObservedBinanceSink(files, xv.BinanceObservations()) if enabled else xv.Sink(files)
+            captured = []
+
+            class Check:
+                async def accepted(self, name, stop):
+                    return [row[name] for row in xv.NAME_TABLE.values()]
+
+            class Wire:
+                async def __aenter__(self):
+                    return self
+
+                async def __aexit__(self, *args):
+                    return False
+
+                async def send(self, text):
+                    pass
+
+                async def recv(self):
+                    stop.set()
+                    raise xv.websockets.WebSocketException("bounded offline close")
+
+            def connect(url, **kwargs):
+                captured.append(kwargs)
+                return Wire()
+
+            with patch.object(xv.websockets, "connect", connect):
+                await xv.run_venue(venue, Check(), sink, stop, 0)
+            self.assertEqual(len(captured), 1)
+            actual = captured[0]
+            self.assertEqual("create_connection" in actual, enabled)
+            if enabled:
+                cls = actual.pop("create_connection")
+                self.assertTrue(issubclass(cls, API["ClientConnection"]))
+            self.assertEqual(actual, xv.WS_OPTIONS)
+
+    async def test_sink_observer_fault_does_not_skip_or_replace_original_offer_exception(self):
+        obs = xv.BinanceObservations()
+        sink = xv.ObservedBinanceSink(MemoryFiles(), obs)
+        obs.top = lambda symbol: (_ for _ in ()).throw(RuntimeError("observation"))
+        original_error = ValueError("unchanged Sink.top")
+        with patch.object(xv.Sink, "top", side_effect=original_error) as delegate:
+            with self.assertRaises(ValueError) as caught:
+                sink.top("binance", SYMBOLS[0], ("1", "2", "1", "1"), None, 1)
+        self.assertIs(caught.exception, original_error)
+        delegate.assert_called_once()
+        self.assertFalse(obs.take()["valid"])
+
     async def test_real_17_factory_options_and_three_connections_two_windows_payload_equivalence(self):
         from websockets.asyncio.client import connect
         clock = [0]

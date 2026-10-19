@@ -4,11 +4,14 @@
   "owner": "/root/recorder_review",
   "claim": "Same canonical C:/Users/NSDAA/CRYPTO/main; root claim c1ade325, root owns sync/commits.",
   "api": {
-    "signature": "reservation_spec_from_context(context: DecisionContextV2) -> ReservationSpec",
+    "signature": "reservation_spec_from_context(context_bytes: bytes, *, expected_context_hash: str, expected_release_sha256: str, expected_record_bytes: bytes) -> ReservationSpec",
     "proposed_source": "src/trader/risk/reservations.py",
     "proposed_tests": "tests/unit/risk/test_reservation_factory.py",
     "source_authorization": "NOT YET: requires separate root message.",
-    "purpose": "ENTRY-only pure producer using a fresh strict context snapshot and existing cited_record actual-evaluation/binding/verifier boundary; no approval-alone shortcut, no copied evaluator."
+    "purpose": "ENTRY-only pure producer using public DecisionContextV2.from_bytes + replay and ALL3 unchanged explicit caller references. No private serializer cloning, copied evaluation, dummy coordinates or fabricated release.",
+    "precommit_flow": "capture -> cited_record -> factory -> atomic commit of context/record/spec/state/IDs, no spec/record hash cycle. Prospective supplied references are not proof of durable independent association or measured-release authority.",
+    "performance": "Additional pure StageB/strict serialization is explicit repeated-evaluation cost; no acceptance/performance claim or bypass.",
+    "history": "Superseded typed-context proposal exactly preserved under reservation-factory-history/typed-context-a11e-0a26/ (JSONa11e8f71/MD0a261759)."
   },
   "root_decisions": {
     "margin": "Exact native initial margin via existing family-aware primitives; NEVER cost_to_open substituted into ReservationView.margin.",
@@ -17,8 +20,8 @@
   },
   "admission": {
     "requires": [
-      "Fresh strict typed/canonical internal ContextV2 snapshot; map only that same snapshot after cited_record validates it.",
-      "Actual non-dry approved/clipped entry payload; no protection payload; original policy dry_run=False.",
+      "Fresh public from_bytes canonical context using explicit expected H2; map only this same-H2 fresh original snapshot, never externally mutable original models.",
+      "Public replay with unchanged caller expected H2/release/record bytes returns the actual verified full answer; actual non-dry approved/clipped ENTRY, no protection payload, original policy dry_run=False.",
       "Nonempty typed reservation_id already fixed before evaluation and equal in original policy/verdict/approval.",
       "Original key/spec, complete answer, current provenance, source wires and independent verification remain exact."
     ],
@@ -95,7 +98,8 @@
     "Raw declared stop differs from attached rounded tick; original MARKET->approved bounded LIMIT; selected leverage/TTL exact.",
     "No fallback ID or reservation from dry/rejected/reducing/protection; current provenance/source/spec and nested-copy/validly resealed inconsistent data reject.",
     "Future economic consumer rejects same-ID changed qty/margin/price/stop; not credited to standalone factory.",
-    "Separate real two-entry opening-cash+fee joint-cap negative and positive boundary is future cash-hold acceptance debt."
+    "Separate real two-entry opening-cash+fee joint-cap negative and positive boundary is future cash-hold acceptance debt.",
+    "Explicit factory-boundary wrong/missing external H2/release/record inputs refuse through public v2 replay; no factory self-defaults. Reuse accepted v2 replay controls without broad routine reruns."
   ],
   "existing_test_evidence_read_only": [
     "tests/unit/risk/test_risk_math_golden.py:988",
@@ -188,5 +192,5 @@
   },
   "next": "Root reads/adopts exact contract then separately authorizes source ownership; cache-only task does not start coding.",
   "read_pins_stable_on_write": true,
-  "contract_md_sha256": "0a261759ca542aec206169f113253436174ca720b7789c5cbb42a618ca0d573b"
+  "contract_md_sha256": "9bb8862b1b7aca929f9a9af6a6a5e8ef1f5cc3767d0e8591640c5f84d096543c"
 }

@@ -4,17 +4,19 @@ Read-only review in the SAME R11 claim on canonical main. NO implementation, tes
 
 ## One exact proposed API
 
-`reservation_spec_from_context(context: DecisionContextV2) -> ReservationSpec`
+`reservation_spec_from_context(context_bytes: bytes, *, expected_context_hash: str, expected_release_sha256: str, expected_record_bytes: bytes) -> ReservationSpec`
 
 This is an ENTRY-only pure producer, not a risk gate, dispatcher, ID allocator, clock or repository. Approval alone is insufficient: ApprovedOrderIntent has no margin amount or trade_ref (risk_verdict.py:380-413), whereas ReservationView requires both (risk_inputs.py:936-958). A complete verified ContextV2 already stores the original six dependencies, original supplier wires, complete GateAnswer, release reference and audit coordinates. Reuse its existing validated pure creation boundary rather than copying economic evaluation or verification logic.
 
-1. Make a fresh strict typed snapshot of the context via its canonical bytes/strict decoder; never validate one object then map fields from an externally mutable original. Check the context's internal hash as integrity only. This is pure pre-anchor creation, NOT replay with self-derived external anchors.
-2. Call the snapshot's `cited_record()` so stored-input evaluation, complete answer equality, exact executable supplier/provenance bindings and existing independent verify_approval all succeed. It grants no persistence/dispatch authority. Use only that same fresh snapshot's expected answer/originals afterward.
+1. Read fresh strict typed originals with public `DecisionContextV2.from_bytes(context_bytes, expected_context_hash=expected_context_hash)`. Do not accept a mutable external context instance, clone private serializers, synthesize audit coordinates/release, or derive a replacement expected reference from the context.
+2. Call its public `replay` with ALL THREE caller-supplied expected context/release/record inputs unchanged. This enforces stored-input evaluation, complete answer equality, exact executable supplier/provenance bindings, independent verify_approval and every final record byte. Map from the freshly decoded same-H2 originals and replay's actual verified answer. No copied private evaluator or policy restoration logic.
 3. Require an actual entry approval, no protection payload, approved/clipped risk increase, original/public dry_run=False and a nonempty typed reservation_id already identical in original policy, verdict and approval. Do not allocate a fallback ID or retrofit one after context hashing. An upstream ID must be selected before evaluation/context capture. A legacy seal without current provenance is not enough.
 4. Select the original InstrumentRiskSpec by approval.key/intent.instrument_key. Preserve exact book, listing segment/symbol, family, margin asset, quantity and selected leverage. Existing context/verifier checks establish shape, source and economics; the factory never re-sizes or repairs them.
 5. Map fields below and call existing ReservationView/ReservationSpec constructors for strict structure/bounds. Validation/arithmetic faults fail closed as existing ValueError-family evidence/input errors, not a newly invented economic code or usable fallback.
 
 The future application must branch to this producer ONLY for admitted entries. Valid reductions, close/cancel/tightening, dry results, rejected decisions and minimal early faults must not acquire full entry/context dependencies to call it. Calling this ENTRY-only API for them is a caller error, not permission to block their safety path. It must not manufacture a reservation for protection widening.
+
+The prospective flow is capture -> cited_record -> factory using those canonical bytes and explicit references -> atomic commit of context/record/spec/state/IDs. The record does not contain the new spec, so this adds no hash cycle. Before commit, those references are prospective supplied evidence, not proof of a durable independently anchored repository or a measured release/producer. Never substitute self-derived references in the factory. Replay repeats only pure Stage B; repeated evaluation/serialization cost is explicit integration performance debt, not justification to bypass verification. The superseded typed-context proposal is preserved under reservation-factory-history/typed-context-a11e-0a26/.
 
 ## Exact field binding
 

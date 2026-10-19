@@ -1,7 +1,7 @@
 {
   "schema": "r11-memory-store-independent-review-v1",
   "owner": "/root/venues_review",
-  "status": "PREPARED_AWAITING_AUTHOR_CANDIDATE",
+  "status": "INITIAL_SOURCE_READ_AWAITING_REPAIRED_CANDIDATE_AND_TESTS",
   "r11_accepted": false,
   "source_review_closed": false,
   "source_edits": 0,
@@ -178,14 +178,61 @@
     "required_actual_readback": "Exact JUnit node-ID inventory equality, actual source/import/after pins and canonical inventory stable, actual image/Python/gate profile and owned cleanup; counts alone insufficient",
     "scope": "Only new test_memory_store.py; no unchanged accepted suite rerun"
   },
-  "candidate_source_test_pins": null,
-  "blocking_findings": [],
+  "candidate_source_test_pins": {
+    "initial_source_reviewed": "2de00a131a8afd224dfb0b3263085bca299c4bccd2e38b8a05c7fcac96c3eeb8",
+    "initial_source_lines": 664,
+    "test": null,
+    "final_source": null
+  },
+  "blocking_findings": [
+    {
+      "id": "MS01_ORDINARY_ANSWER_IDENTITY",
+      "status": "SENT_AUTHOR_AND_ROOT_AWAITING_REPAIR",
+      "initial_source_lines": "380-397",
+      "finding": "A sealed final check naming validated request A can contain a fully valid minimal/no-context answer for B because final verdict is compared only to answer, never answer verdict identity to request.",
+      "required": "Bind existing verdict intent_id/book/venue to owned validated request. Do not invent action-only effect inference for ambiguous MOVE_PROTECTION; use established semantics only. Add a direct valid foreign-answer ordinary-path control.",
+      "execution": "SOURCE_READ_ONLY_NO_REPRO_RUN"
+    }
+  ],
   "closed_findings": [],
-  "actual_verification": null,
+  "actual_verification": {
+    "reviewer_runs": 0,
+    "author_tests_received": false,
+    "source_read": "Initial complete source and relevant GateAnswer/audit/spec/domain models only",
+    "helper": "Complete read of root helper 9beab8dd; no run; root owns actual JUnit node-set reconciliation"
+  },
   "limitations": [
-    "No code candidate reviewed yet",
+    "Initial complete 664-line candidate read; author is repairing identified issues and writing tests. No clearance on evolving source bytes.",
     "No financial-cap/source-auth/durable-storage/settlement/recheck/lifecycle/phase-acceptance claim",
     "Safety-reduction application failure channel is not implemented by memory store merely because ordinary commit supports a minimal record"
   ],
-  "markdown_sha256": "20642297d786c067b7b6bbdfd137269a7890db1f7c3430f3e74917818a54b618"
+  "markdown_sha256": "25d8f4e52b61bd952665c095519e9d90bdfeb968a7041e353ea8f828ae8a5ddb",
+  "known_root_findings": [
+    {
+      "id": "ROOT01_CANONICAL_MODEL",
+      "finding": "Root earlier unfrozen 25,721-byte read lacked conversion; preserved frozen 2de00 26,177-byte source already uses plain_object around both canonical snapshots at line500. No repair of this issue is attributed to 2de00 and no executed RED exists.",
+      "status": "NOT_A_DEFECT_IN_REVIEWED_2de00"
+    },
+    {
+      "id": "ROOT02_AUDIT_PREFIX",
+      "finding": "Reject intermediate checks/orphan state records and bind batch book/scope/update bijection."
+    },
+    {
+      "id": "ROOT03_SPEC_PRICES",
+      "finding": "Bind existing entry price and provenance declared stop; margin-factory production remains separate."
+    },
+    {
+      "id": "ROOT04_OWNED_COORDS",
+      "finding": "Use copied request/stamp throughout preparation; never reread raw unit request/head after validation."
+    },
+    {
+      "id": "ROOT05_READ_BOOK",
+      "finding": "Strict RiskBook validation before StrEnum-key dictionary read."
+    },
+    {
+      "id": "ROOT06_SIDE_NAMESPACE",
+      "finding": "Map ReservationView PositionDirection LONG/SHORT explicitly to ApprovedOrderIntent order Side BUY/SELL; identity comparison across enum classes rejects genuine entries."
+    }
+  ],
+  "provenance_correction": "Reviewed frozen 2de00 already contains plain_object wrapping at lines500-501. Root prior unfrozen read is separate; other enumerated initial-source issues remain applicable."
 }

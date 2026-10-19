@@ -29,6 +29,7 @@ from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, UnderlyingKind
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.guard_wire import GlobalSteps, VenueSteps
+from trader_domain.market_models import SessionType
 from trader_domain.risk_book import BookTerms, RiskScope
 from trader_domain.risk_ceilings import (
     PaperAccount,
@@ -51,6 +52,7 @@ from trader_domain.risk_inputs import (
     InstrumentRiskSpec,
     PoolBalance,
     RiskInputs,
+    SessionSegment,
 )
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
@@ -175,6 +177,7 @@ def family_case(  # noqa: PLR0913 - explicit instrument, accounting and funding 
         },
         invalidation_price=None,
     )
+    # Synthetic open sessions are positive controls; captured-schedule tests replace them.
     markets = tuple(
         make_market(
             item.symbol,
@@ -195,6 +198,19 @@ def family_case(  # noqa: PLR0913 - explicit instrument, accounting and funding 
                     best_ask=coin_prices[item.base_asset] + item.tick,
                 ),
             ),
+            sessions=(
+                SessionSegment(
+                    group=item.session_group,
+                    session_type=SessionType.REGULAR,
+                    start_ms=NOW_UTC_NS // 1_000_000 - 86_400_000,
+                    end_ms=NOW_UTC_NS // 1_000_000 + 86_400_000,
+                ),
+            )
+            if item.family is ContractFamily.TRADIFI_PERPETUAL
+            else None,
+            sessions_as_of_utc_ns=NOW_UTC_NS
+            if item.family is ContractFamily.TRADIFI_PERPETUAL
+            else None,
         )
         for item in specs
     )

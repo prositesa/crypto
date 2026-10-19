@@ -1,0 +1,41 @@
+.......................FF....F..F...F..........                          [100%]
+================================== FAILURES ===================================
+_ test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance _
+tests\unit\risk\test_families.py:286: in test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+_ test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier _
+tests\unit\risk\test_families.py:297: in test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+    assert answer.approval is not None
+E   AssertionError: assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='99bbd7aaca6ac8929ba8eb9819977366e862e7924088451ae63d0ead0dd5d1cf'), approval=None, protection_approval=None).approval
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False] _
+tests\unit\risk\test_families.py:486: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+_____ test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print _____
+tests\unit\risk\test_families.py:529: in test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+___ test_inverse_collateral_delta_uses_every_published_low_stop_once[none] ____
+tests\unit\risk\test_families.py:693: in test_inverse_collateral_delta_uses_every_published_low_stop_once
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance
+FAILED tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]
+FAILED tests/unit/risk/test_families.py::test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print
+FAILED tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[none]
+5 failed, 42 passed in 1.76s

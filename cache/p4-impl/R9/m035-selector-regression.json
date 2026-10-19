@@ -1,0 +1,74 @@
+{
+  "canonical_edits": false,
+  "fixed_catalogue": ".cache/p4-impl/R9/mutations/run-0003/catalogue.json",
+  "fixed_catalogue_sha256": "b3a366c1e1a3ece0c56543d14cd72d5ad853bc2887c411749f0225d7a63e98c5",
+  "frozen_run0003_edits": false,
+  "kill_claim_on_new_source": false,
+  "mutant_id": "R9-M02-035",
+  "old_tests": [
+    "tests/unit/risk/test_engine_boundaries.py",
+    "tests/unit/risk/test_engine_rules.py",
+    "tests/unit/risk/test_families.py"
+  ],
+  "proposed_tests": [
+    "tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size"
+  ],
+  "receipts": {
+    "run-0002": {
+      "assertion_failures": [
+        {
+          "classname": "tests.unit.risk.test_engine_execution_caps",
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\nassert None is not None\n +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval",
+          "name": "test_fresh_measured_impact_can_only_lower_the_order_size"
+        }
+      ],
+      "byte_exact_restored": true,
+      "errors": 0,
+      "exit": 1,
+      "failures": 1,
+      "junit": ".cache/p4-impl/R9/mutations/run-0002/evidence/R9-M02-035.xml",
+      "junit_sha256": "2816b5a511eb6772c20225b83bb947f24c51db1c839aa6864052bb59c5508987",
+      "mutant_bundle_sha256": "79b445f7198da6422ee14d174c0ab6d717956f4b45af033f34d0ebc744b37bc0",
+      "mutant_source_sha256": "6d7e83fc3f6003c45df2c5047dcc18bbb5186392703f8a512b95ca552f3c5fbb",
+      "status": "killed",
+      "test_targets": [
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "tests/unit/risk/test_engine_book_caps.py",
+        "tests/unit/risk/test_engine_budget_caps.py",
+        "tests/unit/risk/test_engine_execution_caps.py"
+      ],
+      "tests": 163
+    },
+    "run-0003": {
+      "assertion_failures": [],
+      "byte_exact_restored": true,
+      "errors": 0,
+      "exit": 0,
+      "failures": 0,
+      "junit": ".cache/p4-impl/R9/mutations/run-0003/evidence/R9-M02-035.xml",
+      "junit_sha256": "1c48eabd5fd1ca9b09d6382dedc51626a00331575f9ced641697bc79ab786663",
+      "mutant_bundle_sha256": "5d1622ca63c8f8c80dd60f7c7343061e458a160c0d555b0377bb92f3c0d31bff",
+      "mutant_source_sha256": "43177ed8c4762cdaf4681ab6536e1a8e1e30fbb0a81bbb1d94ff0642c3d4cae4",
+      "status": "survived",
+      "test_targets": [
+        "tests/unit/risk/test_engine_boundaries.py",
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py"
+      ],
+      "tests": 121
+    }
+  },
+  "schema": 1,
+  "semantic_difference": "Change lower inclusive zero age to strict positive age in measured impact freshness; age-zero impact is ignored, so executable quantity exceeds real impact cap and independent verifier refuses it.",
+  "status": "selector_regression_identified_final_linux_catalogue_pending_native_completion",
+  "unchanged_identity": {
+    "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+    "id": "R9-M02-035",
+    "mutant_bundle_sha256": "5d1622ca63c8f8c80dd60f7c7343061e458a160c0d555b0377bb92f3c0d31bff",
+    "mutant_source_sha256": "43177ed8c4762cdaf4681ab6536e1a8e1e30fbb0a81bbb1d94ff0642c3d4cae4",
+    "old_matches": 1,
+    "path": "src/trader_domain/risk_evaluate.py"
+  }
+}

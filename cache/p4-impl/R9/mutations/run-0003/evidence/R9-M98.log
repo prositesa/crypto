@@ -1,0 +1,12 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+___ test_small_manual_entry_passes_full_chain_and_independent_verification ____
+tests\unit\risk\test_engine_rules.py:148: in test_small_manual_entry_passes_full_chain_and_independent_verification
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee').decision
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ing_scope=None, management_action=None, policy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='736259b70fa1270b1b7e4a4426aae9b9751a93d0209afb67e6f967bf281123ee'), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification
+1 failed in 0.46s

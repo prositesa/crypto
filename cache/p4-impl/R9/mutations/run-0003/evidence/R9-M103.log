@@ -1,0 +1,32 @@
+...........FFFF.......................                                   [100%]
+================================== FAILURES ===================================
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21] _
+tests\unit\risk\test_ceilings.py:361: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).max_leverage == expected
+E   AssertionError: assert 22 == 21
+E    +  where 22 = FenceLeverageResult(max_leverage=22, allowed=True).max_leverage
+E    +    where FenceLeverageResult(max_leverage=22, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.005-39] _
+tests\unit\risk\test_ceilings.py:361: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).max_leverage == expected
+E   AssertionError: assert 40 == 39
+E    +  where 40 = FenceLeverageResult(max_leverage=40, allowed=True).max_leverage
+E    +    where FenceLeverageResult(max_leverage=40, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=39))
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.7-.011-42] _
+tests\unit\risk\test_ceilings.py:361: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).max_leverage == expected
+E   AssertionError: assert 43 == 42
+E    +  where 43 = FenceLeverageResult(max_leverage=43, allowed=True).max_leverage
+E    +    where FenceLeverageResult(max_leverage=43, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.7'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.011'), guard_l_max=125, ceiling_l_max=125, target_leverage=42))
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.051-13] _
+tests\unit\risk\test_ceilings.py:361: in test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator
+    assert fence_leverage(case).max_leverage == expected
+E   AssertionError: assert 14 == 13
+E    +  where 14 = FenceLeverageResult(max_leverage=14, allowed=True).max_leverage
+E    +    where FenceLeverageResult(max_leverage=14, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99.5'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.051'), guard_l_max=125, ceiling_l_max=125, target_leverage=13))
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.005-39]
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.7-.011-42]
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99.5-.051-13]
+4 failed, 34 passed in 0.40s

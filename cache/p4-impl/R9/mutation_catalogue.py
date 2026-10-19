@@ -302,6 +302,8 @@ def build(snapshot: Path) -> dict:
                 item["tests"] = [BOUNDARIES + "::test_quantity_search_never_revisits_a_candidate_at_one_leverage"]
             elif index in {1, 2, 31}:
                 item["tests"] = [BUDGET_CONTROLS]
+            elif index == 35:
+                item["tests"] = [EXECUTION_CAPS + "::test_fresh_measured_impact_can_only_lower_the_order_size"]
             elif index in {*range(22, 29), *range(46, 50), *range(62, 70)}:
                 item["tests"] = [GUARD_CONTROLS, *FENCE_TESTS]
             elif path == BOOK:

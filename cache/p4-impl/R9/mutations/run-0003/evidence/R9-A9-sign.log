@@ -1,0 +1,19 @@
+...................FF...................                                 [100%]
+================================== FAILURES ===================================
+_ test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True] _
+tests\unit\risk\test_families.py:154: in test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge _
+tests\unit\risk\test_families.py:173: in test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+    assert rejected.verdict.reason_codes == (RiskCode.LIMIT_COIN_COLLATERAL,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.LI...COLLATERAL'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]
+FAILED tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge
+2 failed, 38 passed in 1.41s

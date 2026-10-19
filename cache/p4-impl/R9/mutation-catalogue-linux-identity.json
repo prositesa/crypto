@@ -1,0 +1,1487 @@
+{
+  "all_142_identities_unchanged": true,
+  "all_target_files_and_function_nodes_exist": true,
+  "canonical_edits": false,
+  "distinct_target_count": 21,
+  "frozen_catalogue": ".cache/p4-impl/R9/mutations/run-0003/catalogue.json",
+  "frozen_catalogue_edits": false,
+  "frozen_catalogue_sha256": "b3a366c1e1a3ece0c56543d14cd72d5ad853bc2887c411749f0225d7a63e98c5",
+  "identity_fields_checked": [
+    "id",
+    "path",
+    "old",
+    "new",
+    "base_source_sha256",
+    "mutant_source_sha256",
+    "mutant_bundle_sha256",
+    "old_matches"
+  ],
+  "identity_manifest": [
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-position",
+      "mutant_bundle_sha256": "49e7c7a7326c51f9f10993933e6325a438a0e8fdb8c3a5f07dfa2be168635631",
+      "mutant_source_sha256": "30fb9eec6d5515e8e411314ec96b937c928c1e629fba25a65716b678f64a02f8",
+      "new_sha256": "4a16c3e714a9ec1b7132cfd9e75b99dce394731b83c097dd4ed6df1f1761f9c5",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-underlying",
+      "mutant_bundle_sha256": "2af2da73315685cef3639b4096e10851c68ce06e6be1acff997571f935c1753f",
+      "mutant_source_sha256": "7e1e7fb7778083c7adbd86c930b8400d6ffae0f4707d95c223b889ec7993428c",
+      "new_sha256": "1ad22b445bd58b501f3713ab39bd3419adcf203eff15b5646694bc259725c549",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-gross",
+      "mutant_bundle_sha256": "76e59f7889a5e91261b0fa17ad194daabb35a75f399370206e60a541e9e138d3",
+      "mutant_source_sha256": "a8099bd2bba3ef750906fd1ee5c9ac1ab16417d5c9692b54c0015af4cbab2724",
+      "new_sha256": "f66c00df4b788bd9d6fb004f8eaef7f94995990da673ea086a1ee9168d15842f",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-net",
+      "mutant_bundle_sha256": "f108c08e0fefc4762076b8a53e6df72f320f16e3f49074a9990b221c70ed0cbc",
+      "mutant_source_sha256": "bdbbf137447f52d79891c0fe5d4346351efe4be1f02c23de7398bb6786b68e21",
+      "new_sha256": "21bef302d3de0c352b0be43d0e2387ca51163b10a825e7eafa3c8361b40b7f91",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-open-risk",
+      "mutant_bundle_sha256": "b2c659bec66cb4f43f67fd3193ea13ba4cb9b3a4f13207901d55eb46e696a9b9",
+      "mutant_source_sha256": "9f4cde892a4e438d3ed53e9e3f2709444a5a429a45629a4ed640e142e8d0d67b",
+      "new_sha256": "f47bd10cd27989acf803dba28714dce5db2e60aff4772e946250d685108c8907",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-cluster",
+      "mutant_bundle_sha256": "203078af5c80e1dca36befcae5780543cc41abd6977ed08d1426227fef735652",
+      "mutant_source_sha256": "e948ba5049778f25cc35300d05ddfef3bca519eef726ba348d17cc58e1a67987",
+      "new_sha256": "647c285ad3e4a09d95df61bee7445ac02d06183219e871afea0fa96f9455b615",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-position-stress",
+      "mutant_bundle_sha256": "4b546d450965d648a1c80d357995e831a22ca73155912923d99b578925d28dc6",
+      "mutant_source_sha256": "de50788e01b29418fb145efa95fcbcad4935b574250bde2e57ad442b6b360f81",
+      "new_sha256": "a8fb48be003c533005a599be20cff1715c57d4369d1c85b6afc1e7a99a222c6c",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-total-stress",
+      "mutant_bundle_sha256": "45fbda0cb01fad8a470f5241c23e58bb31b5250d5f865b747b49f2c95f2ce7f2",
+      "mutant_source_sha256": "d54cc7d67a1538d8f5bda33137fc7e16a15bb3493efdccd141e9399b445ca4f1",
+      "new_sha256": "6ecc5726c25b316b39b106d8765039c9d59dd0ee75305de8047f5b2fd8a1c745",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-margin",
+      "mutant_bundle_sha256": "72cfb83918f8efdca3a543aea38244f515705977e0fbd6812cc8ae97d61f9334",
+      "mutant_source_sha256": "128dd14b310f6667acfeb8f35e4dc1dd4b208725c54c62389fb9ec81e9047c00",
+      "new_sha256": "09b3b35a18fca4bd897ab51e7e86cfb89ed3e61410fd18ed0d3698b5870c3113",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-positions",
+      "mutant_bundle_sha256": "9afbf1557eff3f755a69e974699000783704f85cd26d5f5e8a87dc4c81af90cb",
+      "mutant_source_sha256": "0e7fd6bd77fd6f10550bbf9b8c8f2d455d73318f6d3b5eee5a52395ddebb9953",
+      "new_sha256": "d01c53323484dd661d3c10505166899a3f04b80bc11c9a1b383d8d928e13a84c",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-family",
+      "mutant_bundle_sha256": "5fed1e3cad9787508296198141073f3c381a5cbc2895a546b8fe82019cf810cd",
+      "mutant_source_sha256": "266b77b67e4f6bf97361321d2d4e95bb934957038579464e407d95e5f2b087f5",
+      "new_sha256": "dceb514235102b608ed95b2909170581d40f71785d9b2b474902ae291feee8f7",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-sector",
+      "mutant_bundle_sha256": "a6c3c33eb57ca0de41b95145e99d5fbbfa4b3ad7a7023fe4df55bc99d7f59c86",
+      "mutant_source_sha256": "661d9da9d4e35d7605247719974c815a56436330d85419559fd0476a1500c05f",
+      "new_sha256": "cec5ebddba8cb2d5e93e24b6ca0a2c88a3bdab738b507723637e7e632e34e5e5",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-pool",
+      "mutant_bundle_sha256": "78a4f23112ba5568d981416732a07b18c2a8345225c96c83ca40b94d827fb67f",
+      "mutant_source_sha256": "11d4985b1dc94f43797ba1462aeb7dc2dc3c2b71f22eb7886352391441c7ba57",
+      "new_sha256": "42c8f5017e5ff67569b13962d4fc752aaee44db785c598d27e69ddc046f1104a",
+      "old_matches": 1,
+      "old_sha256": "0404f900dd2a9750c9c851affd2e7435654624317973a687fa493f3bb2b935d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-cvar",
+      "mutant_bundle_sha256": "5050b658e51c69df9f3886f5f4132de8e9b53d50dc046315326fa6c09d8eacb0",
+      "mutant_source_sha256": "899cee980de7327ee866cb58efd5f84b6b41d8e81f430f8a9a4ffe9c1a81cd06",
+      "new_sha256": "194a0d18cf9a08c17557bfab16cd5ae133288672dd6ecc4756ec78647eda0de0",
+      "old_matches": 1,
+      "old_sha256": "cbef3440ce4830d4433700b6d5ac0d9b23d4a31a5c89ffba2abd359514755e68",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-exchange-quantity",
+      "mutant_bundle_sha256": "dc215f5ce2e6fc9fe7c73ddad8ed593222395c157088ce670b698b9f3c3e2293",
+      "mutant_source_sha256": "7676c25c7db7b9da38ff5a334a9b16ee75f84eb08de416dbc825cc67c1abc146",
+      "new_sha256": "194a0d18cf9a08c17557bfab16cd5ae133288672dd6ecc4756ec78647eda0de0",
+      "old_matches": 1,
+      "old_sha256": "c837a8c7b475b4f19ebc3c0835dfbd7f0b37a172669324a2e574461e72e88e4c",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M01-stage",
+      "mutant_bundle_sha256": "1656238c964c98862fcfe2074c6e282db010063bee85ea1df8e59b26c30f0900",
+      "mutant_source_sha256": "02cf2ed64e4e7c61a8dc5ef52164ae4e9b72b739f0aa416a77114531645b09c9",
+      "new_sha256": "9d96e172832dcb7198b029ec07a771b40eecf1c51bc7afeabe8926e6928c626d",
+      "old_matches": 1,
+      "old_sha256": "d9d60aa023254053efb50b91edcf13fae9c7b507f9a327476ce9de65c24b494b",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-volume",
+      "mutant_bundle_sha256": "3ae4d0715c5bce37d7ffcdc01480196431340c6fb2b49c8ea35682eb4345f7f9",
+      "mutant_source_sha256": "93da4980c64ce95b2cedb38c26523f7396e872c3b97624bc7be52b94e939ac5e",
+      "new_sha256": "c443bb0de4d9f15e55573b1d08a28585547b05b31649495bf4d01e9fc1cc5885",
+      "old_matches": 1,
+      "old_sha256": "0f1b698d1978425ad8aca69238e58efc898d7c47b9fe0937692b1a496a5233d0",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-depth",
+      "mutant_bundle_sha256": "c8641c9c53e7644d207c9b461f95d63a7d66ec9dba57016deceee335e8c76989",
+      "mutant_source_sha256": "1cb72908f7991ecf7346949a446024be023451e2cab62ca780e2033441843b18",
+      "new_sha256": "12a971aba981c7b993f98c6000b69bee34650b94a1d19aede1b21a75bf4c4e44",
+      "old_matches": 1,
+      "old_sha256": "d71daf2a9c2a387c098c6dd73027471e76ddc62f6c508e90b7d6ef672993ee0b",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-impact",
+      "mutant_bundle_sha256": "3efd57e771ff3a0fcdf1cd5d381acff2db962dba7e1ad5707ddcbf95f211d76d",
+      "mutant_source_sha256": "626c488fc395840c0a64d9d18bd8bf53cff1ca3504bec59e22655a5469da3fd8",
+      "new_sha256": "194a0d18cf9a08c17557bfab16cd5ae133288672dd6ecc4756ec78647eda0de0",
+      "old_matches": 1,
+      "old_sha256": "cd5073fb9ee4d67f1a6fa763d5996f4e4ead951d10da448678024c807d2e1332",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-collateral",
+      "mutant_bundle_sha256": "3e592352f2bacec18a1d2c6015e447e1ec0eafd01fcecd126be4a3c2ed139c4c",
+      "mutant_source_sha256": "d831dfb8685afb627148572d5cfbe48a3aa866b20658a571f4c5561d796ecba6",
+      "new_sha256": "194a0d18cf9a08c17557bfab16cd5ae133288672dd6ecc4756ec78647eda0de0",
+      "old_matches": 1,
+      "old_sha256": "250e2dc08f2df5d3dcfc69fcac1fd3b1e6ed04ce2d726db5c7860976837cbf9f",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-hard-risk",
+      "mutant_bundle_sha256": "93d1813ab7a509305f857ef3cb540da4556e0ef150eb8a86f588f886bfcdd368",
+      "mutant_source_sha256": "bb87ed2e38c6d0e4ff844af249b1b05802c051824bfbeae37461b13c00ef64e6",
+      "new_sha256": "53ca51d269daa5b6c0226a789ac779ad9e07dddf16568092e63bb8ccf7ba0eba",
+      "old_matches": 1,
+      "old_sha256": "ca0486727126857c867c70e635fb18a368ef0eb050c05cca79766a86aa134d0b",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-working-risk",
+      "mutant_bundle_sha256": "4dda7a3292def686a050e39b8acbe95fe95eae876e2ea144faa4237161899407",
+      "mutant_source_sha256": "5e6291fa0671a8926a1345009b7f57649ba4d02618326451e94977ef3e1e2bc5",
+      "new_sha256": "f98114b84488f770b7ace206b2fafbf2a4fa6c12f7777d646bbb4a824578d75c",
+      "old_matches": 1,
+      "old_sha256": "ca0486727126857c867c70e635fb18a368ef0eb050c05cca79766a86aa134d0b",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-kelly",
+      "mutant_bundle_sha256": "2fcb67edd7bf3c77dd8a9e396402e6c0db877b96c1c9214726dcb16034a310cf",
+      "mutant_source_sha256": "9b7719935b879072ce15d4d0c4b6d9937ce29d734e78c0027431eb3d4a8fe8e0",
+      "new_sha256": "1b3208f15861b4f4f9898b440c1cc3d6c002f707bdeb056d1770ab39856056c4",
+      "old_matches": 1,
+      "old_sha256": "ca0486727126857c867c70e635fb18a368ef0eb050c05cca79766a86aa134d0b",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-reentry-risk",
+      "mutant_bundle_sha256": "fda78fb1838a371b2d0ade40b5f68e740c43b0f4d328925557cddc0175a1369c",
+      "mutant_source_sha256": "d54a3f83d6658765057b7dd29dd8c58b545e0fe2d87a5753f3efeeae9a6dd4c3",
+      "new_sha256": "a13cfd25d89767d6c42eb25cb6d95c798ed2e129d4475d589861784ff5a15194",
+      "old_matches": 1,
+      "old_sha256": "ca0486727126857c867c70e635fb18a368ef0eb050c05cca79766a86aa134d0b",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M01-reentry-quantity",
+      "mutant_bundle_sha256": "7aa4c3987ea816ace52f0cf3e4303b32383edf38592821fb26e90f3f52e88098",
+      "mutant_source_sha256": "6bbb313b38001d4db648b6cc9661b12d4b1523a3d8a64b8918e71eeef75024ba",
+      "new_sha256": "194a0d18cf9a08c17557bfab16cd5ae133288672dd6ecc4756ec78647eda0de0",
+      "old_matches": 1,
+      "old_sha256": "d8da9e83c5e88d2e86525e1ec2e16347b042eba58fe08afc5db119a7cfa28362",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M01-guard-daily",
+      "mutant_bundle_sha256": "6fe891d9df6b9c318a6c4d2d5d0f9c4e3cc50e0a8b8d82f77f39577e1cbfffdd",
+      "mutant_source_sha256": "e5d39a0b7a2c24edb69b5847b37863eb88c743cea93f1670122ed3085b2b2192",
+      "new_sha256": "265aecf34e78aba7002658940465b5779363ea8aa05bcace7d67aecb5043f584",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M01-guard-drawdown",
+      "mutant_bundle_sha256": "9c8a2b8978365c568b435cc9376fa815e7a7fab3bd9521f380d984b257385bba",
+      "mutant_source_sha256": "96f8d02be822831ee5c0646bfb1a0dc7241e23aef7bb593e9f317f70dbc35c29",
+      "new_sha256": "cade7dea80b9b3c6f50fb57e4d4bdfdc83b2827b5eff3ab353809aa95d25b07f",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M01-guard-total",
+      "mutant_bundle_sha256": "3e6c066600036d96dd9f33288ddefe6b0341926138f7bf685a698e585c0f7410",
+      "mutant_source_sha256": "1c70cf86d3721ad9ae123d0552fbaa55703c70381f2212e9825fe32cfdf5e145",
+      "new_sha256": "4d383473d4ff4b2a989cfaf2ff9cbfea6397a17d73a704e2c6d12ba91eec61c7",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M01-guard-fast-venue",
+      "mutant_bundle_sha256": "f2df2c0f8a71eadcbe1550039fa724d4fd9a301ba49ecb8be9bb3616bb1d5dbe",
+      "mutant_source_sha256": "f02526456eaf15552cc06b91b2deb9ac58f8b66248fb8e9d1638fac0a8b8dceb",
+      "new_sha256": "868fe04e2607b89d5e7e3d15de7070762529a69dd2412d661f02a9cfb13c41a9",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M01-guard-fast-total",
+      "mutant_bundle_sha256": "bdffa12d09dcaee57f5815b76c9a0b2181d16be1a2aae47fab02bb5cbad3660f",
+      "mutant_source_sha256": "acd8652493e08ed2bf933dd09ecbb07b318ddb40e313129b9a085b4f6dd1d89d",
+      "new_sha256": "fea2e8095dd437e74aeff417b634194a59700f797c5758a91e5f8fa579a3b5c4",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M01-guard-count",
+      "mutant_bundle_sha256": "d96f2462f2f5655009cd685ad24f6b46d2396e621ec000ce6025635509f03dcf",
+      "mutant_source_sha256": "7a0342d5439aab3754ee6ef4744363d49328a527583a69f61ee92c148ff2c15d",
+      "new_sha256": "f20b7d26669520f434d9202022a1969ad30fe966d555ba3131895cb52c96ae05",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M01-canary-count",
+      "mutant_bundle_sha256": "9a068276eb4a00b858f5d1d9d67ac2241ef500078c01e075f3926b77bb4c6faa",
+      "mutant_source_sha256": "90a55e4d4cb22a9d99057ee680e5e42c77b9f1f983013f6c2855af889e168288",
+      "new_sha256": "0131bfae09f9bc549a7e3316ae60610c8b23f2d01a30969ba588e6c51141d3b8",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-001",
+      "mutant_bundle_sha256": "9773291248b4043529a1a52c2aba83b3913e2698317673e45425838c9e9c7c25",
+      "mutant_source_sha256": "5044706d53d3f7b059369fcf90b9a4b0161498ab109be5597f64d53027ce9ced",
+      "new_sha256": "0fc44a84e12ae1dade6680b1c80f0ed59559d307d3af863410ab40a6ba8ac09b",
+      "old_matches": 1,
+      "old_sha256": "25940c190f9f57b2755b816357b8bb3096da8c278f7368c06ee6a105c2a7421f",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-002",
+      "mutant_bundle_sha256": "fcc938b16e4ec6f4f8ba9ef91c2ff357d5bf7d3fbd0bdd36816cc88934be3b10",
+      "mutant_source_sha256": "440d6f3b6e6a6e5c875570f47368f18d8dbfebe9fdf511cb6e7575681b845971",
+      "new_sha256": "006cf81676a2f7505c16687bf78672b507cd22e5b8ddfcce24339fecfaef558d",
+      "old_matches": 1,
+      "old_sha256": "25940c190f9f57b2755b816357b8bb3096da8c278f7368c06ee6a105c2a7421f",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-003",
+      "mutant_bundle_sha256": "adb0b9a1dfa980127124e140b53da98ed82fa44a577f46405adbd35a5714b3c6",
+      "mutant_source_sha256": "04ebf6931670168a41119a085549f48282dbeaac9995567f61fdf9829e5a08ed",
+      "new_sha256": "b0c82f3bc8546a34f08063b050dffef35c8d99cb2b45ffab7b64a44457e15f62",
+      "old_matches": 1,
+      "old_sha256": "bea2499eaaa4a54c2b01d91c963f243c6222cd37bd53ec90ea2caade0be7ab0d",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-004",
+      "mutant_bundle_sha256": "3c7a8c53288a1f3b024b117eaa30ef1c80e04b726be83ee2598f9d85018940f3",
+      "mutant_source_sha256": "35e42081d7a7ecc99b0bb50f1d5cc1473b9a46fa8c1fc68036a147d18a6a9284",
+      "new_sha256": "83293fce40afe3bb97ffa4ad9818b97929fd5c285a0f43a4692f1d6c2f9ef527",
+      "old_matches": 1,
+      "old_sha256": "bea2499eaaa4a54c2b01d91c963f243c6222cd37bd53ec90ea2caade0be7ab0d",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-005",
+      "mutant_bundle_sha256": "7cfe9f6be61f603dc067f28254778df6de8ecfd67625d75b97d8cc3df915682e",
+      "mutant_source_sha256": "97d65c85316c8aa881b686cbc97a81df3e78ea7dcff13eaeddd10133898d8507",
+      "new_sha256": "2962fb35d6e9002f507a4f248f5160f424e6cfa25add5fdcc5873436758c159e",
+      "old_matches": 1,
+      "old_sha256": "bea2499eaaa4a54c2b01d91c963f243c6222cd37bd53ec90ea2caade0be7ab0d",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-006",
+      "mutant_bundle_sha256": "a38b062472ebdd1ef24f53442f8f0a9ceec111721f1b9427337e54c8b1fb44aa",
+      "mutant_source_sha256": "df43147893d9d9e66ac87aabfe1a33e136f2d9ddd444a4be8f8412035216bcc1",
+      "new_sha256": "65b4a0af083b02831d86c32c338a2174d3c2dc04dbcf93094913fc78ece7845c",
+      "old_matches": 1,
+      "old_sha256": "bea2499eaaa4a54c2b01d91c963f243c6222cd37bd53ec90ea2caade0be7ab0d",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-007",
+      "mutant_bundle_sha256": "cc823087a8fca4ad537dd40849f88a5ee7ff9edc59223c58a860e32c568ea7ed",
+      "mutant_source_sha256": "55cf0c8d77cdbc3d3ff74330dc4c0aaf257048d22f6ef932f0e973ef86a427de",
+      "new_sha256": "6e3ce0e93a0f7e6fa7d5f1461ef3ba138f96d6c243eaec60420d88da767f853e",
+      "old_matches": 1,
+      "old_sha256": "bea2499eaaa4a54c2b01d91c963f243c6222cd37bd53ec90ea2caade0be7ab0d",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-008",
+      "mutant_bundle_sha256": "f41eec3af0f6119a48cce75e17c3ce128802bcfef0dd68c205f7f98538da1e75",
+      "mutant_source_sha256": "c603e6f95d52fb4d8fa48121658d312f198a0b65a07e61df2743a78cfa49686f",
+      "new_sha256": "d8365ab53a9de89ff63f1f5958da9827a34a4ddb3d46503b5b20a43933d571de",
+      "old_matches": 1,
+      "old_sha256": "5d51cfec7c7111a4785ea7d9ca55ee3978cbf8e3f4fca8122709b9e54cca1869",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-009",
+      "mutant_bundle_sha256": "24d81cffc0cd675bda75d56d483c162a345ff44bda9bad9117ea4825f5d344e4",
+      "mutant_source_sha256": "ccce20eee72236a06a406847a6facbd218f83b53c7ac0b65102e8d2e6c381b62",
+      "new_sha256": "9d1b085d6be4aa4a450df844d078485aa9a1def3e6132492d26de9d50379a007",
+      "old_matches": 1,
+      "old_sha256": "5d51cfec7c7111a4785ea7d9ca55ee3978cbf8e3f4fca8122709b9e54cca1869",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-010",
+      "mutant_bundle_sha256": "e59b0ed456e3d3efef21a82c87dc08293df63f3e82c911d3b6fd36517f077c3f",
+      "mutant_source_sha256": "101105c3634902b5fd329fbbc3015fd43d60d099b38c33d0893dcf810e567e5c",
+      "new_sha256": "1a04fd05e494e24093829b8bea99649be198d18b50c61e724f50be0cbb3cc0ba",
+      "old_matches": 1,
+      "old_sha256": "f9e28237cbd9b38c3697a7416e0ace2820c46f46a02ec907798e55ddb4393404",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-011",
+      "mutant_bundle_sha256": "fae490ca89f2429efadae813bc88b2f429a09f8a9ea4169730c5bfea50bf4ac0",
+      "mutant_source_sha256": "7a795eb8e02b0f8b5b92fbfbd4e89159d6919904c558e56c75dacc69ecd750a5",
+      "new_sha256": "43a1ed806597b8b64addb666d192754d0c0313756c8db9f37b16138f3e388991",
+      "old_matches": 1,
+      "old_sha256": "f9e28237cbd9b38c3697a7416e0ace2820c46f46a02ec907798e55ddb4393404",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-012",
+      "mutant_bundle_sha256": "30a86518e0fd6a7f37a35e7b72a7d0cc71c47ac7bc5ee91a9cc8fd29c05706e2",
+      "mutant_source_sha256": "5a76b949cb4f1b0fa21a8e2ca48f70071a69610871d242a42f812e81c5ca68a1",
+      "new_sha256": "13e228b85852c9966e2f7911ce80c7d2e82cc956f65a40e1b167fbb289db416b",
+      "old_matches": 1,
+      "old_sha256": "f9e28237cbd9b38c3697a7416e0ace2820c46f46a02ec907798e55ddb4393404",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-013",
+      "mutant_bundle_sha256": "34fe1830d0721031717d6fc7d162ad5ba7ac14f0f756c2655133d992c45715b6",
+      "mutant_source_sha256": "f1c298994a158476d3608214a22465b0ffa8dfa12085e1dea72131415d6bf8ac",
+      "new_sha256": "7c09df25e037d018a177642db96917ab5894690fa66ee6a3f0fd40684aedebad",
+      "old_matches": 1,
+      "old_sha256": "f9e28237cbd9b38c3697a7416e0ace2820c46f46a02ec907798e55ddb4393404",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-014",
+      "mutant_bundle_sha256": "6732c7a82033886406974937cd21cc6a6dc2db42ca8f343a6da48cd24e4a635f",
+      "mutant_source_sha256": "2550996bb5ac71bcac374ab87fd711c58b39debe3245f014717eede595354b6d",
+      "new_sha256": "bd7c7ba14c64a22f4d67f4ead60430b0e30c5236183b156b6dd738180393df86",
+      "old_matches": 1,
+      "old_sha256": "f9e28237cbd9b38c3697a7416e0ace2820c46f46a02ec907798e55ddb4393404",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-015",
+      "mutant_bundle_sha256": "88abb44a0f0f4086276f95c75fc7ce6a235ae14517c94727542df9371dcddbcb",
+      "mutant_source_sha256": "ec62eac3a3aed33a9c23b1130ea64db92d2d4bc5e6c7f4085bfbf59729986334",
+      "new_sha256": "3bf94769fe7b49a7cf070ae2cd9eef696b3bd7d5ccc6c69b2b85cd6e45af9852",
+      "old_matches": 1,
+      "old_sha256": "5f6e547afac764840aee857d57ef4c4e52154b9928620853449ed55d0fcff996",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-016",
+      "mutant_bundle_sha256": "f874f2908b1a3eec43858f39e44ce16c7ff990adb1a5f8f41f3e98fc7ab767e8",
+      "mutant_source_sha256": "65572dc1164f3d22868b87e34aeddbfd7a115733f7c22a497157811b155a274f",
+      "new_sha256": "e7d4e73e2c5388c17a0ec70e63cb60289228bf26e81a3fec01b77b2a81e3751d",
+      "old_matches": 1,
+      "old_sha256": "5f6e547afac764840aee857d57ef4c4e52154b9928620853449ed55d0fcff996",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-017",
+      "mutant_bundle_sha256": "779516dec4cb8c2f47c0c08551524e811c64a975d0e158bd63407fcabaccf414",
+      "mutant_source_sha256": "e6121683f11d46a8e3251b68e99a602741bd03034dd75a46bc1281b2f219ceaa",
+      "new_sha256": "fecb66a8d3c771f342734936a4e35df969764fbe4d8e107e881351ab0100a68d",
+      "old_matches": 1,
+      "old_sha256": "5f6e547afac764840aee857d57ef4c4e52154b9928620853449ed55d0fcff996",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-018",
+      "mutant_bundle_sha256": "76bcd8bbdad7d01d74265a093d58d6903cd76b1e06b543ef1585c726b59f571d",
+      "mutant_source_sha256": "cf9f45b159569f7fb02f293caafd4d1f207f37ee791e16b02521753f6eceaa26",
+      "new_sha256": "78b510070dd39f8e74a0de43f8b0b54ca61ac8a7cff950048ad29c6fff20abc2",
+      "old_matches": 1,
+      "old_sha256": "7be92da5de6b2a9739f7126a1a6ab48ad8cec23b3b2fdcfef677aadbdcd6c21a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-019",
+      "mutant_bundle_sha256": "33b4ca31b16283729a6f5f90bace09ffec949b4052100d72a1b146ec041605f0",
+      "mutant_source_sha256": "50cf476238bf74ef69f9a1e6e7f8da17f88de639f62c4bc59279a2b2e772f80d",
+      "new_sha256": "147db6058f08ccf88c5acab26007428ddf27e749c0b1c6b990f17e4580bfcc1e",
+      "old_matches": 1,
+      "old_sha256": "7be92da5de6b2a9739f7126a1a6ab48ad8cec23b3b2fdcfef677aadbdcd6c21a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-020",
+      "mutant_bundle_sha256": "c2125bd7530d9e5c46119aeb3561ab1146850569eec4ae4ae30812b7ac1bc5bb",
+      "mutant_source_sha256": "28a24705ceaceaa9aaf6481353cc9ce353c4342780c5a9c139e48cbd6c21dc4a",
+      "new_sha256": "d992bf54bb65d40f9d06723b64c6390ffbdfd26c175d56036e70e4ad22c1de5a",
+      "old_matches": 1,
+      "old_sha256": "7be92da5de6b2a9739f7126a1a6ab48ad8cec23b3b2fdcfef677aadbdcd6c21a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-021",
+      "mutant_bundle_sha256": "70fa1badc202db0e08cac782aa9d1680db7ea885381ac187f698c5f1e0e6d3e9",
+      "mutant_source_sha256": "adbd38cce8de1068623ab2edacd95ea1f942864ad52b1e120b082c71742acda3",
+      "new_sha256": "bc8af8846a9ccc92d37eb050fc46d8328641648b0cb57f35346d79b58b28cd86",
+      "old_matches": 1,
+      "old_sha256": "7be92da5de6b2a9739f7126a1a6ab48ad8cec23b3b2fdcfef677aadbdcd6c21a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-022",
+      "mutant_bundle_sha256": "3bb1fb8d3e8f28f5e122852a5e73d5dca233453806bf11240015da8eaf344dfa",
+      "mutant_source_sha256": "a66de81935904cb557a00d9e9a2997fa081156625fe546e9b95f3a5e97f38663",
+      "new_sha256": "fd44dae8db24574b415dd38e1865cbf40216fabb4136ba7e731fbede1b64502b",
+      "old_matches": 1,
+      "old_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-023",
+      "mutant_bundle_sha256": "f02bfbf19a0765ae0bcf8651bc5b6c0ec38de4a48405023ecc02374fde682d2c",
+      "mutant_source_sha256": "a3e66acb7c1512b113d3faffc0f6fbd8d1351ff148827167ce7979d33549d1e2",
+      "new_sha256": "71cb07ad24b3e739bf1cc30a4f4d84989bf151b6b36f5301834f92928a063886",
+      "old_matches": 1,
+      "old_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-024",
+      "mutant_bundle_sha256": "bba37ca8f4998aad6dc65d8678ca82dfec7457d0b7534fe791600816755b19c0",
+      "mutant_source_sha256": "d3ef3396479a7519d93938cdacffc5c7b87f12cca9ba2f8e3f43a89c233a8bcd",
+      "new_sha256": "c21ca9c420c485cb89090f267db0b2c4a355ae52db316e1c8f4153e61f28b112",
+      "old_matches": 1,
+      "old_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-025",
+      "mutant_bundle_sha256": "f4cbb600e07a8769e9c984b8fd752a650f6c95c290e965a97f3ef20319f1c670",
+      "mutant_source_sha256": "98d5d570a939e447da38c4aca7303b95db38e24278a9fadd7240fbc4e2a784c0",
+      "new_sha256": "2e0480d7d6537c4dabbcaafad7250a075b2ed6736c2cdbed9773a116407126f5",
+      "old_matches": 1,
+      "old_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-026",
+      "mutant_bundle_sha256": "c8cd203f8467f763ba4d8312b3f9abdf8e83b9192596870544dd71b2e6f943a1",
+      "mutant_source_sha256": "24e741bca8d9bce45b3707f44cdbe8661e9b430804393e252f7f933c972c03e8",
+      "new_sha256": "73b6a26c01176a2a41f6ff6611908e6199a43269550e85c1da978a628ec6dee4",
+      "old_matches": 1,
+      "old_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-027",
+      "mutant_bundle_sha256": "3d3170ae930614a0f67526dea5e144ae3bab13566aca731c1388d8837f8e35bb",
+      "mutant_source_sha256": "c9d94ce8ef95bba72a7eface45e352c1f36c726cacbbcddd9fac1681b15e9c00",
+      "new_sha256": "a47f388d7856e5c41bfd74679dee9f47e002350b7ce66844c0750c96a7475470",
+      "old_matches": 1,
+      "old_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-028",
+      "mutant_bundle_sha256": "6ab4d4906cd478f443671fb59f1ee287490681514f047ddc827aa3229a77ec42",
+      "mutant_source_sha256": "f0140eab949263a044a15b15c15a0d198eef6ad209963dae3fbfcdb14fdb1e68",
+      "new_sha256": "e1be19e400469de01766a87c171682878b2ae15fb8a1dcc56273d751eb21a8fe",
+      "old_matches": 1,
+      "old_sha256": "164a11b262fb6510100239b39124ec93339f91e1c16ba4f245580dd8b601e9d6",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-029",
+      "mutant_bundle_sha256": "38400a81c63a55b249d8ce85f804e0c64e2220ff3e294db3770967573abdee65",
+      "mutant_source_sha256": "283f99f4f701a5bb2971b6a7b6cdbe18cea6ec20bae23d6d0f181c5e109976f8",
+      "new_sha256": "e54888ec82178cc501adb49556e0a563161c9c4229db93a7b4c5185ec8487711",
+      "old_matches": 1,
+      "old_sha256": "f919c4fa61547f0b2dedec5c059622cdf01049f5784af22c542569973ff3dd02",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-030",
+      "mutant_bundle_sha256": "7ec22a38da8bfda1f6353d7a6b73c822a431588c1eff341654f28bb5cc27eab9",
+      "mutant_source_sha256": "dad09aec99bc0d8820167771217ddf4a02752c799a018edf0c619f17295e3a84",
+      "new_sha256": "5355b689e310b622606db4abd1ff3a8bcafb5dd213b474724e8d31aa49dc2fe1",
+      "old_matches": 1,
+      "old_sha256": "f919c4fa61547f0b2dedec5c059622cdf01049f5784af22c542569973ff3dd02",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-031",
+      "mutant_bundle_sha256": "dd6525eb12b01356c0d9bd1eb7e3e1bd7bfed3ff788a200c778af2015941772d",
+      "mutant_source_sha256": "504f910e4f78c1ddbffe1ba18fc2abb93923d3563e794551e04129a1bc3e7444",
+      "new_sha256": "ad97c7b0d7a07a3066a28c5874cb5e29def3c25ba271dd0c1ac8664f05c75496",
+      "old_matches": 1,
+      "old_sha256": "f919c4fa61547f0b2dedec5c059622cdf01049f5784af22c542569973ff3dd02",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-032",
+      "mutant_bundle_sha256": "fa81c5a95e45987a0517be66455add4df8f6d8bc3d06595a9d835236eac3c4b7",
+      "mutant_source_sha256": "5ac926f945e2221a9f81ed95844bae05d299b9a532dafa47fa064544c220d43a",
+      "new_sha256": "59024493154a66ccd90dd11315ed15e6ef5f1c5199dc363c72404013e4ae1d4d",
+      "old_matches": 1,
+      "old_sha256": "f919c4fa61547f0b2dedec5c059622cdf01049f5784af22c542569973ff3dd02",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-033",
+      "mutant_bundle_sha256": "7363c3ac26627539d85e664d1d13546950a6b562e50fa25c369e36d8f03cf1e5",
+      "mutant_source_sha256": "d38299ce699b8266153f7c50b908e077bc6e2f0948c7ffc2c40d41bd9af38d34",
+      "new_sha256": "7bd3981bc17a58e85b142d734fec0e0e08c07a75ce275043136fe328770fa4e7",
+      "old_matches": 1,
+      "old_sha256": "f919c4fa61547f0b2dedec5c059622cdf01049f5784af22c542569973ff3dd02",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-034",
+      "mutant_bundle_sha256": "5dd71713b8e66b2fdd3d48cebfa51f5a254060649ec427ac3b3ac4b18f7975b1",
+      "mutant_source_sha256": "61a6dff3c12343ff24e1df39d2aab213ab6964be2a6ec247bb8b1b46fe28dbc2",
+      "new_sha256": "e49a5a1a6d79639cbb419f18f899c4ab541d9385aded83cb0e3a8e19de1ab6ed",
+      "old_matches": 1,
+      "old_sha256": "f919c4fa61547f0b2dedec5c059622cdf01049f5784af22c542569973ff3dd02",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-035",
+      "mutant_bundle_sha256": "5d1622ca63c8f8c80dd60f7c7343061e458a160c0d555b0377bb92f3c0d31bff",
+      "mutant_source_sha256": "43177ed8c4762cdaf4681ab6536e1a8e1e30fbb0a81bbb1d94ff0642c3d4cae4",
+      "new_sha256": "c81d4e20daf0cd02a8c051f4030acdfd431987ad23a56c3db67742d1dad2d2e2",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-036",
+      "mutant_bundle_sha256": "1f262267f901f4f9410b799a5515673f79d09b91a63cf9a69424a9019930f939",
+      "mutant_source_sha256": "0bb56ddf18970e4a4c780942f2cafacd2df63424df8ba559a1f1995bbd91ac60",
+      "new_sha256": "67b57a16629bcf3a863c1716079b59ca0491a516d2c48c8a005ad859d1bdea5d",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-037",
+      "mutant_bundle_sha256": "8f33ee2ea20274a87e04d03d3b42e1b4f663bf70155ff210a813f8fe962bf1ee",
+      "mutant_source_sha256": "74f99fbb7dc71bc39a9eff4c51ca2a0fc5501b3b257d14e08a59a75640cff91b",
+      "new_sha256": "bb83cd2ced7787274a5006b2027377948e093a11403b75ce74d303a9e7dd0faa",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-038",
+      "mutant_bundle_sha256": "970204011b97a1cda5795388400c253bfeeb6430d84bd694c43f48325e770b8c",
+      "mutant_source_sha256": "87d74caac1cfc02be5bc7b317e2cb2a0c690d096b846c2939e38633f4ed603a7",
+      "new_sha256": "74833a3eaef241d90bc6262a4a937b5ceda26ed89c99f29b1109bc31809a9931",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-039",
+      "mutant_bundle_sha256": "b2f8ec3ae368b6df54d3841e359d481092875749c05570f9165a2efd4813e450",
+      "mutant_source_sha256": "9bcf021202838c80413f1f6053c3702f56ba035faf20a57cb943144c19b8edb9",
+      "new_sha256": "6f67e5d030bc42eaf0a698ba79f5adc6e081ec0adb8ecdd2f2c25cd83e1ccedf",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-040",
+      "mutant_bundle_sha256": "421d0d6308b4fb3a0a397d7dd916bf68d01e3ad242351de8c003ec6f3878cd31",
+      "mutant_source_sha256": "ea8368f7220cfc11ae7420f3629c9c390d20f91c075bf75528214f8d597317ea",
+      "new_sha256": "725a28cfe11c45dbdd4d8a959bc62761757502d4a4a477a07f3ebadde9fcd345",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-041",
+      "mutant_bundle_sha256": "1c3e42a98c8752eb8a545f289baa72a6d71ad13f7b58c4d8c7c27434648299aa",
+      "mutant_source_sha256": "948d6b30e60113396cb44bc35c685afe5ed31d32850252f9ec4a1d117a2b7c0b",
+      "new_sha256": "b34840d05120947517e7bad5fee26322aff0df208307ece35cf0da2451e4ee2b",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-042",
+      "mutant_bundle_sha256": "573a9d7c37422aea5230aede66fc0c04138694aabed34d157ec7504d0e9682f3",
+      "mutant_source_sha256": "6615bd412608d9f6c8597d89f1eb2a8dca67574300a9699f29e7f3184fcc1ef6",
+      "new_sha256": "e84b8d0ee1261d85e7f0efe7b7e1fe890137ca2bc43c4a8d402b1c6e9079346d",
+      "old_matches": 1,
+      "old_sha256": "6182a1b2e618e966b8d1927032ff3c6b897c0a7812e83892dfc25718da60f5ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-043",
+      "mutant_bundle_sha256": "d78fdb48726ebd196b922df0583ebe3a44af328f09e5802c986912110540e6b2",
+      "mutant_source_sha256": "48b83f855a82282b215b53e167876ac24aba66dc827333d1a50b7c7698437fd9",
+      "new_sha256": "e247807681fd8b3da5521858fa06d7b99b122d1ad77da3344bb0fed777d573b1",
+      "old_matches": 1,
+      "old_sha256": "4240555fc7a744fde5058e6628760a3fd2fc6defe89cce5ec82a71ca35fb37f5",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-044",
+      "mutant_bundle_sha256": "06e3d22786748f89e02f457c7a80e18b7a5ee4efaca13fee3bd12bc5cd25ffc5",
+      "mutant_source_sha256": "2eb4e0a8aeba44fd07dcde36db419fd783829bbe1de325e55c62c4531f14f458",
+      "new_sha256": "c5063fb14f6c2b9c3fc4cd0b8670cb586c202dc64ffc248bb0272604111b99e9",
+      "old_matches": 1,
+      "old_sha256": "4240555fc7a744fde5058e6628760a3fd2fc6defe89cce5ec82a71ca35fb37f5",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-045",
+      "mutant_bundle_sha256": "3b35c5a069f472ce04a28f8d0beaf265f09f5b38cced921bf60f56e6801e7836",
+      "mutant_source_sha256": "86e19274a4b116c35bf98f95b57a0ac9ec48f73524104da7621d1491b9bc1022",
+      "new_sha256": "3773ed7d7657386a8beee259e4ead994848561a47f72a9255e1cdde3667b3880",
+      "old_matches": 1,
+      "old_sha256": "4240555fc7a744fde5058e6628760a3fd2fc6defe89cce5ec82a71ca35fb37f5",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-046",
+      "mutant_bundle_sha256": "a4f2849ed289b40056e23ca8d895e82c139314078d915dd5548abba7a4c683d4",
+      "mutant_source_sha256": "454268f908e6a30fe7a27d4b69f48c02c55022ead9e1528f00fa36e701b06ecd",
+      "new_sha256": "09835608124eb35598cfaa6e0989df167032b16f985731ad55ad30132670663f",
+      "old_matches": 1,
+      "old_sha256": "47d02ff7b4fdc233ed6255c9928137c62a88c84eef12e6c5718617442e04b133",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-047",
+      "mutant_bundle_sha256": "c7d16c8e2269d7bf8ce0299c0c974a29282c48882389953837e1ac56ccb9d372",
+      "mutant_source_sha256": "6e8b7e5bc9549d2e8bde45451700d9327429d9a998b6a8413f56386316bc43eb",
+      "new_sha256": "2309ef18976c7da03eba719d548ba8d50d59b5e02d0c0517c281aae5b5e0047c",
+      "old_matches": 1,
+      "old_sha256": "47d02ff7b4fdc233ed6255c9928137c62a88c84eef12e6c5718617442e04b133",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-048",
+      "mutant_bundle_sha256": "e133ae146654b7499f228fa7e1a78d47543bd1c939b22c075cacf269b03edd27",
+      "mutant_source_sha256": "eec6e0c86929defe3fad4f6514e241d1af87ddcfeaf4ee44b09f83edcae7bd50",
+      "new_sha256": "d6e2845e63cea136ba69fb7e7cf72430818c920b0c36843a7126e81d92eb935b",
+      "old_matches": 1,
+      "old_sha256": "47d02ff7b4fdc233ed6255c9928137c62a88c84eef12e6c5718617442e04b133",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-049",
+      "mutant_bundle_sha256": "a615fb78e2c021eb4fb89f9bf3e327e2273fd81901fc571e1977cb7b9d9336c0",
+      "mutant_source_sha256": "759e90d178e385fa4022d7dc612a7bd09e7d5087b0fe17000684458099be4727",
+      "new_sha256": "f010a436bd40712b251147bab5e9aafd1757daf87b012b8427058978bc37da11",
+      "old_matches": 1,
+      "old_sha256": "47d02ff7b4fdc233ed6255c9928137c62a88c84eef12e6c5718617442e04b133",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-050",
+      "mutant_bundle_sha256": "0eb46b6fddbef4be0bd2ab4c8ddc9ee172deb4b5f959e959abe75bc6d05159f1",
+      "mutant_source_sha256": "626c72f778af6e64bd43fe660c703fcb7f5930679a040abc9c893290af264e1c",
+      "new_sha256": "03917d8171923041a1a3ed8bdee2240f3d45ad968ca6363308966c5d4b26a2a4",
+      "old_matches": 1,
+      "old_sha256": "4d01ae43213ee580e6f6478c6ca0ec3b72918c2679001984b227736f211a2d0a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-051",
+      "mutant_bundle_sha256": "5e20e00888cf9e721150fb6fd15c250f39e01d102b838a5bca527f43c4c20f83",
+      "mutant_source_sha256": "9fe6545d9463ec5c4ffe618718daf7c5b9780325b4122114e8ddaaefaf5e691b",
+      "new_sha256": "6d2a38add06b2dc913b8292b3f09366c2e818179de04254015d57c0d47535f8a",
+      "old_matches": 1,
+      "old_sha256": "4d01ae43213ee580e6f6478c6ca0ec3b72918c2679001984b227736f211a2d0a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-052",
+      "mutant_bundle_sha256": "45fb3f79b3d487d10494f46badbeeeade76178248c52852d66d2e69af8ae8d0c",
+      "mutant_source_sha256": "7b7b927c09de2d94df0c5124906c1ce964dcde46c018c6f7a68d52e5fc299dca",
+      "new_sha256": "91da1bc0a901eaec53ac2d2d003a8774c57df522abd26190ea4720e61555e3bc",
+      "old_matches": 1,
+      "old_sha256": "4d01ae43213ee580e6f6478c6ca0ec3b72918c2679001984b227736f211a2d0a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-053",
+      "mutant_bundle_sha256": "659974a2fd3cd936d5ed49a0322bc7f974f8e0e5410658118b511a407d73b814",
+      "mutant_source_sha256": "658c9a7430c1bdce9eed05f75c9916dab0fda9d9d853976facb0e7f1fffdc302",
+      "new_sha256": "7ddf37a5f10c92fded8554b6f9cb38bbb8f57d6b58c799aa58aaafb813bab33f",
+      "old_matches": 1,
+      "old_sha256": "4d01ae43213ee580e6f6478c6ca0ec3b72918c2679001984b227736f211a2d0a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-054",
+      "mutant_bundle_sha256": "96cb059007b38d7c9d2ca9a0a8e6e821bb29b64b44bf963cc981e871c9756946",
+      "mutant_source_sha256": "0ecca72774eec18d999d8c22a333a7d8aaf9e78ae8a2ecfab97aa605de1f4a8d",
+      "new_sha256": "0e9a73983bf93986bc321ef309d6c8c44e7e330ae48e14795b15f8c4df02e524",
+      "old_matches": 1,
+      "old_sha256": "4d01ae43213ee580e6f6478c6ca0ec3b72918c2679001984b227736f211a2d0a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-055",
+      "mutant_bundle_sha256": "174999fd6d00e415805a2553000611121d0ad14865f5abe2d8b8a51559c1fc7a",
+      "mutant_source_sha256": "ff5f0dc5890c92c8fd3b476848c94228839ef7751c45d24a384e71f495d507ce",
+      "new_sha256": "9256476dc2b7b8fd0b2f267b119819907d7f3fa806f4beca27cdb30d17c7634c",
+      "old_matches": 1,
+      "old_sha256": "4d01ae43213ee580e6f6478c6ca0ec3b72918c2679001984b227736f211a2d0a",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-056",
+      "mutant_bundle_sha256": "e1ee1517b47516509512d4e3ed7f83376a11507b9219c8fdf34d42bb0c2cd849",
+      "mutant_source_sha256": "76470d3b8631cbfb9ca82571fe70ef0ae175da60784436db2fbe5977cb736ff1",
+      "new_sha256": "9ae73f85b944ba82cd9c03de551cbce8e516c47730abe90cc6c4acb4399ff2c8",
+      "old_matches": 1,
+      "old_sha256": "c2d41b4d9a1754e10a3e3089a25e4208ed26ade6300a617d954a4d0271a75ea1",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-057",
+      "mutant_bundle_sha256": "8dfa50a2c1ddaf78e8220899f55051b6db8104f561b5332dfe16d8c3877d70b6",
+      "mutant_source_sha256": "e3ab27f471231f911d49bd6f61c5211c484d33972926442eb2620f9b298c695b",
+      "new_sha256": "b288ea94fb93eb1604c631c8dd66c700c719677f7eb6e4a2d8924277b9414b96",
+      "old_matches": 1,
+      "old_sha256": "c2d41b4d9a1754e10a3e3089a25e4208ed26ade6300a617d954a4d0271a75ea1",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-058",
+      "mutant_bundle_sha256": "d8d9cdc090e30ed8ed9762e1836ad77330b7a83ed04d586a132226548f71cc8b",
+      "mutant_source_sha256": "7ceb33adc09eca2e1d6bcff3b72f77ed452d941a1fc88a1a1c5fdb71ee531c16",
+      "new_sha256": "4a31d7b4ef30fadc93176ba02641e3549c5ef011bff759d06154eef18ef7b855",
+      "old_matches": 1,
+      "old_sha256": "c2d41b4d9a1754e10a3e3089a25e4208ed26ade6300a617d954a4d0271a75ea1",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-059",
+      "mutant_bundle_sha256": "b9ebc8d4195daa72032301beb8f724137418c183927d93def1b68d7cf3b5f227",
+      "mutant_source_sha256": "895a9cef587429f46c3152439315579e980beec7a83903f52cad904b6e5d1788",
+      "new_sha256": "4d793fa1057e2c9e18a334b0d74d5d0698a41316cf9d14c3480d77e84e77f4f7",
+      "old_matches": 1,
+      "old_sha256": "d3b0735b6f4efba86b7f2a6d18ec2a92c485e38594c0617f8e33adbfd8443c5e",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-060",
+      "mutant_bundle_sha256": "1b9ed1ca6ba00c0145f638005c3372ccfdbb2b2fc6ee716efc794b03d0d01e39",
+      "mutant_source_sha256": "e9d2a058609f68ce457c060a8f1dc3a776178bff9661efd20dcb36fc907ae17c",
+      "new_sha256": "20d67f11fd7568783fab47d2d8a3466c299df86cfed5af3ecfc1e23a3df33ad2",
+      "old_matches": 1,
+      "old_sha256": "d3b0735b6f4efba86b7f2a6d18ec2a92c485e38594c0617f8e33adbfd8443c5e",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M02-061",
+      "mutant_bundle_sha256": "72801460c32ea9265bdfa3019a6b4ee165d49b56b580454198ec53a86228135a",
+      "mutant_source_sha256": "5447b99fdefb50f8a4b7bd45d07f34a6297ad636247c7431066323fa8de7fef6",
+      "new_sha256": "bfe43a0f813951522edf0bc1bd643ea838ece5629c89b9b22672ccd301b7da5f",
+      "old_matches": 1,
+      "old_sha256": "d3b0735b6f4efba86b7f2a6d18ec2a92c485e38594c0617f8e33adbfd8443c5e",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-062",
+      "mutant_bundle_sha256": "68669c29cb00e8baa6d1bf8a4b8bf855bb9e381a049a9f7d8b13b6b756831712",
+      "mutant_source_sha256": "be935d16587605ed0a597955f5f9ad62319b26454d153a09bc070b8eb202cd02",
+      "new_sha256": "7390b4e4c35aba6c9f62ea8264977ab915d036723a9b572d84f693116ffeee8e",
+      "old_matches": 1,
+      "old_sha256": "1dc5f5189e00417ace4ec3931e36d03243f97804c8e1252065507b9a6794e909",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-063",
+      "mutant_bundle_sha256": "25305ac4a5bbdb865de181421d815b2429ca7ac6008d755a7fa0844a1d406242",
+      "mutant_source_sha256": "e6d5dfcd8d1c1155bcd9537dd4df9f726ae2f636fe0f4fe2e92919a7d4136834",
+      "new_sha256": "2144ec3bf44a6cf36b2f7f5ee7b0db6a54d3860a71d13d1c03a4c17e8cd6d7eb",
+      "old_matches": 1,
+      "old_sha256": "aa357e2b2bf4e62f3df8fa4692dc1f7d3e008c1480d13b4f6f1a9ba215102fd6",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-064",
+      "mutant_bundle_sha256": "6d08343acf3218be77bcc501c0ca84732d2beef78af843216b94c28ce1ea793b",
+      "mutant_source_sha256": "44748ce3e80a9b3b6abf0147b7b314a6a2e7c74bbc811415661a08048b7cb083",
+      "new_sha256": "bb7ae1c8683b03edfdfc2c209d4230b7f569b858bd8b05c35a46142c3d1982f3",
+      "old_matches": 1,
+      "old_sha256": "aa357e2b2bf4e62f3df8fa4692dc1f7d3e008c1480d13b4f6f1a9ba215102fd6",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-065",
+      "mutant_bundle_sha256": "a3ea83c52c2face5177b4f1cdb39d06e647781e2a177683576495ab8d362fef1",
+      "mutant_source_sha256": "5819edaedf58ef2dfc5529e5c64660008756d087ef55bb88af433295ba285e98",
+      "new_sha256": "578d5adf8f3e69ccff072872e32e2e8ad43b2e61edda100eeca7b9685a1c1512",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-066",
+      "mutant_bundle_sha256": "79bef1f7d03ff38e604472443fbc22c139c16b6fa2d62cfaf5abdd57be83e751",
+      "mutant_source_sha256": "4e304c950106c8834d555a189b0ee106e16b151105fc6956a399087eba020792",
+      "new_sha256": "8ebbd0612773acaa5cc81b4e2160e4254429b61570440fd5acc01c3c1cacabbb",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-067",
+      "mutant_bundle_sha256": "68fa51db1c8ad71f376b5105dae3f9718c67f43b934119bfbd051131d1b44625",
+      "mutant_source_sha256": "96c8d6361c38045583a7c375258cf25b51a57b53111669927f4e2cc1c6904806",
+      "new_sha256": "90d9a79d1c4c7557cd8fdf7e3b80c08fc25a54183eaac928ca4b73c713857c74",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-068",
+      "mutant_bundle_sha256": "b30ef56c7a4bf94192846349b814073e20ec7c82ba370dfce6a906f1bb659ef4",
+      "mutant_source_sha256": "fc3bca785871b58f8fe6800c5084666cc27105563c651d345ac8368129154e10",
+      "new_sha256": "18c426185c324a0c12b566c55e0631ebd75a2ddc9166f612d64e294e41455f00",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M02-069",
+      "mutant_bundle_sha256": "7fc6a0085f00c6488c3d72c7583a08f408f41d577966cc136e6ef57ec1036494",
+      "mutant_source_sha256": "de1f10db6aa68f6c8934ff38d923da4baa8d013e1426a052a23044d90fbb0714",
+      "new_sha256": "12bcf8e8908e97dd23c969b2cd5a62c582ef1e864892936a59fb9e8db24ba003",
+      "old_matches": 1,
+      "old_sha256": "c58397525f601b58a7cae58dde7625632e728974f6cecc948af55d0e0b411d21",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-070",
+      "mutant_bundle_sha256": "09398226b001e32397af3f37df103eaf04f04f2ab4a379e615a3b2f62bf43075",
+      "mutant_source_sha256": "988ad6f36f857d850b848d13f622cdb86e5772981c3e54f33962cc7cb92d645f",
+      "new_sha256": "382a660c12471bef332537fc224eaa583f477391db93ebea73b1ff699742aa6c",
+      "old_matches": 1,
+      "old_sha256": "bdf85ac1b43feaacdb1344feb2c739092b0ae838d18a750b54bf08f221314897",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-071",
+      "mutant_bundle_sha256": "2c358f503951c234bc70cb801bd359f3cdd25962fff34f2a8798ff89a66c3a4b",
+      "mutant_source_sha256": "a2d24a9e517ada93063dc63cf99c998bbded492ecceb08a74d0959a7412c51d0",
+      "new_sha256": "386570a6e4b2134b073541a6867bcf6dc7affdc9e5c277f6f96ea122316bf1ee",
+      "old_matches": 1,
+      "old_sha256": "bdf85ac1b43feaacdb1344feb2c739092b0ae838d18a750b54bf08f221314897",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-072",
+      "mutant_bundle_sha256": "8eea6d0b0a281ca73af96621893a20617edfd7376c6a51281732cabeb49b03af",
+      "mutant_source_sha256": "f0d1f597962bab375eb848ce65fa0a0f42c99a9d188f83fe85f10f818d247489",
+      "new_sha256": "b8a0c70ef308188e3b4d001596bdde7579610d17510e74aafcb38909b6388041",
+      "old_matches": 1,
+      "old_sha256": "5904654a8b0384e36bc4f61023e901fb1453146ed28e5fecfa39408629903dcf",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-073",
+      "mutant_bundle_sha256": "0804edb5ad104c046cf6e1b4de85e4cca7c69332147f3b065b712138e419843f",
+      "mutant_source_sha256": "cd753d5aad1cbd84a5022e304303b61202801fd67a5bd3a98393c5f5cd9d3603",
+      "new_sha256": "9eca15acbb116ee0d85ede30f1526d22014272f6b490a767b7a32967f24ac527",
+      "old_matches": 1,
+      "old_sha256": "5904654a8b0384e36bc4f61023e901fb1453146ed28e5fecfa39408629903dcf",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-074",
+      "mutant_bundle_sha256": "8b9219290305724145c46bcaa9a4e3f0eea0b901dfe988830fa5e83ede6ed9e0",
+      "mutant_source_sha256": "e7878554201076931d4c01e7a949d2852679bc572ca8a025e1b216f644ab3aa0",
+      "new_sha256": "c76acc1548547945bf9f012ad17dd1bd0953f10d8edf3273e5ec32730538845c",
+      "old_matches": 1,
+      "old_sha256": "5904654a8b0384e36bc4f61023e901fb1453146ed28e5fecfa39408629903dcf",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-075",
+      "mutant_bundle_sha256": "0411d574e4d68369e4adc13426f7025417a6b9792e6f1b1b266bad0b8076369d",
+      "mutant_source_sha256": "a078bd1aae5c696fc6a8851509f7be80370d086669e30f10b45cef5759d911bd",
+      "new_sha256": "25a8f9ba2a18204c4d77d07b70dd95c7953c26db06c216718f2fc73f1e66fca5",
+      "old_matches": 1,
+      "old_sha256": "5904654a8b0384e36bc4f61023e901fb1453146ed28e5fecfa39408629903dcf",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-076",
+      "mutant_bundle_sha256": "c1aaa630a9989af7d8d6ac074bd72a341605d9eb7840e45d7fb2f1c747061d05",
+      "mutant_source_sha256": "54712b147300041509145118812424b421550dda93e9d56c79b74cc362b4dde1",
+      "new_sha256": "ee4c451af5e15a24512b9ed4429ab2293c75cbed4b79cd8f66552b4f29a60461",
+      "old_matches": 1,
+      "old_sha256": "5904654a8b0384e36bc4f61023e901fb1453146ed28e5fecfa39408629903dcf",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M02-077",
+      "mutant_bundle_sha256": "c31bf47c9fcd5e0e645f46c9f73641a33285cbaf78a5662c09a9b72e1191a203",
+      "mutant_source_sha256": "334944787818e40d7cc5e0e6ed6f4f7d6845da299b62feaa86125fbc09c4891d",
+      "new_sha256": "a8246dd1344c488c412b380ec8dc70d9d9ff885f4b71959b10c2b851465ec553",
+      "old_matches": 1,
+      "old_sha256": "0ae7111c61b3a5dfdf1ac8e0acc559fd437f8e583c886522f8c27cf60f0e938a",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M03-entry",
+      "mutant_bundle_sha256": "eacde369be3f2a9048ec4eb8ffbda9d6c58f0d6faeac68cc22f6824d8cc443fa",
+      "mutant_source_sha256": "addb4c39b518a55dbd60cd75fc421449c78e6b26fab4aa7dc3f07b144f109f94",
+      "new_sha256": "a240e30fecb1ed36e381968875b9c8fe9d3d6759234204bb09dda8c0ab743e75",
+      "old_matches": 1,
+      "old_sha256": "353b18ba08aaabba4e9e5739d1c21f15215d7b983dcd4a6d1afacdac6e05d6d3",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M03-management",
+      "mutant_bundle_sha256": "402622755e7868b1e8ac8056c9cf56edabba6809bd994f4af3618bf9404fccd7",
+      "mutant_source_sha256": "d62664934803c31e8e03190a3c363899c023666addafbd5c8c05bff2492da392",
+      "new_sha256": "155720d510054d87331f641c2dce67427beec226a777177f1542cce5eb6ff911",
+      "old_matches": 1,
+      "old_sha256": "5cd51c8f2868dad77176fc89e290b314d2e6c05ba936d3bae3a03183b0d4ffd5",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M04",
+      "mutant_bundle_sha256": "e1546ce0ac501f49d5a51dc8ee97499445436b805c6ad809fffc288484670c33",
+      "mutant_source_sha256": "2b5d0465683a001a57586d5bd203907315584209be669d99b361db1cc37c15c4",
+      "new_sha256": "d58f946635be07a718e5bfac87b022d06317e46e8eb7f6b9da21caf6ed41fbc9",
+      "old_matches": 1,
+      "old_sha256": "c9e5a940fd74d97b4a764f35d65559d15768c021a6a8d7f83956c44b6ba4e3ee",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M05",
+      "mutant_bundle_sha256": "b96e3e7fcb08b66cbc33237922c10169b53453b1b1633ee2f7cbf2010b009338",
+      "mutant_source_sha256": "9d56739b4f3243ab20f62d86f9b69615945bba587c1021c8b2286cd45ea8005d",
+      "new_sha256": "e6af8a7a069adc99e90db5c88ee02f28c06b38ca865698926d456ed5edd1e30f",
+      "old_matches": 1,
+      "old_sha256": "f9e28237cbd9b38c3697a7416e0ace2820c46f46a02ec907798e55ddb4393404",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "id": "R9-M08",
+      "mutant_bundle_sha256": "2ab279319bfa311c98818d2c1e84d538a4cfbc75398782699b4764a575fbfe19",
+      "mutant_source_sha256": "14e47304b5cc1f7d7587d706fd872e8333f714856fa8d87bb7146e22111e72d0",
+      "new_sha256": "19a3a89ece8619daf59cd7a1dc5617064606e38aae87b2f271a3c6b7686b4b40",
+      "old_matches": 1,
+      "old_sha256": "3ec25629678f36587576a7fd0073f7b1d94b15d94c53a80a7ac49759514817e6",
+      "path": "src/trader_domain/risk_book.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M14",
+      "mutant_bundle_sha256": "bed29b7754c2bb0012f49d272e72782aa657b2859df35851d9109ce545a9a76e",
+      "mutant_source_sha256": "03f28a08640d60987a9462de2413459c9d99621ab236d66b7e84987a9a641064",
+      "new_sha256": "30e232472954e09a7d8a619b19a1e9071f209c1b104ace0e19838467bd24bcca",
+      "old_matches": 1,
+      "old_sha256": "a09816d5ad06675485c232393d185a3befa7d0c2fb0055f05926c7cb9f2fcfec",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M15",
+      "mutant_bundle_sha256": "df7b137b5df9e81ae0479dbec0ede1d1b8987242933fc4eead611f21a146ef5b",
+      "mutant_source_sha256": "ec6b3acac9ea1bf01b544f37fb890d8d9dc32dc1c2b0990fa7b6c50d9b240371",
+      "new_sha256": "482b75edcdca9a281da303461d5931be1df59d92388839d92ba5eba256a6faf8",
+      "old_matches": 1,
+      "old_sha256": "0388831536f4049537495f15931b979a6068b6d5af497a79f1ccd546e3001c61",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M16",
+      "mutant_bundle_sha256": "12765ecacaa75c136548a4cd07949efcef7139fdb00f1e1999f483a0ffb0d383",
+      "mutant_source_sha256": "845051f39881b3f6e86d424e1c2b138c19bb4619e31a8a15dbcae323cf67ae00",
+      "new_sha256": "e241282cd9e6157ff689c70bef435888e42381fe25c03e131057049198a77495",
+      "old_matches": 1,
+      "old_sha256": "acc991b2f0fd642fecf0ee2680577d55a6411c1a74a4163a213f0caa56bb83bd",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M44",
+      "mutant_bundle_sha256": "f93f96a39fda77f1c0c75ee6dcc7b27e307822c1ad08490fe32b4ea0ba4aea63",
+      "mutant_source_sha256": "7861c1efab117b2227b15fa07376854e224bcc589f8dc058799b6c287c8888b0",
+      "new_sha256": "ad503d79812a599e80fd9ac3f3cab0b4c3d0d7284dbd67ad5791816aade8aee8",
+      "old_matches": 1,
+      "old_sha256": "bea2499eaaa4a54c2b01d91c963f243c6222cd37bd53ec90ea2caade0be7ab0d",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M96-reduce-only",
+      "mutant_bundle_sha256": "56466d549409ae9e67c61b52fcf4df8d7bcd97f7306b498a59b365e798f48930",
+      "mutant_source_sha256": "3ccb9780b0ee5ced807f4c245d59d1e425c7bf906b513317d67ee6ed2943b0b9",
+      "new_sha256": "894c4af69276c5816699d590890d54548426df99190c6a7a3a9986a50005485b",
+      "old_matches": 1,
+      "old_sha256": "353b18ba08aaabba4e9e5739d1c21f15215d7b983dcd4a6d1afacdac6e05d6d3",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M96-stop",
+      "mutant_bundle_sha256": "28c8ec61f5648b48ea231deaef04d41f4badd65edaa6beddadb2381890badf2d",
+      "mutant_source_sha256": "aca0c6df58f18bd42eb6ca9d3b7d62b43d47c56dcbe8f271f93e7538f565ea69",
+      "new_sha256": "9be94a752752f3a5d4940381ad837f06bbddba221bf317bd7721bb79dd836da5",
+      "old_matches": 1,
+      "old_sha256": "353b18ba08aaabba4e9e5739d1c21f15215d7b983dcd4a6d1afacdac6e05d6d3",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-reduction-market-read",
+      "mutant_bundle_sha256": "fc9f1f262024dc89f1157ba9bb7aac693fc867cca636292d18e3132afb890be3",
+      "mutant_source_sha256": "36edff878c0b45a11cd6c138440aa78f0a5a57c7cd75456967b4758fef383b90",
+      "new_sha256": "3bfe88b4bc49a164b875ee03a96c7922cb265ebd5c16fd5dcbe3232980d86513",
+      "old_matches": 1,
+      "old_sha256": "3c1ed34544595e2ebf12b16e670c33327ff786eb8a9b3b7a426a485346c27974",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-first-code-only",
+      "mutant_bundle_sha256": "25a8242f6bc3b884e1fca4d41f44c51d2dc2729d99b0868c2f4c08adeb081c0b",
+      "mutant_source_sha256": "12b485c5b090e9c091c03488a93286527aee3b0b849cd00bef0d6cf4f80c7db1",
+      "new_sha256": "c84c9d1e1d09a65c5d3850a8122008812abede4a2e250dd52f28d3c64e0daeba",
+      "old_matches": 1,
+      "old_sha256": "e34d8c0e802a38369af838bbb9955c21148f6150df549187886f261f713b77f8",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M97",
+      "mutant_bundle_sha256": "0804ed56bf2101c04990de69eb65c60abda347dee2c6e46fb6a92d3fef339379",
+      "mutant_source_sha256": "bdb86b67702cb397ff3788a59362546941cd9ec773f2aee9280fb88c60324599",
+      "new_sha256": "e589666d703a4a447a855c51883dcf0e2187e55b1b063d17888bb66b6a5bbfb3",
+      "old_matches": 1,
+      "old_sha256": "7ab89b820cf9ab85dabee3b33a952b826cbb9e3ffc409ddefbaf824f090c907c",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M98",
+      "mutant_bundle_sha256": "08136923a0d681b3620ac129b9e409ef2a638459f92465a9c69dc32b542b2f9d",
+      "mutant_source_sha256": "f939cf74cd941db8ac9773f3f1635c5ec60a75df4a7f80638212bf3f79d10d0f",
+      "new_sha256": "cd78f933ea24170d89cb003b9061f86fbf2c1c8cafaf9c72b45c16bbed8f211a",
+      "old_matches": 1,
+      "old_sha256": "353b18ba08aaabba4e9e5739d1c21f15215d7b983dcd4a6d1afacdac6e05d6d3",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M99",
+      "mutant_bundle_sha256": "92cec6e120d4ec747a46c49e3c64b68e80feb02db2173331f0ebaf6295727af6",
+      "mutant_source_sha256": "c7fde78658a5476b3db2ad22f9a41af6c30cc6a861c46bb11d7da6a88553ea97",
+      "new_sha256": "44b519b0379b501e2a7033f884cd182f3d0459848288ee147e943dae39890c41",
+      "old_matches": 1,
+      "old_sha256": "2ced5592578dda03c861584f9a0549e5b776a4a9b93dd531e6cf4d89f4e91879",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M100-fence_risk",
+      "mutant_bundle_sha256": "217d85d0a3c69572897ce51c1fcf82b8d2016b2f35c86c35e63204302118c910",
+      "mutant_source_sha256": "c08b8714ca07600df89ac3a54e3215b1f1352fbde761c39bfcbc954e0c033277",
+      "new_sha256": "e1a415acc767058f7123bd4f6f996d0107a3be2fc1006151b2f6bf24aa8b3542",
+      "old_matches": 1,
+      "old_sha256": "1dc5f5189e00417ace4ec3931e36d03243f97804c8e1252065507b9a6794e909",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M100-fence_headroom",
+      "mutant_bundle_sha256": "00d30d2b0e45411dd2a3cb79ad47ee72223014b0c00cb15b6a0e3c5c597e6b89",
+      "mutant_source_sha256": "f4e2f36bcffd3c09c6c69efb3457075fafca56f55e6e38fe6b5e77a11ad62e5c",
+      "new_sha256": "a770503a8b13f17786eae3bc68343c9a6a34b3e6040055d13d969774d2f38309",
+      "old_matches": 1,
+      "old_sha256": "fa295534045c25639a76631e515cd2001737e1e26639b48e72ce42473252bbe7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M100-fence_gap",
+      "mutant_bundle_sha256": "505fd34ff80396b8931f15da6f0565602ed2f621ba09aa8304029e2288849fc7",
+      "mutant_source_sha256": "3fbda50fa0d06ca9aa3816010adc0c6372a91385f4f558359c64fbd4c6d4b24b",
+      "new_sha256": "b76b8c3a2ac4b3023f546e7275e9f67b61447096e1063954eaf20ec5fc1c4203",
+      "old_matches": 1,
+      "old_sha256": "c58397525f601b58a7cae58dde7625632e728974f6cecc948af55d0e0b411d21",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-M101",
+      "mutant_bundle_sha256": "84cbc9710e564e3d4a8d2984c878302bb821b998fd0db93f0a4fe68a165d7836",
+      "mutant_source_sha256": "be560da4a45a11388531fc0b6105298e4fa4599c603f17c1cc444ce238c7101d",
+      "new_sha256": "2b6c469c3acec100b0c02d42fdeaeea02d051894ed02c0e2a2af8ed5d9abe955",
+      "old_matches": 1,
+      "old_sha256": "353b18ba08aaabba4e9e5739d1c21f15215d7b983dcd4a6d1afacdac6e05d6d3",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M102",
+      "mutant_bundle_sha256": "a8e9bbe928595401cfb5ddeb4e606c7b45e1494c7afe81ce6215ecbcd5534dfd",
+      "mutant_source_sha256": "f5da5063cca2c47e466b0f9996240aebe04ce2969246b1dfdce59c781daf89fd",
+      "new_sha256": "3f4ba4b0ebe594eef69c4ba1f57d49835dbb3b0d94d4c9d0d25993bc8ccc9d7a",
+      "old_matches": 1,
+      "old_sha256": "3b71c54d225b36c2cc0c36b68c36669ae00131d1cbeadea851f68928cd3e8a23",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M103",
+      "mutant_bundle_sha256": "96fe0823630923c8113d3ae5985a15df1d1610eba3da2ad06808f29a96ac7110",
+      "mutant_source_sha256": "debf9ace8fd0e4df90cc13da4e198e1fe35a4542777baa8cf30c4ad0e2b1b279",
+      "new_sha256": "c741d2b7a44ba0c7b0bfc1d3b196ae3727a4cbc016e58d67dd7a619c81dedc42",
+      "old_matches": 1,
+      "old_sha256": "0d2de713c4409c63d2f38543300be7a3a9c3724e13139e5c20f7498da35b0ad7",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M104",
+      "mutant_bundle_sha256": "7450201ef98778d8ea3cfa437936f688596790a7b300e00e649b93aaab587831",
+      "mutant_source_sha256": "b6af484e7536d7d486c98cde1f1e8f6872be417a4c476b7ee97b8491cfc2c765",
+      "new_sha256": "4c27180f8296e3470bcad02b0ec04670054b924d285e511563ea2962c9e06ca4",
+      "old_matches": 1,
+      "old_sha256": "07e6bd32cd5561a1729f9bf7b02361df63ffc515461d479a4da1ad1edb49f548",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M105",
+      "mutant_bundle_sha256": "c2ba5cb7c3a0dcecf3f15b9fdda55262766bfd5b9c632f96893d416fd30d0f79",
+      "mutant_source_sha256": "7d01053209fdd797c6b75f80ea08babcaef12eeafc7314a9030db4bc30f610e9",
+      "new_sha256": "327f0a81d85c43509b473527241cb8281e6c1e25d832cc45dc4e9b63b4326212",
+      "old_matches": 1,
+      "old_sha256": "052bedab157e1e6e88bf95eb0d3bd89d741ae1b55e2367992babdd97e55c0818",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M106",
+      "mutant_bundle_sha256": "36a1346b853600909c014de3ad2e8ec526d007c7ef341a31222cf364152157dc",
+      "mutant_source_sha256": "e3f4476bc72bb6eb2f3bae5d14a97aee0e9e70b6fbdce15f8f43204fdd1d617d",
+      "new_sha256": "f4469937cbd4e259a74aa0952ff27cf0c0d66180e1dc94034652fcebd6194a8d",
+      "old_matches": 1,
+      "old_sha256": "2828e193c68ef44113573c9bd627e0b175a803130ee9b618553a5226d626539f",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "6073ba92cac4ca5350a55549d07ed4639bdd44577e750448bc57ca64064406ae",
+      "id": "R9-M107",
+      "mutant_bundle_sha256": "c7769c576ed796a78542b6d892a90ec44795e5bcc768357999db4e937da01f2e",
+      "mutant_source_sha256": "cb8b6fadc499ebdac781f63bff7c0941832d230e5dc16ddb67932d9526558083",
+      "new_sha256": "2f9473919b0f32bcf891d1a288bb394aacfdb752ee25bc23bf4538d03e7368b8",
+      "old_matches": 1,
+      "old_sha256": "ee1cede04b126e9742af08b2345832839a154652eec9957808f72a806ba0699a",
+      "path": "src/trader_domain/risk_ceilings.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-A9-collateral-in-cluster",
+      "mutant_bundle_sha256": "d4b0986666ecb50377cad9acadf5f263820b611bf8399877bfe3800604110161",
+      "mutant_source_sha256": "50dfad87dce59c76e3cc3c8283c669bcabb1166097c22593f0cd499dbb27f2a8",
+      "new_sha256": "c2242ec9bbcbf17a39bc7071ab750236e1cb752b25699f6dfee05b83d85e3aef",
+      "old_matches": 1,
+      "old_sha256": "df3f84282a25870009fec70a6bd14ccd5ab9486a8691eeee541166dbd9c15e58",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-A9-sign",
+      "mutant_bundle_sha256": "4c6c68e286cf641d3173f1d3ddef724bd8c84b5fc2bef277ac729bb70861169a",
+      "mutant_source_sha256": "3f1f9492cd353e4d3a5b8b573202ec0fe6d7c9cdb4ee2061549ee7d863cce06c",
+      "new_sha256": "dce71bce54ef01edf32dda7c29a891145845de3738509645142df70a76c698e3",
+      "old_matches": 1,
+      "old_sha256": "f919c4fa61547f0b2dedec5c059622cdf01049f5784af22c542569973ff3dd02",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-A9-hedge-delta",
+      "mutant_bundle_sha256": "b16078f647a0f28bdef162003dc45d606f6ccca0fd18d0beea6dad92baa11623",
+      "mutant_source_sha256": "f690748a2180d1889dc650401d46dc122a7662247c5c08b00cd16f2fa84f7fe3",
+      "new_sha256": "2feee0b3a6ff3d129d752903a3ec27dcef7b52a7e53722b26ad3d80caf495eb5",
+      "old_matches": 1,
+      "old_sha256": "df3f84282a25870009fec70a6bd14ccd5ab9486a8691eeee541166dbd9c15e58",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-ADD-whole-risk",
+      "mutant_bundle_sha256": "42016bb2173dd9106cf5309135cde0da8ae77ecde53a41f12fe0339ffe9079b9",
+      "mutant_source_sha256": "a2be3eef86659d9304a887a079f63406c6eab9234e0e46dabc8b31b60c119008",
+      "new_sha256": "052c2832f3c376f84d1f0f8cd2e0c0ee8d25220cedc941ac283db58e584629b3",
+      "old_matches": 1,
+      "old_sha256": "b7f5920d768fb5513397731616383fe06781e8b97f6dfa3d57518dd7e1513e4b",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-G9-positive-X-credit",
+      "mutant_bundle_sha256": "0fe5993f8887a55334a660402a32204e0033e83d29c0f19f95591bcab34934c0",
+      "mutant_source_sha256": "4b5467f454ee7ac33cb142417853aa1d149b6a8b625569ab0bb677f97d7259d4",
+      "new_sha256": "df0983701f65e953341648091c143f3ad4c0ec62a02022699c2f6592b64ef0d9",
+      "old_matches": 1,
+      "old_sha256": "a9980cd6966d00735164b7869304a1b11aa9d93c8423d123f4f555e9acda2a96",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-Q24-reserve-in-G6",
+      "mutant_bundle_sha256": "efae7827a1d6fcdcc6653cafb8b9f5da99c409353ae23f9c6cf8eea85a862084",
+      "mutant_source_sha256": "0495e0854d82762ea0ef23a333e807ddce81086a6215e240974de92064ece5aa",
+      "new_sha256": "fb150312388d23202a7cad71849a56ea85e1078bdf86a6a76449fc36042b01e6",
+      "old_matches": 1,
+      "old_sha256": "ee844c7cb532629253cd9b1c8e51c00357af18c0d5262939a54217257552f81e",
+      "path": "src/trader_domain/risk_evaluate.py"
+    },
+    {
+      "base_source_sha256": "3ef85e865fd45401252b58148c9e41e60fa007038884212b33b300b30d364eed",
+      "id": "R9-management-raw-stop",
+      "mutant_bundle_sha256": "56f5e83866e2f5769ccdf58007a8cf6c68da7dffda116afe70bd79afe5b3465c",
+      "mutant_source_sha256": "cd9aac0abc6b1f899388129c1e59f6eee2ef28c0a37baff4f865fef344534abf",
+      "new_sha256": "9c64d432eea3ff1f95e15697a0ac268d0c5f02852020399290c7b0550fe8d8b9",
+      "old_matches": 1,
+      "old_sha256": "f9e28237cbd9b38c3697a7416e0ace2820c46f46a02ec907798e55ddb4393404",
+      "path": "src/trader_domain/risk_evaluate.py"
+    }
+  ],
+  "linux_catalogue": ".cache/p4-impl/R9/mutation-catalogue-linux.json",
+  "linux_catalogue_sha256": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+  "m051_exclusive_selector": [
+    "tests/unit/risk/test_engine_boundaries.py::test_quantity_search_never_revisits_a_candidate_at_one_leverage"
+  ],
+  "mutant_count": 142,
+  "native_final": {
+    "killed": 129,
+    "survived": [
+      "R9-M02-014",
+      "R9-M02-020",
+      "R9-M02-027",
+      "R9-M02-035",
+      "R9-M02-042",
+      "R9-M02-044",
+      "R9-M02-063",
+      "R9-M02-071",
+      "R9-M02-072",
+      "R9-M02-073",
+      "R9-M02-074",
+      "R9-M02-075",
+      "R9-M02-076"
+    ],
+    "total": 142
+  },
+  "new_kill_claims": false,
+  "only_changed_selector": [
+    {
+      "fields": [
+        "tests"
+      ],
+      "id": "R9-M02-035",
+      "new_tests": [
+        "tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size"
+      ],
+      "old_tests": [
+        "tests/unit/risk/test_engine_boundaries.py",
+        "tests/unit/risk/test_engine_rules.py",
+        "tests/unit/risk/test_families.py"
+      ]
+    }
+  ],
+  "same_top_level_metadata": true,
+  "schema": 1,
+  "source_commit": "0e51dc8c",
+  "status": "selectors_corrected_ready_not_run"
+}

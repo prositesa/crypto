@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "validation": "cache syntax + CLI + immutable canonical manifest comparison only; no Docker/native tests launched",
+  "canonical_inputs_checked": 792,
+  "all_match_run0003": true,
+  "no_original_snapshot_access": true,
+  "gate_leg_B_command_reused": [
+    "/opt/venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/evidence/probe.gate.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=/evidence/probe.xml",
+    "tests/unit/risk/test_engine_rules.py"
+  ],
+  "driver_sha256": "1385b7ff58ee74daafe30ca71e4a44a3a9d36ab3867c677a9525190a161c9ef8",
+  "inner_sha256": "81c51bbafb4a659a2ad917c6d614700a10200126eeda6a0ed16200859dc18dd8"
+}

@@ -12,13 +12,17 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 REVIEW = ROOT / ".cache/p4-impl/R9"
 FIXED_FIELDS = (
-    "id", "path", "old", "new", "base_source_sha256", "mutant_source_sha256",
+    "id",
+    "path",
+    "old",
+    "new",
+    "base_source_sha256",
+    "mutant_source_sha256",
     "mutant_bundle_sha256",
 )
 
@@ -79,7 +83,9 @@ def prepare(args: argparse.Namespace) -> Path:
     for ident in expected:
         if any(expected[ident][key] != actual[ident][key] for key in FIXED_FIELDS):
             raise ValueError(f"Changed mutation/source hash: {ident}")
-        if not actual[ident]["tests"] or not all(isinstance(t, str) for t in actual[ident]["tests"]):
+        if not actual[ident]["tests"] or not all(
+            isinstance(t, str) for t in actual[ident]["tests"]
+        ):
             raise ValueError(f"Missing final test selector: {ident}")
     runner = load_module("r9_original_runner_host", REVIEW / "run_mutations.py")
     before = canonical_hashes(runner)
@@ -96,19 +102,27 @@ def prepare(args: argparse.Namespace) -> Path:
     gate = load_module("linux_gate_host_prepare", ROOT / "scripts/linux_gate.py")
     locks = {name: sha((ROOT / name).read_bytes()) for name in gate.IMAGE_LOCKS}
     metadata = {
-        "schema": 1, "kind": "fixed Linux mutation input bundle, not an execution receipt",
+        "schema": 1,
+        "kind": "fixed Linux mutation input bundle, not an execution receipt",
         "baseline_run": baseline.relative_to(ROOT).as_posix(),
         "canonical_checkpoint": gate.git_head(ROOT),
         "original_manifest_sha256": sha(original_manifest_bytes),
         "original_catalogue_sha256": sha(original_catalogue_bytes),
         "final_catalogue_sha256": sha(selected_bytes),
-        "selector_only_changes": [i for i in expected if expected[i]["tests"] != actual[i]["tests"]],
-        "mutation_count": 142, "same_ids_deltas_and_mutant_hashes": True,
-        "canonical_input_count": len(before), "canonical_write_operations": 0,
+        "selector_only_changes": [
+            i for i in expected if expected[i]["tests"] != actual[i]["tests"]
+        ],
+        "mutation_count": 142,
+        "same_ids_deltas_and_mutant_hashes": True,
+        "canonical_input_count": len(before),
+        "canonical_write_operations": 0,
         "gate_script_sha256": sha((ROOT / "scripts/linux_gate.py").read_bytes()),
         "runner_dockerfile_sha256": sha(gate.DOCKERFILE.read_bytes()),
-        "locks_sha256": locks, "image_tag_and_key": gate.runner_tag("amd64"),
-        "bundle_files_sha256": {p.name: sha(p.read_bytes()) for p in bundle.iterdir() if p.is_file()},
+        "locks_sha256": locks,
+        "image_tag_and_key": gate.runner_tag("amd64"),
+        "bundle_files_sha256": {
+            p.name: sha(p.read_bytes()) for p in bundle.iterdir() if p.is_file()
+        },
     }
     if canonical_hashes(runner) != before:
         raise ValueError("Canonical input changed during preparation")
@@ -142,13 +156,21 @@ def run(args: argparse.Namespace) -> int:
     image_id = gate._image_id(tag)
     output = new_dir(REVIEW / "linux-mutations", "run")
     env = {
-        **gate.LEG_ENVIRONMENTS["B"], "LC_ALL": "C", "PYTHONHASHSEED": "1",
-        "HYPOTHESIS_PROFILE": "gate", "PYTHONDONTWRITEBYTECODE": "1",
+        **gate.LEG_ENVIRONMENTS["B"],
+        "LC_ALL": "C",
+        "PYTHONHASHSEED": "1",
+        "HYPOTHESIS_PROFILE": "gate",
+        "PYTHONDONTWRITEBYTECODE": "1",
     }
     spec = gate.ContainerSpec(
         image=image_id,
-        command=(gate.VENV_PYTHON, "-I", "/harness/linux_mutations_inner.py",
-                 "--per-mutant-timeout", str(args.per_mutant_timeout)),
+        command=(
+            gate.VENV_PYTHON,
+            "-I",
+            "/harness/linux_mutations_inner.py",
+            "--per-mutant-timeout",
+            str(args.per_mutant_timeout),
+        ),
         network=False,
         mounts=(
             gate.source_mount(ROOT),
@@ -157,30 +179,45 @@ def run(args: argparse.Namespace) -> int:
             gate.Mount(target=gate.SCRATCH),
         ),
         env=tuple(sorted(env.items())),
-        labels=((gate.LABEL_KEY, "1"), (f"{gate.LABEL_KEY}.label", "P4-R9-mutations"),
-                (f"{gate.LABEL_KEY}.step", "all142-legB")),
+        labels=(
+            (gate.LABEL_KEY, "1"),
+            (f"{gate.LABEL_KEY}.label", "P4-R9-mutations"),
+            (f"{gate.LABEL_KEY}.step", "all142-legB"),
+        ),
     )
     request = {
-        "schema": 1, "image_tag": tag, "image_id": image_id, "bundle": str(bundle),
+        "schema": 1,
+        "image_tag": tag,
+        "image_id": image_id,
+        "bundle": str(bundle),
         "bundle_sha256": sha((bundle / "bundle.json").read_bytes()),
-        "network": "none", "user": spec.user, "environment": env,
-        "mounts": [m.option() for m in spec.mounts], "command": spec.command,
-        "same_142_edits": True, "canonical_write_operations": 0,
-        "timeout_s": args.timeout, "per_mutant_timeout_s": args.per_mutant_timeout,
+        "network": "none",
+        "user": spec.user,
+        "environment": env,
+        "mounts": [m.option() for m in spec.mounts],
+        "command": spec.command,
+        "same_142_edits": True,
+        "canonical_write_operations": 0,
+        "timeout_s": args.timeout,
+        "per_mutant_timeout_s": args.per_mutant_timeout,
     }
     write_json(output / "request.json", request)
     print(json.dumps({"run_dir": str(output), **request}, indent=2), flush=True)
     outcome = gate.run_container(spec, output / "container.log", args.timeout, echo=True)
     after = canonical_hashes(runner)
     receipt = {
-        "schema": 1, "name": outcome.name, "exit": outcome.exit,
-        "timed_out": outcome.timed_out, "gate_container_result": outcome.result,
+        "schema": 1,
+        "name": outcome.name,
+        "exit": outcome.exit_code,
+        "timed_out": outcome.timed_out,
+        "gate_container_result": outcome.result,
         "canonical_inputs_unchanged": before == after,
-        "canonical_input_sha256_before": before, "canonical_input_sha256_after": after,
+        "canonical_input_sha256_before": before,
+        "canonical_input_sha256_after": after,
         "canonical_write_operations": 0,
     }
     write_json(output / "host-receipt.json", receipt)
-    if before != after or outcome.timed_out or outcome.exit != 0 or outcome.result is None:
+    if before != after or outcome.timed_out or outcome.exit_code != 0 or outcome.result is None:
         return 3
     return 0
 

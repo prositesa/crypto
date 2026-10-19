@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget __
+tests\unit\risk\test_verify_independence.py:876: in test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget
+    assert (evaluated.approval is not None) is expected
+E   AssertionError: assert (None is not None) is True
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='6f01503a21072cc3fa6cd828e280915843e5db486d2f98be83e4fe3b78525b7f'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget
+1 failed in 0.41s

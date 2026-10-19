@@ -1,0 +1,20 @@
+.............................F.F........................................ [ 87%]
+..........                                                               [100%]
+================================== FAILURES ===================================
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False] _
+tests\unit\risk\test_families.py:486: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.CE...G_HEADROOM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>
+E     Use -v to get more diff
+_ test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True] _
+tests\unit\risk\test_families.py:481: in test_g9_widening_credits_old_stop_loss_but_never_old_profit
+    assert answer.protection_approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='186c9a17c9ff22b9d2ab0cff2ed04daea79eeffe42779845155103b8913e5ff0'), approval=None, protection_approval=None).protection_approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]
+FAILED tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[99--1.2574-1.1-True]
+2 failed, 80 passed in 1.80s

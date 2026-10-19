@@ -23,6 +23,27 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Laptop folder-report audit (2026-10-19): CRYPTO is main at f5e474cf with the 5 local
+  R8 paths dirty/untracked; origin/main in laptop report is 511c9a78. Report says behind
+  117 COMMITS, not 117 unfinished tasks. sync-state machine report explicitly says
+  busy_reason="modified tracked files": fetch/publish occurs, automatic integration waits.
+  CRYPTO-brain and CRYPTO-lane are LINKED WORKTREES using CRYPTO/.git; do not manually
+  delete/move their .git files, copy old trees over main, or remove the main .git folder.
+  brain-stage-a at 9956bf27 is clean for nonignored files, and its commit is an ancestor
+  of current main. lane-newfiles at 7422441c has local MV2 additions: published WIP
+  7e9df54b contains 18 changed/new files (+4,393/-1), including coin_map.py, venue_keys.py,
+  binance_keys.py and tests/data. Those 3 source files are ABSENT from main; WIP is NOT
+  an ancestor. Preserve and reconcile separately; do not call lane disposable or merge
+  the old config wholesale. Lane is backed up remotely but actual current bytes still
+  need confirmation. CRYPTO-REVIEW is a non-Git staging folder; its Projects, .cache and
+  resolve_test contents remain UNINSPECTED. Ignored worktree plans/cache and actual shared
+  memory also remain to be inventoried. Prepared explicit-copy-only comparison collector
+  for the user's laptop (8 main files, 18 lane files, 4 existing memory notes); no .env,
+  global Claude config, transcript, Git database or router content is selected.
+  Next: inspect collector ZIP against published WIP/main and existing memory, then inspect
+  ignored/staging-folder inventories before any consolidation/removal. Development PAUSED.
+
+
 - Laptop reconciliation, uploaded batch 1 inspected (25 files): 16 package JSON files
   are PyPI metadata (info/releases/urls), not source, installed libraries or progress
   evidence. Several names match declared dependencies; do not import them into project

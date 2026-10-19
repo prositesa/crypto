@@ -1,0 +1,326 @@
+{
+  "status": "READ_REVIEW_CLOSED_FOR_NARROW_NO_UTC_FIRST_SLICE_WITH_EXPLICIT_BOUNDARIES",
+  "observed_at_utc": "2026-10-19T22:56:59.372769+00:00",
+  "reviewed_proposal": {
+    "json_sha256": "b1a9b01b80badaacccbb02201a4897eb7e8d882efcbb875a8a9488e56b74ecb3",
+    "md_sha256": "00b1210cc216bdbc6eff8985ea523e8b70cdb9545115662ca46fe547e5a20ad9",
+    "source_pin_count": 22,
+    "all_source_pins_exact": true
+  },
+  "root_direction": "Root explicitly rejects adopting new raw U/M1 quality-time convention now. First actual slice is whole original producer batch/record/time evidence with corrected judgment UTC unavailable for legacy; no new evaluation time path and no ENTRY.",
+  "recommendation": {
+    "first_actual_change": "Add strict detached whole producer-batch/original-record association and one complete batch read to the actual publisher/store path, preserving real Phase3 evaluation semantics. This is a useful diagnostic/application producer prerequisite, not full source-owner integration.",
+    "minimal_initial_ownership": [
+      "NEW typed quality-publication value module (exact name belongs root adoption)",
+      "src/trader/marketdata/publisher.py",
+      "src/trader/marketdata/state.py",
+      "focused actual publisher/store tests"
+    ],
+    "conditional_only": [
+      "src/trader/marketdata/session.py only if an actual invalidation/producer hook cannot be handled through the already-called store path; do not widen solely for a new generic token"
+    ],
+    "followup": "After that slice, implement actual SAME memory-root publication/capture and ClockSync candidate-install hooks. Full collector then needs common private virtual ledger and all consumed temporal/prelude clauses. No optional alternate ENTRY commit."
+  },
+  "findings": [
+    {
+      "id": "Q-TIME",
+      "classification": "RESOLVED_ROOT_DIRECTION_NO_NEW_UTC_PATH",
+      "refs": [
+        "src/trader/marketdata/publisher.py:361",
+        "src/trader/marketdata/publisher.py:401",
+        "src/trader/marketdata/publisher.py:405",
+        "src/trader_domain/risk_inputs.py:27",
+        "src/trader_domain/risk_inputs.py:1200"
+      ],
+      "finding": "Legacy M0 precedes estimator and later host U. No original corrected-UTC judgment can be reconstructed. The proposed raw U/M1 convention is not adopted; raw host U is not the exchange-corrected UTC required by RiskInputs.",
+      "required_boundary": "First slice retains actual original M0 and explicitly unavailable corrected judgment UTC. No SymbolQuality/GlobalQuality projection using collection-now or later U; no retiming old pass. Future prospective convention must separately bind raw U, actual owned selected offset/correction, M1 and consumed original mono-age predicates."
+    },
+    {
+      "id": "Q-UNIVERSE",
+      "classification": "REQUIRED_FIRST_SLICE_BINDING",
+      "refs": [
+        "src/trader/marketdata/publisher.py:366",
+        "src/trader/marketdata/publisher.py:374",
+        "src/trader/marketdata/publisher.py:382"
+      ],
+      "finding": "Global aggregate consumes provisional verdicts for every captured record, whereas final stored symbol rows omit EXCLUDED records.",
+      "required_boundary": "Retain exact producing ContractRecord universe and iteration order, including excluded records; link each retained symbol verdict to its producing record. Do not reconstruct global provenance from final stored rows or a later listing."
+    },
+    {
+      "id": "Q-PARTIAL",
+      "classification": "REQUIRED_FIRST_SLICE_COMPATIBILITY_BOUNDARY",
+      "refs": [
+        "src/trader/marketdata/state.py:730",
+        "tests/unit/marketdata/test_state_unproven.py:347"
+      ],
+      "finding": "Existing publish_verdicts intentionally accepts partial replacement maps and only checks key==verdict.symbol. It does not prove a genuine full publisher pass, known current record, or global provenance.",
+      "required_boundary": "Keep legacy direct publish semantics compatible. It must not manufacture a producer-associated complete batch, fill omitted rows, or bind an unknown symbol using a later record. Only actual publisher path supplies the original full association."
+    },
+    {
+      "id": "Q-LISTING",
+      "classification": "REQUIRED_FIRST_SLICE_INVALIDATION_DECISION",
+      "refs": [
+        "src/trader/marketdata/state.py:279",
+        "src/trader/marketdata/state.py:299",
+        "src/trader_domain/market_models.py:674",
+        "src/trader/marketdata/refresh.py:181"
+      ],
+      "finding": "set_listing retains data and old stored verdict on a changed existing record; identical records with newer fetched_utc_ns do not change snapshots. Listing metadata/skipped rows are not currently retained by MarketStateStore.",
+      "required_boundary": "Explicitly distinguish unchanged records/new listing receipt from record add/remove/change. A prior batch must never acquire the new record identity or renewed quality time. If original Listing fetched/skipped metadata is claimed, retain the actual supplied Listing at ingestion rather than reconstruct it from records. Any current association invalidation rule must be explicit and preserve legacy data-retention behavior."
+    },
+    {
+      "id": "Q-DISCONNECT",
+      "classification": "REQUIRED_FIRST_SLICE_CLOSURE_DECISION",
+      "refs": [
+        "src/trader/marketdata/state.py:664",
+        "src/trader/marketdata/state.py:686",
+        "src/trader/marketdata/supervisor.py:524",
+        "tests/unit/marketdata/test_state_unproven.py:124"
+      ],
+      "finding": "Disconnect may affect no stored components. affected==() is not proof that the global connection input is unchanged; an unrelated link is a separate case from a required link with no delivered data.",
+      "required_boundary": "Define conservative batch availability on actual relevant control event, not affected count alone. Test relevant-no-data and unrelated-link behavior distinctly; never rewrite old global verdict into a fresh one."
+    },
+    {
+      "id": "Q-FALLBACK",
+      "classification": "REQUIRED_FIRST_SLICE_NO_RENEWAL",
+      "refs": [
+        "src/trader/marketdata/state.py:795",
+        "src/trader/marketdata/state.py:798",
+        "src/trader/marketdata/state.py:807"
+      ],
+      "finding": "MarketView synthesizes current-monotonic UNKNOWN/excluded values when originals are missing or stale.",
+      "required_boundary": "New original batch reader reads the retained producer leaf directly. It never wraps fallback view values as original producer judgments or refreshes their age."
+    },
+    {
+      "id": "Q-FAILURE",
+      "classification": "REQUIRED_FIRST_SLICE_PUBLICATION_BOUNDARY",
+      "refs": [
+        "src/trader/marketdata/publisher.py:334",
+        "src/trader/marketdata/publisher.py:387",
+        "src/trader/marketdata/publisher.py:420",
+        "src/trader/marketdata/publisher.py:432",
+        "src/trader/marketdata/publisher.py:493"
+      ],
+      "finding": "Current run_pass mutates hysteresis/seen during evaluation, queues proof work, publishes before _changes/_global_changed, then updates counters/change tracking. A broad prepare_owned_pass refactor cannot be called pure or transactional merely because it is synchronous.",
+      "required_boundary": "Prefer preserve existing real evaluation order and side effects for first slice. Build/validate/detach the complete new producer leaf before its one publication point; a prepublication evaluation/copy/validation failure must not create a partial or freshly stamped batch. Do not claim hysteresis/queued-proof rollback unless actually implemented and tested."
+    },
+    {
+      "id": "Q-RACE",
+      "classification": "REQUIRED_BEFORE_ANY_CONCURRENT_CURRENTNESS_CLAIM",
+      "refs": [
+        "src/trader/marketdata/state.py:722",
+        "src/trader/marketdata/state.py:692",
+        "src/trader/risk/memory_store.py:981"
+      ],
+      "finding": "One immutable batch pointer prevents a torn batch read, but alone does not stop a pass prepared against old listing/control state from being installed after invalidation.",
+      "required_boundary": "Declare/enforce actual producer thread/owner discipline or compare a private retained predecessor at install. Do not invent caller seq/hash authority or claim a new independent quality lock already shares the repository publication boundary."
+    },
+    {
+      "id": "OWNER-NEXT",
+      "classification": "EXPLICIT_NEXT_INTEGRATION_DEBT",
+      "refs": [
+        "src/trader/risk/memory_store.py:919",
+        "src/trader/risk/memory_store.py:933",
+        "src/trader/risk/memory_store.py:942",
+        "src/trader/risk/memory_store.py:970",
+        "src/trader/marketdata/clock_sync.py:151",
+        "src/trader/marketdata/clock_sync.py:189",
+        "src/trader/marketdata/clock_sync.py:210"
+      ],
+      "finding": "Actual governing writers and repository pointer captures do not yet share one owner/root/lock. A post-ClockSync notification is too late because estimator mutation already occurred.",
+      "required_boundary": "Next integration must migrate actual sample candidate installation/invalidation and every governed source write plus all repository root captures to the SAME private root/publication lock. Preserve latest ordinary observations or reject changed base; no novel raw PreparedDecision entry bypass and no optional caller source flag."
+    },
+    {
+      "id": "VIRTUAL-LATER",
+      "classification": "EXPLICIT_REAL_PRODUCER_DEBT",
+      "refs": [
+        "src/trader/adapters/paper/__init__.py:1",
+        "src/trader_domain/risk_ceilings.py:702",
+        "src/trader_domain/risk_ceilings.py:1010"
+      ],
+      "finding": "PaperBroker is a stub and PaperAccount differs from financial AccountState. Paired DTOs/hashes do not establish common actual virtual ledger provenance.",
+      "required_boundary": "Require a real private virtual ledger to produce both financial state and guard projection before complete collector admission. No LIVE balance overlay, durable restoration, permission, dispatch, or settlement inference."
+    }
+  ],
+  "required_focused_counterexamples": [
+    {
+      "case": "TORN_BATCH",
+      "setup": "Full original pass A is stored; produce a different global/symbol pass B. Interrupt/observe between legacy separate assignments.",
+      "expect": "New reader returns entire A or entire B, never mixed symbols/global/records. Legacy API behavior is not falsely relabeled fixed unless migrated."
+    },
+    {
+      "case": "IDENTICAL_LISTING",
+      "setup": "set_listing receives numerically/structurally same ContractRecords and a later fetched_utc_ns.",
+      "expect": "No quality restamp. Define whether receipt-only metadata changes current association; actual older batch evidence remains original."
+    },
+    {
+      "case": "CHANGED_RECORD",
+      "setup": "Existing BTC record changes status, family/session association or another record field without symbol change.",
+      "expect": "Old batch never binds the replacement record; current association becomes unavailable under chosen conservative rule; data-retention semantics remain."
+    },
+    {
+      "case": "ADD_REMOVE_SKIPPED",
+      "setup": "Producing universe changes via add, remove, or parsed/skipped listing membership.",
+      "expect": "No backfill from later listing and no partial old global recomputation. Full original universe retained honestly."
+    },
+    {
+      "case": "PARTIAL_DIRECT_PUBLISH",
+      "setup": "Use existing legal publish_verdicts with ETH only, or an unknown symbol filed under its own matching name.",
+      "expect": "Legacy replacement remains compatible, but no full genuine-producer association is invented; original actual publisher leaf is unavailable or unchanged historical according to explicit rule."
+    },
+    {
+      "case": "BAD_PUBLISH_EXCEPTION",
+      "setup": "Matching outer map contains a later invalid row, invalid global graph or copy failure; also a real evaluation failure before publication.",
+      "expect": "No partially installed new leaf, fresh time, or mixed batch. Do not claim rollback of existing hysteresis/proof side effects."
+    },
+    {
+      "case": "DISCONNECT_NO_COMPONENTS",
+      "setup": "Relevant required link goes down but no snapshot component came from it; contrast unrelated link.",
+      "expect": "Explicit conservative actual-control rule, not affected==() shortcut. Historical old verdict unchanged; no falsely fresh global judgment."
+    },
+    {
+      "case": "INVALIDATE_DURING_PREPARE",
+      "setup": "A genuine control/listing invalidation happens after pass capture but before proposed install.",
+      "expect": "Older pass cannot resurrect current association; exact supported ownership/concurrency rule is tested, not public token authority."
+    },
+    {
+      "case": "OLD_VIEW_UNKNOWN",
+      "setup": "Advance beyond old verdict age and call existing MarketView fallback.",
+      "expect": "New UNKNOWN timestamp does not renew, replace or authenticate original producer batch."
+    },
+    {
+      "case": "DETACHED_GRAPH",
+      "setup": "Mutate caller original record/verdict nested graph or one returned inspection graph after publish.",
+      "expect": "Retained original batch and a second inspection remain detached. Strict original validation precedes any normalizing reconstruction."
+    },
+    {
+      "case": "LEGACY_TIME",
+      "setup": "Delay/step host clock between original M0 and later U405, including exact maximum-age boundary.",
+      "expect": "Corrected judgment UTC remains unavailable; no current-pair historical conversion or source-backed ENTRY."
+    }
+  ],
+  "release_and_compatibility_limits": [
+    "No change to v1/v2 payload, release identity, economic risk gates, quality thresholds, Phase3 split-floor present_ms, existing original mono reference or historical record bytes.",
+    "A wholebatch DTO and immutable pointer are original evidence/read atomicity only, not producer authentication, complete source currentness, same-repository-lock authority or ENTRY health.",
+    "No tests, product function calls/imports, Docker, router/network operations, Git/sync/HANDOFF/shared-memory or source/test edits performed for this review.",
+    "Future prospective quality UTC needs a separately adopted corrected-clock coordinate and original monotonic predicate proof; no deferred decision is silently implemented here."
+  ],
+  "source_pins": {
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "5d2520cf38c430dceb486cbc8199192101129e91deb3b3d29c0932bf4ee947f2",
+      "bytes": 26819
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "8ae3c7ae43867d310667cb87a2a0bba6d7f649be6bfee6f1294d94e338e4c3c0",
+      "bytes": 35703
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader_domain/market_quality.py": {
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "bytes": 114026
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "bytes": 44345
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "bytes": 41357
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+      "bytes": 46907
+    },
+    "src/trader_domain/clock_plan.py": {
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+      "bytes": 12752
+    },
+    "src/trader/risk/stage_a.py": {
+      "sha256": "74292709ff7c65cd382823d1b490ff611da029895a77bd2e1b4738df8db342ae",
+      "bytes": 12115
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader/adapters/paper/__init__.py": {
+      "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+      "bytes": 222
+    },
+    "src/trader/config/settings.py": {
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+      "bytes": 10961
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.md": {
+      "sha256": "df0bd9f0a42a79a6763f4e793509b59b44e52cdd3403329c417855fc413995d1",
+      "bytes": 8006
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": {
+      "sha256": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+      "bytes": 55347
+    },
+    ".cache/p4-impl/R11/resume-20261019/application-design.md": {
+      "sha256": "61132b5a3cba190499490726609a7cdde1accb557384eb784b9aa3b438b3acc6",
+      "bytes": 36878
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-plan-api.json": {
+      "sha256": "6579c393e225d29ebfb944d04c667439b340d691fe7cb9a9b1d461cd585bfe43",
+      "bytes": 20047
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-plan-root-adoption.json": {
+      "sha256": "7453ed2c7d961b3cadb8ce0870d1ed712dffa02305ea5ae1d1f3bcbf35e8417d",
+      "bytes": 6215
+    },
+    "src/trader_domain/market_models.py": {
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "bytes": 32489
+    },
+    "src/trader/marketdata/refresh.py": {
+      "sha256": "60d6edbae7cfa31d4771a23c5cd6ed4b824b2360ac48c424a17bb2eb4c9319c7",
+      "bytes": 17730
+    },
+    "src/trader/marketdata/supervisor.py": {
+      "sha256": "1513510df467a6c81da7a5a89fd5b48b8c6a459e0a0c574adf16ec8bccdedd5e",
+      "bytes": 51843
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+      "bytes": 96784
+    },
+    "tests/unit/marketdata/test_state_listing.py": {
+      "sha256": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+      "bytes": 6130
+    },
+    "tests/unit/marketdata/test_state_unproven.py": {
+      "sha256": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+      "bytes": 13562
+    }
+  }
+}

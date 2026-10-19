@@ -1,0 +1,48 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\risk\test_cash_requirement.py:300:42
+    |
+298 |     wrong = dict(anchors)
+299 |     wrong[anchor] = b"{}" if anchor == "expected_record_bytes" else "b" * 64
+300 |     with pytest.raises(ValueError, match="reference|validation"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^
+301 |         opening_cash_requirement_from_context(context.to_bytes(), **wrong)
+302 |     del anchors[anchor]
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\risk\test_cash_requirement.py:345:42
+    |
+343 |     requirement, _ = _produce(_fees(_case()))
+344 |     invalid: Any = True
+345 |     with pytest.raises(ValueError, match="exact|canonical"):
+    |                                          ^^^^^^^^^^^^^^^^^
+346 |         replace(requirement, **{field: invalid})
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\risk\test_cash_requirement.py:359:46
+    |
+357 |             assert answer.approval is not None
+358 |             assert answer.approval.reservation_id is None
+359 |         with pytest.raises(ValueError, match="admitted ENTRY|fixed reservation ID"):
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |             opening_cash_requirement_from_context(context.to_bytes(), **anchors)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\risk\test_cash_requirement.py:377:101
+    |
+375 |         original.reservation_spec.original.model_copy(), original.reservation_spec.scope
+376 |     )
+377 |     values: dict[str, Any] = {field.name: getattr(original, field.name) for field in fields(original)}
+    |                                                                                                     ^^
+378 |     values.update(e_usd=caller_fraction, reservation_spec=caller_spec)
+379 |     checked = (
+    |
+
+Found 16 errors (12 fixed, 4 remaining).
+
+STDERR

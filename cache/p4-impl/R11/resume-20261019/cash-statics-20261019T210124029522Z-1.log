@@ -1,0 +1,800 @@
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_cash_requirement.py:1:90
+    |
+    - """Actual anchored entries and independent native cash-budget oracles; no fence claim."""
+    -
+    - import json
+    - from dataclasses import FrozenInstanceError, fields, replace
+    - from decimal import Context, Decimal, localcontext
+    - from fractions import Fraction
+    - from typing import Any, Final
+    -
+    - import pytest
+    -
+    - from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
+    - from tests.unit.risk.input_support import make_fees, make_pool
+    - from tests.unit.risk.test_reservation_factory import _case
+    - from trader.risk.cash import (
+    -     OpeningCashRequirement,
+    -     PayingPool,
+    -     opening_cash_requirement_from_context,
+    - )
+    - from trader_domain.contract_family import ContractFamily, QuantityUnit
+    - from trader_domain.exchange_models import PositionDirection
+    - from trader_domain.risk_evaluate import evaluate
+    - from trader_domain.risk_inputs import RiskInputs
+    - from trader_domain.risk_intent import OrderKind, TradeIntent
+    - from trader_domain.risk_money import MONEY_QUANTUM
+    - from trader_domain.risk_ports import GateAnswer
+    - from trader_domain.risk_records import GENESIS_HASH, canonical_json, plain_object
+    - from trader_domain.risk_replay import DecisionContextV2
+    - from trader_domain.risk_reservations import ReservationSpec
+    - from trader_domain.risk_verify import verify_approval
+    -
+    - D = Decimal
+    - _RELEASE: Final = "a" * 64  # Explicit synthetic reference, not release authentication.
+    - _FEE: Final = D(".0005")
+    -
+    -
+    - def _fees(case: FamilyCase, *, rate: Decimal = _FEE) -> FamilyCase:
+    -     rows = tuple(
+    -         make_fees(spec.symbol, spec.venue).model_copy(update={"taker_rate": rate})
+    -         for spec in case[1].instruments
+    -     )
+    -     inputs = RiskInputs.model_validate(
+    -         plain_object(case[1].model_copy(update={"fees": rows}))
+    -     ).canonical_snapshot()
+    -     terms = case[5].venue_terms
+    -     policy = replace(
+    -         case[5],
+    -         venue_terms=None
+    -         if terms is None
+    -         else terms.model_copy(update={"taker_fee_rate": max(D(0), rate)}),
+    -     )
+    -     return case[0], inputs, *case[2:5], policy
+    -
+    -
+    - def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str, Any]]:
+    -     answer = evaluate(*case)
+    -     if answer.approval is not None:
+    -         assert verify_approval(*case, answer)
+    -     context = DecisionContextV2.capture(
+    -         *case,
+    -         original_ceiling=case[5].ceiling,
+    -         original_guard=case[5].guard,
+    -         expected_answer=answer,
+    -         release_sha256=_RELEASE,
+    -         record_prev_hash=GENESIS_HASH,
+    -         record_at_utc_ns=case[1].now_utc_ns,
+    -     )
+    -     return (
+    -         context,
+    -         answer,
+    -         {
+    -             "expected_context_hash": context.context_hash,
+    -             "expected_release_sha256": _RELEASE,
+    -             "expected_record_bytes": context.cited_record().to_json().encode("ascii"),
+    -         },
+    -     )
+    -
+    -
+    - def _produce(case: FamilyCase) -> tuple[OpeningCashRequirement, GateAnswer]:
+    -     context, answer, anchors = _anchors(case)
+    -     return opening_cash_requirement_from_context(context.to_bytes(), **anchors), answer
+    -
+    -
+    - def _up(value: Fraction) -> Fraction:
+    -     ratio = value / Fraction(MONEY_QUANTUM)
+    -     return -(-ratio.numerator // ratio.denominator) * Fraction(MONEY_QUANTUM)
+    -
+    -
+    - def _oracles(case: FamilyCase, answer: GateAnswer) -> tuple[Fraction, Fraction, Fraction]:
+    -     approval = answer.approval
+    -     assert approval is not None
+    -     assert approval.entry_price is not None
+    -     spec = case[1].instrument(approval.key)
+    -     market, fee = case[1].market(approval.key), case[1].fee_rates(approval.key)
+    -     assert spec is not None
+    -     assert market is not None
+    -     assert market.mark is not None
+    -     assert fee is not None
+    -     q, p = Fraction(approval.quantity), Fraction(approval.entry_price)
+    -     mark = Fraction(market.mark.mark_price)
+    -     rate = max(Fraction(0), Fraction(fee.taker_rate))
+    -     long = approval.side.value == "BUY"
+    -     index = (
+    -         Fraction(market.mark.index_price)
+    -         if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE
+    -         else Fraction(1)
+    -     )
+    -     if spec.quantity_unit is QuantityUnit.CONTRACT_LINEAR:
+    -         assert spec.contract_value is not None
+    -         per = Fraction(spec.contract_value) * p
+    -         return q * _up(per * (1 + rate)), q * per * (1 + rate), index
+    -     assert market.last_price is not None
+    -     last = Fraction(market.last_price)
+    -     # E retains the ORIGINAL MARKET kind, whereas V uses the approved worst P.
+    -     assumed_e = last * Fraction(2003, 2000) if case[0].order_kind is OrderKind.MARKET else p
+    -     if not long:
+    -         assumed_e = max(assumed_e, mark, last * Fraction(2003, 2000))
+    -     assumed_v = p if long else max(p, mark, last * Fraction(2003, 2000))
+    -     filled_e = assumed_e if case[0].order_kind is OrderKind.MARKET else p
+    -     sign = 1 if long else -1
+    -     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
+    -         assert spec.contract_size is not None
+    -         face = Fraction(spec.contract_size)
+    -         unit_loss = max(Fraction(0), -sign * face * (1 / filled_e - 1 / mark))
+    -         e = q * _up(index * _up(face / min(assumed_e, mark) + unit_loss) + rate * face)
+    -         v = (
+    -             index
+    -             * _up(
+    -                 q * face / min(assumed_v, mark)
+    -                 + q * face * max(Fraction(0), -sign * (1 / p - 1 / mark))
+    -             )
+    -             + rate * q * face
+    -         )
+    -     else:
+    -         e = q * _up(_up(assumed_e + max(Fraction(0), -sign * (mark - filled_e))) + rate * assumed_e)
+    -         v = _up(q * assumed_v + q * max(Fraction(0), -sign * (mark - p))) + rate * q * assumed_v
+    -     return e, v, index
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("unit", "direction"),
+    -     [
+    -         ("base", PositionDirection.LONG),
+    -         ("base", PositionDirection.SHORT),
+    -         ("inverse", PositionDirection.LONG),
+    -         ("inverse", PositionDirection.SHORT),
+    -         ("linear-contract", PositionDirection.LONG),
+    -     ],
+    - )
+    - def test_real_verified_families_keep_native_margin_and_exact_cash_oracles(
+    -     unit: str, direction: PositionDirection
+    - ) -> None:
+    -     # The reused OKX fixture explicitly models domain-active TRADING; its captured
+    -     # CV=.01/filter economics remain real, not adapter/authentication acceptance.
+    -     case = _fees(_case(unit=unit, direction=direction))
+    -     requirement, answer = _produce(case)
+    -     assert answer.approval is not None, answer.verdict.reason_codes
+    -     assert requirement.reservation_spec.original.direction is direction
+    -     e, v, index = _oracles(case, answer)
+    -     assert requirement.e_usd == e
+    -     assert requirement.v_usd == v
+    -     assert Fraction(requirement.collateral_usd_price) == index
+    -     assert Fraction(requirement.native_amount) == _up(max(e, v) / index)
+    -     assert requirement.reservation_spec.original.quantity == answer.approval.quantity
+    -     assert requirement.reservation_spec.original.margin <= requirement.native_amount
+    -     assert requirement.paying_pool.asset == answer.approval.margin_asset
+    -     assert requirement.paying_pool.segment is answer.approval.venue
+    -
+    -
+    - def _boundary(coin: str, available: Decimal) -> FamilyCase:
+    -     other = "ETH" if coin == "BTC" else "BTC"
+    -     case = family_case(
+    -         family_spec(coin, ContractFamily.CRYPTO_PERPETUAL),
+    -         price=D(100),
+    -         notional=D(500),
+    -         extra_specs=(family_spec(other, ContractFamily.CRYPTO_PERPETUAL),),
+    -         prices={other: D(100)},
+    -         pools=(make_pool(available_balance=available),),
+    -     )
+    -     intent = TradeIntent.model_validate(
+    -         {**plain_object(case[0]), "strategy_version_id": f"cash_{coin}@v1.2#00000001"}
+    -     )
+    -     return _fees((intent, *case[1:5], replace(case[5], reservation_id=f"cash-{coin}")))
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("available", "quantity", "sum_cash"), [("750", "2.498", "750.1749"), ("1000.5", "5", "1000.5")]
+    - )
+    - def test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence(
+    -     available: str, quantity: str, sum_cash: str
+    - ) -> None:
+    -     first, first_answer = _produce(_boundary("BTC", D(available)))
+    -     assert first_answer.approval is not None
+    -     assert first_answer.approval.quantity == D(5)
+    -     second_case = _boundary("ETH", D(available))
+    -     inputs = RiskInputs.model_validate(
+    -         plain_object(
+    -             second_case[1].model_copy(
+    -                 update={
+    -                     "reservations": (first.reservation_spec.original,),
+    -                 }
+    -             )
+    -         )
+    -     ).canonical_snapshot()
+    -     second, answer = _produce((second_case[0], inputs, *second_case[2:]))
+    -     assert answer.approval is not None
+    -     assert answer.approval.quantity == D(quantity)
+    -     assert second_case[5].guard is not None
+    -     assert second_case[5].guard.open_count == 0
+    -     assert first.reservation_spec.original.margin == D(500)
+    -     assert first.e_usd == first.v_usd == Fraction(2001, 4)
+    -     assert Fraction(first.native_amount) + Fraction(second.native_amount) == Fraction(D(sum_cash))
+    -     assert Fraction(first.reservation_spec.original.margin) + second.e_usd <= Fraction(D(available))
+    -     if available == "750":
+    -         assert Fraction(first.native_amount) + Fraction(second.native_amount) > Fraction(
+    -             D(available)
+    -         )
+    -     # These are leverage-one admission budgets on explicitly modeled raw A.
+    -     # Neither this test nor the producer installs an atomic cash admission fence.
+    -
+    -
+    - def test_original_market_and_approved_limit_keep_distinct_e_and_v() -> None:
+    -     case = _fees(_case())
+    -     intent = TradeIntent.model_validate(
+    -         {
+    -             **plain_object(case[0]),
+    -             "order_kind": "MARKET",
+    -             "entry_price": None,
+    -             "time_in_force": None,
+    -         }
+    -     )
+    -     case = intent, *case[1:]
+    -     requirement, answer = _produce(case)
+    -     assert answer.approval is not None
+    -     assert answer.approval.order_kind is OrderKind.LIMIT
+    -     assert answer.approval.entry_price == D("100.2")
+    -     e, v, index = _oracles(case, answer)
+    -     assert requirement.e_usd == e
+    -     assert requirement.v_usd == v
+    -     assert e != v
+    -     assert Fraction(requirement.native_amount) == _up(max(e, v) / index)
+    -
+    -
+    - def test_raw_rebates_stay_in_projection_without_cash_credit() -> None:
+    -     zero, _ = _produce(_fees(_case(), rate=D(0)))
+    -     rebate, _ = _produce(_fees(_case(), rate=D("-.0001")))
+    -     assert (rebate.e_usd, rebate.v_usd, rebate.native_amount) == (
+    -         zero.e_usd,
+    -         zero.v_usd,
+    -         zero.native_amount,
+    -     )
+    -     raw = json.loads(rebate.financial_projection)
+    -     assert raw["fees"][0]["taker_rate"] == "-0.0001"
+    -     assert rebate.financial_projection != zero.financial_projection
+    -
+    -
+    - def test_projection_preserves_all_six_original_arrays_terms_release_and_timestamps() -> None:
+    -     case = _fees(_case())
+    -     requirement, _ = _produce(case)
+    -     context = DecisionContextV2.from_bytes(
+    -         requirement.context_bytes, expected_context_hash=requirement.expected_context_hash
+    -     )
+    -     raw = case[1].model_dump(exclude_computed_fields=True, warnings="error")
+    -     expected = {
+    -         key: raw[key]
+    -         for key in ("accounts", "instruments", "markets", "fees", "brackets", "coin_mappings")
+    -     }
+    -     expected.update(
+    -         book_terms=context.payload.decision.policy.book_terms.model_dump(), release_sha256=_RELEASE
+    -     )
+    -     assert requirement.financial_projection == canonical_json(expected).encode("ascii")
+    -     assert set(json.loads(requirement.financial_projection)) == set(expected)
+    -     fee = case[1].fees[0]
+    -     changed = case[1].model_copy(
+    -         update={"fees": (fee.model_copy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}),)}
+    -     )
+    -     next_requirement, _ = _produce((case[0], changed.canonical_snapshot(), *case[2:]))
+    -     assert next_requirement.financial_projection != requirement.financial_projection
+    -
+    -
+    - def test_public_factory_is_independent_of_hostile_decimal_context() -> None:
+    -     context, answer, anchors = _anchors(_fees(_case(unit="inverse")))
+    -     assert answer.approval is not None
+    -     data = context.to_bytes()
+    -     baseline = opening_cash_requirement_from_context(data, **anchors)
+    -     hostile = Context(prec=2, Emin=-2, Emax=2)
+    -     for signal in hostile.traps:
+    -         hostile.traps[signal] = True
+    -     with localcontext(hostile):
+    -         actual = opening_cash_requirement_from_context(data, **anchors)
+    -     assert actual == baseline
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "anchor", ["expected_context_hash", "expected_release_sha256", "expected_record_bytes"]
+    - )
+    - def test_each_external_anchor_is_mandatory_and_not_replaced_by_context(anchor: str) -> None:
+    -     context, _, anchors = _anchors(_fees(_case()))
+    -     wrong = dict(anchors)
+    -     wrong[anchor] = b"{}" if anchor == "expected_record_bytes" else "b" * 64
+    -     with pytest.raises(ValueError, match=r"reference|validation"):
+    -         opening_cash_requirement_from_context(context.to_bytes(), **wrong)
+    -     del anchors[anchor]
+    -     with pytest.raises(TypeError):
+    -         opening_cash_requirement_from_context(context.to_bytes(), **anchors)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "field",
+    -     [
+    -         "e_usd",
+    -         "v_usd",
+    -         "native_amount",
+    -         "collateral_usd_price",
+    -         "financial_projection",
+    -         "reservation_spec",
+    -         "paying_pool",
+    -     ],
+    - )
+    - def test_requirement_rejects_tampered_derived_values_and_nested_identity(field: str) -> None:
+    -     requirement, _ = _produce(_fees(_case()))
+    -     changed: Any
+    -     if field in {"e_usd", "v_usd"}:
+    -         changed = Fraction(0)
+    -     elif field in {"native_amount", "collateral_usd_price"}:
+    -         changed = D(1)
+    -     elif field == "financial_projection":
+    -         changed = b"{}"
+    -     elif field == "reservation_spec":
+    -         spec = requirement.reservation_spec
+    -         changed = replace(spec, original=spec.original.model_copy(update={"margin": D(1)}))
+    -     else:
+    -         changed = replace(requirement.paying_pool, asset="BTC")
+    -     with pytest.raises(ValueError, match="stored originals"):
+    -         replace(requirement, **{field: changed})
+    -     with pytest.raises(FrozenInstanceError):
+    -         requirement.native_amount = D(0)  # type: ignore[misc]
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "field", ["e_usd", "v_usd", "native_amount", "context_bytes", "expected_context_hash"]
+    - )
+    - def test_strict_value_types_are_not_coerced(field: str) -> None:
+    -     requirement, _ = _produce(_fees(_case()))
+    -     invalid: Any = True
+    -     with pytest.raises(ValueError, match=r"exact|canonical"):
+    -         replace(requirement, **{field: invalid})
+    -
+    -
+    - def test_dry_or_unbound_entry_cannot_produce_cash_requirement() -> None:
+    -     case = _fees(_case())
+    -     for policy in (replace(case[5], dry_run=True), replace(case[5], reservation_id=None)):
+    -         context, answer, anchors = _anchors((*case[:5], policy))
+    -         if policy.dry_run:
+    -             assert answer.verdict.dry_run
+    -             assert answer.approval is None
+    -         else:
+    -             assert answer.approval is not None
+    -             assert answer.approval.reservation_id is None
+    -         with pytest.raises(ValueError, match=r"admitted ENTRY|fixed reservation ID"):
+    -             opening_cash_requirement_from_context(context.to_bytes(), **anchors)
+    -
+    -
+    - def test_paying_pool_rejects_enum_strings_instead_of_coercing_them() -> None:
+    -     requirement, _ = _produce(_fees(_case()))
+    -     values = requirement.paying_pool
+    -     with pytest.raises(ValueError, match="exact paying-pool"):
+    -         PayingPool(values.book, values.venue.value, values.segment, values.asset)  # type: ignore[arg-type]
+    -
+    -
+    - @pytest.mark.parametrize("construction", ["direct", "replace"])
+    - def test_checked_dto_detaches_caller_fraction_and_nested_spec(construction: str) -> None:
+    -     original, _ = _produce(_fees(_case()))
+    -     caller_fraction = Fraction(original.e_usd.numerator, original.e_usd.denominator)
+    -     caller_spec = ReservationSpec(
+    -         original.reservation_spec.original.model_copy(), original.reservation_spec.scope
+    -     )
+    -     values: dict[str, Any] = {
+    -         field.name: getattr(original, field.name) for field in fields(original)
+    -     }
+    -     values.update(e_usd=caller_fraction, reservation_spec=caller_spec)
+    -     checked = (
+    -         OpeningCashRequirement(**values)
+    -         if construction == "direct"
+    -         else replace(original, e_usd=caller_fraction, reservation_spec=caller_spec)
+    -     )
+    -     expected_e, expected_margin = original.e_usd, original.reservation_spec.original.margin
+    -     object.__setattr__(caller_fraction, "_numerator", 0)
+    -     object.__setattr__(caller_spec.original, "margin", D(1))
+    -     assert caller_fraction == 0
+    -     assert caller_spec.original.margin == D(1)
+    -     assert checked.e_usd == expected_e
+    -     assert checked.reservation_spec.original.margin == expected_margin
+    -     assert original.e_usd == expected_e
+    -     assert original.reservation_spec.original.margin == expected_margin
+    -     assert checked.reservation_spec is not caller_spec
+    -     assert checked.reservation_spec.original is not caller_spec.original
+1   + """Actual anchored entries and independent native cash-budget oracles; no fence claim."""
+2   +
+3   + import json
+4   + from dataclasses import FrozenInstanceError, fields, replace
+5   + from decimal import Context, Decimal, localcontext
+6   + from fractions import Fraction
+7   + from typing import Any, Final
+8   +
+9   + import pytest
+10  +
+11  + from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
+12  + from tests.unit.risk.input_support import make_fees, make_pool
+13  + from tests.unit.risk.test_reservation_factory import _case
+14  + from trader.risk.cash import (
+15  +     OpeningCashRequirement,
+16  +     PayingPool,
+17  +     opening_cash_requirement_from_context,
+18  + )
+19  + from trader_domain.contract_family import ContractFamily, QuantityUnit
+20  + from trader_domain.exchange_models import PositionDirection
+21  + from trader_domain.risk_evaluate import evaluate
+22  + from trader_domain.risk_inputs import RiskInputs
+23  + from trader_domain.risk_intent import OrderKind, TradeIntent
+24  + from trader_domain.risk_money import MONEY_QUANTUM
+25  + from trader_domain.risk_ports import GateAnswer
+26  + from trader_domain.risk_records import GENESIS_HASH, canonical_json, plain_object
+27  + from trader_domain.risk_replay import DecisionContextV2
+28  + from trader_domain.risk_reservations import ReservationSpec
+29  + from trader_domain.risk_verify import verify_approval
+30  +
+31  + D = Decimal
+32  + _RELEASE: Final = "a" * 64  # Explicit synthetic reference, not release authentication.
+33  + _FEE: Final = D(".0005")
+34  +
+35  +
+36  + def _fees(case: FamilyCase, *, rate: Decimal = _FEE) -> FamilyCase:
+37  +     rows = tuple(
+38  +         make_fees(spec.symbol, spec.venue).model_copy(update={"taker_rate": rate})
+39  +         for spec in case[1].instruments
+40  +     )
+41  +     inputs = RiskInputs.model_validate(
+42  +         plain_object(case[1].model_copy(update={"fees": rows}))
+43  +     ).canonical_snapshot()
+44  +     terms = case[5].venue_terms
+45  +     policy = replace(
+46  +         case[5],
+47  +         venue_terms=None
+48  +         if terms is None
+49  +         else terms.model_copy(update={"taker_fee_rate": max(D(0), rate)}),
+50  +     )
+51  +     return case[0], inputs, *case[2:5], policy
+52  +
+53  +
+54  + def _anchors(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer, dict[str, Any]]:
+55  +     answer = evaluate(*case)
+56  +     if answer.approval is not None:
+57  +         assert verify_approval(*case, answer)
+58  +     context = DecisionContextV2.capture(
+59  +         *case,
+60  +         original_ceiling=case[5].ceiling,
+61  +         original_guard=case[5].guard,
+62  +         expected_answer=answer,
+63  +         release_sha256=_RELEASE,
+64  +         record_prev_hash=GENESIS_HASH,
+65  +         record_at_utc_ns=case[1].now_utc_ns,
+66  +     )
+67  +     return (
+68  +         context,
+69  +         answer,
+70  +         {
+71  +             "expected_context_hash": context.context_hash,
+72  +             "expected_release_sha256": _RELEASE,
+73  +             "expected_record_bytes": context.cited_record().to_json().encode("ascii"),
+74  +         },
+75  +     )
+76  +
+77  +
+78  + def _produce(case: FamilyCase) -> tuple[OpeningCashRequirement, GateAnswer]:
+79  +     context, answer, anchors = _anchors(case)
+80  +     return opening_cash_requirement_from_context(context.to_bytes(), **anchors), answer
+81  +
+82  +
+83  + def _up(value: Fraction) -> Fraction:
+84  +     ratio = value / Fraction(MONEY_QUANTUM)
+85  +     return -(-ratio.numerator // ratio.denominator) * Fraction(MONEY_QUANTUM)
+86  +
+87  +
+88  + def _oracles(case: FamilyCase, answer: GateAnswer) -> tuple[Fraction, Fraction, Fraction]:
+89  +     approval = answer.approval
+90  +     assert approval is not None
+91  +     assert approval.entry_price is not None
+92  +     spec = case[1].instrument(approval.key)
+93  +     market, fee = case[1].market(approval.key), case[1].fee_rates(approval.key)
+94  +     assert spec is not None
+95  +     assert market is not None
+96  +     assert market.mark is not None
+97  +     assert fee is not None
+98  +     q, p = Fraction(approval.quantity), Fraction(approval.entry_price)
+99  +     mark = Fraction(market.mark.mark_price)
+100 +     rate = max(Fraction(0), Fraction(fee.taker_rate))
+101 +     long = approval.side.value == "BUY"
+102 +     index = (
+103 +         Fraction(market.mark.index_price)
+104 +         if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE
+105 +         else Fraction(1)
+106 +     )
+107 +     if spec.quantity_unit is QuantityUnit.CONTRACT_LINEAR:
+108 +         assert spec.contract_value is not None
+109 +         per = Fraction(spec.contract_value) * p
+110 +         return q * _up(per * (1 + rate)), q * per * (1 + rate), index
+111 +     assert market.last_price is not None
+112 +     last = Fraction(market.last_price)
+113 +     # E retains the ORIGINAL MARKET kind, whereas V uses the approved worst P.
+114 +     assumed_e = last * Fraction(2003, 2000) if case[0].order_kind is OrderKind.MARKET else p
+115 +     if not long:
+116 +         assumed_e = max(assumed_e, mark, last * Fraction(2003, 2000))
+117 +     assumed_v = p if long else max(p, mark, last * Fraction(2003, 2000))
+118 +     filled_e = assumed_e if case[0].order_kind is OrderKind.MARKET else p
+119 +     sign = 1 if long else -1
+120 +     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
+121 +         assert spec.contract_size is not None
+122 +         face = Fraction(spec.contract_size)
+123 +         unit_loss = max(Fraction(0), -sign * face * (1 / filled_e - 1 / mark))
+124 +         e = q * _up(index * _up(face / min(assumed_e, mark) + unit_loss) + rate * face)
+125 +         v = (
+126 +             index
+127 +             * _up(
+128 +                 q * face / min(assumed_v, mark)
+129 +                 + q * face * max(Fraction(0), -sign * (1 / p - 1 / mark))
+130 +             )
+131 +             + rate * q * face
+132 +         )
+133 +     else:
+134 +         e = q * _up(_up(assumed_e + max(Fraction(0), -sign * (mark - filled_e))) + rate * assumed_e)
+135 +         v = _up(q * assumed_v + q * max(Fraction(0), -sign * (mark - p))) + rate * q * assumed_v
+136 +     return e, v, index
+137 +
+138 +
+139 + @pytest.mark.parametrize(
+140 +     ("unit", "direction"),
+141 +     [
+142 +         ("base", PositionDirection.LONG),
+143 +         ("base", PositionDirection.SHORT),
+144 +         ("inverse", PositionDirection.LONG),
+145 +         ("inverse", PositionDirection.SHORT),
+146 +         ("linear-contract", PositionDirection.LONG),
+147 +     ],
+148 + )
+149 + def test_real_verified_families_keep_native_margin_and_exact_cash_oracles(
+150 +     unit: str, direction: PositionDirection
+151 + ) -> None:
+152 +     # The reused OKX fixture explicitly models domain-active TRADING; its captured
+153 +     # CV=.01/filter economics remain real, not adapter/authentication acceptance.
+154 +     case = _fees(_case(unit=unit, direction=direction))
+155 +     requirement, answer = _produce(case)
+156 +     assert answer.approval is not None, answer.verdict.reason_codes
+157 +     assert requirement.reservation_spec.original.direction is direction
+158 +     e, v, index = _oracles(case, answer)
+159 +     assert requirement.e_usd == e
+160 +     assert requirement.v_usd == v
+161 +     assert Fraction(requirement.collateral_usd_price) == index
+162 +     assert Fraction(requirement.native_amount) == _up(max(e, v) / index)
+163 +     assert requirement.reservation_spec.original.quantity == answer.approval.quantity
+164 +     assert requirement.reservation_spec.original.margin <= requirement.native_amount
+165 +     assert requirement.paying_pool.asset == answer.approval.margin_asset
+166 +     assert requirement.paying_pool.segment is answer.approval.venue
+167 +
+168 +
+169 + def _boundary(coin: str, available: Decimal) -> FamilyCase:
+170 +     other = "ETH" if coin == "BTC" else "BTC"
+171 +     case = family_case(
+172 +         family_spec(coin, ContractFamily.CRYPTO_PERPETUAL),
+173 +         price=D(100),
+174 +         notional=D(500),
+175 +         extra_specs=(family_spec(other, ContractFamily.CRYPTO_PERPETUAL),),
+176 +         prices={other: D(100)},
+177 +         pools=(make_pool(available_balance=available),),
+178 +     )
+179 +     intent = TradeIntent.model_validate(
+180 +         {**plain_object(case[0]), "strategy_version_id": f"cash_{coin}@v1.2#00000001"}
+181 +     )
+182 +     return _fees((intent, *case[1:5], replace(case[5], reservation_id=f"cash-{coin}")))
+183 +
+184 +
+185 + @pytest.mark.parametrize(
+186 +     ("available", "quantity", "sum_cash"), [("750", "2.498", "750.1749"), ("1000.5", "5", "1000.5")]
+187 + )
+188 + def test_requirements_expose_actual_two_entry_budget_without_claiming_a_fence(
+189 +     available: str, quantity: str, sum_cash: str
+190 + ) -> None:
+191 +     first, first_answer = _produce(_boundary("BTC", D(available)))
+192 +     assert first_answer.approval is not None
+193 +     assert first_answer.approval.quantity == D(5)
+194 +     second_case = _boundary("ETH", D(available))
+195 +     inputs = RiskInputs.model_validate(
+196 +         plain_object(
+197 +             second_case[1].model_copy(
+198 +                 update={
+199 +                     "reservations": (first.reservation_spec.original,),
+200 +                 }
+201 +             )
+202 +         )
+203 +     ).canonical_snapshot()
+204 +     second, answer = _produce((second_case[0], inputs, *second_case[2:]))
+205 +     assert answer.approval is not None
+206 +     assert answer.approval.quantity == D(quantity)
+207 +     assert second_case[5].guard is not None
+208 +     assert second_case[5].guard.open_count == 0
+209 +     assert first.reservation_spec.original.margin == D(500)
+210 +     assert first.e_usd == first.v_usd == Fraction(2001, 4)
+211 +     assert Fraction(first.native_amount) + Fraction(second.native_amount) == Fraction(D(sum_cash))
+212 +     assert Fraction(first.reservation_spec.original.margin) + second.e_usd <= Fraction(D(available))
+213 +     if available == "750":
+214 +         assert Fraction(first.native_amount) + Fraction(second.native_amount) > Fraction(
+215 +             D(available)
+216 +         )
+217 +     # These are leverage-one admission budgets on explicitly modeled raw A.
+218 +     # Neither this test nor the producer installs an atomic cash admission fence.
+219 +
+220 +
+221 + def test_original_market_and_approved_limit_keep_distinct_e_and_v() -> None:
+222 +     case = _fees(_case())
+223 +     intent = TradeIntent.model_validate(
+224 +         {
+225 +             **plain_object(case[0]),
+226 +             "order_kind": "MARKET",
+227 +             "entry_price": None,
+228 +             "time_in_force": None,
+229 +         }
+230 +     )
+231 +     case = intent, *case[1:]
+232 +     requirement, answer = _produce(case)
+233 +     assert answer.approval is not None
+234 +     assert answer.approval.order_kind is OrderKind.LIMIT
+235 +     assert answer.approval.entry_price == D("100.2")
+236 +     e, v, index = _oracles(case, answer)
+237 +     assert requirement.e_usd == e
+238 +     assert requirement.v_usd == v
+239 +     assert e != v
+240 +     assert Fraction(requirement.native_amount) == _up(max(e, v) / index)
+241 +
+242 +
+243 + def test_raw_rebates_stay_in_projection_without_cash_credit() -> None:
+244 +     zero, _ = _produce(_fees(_case(), rate=D(0)))
+245 +     rebate, _ = _produce(_fees(_case(), rate=D("-.0001")))
+246 +     assert (rebate.e_usd, rebate.v_usd, rebate.native_amount) == (
+247 +         zero.e_usd,
+248 +         zero.v_usd,
+249 +         zero.native_amount,
+250 +     )
+251 +     raw = json.loads(rebate.financial_projection)
+252 +     assert raw["fees"][0]["taker_rate"] == "-0.0001"
+253 +     assert rebate.financial_projection != zero.financial_projection
+254 +
+255 +
+256 + def test_projection_preserves_all_six_original_arrays_terms_release_and_timestamps() -> None:
+257 +     case = _fees(_case())
+258 +     requirement, _ = _produce(case)
+259 +     context = DecisionContextV2.from_bytes(
+260 +         requirement.context_bytes, expected_context_hash=requirement.expected_context_hash
+261 +     )
+262 +     raw = case[1].model_dump(exclude_computed_fields=True, warnings="error")
+263 +     expected = {
+264 +         key: raw[key]
+265 +         for key in ("accounts", "instruments", "markets", "fees", "brackets", "coin_mappings")
+266 +     }
+267 +     expected.update(
+268 +         book_terms=context.payload.decision.policy.book_terms.model_dump(), release_sha256=_RELEASE
+269 +     )
+270 +     assert requirement.financial_projection == canonical_json(expected).encode("ascii")
+271 +     assert set(json.loads(requirement.financial_projection)) == set(expected)
+272 +     fee = case[1].fees[0]
+273 +     changed = case[1].model_copy(
+274 +         update={"fees": (fee.model_copy(update={"as_of_utc_ns": fee.as_of_utc_ns - 1}),)}
+275 +     )
+276 +     next_requirement, _ = _produce((case[0], changed.canonical_snapshot(), *case[2:]))
+277 +     assert next_requirement.financial_projection != requirement.financial_projection
+278 +
+279 +
+280 + def test_public_factory_is_independent_of_hostile_decimal_context() -> None:
+281 +     context, answer, anchors = _anchors(_fees(_case(unit="inverse")))
+282 +     assert answer.approval is not None
+283 +     data = context.to_bytes()
+284 +     baseline = opening_cash_requirement_from_context(data, **anchors)
+285 +     hostile = Context(prec=2, Emin=-2, Emax=2)
+286 +     for signal in hostile.traps:
+287 +         hostile.traps[signal] = True
+288 +     with localcontext(hostile):
+289 +         actual = opening_cash_requirement_from_context(data, **anchors)
+290 +     assert actual == baseline
+291 +
+292 +
+293 + @pytest.mark.parametrize(
+294 +     "anchor", ["expected_context_hash", "expected_release_sha256", "expected_record_bytes"]
+295 + )
+296 + def test_each_external_anchor_is_mandatory_and_not_replaced_by_context(anchor: str) -> None:
+297 +     context, _, anchors = _anchors(_fees(_case()))
+298 +     wrong = dict(anchors)
+299 +     wrong[anchor] = b"{}" if anchor == "expected_record_bytes" else "b" * 64
+300 +     with pytest.raises(ValueError, match=r"reference|validation"):
+301 +         opening_cash_requirement_from_context(context.to_bytes(), **wrong)
+302 +     del anchors[anchor]
+303 +     with pytest.raises(TypeError):
+304 +         opening_cash_requirement_from_context(context.to_bytes(), **anchors)
+305 +
+306 +
+307 + @pytest.mark.parametrize(
+308 +     "field",
+309 +     [
+310 +         "e_usd",
+311 +         "v_usd",
+312 +         "native_amount",
+313 +         "collateral_usd_price",
+314 +         "financial_projection",
+315 +         "reservation_spec",
+316 +         "paying_pool",
+317 +     ],
+318 + )
+319 + def test_requirement_rejects_tampered_derived_values_and_nested_identity(field: str) -> None:
+320 +     requirement, _ = _produce(_fees(_case()))
+321 +     changed: Any
+322 +     if field in {"e_usd", "v_usd"}:
+323 +         changed = Fraction(0)
+324 +     elif field in {"native_amount", "collateral_usd_price"}:
+325 +         changed = D(1)
+326 +     elif field == "financial_projection":
+327 +         changed = b"{}"
+328 +     elif field == "reservation_spec":
+329 +         spec = requirement.reservation_spec
+330 +         changed = replace(spec, original=spec.original.model_copy(update={"margin": D(1)}))
+331 +     else:
+332 +         changed = replace(requirement.paying_pool, asset="BTC")
+333 +     with pytest.raises(ValueError, match="stored originals"):
+334 +         replace(requirement, **{field: changed})
+335 +     with pytest.raises(FrozenInstanceError):
+336 +         requirement.native_amount = D(0)  # type: ignore[misc]
+337 +
+338 +
+339 + @pytest.mark.parametrize(
+340 +     "field", ["e_usd", "v_usd", "native_amount", "context_bytes", "expected_context_hash"]
+341 + )
+342 + def test_strict_value_types_are_not_coerced(field: str) -> None:
+343 +     requirement, _ = _produce(_fees(_case()))
+344 +     invalid: Any = True
+345 +     with pytest.raises(ValueError, match=r"exact|canonical"):
+346 +         replace(requirement, **{field: invalid})
+347 +
+348 +
+349 + def test_dry_or_unbound_entry_cannot_produce_cash_requirement() -> None:
+350 +     case = _fees(_case())
+351 +     for policy in (replace(case[5], dry_run=True), replace(case[5], reservation_id=None)):
+352 +         context, answer, anchors = _anchors((*case[:5], policy))
+353 +         if policy.dry_run:
+354 +             assert answer.verdict.dry_run
+355 +             assert answer.approval is None
+356 +         else:
+357 +             assert answer.approval is not None
+358 +             assert answer.approval.reservation_id is None
+359 +         with pytest.raises(ValueError, match=r"admitted ENTRY|fixed reservation ID"):
+360 +             opening_cash_requirement_from_context(context.to_bytes(), **anchors)
+361 +
+362 +
+363 + def test_paying_pool_rejects_enum_strings_instead_of_coercing_them() -> None:
+364 +     requirement, _ = _produce(_fees(_case()))
+365 +     values = requirement.paying_pool
+366 +     with pytest.raises(ValueError, match="exact paying-pool"):
+367 +         PayingPool(values.book, values.venue.value, values.segment, values.asset)  # type: ignore[arg-type]
+368 +
+369 +
+370 + @pytest.mark.parametrize("construction", ["direct", "replace"])
+371 + def test_checked_dto_detaches_caller_fraction_and_nested_spec(construction: str) -> None:
+372 +     original, _ = _produce(_fees(_case()))
+373 +     caller_fraction = Fraction(original.e_usd.numerator, original.e_usd.denominator)
+374 +     caller_spec = ReservationSpec(
+375 +         original.reservation_spec.original.model_copy(), original.reservation_spec.scope
+376 +     )
+377 +     values: dict[str, Any] = {
+378 +         field.name: getattr(original, field.name) for field in fields(original)
+379 +     }
+380 +     values.update(e_usd=caller_fraction, reservation_spec=caller_spec)
+381 +     checked = (
+382 +         OpeningCashRequirement(**values)
+383 +         if construction == "direct"
+384 +         else replace(original, e_usd=caller_fraction, reservation_spec=caller_spec)
+385 +     )
+386 +     expected_e, expected_margin = original.e_usd, original.reservation_spec.original.margin
+387 +     object.__setattr__(caller_fraction, "_numerator", 0)
+388 +     object.__setattr__(caller_spec.original, "margin", D(1))
+389 +     assert caller_fraction == 0
+390 +     assert caller_spec.original.margin == D(1)
+391 +     assert checked.e_usd == expected_e
+392 +     assert checked.reservation_spec.original.margin == expected_margin
+393 +     assert original.e_usd == expected_e
+394 +     assert original.reservation_spec.original.margin == expected_margin
+395 +     assert checked.reservation_spec is not caller_spec
+396 +     assert checked.reservation_spec.original is not caller_spec.original
+    |
+
+1 file would be reformatted, 1 file already formatted
+
+STDERR

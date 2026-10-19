@@ -1,0 +1,93 @@
+{
+  "schema": "h1-two-public-docker-request-secret-assignment-cause-and-preservation-v1",
+  "utc": "2026-10-19T17:52:40.620445+00:00",
+  "pinnedState": "12625015fafad5daef7c92ae957d12332a394796",
+  "scope": "Only2explicit immutable requests, read-onlyscanner-source classification and authorized exact-byte archival. No tokenvalues emitted, originalrequest/helper/secretfilter edits, sync/fetch ortests.",
+  "producer": {
+    "path": ".cache/p4-impl/R11/resume-20261019/check_reservations.py",
+    "sha256": "5bce2e9d2700953a1a90214533f427ebf2a70fc330eac26f54af630e7a0d31b6",
+    "uuid_creation_line": 209,
+    "request_metadata_line": 137
+  },
+  "scanner": {
+    "path": "scripts/sync_state.py",
+    "sha256": "457b1cec51bad37d8a570666af877e48ef4a6ff9f8e12c1b5cc06d6096e94c79",
+    "assignment_pattern_definition_lines": [
+      299,
+      311
+    ],
+    "cache_candidate_uses_assignments_true": true,
+    "zip_excluded": true,
+    "json_suffix_allowed": true,
+    "archive_known_noncredential_only": true
+  },
+  "objects": [
+    {
+      "original_path": ".cache/p4-impl/R11/resume-20261019/h1-linux-2b16ed89ec3843b4871d3d68f8229818/request.json",
+      "original_sha256": "30df4edacd6f42e5239eefde63914da87a5e3b67895b6dee3fbbab9ef6f3c144",
+      "field_names": [
+        "command",
+        "image",
+        "scope",
+        "token"
+      ],
+      "owner_metadata_format_uuid32": true,
+      "owner_metadata_matches_docker_label_and_name": true,
+      "embedded_child_exact_accepted_helper": true,
+      "environment_names": [
+        "HYPOTHESIS_PROFILE",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONUTF8",
+        "TZ",
+        "LANG"
+      ],
+      "authentication_options_absent": true,
+      "only_last_argument_values_are_three_source_sha256s": true,
+      "high_precision_secret_pattern_hits": 0,
+      "assigned_pattern_hits": 1,
+      "matched_metadata_field_name": "token",
+      "matched_value_emitted": false,
+      "cause": "Actual sync_state ASSIGNED_SECRET_PATTERNS first regex matches only the public Dockerownership nonce field. _take uses content_reason(data, assignments=True). This explains the2request falsepositives; no filter change."
+    },
+    {
+      "original_path": ".cache/p4-impl/R11/resume-20261019/h1-linux-a45212e821a2441f8ac1c5a47a987f95/request.json",
+      "original_sha256": "d294eeccfd99e6155d8a767585f5b9fbb428244bdcbfa1166013fab953587fc0",
+      "field_names": [
+        "command",
+        "image",
+        "scope",
+        "token"
+      ],
+      "owner_metadata_format_uuid32": true,
+      "owner_metadata_matches_docker_label_and_name": true,
+      "embedded_child_exact_accepted_helper": true,
+      "environment_names": [
+        "HYPOTHESIS_PROFILE",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONUTF8",
+        "TZ",
+        "LANG"
+      ],
+      "authentication_options_absent": true,
+      "only_last_argument_values_are_three_source_sha256s": true,
+      "high_precision_secret_pattern_hits": 0,
+      "assigned_pattern_hits": 1,
+      "matched_metadata_field_name": "token",
+      "matched_value_emitted": false,
+      "cause": "Actual sync_state ASSIGNED_SECRET_PATTERNS first regex matches only the public Dockerownership nonce field. _take uses content_reason(data, assignments=True). This explains the2request falsepositives; no filter change."
+    }
+  ],
+  "archive": {
+    "path": ".cache/p4-impl/R11/resume-20261019/h1-history/public-docker-requests-archive.json",
+    "bytes": 16539,
+    "sha256": "c92a3f1baf60c1c962eab0df231dab05758773f5af25ea2777e2395c20269c4a",
+    "encoding": "transparent JSON with exact rawbytes hex and originalpath/length/SHA manifest",
+    "complete_roundtrip_equal_both_originals": true,
+    "originals_before_after_unchanged": true,
+    "archive_content_scanner_hits": 0
+  },
+  "previous_diagnosis_sha256": "4e934840b5e51ebc5395f6a1a3a266663672517c3b4ffc7e01e9002770451cce",
+  "helper_and_filter_unchanged": true
+}

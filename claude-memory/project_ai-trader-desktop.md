@@ -10,29 +10,29 @@ metadata:
 
 ## Latest verified state: sequential R9 continuation, 2026-10-19
 
-- User resumed full build through session usage, publishing all checkpoints. Same
-  win-naji/main/Codex session; no new checkout/lane/provider memory. R9.patch audited
-  and recovered in place. Contracts checkpoint 96e808ee explicitly pushed: signed
-  funding, guard maintenance, provenance, nullable reductions, legacy R2 hashes and
-  regenerated export. 1200 focused native cases covered, including 29 new; lint/types
-  pass. Native test_inputs socketpair hang was stopped, NOT accepted as GREEN.
-- Fence/management-contract checkpoint: 156 native passes for ceilings/protection/
-  R9 contracts/wire parity; ruff/mypy pass on all five affected source/test files.
-  Pure GR-1 and explicit virtual-account paper facts, no live-account data copying;
-  management approvals are separate sealed payloads with held qty/leverage/margin,
-  and new verdict policy_hash preserves old hashes when absent.
-- Entry/verifier integration still active: previous 26 root rule/property passes;
-  new G7 tier validation exposed fixture m_eff .005 below actual MMR .010; corrected
-  to .010 and direct basic entry now passes independent verification again. Broader
-  rerun pending. Review fixes exact tiny funding, actual ADD wallet, A9 inverse hedge
-  delta and post-order guard tier coverage; independent regression coverage pending.
-  Widening management applies full Kelly/brake/authority chain to allowed budget,
-  rejects whole held quantity if over, never clips or manufactures an entry.
-- R9 full Docker/mutations NOT complete. SI1 coin golden/virtual x_pos settlement
-  producer debt remains explicit. R8 accepted evidence reused, no fence weakened.
-  Router deployment deferred until user says home/connected; manifest auto_deploy
-  false prevents background deploy while ordinary GitHub code/cache/memory sync
-  continues. Read latest HANDOFF for current file ownership and exact next step.
+- Same win-naji/main/Codex session and existing shared memory; user wants full
+  sequential build through usage with GitHub checkpoints. R8 native Docker GREEN
+  reused. R9.patch reviewed/recovered in place. 96e808ee contracts/config and
+  702bc008 GR-1 fences/management contracts explicitly pushed. Memory files and
+  router manifest compared byte-for-byte with origin/sync-state: match.
+- Current integrated native snapshot: 233 passed, .cache/p4-impl/R9/focused-final.xml;
+  ruff/mypy PASS on 13 relevant files. Includes independent Fraction P1/P2/P4,
+  injected double-sizing INDEP01, management whole-position budget/no entry payload,
+  27 inverse/ordinary/A9/G7/actual-wallet ADD family cases and raw stop preservation.
+  Policy hash binds complete explicit inputs; TradFi open_move is explicit/required.
+  Native architecture:291 pass,1 Windows pywin32 lock-closure failure; no claim of
+  full native acceptance. HYG-1 __all__ AugAssign fixed, scanner not relaxed.
+- Final verifier audit still completing guard leverage map, current authority expiry,
+  funding count and payload spec identity. Q24 reserved K must be G9 account-only,
+  never folded into G6 trade risk or G10 fast budget; explicit SI4.5/GR1 requirement.
+  No R9 full Docker/mutation acceptance yet; NOT DONE. Freeze/commit integrated
+  source, run original R9 gate + pinned mutants and fix findings before R10.
+- SI1 coin golden and virtual x_pos settlement producer debt remains explicit.
+  Native test_inputs Windows socketpair hang was stopped, not accepted. Do not
+  repeat accepted R8 evidence or change ledger/scanners/product limits to pass.
+  Router deferred until user says home/connected; manifest auto_deploy=false stops
+  background deploy while GitHub source/cache/SAME-memory synchronization continues.
+  Read latest HANDOFF for exact current ownership and next step.
 ## Previous verified receipt: laptop Docker completion, 2026-10-19
 
 - User resumed pending Docker work in the SAME original CRYPTO/main, Codex desktop

@@ -4,15 +4,17 @@
 
 LATEST 2026-10-19 (ACTIVE sequential R9 continuation): same original win-naji
 checkout/main/session and shared memory. R8 Docker GREEN accepted, not repeated.
-R9 contracts checkpoint 96e808ee pushed (1200 native cases, including 29 new).
-Next fence/management-contract checkpoint: 156 native passes, ruff/mypy PASS;
-explicit virtual guard facts, GR-1 fences, separate sealed protection payload,
-policy hash with legacy compatibility. Entry/verifier integration remains active.
-Prior 26 rule/property passes precede stricter G7 tier validation: fixture corrected
-from m_eff .005 to actual tier .010; current direct basic entry APPROVED again.
-Family, management and mutation/full Docker R9 acceptance still pending; NOT DONE.
-Router auto_deploy=false until user explicitly says home/connected. Continue all
-code/cache/THIS SAME memory GitHub sync. Exact next step/ownership in HANDOFF.
+R9 checkpoints 96e808ee and 702bc008 explicitly pushed; THIS SAME memory and router
+manifest were compared byte-for-byte with origin/sync-state and match. Router
+manifest auto_deploy=false until user explicitly says home/connected.
+Integrated entry/management/verifier/family native snapshot: 233 passed, focused-final.xml;
+ruff/mypy PASS on 13 relevant files. Independent Fraction P1/P2/P4 and INDEP01,
+27 family cases, raw declared versus tighter attached stops covered. This precedes
+final verifier audit fixes (guard map, current authority time, funding count, payload
+identity) and Q24 reservation K placement fix. Architecture native run291 pass/1
+Windows pywin32 lock-closure failure; Docker result still required. Full R9 gate and
+pinned mutation acceptance PENDING; do not mark R9 done. Exact next/ownership in HANDOFF.
+Continue code/cache/THIS memory GitHub sync; no production/trading activation.
 
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
 index and linked notes, never a separate provider memory.

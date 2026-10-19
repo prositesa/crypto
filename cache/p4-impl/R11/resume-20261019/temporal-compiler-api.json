@@ -1,0 +1,184 @@
+{
+  "schema": "r11-exact-partial-temporal-compiler-proposal-v1",
+  "status": "CACHE_ONLY_NOT_ADOPTED_NO_CODE_OR_EXECUTION_AUTHORITY",
+  "root_direction": "V2 lacks StageA originals; no restricted profile can silently become a usable publication certificate. Cash integration remains current priority; root has not chosen next code slice",
+  "source_pins": {
+    ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json": {
+      "sha256": "86abbb555c965f6891226795bdb165f9c1ef45644fbe0affcdb75dcae102d61f",
+      "bytes": 55347
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "9625d48dbfa3a4e6a74663356cabaf5b8654ce3763fe9958ecdb326c84ba826e",
+      "bytes": 27834
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+      "bytes": 38338
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+      "bytes": 96784
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
+    },
+    "src/trader_domain/risk_stats.py": {
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+      "bytes": 60624
+    },
+    "src/trader_domain/candles.py": {
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "bytes": 46179
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "tests/unit/risk/engine_support.py": {
+      "sha256": "7ec74c2d41043a2b087283c1bd57c86dec88bce07d8d2914bbdadf10fc2b2ef7",
+      "bytes": 9232
+    },
+    "tests/unit/risk/input_support.py": {
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "bytes": 19471
+    }
+  },
+  "first_proposed_files": [
+    "src/trader_domain/risk_time_window.py",
+    "tests/unit/risk/test_time_window.py"
+  ],
+  "unchanged": [
+    "all existingV1/V2/check-record bytes and schemas",
+    "source clocks/ports/current producer ownership",
+    "now/timestamps/policies/economic thresholds/defaults",
+    "current cash/memory owned claims"
+  ],
+  "first_output": {
+    "type": "StageBTimeWindow",
+    "coverage_literal": "STAGE_B_STORED_DERIVED_ONLY",
+    "fields": [
+      "context_bytes+three existing independent references",
+      "originalT0/originalTTL",
+      "UtcInterval(first_ns,until_ns)",
+      "finite TemporalOperand witnesses from actual context",
+      "detached ClockOffsetSnapshot+exact selected original sample/evaluation bracket witness"
+    ],
+    "prohibited_claim": "No ENTRY/APPROVED/publication permission flag, no full StageA freshness, no actual source generation/authenticity"
+  },
+  "proposed_api": {
+    "compile": "compile_stage_b_window(context_bytes:bytes,*,expected_context_hash:str,expected_release_sha256:str,expected_record_bytes:bytes,clock_snapshot:ClockOffsetSnapshot,evaluation_reading:ClockBracket)->StageBTimeWindow|UnsupportedTemporalPath",
+    "check": "check_stage_b_window(window:StageBTimeWindow,*,current_clock_snapshot:ClockOffsetSnapshot,publication_reading:ClockBracket)->StageBTimeObservation|UnsupportedTemporalPath",
+    "ClockBracket": "required exact non-bool integer mono_before_ns,host_utc_ns,mono_after_ns; supplied values only, no host/provider reads",
+    "UnsupportedTemporalPath": "explicit named unsupported component/path; invalid original V2/anchors retain existing validation failure. No missing-fact defaults or pretend complete certificate",
+    "ownership": "Pure returned object/equal snapshot/hash is not owner authority. Actual future owner must independently retain/revalidate graph and private source-root association; pure equality cannot detect governing ABA",
+    "lock_limit": "Compiler, V2 replay and all heavy graph work outside lock. No eventual small-lock performance or final evidence implementation is inferred"
+  },
+  "candidate_profile_NOT_ADOPTED": {
+    "yes": [
+      "actual externally referenced non-dry approved manual PAPER ENTER_LONG/ENTER_SHORT",
+      "one Binance USD_M BASE crypto perpetual/instrument/market/fee/mapping",
+      "one stableUSDT pool/account; venueBinance scope",
+      "empty positions/working/reservations/outcomes; no state/lifecycle prelude",
+      "one admissible brackettable, real freshness or syntheticPaper static",
+      "existing clockstateOK as a supported-profile restriction only"
+    ],
+    "unsupported": [
+      "LIVE/AI/ADD/protection/prior",
+      "held/pending/collateral/otherpool/othervenue",
+      "multiple bracket candidate selection",
+      "impact present/integrity enabled",
+      "sessions/delivery/authority horizon",
+      "state observation/day/resume/Kelly/expiry operations",
+      "complete StageA proof without additive original association"
+    ],
+    "warning": "Only a proposed finite testable partial profile. Root has not adopted it as next implementation, and unsupported paths must never fall back to publication/admission"
+  },
+  "actual_operands_in_profile": [
+    "global+venue operating age",
+    "candidate/scope account age",
+    "mapping.as_of_ms*1000000 instrument age",
+    "spec age",
+    "fee age",
+    "mark age",
+    "UNCONDITIONAL Binance pool last/asof age",
+    "one real bracket age OR syntheticPaper noage",
+    "original Phase3 global+symbol quality judgment age",
+    "volume age",
+    "top age",
+    "depth raw maxage AND separate book maxage",
+    "guard age",
+    "same-key leverage bound age",
+    "funding maxguard AND independent raw maxprice age",
+    "original intent age",
+    "listing cooldown lower",
+    "non-None guard-rest lower",
+    "fixed original approval/verdict expiry strict upper"
+  ],
+  "algebra": {
+    "required_true_age": "0<=T-a<=A -> [a,a+A+1), both ends integerns",
+    "lower": "T>=b ->[b,infinity)",
+    "strict_upper": "T<valid_until ->(-infinity,valid_until)",
+    "component": "intersect actual consumed component containingT0. First profile excludes optional false/union paths; they are unsupported, not ignored",
+    "late": "corrected publication point lies in component and>=originalT0; contextnow/TTL/quality judgment times never rewritten",
+    "not_equality": "No claim full answer/hash/newTTL identical if counterfactually reevaluated at a differentnow"
+  },
+  "clock_exact_bracket_proposal": {
+    "notation": "U observedhostUTC;B=U-anchorUTC;a=m-anchorMono;W=currentallowance;Q=1000000;p=currentdrift;A=currentmaxage",
+    "exact_constraints": [
+      "0<=a<=A",
+      "(Q+p)*a>=Q*(B-W)",
+      "(Q-p)*a<=Q*(B+W)"
+    ],
+    "inversion": "lower=max(0,ceilDiv(Q*(B-W),Q+p));upper=A. Ifp<Q upper=min(A,floorDiv(Q*(B+W),Q-p));ifp==Q requireB+W>=0;ifp>Q lower=max(lower,ceilDiv(Q*(B+W),Q-p)). Empty iflower>upper. Mono interval=[anchorMono+lower,anchorMono+upper+1)",
+    "proof": "Integer |B-a|<=W+floor(ap/Q) iff both linear inequalities; no drift cap is assumed. Proposed analytic identity, not executed evidence",
+    "selection": "public snapshot.project(U,m_before) defines actual selected sample/ranking/health. Its exact usable interval covers wholeclosed bracket, every better-ranked interval is disjoint; preserve stable original tie order. This rejects interior-only better selection hidden at endpoints",
+    "health": "For fixed selected sample, uncertainty is monotone. Existing endpoint state/reasons support plus exact selection continuity proves supported health branch (first profileOK only). No endpoint-only selection proof. If a later real consumer uses usablecounts, every sample membership must cover orbe disjoint; equal endpointcounts alone insufficient",
+    "mapping": "Use current observedhostUTC+selectedoffset; never anchored-monotonic replacement. U is a single observed value with unknown actualmono within bracket, not a claim wallUTC stayedconstant through elapsedtime",
+    "micro_prerequisite": "Root may instead first claim only exact interval algebra/bracket proof as reusable prerequisite. No code slice is chosen by this cache document"
+  },
+  "StageA_gap_and_required_addition": {
+    "actual_refs": [
+      "risk_replay.py:_Payload/_Derived/_PayloadV2",
+      "risk_evaluate.py:derive_inputs",
+      "risk_stats.py:CoinSeries/BarClock"
+    ],
+    "gap": "V2 persists only quantized DerivedInputs, not actual raw CoinSeries/decisionbars/BarClock. MarketFacts.series metadata does not prove derivation lineage",
+    "owner_held_addition": [
+      "exact tuple[CoinSeries,...] including orderedH1/D1 Candle tuples and completeness",
+      "actual decision-bar mapping and decisiontimeframe",
+      "actual BarClock and RiskMethod",
+      "actual derivation-to-complete-stored-Derived association outside unchangedV2"
+    ],
+    "check": "Detach nested original models/maps. Run public derive_inputs over exact original args outside lock and compare full returnedDerived to storedDerived, not justsigma/hash. Caller matchinghash is not producer/authenticity",
+    "future_bridge": "Root approved future X=correctedT//1000000 andu=(nonnegative actualuncertainty_ns+999999)//1000000. Actual producer bridge remains unimplemented",
+    "joint_constraints": "For each actually used fresh-last frameO,L:O+L-1<=X-u<O+2L-1; shape-only closure haslowerbound only. Variableuncertainty requires jointUTC/mono condition, not flat TTL",
+    "publication": "Future owner/source-rootCAS, trusted paired read, actual entryclock mapping, original stats association, actual prelude operations and bounded immutable final-evidence binding remain required before completecertificate"
+  },
+  "first_genuine_tests_NOT_RUN": [
+    "Actual approved/independently verified referencedV2; originalcontext/recordbytes unchanged aftercompile/check",
+    "Each actual age independently binding: end-1inside/endoutside, futureloweredge, mappingms, separatedepth/funding bounds, unconditionalBinancelast, listing/rest equality andstrictoriginalTTL",
+    "Explicitunsupported graph/profile branches; noAGEonly output can grantfullStageA/ENTRY",
+    "Exact clock interval vs independent integer/Fraction oracles: age/skew equality+1,negativeage,p=0/Q/>Q,tieorder",
+    "Better sample usable onlyinside bracket while endpoints chooseoldsample mustrefuse; NO_TRADE maystill sign never entrypermission",
+    "Changed clock originals/selectedsource andcorrected regression reject; equalvalues afterexternalABA cannot beauthenticallydetected bypurefunction andmust remain ownerintegrationdebt",
+    "Identicalquantizedderivedmetadatawithout originalbars/actualclock association cannotyieldcomplete certificate"
+  ],
+  "limits": "No generic expressionDSL/framework, new threshold/default budget, temporal source authority, state-prelude invocation, publicschema rewrite, runtime admission or phaseacceptance",
+  "validation": {
+    "source_reads_only": true,
+    "product_calls": 0,
+    "tests": 0,
+    "tracked_edits": 0,
+    "git_sync_router": 0
+  },
+  "markdown_sha256": "2c67fd393c8df503f03795775a1f7bcf894c16ebc0805b848d722c8fa5b93012"
+}

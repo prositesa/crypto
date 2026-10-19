@@ -28,7 +28,7 @@
     "CoinSeries": "risk_stats.py:331-365: coin,key(segment+symbol),family,underlying,bars_1h,bars_1d,completeness_1h. Keep actual None completeness; D1 has no separate completeness field in this current API, so do not invent one. Reject duplicate coin or instrument keys before keyed normalization; current correlation/fhs requires one series per coin.",
     "Candle": "candles.py:314-385: symbol,timeframe,kind,source,open_time_ms,close_time_ms,open,high,low,close,volume,quote_volume,trades,taker_buy_volume,taker_buy_quote_volume,closed. All values and actual chronological tuple order retained. Never sort/merge/backfill/drop a bad/forming/mark bar to manufacture success.",
     "SeriesCompleteness": "risk_inputs.py:1251-1284: symbol,timeframe,bar_count,first_open_ms,last_open_ms,gap_count,incomplete,as_of_utc_ns; preserve literal nullable fields and actual record. Validate public model and current CoinSeries identity, not fake complete=True. Full-store versus window coverage/source owner coupling must be explicit; no new unaudited length equality assumption.",
-    "decision_bars": "Retain the complete actual supplied key mapping, including explicit empty tuple versus missing key and unused entries; derive_inputs currently uses get(key,()). Do not fill missing keys by hand or omit originals because that yields the same ATR. Key order is semantic; each bar tuple order is chronological and never canonical-sorted.",
+    "decision_bars": "Retain the complete actual supplied key mapping, including explicit empty tuple versus missing key and unused entries; derive_inputs currently uses get(key,()). Retain actual mapping iteration order without claiming it changes statistics. Each bar tuple retains its supplied order and is never sorted/repaired. NEW association strictness must explicitly require every mapped Candle.symbol == its mapping InstrumentKey.symbol and each mapped Candle.timeframe is the actual supplied decision Timeframe, including otherwise unconsumed entries. Public wilder_atr has no expected key argument and only compares consecutive bar symbols: a uniformly wrong-symbol sequence is not already rejected on identity by that kernel.",
     "clock_timeframe_method": "Retain actual separate decision Timeframe, two BarClock integers and FULL RiskMethod including all registry fields. stats_timeframe H1 is distinct from decision timeframe. Use existing typed method validation/half-life derivation; never serialize a replacement EWMA float or silently substitute method from context."
   },
   "producer_steps": [
@@ -36,20 +36,14 @@
     "Load DecisionContextV2.from_bytes with independent expectedH2 and replay with ALL3 actual external anchors (including canonical final recordbytes). This remains pure StageB validation and does not prove source authenticity. Retain originals/context bytes unchanged on refusal or mismatch.",
     "Restore complete expected=context.payload.decision.derived.restore() and stored_policy_method=context.payload.decision.policy.method.restore(). These restore methods exist today; no import of private _Derived/_Method classes or duplicated wire serializer.",
     "Require owned method == stored_policy_method == expected.cvar_model.method in ALL validated fields, including inactive parameters and validated half-life-derived EWMA factor. Do not recompute with context method while ignoring the supplied actual original method.",
+    "Bind actual timeframe by parsing the validated context.payload.decision.intent.timeframe using the existing Timeframe contract and require exact enum equality. If intent.timeframe is None or unrepresentable, this entry-prerequisite association is unsupported/error, never invent a timeframe. Require actual BarClock.exchange_now_ms == context.payload.decision.inputs.now_utc_ns // NS_PER_MS. These are input-association checks, not actual-clock or source authority. Explicitly bind every mapped decision Candle symbol/timeframe to its key and the actual decision timeframe before derivation.",
     "Call actual public derive_inputs(owned.series, decision_bars=owned complete mapping, timeframe=owned timeframe, clock=owned BarClock, method=owned method), once, outside any publication lock. No statistics replacement/manual ScenarioSet or expected-value fixture masquerading as a producer.",
-    "Compare COMPLETE trusted-kernel DerivedInputs to COMPLETE freshly restored stored DerivedInputs, using all exact typed dataclass/model fields and semantic mappings. Instrument rows are already key-sorted by derive/restore. Check full method explicitly as above. Neither derived_hash nor scenario hash alone is enough. Do not hash generic DerivedInputs via plain_object (dataclasses and computed method float are not the canonical generic encoder API).",
+    "Compare COMPLETE trusted-kernel DerivedInputs to COMPLETE freshly restored stored DerivedInputs using all validated typed fields and semantic mappings; Decimal values compare numerically, consistent with existing canonical encoding (0E-8 is numerically zero), never as_tuple/exponent-representation equality. Instrument rows are already key-sorted by derive/restore. Explicitly compare the full method. Neither derived_hash nor scenario hash alone is enough. Do not hash generic DerivedInputs through plain_object, whose API does not encode these dataclasses/computed method float.",
     "Return retained original capture only after full match. Existing StatsError/STATS_UNAVAILABLE/CALC_FAILURE propagates as unavailable mathematics; malformed graph or complete mismatch raises validation error, never a fake GateAnswer, repaired context or new economic reason. Unavailable producer cannot establish this association."
   ],
   "full_comparison_necessity": {
     "actual_omissions": "DerivedInputs.derived_hash at risk_evaluate.py:195-225 omits VolEstimate.coin/floored/readings and AtrEstimate.bars, although complete _Derived codec at risk_replay.py:271-425 stores those. Full Cvar scenarios (coins/days/moves/sigmas/short_history), matrix (coins/groups/allpairs), instrument metadata, stress moves and full method must agree.",
     "same_numeric_result": "A method parameter inactive for these bars can change while numeric statistics match; original supplied method must match both stored policy.method and full stored derived method, not merely the output numbers. A change to unconsumed Candle volume/source may legitimately leave derived equal: retain those exact originals but do not pretend result equality authenticates them."
-  },
-  "clock_bridge_PENDING_ROOT_DECISION": {
-    "given": "Fixed observed U plus stable selected sample gives correctedT=U+offset, constant over the supplied monotonic bracket. The actual UTC read occurred at an unknown monotonic location inside [M0,M1]; uncertainty is only bounded by monotone [u0,u1].",
-    "do_not_claim": "M0 uncertainty is not the exact uncertainty at the UTC observation. Signing usability is not entry health. Pure bracket values are not proof trusted reads occurred.",
-    "recommended_future_capture_rule": "Owner must either have actually consumed BarClock(floor((U+offset)/NS_PER_MS),ceil(u1/NS_PER_MS)) using the conservative upper uncertainty from the start, or prove the actual consumed uncertainty ceiling is identical at both bracket ends and equals the retained BarClock. Root decision required before implementation of this bridge.",
-    "existing_originals": "Do not rewrite retained BarClock or unchanged v2 now after derivation. If actual capture used a weaker u0 ceiling while upper ceiling differs, association to this bracket is unsupported; recollect/rederive honestly through future owner path. Actual original owner capture, not a caller timestamp/hash, must be compared.",
-    "capture_vs_publication": "Initial StageA clock/time association and later publication observation are distinct. Do not replace original context now with final publication now. Complete temporal compiler must prove consumed bar/window/branch validity at final owner publication separately."
   },
   "minimal_consumer_association_required_next": {
     "owner": "Actual candle/series producer and proposed governing source owner must retain this capture alongside its real generation and actual context/record association, and publish producer changes under the same source/repository boundary. Caller-supplied generation/sequence/hash or mathematically valid capture is not authority.",
@@ -62,14 +56,38 @@
     "All three external anchors wrong/missing; malformed original graphs, missing method fields and ignored extras; preserve exact original None/empty/missing mapping semantics.",
     "Stored Vol.floored/readings or ATR.bars altered in a valid baseline context while derived_hash remains same: full association must reject (use genuine recomputation/sealed baseline, never a forged expected approval).",
     "Full actual method differs only in inactive parameter versus context policy or stored derived method: reject even if numeric outputs coincide.",
-    "Chronological reorder/gap/forming/wrong-kind/wrong-symbol or timeframe keeps current public kernel refusal; never sort/repair into positive.",
+    "Wrong decision mapping key versus uniformly wrong-symbol Candle sequence, wrong actual decision timeframe, supplied timeframe not context intent timeframe, intent timeframe None, and earlier-within-bar BarClock now while statistics match must reject by explicit association checks. Preserve missing versus explicit empty and unused mapping entries. Welltyped forming/mark/gap original data must retain actual flags/order and reach existing derive/full-comparison behavior, including legitimate negative-quality results; do not add blanket quality rejection or repair for success.",
     "Mutate caller Candle, completeness, mapping, method and returned capture graph; other owned graphs remain unchanged. Retain unconsumed metadata even when derived output is equal.",
-    "Zero hidden clock/store/network/registry reads; future clock bridge tests require actual conservative u1 or identical ceiling and reject u0-as-exact relabel."
+    "Zero hidden clock/store/network/registry reads. Numerically equal typed Decimals with different exponent/signed-zero representation must not cause false mismatch. Future owner bridge controls require ACTUALLY consumed conservative u1 ceiling from the start; no u0-as-exact or constant-ceiling fallback authority."
   ],
   "ownership_next_IF_ROOT_ADOPTS": {
     "proposed_source": "One author NEW src/trader/risk/stage_a.py only",
     "proposed_tests": "Separate author NEW tests/unit/risk/test_stage_a.py only",
     "unchanged": "No changes to risk_replay.py/wire/constants/old capture/frombytes/replay, financial limits, stats kernels, method constants, old diagrams or accepted tests by this proposal.",
     "claim": "No tracked ownership is claimed here; root must settle exact API then claim/sync before implementation."
+  },
+  "clock_bridge_ROOT_DECISION_FUTURE_OWNER_NOT_IMPLEMENTED": {
+    "given": "Fixed observed U plus stable selected sample gives correctedT=U+offset, constant over the supplied monotonic bracket. The actual UTC read occurred at an unknown monotonic location inside [M0,M1]; uncertainty is only bounded by monotone [u0,u1].",
+    "do_not_claim": "M0 uncertainty is not the exact uncertainty at the UTC observation. Signing usability is not entry health. Pure bracket values are not proof trusted reads occurred.",
+    "existing_originals": "Do not rewrite retained BarClock or unchanged v2 now after derivation. If actual capture used a weaker u0 ceiling while upper ceiling differs, association to this bracket is unsupported; recollect/rederive honestly through future owner path. Actual original owner capture, not a caller timestamp/hash, must be compared.",
+    "capture_vs_publication": "Initial StageA clock/time association and later publication observation are distinct. Do not replace original context now with final publication now. Complete temporal compiler must prove consumed bar/window/branch validity at final owner publication separately.",
+    "root_decision": "Future actual owner bridge MUST consume BarClock(floor((U+offset)/NS_PER_MS),ceil(u1/NS_PER_MS)) using conservative upper uncertainty from the start. No default constant-ceiling alternative and no retroactive rewrite. This pure first association retains actual BarClock but does not authenticate supplied bracket/read/owner."
+  },
+  "root_resolution_readback": {
+    "prior_proposal_preserved": {
+      "path": "stage-a-originals-history/proposal-6ce4f2cf/stage-a-originals-api.json",
+      "sha256": "6ce4f2cfe899bd31ab072dcb16d5012c6772d3eb01a93fb8d7c934f30db4f75b"
+    },
+    "adopted_precisions": [
+      "Explicit decision mapping symbol/timeframe binding (not an existing wilder_atr guarantee).",
+      "Actual timeframe equals parsed validated context intent timeframe; None unsupported.",
+      "Actual BarClock.exchange_now_ms equals validated context input UTC floor in milliseconds.",
+      "Complete validated typed comparison uses numeric Decimal equality; no exponent representation-only mismatch.",
+      "Preserve welltyped negative-quality originals; no blanket forming/mark/gap rejection.",
+      "Retain actual mapping iteration order without claiming math dependence.",
+      "Future actual owner consumes upper uncertainty ceiling from start; pure association does not authenticate bracket/clock/source."
+    ],
+    "implementation_authorization": "No tracked ownership or implementation authorized by this cache update.",
+    "no_source_test_or_runtime_calls": true
   }
 }

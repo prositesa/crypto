@@ -1,0 +1,91 @@
+{
+  "status": "CACHE_ONLY_TEST_PLAN_WAIT_NEW_CLAIM_SYNC_AND_FINITE_ADOPTION",
+  "created_utc": "2026-10-19T23:23:32.664636+00:00",
+  "api_sha256": "a97e0dd4dc1679881d02e1b136fce480451330b3f29e7cf13efc4b4c07dd969a",
+  "prospective_paths": [
+    "tests/unit/clock/test_probe_candidates.py",
+    "tests/unit/risk/test_memory_publication_capture.py"
+  ],
+  "path_status": "Names/ownership are pending exact root claim; no product test file created.",
+  "scope": "Noninstall probes plus short-lock actual existing root captures only. No new authoritative owner/ENTRY/compiler/durability/lifecycle proof.",
+  "clock_controls": [
+    {
+      "id": "CP01",
+      "case": "Actual probe arithmetic and old-method parity",
+      "setup": "Equivalent independent scripted Clock and source objects, explicit even/odd RTT and permitted asymmetric wall elapsed, source-call trace. Each new probe returns actual sample; separate legacy measure_once still installs once.",
+      "oracle": "Use literal integer equations of existing clock925-951: midpoint=finishUTC-floor(RTT/2); exchange midpoint=S*MS+floor(resolution/2); offset=exchange-midpoint; uncertainty=ceil((RTT+resolution)/2). Assert every field/anchor and exact four clock reads mono,UTC,source,UTC,mono. Do not call probe helper as expected result.",
+      "state": "Existing snapshot/samples/invalidated state preserved by new method; patch record/invalidate/estimate to bombs only where proving no hidden operation."
+    },
+    {
+      "id": "CP02",
+      "case": "Source error and exact rejected reasons",
+      "setup": "Actual original TimeSourceError object; invalid server bool/zero/negative/noninteger, negative RTT and wall step beyond existing allowance. Fresh estimator for each case.",
+      "oracle": "Original error identity/source count/read-order; actual SampleRejectedError reason SERVER_TIME_INVALID/RTT_NEGATIVE/CLOCK_STEPPED respectively. Preserve original snapshot and invalidated state, no accepted candidate on error.",
+      "state": "No new native-type or numeric policy stricter than existing old helpers."
+    },
+    {
+      "id": "CP03",
+      "case": "Real coroutine suspension without event-loop socket setup",
+      "setup": "AsyncTimeSource async method awaits a tiny explicit Awaitable yielding a unique marker. Manually drive actual probe_once_async coroutine iterator until that marker, then resume; record actual start/source/finish calls.",
+      "oracle": "While genuinely suspended no sample installed. Returned sample equals independent same native arithmetic; exactly one await/source request. Label coroutine/await semantics, not async scheduler/network proof.",
+      "state": "Avoid repeating known Windows Proactor socketpair infrastructure hang merely to exercise pure coroutine semantics."
+    },
+    {
+      "id": "CP04",
+      "case": "Invalidation or unrelated external record during suspended probe",
+      "setup": "Suspend actual async probe, call actual estimator.invalidate or actual record(newer sample), then resume source normally.",
+      "oracle": "Candidate returned but not installed; invalidation remains invalidated/empty, or the actual unrelated newer held sample remains exact. Do not claim estimator unchanged against external writes; prove no rollback/reset/overwrite by new probe.",
+      "state": "A candidate is not source/root ownership or acceptance; no install helper invented."
+    },
+    {
+      "id": "CP05",
+      "case": "Cancellation/error during suspended await",
+      "setup": "Throw the exact precreated CancelledError or source error into suspended actual coroutine; close generator in finally when needed.",
+      "oracle": "Same exception object escapes; no candidate and no new record. Original or externally invalidated state retained. Read trace stops before finish if source never returned.",
+      "state": "No real event loop, sleeps/network or product clock reads needed for this bounded semantic control."
+    }
+  ],
+  "repository_controls": [
+    {
+      "id": "MC01",
+      "case": "All four initial captures use actual existing publication lock",
+      "setup": "Use genuine repo/unit/committed receipt+context fixtures. Instrument acquisition of SAME underlying existing _publication threading.Lock (not a second lock or permissive fake). Main thread holds underlying lock, worker calls read/lookup/load_context/initial commit. An attempt event must show the public path reached that lock; only after release can it finish.",
+      "oracle": "Current old unlocked path fails by never reaching acquire-attempt event. Wrapper delegates real acquisition/release and records actual lock identity. Cleanup releases main lock and joins worker even if assertion fails; bounded events/future timeout only guard test deadlock, not a latency guarantee.",
+      "alternative": "If root prefers zero lock-wrapper replacement, use a delegated _capture_root entry marker while holding original lock and bounded completed event; clearly distinguish scheduling evidence. Root chooses before test implementation."
+    },
+    {
+      "id": "MC02",
+      "case": "Actual capture linearizes to root after lock release",
+      "setup": "Hold actual underlying publication lock, begin blocked public read, publish a genuine already-prepared replacement through a controlled real competing commit boundary after release, or capture controlled root predecessor via actual commit ordering.",
+      "oracle": "Result stamp/state/receipt/context is one actual historical root, never mixed predecessor/head/ledger. Do not fabricate a _Root and count that as genuine admission. A later publication may complete while older detached result copies; that is permitted historical capture."
+    },
+    {
+      "id": "MC03",
+      "case": "All heavy paths run after short capture release",
+      "setup": "Wrap/delegate actual _state/_ledger/_cash_views/_receipt/request comparison/context construction or _prepare operation as appropriate to each path; test actual same lock acquire(blocking=False), release immediately, and perform guarded nested read/lookup.",
+      "oracle": "Lock must be available while heavy real graph/byte operations run. Nested call completes without deadlock. Recursion guard ensures nested delegated copies do not recurse forever. Instrumentation is not a fake successful copy or alternate lock."
+    },
+    {
+      "id": "MC04",
+      "case": "Root changes after capture, before finalCAS",
+      "setup": "Actual first candidate from genuine _case/_unit; gate worker at delegated real heavy preparation after captured base, then actual competing same/cross-book commit changes root, release worker.",
+      "oracle": "Actual existing Stale or exact concurrent original duplicate; no partial records/context/H1/cash publication. Compare full actual root snapshots and request receipt count around real commits, not fabricated refusal."
+    },
+    {
+      "id": "MC05",
+      "case": "Genuine duplicate/minimal reduction and detached result at new seam",
+      "setup": "Use actual existing full context/reservation/cash producer helpers and real approved minimal reduction from existing public evaluate. Do not run old async entry-lease test unnecessarily.",
+      "oracle": "Same original receipt is recovered before new preparation/time; minimal safety result remains accepted without long entry lease, no fake entry dependencies. Mutating outward captured graph cannot alter actual root. Reuse old accepted economic evidence rather than rerun cash catalog."
+    }
+  ],
+  "statics_and_runtime": "After exact claim+API adoption, author may write ONLY assigned new modules, preserve first syntax-valid drafts and actual static outputs. No runtime until full source/test/root/peer freeze. Root executes authorized focused first suites; no repeat of quality271/274 or old clock/cash/StageA catalogues. All preexisting67 clock function bytes/AST proof remains source/root-owned, not a narrow historical65 substitute.",
+  "read_pins": {
+    "src/trader_domain/clock.py": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-api.json": "a97e0dd4dc1679881d02e1b136fce480451330b3f29e7cf13efc4b4c07dd969a"
+  },
+  "product_calls": 0,
+  "tests_run": 0,
+  "tracked_writes": 0
+}

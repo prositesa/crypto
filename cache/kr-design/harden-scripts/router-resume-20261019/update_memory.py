@@ -21,13 +21,18 @@ harness audit fix ee83c797 deployed after focused controls; only OKX run-0002 re
 360k/120.000298s,0.242749core,p991.439135ms PASS. Original RED never relabelled.
 LIVE unflagged Binance43.499ms/Kraken20.541ms fail20ms rule. PLAN REQUIRES Kraken
 BTC+ETH/other11 split before60day clock; scoped PASS does not cancel live failure.
-Split source3files ONLY in router-resume/split-work shadow, under reviewer/tests;
-production still old5processes. Shared legacy gate/own locks, distinct files/summaries,
-one FX owner, scoped gaps and legacy-tail continuity being verified. Separate
-split-replay-work prepares simultaneous2workers/global720k/120s, aggregate6000/s.
-No canonical split replacement yet; auto_deploy=false during unfinished review.
-NEXT finish split tests/review, stage dependent group with last-only bootstrap restart,
-prove unrelated tape.sync-prev older1800s, sync deploy/selftests/hash/runtime/splitreplay,
+Split source3files reviewed CLOSED, frozen99d986e0/10c11650/22ac2325, now STAGED
+canonicalcache with oldbytes preserved in router-resume/pre-split; router stillold5.
+Shared legacygate/ownlocks, distinct files/summaries, oneFXowner, scopedgaps, maxtail
+continuity, majorslegacymaintenance and shutdownexecutorjoin verified. ActualLinux
+starter9/restart11/migration4 PASS;89XV+12functional+8fairness controls PASS.
+Finalcanonical mandatory216run=196PASS/20behaviorskips; baselinepin819951b2 wrapper10PASS;
+simultaneoussplitdd7c89c9 staged,11focused+720frames2proc Linuxsmoke PASS; staged11PASS.
+Windowsloopbacksocketpairhang retainedINFRA, notperformance. auto_deploy=false,
+starterrestarttemporarilynull, finalxv restartsdependentgroup. Tapeunchanged, unrelated
+prevage3471s>1800verified13:23:31UTC. Onlynewsource must precede pinnedharnessafterchecks.
+NEXT finish independentharnessclosure, syncpublish then syncdeploy/selftests/hash/runtime,
+actualarm64 split720k/120s global6000/s and newpacedBN/BY/OK replays, freshlivemeasures,
 restore normal restarts after success. Keep24h/live acceptance and Binance diagnosis open.
 R10 fixture-only checkpoint ed4a33f8 pushed:3testfiles repaired,42+45 focused PASS
 (separate retained receipts), Ruff/format/mypy PASS; prod unchanged, R10 NOT accepted.

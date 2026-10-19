@@ -351,3 +351,24 @@ document's historical Windows heading; preserve the original master-prompt quota
 and existing document filenames/identifiers. Unfinished code is still built/tested in
 the canonical checkout and deployed only after its required checks; do not claim the
 whole unfinished product is already installed on the router.
+
+## 2026-10-19 — Integrate and reconcile the numbered decision-quality improvements
+
+The user supplied the numbered1–180 improvement list and explicitly asked:
+"هال ١٨٠ قرار ونعليمات دخلها بالبرمجه ان ماكانت موجوده سابقا وشوف لو متكززه او في تعارض".
+Continue the SAME project; audit every supplied item against actual code, tests and
+the adopted specification, merge repeated mechanisms and implement missing behavior
+in its owning phase with meaningful acceptance evidence. A plan mention is not an
+implementation, a confidence label is not calibration, and a recorded requirement is
+not a claim of deployed behavior. Preserve each original item number in traceability.
+The supplied numbering skips36 (179 numbered groups);1–9 contain multiple requirements
+and10 gives suggested priorities. Do not invent a missing item or silently drop one.
+
+The normalized requirements, reconciled boundaries and implementation traceability
+are in [decision-quality-requirements-2026-10-19.md](decision-quality-requirements-2026-10-19.md).
+The priorities are after-cost/funding evaluation, execution/slippage, regime detection,
+retrievable mandatory lessons, circuit breakers/resilience, correlation allocation and
+Champion/Challenger promotion. Complete existing in-progress phase gates and repair
+the observed bottleneck first; the request does not waive testing, authorize real-money
+experimentation or replace router-only Linux operation. Examples such as three losses,
+three-to-five repeats or several hours are not chosen numeric production defaults.

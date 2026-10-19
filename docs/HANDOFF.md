@@ -32,6 +32,34 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- CURRENT CHECKPOINT ~15:36UTC, SAME claim: user supplied numbered1–180 improvements
+  and requests actual integration, existing-code audit, deduplication and conflicts.
+  Original skips36:179numbered groups; first1–9 contain multiple obligations,10priority.
+  Preserved normalized request .cache/p4-impl/user-improvements-20261019/requested.tsv
+  SHA6639153033f642f117e11cbc28782424488ae4a98a5839f3a008a3ada6d7158c; all179
+  rows copied into docs/spec/decision-quality-requirements-2026-10-19.md, with binding
+  risk/source/LIVE/phase boundaries. readme-answers records exact authorization.
+  This is requirement capture, NOT180features implemented. Same-session read-only
+  owners: router_tests001–060, recorder_review061–120, venues_review121–180, each
+  owns audit-ID-range.json/.md in that cache; root integrates exact refs/duplicategroups/
+  conflicts/phase acceptance. No new checkout/lane or speculative parallel feature code.
+  Continue currentR10 gate first; later behavior belongs its actual phase.
+  Reviewed R10 checkpoint423c88f0 is published; exact20payload/memory objects verified
+  at sync-state1418e2e. Full authoritativeP4-R10/run-0001 started15:24UTC, pytestA/B
+  stillrunning, tools found2new Ruff issues in one102char engine_support import.
+  Formatting fixed (7ec74c2d), stdlibAST identical to HEAD, no semantic change; first
+  RED remains, follow-up fullgate required. Six vaultmypy findings are existingledger
+  debt, do not erase them. Final mutationrunner1854c7c7/ce6680a6/e0be445d/cb6bc21a
+  independently CLOSED after timeout/atomicreceipt/stalepyc/strictwalk fixes; no runtime
+  yet. Catalogv579734df4 has same58rows/279pins, onlyformatted helper pin refreshed.
+  No prepare/mutant execution until root checkpoint/fullgate/actualimage/bundle review.
+  Observer1879+tests1f25 independently reviewed no blocker; native read-only AB/BA
+  model15:25:48.481–15:25:54.998UTC:16runs220496exactmessages, allobservations valid,
+  meanCPUoverhead .94/1.25/1.06/.21percent (two pairs only).256KiB baseline/observed
+  callbackp99~20.1–20.4ms; integrity success ONLY, no20msperformance/liveacceptance.
+  Receipt ea0c3a8a; fullpath designbd353220 remains NOTIMPLEMENTED/NOTRUN, deferred
+  during newaudit/R10. Canonical11f/autoTRUE unchanged, noobserverstaging/deploy.
+
 - CURRENT CHECKPOINT ~15:22UTC, SAME session/claim: R10 code/tests are FROZEN and final
   combined141 Linux cases PASS in24.51s, zero failures/errors/skips; all667 source/test/
   riskfixture hashes unchanged (r10-components-linux-141.json/.xml). Independent D4

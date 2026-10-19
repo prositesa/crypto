@@ -1,0 +1,117 @@
+{
+  "mode": "statics",
+  "sources_before": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "340c8fd773c63b7c557e505078f2886af537e603bbc29c76dcc0b5eef2e5d483",
+      "bytes": 30485
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "0e8cbb131b3fc06a4b6650e3cc720f4ed4835d07d6aa6c99a0a588f333bb1fb0",
+      "bytes": 29962
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file reformatted, 1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "author focused only",
+  "sources_after": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "340c8fd773c63b7c557e505078f2886af537e603bbc29c76dcc0b5eef2e5d483",
+      "bytes": 30485
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "e6215ded14f5be2e038545d1ead8a1f2efbf2d6e3241e29557d50c2ab188a444",
+      "bytes": 29956
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "bytes": 29630
+    }
+  },
+  "watched_unchanged": false
+}

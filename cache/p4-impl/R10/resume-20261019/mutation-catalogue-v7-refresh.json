@@ -1,0 +1,349 @@
+{
+  "all279_inputs_stable": true,
+  "all58_compile_only": true,
+  "all58_local_edits_and_source_mutant_hashes_unchanged": true,
+  "before_negative_mutant_execution_count": 0,
+  "coverage_gap_provenance": "Static review only: old age=maximum+/-1 never reached negative age; old tie permutation preserved equal-encoding relative order. No prior actual survivor or kill is claimed. Exact v6 test bytes preserved control-gap-history/v6-tests.",
+  "entry_count": 58,
+  "equivalents_no_credit": 2,
+  "focused_receipt": {
+    "errors": 0,
+    "failures": 0,
+    "path": "control-gap-repairs-linux.json",
+    "sha256": "fea79bf5ad42b40f7c415c10b122a24aec4f7d4c817760bff2b9132782d0932d",
+    "skipped": 0,
+    "tests": 120,
+    "watched_unchanged": 667
+  },
+  "input_changes": {
+    "tests/unit/risk/test_r10_gate_contracts.py": {
+      "after": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "before": "4214d1bdbd93ff22449aac9b5ef30fd8b82b9e09cef8063e00e2d33607310563"
+    },
+    "tests/unit/risk/test_verify_gates.py": {
+      "after": "43d65738fcb79f53a058f9a51b0e9aa2965b4ee4fa48449b4a61852171157c31",
+      "before": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567"
+    }
+  },
+  "mutant_execution_count": 0,
+  "new_catalogue_sha256": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc",
+  "prior_catalogue_sha256": "489a5e29abc80606a616b4aae2609d0cbdea49f27e306cbfbc76213afff37059",
+  "row_compile_proof": [
+    {
+      "compile_only": true,
+      "id": "R10-M30-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M31-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M32-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M32-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M33-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M33-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M34-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M35-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M35-GLOBAL-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M36-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M37-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M43-SCHEMA",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M90-CODES",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M91-CLOCK",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M91-UUID",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M92-RECORD",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-M93-MONEY",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-HELD-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-HELD-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-DELIVERY-CLOCK-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-FUTURE-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-FUTURE-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-QUALITY-EQUALITY-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-SESSION-EQUALITY-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-SESSION-GAP-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-SESSION-UNKNOWN-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-SESSION-NS-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-SESSION-EQUALITY-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-SESSION-NS-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-VIRTUAL-DAILY-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-VIRTUAL-TOTAL-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-INTEGRITY-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-SOURCE-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-CANARY-UNAVAILABLE-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-CANARY-PAUSE-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-P5-GLOBAL-E",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-P5-GLOBAL-V",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-POLICY-GATES-HASH",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-POLICY-ORIGIN-HASH",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-BRAKE-DEDUP",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-BRAKE-TIE",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-INPUT-ORDER",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-POSITION-ORDER",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-ACCOUNT-ORDER",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-RESERVATION-ORDER",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-DERIVED-ORDER",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-EXTERNAL-HASH",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-INTERNAL-HASH",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-CANONICAL-BYTES",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-NESTED-INTEGRITY",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-PRESTATE",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-READINGS",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-SCENARIO-REFERENCE",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D7-METHOD-KEYSET",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D4-TP-SHARE-SUM",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D4-TP-QUANTITY-SUM",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D4-INVERSE-ABS",
+      "source_and_edit_unchanged": true
+    },
+    {
+      "compile_only": true,
+      "id": "R10-D2-CLUSTER-MEMBERS",
+      "source_and_edit_unchanged": true
+    }
+  ],
+  "runnable": 56,
+  "scope": "Authorized two TEST control gaps; static v6-to-v7 refresh, not mutant execution or whole-R10 acceptance",
+  "selector_changes": {
+    "R10-BRAKE-TIE": {
+      "after": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+        "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+      ],
+      "before": [
+        "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors"
+      ],
+      "new_primary_oracle": "The genuine approved .8/.9/.80 case reverses equal-number Decimal-encoding order, retains duplicate multiplicity, quantity72/125 and reference notional57.6 above captured min50, and independently verifies both answers. Public constructor tuple map(str) must be invariant; full audit/prior equivalence also stays true. This is retained-encoding normal-form behavior, not a claim of changed financial quantity or canonical policy hash.",
+      "old_primary_oracle": "Equivalent encodings in different insertion order preserve duplicate count and policy hash."
+    },
+    "R10-FUTURE-V": {
+      "after": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl",
+        "tests/unit/risk/test_verify_gates.py::test_resealed_future_quality_timestamps_fail_after_valid_baseline_and_seals"
+      ],
+      "before": [
+        "tests/unit/risk/test_verify_gates.py::test_raw_quality_age_is_inclusive_and_not_the_approval_ttl"
+      ],
+      "new_primary_oracle": "Genuine original verifies. Change only raw symbol/global quality as_of to now+1, retaining current economic depth and valid repaired approval seals/input/verdict bindings/open GateReport; independent verification must return False. Existing max-age positive/boundary cases stay selected.",
+      "old_primary_oracle": "Baseline resealed answer verifies; changing only raw facts must make the independent verifier return False."
+    }
+  }
+}

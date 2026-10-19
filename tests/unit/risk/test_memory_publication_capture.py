@@ -14,7 +14,15 @@ from typing import Any, Self
 
 import pytest
 
-from tests.unit.risk.test_memory_store import _case, _close, _close_case, _repo, _snapshot, _unit
+from tests.unit.risk.test_memory_store import (
+    _case,
+    _clock_config,
+    _close,
+    _close_case,
+    _repo,
+    _snapshot,
+    _unit,
+)
 from trader.risk import memory_store
 from trader.risk.memory_store import (
     BookSnapshot,
@@ -258,6 +266,7 @@ def test_actual_cas_after_unlocked_prepare_retains_stale_and_exact_duplicate_rul
         repo = MemoryRiskRepository(
             states=(paper[3], other[3]),
             ledgers=(empty_ledger(paper[0].book), empty_ledger(other[0].book)),
+            clock_config=_clock_config(),
         )
         first, competing = _close(repo, paper), _close(repo, other)
     else:

@@ -244,3 +244,15 @@ Preserve unique unfinished edits, conflicts and ignored evidence before removal.
 supersedes retaining the brain/lane worktree folders once their contents are verified as
 preserved; it does not authorize deleting unrelated unique personal/business projects.
 Implementation remains paused while consolidation is completed.
+
+
+## 2026-10-19 — Same files and memory, bidirectionally, for every assistant
+
+User explicitly confirms: Codex memory updates are Claude's reference and Claude memory
+updates are Codex's reference. Use the SAME existing project and memory files, with the
+SAME names, updating them in place on laptop and GitHub. No assistant-specific memory,
+new replacement documents or separate active checkout. GitHub shares this state through
+the existing synchronizer; this does not imply access to private conversation memory.
+The canonical laptop project remains C:/Users/NSDAA/CRYPTO and memory remains the existing
+Claude project memory documented in AGENTS.md. Deletion scope is redundant CRYPTO-related
+copies outside that folder after preservation; unrelated projects must remain untouched.

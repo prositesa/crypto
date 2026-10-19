@@ -23,6 +23,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Latest clarification: Codex/Claude/Gemini use and update the SAME existing memory and
+  project files IN PLACE, bidirectionally, with the same names locally and on GitHub.
+  No new provider memory, renamed handoff, or second active project folder. The existing
+  synchronizer maps the existing Claude notes to sync-state:claude-memory. This is shared
+  file-based context, not a promise of access to private chat memory. Canonical laptop
+  folder is C:/Users/NSDAA/CRYPTO. Cleanup authorization covers redundant CRYPTO-related
+  copies only; preserve unrelated projects and unresolved unique work. This clarification
+  updates existing AGENTS/HANDOFF/readme-answers/MEMORY files, without new memory files.
+  Laptop consolidation execution/receipt is still pending; R9 stays paused.
+
+
 - Canonical-folder consolidation tool READY, NOT YET RUN ON LAPTOP:
   scripts/consolidate_laptop.py --apply, Windows/Python3.14 only, original ~/CRYPTO only.
   Holds the EXISTING synchronizer lock throughout; publishes worktree WIP first, uses

@@ -1012,6 +1012,42 @@ class MarkSample(_Input):
     as_of_utc_ns: TimeNs
 
 
+class FundingSample(_Input):
+    """Both explicitly observed funding rates for the Amendment 8 G6F fence.
+
+    Rates are signed observations, not fee-policy values. The single historical mark funding
+    field cannot substitute for a missing prediction.
+    """
+
+    symbol: Symbol
+    venue: ContractVenue
+    predicted_rate: Number
+    last_rate: Number
+    as_of_utc_ns: TimeNs
+
+    @property
+    def key(self) -> InstrumentKey:
+        return InstrumentKey(self.venue, self.symbol)
+
+
+class GuardLeverageBound(_Input):
+    """Explicit guard.leverage_bound answer; never inferred from an exchange tier.
+
+    The consumer also checks ``m_eff`` against its cited ceiling view's maintenance floor.
+    """
+
+    symbol: Symbol
+    venue: ContractVenue
+    m_eff: Positive
+    bracket_sha256: Sha256Hex
+    max_leverage: LeverageCap
+    as_of_utc_ns: TimeNs
+
+    @property
+    def key(self) -> InstrumentKey:
+        return InstrumentKey(self.venue, self.symbol)
+
+
 class SymbolQuality(_Input):
     """The data-quality verdict of one instrument as the engine reads it (decision D-16).
 

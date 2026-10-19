@@ -1,0 +1,134 @@
+{
+  "schema": "r11-opening-cash-hold-proposal-v1",
+  "status": "CACHE_ONLY PROPOSAL; root must settle selection/compatibility before any implementation",
+  "owner": "/root/recorder_review",
+  "activity": {
+    "product_edits": 0,
+    "tests_or_benchmarks": 0,
+    "router_or_git_actions": 0
+  },
+  "invariant": "Keep ReservationView.margin as native initial margin and keep G9g margin+2*f_v*N unchanged. An additional native opening-cash liability must be source-bound and consumed once from the same actual pool; it is not margin or a second arbitrary fee.",
+  "observed_current": {
+    "identity": "The paying pool is (book, venue_of(ContractVenue), ContractVenue, margin_asset), not symbol alone; one own venue account and segment/asset pool.",
+    "candidate": "risk_book.cap_candidate uses original intent order kind, actual approved worst entry P, unit quantity1 at leverage1. _pool_cost rounds its final unit USD cost upward; cap consumption is q*unit_pool_cost, available USD rounded down. Evaluate2082 subtracts undispatched ReservationView.margin, not a separate opening cost.",
+    "verifier": "risk_verify._pool1186 subtracts undispatched margin then independently calculates full approved q cost. It rounds quantity-level cost and adds its fee as Fraction. For a long it uses approved P; a short uses max(P,mark,last*existing1.0015). Thus original MARKET->approvedLIMIT and per-unit vs total rounding can differ from candidate.",
+    "fees": "Existing pool fee F=max(original same-key taker_rate,0); missing source refuses. This is not ceiling.f_v. No maker rebate credit and no invented default.",
+    "binance": "cost_to_open at leverage1: native IM at assumed price plus adverse opening loss, rounded up at existing MONEY_QUANTUM. Inverse uses CS and min(assumed,mark); engine then converts native coin cost at original fresh collateral USD index I and adds USD face*F.",
+    "non_binance": "Bybit/OKX have NO official cost_to_open row; that public primitive refuses them. Current cap/verifier use stated notional-at-entry plus F assumption. This is only model-cap coverage, not documented real venue required cash or LIVE permission.",
+    "not_a_proven_bug": "Different initial-margin and opening-cost formulas alone do not prove a joint-cap financial defect. No genuine sequential two-entry cash boundary has been run here."
+  },
+  "exact_existing_basis": {
+    "variables": "q approved native units; P approved worst entry; K original intent kind; F nonnegative original taker; I original fresh native-collateral USD index (existing stable USD identities); face(q,P)=q*P BASE, q*CS INVERSE, q*CV*P CONTRACT_LINEAR.",
+    "E_binance": "C1=existing cost_to_open(K,side,q=1,P_if_LIMIT,last,mark,L=1,CS_if_inverse); A=existing assumed_price(K,...). U_E=ceilUSD8(I*C1 + F*face(1,A)); B_E=q*U_E. Do NOT replace this with cost_to_open(q,Lselected).",
+    "E_other": "U_E=ceilUSD8(face(1,P)*(1+F)); B_E=q*U_E.",
+    "V_binance": "Preserve independently implemented risk_verify._pool exact full-quantity expression, including quantity-level ceil8 before fees, inverse I conversion, long P vs short max and its own available-balance arithmetic. Do not silently declare it identical to E.",
+    "V_other": "B_V=face(q,P)*(1+F) as exact Fraction.",
+    "proposed_selection_NOT_ADOPTED": "Native hold H=ceil_native_existing_quantum(max(B_E,B_V)/I), with exact rational evaluation and refusal on missing/invalid/unrepresentable sources. This covers both CURRENT admission calculations, not a new venue formula. Root must adopt this envelope or explicitly select/reconcile an authoritative alternative before coding.",
+    "rounding": "Existing MONEY_QUANTUM is not changed. Reuse exact integer/Fraction ceiling into finite Decimal, no ambient context division, no division of rounded verdict notional and no default I=1 for coin."
+  },
+  "smallest_coherent_shape_PROPOSED": {
+    "data": "Prefer one independently optional ReservationView.opening_cash_hold default None excluded when None, containing strictly typed positive native amount plus original context_sha256, supplied release_sha256 and final cited check-record hash. Outer immutable reservation already carries book/reservation/intent/key/pool asset, q and TTL; do not allocate a second order ID or duplicate mutable pool balance.",
+    "producer": "Keep public reservation_spec_from_context signature and three mandatory external anchors. After same public V2 verification, derive the additional field from those same fresh originals via one reviewed public source-bound cash-requirement helper; do not copy private evaluator/verifier logic into application code. Formula extraction must preserve baseline behavior.",
+    "consumer": "Atomic memory/durable successor compares the ENTIRE newly produced ReservationSpec including hold to the actual detached installed item, not IDs only. Context/record/spec/ledger/state and bookwide admission CAS are one publication. A retry returns original amount/TTL/context; conflicting same ID fails.",
+    "accounting": "For a cash-aware admission, subtract each pending native cash hold ONCE from its matching pool; replace the existing pending margin subtraction for this cash cap, do not subtract both. Keep margin metrics/G9g on original initial margin. No funds transfer, balance overlay or exposure invented.",
+    "lifecycle": "Retain full original cash amount while kernel retained_units>0; no proration from fill count or cumulative fill, no TTL release for dispatched/UNKNOWN, conflicts retain full amount. Existing unbound undispatched expiry or valid terminal-zero may release only through H1 validated transitions. Positive terminal filled units remain held until genuine reconciliation/coverage exists.",
+    "coverage": "Preserve current admission block for dispatched/UNKNOWN unresolved commitments. Aggregate pending count/facts_seq or a truthy dispatched flag never proves per-order balance coverage. Actual transfer into exchange/account available balance needs correlated exactly-once handoff before local hold removal."
+  },
+  "schema_replay_and_time_decisions": {
+    "wire": "None-excluded optional field can preserve ALL old ReservationView canonical bytes/seals. Nonempty new field changes snapshot/H2 and must be bound to its prior decision. H2 inputs include only prior holds; current cited record is built before its own reservation, so H2->record->current hold is acyclic.",
+    "activation_UNRESOLVED": "Root must choose an explicit cash-aware admission/version contract: missing hold on a retained pending row must fail closed for new admission, while legacy v1/v2 historical replay cannot silently gain different economics. An optional field alone is NOT activation or coverage authority. Do not silently fall back to margin for current admission or silently break old replay.",
+    "repricing_UNRESOLVED": "An immutable original hold covers its original source epoch. Later mark/last/index/cash changes, especially short open loss, need explicit freshness/recheck or conservative revaluation under the same admission CAS before dispatch/new admission. Do not claim fixed original hold covers arbitrary future price motion.",
+    "limits": "Valid reductions and minimal emergency paths must bypass entry-cash collection/audit failures. No cancelled aggregate daily/drawdown trips revived."
+  },
+  "required_meaningful_proof_NOT_RUN": [
+    "Build TWO genuine actual approved and independently verified entries from a complete own account, same pool/different instrument where necessary, unchanged limits and exact source-correct C/G. Fixed distinct IDs before capture. Choose a source balance satisfying C1+C2>A but M1+C2<=A and each Ci<=A; establish these by independent Fraction oracles, not assertions copied from producer.",
+    "Commit first full produced spec/context/record. Recollect complete retained book+cash under current CAS; second actual full answer must clip/refuse enough that H1+candidate_requirement<=A. Prove equality boundary allowed and one quantity step above refused/clipped with all other gates nonbinding.",
+    "Run concurrent same-book producers on the same base revision: only one publishes; stale one recollects current holds. Duplicates do not renew hold/TTL. Same-ID changed native amount/pool/context refuses without partial state/audit mutation.",
+    "Long/short, BASE/inverseCS/linearCV!=1, original MARKET->boundedLIMIT, nonzero fees and rebate-no-credit, per-unit vs total rounding, hostile Decimal, fresh-index conversion; independent E and V amount oracles.",
+    "Legacy literal canonical bytes/seals preserved when absent; new field strict revalidation/tamper/context binding. Test missing current hold failclosed without claiming legacy historical refusal as current integration coverage.",
+    "Partial fill/terminal-positive/UNKNOWN/late conflict keep full cash; valid zero or undispatched TTL release exactly once. Explicit missing real Bybit/OKX cost-row/adapter support remains debt, never guessed."
+  ],
+  "root_decisions_needed": [
+    "Adopt exact E/V native ceiling envelope or reconcile/select authoritative current admission cost/rounding semantics, particularly original MARKET conversion.",
+    "Adopt optional embedded hold shape and explicit legacy-replay vs current cash-aware admission activation rule.",
+    "Set exact source-epoch repricing/recheck/coverage handoff semantics before any durable/dispatch or real joint-cap acceptance."
+  ],
+  "refs": [
+    "src/trader_domain/risk_book.py:389",
+    "src/trader_domain/risk_book.py:645",
+    "src/trader_domain/risk_book.py:962",
+    "src/trader_domain/risk_book.py:1184",
+    "src/trader_domain/risk_book.py:1248",
+    "src/trader_domain/risk_book.py:1453",
+    "src/trader_domain/risk_money.py:818",
+    "src/trader_domain/risk_money.py:836",
+    "src/trader_domain/risk_money.py:869",
+    "src/trader_domain/risk_evaluate.py:1931",
+    "src/trader_domain/risk_evaluate.py:2082",
+    "src/trader_domain/risk_verify.py:1186",
+    "src/trader_domain/risk_verify.py:1750",
+    "src/trader_domain/risk_inputs.py:936",
+    "src/trader_domain/risk_reservations.py:169",
+    "src/trader/risk/memory_store.py:558",
+    "tests/unit/risk/test_book.py:1213",
+    "tests/unit/risk/test_risk_math_golden.py:988",
+    ".cache/p4-design/PLAN.md:1133",
+    ".cache/p4-design/PLAN.md:1678"
+  ],
+  "read_pins": {
+    "src/trader_domain/risk_book.py": {
+      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+      "bytes": 61847
+    },
+    "src/trader_domain/risk_money.py": {
+      "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+      "bytes": 48542
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+      "bytes": 122095
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+      "bytes": 94362
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+      "bytes": 31052
+    },
+    "src/trader_domain/risk_replay.py": {
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "bytes": 29594
+    },
+    "src/trader/risk/reservations.py": {
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+      "bytes": 5473
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+      "bytes": 30704
+    },
+    "tests/unit/risk/test_book.py": {
+      "sha256": "9646502507c7e30b96c0157ffdd648dfc44e7fa3bb0e91fbb196ef4cd7d2f05a",
+      "bytes": 51009
+    },
+    "tests/unit/risk/test_risk_math_golden.py": {
+      "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+      "bytes": 80458
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    },
+    ".cache/p4-impl/R11/resume-20261019/reservation-factory-contract.json": {
+      "sha256": "2fcd3f01dcd6395f245a13ae851a4e257ca3741119ae826e0409fb54b91d3314",
+      "bytes": 12873
+    }
+  },
+  "source_digests_stable_at_write": true,
+  "recorded_at": "2026-10-19T20:16:55.856879+00:00"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "source-prerequisite-windows-focused-v1",
+  "utc": "2026-10-19T23:33:24.167933+00:00",
+  "helper_sha256": "2ee328558f028bb05429b34437682e342841a8820eff7de44f4251f89a2ec263",
+  "before": {
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/risk/memory_store.py": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+    "tests/unit/clock/test_probe_candidates.py": "e189c2e2d0dba29fa7f7289e8e8f1db367f4660b18a141292c3d818865681a86",
+    "tests/unit/risk/test_memory_publication_capture.py": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541"
+  },
+  "pins_sha256": "560da089a009b7ca3e0d3a618a9f154a494e09201a4a0d970a0b7cf5f023245e",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "pycache_prefix=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f\\fresh-cache",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f\\child.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-windows-b610eea29f3c49e2b8abde2fcd4a499f",
+    "{\"src/trader_domain/clock.py\": \"4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0\", \"src/trader/risk/memory_store.py\": \"e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1\", \"tests/unit/clock/test_probe_candidates.py\": \"e189c2e2d0dba29fa7f7289e8e8f1db367f4660b18a141292c3d818865681a86\", \"tests/unit/risk/test_memory_publication_capture.py\": \"fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5\", \"tests/unit/risk/test_memory_store.py\": \"4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541\"}",
+    "{\"trader_domain.clock\": \"src/trader_domain/clock.py\", \"trader.risk.memory_store\": \"src/trader/risk/memory_store.py\"}",
+    "[\"tests/unit/clock/test_probe_candidates.py\", \"tests/unit/risk/test_memory_publication_capture.py\", \"tests/unit/risk/test_memory_store.py\"]"
+  ],
+  "scope": "Noninstall probe and locked repository captures;2actual production origins+3test modules, exact1known Proactor infra deselection recorded, no phase acceptance",
+  "exit": 0,
+  "after": {
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/risk/memory_store.py": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+    "tests/unit/clock/test_probe_candidates.py": "e189c2e2d0dba29fa7f7289e8e8f1db367f4660b18a141292c3d818865681a86",
+    "tests/unit/risk/test_memory_publication_capture.py": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+    "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541"
+  },
+  "unchanged": true,
+  "expected_deselection": "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+  "counts": {
+    "tests": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "identities_complete": true,
+  "passed": true
+}

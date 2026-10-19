@@ -1,0 +1,720 @@
+{
+  "schema": "r10-targeted3-and53-inheritance-independent-review-v1",
+  "utc": "2026-10-19T17:06:11.662194+00:00",
+  "owner": "/root/router_tests",
+  "scope": "Read-only metadata/source/XML/import-proof audit. No pytest/mutants/Docker/product-imports/canonical writes.",
+  "checkpoint": "665bbc6ea8aa0af16ac066dd7462afd41881238c",
+  "bindings": {
+    ".cache\\p4-impl\\R10\\resume-20261019\\r10-mutation-catalogue-design-v8.json": "894ce726268230747ca24284c44f758081200b601169af5cf336bfaf02ddf3f0",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-catalogue-v8-reuse-proof.json": "167fb661a9b8c7f51c8889e8fe067047b98f4ebea704dc85ba4eaf57f715af34",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0003\\results.json": "c70e6e824d7080c23e97680cadb9b04de4216136fb3110b785a8161128287aad",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0003\\host-receipt.json": "511b0ab9b8b23e0aadfc49281356ccd11cac868b1a4b3936f01120fa9b4d753c",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0003\\request.json": "8d00c897eba6db50bc64f3c9cf86bf88a269dae683ec22aef0fec83f9bcdee04",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R10\\resume-20261019\\mutation-execution-bundles\\bundle-0003\\bundle.json": "4240ac1bba3687475c0145c585c3c916087de1cdffa6f5700dff6cd2c90d414d"
+  },
+  "targeted_summary": {
+    "green_baseline_groups": 3,
+    "cases": [
+      6,
+      2,
+      10
+    ],
+    "confirmed_direct_primary_kills": 3,
+    "skips": 0,
+    "runtime_import_errors": 0,
+    "blockers": []
+  },
+  "targeted_rows": [
+    {
+      "id": "R10-M33-V",
+      "disposition": "CONFIRMED_DIRECT_PRIMARY_KILL",
+      "analysis": "Original and resealed judged SAME depth verify under10s economic age. At5s-1ns and equality unjudged gate verifies. Only5s+1ns finalFalse fails; no seal/schema/prerequisite issue. Disabling raw unjudged-book check admits stale depth. Old missing/old/future selector remains passing.",
+      "baseline": "a9df447e8303aa856bf4",
+      "cases": 6,
+      "complete_same_case_collection_and_skip_inventories": true,
+      "exact_private_import_hashes_paths_and_zero_bytecode": true,
+      "primary_failures": [
+        {
+          "case": "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age[5000000001]",
+          "message": "AssertionError: assert True is (5000000001 <= 5000000000)",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:234: in test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+          ],
+          "assertion": "assert _verified(_resealed(case, inputs=inputs)) is (age_ns <= 5_000_000_000)"
+        }
+      ],
+      "nonprimary_or_supplementary_failures": [],
+      "all_failures": [
+        {
+          "case": "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age[5000000001]",
+          "message": "AssertionError: assert True is (5000000001 <= 5000000000)",
+          "stack": [
+            "tests/unit/risk/test_verify_gates.py:234: in test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+          ],
+          "assertion": "assert _verified(_resealed(case, inputs=inputs)) is (age_ns <= 5_000_000_000)"
+        }
+      ],
+      "receipt_sha256": {
+        "R10-M33-V.xml": "86bc153577f15b1983dd0af36c1120b0b4f09d72519e5aa43e2ce404c362300a",
+        "R10-M33-V.imports.json": "dc4a0d2115d40d71fa6647881533f52ecaabc92852819f844be3e14fde0f1084",
+        "R10-M33-V.log": "b7316ece50294baba5ed2cda4c70af4496a15ec0087335424be793237110740a",
+        "R10-M33-V.request.json": "a2cb945d83e4b4671dc3e82c9de081fc69ffaae092eca81654162700b80cdfc5",
+        "baseline-a9df447e8303aa856bf4.xml": "3f5364eaebe9f3754103aac593a08b46ae0b8d3eb2e5b08cc144ea01bd535401",
+        "baseline-a9df447e8303aa856bf4.imports.json": "6caf7de8daa0a3ad8461d4319a55468eef2e693bc1b2f02e02713a26412fc2c3",
+        "baseline-a9df447e8303aa856bf4.log": "2c74781560d9b77662946a06816fc3615b8619d49214a4ad88a2bab70a7ff2ce"
+      },
+      "selectors": [
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_book_requires_a_fresh_depth_sample",
+        "tests/unit/risk/test_verify_gates.py::test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+      ]
+    },
+    {
+      "id": "R10-M35-GLOBAL-E",
+      "disposition": "CONFIRMED_DIRECT_PRIMARY_KILL",
+      "analysis": "Actual approvedpositive and separate Phase3 projections establish healthy symbol/oldglobal empty codes. Currentglobal ALONE carries ABNORMAL_LATENCY. RAW report.codes becomesempty at180 before public/independent fallback; no duplicatedsymbol mask or lateCALC_FAILURE.",
+      "baseline": "b317278698b23c7a62b4",
+      "cases": 2,
+      "complete_same_case_collection_and_skip_inventories": true,
+      "exact_private_import_hashes_paths_and_zero_bytecode": true,
+      "primary_failures": [
+        {
+          "case": "test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol",
+          "message": "AssertionError: assert () == (<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>,)",
+          "stack": [
+            "tests/unit/risk/test_engine_gates.py:180: in test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+          ],
+          "assertion": "assert report.codes == (RiskCode.ABNORMAL_LATENCY,)"
+        }
+      ],
+      "nonprimary_or_supplementary_failures": [],
+      "all_failures": [
+        {
+          "case": "test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol",
+          "message": "AssertionError: assert () == (<RiskCode.ABNORMAL_LATENCY: 'NTC.ABNORMAL_LATENCY'>,)",
+          "stack": [
+            "tests/unit/risk/test_engine_gates.py:180: in test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+          ],
+          "assertion": "assert report.codes == (RiskCode.ABNORMAL_LATENCY,)"
+        }
+      ],
+      "receipt_sha256": {
+        "R10-M35-GLOBAL-E.xml": "0a1b50a8d0a630a94a2eeecba555ec6a7512463c3715e30f1dd0631ad196c30d",
+        "R10-M35-GLOBAL-E.imports.json": "ea1f9334b0cedb14717b4ee65a698483cc1d0fcb2418c441996a7afae7ec104c",
+        "R10-M35-GLOBAL-E.log": "793a5a503bf17a1bcd36f04dfdcbf5f88ee2ec78891016a765ac1a9eb49c6de1",
+        "R10-M35-GLOBAL-E.request.json": "834f3d992df638cad2e846750d4f8a974d339c171cc69e3e18c8761f9f349a5b",
+        "baseline-b317278698b23c7a62b4.xml": "098276b22c5c5c71b28ea65469fb5e5a4210078bb76e64521883f5781292160e",
+        "baseline-b317278698b23c7a62b4.imports.json": "1758a5a5e9cc77af005f32b689821d84db73f1a5c955b0f78088b30fababcbf0",
+        "baseline-b317278698b23c7a62b4.log": "7e15266061ed0d31aa89e2241ce9ed802cf0173def79bf29c0398d727932d5d2"
+      },
+      "selectors": [
+        "tests/unit/risk/test_engine_gates.py::test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim",
+        "tests/unit/risk/test_engine_gates.py::test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+      ]
+    },
+    {
+      "id": "R10-M93-MONEY",
+      "disposition": "CONFIRMED_DIRECT_PRIMARY_KILL",
+      "analysis": "Direct long financialDecimal plain assertion loses exact digits. Typed original record reconstruction also changes literal bodyhash at80 under originalcoordinates. Old full-evaluator CALC_FAILURE is nonprimary (includingrun2); short-format failures supplementary only, never the sole financialprecision oracle.",
+      "baseline": "b5506e00acd5b19a580b",
+      "cases": 10,
+      "complete_same_case_collection_and_skip_inventories": true,
+      "exact_private_import_hashes_paths_and_zero_bytecode": true,
+      "primary_failures": [
+        {
+          "case": "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict",
+          "message": "AssertionError: assert 'bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+          "stack": [
+            "tests/unit/risk/test_r10_record_golden.py:80: in test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+          ],
+          "assertion": "assert rebuilt.record_hash == BODY_SHA256"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number7-100000000.12345678901234567890123456789]",
+          "message": "AssertionError: assert '100000000.12345679' == '100000000.12345678901234567890123456789'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        }
+      ],
+      "nonprimary_or_supplementary_failures": [
+        {
+          "case": "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+          "stack": [
+            "tests/unit/risk/test_r10_record_golden.py:52: in test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+            "tests/unit/risk/gate_support.py:54: in approved_case"
+          ],
+          "assertion": "assert answer.verdict.decision in {"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number2-100]",
+          "message": "AssertionError: assert '100.0' == '100'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number3-0]",
+          "message": "AssertionError: assert '-0.0' == '0'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number4-0]",
+          "message": "AssertionError: assert '0.0' == '0'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number6-0.00000001]",
+          "message": "AssertionError: assert '1e-08' == '0.00000001'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        }
+      ],
+      "all_failures": [
+        {
+          "case": "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "message": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+          "stack": [
+            "tests/unit/risk/test_r10_record_golden.py:52: in test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+            "tests/unit/risk/gate_support.py:54: in approved_case"
+          ],
+          "assertion": "assert answer.verdict.decision in {"
+        },
+        {
+          "case": "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict",
+          "message": "AssertionError: assert 'bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+          "stack": [
+            "tests/unit/risk/test_r10_record_golden.py:80: in test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+          ],
+          "assertion": "assert rebuilt.record_hash == BODY_SHA256"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number2-100]",
+          "message": "AssertionError: assert '100.0' == '100'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number3-0]",
+          "message": "AssertionError: assert '-0.0' == '0'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number4-0]",
+          "message": "AssertionError: assert '0.0' == '0'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number6-0.00000001]",
+          "message": "AssertionError: assert '1e-08' == '0.00000001'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        },
+        {
+          "case": "test_a_decimal_is_written_as_its_canonical_text[number7-100000000.12345678901234567890123456789]",
+          "message": "AssertionError: assert '100000000.12345679' == '100000000.12345678901234567890123456789'",
+          "stack": [
+            "tests/unit/risk/test_records.py:107: in test_a_decimal_is_written_as_its_canonical_text"
+          ],
+          "assertion": "assert plain(number) == text"
+        }
+      ],
+      "receipt_sha256": {
+        "R10-M93-MONEY.xml": "80b11a01df71794fbb8f8819eaaecc9dd0d4caa73b93b4a4b6d523e5b79bacd5",
+        "R10-M93-MONEY.imports.json": "f177af08b2d5934f1949e01e9dae2a51485ad88d3205b6ea5321d951294a18a5",
+        "R10-M93-MONEY.log": "f74248daadc5ee24cea1578053d9d68dfc4a9d4eda1a49f7d458704acb56e913",
+        "R10-M93-MONEY.request.json": "1670db6bcc3529485f69be1512756e2174221c8fc9f2c9ae3ad1965c449b537c",
+        "baseline-b5506e00acd5b19a580b.xml": "5d074a0abe1475a9069f6a78ef5bd2785b17849ea77d243a23cc7d22f26a09c4",
+        "baseline-b5506e00acd5b19a580b.imports.json": "2dc0e42147359935c63e0d34e159e47d0838e6aa3e9cd03416b7ed3f3e50ed55",
+        "baseline-b5506e00acd5b19a580b.log": "aa3b08c10d6f5981ebf0d46e1ee770eeab66e44245d950bc97237a8e5c384f79"
+      },
+      "selectors": [
+        "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text",
+        "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+      ]
+    }
+  ],
+  "inheritance": {
+    "status": "CONFIRMED_SOURCE_READ_REUSE_NOT_NEW_EXECUTION",
+    "historical_checkpoint": "12337caf98c1a90d56bc77cd9563af0b4ca930b3",
+    "same_paths": 896,
+    "identical_bytes": 890,
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/readme-answers.md",
+      "tests/unit/risk/test_engine_gates.py",
+      "tests/unit/risk/test_r10_record_golden.py",
+      "tests/unit/risk/test_records.py",
+      "tests/unit/risk/test_verify_gates.py"
+    ],
+    "all_production_helper_fixture_conftest_config_lock_bytes_equal": true,
+    "complete_src_tests_inventory_walk_fail_closed": true,
+    "all58_base_and_local_mutant_bytes_equal": true,
+    "changed_test_ast_proofs": [
+      {
+        "path": "tests/unit/risk/test_engine_gates.py",
+        "nondefinition_ast_equal": true,
+        "modified": [],
+        "added": [
+          "test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol"
+        ],
+        "unchanged_definitions_reference_no_changed_names": true
+      },
+      {
+        "path": "tests/unit/risk/test_r10_record_golden.py",
+        "nondefinition_ast_equal": true,
+        "modified": [
+          "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict"
+        ],
+        "added": [],
+        "unchanged_definitions_reference_no_changed_names": true
+      },
+      {
+        "path": "tests/unit/risk/test_records.py",
+        "nondefinition_ast_equal": true,
+        "modified": [
+          "test_a_decimal_is_written_as_its_canonical_text"
+        ],
+        "added": [],
+        "unchanged_definitions_reference_no_changed_names": true
+      },
+      {
+        "path": "tests/unit/risk/test_verify_gates.py",
+        "nondefinition_ast_equal": true,
+        "modified": [],
+        "added": [
+          "test_unjudged_depth_gate_age_is_independent_of_longer_economic_age"
+        ],
+        "unchanged_definitions_reference_no_changed_names": true
+      }
+    ],
+    "rows": [
+      {
+        "id": "R10-M30-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M31-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M32-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M32-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M33-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M34-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M35-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M36-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M37-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M43-SCHEMA",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M90-CODES",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M91-CLOCK",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M91-UUID",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-M92-RECORD",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-HELD-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-HELD-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-DELIVERY-CLOCK-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-FUTURE-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-FUTURE-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-QUALITY-EQUALITY-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-SESSION-EQUALITY-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-SESSION-GAP-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-SESSION-UNKNOWN-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-SESSION-EQUALITY-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-VIRTUAL-DAILY-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-VIRTUAL-TOTAL-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-INTEGRITY-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-SOURCE-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-CANARY-UNAVAILABLE-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-CANARY-PAUSE-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-P5-GLOBAL-E",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-P5-GLOBAL-V",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-POLICY-GATES-HASH",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-POLICY-ORIGIN-HASH",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-BRAKE-DEDUP",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-BRAKE-TIE",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "PUBLIC_NORMAL_FORM_ONLY"
+      },
+      {
+        "id": "R10-INPUT-ORDER",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-POSITION-ORDER",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-ACCOUNT-ORDER",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-RESERVATION-ORDER",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-DERIVED-ORDER",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-EXTERNAL-HASH",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-INTERNAL-HASH",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-CANONICAL-BYTES",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-NESTED-INTEGRITY",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-PRESTATE",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-READINGS",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-SCENARIO-REFERENCE",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D7-METHOD-KEYSET",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D4-TP-SHARE-SUM",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D4-TP-QUANTITY-SUM",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D4-INVERSE-ABS",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      },
+      {
+        "id": "R10-D2-CLUSTER-MEMBERS",
+        "mutation_and_selected_decorated_definitions_exact": true,
+        "historical_receipt_and_review_pins_match": true,
+        "not_new_execution": true,
+        "scope": "BEHAVIORAL_OR_AUDIT_PRIMARY"
+      }
+    ],
+    "counts": {
+      "inherited_primary_behavioral_or_audit": 52,
+      "inherited_public_normal_form_only": 1,
+      "equivalents_zero_credit": 2
+    },
+    "pin_scope": "279canonical source/test/config refs PLUS separately pinned ignored R9 runner; not280canonical inputs.",
+    "ignored_r9": {
+      "path": ".cache/p4-impl/R9/run_mutations.py",
+      "sha256": "04b3d5865ae0a1327e847f811358e381f14e91a421fdc1bde5269c84a37b8308",
+      "not_in896canonical": true,
+      "exact_function_sha256": {
+        "parse_junit": "79aaeca6e830349565f8bdfe63a3943233a62860bfb180b52a43fb8f7a61372f",
+        "classify": "c681218f7cb508fa22814fab4d62011dbfd2fca15effe804e3f5dc82e7cfba68"
+      },
+      "retained_classifier_sha256": "46e658571881bff56b1313c3c42747bb073d8fe91a25e81b27d0e3f828320a5a"
+    }
+  },
+  "host": {
+    "container_exit": 0,
+    "canonical896_before_after_equal": true,
+    "error": null,
+    "timeout": false,
+    "source_restored": true
+  },
+  "combined_evidence_counts": {
+    "inherited_kills": 53,
+    "fresh_direct_kills": 3,
+    "runnable_total": 56,
+    "behavioral_or_audit_primary": 55,
+    "BRAKE_TIE_public_normal_form_only": 1,
+    "proved_equivalents_credit": 0
+  },
+  "old_run2_m93_primary_credit": false,
+  "full_phase_acceptance": false,
+  "limits": "Root owns wholegate3/finalR10 acceptance. Prior survivors and indirectM93 receipts stay unchanged. BRAKE-TIE implies no changed financial quantity or policy hash."
+}

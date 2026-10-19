@@ -1,12 +1,12 @@
 {
-  "schema": "local-paced-two-arm-supervisor-readiness-v1",
-  "status": "SOURCE_PREPARED_NOT_IMPORTED_OR_EXECUTED_ROOT_REVIEW_PENDING",
+  "schema": "local-paced-two-arm-supervisor-readiness-v2",
+  "status": "PURE_CONTROLS4_PASS_RUNTIME_PREFLIGHT_AND_AB_UNEXECUTED_INDEPENDENT_REVIEW_PENDING",
   "owner": "/root/recorder_review",
   "supervisor": {
     "path": "run_paced_pipeline.py",
-    "sha256": "c87bc46ce1662ac30d12ff4549d62efc69973d54e1a1d8b6fd5bf0714dca0a85",
-    "bytes": 27305,
-    "lines": 495
+    "sha256": "e2bc58631aefa020650beac70d13ae19bbb475278a60afc9f0c6f84b7e3156c9",
+    "bytes": 35404,
+    "lines": 633
   },
   "preserved_frozen_inputs": {
     "xv_observed_replay.py": "260b73e9ec296bfbd1d541aa587bcfebb9147fc7062c5b5bfe3166de1273d654",
@@ -17,8 +17,8 @@
     "xv_tops.py": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d"
   },
   "check_scope": {
-    "syntax": "AST parse of file bytes PASS; no import or supervisor function execution",
-    "new_tests": 0,
+    "syntax": "Whole supervisor/control imported/compiled; identity program AST parsed. Only pure protocol functions and argv construction executed.",
+    "new_tests": 4,
     "existing_tests_rerun": 0,
     "prepare_runs": 0,
     "docker_commands": 0,
@@ -26,7 +26,8 @@
     "router_calls": 0,
     "canonical_edits": 0,
     "manifest_edits": 0,
-    "auto_deploy_edits": 0
+    "auto_deploy_edits": 0,
+    "new_pure_control_runs": 1
   },
   "execution_plan": {
     "default": "Prepare-only: reserve/update one unique owned JSON receipt; validate/read/hash input files and literal vendor52 pins; list planned argv. No Docker client/daemon command and no measurement.",
@@ -44,7 +45,18 @@
       "loop_p99_ms_max": 20
     },
     "statistical_scope": "Only two sequential AB measurements; no randomization, repetition or statistical observer-overhead guarantee.",
-    "root_scheduling_condition": "Root must finish competing fullgate/mutation work and complete source review before explicitly executing. The supervisor does not schedule a future run or autonomously stop other containers."
+    "root_scheduling_condition": "Root must finish competing fullgate/mutation work and complete source review before explicitly executing. The supervisor does not schedule a future run or autonomously stop other containers.",
+    "identity_preflight": {
+      "when": "--execute only; before either arm; never counted as measurement",
+      "timeout_s": 15,
+      "same_pinned_image": true,
+      "same_3_RO_mounts_and_isolation": true,
+      "network": "none",
+      "what": "Actual final CPython3.14.8 version/tuple/executable/implementation/cache tag, Linux platform/machine matched to inspected image, websockets17.2 actual module origins and three actual source hashes/bytes matching prior reviewed52 inventory.",
+      "image_inspection": "Actual image config ID, OS and architecture recorded; no pull/install.",
+      "cleanup": "Unique identity name and owner nonce; prior absence check; owned cleanup/drain on failure; no arm if identity invalid or cleanup unproven.",
+      "execution_status": "UNEXECUTED; pure JSON/argv controls only."
+    }
   },
   "isolation": {
     "image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
@@ -66,7 +78,12 @@
     "guard_root": "/repo/.cache/recorder: actual readable read-only bind filesystem. The source ReserveGuard observes it under original limits; no statvfs stub or reserve bypass. This is laptop/Docker host filesystem evidence, not router NVMe.",
     "output": "Actual production DayFile output remains in the harness's owned /tmp directory and is force-synced/read back/deleted by the frozen harness. Supervisor writes only its uniquely named receipt/temp replacement in observability-work.",
     "canonical_snapshot": "All12 fixed public manifest source files plus manifest.json raw hash and auto_deploy TRUE are snapshotted before/after and after each arm. No manifest edit; unrelated changing inventory/status metadata is not a benchmark input.",
-    "vendor": "Read exact52 literal two-observed-raw-variant hashes from the pinned581 loader AST without importing it. Per module<=1MiB, total<=25MiB. Unknown/unreadable/mismatched inputs remain explicit errors, never an empty accepted inventory."
+    "vendor": "Read exact52 literal two-observed-raw-variant hashes from the pinned581 loader AST without importing it. Per module<=1MiB, total<=25MiB. Unknown/unreadable/mismatched inputs remain explicit errors, never an empty accepted inventory.",
+    "endpoint_validation": {
+      "npipe": "Only exact npipe:////./pipe/<single safe ASCII pipe name>; local server dot only. localhost/remote/userinfo/percent/backslash/query/fragment rejected.",
+      "unix": "Only exact unix:///absolute/safe/path with empty authority, no dot/empty/escaped segments.",
+      "scope": "Literal local transport namespace; no physical location or daemon trust claim. Forced --host persists after removing conflicting Docker env."
+    }
   },
   "supervision": {
     "measurement_watchdog_s": 180,
@@ -76,7 +93,7 @@
     "retained_output_cap_bytes_per_stream": 1048576,
     "communication": "Separate bounded pipe readers capture full normal stdout/stderr without deadlock. Byte counts and SHA256 are recorded. Invalid UTF8 is retained as exact base64 and fails; output overflow/truncation/read/drain failures cannot be accepted. A locked snapshot preserves partial output even if a reader cannot finish.",
     "timeouts_and_exceptions": "On timeout/overflow/exception, attempt owned-container cleanup, kill/wait the local Docker client if still alive, and drain both pipes with bounded joins. Cleanup commands are themselves bounded and recorded; final JSON includes incomplete/unknown states.",
-    "ownership_cleanup": "Before creation, require an absent unique name. Removal is only after the exact name's owner label equals this run's nonce. docker rm --force targets only that owned name, followed by a fresh presence query proving absence. Unknown ownership or daemon/cleanup status refuses removal and aborts the next measurement.",
+    "ownership_cleanup": "Before creation, require an absent unique name. Removal is only after the exact name's owner label equals this run's nonce. docker rm --force targets only that owned name, followed by a fresh presence query proving absence. Unknown ownership or daemon/cleanup status refuses removal and aborts the next measurement. Identity-only container uses the same owned-name/nonce/absence/cleanup rules.",
     "receipts": "Unique receipt uses exclusive reservation and atomic fsynced file replacement. Every command records argv, purpose, UTC interval, timeout, exit code, stdout/stderr/hash/completeness and exceptions. Final snapshots/status are written on handled failure as well as success. Attempted and completed measurement counts are distinct.",
     "no_retry": "No measurement retries. A complete structurally valid JSON RED is retained, then B still runs once if inputs are unchanged and cleanup is proven. Infrastructure/protocol/output/cleanup/input-drift failure aborts B."
   },
@@ -85,7 +102,8 @@
     "unchanged_predicates": "No redefinition of frozen harness assess thresholds or native aftercheck. The production pipeline and its conservative outer CPU closure remain in260b.",
     "paired_comparison": "Compare semantic_top_sha256, audited_top_calls, expected_top_calls and actual recorded_symbols across the two completed arms. Never require equal real-time conflated DayFile bytes/row counts.",
     "overall": "Only two complete arms whose original pipeline_pass are true, exact semantic equality, unchanged inputs/canonical/vendor and confirmed cleanup can return PASS_LOCAL_SCOPED_AB. Every RED/unknown/incomplete outcome remains explicit.",
-    "performance_claim": "PREPARED/AST PASS and the old focused10PASS receipt are not120s acceptance. This supervisor has not been executed."
+    "performance_claim": "PREPARED/AST PASS and the old focused10PASS receipt are not120s acceptance. This supervisor has not been executed.",
+    "runtime_preflight": "Bounded identity-only actual interpreter/package/image checks precede arms; unrelated identity setup CPU is excluded from pipeline CPU."
   },
   "limitations": [
     "LOCAL Docker only: no router/native ARM, TLS/framing/network scheduling or transport callback proof.",
@@ -94,11 +112,33 @@
     "Per-top semantic audit overhead is included in both arm runtime measurements.",
     "Retained live Binance lag failures/heavy bursts remain unresolved regardless of a future3000/s local result; no24h/60day evidence clock starts.",
     "Supervisor failure/timeout/ownership/drain branches were implemented and source-inspected only, not executed or functionally tested under this task's explicit no-execution instruction.",
-    "No staging, deploy, source pin repair, vendor patch, production instrumentation, changed rate/buffer/filter/reserve/durability/threshold or new router file is authorized by this preparation."
+    "No staging, deploy, source pin repair, vendor patch, production instrumentation, changed rate/buffer/filter/reserve/durability/threshold or new router file is authorized by this preparation.",
+    "All daemon/image/runtime/cleanup execution paths remain unexecuted after this delta; pure controls are not container or benchmark evidence.",
+    "Literal endpoint syntax does not attest daemon trust or physical host; actual container interpreter/platform/package identity is separately measured only on future --execute."
   ],
   "review_commands_not_executed": {
     "prepare": "C:/Python314/python.exe -I .cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/run_paced_pipeline.py",
     "execute_only_after_root_review_and_competing_work_ends": "C:/Python314/python.exe -I .cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/run_paced_pipeline.py --execute"
   },
-  "next": "Root read-reviews frozen c87bc46c supervisor/readiness; keep original260b/6786/a44b and022 receipt unchanged. No further action or autonomous run by this author."
+  "next": "Independent venues review of exact e2bc source/control delta and root approval before any prepare/identity/Docker/120s execution. Author will not autonomously execute.",
+  "written_utc": "2026-10-19T17:06:37.961026+00:00",
+  "history": {
+    "directory": "supervisor-history/c87bc46c",
+    "supervisor_sha256": "c87bc46ce1662ac30d12ff4549d62efc69973d54e1a1d8b6fd5bf0714dca0a85",
+    "readiness_json_sha256": "b8aaf5b1a87295920b2e61bdffe13aae48bcb3b4464af4d342bf9b568d6b59e4",
+    "readiness_md_sha256": "68909eeb3461f38196f9f969fb30faeaa5fc1023d6ecb0ba29083f1175ae389f",
+    "preservation_manifest_sha256": "88df2dbf9765b83774f64c17b3ffba280760892aae05950e4675bc4ccc6b6b59"
+  },
+  "pure_controls": {
+    "path": "paced_supervisor_controls.py",
+    "sha256": "c3537aa27b4064d587bf35c1d1a398b322695f33a6142d392628b0cb85610427",
+    "receipt": "paced-supervisor-controls-20261019T170515406681Z.json",
+    "receipt_sha256": "57c6de36aa0e9144bf911ed7c3cf27eebb14ed791e0c53d1f21bf04c193cda91",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "process_calls": 0,
+    "host": "Windows source protocol validation only; synthetic identity JSON, no actual Linux runtime claim."
+  }
 }

@@ -31,9 +31,13 @@ commit. History stays in git; this file says only what is true now.
   main 2a83d1c4, ahead0/behind0, state up0/down0/conflicts0. Router SSH times out.
   Docker Desktop is running; no containers remain, and the existing pinned runner image
   trader-linux-test:c4c2f8cdce5c is available. R8 source hashes match saved verification;
-  reuse 72 focused passes and 27/27 mutation results. Exact next: commit/sync this claim,
-  run C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R8, inspect all
-  findings without changing the ledger/product limits, then record the actual result.
+  reuse 72 focused passes and 27/27 mutation results. Claim commit 5d502085 synced to main.
+  P4-R8/run-0001 tools exposed one NEW strict-mypy error in the consolidation regression
+  test: accessing c.os assumes a re-export. Fixed with monkeypatch's supported dotted path
+  to the SAME os.walk; no runtime/store/ledger change. Both pytest containers from that
+  run were deliberately stopped (exit143; summary INFRA), not accepted as a full result.
+  Exact next: commit this narrow test fix, rerun the original gate as P4-R8/run-0002,
+  inspect every finding against the unchanged ledger, and record the actual result.
   R8 full acceptance stays INCOMPLETE until that gate is GREEN.
 
 - VERIFIED LAPTOP EXECUTION receipt, 2026-10-19 09:23:54 (report timestamp): native

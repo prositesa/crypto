@@ -228,7 +228,7 @@ def test_unreadable_directory_never_produces_a_partial_recovery_archive(
         callback(PermissionError("unreadable subtree"))
         return iter(())
 
-    monkeypatch.setattr(c.os, "walk", unreadable)
+    monkeypatch.setattr("scripts.consolidate_laptop.os.walk", unreadable)
     with pytest.raises(PermissionError):
         c.recovery_archive(source, tmp_path / "backup.zip")
     assert not (tmp_path / "backup.zip").exists()

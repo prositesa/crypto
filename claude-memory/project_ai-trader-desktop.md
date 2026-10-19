@@ -8,7 +8,26 @@ metadata:
   modified: 2026-10-15T15:03:19.348Z
 ---
 
-## Latest verified state: laptop Docker completion, 2026-10-19
+## Latest verified state: sequential R9 continuation, 2026-10-19
+
+- After R8 GREEN the user resumed the full build through available session usage,
+  with every checkpoint published to GitHub. Same win-naji/Codex session and main;
+  no new checkout, task lane or provider memory. R9.patch reviewed/recovered in place.
+  Contracts/config checkpoint 96e808ee: signed funding, guard maintenance, approval
+  provenance, nullable protection metadata and legacy R2 hashes; defaults export
+  regenerated. Native 1199 pass + stale-export failure corrected/rerun PASS; 29
+  new contract cases included; lint/mypy pass. A test_inputs native run hung in
+  Windows asyncio.socketpair.accept at line1060 and was stopped, not accepted.
+  Root protective-action tests 13 pass without limits/state/market/guard. Fences
+  37 native pass, then 4 affected virtual-authority cases pass. Entry and independent
+  verifier integration still ongoing. NO R9 full GREEN/mutation completion yet.
+  A contradictory SI1 coin golden and virtual x_pos settlement producer remain
+  explicit verification debt; never weaken a fence to fit an unexplained number.
+  User will say when home/connected to router: defer ALL router deployment until
+  that notification. Continue code/evidence/shared-memory GitHub publication.
+  Exact current file ownership/next work in HANDOFF; do not repeat completed R8.
+
+## Previous verified receipt: laptop Docker completion, 2026-10-19
 
 - User resumed pending Docker work in the SAME original CRYPTO/main, Codex desktop
   win-naji session 01a152f4-fc87-7002-8889-bb65035d810f. Native authoritative gate

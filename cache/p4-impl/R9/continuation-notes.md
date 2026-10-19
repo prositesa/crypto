@@ -1,3 +1,5 @@
+ACTIVE LAPTOP R9 UPDATE 2026-10-19: patch reviewed and recovered in place; contracts checkpoint 96e808ee, native focused coverage in HANDOFF. Entry/verifier/fence integration ongoing, NOT complete; full R9 Docker gate/mutations pending. Same checkout and memory, R8 GREEN reused. Router deployments held until user confirms home connection.
+
 LAPTOP UPDATE 2026-10-19: native Docker P4-R8/run-0003 is GREEN at 0399298c, 21172 passed per leg, ledger-exact. The historical cloud-incomplete and NOT-started preparation below is superseded. R9 partial code already exists in .cache/reconciliation/pending/R9.patch; status.json says PARTIAL_UNREVIEWED_DO_NOT_AUTO_APPLY. Review that patch and its overlap against current main before applying or implementing anything. Reuse completed R8/SI0 evidence. Integration/coverage debt is recorded in R8/verification.json and HANDOFF.
 
 USER OVERRIDE 2026-10-19: R8 full gate remains incomplete on cloud overlay; user explicitly says leave disk to laptop/router and continue R9. The older GREEN preconditions below are superseded for this continuation. Same claim/files/memory.

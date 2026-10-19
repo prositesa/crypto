@@ -27,6 +27,8 @@ FAMILY = "tests/unit/risk/test_engine_family_gates.py"
 INDEPENDENT = "tests/unit/risk/test_verify_gates.py"
 CONTRACTS = "tests/unit/risk/test_r10_gate_contracts.py"
 GOLDEN = "tests/unit/risk/test_r10_record_golden.py"
+REPLAY = "src/trader_domain/risk_replay.py"
+REPLAY_TESTS = "tests/unit/risk/test_r10_replay_context.py"
 
 
 def sha(value: bytes) -> str:
@@ -40,9 +42,19 @@ def selector(path: str, name: str) -> str:
 def build() -> dict[str, object]:
     sources = {
         path: (ROOT / path).read_bytes()
-        for path in (ENGINE, VERIFY, INPUTS, VERDICT, RECORDS, CODES)
+        for path in (ENGINE, VERIFY, INPUTS, VERDICT, RECORDS, CODES, REPLAY)
     }
     watched = dict(sources)
+    for path in (
+        *sorted((ROOT / "src").rglob("*.py")),
+        *sorted((ROOT / "tests/unit/risk").rglob("*.py")),
+        *sorted((ROOT / "tests/integration/risk").rglob("*.py")),
+        ROOT / "tests/fixtures/risk/r10-approved-check-v1.json",
+        ROOT / "tests/conftest.py",
+        ROOT / "pyproject.toml",
+    ):
+        if path.is_file():
+            watched[path.relative_to(ROOT).as_posix()] = path.read_bytes()
     entries: list[dict[str, object]] = []
     scopes: dict[tuple[str, str], tuple[str, int]] = {}
 
@@ -251,7 +263,8 @@ def build() -> dict[str, object]:
       "segment.start_ms == covered_until if seen else segment.start_ms <= now",
       "segment.start_ms >= covered_until if seen else segment.start_ms <= now",
       selector(FAMILY, "test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff"),
-      "Gap within the relevant horizon must fail even when final segment extends beyond cutoff.")
+      "Gap within the relevant horizon must fail even when final segment extends beyond cutoff.",
+      "Existing six evaluator cases cover UNKNOWN/overlap/continuous coverage, not an actual gap. Add a direct omitted-interval negative plus contiguous positive.")
     e("R10-SESSION-UNKNOWN-E", "Session UNKNOWN never proves open coverage", "_GateRun.sessions",
       "SessionType.OVERNIGHT,", "SessionType.OVERNIGHT,\n                    SessionType.UNKNOWN,",
       selector(FAMILY, "test_tradfi_raw_gate_proves_unique_known_coverage_through_cutoff"),
@@ -331,6 +344,11 @@ def build() -> dict[str, object]:
         "handler(positions)",
         [selector(CONTRACTS, "test_nested_account_order_preserves_economic_result_and_authentic_guard")],
         oracle="Two held symbols independently permute while authentic guard bytes stay fixed; compare whole verified answer and record.")
+    add("R10-ACCOUNT-ORDER", "D2/P8: account venue order leaks into normalization", "Remove venue ordering from account/operating keyed collections",
+        INPUTS, "RiskInputs._canonical_rows",
+        "handler(tuple(sorted(venues, key=lambda row: row.venue_id.value)))", "handler(venues)",
+        [selector(CONTRACTS, "test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections")],
+        oracle="Two-account structural normalized/hash oracle must preserve distinct venue keys. This does not substitute for the still-missing approved multi-account economic fixture.")
     add("R10-RESERVATION-ORDER", "D2/P8: own reservation order leaks into provenance", "Remove reservation identity ordering",
         INPUTS, "RiskInputs._canonical_rows",
         "handler(tuple(sorted(reservations, key=lambda row: row.reservation_id)))", "handler(reservations)",
@@ -340,6 +358,46 @@ def build() -> dict[str, object]:
       "for row in sorted(self.instruments, key=lambda item: item.key)", "for row in self.instruments",
       selector(CONTRACTS, "test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record"),
       "Stored derived permutation keeps complete approved audit; no statistics recomputation supplies the oracle.")
+
+    # The new pure D7 codec is now frozen and independently read-reviewed.
+    for ident, requirement, scope, old, new, name, oracle, missing in (
+        ("R10-D7-EXTERNAL-HASH", "D7: independently cited context reference is mandatory", "DecisionContext.from_bytes",
+         "if context.context_hash != expected_context_hash:",
+         "if False and context.context_hash != expected_context_hash:",
+         "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+         "A valid different envelope must be refused against the original external hash, even if its internal hash is correct.", None),
+        ("R10-D7-INTERNAL-HASH", "D7: payload must match its own context hash", "DecisionContext._hash_matches",
+         "if self.context_hash != content_hash(self.payload):", "if False and self.context_hash != content_hash(self.payload):",
+         "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+         "Changing only stored audit time with an old hash must fail even when the external reference still matches the old hash.", None),
+        ("R10-D7-CANONICAL-BYTES", "D7: only canonical stored bytes are accepted", "DecisionContext.from_bytes",
+         "if context.to_bytes() != data:", "if False and context.to_bytes() != data:",
+         "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference",
+         "Whitespace-prefixed otherwise valid strict JSON must fail; the hash alone does not enforce canonical envelope bytes.", None),
+        ("R10-D7-NESTED-INTEGRITY", "D7: nested mutation cannot silently serialize under an old hash", "DecisionContext.to_bytes",
+         "validated = type(self).model_validate(plain_object(self))", "validated = self",
+         "test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity",
+         "Mutating a nested sigma must make to_bytes raise before reuse of the sealed reference; replay remains a separate check.", None),
+        ("R10-D7-PRESTATE", "D7: use exact pre-decision state rather than reset/latest state", "DecisionContext.replay",
+         "data.pre_state,", 'data.pre_state.model_copy(update={"resume_remaining": 0, "resume_multiplier": __import__("decimal").Decimal(1)}),',
+         "test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+         "Stored later resume state must still size .8 rather than the unbraked old-state quantity1; compare complete original record.", None),
+        ("R10-D7-READINGS", "D7: preserve statistics metadata beyond legacy derived_hash", "_Instrument.of",
+         "readings=vol.readings,", "readings=0,",
+         "test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them",
+         "Original readings+1 changes context hash and must restore exactly despite unchanged legacy derived_hash.", None),
+        ("R10-D7-SCENARIO-REFERENCE", "D7: do not silently repair a mismatched scenario reference", "_Derived.restore",
+         "scenario_set_hash=self.scenario_set_hash,", "scenario_set_hash=self.scenarios.restore().scenario_set_hash,",
+         "test_even_rehashed_structurally_invalid_contexts_fail_closed",
+         "A rehashed envelope with a wrong scenario_set_hash must fail, rather than replacing the cited reference with a new computed one.", None),
+        ("R10-D7-METHOD-KEYSET", "D7: exact stored method namespace cannot silently ignore unrelated fields", "_Method.restore",
+         "if set(self.values) != set(METHOD_KEYS):", "if False and set(self.values) != set(METHOD_KEYS):",
+         "test_even_rehashed_structurally_invalid_contexts_fail_closed",
+         "Current unknown risk.inv key is also rejected by the downstream factory; need a non-risk namespace extra to isolate this exact keyset guard.",
+         "Add a rehashed valid-method payload with an unrelated namespace key (e.g. ui.benchmark) that RiskMethod.from_values otherwise ignores."),
+    ):
+        add(ident, requirement, requirement, REPLAY, scope, old, new,
+            [selector(REPLAY_TESTS, name)], oracle=oracle, missing_control=missing)
 
     inventory = {path: sha(raw) for path, raw in sorted(watched.items())}
     if any((ROOT / path).read_bytes() != raw for path, raw in watched.items()):
@@ -359,7 +417,7 @@ def build() -> dict[str, object]:
         "needs_direct_control_count": sum(row["status"] == "NEEDS_DIRECT_CONTROL" for row in entries),
         "all_entries_unique_scoped_edit_and_in_memory_compile": True,
         "execution_protocol": [
-            "Wait for root's current final source/test checkpoint, including D7; rebuild and review hash deltas.",
+            "Wait for root's current final source/test checkpoint; rebuild and review hash deltas, including the new frozen D7 codec.",
             "Use one existing offline Linux gate image identified by immutable image ID; no source download/build fallback.",
             "Mount canonical source and fixed harness read-only; copy required exact source/tests/fixtures to private tmpfs; no canonical source edit.",
             "Run each unique focused selector set on unmodified private bytes first; require exit0, nonzero identical complete JUnit inventory and no unexpected skip/error.",
@@ -375,7 +433,7 @@ def build() -> dict[str, object]:
             "P7 display-only benchmark/daily-PnL envelope must be distinguished from actual hashed outcome PnL; never remove actual economic provenance to force invariance.",
             "D2 full approved multi-account/cross-segment fixture is still distinct from existing structural normalization proof.",
             "D4 current hostile-context full approval uses one linear fixture; add high-price inverse/small grids/multiple TP constructor controls if required by final design.",
-            "D7 is root-owned and changing: design context/pre-state/scenario/quantized-metadata hash omission, stale/latest-state replay, and derive_inputs/refetch reentry mutants only after its codec is frozen.",
+            "D7 now has eight exact codec edits against independently reviewed fc13032f/current5cd1fec1; read back external hash, chronology and all guards in final execution receipts. Method namespace isolation still needs a direct extra-namespace control.",
             "A8 direct positive/negative source, virtual persisted fast/rest, unavailable/active-canary, PAUSE/TRADE_AT_CAP and LIVE withdrawal-generation cases must be mapped to current final tests before closure.",
         ],
         "mutants": entries,
@@ -383,7 +441,7 @@ def build() -> dict[str, object]:
 
 
 if __name__ == "__main__":
-    target = HERE / "r10-mutation-catalogue-design.json"
+    target = HERE / "r10-mutation-catalogue-design-v2.json"
     payload = build()
     with target.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(payload, stream, indent=2, sort_keys=True)

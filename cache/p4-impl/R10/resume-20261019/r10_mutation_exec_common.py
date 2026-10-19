@@ -19,6 +19,10 @@ PRUNED = frozenset({".git", ".venv", ".cache", "_wf", ".pytest_cache", ".hypothe
                     ".import_linter_cache", "__pycache__", ".mypy_cache", ".ruff_cache"})
 
 
+def walk_error(error: OSError) -> None:
+    raise error
+
+
 def sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
@@ -65,7 +69,8 @@ def inventory(root: Path) -> dict[str, str]:
         raise ValueError("Cannot enumerate complete canonical Git inventory: " + done.stderr.decode("utf-8", "replace"))
     names = {name.decode("utf-8") for name in done.stdout.split(b"\0") if name}
     for folder in ("src", "tests"):
-        for current, directories, files in (root / folder).walk(top_down=True, follow_symlinks=False):
+        for current, directories, files in (root / folder).walk(
+                top_down=True, follow_symlinks=False, on_error=walk_error):
             for name in directories:
                 path = current / name
                 if path.is_symlink() or path.is_junction():
@@ -97,7 +102,8 @@ def bytecode_files(root: Path) -> list[Path]:
     if root.resolve() != Path("/work"):
         raise ValueError("Bytecode inspection/cleanup is restricted to private /work")
     result = []
-    for current, directories, names in root.walk(top_down=True, follow_symlinks=False):
+    for current, directories, names in root.walk(
+            top_down=True, follow_symlinks=False, on_error=walk_error):
         for name in directories:
             if (current / name).is_symlink():
                 raise ValueError("Unexpected private directory link")

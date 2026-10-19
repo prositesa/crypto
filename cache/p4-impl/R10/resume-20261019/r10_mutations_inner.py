@@ -16,7 +16,7 @@ import traceback
 
 sys.path.insert(0, "/harness")
 from r10_mutation_exec_common import (
-    EQUIVALENT, PRUNED, bytecode_files, inside, inventory, json_bytes, mutated_bytes, save, sha, validate_catalogue,
+    EQUIVALENT, PRUNED, bytecode_files, inside, inventory, json_bytes, mutated_bytes, save, sha, validate_catalogue, walk_error,
 )
 
 SOURCE, WORK, HARNESS, EVIDENCE = map(Path, ("/src", "/work", "/harness", "/evidence"))
@@ -78,7 +78,7 @@ def main() -> int:
 
     def private_inventory() -> dict[str, str]:
         result = {}
-        for current, folders, files in WORK.walk(top_down=True):
+        for current, folders, files in WORK.walk(top_down=True, on_error=walk_error):
             folders[:] = sorted(set(folders) - gate.PRUNED_DIRECTORIES)
             for name in sorted(files):
                 path = current / name

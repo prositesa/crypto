@@ -63,16 +63,19 @@ from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
 from itertools import pairwise
 from types import MappingProxyType
-from typing import Annotated, Final, Self
+from typing import Annotated, Final, Self, cast
 
 from pydantic import (
     AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
+    FieldSerializationInfo,
+    SerializerFunctionWrapHandler,
     StrictBool,
     StrictInt,
     StrictStr,
+    field_serializer,
     model_validator,
 )
 
@@ -111,6 +114,7 @@ from trader_domain.risk_intent import (
     NEW_TRADE,
     LiveStage,
     MarginPreference,
+    ReferenceSymbol,
     RiskBook,
     Side,
     StrategyVersionId,
@@ -121,6 +125,7 @@ from trader_domain.risk_records import ExactDecimal, Sha256Hex
 from trader_domain.venues import (
     SEGMENTS_OF,
     VENUE_DESCRIPTORS,
+    CoinKey,
     CredentialKind,
     InstrumentKey,
     MarginModel,
@@ -240,6 +245,110 @@ class _Input(BaseModel):
     """Base of every input: frozen, no unknown field, no default, no float."""
 
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+
+class GuardSource(StrEnum):
+    """The book-selected producer; an explicit contract, not a cryptographic attestation."""
+
+    SBOX_CLIENT = "SBOX_CLIENT"
+    VIRTUAL_ACCOUNT = "VIRTUAL_ACCOUNT"
+
+
+class CanarySource(StrEnum):
+    SBOX_LAST = "SBOX_LAST"
+    CIJ = "CIJ"
+    UNAVAILABLE = "UNAVAILABLE"
+
+
+class CanaryOtherVenues(StrEnum):
+    TRADE_AT_CAP = "TRADE_AT_CAP"
+    PAUSE = "PAUSE"
+
+
+class GuardOrigin(_Input):
+    """Bind guard provenance to its book and the producer's complete virtual-account hash.
+
+    The hash names the canonical PaperAccount projection, not RiskInputs.accounts, whose
+    schema and equity basis differ. R11 chooses the producer; L0 never invents provenance.
+    """
+
+    book: RiskBook
+    source: GuardSource
+    virtual_account_hash: Sha256Hex | None
+    canary_source: CanarySource
+    canary_other_venues: CanaryOtherVenues | None
+
+    @model_validator(mode="after")
+    def _book_source(self) -> Self:
+        if self.book is RiskBook.LIVE:
+            if (
+                self.source is not GuardSource.SBOX_CLIENT
+                or self.virtual_account_hash is not None
+                or self.canary_source is not CanarySource.SBOX_LAST
+            ):
+                raise ValueError("LIVE guard facts come from the safe-box client")
+        elif self.source is not GuardSource.VIRTUAL_ACCOUNT or self.virtual_account_hash is None:
+            raise ValueError("a virtual book requires its own virtual-account source and hash")
+        return self
+
+
+class VenueStateName(StrEnum):
+    """Read-only MV2 gate projection; no activation controller is implemented here."""
+
+    CODE_LOCKED = "CODE_LOCKED"
+    NOT_CONNECTED = "NOT_CONNECTED"
+    KEY_PENDING = "KEY_PENDING"
+    CHECKING = "CHECKING"
+    READY = "READY"
+    DRILL = "DRILL"
+    ACTIVE = "ACTIVE"
+    PAUSED = "PAUSED"
+    ENTRY_BLOCKED = "ENTRY_BLOCKED"
+    UNKNOWN = "UNKNOWN"
+    BLOCKED_MODE = "BLOCKED_MODE"
+    BLOCKED_PERMISSION = "BLOCKED_PERMISSION"
+    KEY_INVALID = "KEY_INVALID"
+    HALTED = "HALTED"
+    DISCONNECTED = "DISCONNECTED"
+
+
+class VenueActivationFacts(_Input):
+    """An observed LIVE activation; non-live books never read this switch."""
+
+    venue_id: VenueId
+    state: VenueStateName
+    as_of_utc_ns: TimeNs
+
+
+class CoinMatch(StrEnum):
+    MATCHED = "MATCHED"
+    UNMAPPED = "UNMAPPED"
+    CONFLICT = "CONFLICT"
+    ALIAS_SUSPECT = "ALIAS_SUSPECT"
+
+
+class CoinMappingFacts(_Input):
+    """The MV3 mapping projection, without implementing its unit translator."""
+
+    venue: ContractVenue
+    symbol: Symbol
+    match: CoinMatch
+    coin: CoinKey | None
+    multiplier: Positive | None
+    reference_symbol: ReferenceSymbol | None
+    as_of_ms: TimeMs
+
+    @model_validator(mode="after")
+    def _matched_fields(self) -> Self:
+        if self.match is CoinMatch.MATCHED and (
+            self.coin is None or self.multiplier is None or self.reference_symbol is None
+        ):
+            raise ValueError("a matched mapping requires its coin, multiplier and reference")
+        return self
+
+    @property
+    def key(self) -> InstrumentKey:
+        return InstrumentKey(self.venue, self.symbol)
 
 
 def _distinct(values: Iterable[object], what: str) -> None:
@@ -911,6 +1020,37 @@ class AccountState(_Input):
     working_entries: tuple[WorkingEntry, ...]
     modes: AccountModes
 
+    @field_serializer("pools", "positions", "working_entries", mode="wrap")
+    def _canonical_rows(
+        self,
+        rows: tuple[object, ...],
+        handler: SerializerFunctionWrapHandler,
+        info: FieldSerializationInfo,
+    ) -> object:
+        if info.field_name == "pools":
+            pools = cast("tuple[PoolBalance, ...]", rows)
+            return cast(
+                "object",
+                handler(tuple(sorted(pools, key=lambda row: (row.venue.value, row.asset)))),
+            )
+        if info.field_name == "positions":
+            positions = cast("tuple[HeldPosition, ...]", rows)
+            return cast(
+                "object",
+                handler(tuple(sorted(positions, key=lambda row: (row.venue.value, row.symbol)))),
+            )
+        entries = cast("tuple[WorkingEntry, ...]", rows)
+        return cast(
+            "object",
+            handler(
+                tuple(
+                    sorted(
+                        entries, key=lambda row: (row.venue.value, row.symbol, row.client_order_id)
+                    )
+                )
+            ),
+        )
+
     @model_validator(mode="after")
     def _one_venue_one_of_each(self) -> Self:
         own = SEGMENTS_OF[self.venue_id]
@@ -980,6 +1120,10 @@ class VenueOperatingFacts(_Input):
     clock_usable: StrictBool | None
     withdrawal_permission_detected: StrictBool | None
     live_lock_passed: StrictBool | None
+
+    @field_serializer("unknown_position_symbols")
+    def _canonical_symbols(self, symbols: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(sorted(symbols))
 
     @model_validator(mode="after")
     def _distinct_symbols(self) -> Self:
@@ -1624,6 +1768,84 @@ class RiskInputs(_Input):
     reservations: tuple[ReservationView, ...]
     outcomes: tuple[TradeOutcome, ...]
     live_authorization: LiveAuthorization | None
+    # Compatibility with pre-R10 snapshots: empty projections mean UNKNOWN, never ACTIVE/MATCHED.
+    venue_activations: tuple[VenueActivationFacts, ...] = ()
+    coin_mappings: tuple[CoinMappingFacts, ...] = ()
+
+    @field_serializer(
+        "accounts",
+        "venue_operating",
+        "venue_authorizations",
+        "venue_activations",
+        "instruments",
+        "fees",
+        "markets",
+        "coin_mappings",
+        "brackets",
+        "reservations",
+        "outcomes",
+        mode="wrap",
+    )
+    def _canonical_rows(
+        self,
+        rows: tuple[object, ...],
+        handler: SerializerFunctionWrapHandler,
+        info: FieldSerializationInfo,
+    ) -> object:
+        if info.field_name in {
+            "accounts",
+            "venue_operating",
+            "venue_authorizations",
+            "venue_activations",
+        }:
+            venues = cast(
+                "tuple[AccountState | VenueOperatingFacts | "
+                "VenueAuthorization | VenueActivationFacts, ...]",
+                rows,
+            )
+            return cast(
+                "object", handler(tuple(sorted(venues, key=lambda row: row.venue_id.value)))
+            )
+        if info.field_name in {"instruments", "fees", "markets", "coin_mappings"}:
+            instruments = cast(
+                "tuple[InstrumentRiskSpec | FeeRates | MarketFacts | CoinMappingFacts, ...]", rows
+            )
+            return cast(
+                "object",
+                handler(tuple(sorted(instruments, key=lambda row: (row.venue.value, row.symbol)))),
+            )
+        if info.field_name == "brackets":
+            brackets = cast("tuple[BracketTable, ...]", rows)
+            return cast(
+                "object",
+                handler(
+                    tuple(
+                        sorted(
+                            brackets,
+                            key=lambda row: (row.venue.value, row.symbol, row.source.value),
+                        )
+                    )
+                ),
+            )
+        if info.field_name == "reservations":
+            reservations = cast("tuple[ReservationView, ...]", rows)
+            return cast(
+                "object", handler(tuple(sorted(reservations, key=lambda row: row.reservation_id)))
+            )
+        outcomes = cast("tuple[TradeOutcome, ...]", rows)
+        return cast(
+            "object",
+            handler(tuple(sorted(outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref)))),
+        )
+
+    def canonical_snapshot(self) -> Self:
+        """Revalidate the typed normal form before both calculation and hashing.
+
+        Only keyed collections are sorted; bars, bracket tiers, sessions and executable
+        plans retain their contract order. Revalidation also catches forged model_copy
+        duplicates instead of choosing the first account, mapping or position.
+        """
+        return type(self).model_validate(self.model_dump(exclude_computed_fields=True))
 
     @model_validator(mode="after")
     def _one_per_instrument_and_venue(self) -> Self:
@@ -1636,6 +1858,8 @@ class RiskInputs(_Input):
         _distinct(((table.key, table.source) for table in self.brackets), "a bracket table source")
         _distinct((item.reservation_id for item in self.reservations), "a reservation id")
         _distinct((item.trade_ref for item in self.outcomes), "an outcome trade")
+        _distinct((item.venue_id for item in self.venue_activations), "a venue activation")
+        _distinct((item.key for item in self.coin_mappings), "an instrument mapping")
         if any(item.book is not self.book for item in self.reservations):
             raise ValueError("every reservation belongs to the book of the inputs")
         if any(item.book is not self.book for item in self.outcomes):
@@ -1645,6 +1869,12 @@ class RiskInputs(_Input):
     def account(self, venue: VenueId) -> AccountState | None:
         """The account of ``venue``, or None when it could not be read (or is not connected)."""
         return next((item for item in self.accounts if item.venue_id is venue), None)
+
+    def activation_of(self, venue: VenueId) -> VenueActivationFacts | None:
+        return next((item for item in self.venue_activations if item.venue_id is venue), None)
+
+    def coin_mapping(self, key: InstrumentKey) -> CoinMappingFacts | None:
+        return next((item for item in self.coin_mappings if item.key == key), None)
 
     def operating_of(self, venue: VenueId) -> VenueOperatingFacts | None:
         """The operating facts of ``venue``, or None when none were supplied (not known)."""

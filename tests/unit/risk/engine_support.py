@@ -15,10 +15,17 @@ from trader_domain.risk_ceilings import (
     PaperPool,
     PaperSteps,
     PaperVenueAccount,
-    paper_guard_facts,
+    paper_guard_snapshot,
 )
-from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, InstrumentDerived
-from trader_domain.risk_inputs import FundingSample, GuardLeverageBound, RiskInputs
+from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, GatePolicy, InstrumentDerived
+from trader_domain.risk_inputs import (
+    CanarySource,
+    CoinMappingFacts,
+    CoinMatch,
+    FundingSample,
+    GuardLeverageBound,
+    RiskInputs,
+)
 from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_state import RiskState
@@ -49,6 +56,7 @@ def entry_case() -> tuple[
         sizing={"basis": "RISK_FRACTION", "value": "0.00015"},
     )
     inputs, limits, method = make_inputs(), make_limits(), make_method()
+    inputs = mapped_inputs(inputs)
     spec = inputs.instruments[0]
     moves = {("BTC", side): D("0.3") for side in (PositionDirection.LONG, PositionDirection.SHORT)}
     terms = BookTerms(
@@ -88,7 +96,7 @@ def entry_case() -> tuple[
         stress_moves=moves,
     )
     ceiling = decode(CeilingView, wire.encode(samples.ceiling_view()))
-    snapshot = paper_guard_facts(
+    snapshot, origin = paper_guard_snapshot(
         PaperAccount(
             book=RiskBook.PAPER,
             venues=(
@@ -127,6 +135,8 @@ def entry_case() -> tuple[
             fast=GlobalSteps(fast=D("0.02"), last_up_ns=None),
         ),
         None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
     )
     policy = EvaluationPolicy(
         method=method,
@@ -153,6 +163,8 @@ def entry_case() -> tuple[
         downward_multipliers=(),
         ceiling=ceiling,
         guard=snapshot,
+        guard_origin=origin,
+        gate_policy=test_gate_policy(),
         guard_leverage=GuardLeverageBound(
             symbol=spec.symbol,
             venue=spec.venue,
@@ -166,7 +178,7 @@ def entry_case() -> tuple[
         dry_run=False,
         reservation_id=None,
         venue_terms=None,
-        engine_version="p4-r9",
+        engine_version="p4-r10",
     )
     current = RiskState.start(
         book=inputs.book,
@@ -176,6 +188,40 @@ def entry_case() -> tuple[
         now_ns=NOW_UTC_NS,
     )
     return intent, inputs, limits, current, derived, policy
+
+
+def test_gate_policy() -> GatePolicy:
+    """Explicit synthetic metadata ages; production settings remain producer inputs."""
+    return GatePolicy(
+        instrument_max_age_ns=120_000_000_000,
+        depth_snapshot_max_age_ns=5_000_000_000,
+        operating_max_age_ns=10_000_000_000,
+        fee_max_age_ns=120_000_000_000,
+        bracket_max_age_ns=120_000_000_000,
+        schedule_max_age_ns=120_000_000_000,
+        integrity_enabled=False,
+        integrity_max_age_ns=None,
+    )
+
+
+def mapped_inputs(inputs: RiskInputs) -> RiskInputs:
+    """Fixture-only explicit identity mappings for these synthetic one-unit contracts."""
+    return inputs.model_copy(
+        update={
+            "coin_mappings": tuple(
+                CoinMappingFacts(
+                    venue=spec.venue,
+                    symbol=spec.symbol,
+                    match=CoinMatch.MATCHED,
+                    coin=spec.base_asset,
+                    multiplier=D(1),
+                    reference_symbol=f"{spec.base_asset}USDT",
+                    as_of_ms=inputs.now_utc_ns // 1_000_000,
+                )
+                for spec in inputs.instruments
+            )
+        }
+    )
 
 
 def without_guard(policy: EvaluationPolicy) -> EvaluationPolicy:

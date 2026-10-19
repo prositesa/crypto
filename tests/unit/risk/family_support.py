@@ -10,7 +10,7 @@ from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 
-from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.engine_support import entry_case, mapped_inputs
 from tests.unit.risk.input_support import (
     NOW_UTC_NS,
     make_account,
@@ -36,7 +36,7 @@ from trader_domain.risk_ceilings import (
     PaperPosition,
     PaperSteps,
     PaperVenueAccount,
-    paper_guard_facts,
+    paper_guard_snapshot,
 )
 from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, InstrumentDerived
 from trader_domain.risk_inputs import (
@@ -44,6 +44,7 @@ from trader_domain.risk_inputs import (
     BracketSource,
     BracketTable,
     BracketTier,
+    CanarySource,
     FundingSample,
     GuardLeverageBound,
     HeldPosition,
@@ -208,6 +209,7 @@ def family_case(  # noqa: PLR0913 - explicit instrument, accounting and funding 
     inputs = make_inputs(
         accounts=(account,), instruments=specs, markets=markets, fees=fees, brackets=tables
     )
+    inputs = mapped_inputs(inputs)
     coins = tuple(sorted(coin_prices))
     moves = {(coin, side): D(".3") for coin in coins for side in (LONG, SHORT)}
     terms = BookTerms(
@@ -282,7 +284,7 @@ def family_case(  # noqa: PLR0913 - explicit instrument, accounting and funding 
         )
         for p in positions
     )
-    snapshot = paper_guard_facts(
+    snapshot, origin = paper_guard_snapshot(
         PaperAccount(
             book=RiskBook.PAPER,
             as_of_ns=NOW_UTC_NS,
@@ -320,12 +322,15 @@ def family_case(  # noqa: PLR0913 - explicit instrument, accounting and funding 
             fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
         ),
         None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
     )
     policy = replace(
         original_policy,
         book_terms=terms,
         ceiling=ceiling,
         guard=snapshot,
+        guard_origin=origin,
         funding=tuple(
             FundingSample(
                 symbol=item.symbol,

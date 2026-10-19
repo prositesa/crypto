@@ -60,6 +60,18 @@ class CallbackModelTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(RuntimeError, msg=event):
                 model.deny_mutation(event, args)
 
+    def test_only_two_literal_observed_source_variants_accepted_and_byte_edit_refused(self):
+        for rel in model.PACKAGE_PINS:
+            local = (self.api["package_root"] / rel).read_bytes()
+            native = local.replace(b"\r\n", b"\n")
+            local_result = model.source_variant(rel, local)
+            native_result = model.source_variant(rel, native)
+            self.assertIn("local_observed", local_result["observed_variants"])
+            self.assertIn("native_observed", native_result["observed_variants"])
+            for candidate in (local, native):
+                with self.assertRaisesRegex(ValueError, "source differs"):
+                    model.source_variant(rel, candidate + b" ")
+
 
 if __name__ == "__main__":
     unittest.main()

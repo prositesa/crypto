@@ -1,0 +1,90 @@
+{
+  "schema": "callback-stdlib-native-receipt-v1",
+  "argv": [
+    "ssh",
+    "-T",
+    "-i",
+    "C:\\Users\\NSDAA\\.ssh\\trader_vps_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "--",
+    "trader@172.31.0.2",
+    "/data/recorder/venv/bin/python -I -B -"
+  ],
+  "helper_sha256": "1f9d2277762f3f34f380d265a78d2995b9724ca7540caf614b7957ffbe12152a",
+  "stdin_sha256": "09e269f026ff244b031e18ea6363f0168bcd14bdf725c504794026961804916a",
+  "started_rt_ns": 1792421654728271300,
+  "finished_rt_ns": 1792421655334127000,
+  "ssh_exit_code": 0,
+  "stdout": "{\"schema\": \"fixed-callback-stdlib-inventory-v1\", \"python\": \"3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]\", \"files\": {\"asyncio/selector_events.py\": {\"path\": \"/usr/local/lib/python3.14/asyncio/selector_events.py\", \"bytes\": 48981, \"sha256\": \"de05a1bec1f96eb85643d67958b31a01f0dff3210af0527af5ff3629bcbaa17e\", \"lf_sha256\": \"de05a1bec1f96eb85643d67958b31a01f0dff3210af0527af5ff3629bcbaa17e\", \"CRLF\": 0, \"LF\": 1336, \"max_size_assignments\": [{\"line\": 768, \"expression\": \"256 * 1024\", \"value\": 262144}], \"selected_functions\": []}, \"asyncio/sslproto.py\": {\"path\": \"/usr/local/lib/python3.14/asyncio/sslproto.py\", \"bytes\": 31869, \"sha256\": \"b33d2f13fc373b7220402c4358dc96c770cea14489f5570b49774b37f9ac052f\", \"lf_sha256\": \"b33d2f13fc373b7220402c4358dc96c770cea14489f5570b49774b37f9ac052f\", \"CRLF\": 0, \"LF\": 929, \"max_size_assignments\": [{\"line\": 264, \"expression\": \"256 * 1024\", \"value\": 262144}], \"selected_functions\": [{\"name\": \"_do_read__copied\", \"first_line\": 778, \"last_line\": 806, \"ast_sha256\": \"eb5bec7d161357ba86c325515680f9066a3207a37c6b54c8844fbb614a655755\", \"read_and_dispatch_calls\": [{\"line\": 800, \"call\": \"self._app_protocol.data_received(first)\", \"inside_while\": false}, {\"line\": 785, \"call\": \"self._sslobj.read(self.max_size)\", \"inside_while\": true}, {\"line\": 802, \"call\": \"self._app_protocol.data_received(b''.join(data))\", \"inside_while\": false}]}]}}, \"remote_writes\": 0, \"network_calls\": 0, \"benchmark\": false}\n",
+  "stderr": "",
+  "remote": {
+    "schema": "fixed-callback-stdlib-inventory-v1",
+    "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+    "files": {
+      "asyncio/selector_events.py": {
+        "path": "/usr/local/lib/python3.14/asyncio/selector_events.py",
+        "bytes": 48981,
+        "sha256": "de05a1bec1f96eb85643d67958b31a01f0dff3210af0527af5ff3629bcbaa17e",
+        "lf_sha256": "de05a1bec1f96eb85643d67958b31a01f0dff3210af0527af5ff3629bcbaa17e",
+        "CRLF": 0,
+        "LF": 1336,
+        "max_size_assignments": [
+          {
+            "line": 768,
+            "expression": "256 * 1024",
+            "value": 262144
+          }
+        ],
+        "selected_functions": []
+      },
+      "asyncio/sslproto.py": {
+        "path": "/usr/local/lib/python3.14/asyncio/sslproto.py",
+        "bytes": 31869,
+        "sha256": "b33d2f13fc373b7220402c4358dc96c770cea14489f5570b49774b37f9ac052f",
+        "lf_sha256": "b33d2f13fc373b7220402c4358dc96c770cea14489f5570b49774b37f9ac052f",
+        "CRLF": 0,
+        "LF": 929,
+        "max_size_assignments": [
+          {
+            "line": 264,
+            "expression": "256 * 1024",
+            "value": 262144
+          }
+        ],
+        "selected_functions": [
+          {
+            "name": "_do_read__copied",
+            "first_line": 778,
+            "last_line": 806,
+            "ast_sha256": "eb5bec7d161357ba86c325515680f9066a3207a37c6b54c8844fbb614a655755",
+            "read_and_dispatch_calls": [
+              {
+                "line": 800,
+                "call": "self._app_protocol.data_received(first)",
+                "inside_while": false
+              },
+              {
+                "line": 785,
+                "call": "self._sslobj.read(self.max_size)",
+                "inside_while": true
+              },
+              {
+                "line": 802,
+                "call": "self._app_protocol.data_received(b''.join(data))",
+                "inside_while": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "remote_writes": 0,
+    "network_calls": 0,
+    "benchmark": false
+  }
+}

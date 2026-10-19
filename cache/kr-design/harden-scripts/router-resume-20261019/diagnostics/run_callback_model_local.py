@@ -33,7 +33,7 @@ def main():
         if name == "full-model" and p.returncode == 0:
             item["result"] = json.loads(item.pop("stdout"))
         receipt["runs"].append(item)
-        out = HERE / "websockets-callback-local-receipt.json"
+        out = HERE / "websockets-callback-local-v2-receipt.json"
         out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({"name": name, "exit_code": p.returncode,
                           "elapsed_s": (item["finished_rt_ns"] - start) / 1e9,

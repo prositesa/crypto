@@ -8,7 +8,7 @@ import subprocess
 import time
 
 HERE = Path(__file__).resolve().parent
-SCRIPT_SHA = "042a2126e0867dcb42a9438b413bffd782a01627e667b646187a2560a19370dd"
+SCRIPT_SHA = "58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855"
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
     helpers = {}
     for name in ("websockets_callback_model.py", "test_websockets_callback_model.py",
                  "run_callback_model_local.py", "run_callback_model_native.py",
-                 "websockets17-module-pins.json", "websockets-callback-local-receipt.json"):
+                 "websockets17-module-pins.json", "websockets-callback-local-v2-receipt.json"):
         raw = (HERE / name).read_bytes()
         helpers[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

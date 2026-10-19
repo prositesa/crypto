@@ -1,0 +1,47 @@
+{
+  "schema": "r10-fullgate-risk-fixture-statics-v1",
+  "scope": "Three authorized test files only",
+  "pins": {
+    "tests/unit/risk/test_engine_boundaries.py": "5d12803221f72482121bdf1bdc5e4d1cce72c03483d21639578e50d781f151d4",
+    "tests/unit/risk/test_engine_execution_caps.py": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f",
+    "tests/unit/risk/test_engine_gates.py": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f"
+  },
+  "commands": [
+    ".venv/Scripts/ruff.exe check tests/unit/risk/test_engine_boundaries.py tests/unit/risk/test_engine_execution_caps.py tests/unit/risk/test_engine_gates.py",
+    ".venv/Scripts/ruff.exe format --check tests/unit/risk/test_engine_boundaries.py tests/unit/risk/test_engine_execution_caps.py tests/unit/risk/test_engine_gates.py",
+    ".venv/Scripts/mypy.exe --strict tests/unit/risk/test_engine_boundaries.py tests/unit/risk/test_engine_execution_caps.py tests/unit/risk/test_engine_gates.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "9d2444",
+        "wall_time_seconds": 0.7220296,
+        "exit_code": 0,
+        "original_token_count": 30,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "acf2bd",
+        "wall_time_seconds": 0.7007917,
+        "exit_code": 0,
+        "original_token_count": 31,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n3 files already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "4153e3",
+        "wall_time_seconds": 1.6132645,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 3 source files\r\n"
+      }
+    }
+  ],
+  "all_pass": true
+}

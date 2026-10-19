@@ -1,0 +1,3422 @@
+{
+  "schema": "user-improvements-read-audit-v1",
+  "date": "2026-10-19",
+  "owner": "/root/recorder_review",
+  "claim": "Same canonical project/router/R10 continuation; root owns claim, synchronization, canonical changes and deployment. This audit changes only its two assigned evidence outputs.",
+  "request": {
+    "path": ".cache/p4-impl/user-improvements-20261019/requested.tsv",
+    "sha256": "6639153033f642f117e11cbc28782424488ae4a98a5839f3a008a3ada6d7158c",
+    "assigned_ids": [
+      61,
+      120
+    ],
+    "provided_label_count": 179,
+    "unprovided_original_labels": [
+      36
+    ],
+    "normalization": "Original IDs preserved; no invented item36; each assigned requirement is copied verbatim from the normalized TSV."
+  },
+  "status_definitions": {
+    "implemented": "The complete requested mechanism and meaningful requirement-specific runtime acceptance exist; none is claimed in this assigned scope.",
+    "PARTIAL": "Executable relevant foundations exist, but required controller, runtime integration, policy or full acceptance is incomplete.",
+    "planned-only": "Current master specification and/or a named detailed design describes the behavior; the requirement-specific executable mechanism and direct acceptance were not found.",
+    "missing": "The specific new control/metric/policy is neither implemented nor concretely settled by the cited plans; nearby generic mechanisms are not substituted for it."
+  },
+  "summary": {
+    "assigned_items": 60,
+    "implemented": 0,
+    "PARTIAL": 32,
+    "planned-only": 23,
+    "missing": 5,
+    "missing_ids": [
+      66,
+      67,
+      94,
+      97,
+      113
+    ],
+    "direct_requirement_acceptance_claims": 0,
+    "tests_executed": 0,
+    "canonical_edits": 0,
+    "router_operations": 0
+  },
+  "precedence_refs": [
+    "docs/spec/RULES-PRECEDENCE.md:1",
+    "docs/spec/RULES-PRECEDENCE.md:11",
+    "docs/spec/RULES-PRECEDENCE.md:13",
+    "docs/spec/RULES-PRECEDENCE.md:45",
+    "docs/spec/RULES-PRECEDENCE.md:50",
+    "docs/spec/RULES-PRECEDENCE.md:58",
+    "docs/spec/master-prompt.md:34",
+    "docs/spec/master-prompt.md:79",
+    "docs/spec/master-prompt.md:169",
+    "docs/spec/master-prompt.md:256",
+    "docs/spec/master-prompt.md:259"
+  ],
+  "scope_limits": [
+    "This is a source/design/test-presence audit, not a test run, a gate result, implementation or a threshold recommendation.",
+    "HEAD is a checkpoint only; current uncommitted R10 work can be newer. The exact raw file SHA256 inventory below binds this read assessment; later changed files require line/hash refresh.",
+    "Existing R9 acceptance is reused as historical foundation evidence; the receipt records known failures/errors/skips and does not imply the new requirement is accepted or that current R10 is accepted.",
+    "Every cited test is labelled NOT_RUN_READ_AUDIT. Related unit tests validate only their named foundation; an empty test_refs array means no direct executable feature acceptance was found.",
+    "Future-package docstrings and new-file/test names inside PLAN.md are design evidence only. They cannot be counted as working features.",
+    "duplicate_ids denote close semantic restatements that can share one implementation, not proof that every acceptance detail is identical. overlap_ids identify related ingredients/deltas; do not discard unique clauses while deduplicating.",
+    "No numbers in request examples or proposed plan defaults are selected as production settings by this audit. New trigger, interval, quota, score and release values remain governed design/validation work.",
+    "The program runtime remains Linux on the router. No Windows installer/runtime dependency, new checkout, branch or memory store is introduced.",
+    "Recorder raw-data presence does not establish integrated OMS/position management/learning readiness or clear retained live recorder lag failures."
+  ],
+  "invariant_safe_interpretation": [
+    "Hard Risk Engine veto, user-owned ceilings, one-common-underlying risk and official exchange state remain authoritative across venues and modes.",
+    "Cooling, reduced activity, no-trade and resource conservation affect new/increasing exposure while preserving independent protection, reconciliation and valid reduction/close/emergency paths.",
+    "Research and hypothetical evidence remain labelled and segregated from actual balances/PnL. New modes OBSERVE/SHADOW are not added to RiskBook; parallel shadow comparison uses existing permitted PAPER/simulation semantics.",
+    "Learning may operate only within validated parameter/working-limit contracts. It cannot mutate user limits, its own evidence rules or LIVE strategy after one loss.",
+    "Use genuine source-labelled facts with current coverage/age. Unknown critical data causes refusal; sampled liquidations, inferred bait depth, OI interpretation and future funding uncertainty are not invented truths.",
+    "After-cost robustness, independent validation, phase gates and the current explicit LIVE authorization remain required. Dollar performance objectives remain benchmarks only."
+  ],
+  "meaningful_design_conflicts": [
+    {
+      "ids": [
+        66
+      ],
+      "status": "UNRESOLVED_POLICY_DESIGN_AND_ACTIVATION_VALUE",
+      "earlier_user_quote": "sometimes one exchange loses, it stops that one but not the others if they succeed; otherwise give it full room to control, adjust and learn by itself; the bot must be free to be built right",
+      "earlier_quote_ref": "docs/spec/readme-answers.md:168",
+      "recorded_adopted_interpretation": "Each exchange stops alone on its own losses; only the 40% total-loss stop and the human-only stops stop all.",
+      "code_refs": [
+        "src/trader_domain/risk_state.py:702"
+      ],
+      "issue": "The new request explicitly asks for an aggregate OPEN unrealized-loss ceiling causing orderly reduction, distinct from prospective stop-risk budgets and cancelled aggregate daily/drawdown/consecutive-loss/loss-velocity shutdown trips.",
+      "current_rule_safe_resolution": "Design a separately governed open-loss protective-reduction budget with explicit total/venue scope, fresh marks, loss base and threshold. Do not silently resurrect the cancelled trips or declare the new policy already settled.",
+      "ownership": "P4 detects and seals trigger/budget; P11 defines prioritized safe reduction policy; P5 executes/reconciles reduce-only actions while preserving exchange-side protection. Full design and activation value remain unresolved; no hard-limit schema was edited."
+    },
+    {
+      "ids": [
+        71
+      ],
+      "reference": "docs/spec/master-prompt.md:169",
+      "issue": "Robustness to incomplete histories must not become permission to approve missing critical inputs.",
+      "current_rule_safe_resolution": "Define optional versus critical source contracts and separate graceful degradation from mandatory refusal; include genuine gap/delay strategy tests without fake freshness."
+    },
+    {
+      "ids": [
+        75
+      ],
+      "references": [
+        "src/trader_domain/brain_ensemble.py:1182",
+        "docs/spec/master-prompt.md:34"
+      ],
+      "issue": "An AI role named Risk is not the deterministic Risk Engine.",
+      "current_rule_safe_resolution": "Calibrate advisory weighting/dissent only. Independent advisory re-evaluation already allowed by its own policy cannot override Engine hard veto."
+    },
+    {
+      "ids": [
+        79
+      ],
+      "references": [
+        "docs/spec/RULES-PRECEDENCE.md:13",
+        "docs/spec/RULES-PRECEDENCE.md:58",
+        "src/trader/adapters/paper/__init__.py:1"
+      ],
+      "issue": "Research-only/shadow wording can accidentally resurrect void modes; the old PaperBroker placeholder still mentions SHADOW.",
+      "current_rule_safe_resolution": "Operational no-new-live-entry posture plus existing BACKTEST/SIMULATION/PAPER semantics; open-position protection stays active. Placeholder wording is historical, not authority to add a mode."
+    },
+    {
+      "ids": [
+        95
+      ],
+      "reference": ".cache/learning-design/PLAN.md:466",
+      "issue": "Existing m_symbol design says execution quality only, never PnL; requested demonstrated trading-skill prioritization is a different input/decision.",
+      "current_rule_safe_resolution": "Keep the existing execution throttle distinct and explicitly design validated symbol-skill ranking/attribution; do not feed PnL into the execution-only factor."
+    },
+    {
+      "ids": [
+        97
+      ],
+      "references": [
+        "src/trader_domain/risk_state.py:299",
+        "src/trader_domain/risk_state.py:702",
+        "docs/spec/readme-answers.md:168"
+      ],
+      "issue": "Simultaneous recent24–72h risk budgets are not existing UTC daily latches/one-hour loss velocity. Aggregate market-loss-trip scope is already amended.",
+      "current_rule_safe_resolution": "Resolve budget meaning, window, scope, threshold and release independently, respecting the earlier aggregate cancellation and no guessed new constants."
+    },
+    {
+      "ids": [
+        98
+      ],
+      "references": [
+        "src/trader_domain/risk_sizing.py:1145",
+        "docs/spec/master-prompt.md:82"
+      ],
+      "issue": "The phrase stricter ADD admission for losers cannot imply adding to a losing trade is now permitted.",
+      "current_rule_safe_resolution": "Preserve the executable held-loss/combined-loss/loss-side-price rejection; independent rationale and winning-ADD conditions are additional obligations, not a waiver."
+    },
+    {
+      "ids": [
+        62,
+        69,
+        79,
+        85,
+        89,
+        91,
+        96,
+        111,
+        120
+      ],
+      "reference": "docs/spec/master-prompt.md:76",
+      "issue": "Indiscriminate economical activity, cooling, cancellation, wait or less-aggressive execution can delay protection/valid exits.",
+      "current_rule_safe_resolution": "Keep protection/reconciliation/valid reduce-only and emergency paths independent from entry restrictions and model availability."
+    }
+  ],
+  "important_non_equivalences": [
+    {
+      "ids": [
+        86
+      ],
+      "refs": [
+        "src/trader_domain/risk_limits.py:264",
+        "src/trader_domain/risk_book.py:1411",
+        "src/trader_domain/risk_book.py:1462",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ],
+      "detail": "One global integer position cap plus cluster risk-notional exposure is not an independent cluster/correlated-position COUNT cap. The four-longs/fifth-reject test binds 1% risk exposure, not a four-position rule."
+    },
+    {
+      "ids": [
+        106
+      ],
+      "refs": [
+        "src/trader_domain/risk_evaluate.py:997",
+        "src/trader_domain/risk_limits.py:297"
+      ],
+      "detail": "A known-onboard cooldown is implemented; smaller-size post-cooldown maturity/observation and its direct boundary tests are not established."
+    },
+    {
+      "ids": [
+        108
+      ],
+      "refs": [
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_book.py:1330"
+      ],
+      "detail": "A per-intent volatility multiplier plus static aggregate caps is not an event-driven aggregate open-position reduction controller."
+    },
+    {
+      "ids": [
+        110
+      ],
+      "refs": [
+        "src/trader_domain/risk_stats.py:799",
+        "src/trader_domain/risk_stats.py:1441"
+      ],
+      "detail": "Maximum absolute hourly/daily rho and conservative stress loss do not establish a measured conditional downside/stress-correlation model."
+    },
+    {
+      "ids": [
+        113
+      ],
+      "refs": [
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_book.py:1330"
+      ],
+      "detail": "A weekly Kelly allowance step and absolute underlying cap do not bound per-symbol exposure accumulation over time."
+    },
+    {
+      "ids": [
+        82,
+        115
+      ],
+      "refs": [
+        "src/trader_domain/order_book.py:1107",
+        "src/trader_domain/order_book.py:1141"
+      ],
+      "detail": "A synchronized censored book walk does not establish quote persistence, spoof intent or a guaranteed fill."
+    },
+    {
+      "ids": [
+        83,
+        101,
+        109,
+        116
+      ],
+      "refs": [
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979"
+      ],
+      "detail": "Funding arithmetic/reserves do not establish a live hold-edge controller, realized cumulative funding attribution or an uncertainty distribution."
+    }
+  ],
+  "historical_reused_evidence": {
+    "path": ".cache/p4-impl/R9/verification.json",
+    "sha256": "38d8ccf3273f5e9be90c21e170d60292e2f6bbe56325f9841257792c154a1ed6",
+    "recorded_status": "DONE",
+    "gate": {
+      "status": "GREEN",
+      "run": ".cache/linux-gate/P4-R9/run-0002",
+      "head": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 21636,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 5,
+          "passed": 21636,
+          "skipped": 115
+        }
+      },
+      "findings": []
+    }
+  },
+  "source_snapshot": {
+    "utc": "2026-10-19T15:49:49.541799+00:00",
+    "head": "908bb728acefd02b70cac732ec28076ed578f4d0",
+    "files": {
+      ".cache/brain-design/PLAN.md": {
+        "sha256": "cbf9348b266a7bf0e4004a32bdc4f055a86fecb96eb9117d14b79b1782941f82",
+        "bytes": 143546,
+        "lines": 1576
+      },
+      ".cache/learning-design/PLAN.md": {
+        "sha256": "1e97ab975e2588ba07a428e921bd63b2a3345929c46dc5be596d889d0070b38d",
+        "bytes": 117292,
+        "lines": 1758
+      },
+      ".cache/linux-design/PLAN.md": {
+        "sha256": "9667fde58e5dc5fda35991a7451e2fa265c61ad23ad990dffc440ed931727427",
+        "bytes": 66545,
+        "lines": 800
+      },
+      ".cache/p10-design/PLAN.md": {
+        "sha256": "fffa5b4ac768f374a375712530de846834d70f82f95b2be2a89b75b92132db16",
+        "bytes": 165924,
+        "lines": 2481
+      },
+      ".cache/p5-design/PLAN.md": {
+        "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778",
+        "bytes": 182096,
+        "lines": 2262
+      },
+      ".cache/recorder/tape_recorder.py": {
+        "sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+        "bytes": 76596,
+        "lines": 1551
+      },
+      ".cache/recorder/xv_tops.py": {
+        "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+        "bytes": 93632,
+        "lines": 1889
+      },
+      "docs/spec/RULES-PRECEDENCE.md": {
+        "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23",
+        "bytes": 11425,
+        "lines": 65
+      },
+      "docs/spec/master-prompt.md": {
+        "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1",
+        "bytes": 30020,
+        "lines": 265
+      },
+      "docs/spec/readme-answers.md": {
+        "sha256": "a4171a498ac933b060eff98ccfe305421d4b36910766e6b0fc9b3c34e39f9de7",
+        "bytes": 138193,
+        "lines": 374
+      },
+      "src/trader/adapters/paper/__init__.py": {
+        "sha256": "54e24820574a24d278d916d726ab22b2b763d41cf9cdb5cb443a293654b62fe9",
+        "bytes": 222,
+        "lines": 6
+      },
+      "src/trader/agent/__init__.py": {
+        "sha256": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+        "bytes": 232,
+        "lines": 6
+      },
+      "src/trader/execution/__init__.py": {
+        "sha256": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9",
+        "bytes": 180,
+        "lines": 6
+      },
+      "src/trader/intel/__init__.py": {
+        "sha256": "b504338bd05628c9d8ea4c1467b639c07e46009f1c62183da140d6db851bab33",
+        "bytes": 252,
+        "lines": 6
+      },
+      "src/trader/learn/__init__.py": {
+        "sha256": "761468e924b88608e48ea0ab3c3128d09593182701ef516f313df813c73a6147",
+        "bytes": 291,
+        "lines": 6
+      },
+      "src/trader_domain/brain_ensemble.py": {
+        "sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8",
+        "bytes": 55875,
+        "lines": 1350
+      },
+      "src/trader_domain/brain_weights.py": {
+        "sha256": "8d5f8019a02ec413691909ae0342c71ce1d1827dfbfb2b6dfbe58fc4ae6a3663",
+        "bytes": 21670,
+        "lines": 542
+      },
+      "src/trader_domain/market_quality.py": {
+        "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+        "bytes": 114026,
+        "lines": 2574
+      },
+      "src/trader_domain/order_book.py": {
+        "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+        "bytes": 51426,
+        "lines": 1177
+      },
+      "src/trader_domain/risk_book.py": {
+        "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
+        "bytes": 61847,
+        "lines": 1483
+      },
+      "src/trader_domain/risk_ceilings.py": {
+        "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+        "bytes": 44345,
+        "lines": 1133
+      },
+      "src/trader_domain/risk_evaluate.py": {
+        "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+        "bytes": 122095,
+        "lines": 2957
+      },
+      "src/trader_domain/risk_intent.py": {
+        "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+        "bytes": 35314,
+        "lines": 878
+      },
+      "src/trader_domain/risk_limits.py": {
+        "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+        "bytes": 36183,
+        "lines": 832
+      },
+      "src/trader_domain/risk_money.py": {
+        "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+        "bytes": 48542,
+        "lines": 1071
+      },
+      "src/trader_domain/risk_sizing.py": {
+        "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+        "bytes": 52651,
+        "lines": 1178
+      },
+      "src/trader_domain/risk_state.py": {
+        "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+        "bytes": 50124,
+        "lines": 1340
+      },
+      "src/trader_domain/risk_stats.py": {
+        "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+        "bytes": 60624,
+        "lines": 1470
+      },
+      "src/trader_lab/__init__.py": {
+        "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24",
+        "bytes": 218,
+        "lines": 6
+      },
+      "tests/unit/brain/test_ensemble.py": {
+        "sha256": "261a9e54396edc9f84fdaaa2d246f98abf30b94b946890bd258a9d4853608ccf",
+        "bytes": 40973,
+        "lines": 961
+      },
+      "tests/unit/domain/test_market_quality_aggregation.py": {
+        "sha256": "155146b0f1ac5b196ee77598ca519d6b98d73bdcc5b2267c0429b1ede39dc22a",
+        "bytes": 39384,
+        "lines": 966
+      },
+      "tests/unit/domain/test_market_quality_rules.py": {
+        "sha256": "1a8fd4132cc379f2f2bec6bd022221c0c58655e6a58d6fbfa5c5ef8c8fefbd97",
+        "bytes": 74881,
+        "lines": 1802
+      },
+      "tests/unit/domain/test_order_book.py": {
+        "sha256": "5eb0076d65479705fcc2faa9e94d4842c4d5978fde5271547deb3fab194060bd",
+        "bytes": 54928,
+        "lines": 1353
+      },
+      "tests/unit/risk/test_book.py": {
+        "sha256": "9646502507c7e30b96c0157ffdd648dfc44e7fa3bb0e91fbb196ef4cd7d2f05a",
+        "bytes": 51009,
+        "lines": 1246
+      },
+      "tests/unit/risk/test_ceilings.py": {
+        "sha256": "bbe2656d8cb1547b3dace58874aa601f928f932d80f95929adea23c6884f0590",
+        "bytes": 24377,
+        "lines": 670
+      },
+      "tests/unit/risk/test_engine_boundaries.py": {
+        "sha256": "5d12803221f72482121bdf1bdc5e4d1cce72c03483d21639578e50d781f151d4",
+        "bytes": 18664,
+        "lines": 458
+      },
+      "tests/unit/risk/test_engine_budget_caps.py": {
+        "sha256": "d9ebcb384be82316caada43f6fc02da9f7065fc6a2e56cc397232687618f59ee",
+        "bytes": 11582,
+        "lines": 262
+      },
+      "tests/unit/risk/test_engine_budget_controls.py": {
+        "sha256": "3d2e2c2197c9f11dc52822a359714745ff883438443ad6d5b77b769c8958df24",
+        "bytes": 14220,
+        "lines": 362
+      },
+      "tests/unit/risk/test_engine_gates.py": {
+        "sha256": "0ece3adf50f8f5c65a7db5edd50160de24e11f64c6ae241ba8189bef217da18f",
+        "bytes": 15401,
+        "lines": 337
+      },
+      "tests/unit/risk/test_families.py": {
+        "sha256": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+        "bytes": 27605,
+        "lines": 698
+      },
+      "tests/unit/risk/test_kill_switch.py": {
+        "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+        "bytes": 24377,
+        "lines": 598
+      },
+      "tests/unit/risk/test_portfolio_correlation.py": {
+        "sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec",
+        "bytes": 8558,
+        "lines": 220
+      },
+      "tests/unit/risk/test_protection_approval.py": {
+        "sha256": "04eb4ac7ba691f54769314bd82108591dcb8d06a92fa0c212f255f98b3b33b89",
+        "bytes": 14773,
+        "lines": 397
+      },
+      "tests/unit/risk/test_risk_math_golden.py": {
+        "sha256": "5ba715baba480b9719060a093c25cfe61a716e641d5db22528262fc48b418e02",
+        "bytes": 80458,
+        "lines": 2028
+      },
+      "tests/unit/risk/test_sizing.py": {
+        "sha256": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
+        "bytes": 46186,
+        "lines": 1023
+      },
+      "tests/unit/risk/test_stats.py": {
+        "sha256": "4c4c0836c60089805a54598eea85c80ca32331bacd4b98c2c3408f31f57ca4f0",
+        "bytes": 53185,
+        "lines": 1257
+      }
+    },
+    "line_targets": {
+      ".cache/brain-design/PLAN.md:946": "### B7: Core side 1: link server, provider book, budgets, settings, journal, admin verbs (Stage B, after B6, size L)",
+      ".cache/brain-design/PLAN.md:976": "**Config:** the budget.*, provider.<id>.models.*, ai.journal.* and ai.max_concurrent_calls keys of section 5.4 (class H, AI NEVER).",
+      ".cache/learning-design/PLAN.md:1054": "### LE4: Measurement core v0 (size L; right after Phase 5 and B17)",
+      ".cache/learning-design/PLAN.md:1074": "- every NO_TRADE and every NO_DECISION (with its reason; never scored as an AI NO_TRADE);",
+      ".cache/learning-design/PLAN.md:1080": "- stop and TP from the plan, otherwise from the median forecaster plan (B9), otherwise a symmetric bracket of 1 x ATR14 labelled SYNTHETIC.",
+      ".cache/learning-design/PLAN.md:1085": "- **CellStats:** per lineage x family x regime_v0 x liquidity tercile, using LE1. Shows INSUFFICIENT_DATA rules, cost drag and stop-out regret.",
+      ".cache/learning-design/PLAN.md:1086": "- **RealismAudit:** per paper fill, modelled slippage against a book walk of recorded depth at decision time plus latency. Bias is reported per (family, tercile).",
+      ".cache/learning-design/PLAN.md:1095": "- CF construction is unchanged when future bars change.",
+      ".cache/learning-design/PLAN.md:1171": "### LE6: Decay watch, rule states, regime preference, exec and symbol throttles (size L; after LE5; PAPER)",
+      ".cache/learning-design/PLAN.md:1284": "- SH-1: the champion twin (book trades re-marked with the paper fill model, for pairing);",
+      ".cache/learning-design/PLAN.md:1366": "- **Reports:** daily at 00:15 UTC (M§50) and weekly on Monday (M§51), each with learning sections: changes, rollbacks, freezes, promotions and degradations.",
+      ".cache/learning-design/PLAN.md:1428": "- The M§37 golden: Sharpe up, return up, drawdown far up gives no promotion.",
+      ".cache/learning-design/PLAN.md:175": "C7. **Multiplier shape.** The proposals were a continuous m, 3 levels and 5 levels. **Decision:** one learned factor `m_learn = m_state x m_regime x m_exec x m_symbol` in the P4 clip chain (HA-04 slot). Each part comes from a discrete set:",
+      ".cache/learning-design/PLAN.md:189": "- The paired comparison always uses the SAME fill model on both sides. The new version's real trades are re-marked by the paper fill model for pairing.",
+      ".cache/learning-design/PLAN.md:195": "- Small calendar floors keep regime and weekday diversity: 3 days in shadow, 2 days in paper, and a 5-day probation for parameter steps; 14 days for new strategies.",
+      ".cache/learning-design/PLAN.md:281": "| L1 BRAIN_WEIGHT | pool weight per (provider, model, cli_major, role, horizon) x family x regime_bucket | B3 rules | exclusion at UCB90 < 0; skill-CUSUM halving | B3 daily move (NEUTRAL) | row 139; M§8, M§9 |",
+      ".cache/learning-design/PLAN.md:327": "- G5. **No exploration with real money.** Variants run only in shadow and paper. LIVE sees only versions that passed, first at half size (M§52).",
+      ".cache/learning-design/PLAN.md:393": "- `R_unit = |P_entry_plan - P_stop_plan| x Q_filled x contract multiplier`. It uses the PLANNED entry and stop, so slippage shows up as R.",
+      ".cache/learning-design/PLAN.md:395": "- `R_net = (realised PnL - fees +/- funding) / R_unit`.",
+      ".cache/learning-design/PLAN.md:401": "- `funding / R_unit`.",
+      ".cache/learning-design/PLAN.md:405": "### 5.2 Observation, n_eff, estimates",
+      ".cache/learning-design/PLAN.md:424": "- Used for estimates, ranking and m_regime. Never used for LOOSEN gates (C11).",
+      ".cache/learning-design/PLAN.md:431": "**Slow CUSUM** per lineage, on BOOK plus thinned SHADOW observations:",
+      ".cache/learning-design/PLAN.md:459": "- **m_regime** per cell, from the shrunk cell estimate at n_eff_cell >= 50 (`learn.cell.min_n_eff`):",
+      ".cache/learning-design/PLAN.md:463": "- **m_exec** per (family, liquidity tercile): a CUSUM on slippage error (realised bps - modelled bps), reference 0, k 2 bps (`learn.exec.slip_k_bps`), ARL0 600.",
+      ".cache/learning-design/PLAN.md:466": "- **m_symbol** (L7). Triggers are execution quality only, never PnL:",
+      ".cache/learning-design/PLAN.md:515": "| S1 SHADOW (zero orders; the genuine forward out-of-sample step) | discovery `E >= 1/alpha_j`; at least 100 paired episodes (n_eff); at least 5 symbols (3 for TradFi, quarterly and COIN-M); at least 2 regime buckets with at least 20 each; ",
+      ".cache/learning-design/PLAN.md:552": "- No symbol holds more than 20%, and no UTC day more than 25%, of the sum of max(d, 0) (the BUC-05 concentration logic).",
+      ".cache/learning-design/PLAN.md:576": "| RB5 | realised cost > 1.5x the model over at least 30 fills, or slippage-cap hits on more than 20% of entries | ROLLBACK the execution-related change and raise L8 |",
+      ".cache/learning-design/PLAN.md:593": "- **Weight cells** gain the children family (4) and regime_bucket (6, regime_v0), partially pooled to the role-level cell with n0 300. Below child n_eff 150 the parent weight is used.",
+      ".cache/learning-design/PLAN.md:622": "- M§37 vetoes against the champion of its niche: drawdown, CVaR95, cost drag, stability and regime robustness each no worse than 10% relative, and the paired primary LCB > 0 when a champion exists.",
+      ".cache/learning-design/PLAN.md:953": "- **timing** (exchange ns): trigger_event_T, decision_ns, order_send_ns, first_fill_T, exit_trigger_T, last_fill_T, holding_s, entry_to_stop_window_ms.",
+      ".cache/learning-design/PLAN.md:976": "- `c1_causes(...)`: SLIPPAGE, LATE_ENTRY, STOP_TOO_TIGHT, STOP_TOO_WIDE, EARLY_EXIT, EXECUTION_FAILURE, DATA_QUALITY, WRONG_REGIME, BAD_POSITION_SIZE, RISK_ERROR, OVERTRADING, NEWS, with the tests of the quant section 3.3 and the LR learn.a",
+      ".cache/learning-design/PLAN.md:990": "- `ChangeRecord` (chg_): kind, layer, scope, direction (computed), per-key old and new, before and after hash, reason_code, evidence (evs_ snapshot id, n, n_eff, statistic, threshold, e-value, alpha_j and j, CS bounds, concentration report,",
+      ".cache/linux-design/PLAN.md:1": "LINUX PORT, ROUTER DEPLOYMENT AND EARLY PORTAL: IMPLEMENTATION PLAN (planner; read-only; no file edited, no git write, nothing downloaded)",
+      ".cache/p10-design/PLAN.md:1040": "- Poll plan: OI for hot and held symbols every 60 s (at most 45 a minute); openInterestHist 5m for eligible symbols every",
+      ".cache/p10-design/PLAN.md:1109": "| VOLUME AND FLOW | V1 VOLUME_RATIO (closed kline q exact; hot aggTrade exact; ticker-array delta APPROXIMATE); V2 TAKER_IMBALANCE (hot aggTrade, or the bar (2Q - q)/q); V3 BOOK_IMBALANCE (distance-weighted, label ESTIMATE until the T001/T0",
+      ".cache/p10-design/PLAN.md:1150": "- G7 the P4 AMENDMENT 1 liquidity pre-check, using the SAME function as P4 and never a looser one.",
+      ".cache/p10-design/PLAN.md:1245": "- From the ticker array: q24 (COIN-M converted) and trades per second from the L deltas.",
+      ".cache/p10-design/PLAN.md:1246": "- From the mark array: basis_bps = (p/i - 1) x 1e4, funding r and its 1 h change, time to funding T - now.",
+      ".cache/p10-design/PLAN.md:1248": "- From forceOrder: liquidation notional per side over 10 s and 60 s, labelled SAMPLE.",
+      ".cache/p10-design/PLAN.md:1249": "- From OI: dOI over 5 m and 1 h.",
+      ".cache/p10-design/PLAN.md:1277": "- inputs: ER10, ADX14, z24, Donchian position, sigma ratio, liquidation flow, BTC state, spread blow-out, the calendar,",
+      ".cache/p10-design/PLAN.md:1285": "- attention_score: M§15 components EV, RR, liquidity, volatility, regime, execution quality, setup history, funding,",
+      ".cache/p10-design/PLAN.md:1596": "- evaluation is indexed by (symbol, input kind); BTC state and regime changes re-evaluate the affected plans;",
+      ".cache/p10-design/PLAN.md:1641": "- T-SEQ-04: expiry during an outage: EXPIRED after the restart;",
+      ".cache/p10-design/PLAN.md:1701": "| crp1_pump_follow (the pump hunter) | LONG | FAST / 15m | SIMULATION + PAPER (armed) | Universe: 24 h quote volume >= vol_min (default 20M; stricter than P4's 5M because thin pumps reverse) and P4-eligible; regime not THIN, STRESS or UNKNO",
+      ".cache/p10-design/PLAN.md:1709": "| crp6_funding_time (FT-A, FT-B) | | BAR / 15m | SIMULATION only | FT-A: receive into funding when |f| >= 10 bps. FT-B: against the payer after T. First look: FT-A loses (price moved 40 bps toward the payer before T, t -2.3, n 116, COMPUTED",
+      ".cache/p10-design/PLAN.md:1715": "| b4r24_crowding | gate | — | DATA flag | OI, funding and basis at q80-q90 would block new longs for 72 h; a veto only after crash-replay validation | — |",
+      ".cache/p10-design/PLAN.md:1931": "- the trailing spec and the break-even rule;",
+      ".cache/p10-design/PLAN.md:1935": "- PM-1 Liquidation safety.",
+      ".cache/p10-design/PLAN.md:1952": "- PM-4 Time stops.",
+      ".cache/p10-design/PLAN.md:1960": "- PM-5 Partial exits.",
+      ".cache/p10-design/PLAN.md:1966": "- PM-6 Funding.",
+      ".cache/p10-design/PLAN.md:1970": "- Entry cost: E_fund = sum of max(0, side x f_hat x N) over the funding times in (t, t + H], an ESTIMATE, inside C_rt",
+      ".cache/p10-design/PLAN.md:1975": "- PM-7 Correlated exposure.",
+      ".cache/p10-design/PLAN.md:1983": "- PM-8 manage_merge(code_actions, review_directive): the tighter wins; CLOSE beats REDUCE; a review never widens, extends",
+      ".cache/p10-design/PLAN.md:1985": "- PM-9 Invalidation.",
+      ".cache/p10-design/PLAN.md:2032": "Files: NEW src/trader/plans/exits.py (ExitEngine); repos for manage_action; wiring; tests/unit/plans/test_exits.py,",
+      ".cache/p10-design/PLAN.md:2116": "- The MANAGE pack carries, per position (the M§22 list): thesis, entry, R, MFE and MAE, ExitProfile, structure,",
+      ".cache/p10-design/PLAN.md:360": "- RESOLUTION: MarketView reports DepthFact {value_usd, coverage_bps, exact}. A top-20 partial book gives exact = false",
+      ".cache/p10-design/PLAN.md:944": "- volume_24h_quote(symbol): from the !ticker@arr q field; for COIN-M, the q base volume times contract size converted",
+      ".cache/p5-design/PLAN.md:1505": "E14  Execution tools: GTX, IOC/FOK, maximum slippage, TWAP, connection failover (size M)",
+      ".cache/p5-design/PLAN.md:1513": "- every entry or ADD is a marketable LIMIT IOC with cap = reference x (1 +/- bps/10^4) for the family;",
+      ".cache/p5-design/PLAN.md:174": "- a GTX entry stays GTX, with a Guard TTL (exec.entry.gtx_ttl_s = 900, cancel by id) and the entry-to-stop window recorded;",
+      ".cache/p5-design/PLAN.md:2014": "- From .cache/techniques/TRIAGE.md section 3 \"Phase 5\" (all eleven items apply): price-capped marketable LIMIT IOC/FOK entries with a per-symbol cap under a user-owned ceiling (reduce-only, emergency and kill exits exempt); a deterministic ",
+      ".cache/p5-design/PLAN.md:968": "- MARKET (capped IOC per section 9 E14):",
+      ".cache/recorder/tape_recorder.py:3": "Binance keeps no history of liquidations and only about 30 days of the futures statistics, so this",
+      ".cache/recorder/xv_tops.py:1": "\"\"\"Cross-venue top-of-book recorder for trader-vps (RC-KR4 of .cache/kr-design/PLAN.md section 6.4, 2026-10-16; revised",
+      "docs/spec/RULES-PRECEDENCE.md:1": "# Rules precedence (declared by the user on 2026-10-10)",
+      "docs/spec/RULES-PRECEDENCE.md:11": "| The AI owns its risk limits and the promotion policy; \"AI authors and may loosen its own limits\" (UD-17, RD-Q-06, RD-Q-10) | M§10, M§25, M§38: hard limits are configurable by the user, the Risk Engine is authoritative, the AI cannot overr",
+      "docs/spec/RULES-PRECEDENCE.md:12": "| Real money from the first run, no staged allocation (RD-Q-29 clarification) | M§52, M§53: BACKTEST, SIMULATION, PAPER, CONTROLLED LIVE, FULL LIVE with configurable validation criteria; never learn by gambling with real money |",
+      "docs/spec/RULES-PRECEDENCE.md:13": "| Modes OBSERVE and SHADOW (A§21) | M§53: BACKTEST, SIMULATION, PAPER, LIVE (controlled, then full) |",
+      "docs/spec/RULES-PRECEDENCE.md:26": "Withdrawal permission disabled (M§56); the AI never receives secrets (M§56, M§57); exchange is the source of truth and reconciliation (M§20, M§65, M§66); idempotency (M§21); protective exchange-side orders (M§24); no martingale (M§26); the ",
+      "docs/spec/RULES-PRECEDENCE.md:45": "| \"desktop application for Windows ... Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS\" (M§1 preamble) | The program runs on **Linux only**, as an unattended service; the runtime host is the user's MikroTik CCR2116 (a conta",
+      "docs/spec/RULES-PRECEDENCE.md:50": "| \"Before LIVE: explicit user confirmation. Display exchange, account, balance, risk per trade, maximum exposure, leverage, daily loss limit, withdrawal permission. Require \\\"LIVE TRADING CONFIRMATION\\\"\" (M§77) | User amendment of 2026-10-1",
+      "docs/spec/RULES-PRECEDENCE.md:53": "- liquidity-quality and spoofing filters (order book versus trades, resting time, cancel ratio) and order-flow measures (CVD, OFI, VPIN, footprint, liquidation clusters, iceberg detection): market intelligence and opportunity phases (4, 10)",
+      "docs/spec/RULES-PRECEDENCE.md:58": "- shadow trading (PAPER in parallel), walk-forward optimisation, Monte Carlo stress, an independent watchdog (12, 13, 16, 19).",
+      "docs/spec/master-prompt.md:10": "Ultimate optimization objective: MAXIMIZE LONG-TERM RISK-ADJUSTED COMPOUNDED RETURN WHILE PRESERVING ACCOUNT SURVIVAL. A target equity of $1,000,000 may be configured as a long-term objective: a benchmark, NOT a guarantee. Never sacrifice s",
+      "docs/spec/master-prompt.md:100": "For missed opportunities: hypothetical entry, stop, exit, MFE, MAE, hypothetical R. Kept completely separate from actual performance.",
+      "docs/spec/master-prompt.md:103": "Search recurring patterns: breakout + volume expansion; liquidity sweep + reversal; extreme funding + reversal; OI expansion + price confirmation; OI expansion + price rejection; volume divergence; momentum exhaustion; volatility compressio",
+      "docs/spec/master-prompt.md:106": "Autonomous research environment: generate hypothesis -> backtest -> measure statistics -> out-of-sample test -> walk-forward test -> Monte Carlo -> paper trading -> validate -> candidate strategy. Never deploy an unvalidated hypothesis dire",
+      "docs/spec/master-prompt.md:109": "Mandatory: training, validation and test periods; out-of-sample testing; walk-forward testing; parameter stability; transaction costs; fees; slippage; Monte Carlo analysis; drawdown analysis; regime analysis. Avoid strategies that work only",
+      "docs/spec/master-prompt.md:112": "Every strategy versioned (v1.0, v1.1, v1.2, v2.0). Store version, changes, reason, backtest, out-of-sample, paper result, live result, risk characteristics, supported regimes, known weaknesses.",
+      "docs/spec/master-prompt.md:115": "Live strategy = CHAMPION; new = CHALLENGER; the Challenger must prove superiority before replacing the Champion; not judged by profit only: expectancy, profit factor, Sharpe, Sortino, maximum drawdown, tail risk, volatility, stability, slip",
+      "docs/spec/master-prompt.md:118": "Continuously research crypto market behavior, regimes, historical trades, successful and failed trades, missed opportunities, strategy degradation, execution quality, portfolio correlation, new patterns, new hypotheses, changing market beha",
+      "docs/spec/master-prompt.md:121": "Detect when historical assumptions stop working (pattern worked 2025-2026, recent performance degrading, regime changed -> reduce confidence, investigate, paper test, do not blindly continue).",
+      "docs/spec/master-prompt.md:124": "Maintain long-term, medium-term and recent statistics. Time-weighted evidence where appropriate. Recent behavior matters but must not completely erase long-term evidence without statistical justification.",
+      "docs/spec/master-prompt.md:127": "Each discovered pattern: pattern, conditions, sample size, win rate, average return, average loss, maximum drawdown, regime, confidence, last observed, validation status, strategy version. If sample insufficient: INSUFFICIENT DATA. Do not p",
+      "docs/spec/master-prompt.md:133": "Several trades may represent one large correlated bet. Track directional exposure, sector exposure, asset correlation, portfolio volatility, liquidation risk, aggregate drawdown. (LONG BTC + ETH + SOL + AVAX is not four independent risks.)",
+      "docs/spec/master-prompt.md:136": "Risk may increase only when justified by evidence: validated edge, stable regime, healthy liquidity, low correlation, controlled drawdown, strong execution quality, stable strategy performance. Never increase risk to recover losses, because",
+      "docs/spec/master-prompt.md:145": "Every trade is a structured training/research example: market context, regime, AI analysis, bull case, bear case, risk analysis, decision, confidence, entry, exit, execution, slippage, fees, result, MFE, MAE, cause, lesson, historical compa",
+      "docs/spec/master-prompt.md:151": "Continuous: market monitoring. After every trade: autopsy. Periodically: pattern analysis. Daily: market/research report. Weekly: strategy review. Monthly: deep strategy evaluation.",
+      "docs/spec/master-prompt.md:154": "Market overview, BTC analysis, ETH analysis, major opportunities, current positions, today's trades, wins, losses, loss causes, missed opportunities, strategy performance, AI provider performance, weaknesses, new hypotheses, risk status, re",
+      "docs/spec/master-prompt.md:157": "Total trades, win rate, profit factor, expectancy, average R, maximum drawdown, Sharpe, Sortino, fees, slippage, best setup, worst setup, best regime, worst regime, strategy degradation, AI accuracy.",
+      "docs/spec/master-prompt.md:160": "The system must never say \"I need more data, so I will gamble with real money.\" Learning happens through backtesting, simulation, paper trading, small controlled allocation before increasing live allocation.",
+      "docs/spec/master-prompt.md:163": "BACKTEST, SIMULATION, PAPER, LIVE. Progression: BACKTEST -> SIMULATION -> PAPER -> CONTROLLED LIVE -> FULL LIVE. Promotion requires configurable validation criteria.",
+      "docs/spec/master-prompt.md:166": "Emergency Stop; Close All Positions; Cancel Orders; Disable New Orders; Provider Failure Mode; Exchange Failure Mode; Network Failure Mode; Data Quality Failure Mode; AI Failure Mode. If AI becomes unavailable: DO NOT invent a decision; fal",
+      "docs/spec/master-prompt.md:169": "If critical data is missing or corrupted: NO TRADE (stale market data, invalid price, missing order book, exchange API inconsistency, reconciliation failure, abnormal latency, corrupted database state, malformed AI response, risk calculatio",
+      "docs/spec/master-prompt.md:178": "Only the Execution Engine can submit orders. AI can request EXECUTE_TRADE but cannot call exchange APIs. Flow: AI -> Trade Intent -> Risk Engine -> Execution Engine -> Exchange.",
+      "docs/spec/master-prompt.md:19": "Responsibilities: register providers; enable/disable; test connectivity; authenticate; monitor availability, rate limits, errors, latency, usage, estimated cost where applicable; select models; assign models to tasks; fail over when unavail",
+      "docs/spec/master-prompt.md:223": "AI must never invent price, volume, funding, OI, liquidation, news, exchange state. All factual market information comes from actual data tools; reasoning operates on supplied data.",
+      "docs/spec/master-prompt.md:229": "Historical OHLCV, fees, slippage, funding, execution assumptions, latency assumptions, partial fills, stop behavior. No future information. Prevent look-ahead bias, survivorship bias, data leakage, overfitting.",
+      "docs/spec/master-prompt.md:232": "As close as possible to live execution: order latency, slippage, fees, partial fills, rejected orders, market impact where practical.",
+      "docs/spec/master-prompt.md:238": "Unit, integration, exchange adapter, AI provider, risk, order reconciliation, crash recovery, database, backtest, paper trading, security tests. Critical test: simulate a crash after order submission but before the response; expected: syste",
+      "docs/spec/master-prompt.md:25": "Single AI Mode; Multi-AI Mode (several AIs independently analyze the same opportunity); Debate Mode (Bull: why LONG? Bear: why SHORT? Risk: why should we NOT trade? Portfolio: effect on exposure? Final: decision); Consensus Mode (LONG / SHO",
+      "docs/spec/master-prompt.md:256": "Do NOT build an enormous untested system in one step. PHASE 1 architecture + project skeleton; 2 exchange connectivity; 3 market data; 4 risk engine; 5 order management + reconciliation; 6 ChatGPT provider; 7 Claude provider; 8 Gemini provi",
+      "docs/spec/master-prompt.md:259": "For every component: Design -> Implement -> Test -> Run -> Validate -> Document -> Continue. No placeholder code pretending the feature is complete. If a feature cannot be legitimately implemented because a provider does not support the req",
+      "docs/spec/master-prompt.md:28": "Intelligent configurable router. Example: fast classification -> Local AI; complex market reasoning -> ChatGPT / Claude; long-form research -> Claude; alternative analysis -> Gemini; final synthesis -> configurable; cheap repetitive analysi",
+      "docs/spec/master-prompt.md:31": "Track per AI: provider, model, task, prediction, confidence, actual outcome, correct/incorrect, market regime, symbol, timeframe, latency. Determine which AI is strongest in trending markets, ranging markets, volatility, risk analysis, regi",
+      "docs/spec/master-prompt.md:34": "AI has no unrestricted authority. Hierarchy: AI Analysis -> Opportunity Engine -> Portfolio Risk -> Risk Engine -> Execution Engine. The Risk Engine has final authority to reject. AI cannot override: maximum leverage, maximum position size,",
+      "docs/spec/master-prompt.md:40": "Monitor BTC, ETH, major altcoins, stablecoins, L1, L2, DeFi, memecoins, perpetual futures, spot, funding rates, open interest, liquidations, order books, volume, volatility, BTC dominance, correlations, sector rotation, exchange flows where",
+      "docs/spec/master-prompt.md:43": "At minimum 1m, 3m, 5m, 15m, 30m, 1h, 4h, 1d. Understand when timeframes agree or conflict (e.g. 1D bullish, 4H bullish, 1H bullish, 15M pullback, 5M entry trigger).",
+      "docs/spec/master-prompt.md:46": "Classify: Strong Uptrend, Uptrend, Range, Breakout, High Volatility, Low Volatility, Downtrend, Strong Downtrend, Chaotic, Panic, Short Squeeze, Long Squeeze, Liquidity Expansion, Liquidity Contraction, News, Post-News, Weekend, Asian Sessi",
+      "docs/spec/master-prompt.md:49": "Continuously scan markets; do not wait for the user to select a coin. Rank by expected value, risk/reward, liquidity, volatility, market regime, execution quality, historical setup performance, funding, OI, volume, correlation, current expo",
+      "docs/spec/master-prompt.md:64": "Mandatory. The exchange is the source of truth for actual trading state. After startup, crash, internet interruption, timeout, unknown execution result, API error, order modification: query the exchange and reconcile orders, positions, bala",
+      "docs/spec/master-prompt.md:67": "Prevent duplicate trades using persistent client order IDs, deterministic trade intent IDs, database state, locks, reconciliation, order-state verification. A crash must not cause BUY BUY BUY BUY for the same opportunity.",
+      "docs/spec/master-prompt.md:70": "AI continuously monitors open positions; can decide HOLD, ADD, REDUCE, PARTIAL CLOSE, MOVE PROTECTION, CLOSE subject to Risk Engine approval. Do not rely only on fixed take-profit timers. Evaluate thesis validity, market structure, momentum",
+      "docs/spec/master-prompt.md:73": "AI determines whether the thesis remains valid. Exit reasons: THESIS_INVALIDATED, REGIME_CHANGE, TARGET_REACHED, MOMENTUM_EXHAUSTION, REVERSAL, RISK_INCREASE, LIQUIDITY_CHANGE, BETTER_OPPORTUNITY, PORTFOLIO_RISK, EMERGENCY. Protective risk ",
+      "docs/spec/master-prompt.md:76": "Where supported use exchange-side protection. For leveraged positions protection must not depend solely on the PC remaining online. Support stop loss, reduce-only orders, trailing protection, emergency close mechanisms. Never create unbound",
+      "docs/spec/master-prompt.md:79": "Hard limits, all configurable: maximum position size, account exposure, leverage, portfolio correlation, drawdown, daily loss, simultaneous positions, risk per trade. Dynamic risk based on account equity, volatility, stop distance, market r",
+      "docs/spec/master-prompt.md:82": "Strictly prohibit loss -> double size. No revenge trading, no emotional recovery strategy, no unlimited leverage, no unlimited position size.",
+      "docs/spec/master-prompt.md:88": "Core loop: TRADE -> RECORD -> ANALYZE -> IDENTIFY CAUSE -> GENERATE HYPOTHESIS -> BACKTEST -> OUT-OF-SAMPLE TEST -> PAPER TEST -> VALIDATE -> VERSION STRATEGY -> PROMOTE -> LIVE. A single losing trade must NEVER automatically change the liv",
+      "docs/spec/master-prompt.md:91": "Analyze every losing trade; classify cause: BAD_ENTRY, BAD_EXIT, WRONG_REGIME, FALSE_BREAKOUT, LIQUIDITY_TRAP, TREND_REVERSAL, INSUFFICIENT_CONFIRMATION, OVERTRADING, LATE_ENTRY, EARLY_EXIT, STOP_TOO_TIGHT, STOP_TOO_WIDE, BAD_POSITION_SIZE,",
+      "docs/spec/master-prompt.md:94": "For every significant win: why it worked, regime, setup, confirmation, liquidity, timeframe alignment, entry quality, exit quality, whether profit was taken too early, whether more of the move could have been captured.",
+      "docs/spec/master-prompt.md:97": "Record NO TRADE decisions where the market subsequently moved significantly. Analyze: was avoiding correct? was confidence too low? was confirmation too strict? regime misunderstood? risk/reward miscalculated? Hypothetical trades are never ",
+      "docs/spec/readme-answers.md:168": "| Higher ceilings and full freedom inside them (2026-10-16) | \"Risk per trade up to 10%; drawdown closes all and rests one day, up to 25%; daily loss 20%; leverage: the bot controls it by conditions, sometimes it may need 30 or 40, but it d",
+      "src/trader/adapters/paper/__init__.py:1": "\"\"\"PaperBroker: virtual account for the PAPER and SHADOW books.",
+      "src/trader/agent/__init__.py:1": "\"\"\"Scheduler, Evidence, Budget, Router, ProvMgr, ProvPerf.",
+      "src/trader/execution/__init__.py:1": "\"\"\"ExecEngine, OMS and Guard: the only order path.",
+      "src/trader/intel/__init__.py:1": "\"\"\"Intel and OppEngine: features, regimes, detectors, opportunities.",
+      "src/trader/learn/__init__.py:1": "\"\"\"Learn, LabCtl and Promo: autopsies, Strategy Lab control, promotion policy application.",
+      "src/trader_domain/brain_ensemble.py:1182": "def risk_veto(quorum: Quorum) -> RiskVeto:",
+      "src/trader_domain/brain_ensemble.py:622": "class DebateCounters:",
+      "src/trader_domain/brain_ensemble.py:674": "def candidate_gate(",
+      "src/trader_domain/brain_ensemble.py:908": "``round_deadline_ms`` is the last moment an answer of the open round counts (None outside a",
+      "src/trader_domain/brain_weights.py:395": "def weight_snapshot(",
+      "src/trader_domain/market_quality.py:31": "* UNKNOWN is never PASS. A missing fact, an unusable clock, a proof that is too old, an input that",
+      "src/trader_domain/order_book.py:1107": "def depth_within(view: BookView, side: BookSide, bps: Decimal | int) -> DepthBand:",
+      "src/trader_domain/order_book.py:1141": "def walk_book(view: BookView, side: BookSide, notional: Decimal) -> WalkResult:",
+      "src/trader_domain/order_book.py:425": "class DepthBand:",
+      "src/trader_domain/order_book.py:636": "class LocalOrderBook:",
+      "src/trader_domain/order_book.py:828": "anomaly; ``top`` and ``view`` offer nothing from then on. Any state may be withdrawn; the",
+      "src/trader_domain/risk_book.py:1007": "def position_count(exposures: Iterable[Exposure]) -> int:",
+      "src/trader_domain/risk_book.py:1330": "def cap_headroom(",
+      "src/trader_domain/risk_book.py:1411": "RiskCode.LIMIT_CORRELATION,",
+      "src/trader_domain/risk_book.py:1462": "count = metrics.position_count",
+      "src/trader_domain/risk_ceilings.py:343": "def fence_funding(case: FenceFundingCase) -> FenceFundingResult:",
+      "src/trader_domain/risk_ceilings.py:805": "def _next_funding(",
+      "src/trader_domain/risk_evaluate.py:1005": "def integrity(self) -> None:",
+      "src/trader_domain/risk_evaluate.py:1286": "row.key == intent.instrument_key and row.client_order_id == intent.target_ref",
+      "src/trader_domain/risk_evaluate.py:1496": "self.vol = self.stats.volatility",
+      "src/trader_domain/risk_evaluate.py:1621": "def _cost_context(self) -> None:",
+      "src/trader_domain/risk_evaluate.py:1643": "costs = CostTerms(",
+      "src/trader_domain/risk_evaluate.py:1677": "def _add_risk_terms(self) -> tuple[Fraction, Fraction, Fraction, Fraction]:",
+      "src/trader_domain/risk_evaluate.py:1806": "and authority.valid_until_utc_ns == intent.authority_valid_until_utc_ns",
+      "src/trader_domain/risk_evaluate.py:2685": "order_type=\"TAKE_PROFIT_MARKET\",",
+      "src/trader_domain/risk_evaluate.py:2800": "order_type=\"TAKE_PROFIT_MARKET\",",
+      "src/trader_domain/risk_evaluate.py:961": "def liquidity(self) -> None:",
+      "src/trader_domain/risk_evaluate.py:988": "not top.spread_above(self.limits.family_limits(spec.family).max_spread_bps),",
+      "src/trader_domain/risk_evaluate.py:994": "and depth.band_fraction <= Decimal(\"0.005\"),",
+      "src/trader_domain/risk_evaluate.py:997": "self.require(spec.onboard_ms is not None, RiskCode.LIQUIDITY_UNKNOWN)",
+      "src/trader_domain/risk_intent.py:159": "class IntentAction(StrEnum):",
+      "src/trader_domain/risk_intent.py:186": "class TimeInForce(StrEnum):",
+      "src/trader_domain/risk_intent.py:228": "\"\"\"The actions that name a working entry order (``target_ref`` is its client order id).\"\"\"",
+      "src/trader_domain/risk_intent.py:709": "authority_valid_until_utc_ns: NonNegativeInt | None",
+      "src/trader_domain/risk_intent.py:727": "if (self.target_ref != NO_TARGET) != (self.action in TARGETED_ACTIONS):",
+      "src/trader_domain/risk_limits.py:264": "max_open_positions: Count",
+      "src/trader_domain/risk_limits.py:297": "new_listing_cooldown_hours: Count",
+      "src/trader_domain/risk_money.py:942": "def funding_estimate(  # noqa: PLR0913 - the model, the position, the rate and its count",
+      "src/trader_domain/risk_money.py:979": "def funding_times_within(",
+      "src/trader_domain/risk_sizing.py:1108": "def reentry_clip(",
+      "src/trader_domain/risk_sizing.py:1145": "def add_on_loss_side(",
+      "src/trader_domain/risk_sizing.py:412": "def kelly_cap(",
+      "src/trader_domain/risk_sizing.py:473": "def vol_multiplier(*, sigma_ref: Decimal, sigma_now: Decimal, floor: Decimal) -> Decimal:",
+      "src/trader_domain/risk_sizing.py:606": "def effective_risk_fraction(",
+      "src/trader_domain/risk_sizing.py:747": "def liquidation_requirement(",
+      "src/trader_domain/risk_state.py:299": "class RiskPolicy(_Model):",
+      "src/trader_domain/risk_state.py:679": "def _conditions(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> set[TripKind]:",
+      "src/trader_domain/risk_state.py:702": "def _loss_conditions(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> set[TripKind]:",
+      "src/trader_domain/risk_state.py:817": "def evaluate_trips(",
+      "src/trader_domain/risk_state.py:858": "flatten = kind is TripKind.TOTAL_LOSS or (",
+      "src/trader_domain/risk_stats.py:1441": "def position_stress_loss(position: StressPosition) -> Decimal:",
+      "src/trader_domain/risk_stats.py:799": "def rho_used(",
+      "src/trader_domain/risk_stats.py:872": "def correlation_matrix(",
+      "src/trader_domain/risk_stats.py:896": "def clusters(matrix: CorrelationMatrix, *, threshold: Decimal) -> tuple[tuple[CoinKey, ...], ...]:",
+      "src/trader_lab/__init__.py:1": "\"\"\"Process `lab`: backtest and simulation workers; returns hashed result files.",
+      "tests/unit/brain/test_ensemble.py:370": "def test_an_edge_below_the_minimum_or_exactly_zero_is_no_candidate() -> None:",
+      "tests/unit/brain/test_ensemble.py:422": "def test_the_same_side_is_deduplicated_unless_it_flips() -> None:",
+      "tests/unit/brain/test_ensemble.py:444": "def test_the_daily_cap_of_discussions_holds() -> None:",
+      "tests/unit/brain/test_ensemble.py:544": "def test_bear_comes_from_another_family_than_bull_when_possible() -> None:",
+      "tests/unit/brain/test_ensemble.py:627": "def test_a_round_never_outlives_the_episode() -> None:",
+      "tests/unit/brain/test_ensemble.py:635": "def test_past_the_episode_deadline_every_step_ends_late() -> None:",
+      "tests/unit/brain/test_ensemble.py:873": "def test_a_blocking_risk_vetoes_whatever_the_majority_says() -> None:",
+      "tests/unit/brain/test_ensemble.py:885": "def test_a_second_risk_of_another_family_may_relieve_one_block() -> None:",
+      "tests/unit/domain/test_market_quality_aggregation.py:148": "def test_a_global_input_that_was_not_supplied_raises_stale_data_for_a_latency_kind_too() -> None:",
+      "tests/unit/domain/test_market_quality_aggregation.py:474": "def test_a_stale_listing_makes_the_symbol_unknown_with_a_feed_code() -> None:",
+      "tests/unit/domain/test_market_quality_rules.py:235": "def test_a_mark_that_never_arrived_is_stale_not_fresh() -> None:",
+      "tests/unit/domain/test_order_book.py:1175": "def test_walking_more_than_a_complete_side_holds_is_a_real_shortage() -> None:",
+      "tests/unit/domain/test_order_book.py:1182": "def test_walking_past_the_frontier_of_a_censored_side_is_censored_not_a_shortage() -> None:",
+      "tests/unit/domain/test_order_book.py:320": "def test_a_buffered_event_that_does_not_join_marks_the_snapshot_stale(",
+      "tests/unit/risk/test_book.py:1159": "def test_the_total_stress_and_pool_rows_do_not_depend_on_the_candidate_leverage() -> None:",
+      "tests/unit/risk/test_ceilings.py:553": "def test_virtual_fast_budget_uses_net_realised_costs_and_open_arming_loss_only() -> None:",
+      "tests/unit/risk/test_engine_boundaries.py:222": "assert answer.approval.quantity == D(1)",
+      "tests/unit/risk/test_engine_budget_caps.py:157": "def test_total_stress_reservations_consume_the_leverage_free_book_budget(reserved: Decimal) -> None:",
+      "tests/unit/risk/test_engine_budget_controls.py:138": "def test_downward_factors_multiply_once_and_zero_vetoes(",
+      "tests/unit/risk/test_engine_budget_controls.py:193": "def test_volatility_brake_uses_the_ratio_and_its_explicit_floor(",
+      "tests/unit/risk/test_engine_budget_controls.py:240": "def test_reentry_caps_are_independent_and_the_window_end_is_excluded(cap: str, edge: str) -> None:",
+      "tests/unit/risk/test_engine_gates.py:110": "def test_quality_age_is_not_the_longer_executable_approval_ttl(",
+      "tests/unit/risk/test_engine_gates.py:165": "def test_unjudged_book_requires_its_own_fresh_depth_with_lower_bound_controls(",
+      "tests/unit/risk/test_engine_gates.py:205": "def test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing() -> None:",
+      "tests/unit/risk/test_engine_gates.py:61": "def test_forged_open_flag_cannot_approve_stale_or_unknown(symbol_state: DataState) -> None:",
+      "tests/unit/risk/test_engine_gates.py:79": "def test_actual_aggregate_admission_and_missing_input_close_entries(case: str) -> None:",
+      "tests/unit/risk/test_families.py:327": "def test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin(",
+      "tests/unit/risk/test_families.py:374": "def test_add_whole_trade_stop_risk_consumes_the_same_effective_budget(",
+      "tests/unit/risk/test_families.py:490": "def test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print() -> None:",
+      "tests/unit/risk/test_families.py:87": "def test_short_inverse_funding_uses_larger_adverse_rate_in_usd(",
+      "tests/unit/risk/test_kill_switch.py:113": "def test_loss_streak_resumes_after_24_hours_and_breakeven_does_not_erase_it() -> None:",
+      "tests/unit/risk/test_kill_switch.py:125": "def test_drawdown_flattens_then_24_hour_resume_rebases_hwm_but_never_reference() -> None:",
+      "tests/unit/risk/test_kill_switch.py:413": "def test_six_outage_episodes_trip_even_when_current_feed_has_recovered() -> None:",
+      "tests/unit/risk/test_kill_switch.py:423": "def test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm() -> None:",
+      "tests/unit/risk/test_kill_switch.py:56": "def test_every_trip_blocks_increases_and_never_blocks_reductions(kind: TripKind) -> None:",
+      "tests/unit/risk/test_kill_switch.py:592": "def test_daily_release_refuses_time_before_the_latest_guard_observation() -> None:",
+      "tests/unit/risk/test_portfolio_correlation.py:125": "def test_cr04_an_opposite_position_frees_no_cluster_risk() -> None:",
+      "tests/unit/risk/test_portfolio_correlation.py:147": "def test_the_cluster_is_one_bucket_for_every_coin_of_it_not_one_per_symbol() -> None:",
+      "tests/unit/risk/test_portfolio_correlation.py:92": "def test_the_test_clusters_are_the_crypto_coins_and_gold_alone() -> None:",
+      "tests/unit/risk/test_portfolio_correlation.py:96": "def test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected() -> None:",
+      "tests/unit/risk/test_protection_approval.py:231": "def test_managed_take_profits_are_step_tick_aligned_and_never_overclose() -> None:",
+      "tests/unit/risk/test_risk_math_golden.py:1129": "def test_funding_is_paid_by_the_side_the_rate_names(",
+      "tests/unit/risk/test_risk_math_golden.py:1216": "def test_only_adverse_funding_adds_to_the_loss(",
+      "tests/unit/risk/test_risk_math_golden.py:1630": "def test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate(",
+      "tests/unit/risk/test_risk_math_golden.py:1679": "def test_the_funding_interval_comes_from_the_venue_data_never_an_assumed_8_h() -> None:",
+      "tests/unit/risk/test_risk_math_golden.py:1709": "def test_a_funding_time_at_either_end_of_the_hold_counts(",
+      "tests/unit/risk/test_sizing.py:199": "def test_kl03_a_new_bucket_starts_at_the_initial_fraction_or_its_book_below_it() -> None:",
+      "tests/unit/risk/test_sizing.py:319": "def test_kl06_a_step_up_is_at_most_a_quarter_per_week_with_every_condition() -> None:",
+      "tests/unit/risk/test_sizing.py:326": "def test_kl06_no_step_up_without_the_week_the_new_high_or_after_a_loss() -> None:",
+      "tests/unit/risk/test_sizing.py:400": "def test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one() -> None:",
+      "tests/unit/risk/test_sizing.py:437": "def test_the_day_streak_and_resume_brakes_switch_at_their_thresholds() -> None:",
+      "tests/unit/risk/test_sizing.py:633": "def test_the_liquidation_requirement_is_the_largest_of_its_four_terms() -> None:",
+      "tests/unit/risk/test_sizing.py:852": "def test_rk55_an_add_on_the_loss_side_of_the_combined_entry_averages_down() -> None:",
+      "tests/unit/risk/test_sizing.py:871": "def test_rk55_a_losing_held_position_or_an_add_below_its_entry_averages_down() -> None:",
+      "tests/unit/risk/test_stats.py:1107": "def test_cv04_the_crash_constant_is_present_even_on_a_calm_window() -> None:",
+      "tests/unit/risk/test_stats.py:618": "def test_cr_rho_used_takes_the_absolute_value_of_a_negative_correlation() -> None:",
+      "tests/unit/risk/test_stats.py:714": "def test_cr01_the_matrix_and_the_clusters_do_not_depend_on_the_input_order() -> None:"
+    },
+    "reference_inventory_problems": []
+  },
+  "rows": [
+    {
+      "id": 61,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        10,
+        11,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_sizing.py:606",
+        "src/trader/agent/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:46",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:136"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1277",
+        ".cache/learning-design/PLAN.md:175"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_engine_budget_controls.py:138"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        4,
+        19,
+        41,
+        57,
+        108
+      ],
+      "missing_acceptance": [
+        "Version posture inputs, cadence, transitions and hysteresis; replay simultaneous liquidity/event/funding deterioration and recovery without raising any hard cap."
+      ],
+      "safe_interpretation": "Aggressive means using an already permitted, evidence-qualified working allocation. It cannot loosen user limits or bypass LIVE qualification; defensive controls preserve protection and reductions.",
+      "requirement": "Periodically assess liquidity, funding, upcoming events and allowed risk; set aggressive/normal/defensive posture within hard limits.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Pure L0 quality/liquidity gates and downward sizing factors exist. No periodic controller combines events, funding and available portfolio risk into aggressive/normal/defensive operating posture.",
+      "conflicts": [
+        "An aggressive posture must remain inside user-owned hard caps and qualified working limits; no autonomous upward hard-limit override."
+      ]
+    },
+    {
+      "id": 62,
+      "status": "PARTIAL",
+      "phases": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "code_refs": [
+        "src/trader_domain/brain_ensemble.py:622",
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader_domain/brain_ensemble.py:908",
+        "src/trader/agent/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:19",
+        "docs/spec/master-prompt.md:28"
+      ],
+      "plan_refs": [
+        ".cache/brain-design/PLAN.md:946",
+        ".cache/brain-design/PLAN.md:976"
+      ],
+      "test_refs": [
+        "tests/unit/brain/test_ensemble.py:422",
+        "tests/unit/brain/test_ensemble.py:444",
+        "tests/unit/brain/test_ensemble.py:627"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        28,
+        117,
+        180
+      ],
+      "missing_acceptance": [
+        "Measure model/data/CPU budgets and quality depletion end to end; prove exhausted budgets cause bounded scheduling without disabling data, protection, reconciliation or emergency work."
+      ],
+      "safe_interpretation": "Resource selectivity must reserve safety capacity and follow official provider limits. Existing plan quotas are not newly selected production defaults.",
+      "requirement": "Bound decision/model/data resource consumption; resource exhaustion or excess low-quality decisions triggers economical activity with higher selectivity.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Candidate admission has a debate count cap/deduplication and discussions have deadlines. The provider resource governor and quality-driven economical activity controller are planned; the agent runtime package is a placeholder.",
+      "conflicts": []
+    },
+    {
+      "id": 63,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_stats.py:799",
+        "src/trader_domain/risk_stats.py:872",
+        "src/trader_domain/risk_stats.py:896",
+        "src/trader_domain/risk_book.py:1330"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:133"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:405"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_portfolio_correlation.py:92",
+        "tests/unit/risk/test_stats.py:714"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        12,
+        53,
+        86,
+        133,
+        137,
+        159,
+        177
+      ],
+      "missing_acceptance": [
+        "Add factor/source lineage and time-coincident signal grouping; test many symbols repeating one cause versus independently sourced edges, including cross-venue same-coin cases."
+      ],
+      "safe_interpretation": "Do not equate different symbol names or multiple AI votes with independent bets. Existing absolute-risk/one-coin and cluster caps remain binding.",
+      "requirement": "Detect synchronized signals caused by one common factor; avoid fake diversification.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Correlation matrices, deterministic clusters, underlying aggregation and cluster risk headroom exist. They do not detect synchronized signal timestamps or prove distinct causal information/factors.",
+      "conflicts": []
+    },
+    {
+      "id": 64,
+      "status": "PARTIAL",
+      "phases": [
+        5,
+        10
+      ],
+      "code_refs": [
+        "src/trader_domain/brain_ensemble.py:908",
+        "src/trader_domain/risk_intent.py:709",
+        "src/trader_domain/risk_evaluate.py:1806",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:43",
+        "docs/spec/master-prompt.md:64"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1596",
+        ".cache/p10-design/PLAN.md:1641",
+        ".cache/p5-design/PLAN.md:174"
+      ],
+      "test_refs": [
+        "tests/unit/brain/test_ensemble.py:635",
+        "tests/unit/risk/test_engine_gates.py:110"
+      ],
+      "duplicate_ids": [
+        124
+      ],
+      "overlap_ids": [
+        43,
+        89,
+        166
+      ],
+      "missing_acceptance": [
+        "Prove expiry at exact boundary, changed context before send, delayed execution, restart and backward time; invalidation must cancel pending entry without removing protection."
+      ],
+      "safe_interpretation": "Use versioned per-strategy validity and fresh Risk recheck. Neither a global guessed TTL nor a still-valid old approval establishes current signal validity.",
+      "requirement": "Each signal has a lifetime; delay or changed context invalidates stale opportunities before execution.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Discussion/approval deadlines and stale-quality refusal exist. A strategy-specific signal lifetime plus material-context invalidation all the way to OMS dispatch/cancel is not implemented.",
+      "conflicts": []
+    },
+    {
+      "id": 65,
+      "status": "planned-only",
+      "phases": [
+        11,
+        14,
+        17
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:94",
+        "docs/spec/master-prompt.md:145"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/learning-design/PLAN.md:976",
+        ".cache/learning-design/PLAN.md:1054"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        112
+      ],
+      "overlap_ids": [
+        22,
+        100
+      ],
+      "missing_acceptance": [
+        "Record event IDs/time, decision/execution evidence and causal uncertainty; test event-triggered review, restart idempotency and lesson retrieval rather than only scheduled reports."
+      ],
+      "safe_interpretation": "Review may tighten entry within policy; one loss or event does not automatically rewrite LIVE strategy or user limits (M§28).",
+      "requirement": "Immediately review discipline after major moves, liquidation or funding changes and retain event-linked lessons.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Event-aware immediate trade/discipline autopsies and retained event-linked lessons are specified/planned; trader.learn has no implementation beyond its phase placeholder.",
+      "conflicts": []
+    },
+    {
+      "id": 66,
+      "status": "missing",
+      "phases": [
+        4,
+        5,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_state.py:702",
+        "src/trader_domain/risk_book.py:1330"
+      ],
+      "spec_refs": [
+        "docs/spec/readme-answers.md:168",
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:166"
+      ],
+      "plan_refs": [],
+      "test_refs": [
+        "tests/unit/risk/test_kill_switch.py:56",
+        "tests/unit/risk/test_kill_switch.py:125"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        4,
+        58,
+        97,
+        108,
+        142
+      ],
+      "missing_acceptance": [
+        "Resolve explicit policy authority, scope, loss base, valuation/freshness, activation threshold and release rules; implement durable ordered reduce-only commands, preserving stops, with mixed-venue/stale-mark/partial-failure tests."
+      ],
+      "safe_interpretation": "UNRESOLVED: the new request concerns OPEN unrealized losses and orderly reduction. Earlier actual user wording includes 'sometimes one exchange loses, it stops that one but not the others if they succeed'; the adopted Amendment7 interpretation says only the true total-loss/human-only stops stop all. Do not silently resurrect cancelled aggregate daily/drawdown/consecutive-loss/loss-velocity trips or choose a numeric ceiling. Root must reconcile a separately governed protective-reduction budget and its P4 trigger/P11 prioritization/P5 execution ownership.",
+      "requirement": "Explicit aggregate open unrealized-loss ceiling triggers orderly reduction, even if individual positions are within their stops.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "No distinct aggregate OPEN unrealized-loss reduction ceiling exists. Current non-VENUE market-loss trip logic returns only the true total-loss stop; per-venue drawdown/daily mechanisms and prospective open-risk caps are different measures.",
+      "conflicts": [
+        "OPEN_UNREALIZED_SCOPE_UNRESOLVED: requested total-book open-loss reduction policy differs from Amendment7's cancellation of aggregate market-loss shutdown trips. Numeric activation ceiling and safe action ownership are not settled."
+      ]
+    },
+    {
+      "id": 67,
+      "status": "missing",
+      "phases": [
+        14,
+        15,
+        16
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:94",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:393",
+        ".cache/learning-design/PLAN.md:976"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        165
+      ],
+      "overlap_ids": [
+        42,
+        47,
+        119,
+        173
+      ],
+      "missing_acceptance": [
+        "Define pre-event thesis versus ex-post windfall evidence without lookahead; demonstrate that favorable shock-only profits cannot satisfy promotion, while valid event strategies retain honest attribution."
+      ],
+      "safe_interpretation": "A fortunate outcome is not a proof of skill. Keep causal uncertainty explicit rather than falsely labeling every news-period gain as luck.",
+      "requirement": "Distinguish planned gains from lucky news/liquidation windfalls; lucky gains are weak promotion evidence.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "No executable windfall/luck attribution or promotion discount for news/liquidation-assisted gains was found. Planned generic attribution and robustness do not yet define this causal classification.",
+      "conflicts": []
+    },
+    {
+      "id": 68,
+      "status": "planned-only",
+      "phases": [
+        14,
+        15,
+        16
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:106",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:160"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:515",
+        ".cache/learning-design/PLAN.md:622",
+        ".cache/learning-design/PLAN.md:1428"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        60,
+        80
+      ],
+      "overlap_ids": [
+        5,
+        55
+      ],
+      "missing_acceptance": [
+        "Execute independent after-cost paired out-of-sample and forward tests; reject cosmetic complexity and improved return accompanied by unacceptable drawdown/stability."
+      ],
+      "safe_interpretation": "Promotion criteria are fixed outside learner authority; research cannot modify LIVE hard limits. Plan sample/threshold numbers remain proposals until their phase gate.",
+      "requirement": "Require demonstrated improvement before admitting a new rule/model; reject unsupported complexity.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Evidence-gated rule/model admission, robustness and champion/challenger comparison are detailed in the learning plan. Runtime Lab/Promo packages remain placeholders.",
+      "conflicts": []
+    },
+    {
+      "id": 69,
+      "status": "planned-only",
+      "phases": [
+        5,
+        13,
+        14
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:124",
+        "docs/spec/master-prompt.md:232"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:463",
+        ".cache/p5-design/PLAN.md:1505"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        144
+      ],
+      "overlap_ids": [
+        3,
+        24,
+        88,
+        90,
+        175,
+        180
+      ],
+      "missing_acceptance": [
+        "Compare expected versus actual fills with fees, reject/latency conditions and minimum evidence; show persistent deterioration reduces admission/size or changes a validated style and recovers only through evidence."
+      ],
+      "safe_interpretation": "Reducing aggressive entry may not obstruct reduce-only or emergency exits. Do not classify expected thin-book cost as an unexplained execution failure.",
+      "requirement": "Persistent slippage deterioration signals execution/market risk and triggers smaller size, different order style or less activity.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Persistent slippage-error monitoring and downward execution multipliers/cost-model raises are designed, but no live execution-quality monitor or controller exists in trader.learn/execution.",
+      "conflicts": []
+    },
+    {
+      "id": 70,
+      "status": "planned-only",
+      "phases": [
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader/intel/__init__.py:1",
+        "src/trader/learn/__init__.py:1",
+        ".cache/recorder/tape_recorder.py:3"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:127"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/learning-design/PLAN.md:1085",
+        ".cache/p10-design/PLAN.md:1245"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        2,
+        13,
+        48,
+        95,
+        103,
+        125
+      ],
+      "missing_acceptance": [
+        "Persist source-labelled/time-valid symbol features and outcomes; distinguish insufficient samples and structural/listing changes; prove relevant profiles are retrieved before a decision."
+      ],
+      "safe_interpretation": "Cross-venue raw identifiers must retain venue/family identity, while common-coin risk stays aggregated. Sampled liquidations and inferred bait liquidity must remain estimates.",
+      "requirement": "Per-symbol behavior profile records movement, misleading signals, levels, liquidations and funding for decisions.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "No executable per-symbol behavioral memory/profile combines misleading signals, levels, liquidations and funding. Raw market evidence and per-lineage cells are ingredients, not the requested decision profile.",
+      "conflicts": []
+    },
+    {
+      "id": 71,
+      "status": "PARTIAL",
+      "phases": [
+        3,
+        4,
+        12,
+        13,
+        15
+      ],
+      "code_refs": [
+        "src/trader_domain/market_quality.py:31",
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:169",
+        "docs/spec/master-prompt.md:223",
+        "docs/spec/master-prompt.md:229"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:1095"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_engine_gates.py:61",
+        "tests/unit/risk/test_engine_gates.py:79",
+        "tests/unit/risk/test_engine_gates.py:205",
+        "tests/unit/domain/test_market_quality_aggregation.py:148"
+      ],
+      "duplicate_ids": [
+        128
+      ],
+      "overlap_ids": [
+        54
+      ],
+      "missing_acceptance": [
+        "Test genuine missing/delayed histories and execution facts through Lab/Paper, with positive controls for optional degradation and negative controls proving critical-source absence never approves."
+      ],
+      "safe_interpretation": "Robustness to noncritical gaps cannot waive M§55 or fabricate required inputs. This is a boundary to reconcile with new requests, not permission to trade on unknown critical facts.",
+      "requirement": "Test policies under deliberately incomplete data; avoid dependence on perfect data while refusing critically missing inputs.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Fail-closed missing/stale/UNKNOWN data behavior has executable quality and raw Risk gate tests. Deliberate incomplete-history strategy robustness, fill realism and promotion tests are still future integration.",
+      "conflicts": [
+        "ROBUSTNESS_VS_CRITICAL_SUFFICIENCY: tolerating optional missing data cannot override M§55 NO_TRADE for critical missing/corrupted facts."
+      ]
+    },
+    {
+      "id": 72,
+      "status": "planned-only",
+      "phases": [
+        11,
+        14
+      ],
+      "code_refs": [
+        "src/trader/intel/__init__.py:1",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1931",
+        ".cache/p10-design/PLAN.md:1952",
+        ".cache/p10-design/PLAN.md:2032"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        131
+      ],
+      "overlap_ids": [
+        18,
+        145,
+        156,
+        170
+      ],
+      "missing_acceptance": [
+        "Implement strategy-bound fill-time deadlines/progress criteria; test restart/outage/partial fills/exact deadline and safe close without widening a stop or extending a locked horizon."
+      ],
+      "safe_interpretation": "No guessed universal holding time. Freeing capital remains subordinate to exchange safety and current valid reduce-only handling.",
+      "requirement": "Time-based exit frees capital when expected movement fails to arrive within its strategy window.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Hard/soft time-stop semantics and locked holding horizons are designed in PM-4. No ExitEngine or actual time-exit runtime exists.",
+      "conflicts": []
+    },
+    {
+      "id": 73,
+      "status": "planned-only",
+      "phases": [
+        14,
+        15
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:97",
+        "docs/spec/master-prompt.md:100",
+        "docs/spec/master-prompt.md:145"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:1074",
+        ".cache/learning-design/PLAN.md:1080"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        49
+      ],
+      "overlap_ids": [
+        52,
+        93,
+        173
+      ],
+      "missing_acceptance": [
+        "Record decision-time candidate and refusal reason before future outcomes; compare avoided losses/missed gains and weak early entries under identical costs, without survivorship or lookahead bias."
+      ],
+      "safe_interpretation": "Counterfactuals remain HYPOTHETICAL and cannot count as LIVE PnL or automatically loosen entry thresholds.",
+      "requirement": "Measure both hesitation-related missed opportunities and premature weak entries; calibrate thresholds from evidence.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Counterfactual missed-opportunity, NO_TRADE and cost attribution are planned. There is no executable measurement/threshold-calibration pipeline comparing hesitation with premature entries.",
+      "conflicts": []
+    },
+    {
+      "id": 74,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        14,
+        16
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_sizing.py:606",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:136"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:195",
+        ".cache/learning-design/PLAN.md:515"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_sizing.py:199",
+        "tests/unit/risk/test_sizing.py:319",
+        "tests/unit/risk/test_sizing.py:326"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        19,
+        21,
+        40,
+        55,
+        94,
+        140,
+        160,
+        179
+      ],
+      "missing_acceptance": [
+        "Connect qualified strategy/version evidence to durable probation/rate-limited sizing; prove a short lucky run cannot accelerate promotion and losses reset permitted expansion as policy requires."
+      ],
+      "safe_interpretation": "Existing L0 growth caps do not grant micro-LIVE exploration. Any real-money increase retains mode qualification, hard limits and explicit LIVE authorization.",
+      "requirement": "Do not rapidly scale a newly successful strategy; exceptional early success requires additional observation.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Pure Kelly cold-start/step caps and working-limit escalation constrain rapid increases. Strategy promotion probation and exceptional-early-success skepticism are still unimplemented runtime learning controls.",
+      "conflicts": [
+        "EARLY_SUCCESS_VS_LIVE_QUALIFICATION: probation and slow scaling cannot introduce unqualified micro-LIVE exploration."
+      ]
+    },
+    {
+      "id": 75,
+      "status": "PARTIAL",
+      "phases": [
+        7,
+        8,
+        9,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/brain_ensemble.py:1182",
+        "src/trader_domain/brain_weights.py:395",
+        "src/trader/agent/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:25",
+        "docs/spec/master-prompt.md:31",
+        "docs/spec/master-prompt.md:34"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:281",
+        ".cache/learning-design/PLAN.md:593"
+      ],
+      "test_refs": [
+        "tests/unit/brain/test_ensemble.py:544",
+        "tests/unit/brain/test_ensemble.py:873",
+        "tests/unit/brain/test_ensemble.py:885"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        1,
+        15,
+        23,
+        56
+      ],
+      "missing_acceptance": [
+        "Retain dissent and final rationale, compare repeated outcomes with calibrated evidence and adjust only advisory weights/approved consensus parameters; test unchanged authoritative RiskEngine veto."
+      ],
+      "safe_interpretation": "Separate Risk/Bear AI advice from the deterministic Risk Engine. The existing independently sourced second Risk opinion may relieve one ADVISORY block; it can never overturn an Engine refusal or user hard limit.",
+      "requirement": "Monitor poor repeated final decisions that disregard Risk/Bear; adjust advisory weighting/consensus without overriding hard Risk veto.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Pure ensemble quorum, Bull/Bear role independence, advisory Risk objection handling and calibrated provider weights exist. No outcome-linked repeated-Final-failure/ignored-advice monitor adjusts consensus.",
+      "conflicts": [
+        "ADVISORY_VS_ENGINE_AUTHORITY: advisory Risk/Bear consensus may be calibrated; a deterministic Risk Engine refusal cannot be voted away."
+      ]
+    },
+    {
+      "id": 76,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_stats.py:799"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:46",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:127"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:459",
+        ".cache/learning-design/PLAN.md:1085"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_engine_budget_controls.py:193",
+        "tests/unit/risk/test_stats.py:1107"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        35,
+        48,
+        114,
+        154
+      ],
+      "missing_acceptance": [
+        "Build causal context cells with minimum evidence, missing-state handling and downside validation; demonstrate timely tightening across regime change without favorable-window promotion."
+      ],
+      "safe_interpretation": "Historical weaknesses can reduce permitted activity, not generate a risk-increasing override. Major events must retain source/time labels.",
+      "requirement": "Map historical weak contexts such as poor liquidity, extreme funding/volatility/correlation and major events; tighten/reduce accordingly.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Liquidity/funding/volatility/correlation inputs and downward-factor slots exist. A historical context weakness map and validated context-specific tightening controller are only planned.",
+      "conflicts": []
+    },
+    {
+      "id": 77,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_evaluate.py:1496",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:136"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1975",
+        ".cache/p10-design/PLAN.md:1983"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_book.py:1159",
+        "tests/unit/risk/test_portfolio_correlation.py:125"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        4,
+        86,
+        108,
+        110,
+        159,
+        177
+      ],
+      "missing_acceptance": [
+        "Detect mark/correlation drift and test stable prioritized reductions, partial fills and restart; demonstrate no rebalance adds unapproved exposure or loses protection."
+      ],
+      "safe_interpretation": "Automatic reduction must have explicit policy ownership. Rebalancing does not mean increasing leverage or opening a hedge to disguise breached gross/common-factor risk.",
+      "requirement": "Methodical portfolio risk rebalancing corrects drift without uncontrolled position growth.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Marked portfolio metrics, margin/stress/cluster caps and independent headroom are executable. Drift detection and a methodical close/reduce rebalance scheduler are planned in PM-7, not running.",
+      "conflicts": []
+    },
+    {
+      "id": 78,
+      "status": "planned-only",
+      "phases": [
+        11,
+        14
+      ],
+      "code_refs": [
+        "src/trader/intel/__init__.py:1",
+        "src/trader/agent/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1985",
+        ".cache/p10-design/PLAN.md:2116"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        99
+      ],
+      "overlap_ids": [
+        31,
+        46,
+        136
+      ],
+      "missing_acceptance": [
+        "Bind thesis/evidence/predicates at entry; replay falsification before price stop, missing evidence, repeated events and restart; test safe review/close without rewriting history."
+      ],
+      "safe_interpretation": "Only trustworthy current facts may conclusively falsify a thesis; unknown data must be explicit and use the appropriate fail-safe path, not invented confidence.",
+      "requirement": "Track each open trade hypothesis; immediately review a falsified premise even before stop price.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Live thesis tracking, immutable invalidation predicates and MANAGE reviews are designed. No executable per-open-trade thesis monitor/ExitEngine exists.",
+      "conflicts": []
+    },
+    {
+      "id": 79,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        10,
+        12,
+        13,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_state.py:858",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/RULES-PRECEDENCE.md:13",
+        "docs/spec/master-prompt.md:118",
+        "docs/spec/master-prompt.md:163"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:327",
+        ".cache/learning-design/PLAN.md:1284"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_kill_switch.py:56"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        8,
+        24,
+        45,
+        59,
+        84,
+        96
+      ],
+      "missing_acceptance": [
+        "Implement an audited entry-pause/research workflow using permitted books/modes; test no order dispatch or fake PnL, continued live protection/reconciliation and policy-controlled recovery."
+      ],
+      "safe_interpretation": "Do not add OBSERVE/SHADOW to RiskBook or resurrect void modes. Research-only describes no new live exposure; shadow comparison uses existing PAPER/simulation semantics and leaves open-position safety active.",
+      "requirement": "Separate research-only operation collects/tests without trading after losses or unexplained markets.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Risk trip commands block increases while allowing reductions; simulation/PAPER books and future research workers are separate. No operational research-only posture controller after unexplained conditions exists.",
+      "conflicts": [
+        "RESEARCH_POSTURE_VS_VOID_MODES: OBSERVE/SHADOW remain void RiskBook modes; use no-new-live-exposure posture and existing simulation/PAPER books."
+      ]
+    },
+    {
+      "id": 80,
+      "status": "planned-only",
+      "phases": [
+        14,
+        15,
+        16
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:160"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:622",
+        ".cache/learning-design/PLAN.md:1428"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        60,
+        68
+      ],
+      "overlap_ids": [
+        5,
+        55,
+        180
+      ],
+      "missing_acceptance": [
+        "Compare simpler versus enhanced policies on identical after-cost evidence; reject unsupported complexity, adverse failure probability or stability regressions even with higher headline return."
+      ],
+      "safe_interpretation": "Keep safety and measurement controls even if their value is loss avoidance rather than maximum return; no benchmark-driven growth mandate.",
+      "requirement": "Keep only improvements that improve net performance, reduce failure probability or stabilize behavior; prefer few effective ideas.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Net improvement/stability and champion veto criteria are specified/planned, but no executable complexity-retention/pruning or promotion runtime exists.",
+      "conflicts": []
+    },
+    {
+      "id": 81,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_sizing.py:606",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:121"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1285",
+        ".cache/learning-design/PLAN.md:1085"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_engine_gates.py:165",
+        "tests/unit/risk/test_engine_gates.py:205"
+      ],
+      "duplicate_ids": [
+        103
+      ],
+      "overlap_ids": [
+        11,
+        44,
+        70,
+        138,
+        162
+      ],
+      "missing_acceptance": [
+        "Construct causal hourly/day-of-week liquidity/fill profiles with sufficient samples; test thin-hour tightening and restrained recovery without confusing a 24h volume total with executable current depth."
+      ],
+      "safe_interpretation": "Maps may tighten within hard limits; favorable depth cannot justify an unvalidated larger working allocation. Crypto stays continuously open, without an invented daily close.",
+      "requirement": "Per-symbol historically weak-liquidity hours require smaller size/stricter entry; expand only as depth/execution stability improves.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Current fresh volume/spread/depth admission and caps are executable. Per-symbol historically weak-hour maps and evidence-based expansion as execution stabilizes are not implemented.",
+      "conflicts": []
+    },
+    {
+      "id": 82,
+      "status": "PARTIAL",
+      "phases": [
+        3,
+        4,
+        10
+      ],
+      "code_refs": [
+        "src/trader_domain/order_book.py:636",
+        "src/trader_domain/order_book.py:1107",
+        "src/trader_domain/order_book.py:1141",
+        "src/trader_domain/risk_evaluate.py:1005"
+      ],
+      "spec_refs": [
+        "docs/spec/RULES-PRECEDENCE.md:53",
+        "docs/spec/master-prompt.md:40"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1109"
+      ],
+      "test_refs": [
+        "tests/unit/domain/test_order_book.py:1175",
+        "tests/unit/domain/test_order_book.py:1182"
+      ],
+      "duplicate_ids": [
+        115
+      ],
+      "overlap_ids": [
+        2,
+        141
+      ],
+      "missing_acceptance": [
+        "Measure quote persistence/cancellation versus trades from genuine synchronized observations; stress rapidly canceled depth and distinguish true shortage, censored coverage, missing data and uncertain manipulation."
+      ],
+      "safe_interpretation": "Public L2 permits an estimate of unreliability, not knowledge of trader intent or L3 queue priority. An INACTIVE integrity policy is explicit and cannot be advertised as a working spoof detector.",
+      "requirement": "Detect rapidly disappearing/repeated bait liquidity and reduce reliance on unreliable displayed depth.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Sequence-synchronized local books, censored depth/walk outputs and a Risk integrity fact gate exist. Actual bait/disappearing-liquidity detection and confidence-based depth adjustment are not implemented.",
+      "conflicts": []
+    },
+    {
+      "id": 83,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_intent.py:159",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1966",
+        ".cache/p10-design/PLAN.md:2116"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_families.py:490"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        31,
+        50,
+        101,
+        109,
+        116,
+        122,
+        145,
+        153,
+        176
+      ],
+      "missing_acceptance": [
+        "Compare causal next-event/funding costs and current thesis separately for HOLD versus entry; test imminent event, changed horizon, missed review, stale inputs and safe reduction."
+      ],
+      "safe_interpretation": "Existing entry approval is not proof that continued holding is viable. Funding receipts never relax stop, liquidation or hard-risk constraints.",
+      "requirement": "Hold decisions account for imminent funding, event and violent-move risk separately from entry.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Risk management actions recompute fees/funding with management-specific cost handling. No hold-versus-entry event/violent-move review scheduler exists; funding hold rules remain PM-6 design.",
+      "conflicts": []
+    },
+    {
+      "id": 84,
+      "status": "planned-only",
+      "phases": [
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_state.py:702",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:88",
+        "docs/spec/master-prompt.md:124"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:431",
+        ".cache/learning-design/PLAN.md:1171"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_kill_switch.py:113"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        27,
+        30,
+        45,
+        79,
+        136,
+        150
+      ],
+      "missing_acceptance": [
+        "Version scenario identity, dependence-adjusted evidence, freeze trigger/release/cooldown; replay repeat losses versus a single isolated loss and prove recovery cannot be forced by the model."
+      ],
+      "safe_interpretation": "'Three-to-five' is an example, not a chosen threshold. Do not reuse a venue-wide streak count as the scenario policy or automatically rewrite LIVE behavior after one loss.",
+      "requirement": "Temporarily suspend a repeatedly losing scenario; three-to-five repeats is an example, not a fixed production threshold.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Per-lineage decay/throttle/off states with evidence-controlled recovery are detailed learning design; no scenario-specific loss suspension runtime exists. The current venue loss-streak trip has different scope.",
+      "conflicts": [
+        "SINGLE_LOSS_VS_VALIDATED_CHANGE: repeated-scenario cooling needs governed evidence; one loss cannot automatically mutate LIVE strategy, and 3–5 is not a selected default."
+      ]
+    },
+    {
+      "id": 85,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        5,
+        10
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_intent.py:186",
+        "src/trader_domain/risk_evaluate.py:1643",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:178"
+      ],
+      "plan_refs": [
+        ".cache/p5-design/PLAN.md:1505",
+        ".cache/p5-design/PLAN.md:1513",
+        ".cache/p10-design/PLAN.md:1701"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        3,
+        11,
+        111,
+        168
+      ],
+      "missing_acceptance": [
+        "Test urgency/window versus fresh spread/depth, bounded IOC/FOK/GTX behavior, partial fills/rejects and actual slippage; ensure dispatch never increases approved quantity."
+      ],
+      "safe_interpretation": "Entry aggression remains inside user-owned slippage limits and Risk approval. Protection/emergency orders have separate safety priorities; no blind less-aggressive exit rule.",
+      "requirement": "Match order aggressiveness/speed to signal urgency and liquidity; avoid unnecessary aggressive execution.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Intent time-in-force/order vocabulary and maker/taker cost differentiation exist. A real urgency/liquidity-driven dispatch style selector and execution tools are future P5/OP implementation.",
+      "conflicts": []
+    },
+    {
+      "id": 86,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_limits.py:264",
+        "src/trader_domain/risk_book.py:1007",
+        "src/trader_domain/risk_book.py:1411",
+        "src/trader_domain/risk_book.py:1462"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:133"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1975"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_portfolio_correlation.py:96",
+        "tests/unit/risk/test_portfolio_correlation.py:147"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        12,
+        53,
+        63,
+        77,
+        133,
+        159,
+        177
+      ],
+      "missing_acceptance": [
+        "Define user-governed correlated count scope, pending/reserved position counting, cross-venue identity and exact equality; test several individually small correlated positions that pass exposure caps but exceed the new count."
+      ],
+      "safe_interpretation": "Do not relabel a cluster notional/open-risk cap or the global 10-position ceiling as this new count policy. No count/default or hard-limit schema change is selected by the audit.",
+      "requirement": "Cap the number of correlated positions even when every individual trade meets its limit.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "RiskLimitSet has one global max_open_positions count; cap_headroom also bounds cluster RISK exposure. No independent count cap for correlated/cluster positions exists, even though correlation exposure tests include a rejected fifth long.",
+      "conflicts": []
+    },
+    {
+      "id": 87,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:2685",
+        "src/trader_domain/risk_evaluate.py:2800",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "docs/spec/master-prompt.md:145"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1960",
+        ".cache/learning-design/PLAN.md:393"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_protection_approval.py:231"
+      ],
+      "duplicate_ids": [
+        155
+      ],
+      "overlap_ids": [
+        18,
+        167
+      ],
+      "missing_acceptance": [
+        "Compare causal, paired full-trade after-fee/funding outcomes for alternative scale-outs, including all legs, remaining protection and opportunity cost; validate before changing strategy policy."
+      ],
+      "safe_interpretation": "Fractional exits must fit actual min-quantity/notional grids and never over-close or weaken fixed protection. A valid TP ladder is not evidence of optimal partial-exit policy.",
+      "requirement": "Evaluate whether partial exits improve total return; learn scale-out policy rather than blindly fixing it.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Pure multi-TP/protection construction and quantity/minimum constraints exist. Executable learning comparing partial exits against full exits for whole-trade net outcome does not.",
+      "conflicts": []
+    },
+    {
+      "id": 88,
+      "status": "planned-only",
+      "phases": [
+        5,
+        13,
+        14
+      ],
+      "code_refs": [
+        "src/trader/adapters/paper/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:229",
+        "docs/spec/master-prompt.md:232"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:189",
+        ".cache/learning-design/PLAN.md:576",
+        ".cache/learning-design/PLAN.md:1086"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        175
+      ],
+      "overlap_ids": [
+        3,
+        55,
+        69,
+        90,
+        144
+      ],
+      "missing_acceptance": [
+        "Pair comparable books under a versioned realistic fill model; measure funding, rejects, delays and slip differences; test detection/reduction/recalibration with genuine live fills and no pooled balances."
+      ],
+      "safe_interpretation": "Keep hypothetical/PAPER/LIVE evidence and ledgers separate. Good Paper returns cannot offset poor live fills or qualify a risk increase.",
+      "requirement": "Continuously compare Paper versus Live slippage/reject/funding/timing behavior; reduce/recalibrate material divergence.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Paper fill realism, actual/modelled cost comparison and rollback triggers are designed. PaperVenue/runtime learn calibration are placeholders, so no continuous Paper-versus-Live divergence control is operating.",
+      "conflicts": []
+    },
+    {
+      "id": 89,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        5,
+        10
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_intent.py:228",
+        "src/trader_domain/risk_intent.py:727",
+        "src/trader_domain/risk_evaluate.py:1286",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:67"
+      ],
+      "plan_refs": [
+        ".cache/p5-design/PLAN.md:174",
+        ".cache/p10-design/PLAN.md:1596"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        124
+      ],
+      "overlap_ids": [
+        64,
+        148
+      ],
+      "missing_acceptance": [
+        "Test stale context/expiry while resting, cancel-fill races, partial fill plus cancellation, reconnect/restart and duplicate requests; preserve reservations/reconciliation and protect any filled portion."
+      ],
+      "safe_interpretation": "Only the Execution Engine submits/cancels; a stale entry must not remove stop coverage. Do not assume an acknowledgement means a terminal cancellation.",
+      "requirement": "Cancel/modify stale pending orders after their decision context changes.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Targeted CANCEL_ENTRY/REPLACE_ENTRY intents identify a working order, and approvals carry validity. No OMS/Guard pending-order invalidation/cancel workflow is implemented.",
+      "conflicts": []
+    },
+    {
+      "id": 90,
+      "status": "planned-only",
+      "phases": [
+        5,
+        13,
+        14
+      ],
+      "code_refs": [
+        "src/trader/execution/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:145"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:393",
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/learning-design/PLAN.md:463"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        3,
+        34,
+        69,
+        88,
+        119,
+        144,
+        175
+      ],
+      "missing_acceptance": [
+        "Specify score units, causal reference price, delay/slip decomposition, plan compliance and missing fills; validate repeated deterioration reduces only the relevant symbol/style without conflating bad alpha with bad execution."
+      ],
+      "safe_interpretation": "An output score alone is not calibrated confidence. Risk-reducing/emergency execution remains possible; no guessed score threshold is activated.",
+      "requirement": "Per-trade execution-quality score covers price, latency, slippage and plan compliance; repeated poor execution lowers symbol/order-style confidence.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Execution timing, shortfall attribution, rejects and per-family/symbol throttles are designed, but no per-trade execution-quality scoring/feedback runtime exists.",
+      "conflicts": []
+    },
+    {
+      "id": 91,
+      "status": "PARTIAL",
+      "phases": [
+        3,
+        4,
+        5,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/order_book.py:828",
+        "src/trader_domain/risk_stats.py:1441",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_sizing.py:747"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:73",
+        "docs/spec/master-prompt.md:76",
+        "docs/spec/master-prompt.md:166"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1935",
+        ".cache/p10-design/PLAN.md:1985"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_sizing.py:633",
+        "tests/unit/domain/test_order_book.py:320",
+        "tests/unit/risk/test_kill_switch.py:423"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        7,
+        24,
+        37,
+        96,
+        178
+      ],
+      "missing_acceptance": [
+        "Replay gapped prices, vanished depth, liquidation proximity and unavailable network into actual protective order/reconciliation paths; measure survival behavior and post-event thesis invalidation, including failed/partial exits."
+      ],
+      "safe_interpretation": "No guarantee of stop fill at its trigger price. Keep exchange-side protection and honest gap/slippage risk; do not widen stops or invent executable liquidity.",
+      "requirement": "Explicit gap/jump/liquidation rules determine stop handling and full thesis reassessment.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Local book gap/stale withdrawal, conservative slipped-stop/liquidation/stress math and trip actions exist. End-to-end gap/jump/liquidation stop execution and thesis reassessment are not implemented.",
+      "conflicts": []
+    },
+    {
+      "id": 92,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/brain_ensemble.py:674"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:160"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1150",
+        ".cache/p10-design/PLAN.md:1285"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_engine_budget_controls.py:193",
+        "tests/unit/risk/test_families.py:87",
+        "tests/unit/brain/test_ensemble.py:370"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        14,
+        16,
+        26,
+        29,
+        32,
+        57,
+        117,
+        123,
+        143,
+        151
+      ],
+      "missing_acceptance": [
+        "Combine causal fill/funding/liquidation uncertainty with a validated net-edge gate; test higher costs cannot enlarge size or improve admission and noisy high-volatility states reduce activity."
+      ],
+      "safe_interpretation": "Pool directional tilt is not net dollar expectancy. Adverse funding is charged conservatively; funding income cannot pay for forbidden risk or justify chasing a benchmark.",
+      "requirement": "Require stronger net edge and less activity when volatility, thin liquidity, funding or liquidations make mistakes costlier.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Volatility sizing brakes, fresh liquidity gates, conservative adverse funding costs and minimum directional candidate edge are executable. A joint cost/regime-sensitive required-net-edge and activity controller is not.",
+      "conflicts": []
+    },
+    {
+      "id": 93,
+      "status": "planned-only",
+      "phases": [
+        14,
+        15
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:97",
+        "docs/spec/master-prompt.md:100"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:1074",
+        ".cache/learning-design/PLAN.md:1080"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        38,
+        49,
+        73,
+        173
+      ],
+      "missing_acceptance": [
+        "Record the candidate and single blocking condition before outcome; use matched causal alternative fills/costs and report avoided losses versus missed wins without selecting only attractive near-misses."
+      ],
+      "safe_interpretation": "HYPOTHETICAL outcomes must not enter real PnL, LIVE promotion counts or justify bypassing the blocked hard gate.",
+      "requirement": "Record near-entry opportunities blocked by one condition and evaluate whether the filter saved losses or missed winners.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "CfLedger is planned to retain NO_TRADE, rejected/clipped intents, vetoed signals and expired plans. No implementation records one-condition near-misses or evaluates the filter's avoided losses/missed gains.",
+      "conflicts": []
+    },
+    {
+      "id": 94,
+      "status": "missing",
+      "phases": [
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_state.py:702",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:160"
+      ],
+      "plan_refs": [],
+      "test_refs": [
+        "tests/unit/risk/test_sizing.py:319",
+        "tests/unit/risk/test_sizing.py:437"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        27,
+        40,
+        51,
+        74
+      ],
+      "missing_acceptance": [
+        "Define sequence identity across partial exits/strategies and a user-governed review trigger/release; test many lucky wins cannot increase risk or induce a profit target chase, with legitimate stable success as a control."
+      ],
+      "safe_interpretation": "No N-win default was supplied. A review/tightening overlay cannot alter user hard limits or turn benchmark goals into obligations.",
+      "requirement": "After a configurable win sequence apply stricter size/entry review; prevent inflated confidence.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "No configurable winning-sequence review/brake exists. Current loss-streak and weekly Kelly step brakes do not detect inflated confidence specifically after wins.",
+      "conflicts": []
+    },
+    {
+      "id": 95,
+      "status": "planned-only",
+      "phases": [
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/brain_weights.py:395"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:136"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:424",
+        ".cache/learning-design/PLAN.md:466"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        70,
+        81,
+        147,
+        175
+      ],
+      "missing_acceptance": [
+        "Define minimum independent after-cost symbol evidence, shrinkage and cold-start handling; validate ranking/downweights without overfitting rare lucky symbols or silently allowing weak-symbol live exploration."
+      ],
+      "safe_interpretation": "Existing planned m_symbol is execution-quality-only. Skill/PnL-driven prioritization needs an explicit separate design/attribution contract, not an undocumented reuse of that throttle.",
+      "requirement": "Prioritize symbols with demonstrated system skill; downweight or safely test weaker ones.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Learning cells/ranking and downward symbol execution throttles are designed. No executable skill-ranked symbol allocation exists; provider forecast weights are a separate feature and not symbol trading skill.",
+      "conflicts": [
+        "SYMBOL_SKILL_VS_EXECUTION_THROTTLE: planned L7 m_symbol is explicitly execution-quality-only, never PnL. Skill/PnL-ranked prioritization needs its own explicit contract rather than silent reuse."
+      ]
+    },
+    {
+      "id": 96,
+      "status": "PARTIAL",
+      "phases": [
+        3,
+        4,
+        5,
+        12,
+        13,
+        19
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_state.py:679",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_stats.py:1441",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:166",
+        "docs/spec/master-prompt.md:238"
+      ],
+      "plan_refs": [
+        ".cache/p5-design/PLAN.md:2014"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_kill_switch.py:413",
+        "tests/unit/risk/test_kill_switch.py:423",
+        "tests/unit/domain/test_order_book.py:320"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        7,
+        24,
+        37,
+        91,
+        128,
+        134,
+        178
+      ],
+      "missing_acceptance": [
+        "Run versioned deterministic delay/reject/outage/gap/funding shocks plus recovery; measure no duplicates/unprotected positions, bounded reductions and exact ledger/restart consistency."
+      ],
+      "safe_interpretation": "Destructive scenarios run offline/PAPER first. Do not generate real emergency orders or claim a pure reducer test proves router/network/exchange survival.",
+      "requirement": "Regularly simulate data outages, order delay, mass rejects, violent moves and funding jumps; measure orderly emergency behavior.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Pure outage/fault trips, fail-closed data tests and market stress math exist. Regular full operational chaos rehearsals through OMS/protectors/positions, with measured emergency outcomes, remain planned.",
+      "conflicts": []
+    },
+    {
+      "id": 97,
+      "status": "missing",
+      "phases": [
+        4,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_state.py:299",
+        "src/trader_domain/risk_state.py:702",
+        "src/trader_domain/risk_sizing.py:1108"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/readme-answers.md:168"
+      ],
+      "plan_refs": [],
+      "test_refs": [
+        "tests/unit/risk/test_kill_switch.py:592",
+        "tests/unit/risk/test_engine_budget_controls.py:240"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        4,
+        27,
+        66,
+        108
+      ],
+      "missing_acceptance": [
+        "Specify what is consumed (realized loss/open risk/reservations), rolling windows, release/clock rules, scope and user-owned ceilings; test all simultaneous limits bind independently at boundaries and survive restart."
+      ],
+      "safe_interpretation": "'24–72h' identifies desired temporal coverage, not selected production windows/values. Reconcile aggregate scope with Amendment7 rather than resurrecting canceled total-book daily/drawdown/velocity stops.",
+      "requirement": "Respect simultaneous short/medium temporal risk budgets, including recent24–72h consumption.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Daily latches, per-venue drawdown and short loss-velocity/reentry windows exist. There is no separately defined simultaneous rolling recent24–72h risk-consumption budget controller.",
+      "conflicts": [
+        "ROLLING_BUDGET_SCOPE_UNRESOLVED: rolling loss/risk budgets cannot silently restore cancelled aggregate daily/drawdown/consecutive/velocity trips; window/base/threshold require explicit design."
+      ]
+    },
+    {
+      "id": 98,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        5,
+        10,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_sizing.py:1145",
+        "src/trader_domain/risk_evaluate.py:1677",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:82"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1983"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_sizing.py:852",
+        "tests/unit/risk/test_sizing.py:871",
+        "tests/unit/risk/test_families.py:327",
+        "tests/unit/risk/test_families.py:374"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        26,
+        39,
+        51,
+        132,
+        172
+      ],
+      "missing_acceptance": [
+        "Integrate fresh independent ADD rationale and stricter strategy guards with actual held fills/protection; test winners, losers, inverse families, pending/reserved ADDs and no double spend through execution."
+      ],
+      "safe_interpretation": "'Stricter for losing positions' does not authorize adding to a losing trade: existing no-martingale refusal remains. Winning ADDs still consume whole-trade and common-factor budgets.",
+      "requirement": "ADD requires stricter admission than initial entry for losing or winning positions; never compound a bad trade into catastrophe.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Executable ADD math rejects averaging down/held losers/loss-side add prices and applies whole-position risk/liquidation budgets. Additional independent-confirmation/strategy admission and end-to-end ADD execution are not implemented.",
+      "conflicts": [
+        "STRICT_ADD_VS_AVERAGING_DOWN: the new losing-position wording does not authorize ADD to held losers; existing no-martingale gate remains mandatory."
+      ]
+    },
+    {
+      "id": 99,
+      "status": "planned-only",
+      "phases": [
+        11,
+        14
+      ],
+      "code_refs": [
+        "src/trader/intel/__init__.py:1",
+        "src/trader/agent/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "docs/spec/master-prompt.md:127"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1985",
+        ".cache/p10-design/PLAN.md:2116"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        78
+      ],
+      "overlap_ids": [
+        31,
+        46,
+        136
+      ],
+      "missing_acceptance": [
+        "Bind original causal rationale at entry and specify fresh contradiction/missing-evidence handling; validate prompt review/exit before stop with stale/unknown facts, restart and no hindsight rewriting."
+      ],
+      "safe_interpretation": "Missing rationale favors cautious valid reduction, but cannot hallucinate a falsified premise or bypass exchange-side protective order ownership.",
+      "requirement": "Continuously score health of the original trade reason; missing rationale favors exit even if price has not hit a stop.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "No executable continuously scored original-trade-reason health exists. Thesis/evidence MANAGE packs and locked invalidation predicates are designed.",
+      "conflicts": []
+    },
+    {
+      "id": 100,
+      "status": "planned-only",
+      "phases": [
+        14,
+        17
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:154",
+        "docs/spec/master-prompt.md:157",
+        "docs/spec/master-prompt.md:127"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:1366",
+        ".cache/learning-design/PLAN.md:990"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        9,
+        22,
+        65,
+        120,
+        180
+      ],
+      "missing_acceptance": [
+        "Generate replayable audit-linked reports with data coverage, failures, drift, exact deployed versions, approved changes and unaccepted debt; prove no success claim conceals failed gates or unsupported evidence."
+      ],
+      "safe_interpretation": "Honest reporting is continuous and independent of profit. Reports can propose controlled work; they cannot activate unvalidated risk/strategy changes.",
+      "requirement": "Periodic honest operational review states successes, drift, next controlled changes and frozen policies.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Daily/weekly honest reports, learning changes/rollbacks/freezes and memory are required/planned. No integrated operational review generator ties those records to frozen policies and controlled next changes.",
+      "conflicts": []
+    },
+    {
+      "id": 101,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:979",
+        "src/trader_domain/risk_ceilings.py:343",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1966"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_families.py:490",
+        "tests/unit/risk/test_engine_boundaries.py:222",
+        "tests/unit/risk/test_risk_math_golden.py:1709"
+      ],
+      "duplicate_ids": [
+        50
+      ],
+      "overlap_ids": [
+        31,
+        83,
+        109,
+        116,
+        122,
+        143,
+        145,
+        153,
+        176
+      ],
+      "missing_acceptance": [
+        "Integrate actual next funding schedule, expected adverse cost and still-valid hold edge; test both sides/signs, just-before/equal funding time, stale schedule and valid reduce/close handling."
+      ],
+      "safe_interpretation": "Evaluate HOLD independently of sunk entry cost and prior profit. Plan PM-6 ratios/timers are not newly approved production thresholds.",
+      "requirement": "Before holding through the next funding event, assess its expected cost versus edge; reduce/exit/refuse when costly.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Adverse funding is included in management cost/risk computations and next-payment guard math. No running hold-to-next-funding edge comparison/close scheduler exists; PM-6 describes it.",
+      "conflicts": []
+    },
+    {
+      "id": 102,
+      "status": "planned-only",
+      "phases": [
+        10,
+        12,
+        14,
+        15
+      ],
+      "code_refs": [
+        "src/trader/intel/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:103"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1246",
+        ".cache/p10-design/PLAN.md:1709",
+        ".cache/p10-design/PLAN.md:1715"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        2,
+        8,
+        70,
+        104,
+        118,
+        129,
+        143,
+        146
+      ],
+      "missing_acceptance": [
+        "Replay genuine extreme positive/negative funding with price/OI/flow context, distinguish persistent trend from crowding and prove no lookahead or automatic reversal assumption."
+      ],
+      "safe_interpretation": "Funding sign alone is neither entry nor exit proof. Research candidate numbers remain unvalidated; the detector can only tighten or pass through unchanged authoritative Risk gates.",
+      "requirement": "Detect funding-chase price moves driven by extreme funding and avoid blindly following the crowd.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Funding/price/OI pattern discovery and research cards are specified/planned. No executable funding-chase detector or validated crowd-avoidance admission policy exists.",
+      "conflicts": []
+    },
+    {
+      "id": 103,
+      "status": "PARTIAL",
+      "phases": [
+        3,
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/order_book.py:1107",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:49"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:944",
+        ".cache/learning-design/PLAN.md:953"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_engine_gates.py:165",
+        "tests/unit/risk/test_engine_gates.py:205"
+      ],
+      "duplicate_ids": [
+        44,
+        81
+      ],
+      "overlap_ids": [
+        2,
+        11,
+        70,
+        138,
+        162
+      ],
+      "missing_acceptance": [
+        "Measure executable depth/slip by symbol/hour with incomplete-data confidence, regime and venue/family identity; prove only historical observations available at decision time affect size/admission."
+      ],
+      "safe_interpretation": "Hourly expected liquidity cannot replace a fresh actual order book. A high 24h turnover total is not an executable-depth measurement.",
+      "requirement": "Per-symbol hourly liquidity/depth map drives size and entry conditions.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Fresh depth, spread and 24h quote-volume checks exist. A causal per-symbol hour-of-day depth/cost map and its sizing/entry integration do not.",
+      "conflicts": []
+    },
+    {
+      "id": 104,
+      "status": "planned-only",
+      "phases": [
+        10,
+        12,
+        14
+      ],
+      "code_refs": [
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:103"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1040",
+        ".cache/p10-design/PLAN.md:1109",
+        ".cache/p10-design/PLAN.md:1249"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        2,
+        57,
+        70,
+        102
+      ],
+      "missing_acceptance": [
+        "Validate fresh source-labelled OI change against price/volume, both confirming and contradicting cases, missing/stale polls and clock/interval mismatches; demonstrate causal decisions under honest uncertainty."
+      ],
+      "safe_interpretation": "OI is aggregate open interest, not proof of long-versus-short intent. Do not fabricate OI on unsupported venue/contracts or treat a poll as synchronous per-trade flow.",
+      "requirement": "Use price/open-interest expansion or contraction as confirming/refuting context.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Price plus OI expansion/rejection is a named discovery pattern and P10 scan feature design. Current Intel package contains no executable OI-context detector/decision wiring.",
+      "conflicts": []
+    },
+    {
+      "id": 105,
+      "status": "planned-only",
+      "phases": [
+        10,
+        11,
+        12
+      ],
+      "code_refs": [
+        ".cache/recorder/tape_recorder.py:3",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:166"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1109",
+        ".cache/p10-design/PLAN.md:1248"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        2,
+        7,
+        24,
+        91,
+        92,
+        112,
+        121,
+        129,
+        161
+      ],
+      "missing_acceptance": [
+        "Use genuine time-bounded sampled events with gap/source coverage; test accelerating versus stable flow, stale/censored samples, safe de-risk actions and false recovery bounces."
+      ],
+      "safe_interpretation": "Public liquidation feeds are sampled/lower bounds, not complete liquidation truth. An estimate can tighten risk but must not invent a precise liquidation probability.",
+      "requirement": "Early accelerating liquidation pressure raises caution, reduces size or defers entry.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Liquidation sample capture is real, and P10 cascade/flow features are designed. An early-acceleration detector driving caution/reduction/defer is not implemented.",
+      "conflicts": []
+    },
+    {
+      "id": 106,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:997",
+        "src/trader_domain/risk_limits.py:297",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:79"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1150"
+      ],
+      "test_refs": [
+        "tests/unit/domain/test_market_quality_aggregation.py:474"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        125,
+        179
+      ],
+      "missing_acceptance": [
+        "Add exact new-listing age boundary controls at Risk gate and versioned maturity/size policy; test missing onboard time, tiny samples, stable mature positives and no age-based bypass of poor liquidity."
+      ],
+      "safe_interpretation": "Do not imply the existing cooldown proves mature execution quality. No new age/maturity threshold or reduced-size default was supplied.",
+      "requirement": "Recently listed symbols receive smaller size, stricter admission and longer observation until mature.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Risk admission explicitly requires known onboard time and enforces new-listing cooldown. Post-cooldown maturity-dependent smaller size/stricter admission and a longer-observation evidence policy are absent.",
+      "conflicts": []
+    },
+    {
+      "id": 107,
+      "status": "planned-only",
+      "phases": [
+        10,
+        12,
+        14,
+        15
+      ],
+      "code_refs": [
+        "src/trader/intel/__init__.py:1",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:112",
+        "docs/spec/master-prompt.md:115"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1709",
+        ".cache/learning-design/PLAN.md:1085"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        17
+      ],
+      "overlap_ids": [
+        118,
+        139
+      ],
+      "missing_acceptance": [
+        "Separate strategy IDs/rules/horizons, net fees/funding outcomes and correlated risk; test that funding receipts cannot conceal directional loss and directional evidence does not qualify a funding strategy."
+      ],
+      "safe_interpretation": "Distinct strategy labels never permit two independent bets on the same underlying or pooled ledgers; all strategies share authoritative portfolio Risk caps.",
+      "requirement": "Keep directional and funding strategies distinct with separate rules and performance attribution.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Strategy classes, distinct lineage/family attribution and funding-time research cards are designed. No directional/funding strategy runtime with separately validated performance exists.",
+      "conflicts": []
+    },
+    {
+      "id": 108,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_sizing.py:606",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:133"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1975"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_sizing.py:400",
+        "tests/unit/risk/test_engine_budget_controls.py:193",
+        "tests/unit/risk/test_engine_budget_caps.py:157"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        4,
+        19,
+        57,
+        61,
+        77,
+        97,
+        126
+      ],
+      "missing_acceptance": [
+        "Define causal volatility shock policy, aggregate working-budget reduction and ordered open-position reduction; prove high volatility never increases quantity and protective/recovery paths remain safe."
+      ],
+      "safe_interpretation": "Per-trade m_vol is not a whole-portfolio de-risk controller. Automatic aggregate reduction needs explicit policy and Amendment7 scope reconciliation, not silently reintroduced market-loss shutdowns.",
+      "requirement": "Extreme volatility automatically reduces aggregate allowed exposure inside hard limits.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Volatility-targeting reduces each new/ADD effective risk fraction, and aggregate stress/exposure caps exist. No implemented event-driven automatic reduction of aggregate allowed/open exposure on extreme volatility.",
+      "conflicts": [
+        "AGGREGATE_REDUCTION_VS_PER_TRADE_BRAKE: existing per-intent volatility brake is not an aggregate reduction policy, whose scope/actions require explicit governance."
+      ]
+    },
+    {
+      "id": 109,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "src/trader_domain/risk_ceilings.py:805",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "docs/spec/master-prompt.md:145"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:395",
+        ".cache/learning-design/PLAN.md:401",
+        ".cache/p10-design/PLAN.md:1966"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_risk_math_golden.py:1630",
+        "tests/unit/risk/test_ceilings.py:553"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        31,
+        50,
+        83,
+        101,
+        122,
+        139,
+        145,
+        176
+      ],
+      "missing_acceptance": [
+        "Reconcile actual paid/received funding and fees across partials, inverse/linear families and holding duration; flag price-positive/net-negative holds and demonstrate safe evidence-based review/reduction."
+      ],
+      "safe_interpretation": "Forecast funding reserve and historical realized funding are different ledgers. Do not subtract hypothetical receipts from hard-risk exposure or call price profit net profit.",
+      "requirement": "Track cumulative position funding versus achieved price return and revisit superficially profitable but net-losing holds.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Exact signed funding estimates, true venue funding-time counting and conservative next-payment reserves exist. No cumulative per-position funding-versus-price-return review/hold controller exists.",
+      "conflicts": []
+    },
+    {
+      "id": 110,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        12,
+        15
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_stats.py:799",
+        "src/trader_domain/risk_stats.py:896",
+        "src/trader_domain/risk_stats.py:1441",
+        "src/trader_domain/risk_book.py:1330"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:133"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:552"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_stats.py:618",
+        "tests/unit/risk/test_stats.py:1107",
+        "tests/unit/risk/test_portfolio_correlation.py:125"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        12,
+        53,
+        63,
+        149,
+        177
+      ],
+      "missing_acceptance": [
+        "Add regime-conditioned/joint adverse correlation stress or explicit near-one scenarios; test a calm-diversified basket whose assets fall together, missing histories and no hedge-credit escape."
+      ],
+      "safe_interpretation": "Absolute historical rho plus additive stress is conservative groundwork, not proof of dynamic stress-correlation modeling. No invented conditional correlations from absent data.",
+      "requirement": "Measure stress correlation, not just calm averages; allocate for correlated downside.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Risk uses the maximum absolute correlation across aligned hourly/daily windows with conservative missing fallbacks; cluster and crash/stress loss caps exist. It does not estimate joint downside/stress-regime correlation from conditional stress observations.",
+      "conflicts": []
+    },
+    {
+      "id": 111,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        5,
+        10
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_evaluate.py:988",
+        "src/trader_domain/risk_intent.py:186",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:76"
+      ],
+      "plan_refs": [
+        ".cache/p5-design/PLAN.md:1505",
+        ".cache/p5-design/PLAN.md:1513"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_engine_gates.py:205"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        3,
+        24,
+        69,
+        85,
+        168,
+        171
+      ],
+      "missing_acceptance": [
+        "Test abrupt spread widening before send and while pending, stale signal after waiting, partial cancel/fill races and bounded IOC execution, with separate emergency-exit behavior."
+      ],
+      "safe_interpretation": "Do not wait indefinitely or turn an expired signal into IOC. Entry slippage/restraint rules cannot block necessary protective reductions/emergency closes.",
+      "requirement": "Sudden spread widening has explicit wait/IOC/cancel rules based on order safety and validity.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Risk rejects excessive spread and requires fresh current depth. IOC/GTX vocabulary and capped execution are designed, but no actual spread-widening wait/IOC/cancel response controller exists.",
+      "conflicts": []
+    },
+    {
+      "id": 112,
+      "status": "planned-only",
+      "phases": [
+        11,
+        14
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:94"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/learning-design/PLAN.md:976"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        65
+      ],
+      "overlap_ids": [
+        22,
+        91,
+        105,
+        121,
+        161
+      ],
+      "missing_acceptance": [
+        "Join wave/source coverage with affected trades/decisions and actual fills, preserve unknown causes, and test immediate review plus deduplicated restart-safe lessons."
+      ],
+      "safe_interpretation": "Do not infer complete liquidation history from a sampled stream or make single-event retrospective labels into automatic LIVE strategy changes.",
+      "requirement": "Immediate post-liquidation-wave autopsy assesses discipline, slippage and poor signals.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Event-linked loss/win autopsies with liquidation context and execution timing are planned. No immediate post-liquidation-wave discipline/slippage review runtime exists.",
+      "conflicts": []
+    },
+    {
+      "id": 113,
+      "status": "missing",
+      "phases": [
+        4,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_book.py:1330"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:136"
+      ],
+      "plan_refs": [],
+      "test_refs": [
+        "tests/unit/risk/test_sizing.py:319",
+        "tests/unit/risk/test_engine_budget_controls.py:138"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        19,
+        39,
+        40,
+        51,
+        74,
+        140,
+        160
+      ],
+      "missing_acceptance": [
+        "Define user-governed growth-rate units/window, count pending/reserved/newly filled exposure and cross-venue same-coin identity; test rapid small ADDs cannot evade the rate bound and valid reductions never consume an entry allowance."
+      ],
+      "safe_interpretation": "Absolute quantity caps, losing-reentry limits and weekly Kelly changes are different controls. No new rate/window/default is selected; avoid blocking safety reductions.",
+      "requirement": "Cap the speed of exposure growth on any symbol despite strong recent performance.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Weekly Kelly/working-limit step constraints and absolute symbol/underlying caps exist. No elapsed-time cap on the speed of exposure accumulation in a symbol exists.",
+      "conflicts": [
+        "GROWTH_RATE_VS_SIZE_CAP: no symbolic reuse of absolute size or weekly Kelly caps can claim to implement a per-symbol exposure accumulation rate."
+      ]
+    },
+    {
+      "id": 114,
+      "status": "planned-only",
+      "phases": [
+        10,
+        12,
+        14,
+        16
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:46",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:121"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:459",
+        ".cache/learning-design/PLAN.md:515",
+        ".cache/learning-design/PLAN.md:622"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        154
+      ],
+      "overlap_ids": [
+        6,
+        35,
+        48,
+        76,
+        158
+      ],
+      "missing_acceptance": [
+        "Report net outcomes/drawdown/tails and effective sample counts per causal regime; deny narrow favorable-window promotion and test regime transition/UNKNOWN evidence conservatively."
+      ],
+      "safe_interpretation": "Do not create an invented calibrated posterior from a threshold classifier; regime membership and insufficient data remain explicit.",
+      "requirement": "Separate strategy performance in calm and violent regimes; reject unrepresentative promotion.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Regime-split learning estimates and champion/challenger robustness are planned. Existing provider/barrier labels do not implement strategy performance stratification and promotion across calm/violent regimes.",
+      "conflicts": []
+    },
+    {
+      "id": 115,
+      "status": "PARTIAL",
+      "phases": [
+        3,
+        4,
+        5,
+        10
+      ],
+      "code_refs": [
+        "src/trader_domain/order_book.py:425",
+        "src/trader_domain/order_book.py:1107",
+        "src/trader_domain/order_book.py:1141",
+        "src/trader_domain/risk_evaluate.py:994"
+      ],
+      "spec_refs": [
+        "docs/spec/RULES-PRECEDENCE.md:53",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:76"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:360",
+        ".cache/p10-design/PLAN.md:1109",
+        ".cache/p5-design/PLAN.md:968"
+      ],
+      "test_refs": [
+        "tests/unit/domain/test_order_book.py:1175",
+        "tests/unit/domain/test_order_book.py:1182",
+        "tests/unit/risk/test_engine_gates.py:165"
+      ],
+      "duplicate_ids": [
+        82
+      ],
+      "overlap_ids": [
+        2,
+        141,
+        168
+      ],
+      "missing_acceptance": [
+        "Replay depth that disappears before arrival, partial fills and censored snapshots; calibrate executable-size bounds with causal real fills and reject unavailable/deceptive-depth certainty."
+      ],
+      "safe_interpretation": "No L2 book guarantees execution or exposes hidden intentions. Reliability estimates may tighten permitted size but never override current price/slippage/protection limits.",
+      "requirement": "Use reliable executable-depth measures rather than blindly trusting immediately cancellable displayed orders.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Real synchronized book bands/walks distinguish censored coverage from insufficient liquidity, and Risk requires fresh depth. Reliable-depth persistence/cancellation adjustment and actual fill calibration are not implemented.",
+      "conflicts": []
+    },
+    {
+      "id": 116,
+      "status": "PARTIAL",
+      "phases": [
+        4,
+        11
+      ],
+      "code_refs": [
+        "src/trader_domain/risk_money.py:979",
+        "src/trader_domain/risk_evaluate.py:1621"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1970"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_risk_math_golden.py:1679",
+        "tests/unit/risk/test_risk_math_golden.py:1709"
+      ],
+      "duplicate_ids": [
+        153,
+        176
+      ],
+      "overlap_ids": [
+        50,
+        83,
+        101,
+        109
+      ],
+      "missing_acceptance": [
+        "Bind hold horizon to genuine current venue schedules and test several rates/events, schedule changes, adverse-rate uncertainty and stale next funding; require sufficient net edge throughout the horizon."
+      ],
+      "safe_interpretation": "Multiple-event arithmetic is not a forecast confidence interval. Never assume an 8h schedule or replace uncertain future rates with guaranteed receipts.",
+      "requirement": "For longer holds account for several upcoming funding cycles, with explicit uncertainty.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "funding_times_within counts multiple venue-scheduled events and conservative costs multiply the explicit funding interval count. Horizon uncertainty/forecast scenarios and actual long-hold decision integration are absent.",
+      "conflicts": []
+    },
+    {
+      "id": 117,
+      "status": "PARTIAL",
+      "phases": [
+        7,
+        8,
+        9,
+        10,
+        14
+      ],
+      "code_refs": [
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader/agent/__init__.py:1",
+        "src/trader/intel/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:124",
+        "docs/spec/master-prompt.md:160"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:431",
+        ".cache/brain-design/PLAN.md:946"
+      ],
+      "test_refs": [
+        "tests/unit/brain/test_ensemble.py:370",
+        "tests/unit/brain/test_ensemble.py:422",
+        "tests/unit/brain/test_ensemble.py:444"
+      ],
+      "duplicate_ids": [
+        28
+      ],
+      "overlap_ids": [
+        62,
+        92,
+        150
+      ],
+      "missing_acceptance": [
+        "Define quality/noise denominator and independent signal episodes; prove many repeated weak signals trigger less decision work/exposure while safety/data tasks and rare genuine opportunities remain bounded and available."
+      ],
+      "safe_interpretation": "Low signal count is not proof of safety and high count is not proof of edge. No forced trade objective or automatic risk increase to compensate for inactivity.",
+      "requirement": "Detect excessive low-quality signals during noise and reduce activity.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Minimum pool edge, data/quorum admission, same-side deduplication and daily debate caps are executable. No detector links excess low-quality signals/noise to a persistent activity/selectivity posture.",
+      "conflicts": []
+    },
+    {
+      "id": 118,
+      "status": "planned-only",
+      "phases": [
+        12,
+        14,
+        15,
+        16
+      ],
+      "code_refs": [
+        "src/trader_lab/__init__.py:1",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_money.py:942"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:106",
+        "docs/spec/master-prompt.md:109"
+      ],
+      "plan_refs": [
+        ".cache/p10-design/PLAN.md:1709",
+        ".cache/learning-design/PLAN.md:515"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_risk_math_golden.py:1129",
+        "tests/unit/risk/test_risk_math_golden.py:1216"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        37,
+        102,
+        107,
+        139,
+        146
+      ],
+      "missing_acceptance": [
+        "Replay genuine stress periods with both rate signs, venue schedules, price/flow shocks, costs and position-side asymmetry; require out-of-sample survival/net robustness before promotion."
+      ],
+      "safe_interpretation": "Unit funding-sign tests do not validate a strategy through a funding shock. Preserve actual versus hypothetical history and no lookahead selection.",
+      "requirement": "Stress strategies on historical extreme positive/negative funding before promotion.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Extreme-funding pattern research, conservative funding math and general stress/promotion requirements exist. No strategy-level historical positive/negative extreme-funding stress acceptance suite runs.",
+      "conflicts": []
+    },
+    {
+      "id": 119,
+      "status": "planned-only",
+      "phases": [
+        5,
+        13,
+        14
+      ],
+      "code_refs": [
+        "src/trader/learn/__init__.py:1",
+        "src/trader/execution/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:145"
+      ],
+      "plan_refs": [
+        ".cache/learning-design/PLAN.md:393",
+        ".cache/learning-design/PLAN.md:976"
+      ],
+      "test_refs": [],
+      "duplicate_ids": [
+        34
+      ],
+      "overlap_ids": [
+        67,
+        90,
+        165,
+        173,
+        180
+      ],
+      "missing_acceptance": [
+        "Prove a quantity-weighted exact net-return decomposition across partial/multi-TP/inverse legs, reliable timestamps and missing execution facts; use controls where good signals have bad fills and bad signals receive lucky fills."
+      ],
+      "safe_interpretation": "Do not penalize signal skill for unrelated execution failure or treat lucky fills as alpha. Repair the measured bottleneck through validated policy, retaining unknown attribution.",
+      "requirement": "Attribute signal quality separately from execution quality so each failure receives the correct remedy.",
+      "direct_requirement_accepted": false,
+      "test_scope": "No direct feature acceptance test found in executable source; future package/plan references are design evidence only.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Exact signal/entry-delay/spread-impact/exit/fee/funding attribution is designed, but there is no executable per-trade attribution/repair feedback pipeline.",
+      "conflicts": []
+    },
+    {
+      "id": 120,
+      "status": "PARTIAL",
+      "phases": [
+        3,
+        5,
+        11,
+        14,
+        17,
+        19
+      ],
+      "code_refs": [
+        ".cache/recorder/tape_recorder.py:3",
+        ".cache/recorder/xv_tops.py:1",
+        "src/trader_domain/market_quality.py:31",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "spec_refs": [
+        "docs/spec/RULES-PRECEDENCE.md:45",
+        "docs/spec/master-prompt.md:10",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:76",
+        "docs/spec/master-prompt.md:151",
+        "docs/spec/master-prompt.md:166"
+      ],
+      "plan_refs": [
+        ".cache/linux-design/PLAN.md:1",
+        ".cache/learning-design/PLAN.md:1366"
+      ],
+      "test_refs": [
+        "tests/unit/risk/test_kill_switch.py:56",
+        "tests/unit/risk/test_kill_switch.py:413",
+        "tests/unit/domain/test_market_quality_rules.py:235"
+      ],
+      "duplicate_ids": [],
+      "overlap_ids": [
+        7,
+        100
+      ],
+      "missing_acceptance": [
+        "Run integrated Linux service outage/restart/reconcile/protection/review tests and meaningful continuous acceptance; keep actual instrument sessions separate from crypto24/7 and make daily reports independent of active safety loops."
+      ],
+      "safe_interpretation": "The router is runtime; the Windows laptop is development only. Existing recorders' presence does not establish live-trading readiness, and retained recorder lag failures remain unresolved rather than a24h acceptance claim.",
+      "requirement": "Data, protection, restraint and review operate continuously24/7 without relying on a daily market close.",
+      "direct_requirement_accepted": false,
+      "test_scope": "Existing foundation tests are cited by source presence only; no tests were executed for this audit, and these tests do not accept the whole requested runtime behavior.",
+      "test_execution": "NOT_RUN_READ_AUDIT",
+      "existing": "Continuous Linux router raw recorders and executable pure quality/Risk safety foundations exist. Integrated24/7 trading protection/reconciliation, position review and learning/report services are not implemented.",
+      "conflicts": []
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "scope": "R10 focused two-file verifier alignment only; R10 incomplete",
+  "hashes_before": {
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/test_verify_gates.py": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+    "src/trader_domain/risk_evaluate.py": "803bf18f98444bd8f080261a07064d8e2f8d9684d3cf7634503b9dab6b82d936",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/test_verify_independence.py": "c5833bae0ca1513badf1d5d57d60d4912cee614946e9850c887db55b2413a73d",
+    "tests/unit/risk/test_engine_family_gates.py": "b856a0d7c75fe3eeb2e3a0a4caeb89c55e0908310e0f49a0d79de41bf6f9fe06"
+  },
+  "hashes_after": {
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/test_verify_gates.py": "974e434e2fd6e0e6484ce2fb4b6e426eb265b6a5696308d4ca2f9f4eb43b9567",
+    "src/trader_domain/risk_evaluate.py": "803bf18f98444bd8f080261a07064d8e2f8d9684d3cf7634503b9dab6b82d936",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/test_verify_independence.py": "c5833bae0ca1513badf1d5d57d60d4912cee614946e9850c887db55b2413a73d",
+    "tests/unit/risk/test_engine_family_gates.py": "b856a0d7c75fe3eeb2e3a0a4caeb89c55e0908310e0f49a0d79de41bf6f9fe06"
+  },
+  "files_unchanged_during_checks": true,
+  "checks": [
+    {
+      "check": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/risk_verify.py",
+        "tests/unit/risk/test_verify_gates.py"
+      ],
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "check": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/risk_verify.py",
+        "tests/unit/risk/test_verify_gates.py"
+      ],
+      "exit_code": 0,
+      "output": "2 files already formatted\n"
+    },
+    {
+      "check": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "src/trader_domain/risk_verify.py",
+        "tests/unit/risk/test_verify_gates.py"
+      ],
+      "exit_code": 0,
+      "output": "Success: no issues found in 2 source files\n"
+    },
+    {
+      "check": "pytest",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/unit/risk/test_verify_gates.py",
+        "tests/unit/risk/test_verify_independence.py",
+        "--junitxml=.cache/p4-impl/R10/resume-20261019/verifier-alignment-final.xml"
+      ],
+      "exit_code": 0,
+      "output": "........................................................................ [ 91%]\n.......                                                                  [100%]\n79 passed in 1.89s\n"
+    }
+  ]
+}

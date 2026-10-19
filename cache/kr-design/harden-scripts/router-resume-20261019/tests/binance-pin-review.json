@@ -20,5 +20,19 @@
       "exact_authorized_delta": true
     }
   ],
-  "focused_tests": "PENDING root canonical87 staging; no tests run against old canonical99"
+  "focused_tests": {
+    "baseline": {
+      "receipt": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\tests\\binance-pin-baseline.json",
+      "exit": 0,
+      "unchanged": true,
+      "wrapper_sha256": "9c2b9a1d685dcd91b40d59169a4544d3024de98cd800d47b4cf3b7f9969c0b70"
+    },
+    "split": {
+      "receipt": ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\tests\\binance-pin-split.json",
+      "exit": 0,
+      "unchanged": true,
+      "wrapper_sha256": "b8dbb390ce75f00d8361091a22d2f24989aa3a1844e5286c6281646fd3c96cdb"
+    }
+  },
+  "pin_path_closure": "PASS: staged87 baseline10 and split13 focused checks; native/live separate"
 }

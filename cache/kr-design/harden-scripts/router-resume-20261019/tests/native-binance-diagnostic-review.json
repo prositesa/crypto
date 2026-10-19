@@ -1,0 +1,38 @@
+{
+  "receipt_sha256": "e87dfd892dfc6a09ad6a4a3f100443734f7adf280f9257d92a00e6f96a0ffac5",
+  "checks": {
+    "exact_counts": true,
+    "semantics_identical": true,
+    "coverage13": true,
+    "clean": true,
+    "source_pins": true,
+    "real17_2": true,
+    "budget64_16": true,
+    "diagnostic_quarter_second_lag": true
+  },
+  "all_checks_pass": true,
+  "scope": "Actual source99 read-only; proposed87 exact transform in memory. Real Sink/DayFile/fsync/flusher/lag, observational top count/digest subclass (CPU included), genuine ready-only frames. Production reserve constants unchanged and real public /data/tape statvfs checked; writes only/tmp/binance-yield-*. No REST/WebSocket transport/main/live lock/log/maintenance. Lag reporting shortened to .25s; /tmp storage differs from NVMe. Diagnostic does not replace native paced/live acceptance.",
+  "observations": {
+    "64": {
+      "delivery_s": 6.947455874993466,
+      "cpu_s": 6.92,
+      "cpu_cores": 0.9960480677405538,
+      "sampler_p99_ms": 10.004632999189198,
+      "sampler_max_ms": 41.240311993751675,
+      "sampler_samples": 378,
+      "progress_ticks_during_delivery": 629,
+      "top_rows_readback": 862
+    },
+    "16": {
+      "delivery_s": 7.157823688990902,
+      "cpu_s": 7.119999999999999,
+      "cpu_cores": 0.9947157557053161,
+      "sampler_p99_ms": 3.896927994210273,
+      "sampler_max_ms": 3.9821270131506026,
+      "sampler_samples": 580,
+      "progress_ticks_during_delivery": 1986,
+      "top_rows_readback": 916
+    }
+  },
+  "limitations": "Sequential baseline-first comparison, cold-order bias, unpaced queue, observer overhead, .25s production lag and/tmp; no120s or live acceptance claim"
+}

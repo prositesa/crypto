@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_zz_audit_b5.py -q -s -p no:randomly
+P0 baseline Classification(reason=None, quota_until_utc_ns=None, detail_code=None) ('StructuredOutput',) ()
+.P1a tools absent -> Classification(reason=None, quota_until_utc_ns=None, detail_code=None) tools () init_seen True
+.P1b tools as object -> Classification(reason=None, quota_until_utc_ns=None, detail_code=None) tools ()
+P1c tools as string -> Classification(reason=None, quota_until_utc_ns=None, detail_code=None) tools ()
+.P1d mcp_servers as object -> Classification(reason=None, quota_until_utc_ns=None, detail_code=None) mcp ()
+P1e mcp_servers absent -> Classification(reason=None, quota_until_utc_ns=None, detail_code=None) mcp ()
+.P2 apiKeySource and version absent -> Classification(reason=None, quota_until_utc_ns=None, detail_code=None) None None
+.P3 agy status '' -> AuthStatus(signed_in=None, auth_method=None, api_provider=None, plan=None, reason=None)
+P3 agy status 'garbage' -> AuthStatus(signed_in=None, auth_method=None, api_provider=None, plan=None, reason=None)
+P3 agy status '{"loggedIn": false}' -> AuthStatus(signed_in=None, auth_method=None, api_provider=None, plan=None, reason=None)
+P3 claude signed-in -> AuthStatus(signed_in=True, auth_method='claude.ai', api_provider='firstParty', plan=None, reason=None)
+.P4 StreamParse fields: ['api_error_statuses', 'api_key_source', 'auth_error', 'cli_version', 'denied_actions', 'failure_text', 'fault', 'fault_line', 'final_ok', 'final_subtype', 'finals', 'init_seen', 'mcp_servers', 'model_reported', 'num_turns', 'provider', 'rate_limit_resets_at_s', 'rate_limit_status', 'structured_fault', 'structured_output_json', 'tool_uses', 'tools', 'usage']
+P4 api_retry auth/billing -> Classification(reason=<BrainReason.CLI_ERROR: 'PROV.CLI_ERROR'>, quota_until_utc_ns=None, detail_code='exit:1') statuses (401, 402)
+.P5 hasattr ENV_FORBIDDEN: False
+P5 spec field names: ['provider', 'binary_name', 'version_pin', 'version_argv', 'version_regex', 'tree_sha256', 'argv_template', 'prompt_via', 'system_via', 'prompt_max_bytes', 'io_mode', 'output_kind', 'schema_mode', 'env_required', 'autoupdate_env', 'status_argv', 'status_parser', 'login_argv', 'login_kind', 'login_url_hosts', 'code_regex', 'menu_keys', 'paste_prompts', 'sign_in_prompts', 'success_detector', 'logout_argv', 'logout_menu_key', 'model_regex', 'lockdown_tools', 'lockdown_init_required', 'error_texts', 'unverified']
+.P6 hex64 64 token_shaped= False
+P6 upper+digits 42 42 token_shaped= False
+P6 lower+digits 41 41 token_shaped= False
+.P7 agy denied ('command',) lockdown None
+.
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T04:04:20.548220+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74076, "steps": {"snapshot": {"exit": 0, "seconds": 24.3, "tail": "{\"files\": 763, \"directories\": 94, \"skipped\": 0}", "files": 763, "directories": 94, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 10}, "deselected": 0, "failures": [], "skips": {}}}}}

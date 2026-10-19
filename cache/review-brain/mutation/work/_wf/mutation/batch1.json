@@ -1,0 +1,941 @@
+{
+ "timeout_s": 1500,
+ "mutants": [
+  {
+   "id": "C1",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "_ID_PREFIX: Final = re.compile(r\"[a-z][a-z0-9]{0,7}_\")",
+   "new": "_ID_PREFIX: Final = re.compile(r\"[a-zA-Z][a-zA-Z0-9]{0,7}_\")",
+   "desc": "content_id accepts an upper-case prefix",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C2",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "        len(value.as_tuple().digits) > DECIMAL_MAX_DIGITS\n",
+   "new": "        len(value.as_tuple().digits) > DECIMAL_MAX_DIGITS + 1\n",
+   "desc": "canonical Decimal digit bound off by one (one digit too many accepted)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C3",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "        plain.encode(\"utf-8\")\n",
+   "new": "        plain.encode(\"utf-8\", \"surrogatepass\")\n",
+   "desc": "a lone surrogate gets canonical bytes (text that is not Unicode)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C4",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "    if nesting_depth(text) > MAX_NESTING:",
+   "new": "    if nesting_depth(text) > MAX_NESTING + 1:",
+   "desc": "loads_strict accepts one level deeper than the writer (33)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C5",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "    if isinstance(value, Mapping):\n        if depth >= MAX_NESTING:",
+   "new": "    if isinstance(value, Mapping):\n        if depth > MAX_NESTING:",
+   "desc": "canonical_bytes writes an object one level deeper than MAX_NESTING",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C6",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "    return max(accumulate(steps), default=0)",
+   "new": "    return max(accumulate(steps), default=0) // 2",
+   "desc": "nesting_depth undercounts (depth 33..64 passes the pre-check)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "C7",
+   "area": "ids",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "CROCKFORD_ALPHABET: Final = \"0123456789ABCDEFGHJKMNPQRSTVWXYZ\"",
+   "new": "CROCKFORD_ALPHABET: Final = \"0123456789ABCDEFGHJKMNPQRSTVWXZY\"",
+   "desc": "Crockford alphabet with Y and Z swapped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I1",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "any(pattern.fullmatch(value) for pattern in patterns)",
+   "new": "any(pattern.match(value) for pattern in patterns)",
+   "desc": "id inputs matched with match(): a trailing newline is accepted ('$' before \\n)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I2",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "    if type(value) is not int or not low <= value <= high:",
+   "new": "    if not isinstance(value, int) or not low <= value <= high:",
+   "desc": "a bool accepted as an id integer (attempt=True, round_no=False)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I3",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "        \"round\": _whole(round_no, 0, MAX_ROUND, \"round_no\"),",
+   "new": "        \"round\": _whole(round_no, 0, MAX_ROUND + 1, \"round_no\"),",
+   "desc": "request id accepts round 4 (only 0..3 exist)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I4",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "        \"round\": _whole(round_no, 0, MAX_ROUND, \"round_no\"),",
+   "new": "        \"round\": 0 * _whole(round_no, 0, MAX_ROUND, \"round_no\"),",
+   "desc": "the round no longer enters the request id (round 1 and 2 advisor calls collide)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I5",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "    return PACK_REF_PREFIX + digest[:PACK_REF_HEX_CHARS]",
+   "new": "    return PACK_REF_PREFIX + digest[-PACK_REF_HEX_CHARS:]",
+   "desc": "pk_ reference made from the LAST 16 hex",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I6",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "        \"horizon_s\": _whole(horizon_s, 1, MAX_INT64, \"horizon_s\"),",
+   "new": "        \"horizon_s\": _whole(horizon_s, 0, MAX_INT64, \"horizon_s\"),",
+   "desc": "label id accepts horizon 0",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I7",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "        \"model_id\": _matching(model_id, _MODEL, name=\"model_id\"),",
+   "new": "        \"model_id\": _matching(model_id, _MODEL, name=\"model_id\")[:0],",
+   "desc": "the model no longer enters the prediction id (two models of one provider collide)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "I8",
+   "area": "ids",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "_matching(scope_id, _CYCLE, _EPISODE, name=\"scope_id\")",
+   "new": "_matching(scope_id, _CYCLE, _EPISODE, _PREDICTION, name=\"scope_id\")",
+   "desc": "a prd_ id accepted as the scope of a request id",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "RC1",
+   "area": "ids",
+   "file": "src/trader_domain/brain_records.py",
+   "old": "        if entry.prev_hash != expected:",
+   "new": "        if False:",
+   "desc": "journal: the link check (prev_hash == previous record_hash) removed",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "RC2",
+   "area": "ids",
+   "file": "src/trader_domain/brain_records.py",
+   "old": "    if record_hash != computed:",
+   "new": "    if False:",
+   "desc": "journal: a line's own hash no longer checked",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W1",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        if self.received_utc_ns < self.started_utc_ns:",
+   "new": "        if False:",
+   "desc": "call.result: received before started accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W2",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        if self.exit_code is not None and self.signal is not None:",
+   "new": "        if False:",
+   "desc": "call.result: an exit code AND a signal accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W3",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        if self.quota_until_utc_ns is not None and self.reason is not BrainReason.QUOTA_EXHAUSTED:",
+   "new": "        if self.quota_until_utc_ns is not None and self.reason is None:",
+   "desc": "call.result: quota_until on a non-QUOTA reason accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W4",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            self.url is None or not (self.needs_paste or self.user_code is not None)",
+   "new": "            self.url is None",
+   "desc": "signin.event: WAITING_USER without a paste prompt or a device code accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W5",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        if self.state is SignInState.FAILED and self.reason is None:",
+   "new": "        if False:",
+   "desc": "signin.event: FAILED without a reason accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W6",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            or self.version_ok is True\n",
+   "new": "            or False\n",
+   "desc": "status.report: a CLI not installed may report version_ok True (UNKNOWN treated as PASS)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W7",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            if not self.system_text:",
+   "new": "            if False:",
+   "desc": "call.request: a DECISION call without a system text accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W8",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        if size > limit:",
+   "new": "        if size > limit + 1:",
+   "desc": "wire text caps off by one byte (32 KiB, 96 KiB, 64 KiB)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W9",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        if _NUL in value:",
+   "new": "        if False:",
+   "desc": "wire texts accept a NUL",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W10",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "    if size == 0:\n        raise FrameError(FrameFault.EMPTY",
+   "new": "    if size < 0:\n        raise FrameError(FrameFault.EMPTY",
+   "desc": "an empty frame header (0) passes frame_length",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W11",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "    if parts.scheme != _HTTPS or not parts.hostname:",
+   "new": "    if parts.scheme not in {_HTTPS, \"http\"} or not parts.hostname:",
+   "desc": "a plain http sign-in URL accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W12",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "    if not isinstance(value, Decimal | str):",
+   "new": "    if not isinstance(value, Decimal | str | int):",
+   "desc": "a JSON integer accepted as a USD cost (money must be decimal text)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W13",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        _R.LOCKDOWN_VIOLATION: _E.DISABLE,",
+   "new": "        _R.LOCKDOWN_VIOLATION: _E.FAULT,",
+   "desc": "a lockdown violation only counts as a FAULT (not DISABLE)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W14",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "        _R.STALE_RESPONSE,\n    }\n)",
+   "new": "    }\n)",
+   "desc": "STALE_RESPONSE maps to AI_UNAVAILABLE instead of MALFORMED_AI_RESPONSE",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "W15",
+   "area": "schema",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "    if type(version) is not int or version != WIRE_VERSION:",
+   "new": "    if version != WIRE_VERSION:",
+   "desc": "a frame with \"v\": true passes the version check",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O1",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        holds = stop < low and high < targets[0] and invalid < price",
+   "new": "        holds = stop < price and high < targets[0] and invalid < price",
+   "desc": "ENTER_LONG: a stop inside the entry zone (above price_low) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O2",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        holds = stop < low and high < targets[0] and invalid < price",
+   "new": "        holds = stop < low and price < targets[0] and invalid < price",
+   "desc": "ENTER_LONG: TP1 inside the entry zone (below price_high) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O3",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        holds = high < stop and targets[0] < low and price < invalid",
+   "new": "        holds = price < stop and targets[0] < low and price < invalid",
+   "desc": "ENTER_SHORT: a stop inside the entry zone (below price_high) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O4",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        ordered = all(first < second for first, second in pairwise(targets))",
+   "new": "        ordered = all(first <= second for first, second in pairwise(targets))",
+   "desc": "ENTER_LONG: two equal take-profits accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O5",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "                sum(item.fraction_pct for item in decision.take_profits) == PERCENT,",
+   "new": "                sum(item.fraction_pct for item in decision.take_profits) <= PERCENT,",
+   "desc": "take-profit fractions summing below 100 accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O6",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (0 < value <= MAX_SIZING_FRACTION,",
+   "new": "            (0 <= value <= MAX_SIZING_FRACTION,",
+   "desc": "sizing value 0 accepted for an entry",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O7",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "                all(item.end_min <= decision.valid_for_min for item in windows),",
+   "new": "                all(item.start_min <= decision.valid_for_min for item in windows),",
+   "desc": "a TIME_WINDOW ending after valid_for_min accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O8",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        if not -MAX_TRIGGER_FUNDING <= low <= high <= MAX_TRIGGER_FUNDING:",
+   "new": "        if not (-MAX_TRIGGER_FUNDING <= low and high <= MAX_TRIGGER_FUNDING):",
+   "desc": "FUNDING_RANGE with funding_min > funding_max accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O9",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if trigger.kind is TriggerKind.TIME_WINDOW and trigger.start_min >= trigger.end_min:",
+   "new": "    if trigger.kind is TriggerKind.TIME_WINDOW and trigger.start_min > trigger.end_min:",
+   "desc": "an empty TIME_WINDOW (start == end) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O10",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        if not MIN_VOLUME_RATIO <= ratio <= MAX_VOLUME_RATIO:",
+   "new": "        if not MIN_VOLUME_RATIO <= ratio:",
+   "desc": "VOLUME_RATIO above 50 accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O11",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if abs(_EXACT.subtract(value, mark.mark)) > allowed:",
+   "new": "    if abs(_EXACT.subtract(value, mark.mark)) > allowed * 2:",
+   "desc": "grounding: twice the max_entry_deviation accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O12",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if low is not None and high is not None and not low <= value <= high:",
+   "new": "    if False:",
+   "desc": "grounding: the PERCENT_PRICE band check removed",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O13",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if answer.role.value != request.role.value:",
+   "new": "    if False:",
+   "desc": "an advisor answering in another role than requested accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O14",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    holds = invalid < mark < target if answer.stance is Stance.LONG else target < mark < invalid",
+   "new": "    holds = invalid < mark < target if answer.stance is Stance.LONG else True",
+   "desc": "advisor SHORT stance geometry not checked",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O15",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        if trigger.kind is TriggerKind.PRICE_CROSS\n",
+   "new": "        if trigger.kind is TriggerKind.PRICE_CROSS and False\n",
+   "desc": "grounding: PRICE_CROSS trigger levels not checked against the band/mark",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O16",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        (\"entry.price_low\", entry.price_low),\n",
+   "new": "",
+   "desc": "grounding: entry.price_low not checked against the band/mark",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O17",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        if fault is None and facts is not None and row.plan.side is not PlanSide.NONE:",
+   "new": "        if fault is None and facts is not None and row.plan.side is not PlanSide.NONE and False:",
+   "desc": "grounding: a forecast plan's entry not checked",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O18",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if nesting_depth(body) > MAX_OUTPUT_NESTING:",
+   "new": "    if nesting_depth(body) > MAX_OUTPUT_NESTING + 1:",
+   "desc": "answer nesting cap off by one (9 accepted)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O19",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if _NUL in text:",
+   "new": "    if False:",
+   "desc": "a NUL in the answer accepted (UTF-16)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O20",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    return None if _FENCE in inner else inner",
+   "new": "    return inner",
+   "desc": "EXTRACT: a second fence inside the json fence accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O21",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "lines[0].rstrip() != _JSON_FENCE",
+   "new": "lines[0].rstrip() not in {_JSON_FENCE, _FENCE}",
+   "desc": "EXTRACT: a bare ``` fence (not ```json) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O22",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "PERCENT_SUM_LOW: Final = 98",
+   "new": "PERCENT_SUM_LOW: Final = 97",
+   "desc": "a triplet summing to 97 accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O23",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        if abstains and self.plan.side is not PlanSide.NONE:",
+   "new": "        if False:",
+   "desc": "an ABSTAIN forecast row carrying a LONG/SHORT plan accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O24",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        if len(set(names)) != len(names):",
+   "new": "        if False:",
+   "desc": "a forecast with two rows for one symbol accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O25",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "_PRICE_TEXT: Final = re.compile(r\"(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,20})?\")",
+   "new": "_PRICE_TEXT: Final = re.compile(r\"[0-9]{1,20}(?:\\.[0-9]{1,20})?\")",
+   "desc": "a price text with leading zeros (\"007.5\") accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O26",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if value and (_PRICE_TEXT.fullmatch(value) is None or Decimal(value) <= 0):",
+   "new": "    if value and (_PRICE_TEXT.fullmatch(value) is None or Decimal(value) < 0):",
+   "desc": "a price of \"0\" accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O27",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "_DROPPED_CATEGORIES: Final = frozenset({\"Cc\", \"Cf\", \"Cs\"})",
+   "new": "_DROPPED_CATEGORIES: Final = frozenset({\"Cc\", \"Cs\"})",
+   "desc": "format characters (bidi overrides, zero-width) kept in free text",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O28",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    if request.role not in _ROLES[target]:",
+   "new": "    if False:",
+   "desc": "parse_output accepts a request whose role does not answer in the schema",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O29",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        if directional and not (self.target and self.invalidation.price):",
+   "new": "        if directional and not (self.target or self.invalidation.price):",
+   "desc": "a LONG/SHORT advisor stance with only a target (no invalidation) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O30",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (decision.leverage_request == 0, \"NO_TRADE has leverage_request 0\"),",
+   "new": "            (True, \"NO_TRADE has leverage_request 0\"),",
+   "desc": "NO_TRADE with a leverage request accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O31",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "                (entry.time_in_force is not EntryTimeInForce.NONE and entry.ttl_min >= 1)",
+   "new": "                (entry.time_in_force is not EntryTimeInForce.NONE and entry.ttl_min >= 0)",
+   "desc": "a LIMIT entry with ttl_min 0 accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O32",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (_price(decision.stated_risk_reward) >= 0,",
+   "new": "            (_price(decision.stated_risk_reward) >= -1,",
+   "desc": "a negative stated_risk_reward accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O33",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (decision.valid_for_min >= 1, \"an entry has valid_for_min 1 to 240\"),",
+   "new": "            (decision.valid_for_min >= 0, \"an entry has valid_for_min 1 to 240\"),",
+   "desc": "an entry plan valid for 0 minutes accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O34",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            or not MIN_MAX_ENTRY_DEVIATION <= value <= MAX_MAX_ENTRY_DEVIATION",
+   "new": "            or not MIN_MAX_ENTRY_DEVIATION <= value",
+   "desc": "GroundingPolicy accepts a deviation above 0.2",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "O35",
+   "area": "schema",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            if name in used and is_neutral and name not in _MAY_BE_NEUTRAL:",
+   "new": "            if name in used and is_neutral and name not in _MAY_BE_NEUTRAL and False:",
+   "desc": "a trigger leaving a field its kind uses at the neutral value accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P1",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "                if end is not None and end > self.as_of_exch_ms:",
+   "new": "                if end is not None and end > self.as_of_exch_ms + series.timeframe.milliseconds:",
+   "desc": "pack: a forming (not closed) bar accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P2",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if names != sorted(set(names)):",
+   "new": "        if len(names) != len(set(names)):",
+   "desc": "pack: symbols out of ascending order accepted (pack_ref depends on order)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P3",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "            if not low <= min(open_, close) or not max(open_, close) <= high:",
+   "new": "            if False:",
+   "desc": "pack: an inconsistent bar (low > open) accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P4",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if low is not None and high is not None and not low <= self.mark <= high:",
+   "new": "        if False:",
+   "desc": "pack: a PERCENT_PRICE band not holding the mark accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P5",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if self.verdict not in _PACK_VERDICTS:",
+   "new": "        if False:",
+   "desc": "pack: a FAIL/UNKNOWN data-quality symbol packed",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P6",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if self.stated is self.actual:",
+   "new": "        if False:",
+   "desc": "self-review: a 'confident miss' whose stated class was right accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P7",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "    if value != value.quantize(STAT_QUANTUM, context=_EXACT):",
+   "new": "    if False:",
+   "desc": "pack: a statistic with more than 9 places accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P8",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "    return number.quantize(STAT_QUANTUM, rounding=ROUND_HALF_EVEN, context=_EXACT)",
+   "new": "    return number.quantize(STAT_QUANTUM, rounding=\"ROUND_HALF_UP\", context=_EXACT)",
+   "desc": "stat_decimal rounds half up instead of half to even",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P9",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "    n_eff: Annotated[StrictInt, Field(ge=MIN_CALIBRATION_N_EFF, le=MAX_REVIEW_COUNT)]",
+   "new": "    n_eff: Annotated[StrictInt, Field(ge=1, le=MAX_REVIEW_COUNT)]",
+   "desc": "self-review calibration shown below n_eff 30 (model floor)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P10",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if len(self.last) > self.count_7d:",
+   "new": "        if False:",
+   "desc": "self-review: more messages than invalid outputs accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "P11",
+   "area": "schema",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "        if self.late_7d > self.answers_7d:",
+   "new": "        if False:",
+   "desc": "self-review: more late answers than answers accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  }
+ ]
+}

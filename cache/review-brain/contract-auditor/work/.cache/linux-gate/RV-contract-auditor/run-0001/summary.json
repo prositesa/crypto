@@ -1,0 +1,56 @@
+{
+ "label": "RV-contract-auditor",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_zz_contract_audit.py::test_E_p4_seed_test_on_promo_fails_under_b0"
+ ],
+ "started_utc": "2026-10-16T00:39:25.497374+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.0,
+   "tail": "{\"files\": 701, \"directories\": 90, \"skipped\": 0}",
+   "files": 701,
+   "directories": 90,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 7
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_zz_contract_audit.py::test_E_p4_seed_test_on_promo_fails_under_b0",
+      "kind": "failed",
+      "fingerprint": "1b9a5a5ae6dc3586a6a81110666876fa66e21fba47b5fd2cdbdad8c5847bacdb",
+      "lines": [
+       "E       AssertionError: assert 'no seed value' not in 'REGISTRY_INVALID promo.test: class A differs from the namespace row class H; REGISTRY_INVALID promo.test: a class A key carries no seed value (GL 0.1 rule 4)'",
+       "E",
+       "E         'no seed value' is contained here:",
+       "E           REGISTRY_INVALID promo.test: class A differs from the namespace row class H; REGISTRY_INVALID promo.test: a class A key carries no seed value (GL 0.1 rule 4)",
+       "E         ?                                                                                                                                 +++++++++++++"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

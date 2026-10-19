@@ -1,0 +1,435 @@
+{
+ "timeout_s": 900,
+ "fresh_hypothesis_db": true,
+ "mutants": [
+  {
+   "id": "O4",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        ordered = all(first < second for first, second in pairwise(targets))",
+   "new": "        ordered = all(first <= second for first, second in pairwise(targets))",
+   "tests": [
+    "tests/unit/brain/test_outputs.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "O37",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "        ordered = all(first > second for first, second in pairwise(targets))",
+   "new": "        ordered = all(first >= second for first, second in pairwise(targets))",
+   "tests": [
+    "tests/unit/brain/test_outputs.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "O25",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "_PRICE_TEXT: Final = re.compile(r\"(?:0|[1-9][0-9]{0,19})(?:\\.[0-9]{1,20})?\")",
+   "new": "_PRICE_TEXT: Final = re.compile(r\"[0-9]{1,20}(?:\\.[0-9]{1,20})?\")",
+   "tests": [
+    "tests/unit/brain/test_outputs.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "O32",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (_price(decision.stated_risk_reward) >= 0,",
+   "new": "            (_price(decision.stated_risk_reward) >= -1,",
+   "tests": [
+    "tests/unit/brain/test_outputs.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E1",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL}),",
+   "new": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL, _D.CHECKED}),",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E2",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED}),",
+   "new": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED, _D.ADVISORS_R1}),",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E12",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED}),",
+   "new": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED, _D.CHECKED}),",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E13",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1}),",
+   "new": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1, _D.CHECKED}),",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E14",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CRITIQUE_R2: frozenset({_D.FINAL}),",
+   "new": "        _D.CRITIQUE_R2: frozenset({_D.FINAL, _D.CHECKED}),",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E15",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1}),",
+   "new": "        _D.CANDIDATE: frozenset({_D.ADVISORS_R1, _D.SKIPPED}),",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E16",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        return self.no_decision(NoDecisionReason.LATE) if late and not self.done else self",
+   "new": "        return self.no_decision(NoDecisionReason.LATE) if late else self",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E17",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if (self.phase is _D.SKIPPED) != (self.skip is not None):",
+   "new": "        if False:",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "E18",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if (self.phase is _D.NO_DECISION) != (self.reason is not None):",
+   "new": "        if False:",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "Q5",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR})",
+   "new": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.PORTFOLIO})",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "Q2",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if given is None or answer.pack_ref != pack_ref or given.pack_hash != pack_ref:",
+   "new": "    if given is None or answer.pack_ref != pack_ref:",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "PL7",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        (edge != 0 and abs(edge) >= Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "new": "        (edge != 0 and abs(edge) > Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "tests": [
+    "tests/unit/brain/test_ensemble.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "C5",
+   "file": "src/trader_domain/canonical_json.py",
+   "old": "    if isinstance(value, Mapping):\n        if depth >= MAX_NESTING:",
+   "new": "    if isinstance(value, Mapping):\n        if depth > MAX_NESTING:",
+   "tests": [
+    "tests/unit/brain/test_ids.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "I1",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "any(pattern.fullmatch(value) for pattern in patterns)",
+   "new": "any(pattern.match(value) for pattern in patterns)",
+   "tests": [
+    "tests/unit/brain/test_ids.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "I8",
+   "file": "src/trader_domain/brain_ids.py",
+   "old": "_matching(scope_id, _CYCLE, _EPISODE, name=\"scope_id\")",
+   "new": "_matching(scope_id, _CYCLE, _EPISODE, _PREDICTION, name=\"scope_id\")",
+   "tests": [
+    "tests/unit/brain/test_ids.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "W19",
+   "file": "src/trader_domain/brain_wire.py",
+   "old": "            or self.signed_in is True\n",
+   "new": "            or False\n",
+   "tests": [
+    "tests/unit/brain/test_wire.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "P12",
+   "file": "src/trader_domain/brain_pack.py",
+   "old": "            if first.high_pct > second.low_pct:",
+   "new": "            if first.high_pct > second.low_pct + 1:",
+   "tests": [
+    "tests/unit/brain/test_pack.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "WG16",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        if providers != sorted(set(providers)):",
+   "new": "        if len(providers) != len(set(providers)):",
+   "tests": [
+    "tests/unit/brain/test_weights.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "WG15",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        if sum((member.weight for member in self.members), Decimal(0)) > 1:",
+   "new": "        if False:",
+   "tests": [
+    "tests/unit/brain/test_weights.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "WG7",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "            if index not in fixed and not member.excluded\n",
+   "new": "            if index not in fixed\n",
+   "tests": [
+    "tests/unit/brain/test_weights.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "WG6",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    count = len(active)",
+   "new": "    count = len(members)",
+   "tests": [
+    "tests/unit/brain/test_weights.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "WG8",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    start = [value * total_target / total_previous for value in previous]",
+   "new": "    start = list(previous)",
+   "tests": [
+    "tests/unit/brain/test_weights.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "WG12",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        total += prior_n * Fraction(skill.prior.mean)",
+   "new": "        total += 0 * Fraction(skill.prior.mean)",
+   "tests": [
+    "tests/unit/brain/test_weights.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "WG2",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        floor_reached = n_q >= policy.min_n_eff",
+   "new": "        floor_reached = n_q > policy.min_n_eff",
+   "tests": [
+    "tests/unit/brain/test_weights.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "S9",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        return self.kind is not ScoreKind.FAILED and self.label is LabelStatus.RESOLVED",
+   "new": "        return self.label is LabelStatus.RESOLVED",
+   "tests": [
+    "tests/unit/brain/test_scoring.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "S13",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "    if n_eff < MIN_CALIBRATION_N_EFF:",
+   "new": "    if n_eff <= MIN_CALIBRATION_N_EFF:",
+   "tests": [
+    "tests/unit/brain/test_scoring.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "S20",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        same_slot = (old.provider, old.role, old.target_version, old.horizon_s) == (\n",
+   "new": "        same_slot = (old.provider, old.role, self.target_version, old.horizon_s) == (\n",
+   "tests": [
+    "tests/unit/brain/test_scoring.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "CA6",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "            losses.append(-math.log(share if round(share, 9) >= _FLOOR else _FLOOR))",
+   "new": "            losses.append(-math.log(share if share > 0 else _FLOOR))",
+   "tests": [
+    "tests/unit/brain/test_calibration.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "CA3",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        zip(means, A_GRID, strict=True), key=lambda item: (item[0], abs(item[1] - 1), item[1])",
+   "new": "        zip(means, A_GRID, strict=True), key=lambda item: (item[0], item[1])",
+   "tests": [
+    "tests/unit/brain/test_calibration.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "CA11",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if walk.gain_nats is None:\n        return result(*fallback, walk)",
+   "new": "    if walk.gain_nats is None:\n        return result(IDENTITY_A, CalibrationSource.IDENTITY, walk)",
+   "tests": [
+    "tests/unit/brain/test_calibration.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "CA2",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if total_n < min_n_eff:",
+   "new": "    if total_n <= min_n_eff:",
+   "tests": [
+    "tests/unit/brain/test_calibration.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "CA1",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if walk.gain_nats >= MIN_GAIN_NATS:",
+   "new": "    if walk.gain_nats > MIN_GAIN_NATS:",
+   "tests": [
+    "tests/unit/brain/test_calibration.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "T7",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            max(bar.high - bar.low, abs(bar.high - before.close), abs(bar.low - before.close))",
+   "new": "            max(bar.high - bar.low, bar.high - bar.low)",
+   "tests": [
+    "tests/unit/brain/test_targets.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "T13",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    if not low < price < high:",
+   "new": "    if not low <= price <= high:",
+   "tests": [
+    "tests/unit/brain/test_targets.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "T15",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    window_end = ref_open + (plan.fill_window_s + plan.max_hold_s) * SECOND_MS",
+   "new": "    window_end = ref_open + plan.max_hold_s * SECOND_MS",
+   "tests": [
+    "tests/unit/brain/test_targets.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "F1",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "            (all(item.price for item in decision.take_profits), \"every take_profit has a price\"),\n",
+   "new": "",
+   "tests": [
+    "tests/unit/brain/test_outputs.py",
+    "tests/unit/brain/test_output_properties.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "F2",
+   "file": "src/trader_domain/brain_outputs.py",
+   "old": "    except ArithmeticError:\n",
+   "new": "    except ZeroDivisionError:\n",
+   "tests": [
+    "tests/unit/brain/test_outputs.py"
+   ],
+   "maxfail": 1000
+  },
+  {
+   "id": "F3",
+   "file": "src/trader_domain/brain_outputs.py",
+   "edits": [
+    {
+     "old": "            (all(item.price for item in decision.take_profits), \"every take_profit has a price\"),\n",
+     "new": ""
+    },
+    {
+     "old": "    except ArithmeticError:\n",
+     "new": "    except ZeroDivisionError:\n"
+    }
+   ],
+   "tests": [
+    "tests/unit/brain/test_output_properties.py"
+   ],
+   "maxfail": 1000
+  }
+ ]
+}

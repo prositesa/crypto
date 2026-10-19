@@ -1,0 +1,1277 @@
+{
+ "timeout_s": 1500,
+ "mutants": [
+  {
+   "id": "S1",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "    return all(probs[index] > value for position, value in enumerate(probs) if position != index)",
+   "new": "    return all(probs[index] >= value for position, value in enumerate(probs) if position != index)",
+   "desc": "a tie for the top class counts as a hit",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S2",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "LOG_LOSS_FLOOR: Final = Fraction(1, 100)",
+   "new": "LOG_LOSS_FLOOR: Final = Fraction(1, 1000)",
+   "desc": "log-loss floor 0.001 instead of 0.01",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S3",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "    return max(0, -(-horizon_s // cadence_s) - 1)",
+   "new": "    return max(0, -(-horizon_s // cadence_s))",
+   "desc": "Newey-West lag h/cadence instead of h/cadence - 1",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S4",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "            long_run += 2 * (1 - Decimal(k) / Decimal(lag + 1)) * gamma_k\n        if long_run <= gamma_0:",
+   "new": "            long_run += 2 * (1 - Decimal(k) / Decimal(lag)) * gamma_k\n        if long_run <= gamma_0:",
+   "desc": "Bartlett weight 1 - k/lag instead of 1 - k/(lag+1) in the HAC factor",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S5",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        if long_run <= gamma_0:\n            return _ONE",
+   "new": "        if long_run <= 0:\n            return _ONE",
+   "desc": "HAC factor no longer capped at 1 (negative autocorrelation inflates n_eff)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S6",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "            ucb90=quantised(mean + Z_ONE_SIDED_90 * se),",
+   "new": "            ucb90=quantised(mean + Z_TWO_SIDED_90 * se),",
+   "desc": "skill UCB90 with the two-sided z",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S7",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        return (-(_TWO.ln()) * Decimal(age_ms) / Decimal(half_life_days * DAY_MS)).exp()",
+   "new": "        return (-(_ONE) * Decimal(age_ms) / Decimal(half_life_days * DAY_MS)).exp()",
+   "desc": "decay e-folding instead of half-life (2^-age/hl)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S8",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        if not item.scored or item.resolved_ms > as_of_ms or item.outcome is None:",
+   "new": "        if not item.scored or item.resolved_ms >= as_of_ms or item.outcome is None:",
+   "desc": "a label resolved exactly at the snapshot time left out",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S9",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        return self.kind is not ScoreKind.FAILED and self.label is LabelStatus.RESOLVED",
+   "new": "        return self.label is LabelStatus.RESOLVED",
+   "desc": "a technical failure scored (as climatology) instead of counted as availability",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S10",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        index = min(int(confidence * ECE_BINS), ECE_BINS - 1)",
+   "new": "        index = min(round(confidence * ECE_BINS), ECE_BINS - 1)",
+   "desc": "ECE bins by rounding instead of flooring",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S11",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "    uncertainty = sum((value * (1 - value) for value in base), Fraction(0))",
+   "new": "    uncertainty = sum((value * value for value in base), Fraction(0))",
+   "desc": "Murphy uncertainty formula wrong",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S12",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        centre = (share + z2 / (2 * n)) / denominator",
+   "new": "        centre = (share + z2 / n) / denominator",
+   "desc": "Wilson interval centre wrong",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S13",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "    if n_eff < MIN_CALIBRATION_N_EFF:",
+   "new": "    if n_eff <= MIN_CALIBRATION_N_EFF:",
+   "desc": "self-review calibration withheld at exactly n_eff 30",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S14",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        high = PERCENT if index == ECE_BINS - 1 else low + CONFIDENCE_BUCKET_PCT - 1",
+   "new": "        high = PERCENT if index == ECE_BINS - 1 else low + CONFIDENCE_BUCKET_PCT",
+   "desc": "self-review confidence buckets overlap their neighbour's low edge",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S15",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        availability=quantised(_decimal(Fraction(answered, calls))) if calls else None,",
+   "new": "        availability=quantised(_decimal(Fraction(counts[\"n_forecast\"], calls))) if calls else None,",
+   "desc": "availability counts FORECAST rows only (an ABSTAIN counted as unavailable)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S16",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        return SkillPrior(n_eff=quantised(old.n_eff * PRIOR_SHARE), mean=old.mean, sd=old.sd)",
+   "new": "        return SkillPrior(n_eff=quantised(old.n_eff), mean=old.mean, sd=old.sd)",
+   "desc": "successor skill prior at 100% instead of 30% of n (C32)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S17",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        return same_slot and (old.model_id, old.cli_major) != (self.model_id, self.cli_major)",
+   "new": "        return same_slot and old.model_id != self.model_id",
+   "desc": "a new CLI major version no longer opens a successor cell (C32)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S18",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        stat = mean / (long_run / count).sqrt()",
+   "new": "        stat = mean / long_run.sqrt()",
+   "desc": "Diebold-Mariano statistic without the 1/n",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "S19",
+   "area": "scoring",
+   "file": "src/trader_domain/brain_scoring.py",
+   "old": "        half = Z_TWO_SIDED_90 * skill.se",
+   "new": "        half = Z_ONE_SIDED_90 * skill.se",
+   "desc": "BSS 90% interval with the one-sided z",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA1",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if walk.gain_nats >= MIN_GAIN_NATS:",
+   "new": "    if walk.gain_nats > MIN_GAIN_NATS:",
+   "desc": "a map with a gain of exactly 0.002 nats refused",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA2",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    if total_n < min_n_eff:",
+   "new": "    if total_n <= min_n_eff:",
+   "desc": "no fit at exactly n_eff 150",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA3",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        zip(means, A_GRID, strict=True), key=lambda item: (item[0], abs(item[1] - 1), item[1])",
+   "new": "        zip(means, A_GRID, strict=True), key=lambda item: (item[0], item[1])",
+   "desc": "a tie of mean losses goes to the smallest a, not the one nearest 1",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA4",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        if sum(train.values()) < max(1, min_rows):",
+   "new": "        if sum(train.values()) < 1:",
+   "desc": "walk-forward scores days trained on fewer than min_rows rows",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA5",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "            quantised((Decimal(p.numerator) / Decimal(p.denominator)) ** a) if p else Decimal(0)",
+   "new": "            quantised((Decimal(p.numerator) / Decimal(p.denominator)) ** (2 - a)) if p else Decimal(0)",
+   "desc": "power map exponent 2 - a (softening and sharpening swapped)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA6",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "            losses.append(-math.log(share if round(share, 9) >= _FLOOR else _FLOOR))",
+   "new": "            losses.append(-math.log(share if share > 0 else _FLOOR))",
+   "desc": "calibration fit without the 0.01 probability floor",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA7",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    known = [row for row in rows if row.resolved_ms <= as_of_ms]",
+   "new": "    known = list(rows)",
+   "desc": "calibration reads rows resolved after as_of (look-ahead)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA8",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        return CalibrationPrior(a=old.a, n_eff=quantised(old.n_eff * PRIOR_SHARE))",
+   "new": "        return CalibrationPrior(a=old.a, n_eff=quantised(old.n_eff))",
+   "desc": "successor calibration prior at 100% of n (C32)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA9",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "    return result(IDENTITY_A, CalibrationSource.IDENTITY, walk)",
+   "new": "    return result(*fallback, walk)",
+   "desc": "a map without the 0.002-nat gain falls back to the prior's map, not the identity",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "CA10",
+   "area": "calibration",
+   "file": "src/trader_domain/brain_calibration.py",
+   "old": "        train = _groups([row for row in rows if row.resolved_ms <= start])",
+   "new": "        train = _groups([row for row in rows if row.resolved_ms < start + DAY_MS])",
+   "desc": "walk-forward trains on labels that resolve during the scored day",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG1",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "            se = (_decimal(estimate.variance / (estimate.n + n0))).sqrt()",
+   "new": "            se = (_decimal(estimate.variance / (estimate.n + 1))).sqrt()",
+   "desc": "se = sd/sqrt(n+1) instead of sd/sqrt(n+n0)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG2",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        floor_reached = n_q >= policy.min_n_eff",
+   "new": "        floor_reached = n_q > policy.min_n_eff",
+   "desc": "weights stay equal at exactly n_eff 150",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG3",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "                excluded=floor_reached and ucb < 0,",
+   "new": "                excluded=ucb < 0,",
+   "desc": "a brain excluded below the n_eff floor",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG4",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        free = n_q >= LOCAL_FREE_N_EFF and lcb > 0",
+   "new": "        free = n_q >= LOCAL_FREE_N_EFF or lcb > 0",
+   "desc": "local cap lifted at n_eff 300 without lcb > 0",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG5",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "                trust=n_q / (n_q + n0) if floor_reached else _ZERO,",
+   "new": "                trust=n_q / (n_q + n0 + n0) if floor_reached else _ZERO,",
+   "desc": "lambda = n/(n + 2 n0) instead of n/(n + n0)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG6",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    count = len(active)",
+   "new": "    count = len(members)",
+   "desc": "the equal share 1/K counts excluded brains",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG7",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "            if index not in fixed and not member.excluded\n",
+   "new": "            if index not in fixed\n",
+   "desc": "an excluded brain receives the local model's excess",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG8",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    start = [value * total_target / total_previous for value in previous]",
+   "new": "    start = list(previous)",
+   "desc": "yesterday's weights not rescaled on a membership change",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG9",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        (row for row in rows if row.resolved_ms <= as_of_ms and row.cycle_ms >= earliest),",
+   "new": "        (row for row in rows if row.cycle_ms >= earliest),",
+   "desc": "w_clim chosen with rows resolved after as_of (look-ahead)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG10",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    if pool_n_eff < W_CLIM_FREE_N_EFF:",
+   "new": "    if pool_n_eff <= W_CLIM_FREE_N_EFF:",
+   "desc": "w_clim stays at its initial value at exactly n_eff 300",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG11",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        losses.append((mean, abs(share - current), share))",
+   "new": "        losses.append((mean, share, share))",
+   "desc": "a w_clim tie goes to the smaller share, not the one nearest today's",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG12",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        total += prior_n * Fraction(skill.prior.mean)",
+   "new": "        total += 0 * Fraction(skill.prior.mean)",
+   "desc": "the predecessor prior adds n but not its mean (C32)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG13",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        chosen = skill.all_time if abs(old) <= abs(new) else skill.recent",
+   "new": "        chosen = skill.all_time if abs(old) >= abs(new) else skill.recent",
+   "desc": "on a sign flip the estimate FARTHER from 0 is used",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG14",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "    total_units = int(sum(scaled, _ZERO))",
+   "new": "    total_units = sum(floors)",
+   "desc": "weights floored to 1E-9 without the largest-remainder fix (sum drifts)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "WG15",
+   "area": "weights",
+   "file": "src/trader_domain/brain_weights.py",
+   "old": "        if sum((member.weight for member in self.members), Decimal(0)) > 1:",
+   "new": "        if False:",
+   "desc": "a weight snapshot summing above 1 accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T1",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    if r >= width:",
+   "new": "    if r > width:",
+   "desc": "a return of exactly theta is FLAT instead of UP",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T2",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    if z24 >= TREND_Z:",
+   "new": "    if z24 > TREND_Z:",
+   "desc": "regime: z24 of exactly 1.0 is RANGE",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T3",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    volatility = \"HIGH\" if vol_ratio >= VOL_HIGH_RATIO else \"NORMAL\"",
+   "new": "    volatility = \"HIGH\" if vol_ratio > VOL_HIGH_RATIO else \"NORMAL\"",
+   "desc": "regime: vol ratio of exactly 1.3 is NORMAL",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T4",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            path.append((weighted / weight).sqrt() if count >= SIGMA_MIN_RETURNS else None)",
+   "new": "            path.append((weighted / weight).sqrt() if count > SIGMA_MIN_RETURNS else None)",
+   "desc": "sigma needs 169 returns instead of 168",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T5",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            sigma = sigmas[start]\n",
+   "new": "            sigma = sigmas[-1]\n",
+   "desc": "climatology windows classed with today's sigma (look-ahead), not the sigma at their start",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T6",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            window = sum(returns[start + 1 : start + 1 + steps], Decimal(0))",
+   "new": "            window = sum(returns[start : start + steps], Decimal(0))",
+   "desc": "climatology window includes the return that closes at its start",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T7",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            max(bar.high - bar.low, abs(bar.high - before.close), abs(bar.low - before.close))",
+   "new": "            max(bar.high - bar.low, bar.high - bar.low)",
+   "desc": "ATR14 without the gap terms of the true range",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T8",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "        z24 = ret_24h / (sigma * Decimal(Z_BARS).sqrt())",
+   "new": "        z24 = ret_24h / sigma",
+   "desc": "z24 not scaled by sqrt(24)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T9",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    return receipt if remainder == 0 else receipt - remainder + MINUTE_MS",
+   "new": "    return receipt - remainder + MINUTE_MS",
+   "desc": "an answer received exactly on a minute takes the NEXT bar as reference",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T10",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    return recorded_ms > as_of_ms + policy.max_record_lag_s * SECOND_MS",
+   "new": "    return recorded_ms >= as_of_ms + policy.max_record_lag_s * SECOND_MS",
+   "desc": "a record at exactly as_of + max_record_lag is EXCLUDED_LATE",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T11",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "        if span.session in _NO_TRADE_SESSIONS and span.start_ms < end_ms and start_ms < span.end_ms:",
+   "new": "        if span.session in _NO_TRADE_SESSIONS and span.start_ms <= end_ms and start_ms <= span.end_ms:",
+   "desc": "a closed session that only touches the window's edge voids the label",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T12",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "        if _touches(plan, bar)[0]:",
+   "new": "        if _touches(plan, bar)[1]:",
+   "desc": "LIMIT fill bar: a take-profit touch decides instead of a stop touch",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T13",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    if not low < price < high:",
+   "new": "    if not low <= price <= high:",
+   "desc": "MARKET fill exactly at the stop or the take-profit is filled",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T14",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    return label.outcome is BarrierOutcome.TP_FIRST",
+   "new": "    return label.outcome in {BarrierOutcome.TP_FIRST, BarrierOutcome.AMBIGUOUS}",
+   "desc": "an AMBIGUOUS bar scored as a TP-first event",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T15",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    window_end = ref_open + (plan.fill_window_s + plan.max_hold_s) * SECOND_MS",
+   "new": "    window_end = ref_open + plan.max_hold_s * SECOND_MS",
+   "desc": "barrier window ignores the fill window (LIMIT label ready too early: partial)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T16",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "            fill.mae = max(fill.mae, Decimal(1))",
+   "new": "            fill.mae = max(fill.mae, Decimal(0))",
+   "desc": "MAE of a stop hit not recorded as 1 R",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "T17",
+   "area": "targets",
+   "file": "src/trader_domain/brain_targets.py",
+   "old": "    if not kept or kept[-1].open_time_ms != newest:",
+   "new": "    if not kept:",
+   "desc": "targets computed from stale bars (the newest closed hour missing)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E1",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL}),",
+   "new": "        _D.ADVISORS_R1: frozenset({_D.CRITIQUE_R2, _D.FINAL, _D.CHECKED}),",
+   "desc": "ADVISORS_R1 -> CHECKED allowed (the moderator skipped)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E2",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED}),",
+   "new": "        _D.POOLED: frozenset({_D.CANDIDATE, _D.SKIPPED, _D.ADVISORS_R1}),",
+   "desc": "POOLED -> ADVISORS_R1 allowed (no candidate gate, no episode deadline)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E3",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if self.episode_deadline_ms is not None and now > self.episode_deadline_ms:\n            return self.no_decision",
+   "new": "        if False:\n            return self.no_decision",
+   "desc": "a transition after the episode deadline does not end NO_DECISION LATE",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E4",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            deadline = min(deadline, self.episode_deadline_ms)",
+   "new": "            deadline = deadline",
+   "desc": "a round deadline may run past the episode deadline",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E5",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            _D.ADVISORS_R1: _D.CRITIQUE_R2 if self.rounds == MAX_DEBATE_ROUNDS else _D.FINAL,",
+   "new": "            _D.ADVISORS_R1: _D.CRITIQUE_R2,",
+   "desc": "debate.rounds = 1 still opens a critique round",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E6",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        timeout = policy.final_timeout_s if phase is _D.FINAL else policy.advisor_timeout_s",
+   "new": "        timeout = policy.advisor_timeout_s",
+   "desc": "the FINAL round gets the advisor timeout (150 s instead of 210 s)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E7",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        return self.round_deadline_ms is not None and received <= self.round_deadline_ms",
+   "new": "        return self.round_deadline_ms is not None and received < self.round_deadline_ms",
+   "desc": "an answer at exactly the round deadline refused",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E8",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if self.done:\n            raise ValueError(f\"{self.phase} is final\")",
+   "new": "        if False:\n            raise ValueError(f\"{self.phase} is final\")",
+   "desc": "a final state (CHECKED, SKIPPED) may still turn NO_DECISION",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E9",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        _whole(episode_deadline_ms, now + 1, MAX_INT64, \"episode_deadline_ms\")",
+   "new": "        _whole(episode_deadline_ms, 0, MAX_INT64, \"episode_deadline_ms\")",
+   "desc": "an episode deadline in the past accepted at CANDIDATE",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E10",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            round_deadline_ms=now + policy.forecast_deadline_s * SECOND_MS,",
+   "new": "            round_deadline_ms=now + policy.forecast_deadline_s,",
+   "desc": "forecast round deadline in seconds added to milliseconds",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "E11",
+   "area": "state",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if (self.phase in ROUND_PHASES) != (self.round_deadline_ms is not None):",
+   "new": "        if False:",
+   "desc": "a round phase without a round deadline accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q1",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if given is None or answer.pack_ref != pack_ref or given.pack_hash != pack_ref:",
+   "new": "    if given is None or given.pack_hash != pack_ref:",
+   "desc": "an answer to a request on another pack counted (only the echo compared)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q2",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if given is None or answer.pack_ref != pack_ref or given.pack_hash != pack_ref:",
+   "new": "    if given is None or answer.pack_ref != pack_ref:",
+   "desc": "an answer whose echoed pack_hash differs counted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q3",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if given.symbol != symbol or (_is_local(answer.provider) and answer.role not in LOCAL_ROLES):",
+   "new": "    if _is_local(answer.provider) and answer.role not in LOCAL_ROLES:",
+   "desc": "an answer about another symbol counted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q4",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if not finals or not risks or not sides:",
+   "new": "    if not finals or not risks:",
+   "desc": "the BULL/BEAR quorum removed (FINAL + RISK decide alone)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q5",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR})",
+   "new": "_SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.PORTFOLIO})",
+   "desc": "a PORTFOLIO answer fills the BULL/BEAR quorum",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q6",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if FAMILY_OF[item.provider] is not family and _advice(item).objection_level in _RELIEVING",
+   "new": "        if _advice(item).objection_level in _RELIEVING",
+   "desc": "a RISK opinion of the SAME family relieves a blocking veto",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q7",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "_RELIEVING: Final = frozenset({ObjectionLevel.NONE, ObjectionLevel.MINOR})",
+   "new": "_RELIEVING: Final = frozenset({ObjectionLevel.NONE, ObjectionLevel.MINOR, ObjectionLevel.MATERIAL})",
+   "desc": "a MATERIAL objection relieves a blocking veto",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q8",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        return bool(self.blocking) and self.relieved_by is None",
+   "new": "        return bool(self.blocking)",
+   "desc": "relief of a single blocking veto ignored",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q9",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        action, source = DecisionAction.NO_TRADE, DecisionSource.SYSTEM",
+   "new": "        action, source = DecisionAction.NO_TRADE, DecisionSource.FINAL",
+   "desc": "a vetoed outcome recorded as the moderator's NO_TRADE (source FINAL)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q10",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            if self.answer is not None and self.answer.role.value != self.role.value:",
+   "new": "            if False:",
+   "desc": "a RoleAnswer whose advisor answered in another role accepted",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q11",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        entry = self.action is not None and self.action is not DecisionAction.NO_TRADE",
+   "new": "        entry = self.action is not None",
+   "desc": "a NO_TRADE outcome reports a direction",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "Q12",
+   "area": "quorum",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if len(blocking) != 1:",
+   "new": "    if len(blocking) == 0:",
+   "desc": "two blocking RISK answers can be relieved",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R1",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        return tuple(ordered[: 1 + MAX_HOPS])",
+   "new": "        return tuple(ordered[: 2 + MAX_HOPS])",
+   "desc": "a role chain gets 3 fallback hops",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R2",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        never_final = state.plan is None or state.plan in _NEVER_FINAL_PLANS",
+   "new": "        never_final = state.plan in _NEVER_FINAL_PLANS",
+   "desc": "Copilot with an UNKNOWN plan may be FINAL",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R3",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        elif role is Role.RISK and len(ordered) >= DIVERSE_VOTERS:",
+   "new": "        elif role is Role.RISK and len(ordered) > DIVERSE_VOTERS:",
+   "desc": "RISK shares FINAL's family when exactly 2 RISK-capable brains are READY",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R4",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if strict and apart:\n            return apart",
+   "new": "        if strict and apart and False:\n            return apart",
+   "desc": "RISK keeps FINAL's family as a fallback hop (strict separation lost)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R5",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            ordered = self._apart_from(Role.BULL, ordered, states, strict=False)",
+   "new": "            ordered = self._apart_from(Role.BULL, ordered, states, strict=True)",
+   "desc": "BEAR drops BULL's family entirely instead of preferring others",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R6",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        family = FAMILY_OF[seats[0]]",
+   "new": "        family = FAMILY_OF[seats[-1]]",
+   "desc": "separation against the LAST eligible provider of the other role, not its seat",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R7",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if state is None or not state.ready or provider in API_KEY_PROVIDERS:",
+   "new": "        if state is None or not state.ready:",
+   "desc": "a READY API-key adapter becomes a FORECASTER",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R8",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        if state.plan is not None and state.plan not in PLANS_OF[provider]:",
+   "new": "        if False:",
+   "desc": "a vendor plan of another provider accepted in a seat state",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R9",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            return tuple(sorted(ready, key=lambda provider: provider.value))",
+   "new": "            return tuple(ready)",
+   "desc": "FORECASTER chain in frozenset (hash-seed) order",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "R10",
+   "area": "routing",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "            ordered = self._apart_from(Role.FINAL, ordered, states, strict=True)",
+   "new": "            ordered = self._apart_from(Role.BULL, ordered, states, strict=True)",
+   "desc": "RISK separated from BULL's family instead of FINAL's",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL1",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    receivers = [p for p, share in shares.items() if not _is_local(p) and share > 0]",
+   "new": "    receivers = [p for p, share in shares.items() if share > 0]",
+   "desc": "the local model receives back part of its own excess (cap broken)",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL2",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        quorum_met=len(members) >= policy.min_ok,",
+   "new": "        quorum_met=len(members) > policy.min_ok,",
+   "desc": "pool quorum needs one more OK forecast than min_ok",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL3",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        diversity=Diversity.LOW if len(members) < DIVERSE_VOTERS else Diversity.NORMAL,",
+   "new": "        diversity=Diversity.LOW if len(members) <= DIVERSE_VOTERS else Diversity.NORMAL,",
+   "desc": "diversity LOW with exactly 2 OK providers",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL4",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        voting.forecasts.append(power_map(item.probs, item.voter.calibration_a))",
+   "new": "        voting.forecasts.append(item.probs)",
+   "desc": "the cell's calibration map not applied in the pool",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL5",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    calibrated = {provider: _mean(voting.forecasts) for provider, voting in voters.items()}",
+   "new": "    calibrated = {provider: voting.forecasts[0] for provider, voting in voters.items()}",
+   "desc": "two accounts: the first account's forecast taken instead of the mean",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL6",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    return (up - down) - (clim_up - clim_down)",
+   "new": "    return up - down",
+   "desc": "edge measured without removing climatology's tilt",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL7",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        (edge != 0 and abs(edge) >= Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "new": "        (edge != 0 and abs(edge) > Fraction(policy.min_edge), SkipReason.NO_EDGE),",
+   "desc": "an edge of exactly min_edge skipped",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL8",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        and counters.last_side is side\n",
+   "new": "",
+   "desc": "dedupe also blocks a side flip",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL9",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "    if counters.started_today >= policy.debate_max_per_day:",
+   "new": "    if counters.started_today > policy.debate_max_per_day:",
+   "desc": "debate cap allows one more discussion a day",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL10",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "_CLOSED_SESSIONS: Final = frozenset({PackSession.NO_TRADING, PackSession.UNKNOWN})",
+   "new": "_CLOSED_SESSIONS: Final = frozenset({PackSession.NO_TRADING})",
+   "desc": "an UNKNOWN session read as open by the gate",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL11",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "_OPEN_VERDICTS: Final = frozenset({VerdictStatus.PASS, VerdictStatus.WARN})",
+   "new": "_OPEN_VERDICTS: Final = frozenset({VerdictStatus.PASS, VerdictStatus.WARN, VerdictStatus.UNKNOWN})",
+   "desc": "an UNKNOWN data-quality verdict passes the gate",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  },
+  {
+   "id": "PL12",
+   "area": "pool",
+   "file": "src/trader_domain/brain_ensemble.py",
+   "old": "        and counters.now_ms - counters.last_start_ms < policy.debate_dedupe_s * SECOND_MS",
+   "new": "        and counters.now_ms - counters.last_start_ms < policy.debate_dedupe_s",
+   "desc": "dedupe window in milliseconds read as seconds",
+   "tests": [
+    "tests/unit/brain",
+    "tests/integration/brain"
+   ]
+  }
+ ]
+}

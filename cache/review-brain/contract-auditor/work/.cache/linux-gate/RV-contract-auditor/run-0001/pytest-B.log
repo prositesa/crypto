@@ -1,0 +1,34 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_zz_contract_audit.py -s -q -p no:randomly
+A1 raised: CanonicalJsonError text holds a lone surrogate: it is not Unicode
+.A2 raised: CanonicalJsonError text holds a lone surrogate: it is not Unicode
+.B snapshot local: 0.75 pool local share: 3/20
+.C1: pool() missing 1 required keyword-only argument: 'subject'
+.C2: decide_quorum() missing 2 required keyword-only arguments: 'pack_ref' and 'symbol' pk_53feea3e51435492 BTCUSDT
+.D fields: ['bars', 'book', 'family', 'funding', 'mark', 'quality', 'regime', 'session', 'stats', 'symbol', 'venue']
+.E: REGISTRY_INVALID promo.test: class A differs from the namespace row class H; REGISTRY_INVALID promo.test: a class A key carries no seed value (GL 0.1 rule 4)
+FF same subset: B1='{"a":[1,true,null,"x\\u00e9"],"b":"1.5"}' P4='{"a":[1,true,null,"x\\u00e9"],"b":"1.5"}'
+F StrEnum key: B1='{"claude_cli":1}' P4='REFUSED TypeError'
+F float: B1='REFUSED CanonicalJsonError' P4='REFUSED TypeError'
+F lone surrogate: B1='REFUSED CanonicalJsonError' P4='{"a":"\\ud800"}'
+F Decimal 1E+31: B1='REFUSED CanonicalJsonError' P4='{"a":"10000000000000000000000000000000"}'
+.
+=================================== FAILURES ===================================
+_________________ test_E_p4_seed_test_on_promo_fails_under_b0 __________________
+
+    def test_E_p4_seed_test_on_promo_fails_under_b0() -> None:
+        error = _build_fails(_int_key("promo.test", cls=KeyClass.A))
+        print("E:", error)
+>       assert "no seed value" not in str(error)
+E       AssertionError: assert 'no seed value' not in 'REGISTRY_INVALID promo.test: class A differs from the namespace row class H; REGISTRY_INVALID promo.test: a class A key carries no seed value (GL 0.1 rule 4)'
+E         
+E         'no seed value' is contained here:
+E           REGISTRY_INVALID promo.test: class A differs from the namespace row class H; REGISTRY_INVALID promo.test: a class A key carries no seed value (GL 0.1 rule 4)
+E         ?                                                                                                                                 +++++++++++++
+
+tests/unit/brain/test_zz_contract_audit.py:116: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_zz_contract_audit.py::test_E_p4_seed_test_on_promo_fails_under_b0
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-16T00:39:25.497374+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78920, "steps": {"snapshot": {"exit": 0, "seconds": 21.0, "tail": "{\"files\": 701, \"directories\": 90, \"skipped\": 0}", "files": 701, "directories": 90, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 7}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_zz_contract_audit.py::test_E_p4_seed_test_on_promo_fails_under_b0", "kind": "failed", "fingerprint": "1b9a5a5ae6dc3586a6a81110666876fa66e21fba47b5fd2cdbdad8c5847bacdb", "lines": ["E       AssertionError: assert 'no seed value' not in 'REGISTRY_INVALID promo.test: class A differs from the namespace row class H; REGISTRY_INVALID promo.test: a class A key carries no seed value (GL 0.1 rule 4)'", "E", "E         'no seed value' is contained here:", "E           REGISTRY_INVALID promo.test: class A differs from the namespace row class H; REGISTRY_INVALID promo.test: a class A key carries no seed value (GL 0.1 rule 4)", "E         ?                                                                                                                                 +++++++++++++"]}], "skips": {}}}}}

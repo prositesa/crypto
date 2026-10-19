@@ -1,0 +1,25 @@
+{
+  "fixture": "tests\\fixtures\\risk\\r10-approved-check-v1.json",
+  "bytes": 4015,
+  "file_sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+  "record_body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+  "policy_hash": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c",
+  "derived_hash": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22",
+  "inputs_hash": "2caa842c1222a61c3f0fd1fa8d00e54a84876b30a518616be6edddb157617754",
+  "engine_version": "p4-r10",
+  "decision": "APPROVED",
+  "quantity": "0.001",
+  "hashes_before": {
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/engine_support.py": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+  },
+  "hashes_after": {
+    "src/trader_domain/risk_evaluate.py": "de2ee1a30523d3fdb230566ca03d7f6ce0b5baf7a4b948aa8c5bf3816195cb5d",
+    "src/trader_domain/risk_verify.py": "0bfd20fb918451efac9dc89e7190622a3bec336ccda9821a3a6b323ca88ea660",
+    "tests/unit/risk/engine_support.py": "a4dee0b9645144420d9470fbb75a2d860f04723fda0b1b36eb52935826335d1d",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+  },
+  "scope": "CurrentR10standalonecheckrecordgolden; noD7persistedcontextclaim"
+}

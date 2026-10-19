@@ -309,3 +309,11 @@ This changes deployment timing, not product rules or the required sync deploy ch
 The existing background loop also deploys when manifest.auto_deploy is true, so the
 manifest's switch is temporarily false; GitHub synchronization stays enabled. Restore
 router deployment after the user confirms he is connected and the normal checks pass.
+
+## 2026-10-19 — Pause while the user returns home
+
+User: "تقدر توقف شوي عشان بروح البيت ارجع اشبكك من البيت". Pause the SAME sequential
+task now, preserve unfinished R10 edits in place, commit a clearly incomplete checkpoint,
+update the existing HANDOFF/shared Claude memory and sync to GitHub. Resume from that
+exact checkpoint when he returns. R8/R9 acceptance stays unchanged; R10 is not accepted.
+Router deployment still waits for his explicit home/connected notification and normal checks.

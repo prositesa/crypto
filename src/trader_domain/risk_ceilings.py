@@ -23,7 +23,7 @@ by it, the per-venue ladders carry a ``VenueId`` as their scope and the global f
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow
 from enum import StrEnum
 from fractions import Fraction
@@ -51,6 +51,8 @@ from trader_domain.guard_wire import (
     VenueSwitchState,
 )
 from trader_domain.risk_intent import OrderKind, RiskBook
+from trader_domain.risk_inputs import CanaryOtherVenues, CanarySource, GuardOrigin, GuardSource
+from trader_domain.risk_records import content_hash
 from trader_domain.venues import VenueId
 
 __all__ = [
@@ -88,6 +90,7 @@ __all__ = [
     "fence_leverage",
     "fence_risk",
     "paper_guard_facts",
+    "paper_guard_snapshot",
 ]
 
 _MONEY_QUANTUM: Final = Decimal("0.00000001")
@@ -980,6 +983,73 @@ def _paper_venue_facts(
         canary=canary,
         state_age_ms=0,
     )
+
+
+def _paper_projection(value: object) -> object:
+    """Complete semantic projection of the virtual producer's immutable records.
+
+    MappingProxyType is deliberately traversed rather than deep-copied. The
+    canonical encoder still rejects unsupported objects and nonfinite numbers;
+    this projection never falls back to repr or drops an account field.
+    """
+    if is_dataclass(value) and not isinstance(value, type):
+        return {item.name: _paper_projection(getattr(value, item.name)) for item in fields(value)}
+    if isinstance(value, Mapping):
+        result: dict[str, object] = {}
+        for key, item in value.items():
+            name = key.value if isinstance(key, StrEnum) else key
+            if not isinstance(name, str):
+                raise TypeError("a virtual projection mapping key must be text")
+            result[name] = _paper_projection(item)
+        return result
+    if isinstance(value, tuple):
+        return tuple(_paper_projection(item) for item in value)
+    return value
+
+
+def paper_guard_snapshot(
+    virtual_account: PaperAccount,
+    ceilings: CeilingView,
+    steps: PaperSteps,
+    canary: CanaryFacts | Mapping[VenueId, CanaryFacts] | None,
+    *,
+    canary_source: CanarySource,
+    canary_other_venues: CanaryOtherVenues | None,
+) -> tuple[GuardFacts, GuardOrigin]:
+    """Atomically bind virtual facts to their book and canonical ledger snapshot.
+
+    The origin describes the producer, not a cryptographic attestation of it.
+    Its hash covers the entire PaperAccount, whose ledger semantics differ from
+    RiskInputs.accounts. Authenticated LIVE wire records never enter here.
+    """
+    if not isinstance(virtual_account, PaperAccount):
+        raise TypeError("virtual_account must be an explicit PaperAccount")
+    if (canary is None) != (canary_source is CanarySource.UNAVAILABLE):
+        raise ValueError("the canary source must describe the supplied canary snapshot")
+    venues = tuple(
+        replace(
+            venue,
+            pools=tuple(sorted(venue.pools, key=lambda item: item.pool_id)),
+            positions=tuple(sorted(venue.positions, key=lambda item: item.symbol)),
+            pending_entries=tuple(
+                sorted(
+                    venue.pending_entries,
+                    key=lambda item: (item.symbol, content_hash(_paper_projection(item))),
+                )
+            ),
+        )
+        for venue in sorted(virtual_account.venues, key=lambda item: item.venue.value)
+    )
+    account = replace(virtual_account, venues=venues)
+    facts = paper_guard_facts(account, ceilings, steps, canary)
+    origin = GuardOrigin(
+        book=account.book,
+        source=GuardSource.VIRTUAL_ACCOUNT,
+        virtual_account_hash=content_hash(_paper_projection(account)),
+        canary_source=canary_source,
+        canary_other_venues=canary_other_venues,
+    )
+    return facts, origin
 
 
 def paper_guard_facts(

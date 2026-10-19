@@ -32,7 +32,46 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
-- R9 COMPLETE / ACTIVE R10, 2026-10-19, SAME Codex win-naji session and chunk-B claim.
+- USER-REQUESTED PAUSE, 2026-10-19: user is going home and will reconnect there.
+  SAME win-naji/main/Codex session 01a152f4-fc87-7002-8889-bb65035d810f/chunk-B claim.
+  All three helpers stopped; no Docker/mutation/pytest job remains running. Preserve the
+  current R10 draft IN PLACE. R8 and R9 remain COMPLETE with their existing accepted
+  receipts; R10 is INCOMPLETE and NOT accepted. No router deploy until the user explicitly
+  says he is home/connected; manifest.auto_deploy remains false. Sync publication continues.
+  R10 draft source: risk_inputs adds canonical keyed rows, GuardOrigin, activation/mapping
+  facts; risk_verdict adds GateReport; evaluator adds raw gates before reuse/sizing and
+  rejection-only invalid-snapshot envelope; verifier has separate raw predicates.
+  risk_ceilings adds atomic paper_guard_snapshot returning (GuardFacts, GuardOrigin),
+  full canonical PaperAccount projection hash, no LIVE inputs. Existing paper_guard_facts
+  API stays unchanged. Root just upgraded entry_case/family_case with explicit GatePolicy,
+  confirmed synthetic mappings and atomic origin, but HAS NOT tested this final upgrade.
+  New tests: gate_support.py, test_engine_gate_properties.py (property file3),
+  test_engine_gates.py, test_engine_family_gates.py, test_verify_gates.py;
+  test_verify_independence.py fixture/import controls also changed.
+  Checks: evaluator Ruff/format/strict mypy PASS; new four quality/property/family files
+  Ruff/strict mypy PASS; verifier/new verifier tests passed static checks BEFORE its last
+  fixture edit. Root risk_inputs/risk_verdict static checks PASS. Atomic ceiling producer
+  mypy PASS, Ruff reports unsorted imports (not fixed before pause). No R10 GREEN claim.
+  Verifier first pytest receipt .cache/p4-impl/R10/verifier-first.xml: 58 FAILED/1 PASSED;
+  _case constructs APPROVED from a CLOSED evaluate_gates report, failing model validation.
+  Diagnose actual gate codes; never weaken gates or stamp missing facts PASS. Last fixture
+  edits are not covered by that receipt. Full R10 Docker/mutations/replay NOT run.
+  Exact NEXT STEP after user resumes: finish/inspect positive entry_case/family_case and
+  verifier _case, print the real evaluate_gates codes and fix explicit fixture facts; run
+  one positive baseline, then focused new gate/verifier tests with JUnit. Align independent
+  verifier with (1) any connected P5 withdrawal True globally blocks and (2) continuous
+  known TradFi open coverage past preclose horizon. Add retimed_entry_case (NOT implemented)
+  rebuilding all fixture metadata AND own virtual guard/origin for actual replay time;
+  retain original Phase3 judgment times, no lookahead/fake freshness. Replay integration
+  file not created. Then contract/normalization/hash determinism tests, remaining metadata/
+  held-quality/source controls, mutation catalogue and authoritative R10 Docker gate.
+  Withdrawal HumanResume generation validity has NO implemented producer: any ON currently
+  fails closed, record R11/SI integration debt; do not guess validity from repeated read time.
+  GatePolicy metadata ages must be explicit producer settings; fixture values are only
+  synthetic test policy. Existing R11/SI1/MV2/Kraken debts remain. See current R10 cache
+  pause receipt/implementation contract for API and file ownership. Reuse accepted R8/R9.
+
+- R9 COMPLETE / prior R10 start context, 2026-10-19, SAME Codex win-naji session and chunk-B claim.
   R9 accepted SOURCE checkpoint0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a is on GitHub.
   Full Docker P4-R9/run-0002 GREEN:21636 passed/leg, ledger-exact, no new findings.
   Linux142 mutation run-0002 (bundle-0003) COMPLETE:130 genuine assertion kills,
@@ -682,7 +721,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, session `01a152f4-fc87-7002-8889-bb65035d810f`, successor to cloud `linux-5ea07c8892b3`; user resumed full sequential build 2026-10-19 | ACTIVE R10, SAME claim. R9 DONE at0e51dc8c: full Docker P4-R9/run-0002 GREEN21636/leg, Linux142 review130genuine kills+12 proved equivalents/no kill credit, root acceptance PASS. Reuse R8 GREEN and72 focused/27 mutants. Next implement raw gates/source-aware virtual facts/determinism/replay per existing R10 maps, then its own gate. No new lane/checkout/memory; chunk B incomplete. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, session `01a152f4-fc87-7002-8889-bb65035d810f`, successor to cloud `linux-5ea07c8892b3`; user requested pause to return home 2026-10-19 | PAUSED BY USER during R10, SAME claim. R9 DONE at0e51dc8c: Docker GREEN21636/leg and Linux142 accepted130kills+12equivalents/no kill credit. R10 draft preserved, NOT accepted: verifier first pytest58failed/1passed (closed positive fixture), final root fixture edits untested; next diagnose raw gate codes/fixture facts then focused tests. Exact continuation and alignment debts in Now/R10 pause receipt. No running jobs, router auto_deploy=false until home notice. No new lane/checkout/memory; chunk B incomplete. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | REVIEW DONE, CODE REBUILT, DEPLOY APPROVED BY THE USER 2026-10-18 (readme-answers "Kraken scripts deploy approved"): COMPARED 2026-10-18 by the cloud session (router copies in `.cache/kr-design/harden-scripts/router-copy/`: nothing on the router is missing from the new copies; the router's own recorder edits, gap rows and max_size, are carried in the new `record_stream`). The venues group is in the manifest (auto-deploy); the recorder group goes in after the venues group deployed cleanly. The RC-KR2 review passed its build-time spec (38 of 38 mutants killed), but RC-KR2..4 did not meet the revised Kraken plan, so all three were rebuilt offline on 2026-10-17: venues.py 138 tests green in Linux, 77 of 77 mutants killed; tape_recorder.py + xv_tops.py + start-recorder.sh 184 tests green on Windows and Linux, 214 of 217 mutants killed (2 retired, 1 argued equivalent); each script has `--selftest` (14 checks, offline). Artifacts `.cache/kr-design/harden-scripts/RC-KR{2,3,4}/` (`rev/`, `results-rev.json`); deploy proposal `.cache/kr-design/harden-scripts/deploy-proposal.json` (update its `after` fields to the `--selftest` argv). NOT in the manifest (auto-deploy). Before a deploy: copy the router's running `tape_recorder.py`/`start-recorder.sh` (their hashes match no local copy) read-only and compare; build `restart-venues.sh`/`restart-recorder.sh` (LA-KR6/7); the user's yes for the overwrite, the restarts and switching Kraken on (`venues.enabled`, about 365k public calls at 1 req/s) |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

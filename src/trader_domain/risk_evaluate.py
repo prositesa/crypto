@@ -18,6 +18,8 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
+from trader_domain.market_models import MAX_INT64
+from trader_domain.market_quality import entry_gate_open
 from trader_domain.risk_book import (
     BookError,
     BookTerms,
@@ -49,12 +51,17 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_inputs import (
     AccountState,
+    BracketSource,
     FundingSample,
     GuardLeverageBound,
+    GuardOrigin,
     HeldPosition,
     PoolBalance,
+    ReconciliationStatus,
     RiskInputs,
     best_bracket_table,
+    liquidity_input_admissible,
+    session_at,
     venue_binding_code,
 )
 from trader_domain.risk_intent import (
@@ -128,6 +135,7 @@ from trader_domain.risk_verdict import (
     ApprovalProvenance,
     ApprovedOrderIntent,
     ApprovedProtectionIntent,
+    GateReport,
     LimitUse,
     RiskVerdict,
     SettingPrecondition,
@@ -219,6 +227,55 @@ class DerivedInputs:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class GatePolicy:
+    """Explicit freshness and producer settings; None is unknown, never an open gate."""
+
+    instrument_max_age_ns: int
+    depth_snapshot_max_age_ns: int
+    operating_max_age_ns: int | None
+    fee_max_age_ns: int | None
+    bracket_max_age_ns: int | None
+    schedule_max_age_ns: int | None
+    integrity_enabled: bool
+    integrity_max_age_ns: int | None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "instrument_max_age_ns",
+            "depth_snapshot_max_age_ns",
+            "operating_max_age_ns",
+            "fee_max_age_ns",
+            "bracket_max_age_ns",
+            "schedule_max_age_ns",
+            "integrity_max_age_ns",
+        ):
+            value = getattr(self, name)
+            if value is not None and (
+                not isinstance(value, int) or isinstance(value, bool) or value < 0
+            ):
+                raise ValueError(f"{name} must be a nonnegative integer or explicit unknown")
+        if any(
+            getattr(self, name) is None
+            for name in ("instrument_max_age_ns", "depth_snapshot_max_age_ns")
+        ):
+            raise ValueError("instrument and depth freshness settings are required")
+        if not isinstance(self.integrity_enabled, bool):
+            raise TypeError("integrity_enabled must be a Boolean")
+
+    def canonical(self) -> dict[str, object]:
+        return {
+            "instrument_max_age_ns": self.instrument_max_age_ns,
+            "depth_snapshot_max_age_ns": self.depth_snapshot_max_age_ns,
+            "operating_max_age_ns": self.operating_max_age_ns,
+            "fee_max_age_ns": self.fee_max_age_ns,
+            "bracket_max_age_ns": self.bracket_max_age_ns,
+            "schedule_max_age_ns": self.schedule_max_age_ns,
+            "integrity_enabled": self.integrity_enabled,
+            "integrity_max_age_ns": self.integrity_max_age_ns,
+        }
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class EvaluationPolicy:
     """Explicit composition-root facts; no guessed value can turn an unknown into PASS.
 
@@ -251,6 +308,8 @@ class EvaluationPolicy:
     engine_version: str
     swing_price: Decimal | None = None
     open_move: Decimal | None = None
+    gate_policy: GatePolicy | None = None
+    guard_origin: GuardOrigin | None = None
 
     @property
     def policy_hash(self) -> str:
@@ -294,6 +353,8 @@ class EvaluationPolicy:
                 "engine_version": self.engine_version,
                 "swing_price": self.swing_price,
                 "open_move": self.open_move,
+                "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
+                "guard_origin": self.guard_origin,
             }
         )
 
@@ -431,6 +492,9 @@ def _verdict(
     derived: DerivedInputs | None = None,
     **sized: object,
 ) -> RiskVerdict:
+    fault_hash = sized.pop("fault_inputs_hash", None)
+    if fault_hash is not None:
+        _require(bool(codes) and effect is IntentEffect.RISK_INCREASING)
     fields: dict[str, object] = {
         "intent_id": intent.intent_id,
         "book": intent.book,
@@ -456,7 +520,9 @@ def _verdict(
         "limit_set_hash": None if limits is None else limits.content_hash,
         "limit_set_status": None if limits is None else limits.status,
         "valid_until_utc_ns": None,
-        "inputs_hash": content_hash(inputs)
+        "inputs_hash": fault_hash
+        if fault_hash is not None
+        else content_hash(inputs)
         if effect is IntentEffect.RISK_INCREASING
         else content_hash(
             {
@@ -502,17 +568,61 @@ def evaluate(
             verdict=_verdict(intent, inputs, limits, effect=effect, codes=codes, policy=policy),
             approval=None,
         )
+    try:
+        inputs = inputs.canonical_snapshot()
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        return _invalid_snapshot_answer(intent, inputs)
+    return _evaluate_increasing(intent, inputs, limits, state, derived, policy, prior=prior)
+
+
+def _evaluate_increasing(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+    *,
+    prior: GateAnswer | None,
+) -> GateAnswer:
+    effect = IntentEffect.RISK_INCREASING
+    try:
+        limits = _present(limits)
+        state = _present(state)
+        policy = _present(policy)
+        gates = evaluate_gates(intent, inputs, limits, state, policy)
+        if not gates.open:
+            return GateAnswer(
+                verdict=_verdict(
+                    intent,
+                    inputs,
+                    limits,
+                    effect=effect,
+                    codes=gates.codes,
+                    policy=policy,
+                    derived=derived,
+                    gates=gates,
+                ),
+                approval=None,
+            )
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        gates = GateReport(
+            codes=(RiskCode.CALC_FAILURE,), notes=("gate policy or dependency: INVALID",)
+        )
+        return GateAnswer(
+            verdict=_verdict(
+                intent, inputs, None, effect=effect, codes=gates.codes, policy=None, gates=gates
+            ),
+            approval=None,
+        )
     # A duplicate must be the same snapshot and still valid. Dispatch rechecks are
     # never bypassed by an id whose identity deliberately excludes price and size.
     if (
         prior is not None
         and prior.verdict.intent_id == intent.intent_id
-        and state is not None
         and derived is not None
-        and policy is not None
         and not state.blocks(effect)
         and prior.verdict.inputs_hash == content_hash(inputs)
-        and limits is not None
         and prior.verdict.limit_set_hash == limits.content_hash
         and prior.verdict.valid_until_utc_ns is not None
         and inputs.now_utc_ns < prior.verdict.valid_until_utc_ns
@@ -526,13 +636,485 @@ def evaluate(
         state = _present(state)
         derived = _present(derived)
         policy = _present(policy)
-        return _entry(intent, inputs, limits, state, derived, policy)
+        return _entry(intent, inputs, limits, state, derived, policy, gates)
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
         return GateAnswer(
             verdict=_verdict(
-                intent, inputs, limits, effect=effect, codes=(RiskCode.CALC_FAILURE,), policy=policy
+                intent,
+                inputs,
+                None,
+                effect=effect,
+                codes=(RiskCode.CALC_FAILURE,),
+                policy=None,
+                gates=gates,
             ),
             approval=None,
+        )
+
+
+def _invalid_snapshot_answer(intent: TradeIntent, inputs: RiskInputs) -> GateAnswer:
+    """Reject with a bounded fault identity, never a claim to hash malformed raw facts."""
+    now: object = inputs.now_utc_ns
+    identity = {
+        "kind": "INVALID_RISK_INPUTS",
+        "intent_id": intent.intent_id,
+        "book": intent.book,
+        "created_utc_ns": intent.created_utc_ns,
+        "evaluation_utc_ns": now
+        if isinstance(now, int) and not isinstance(now, bool) and 0 <= now <= MAX_INT64
+        else None,
+    }
+    gates = GateReport(
+        codes=(RiskCode.CALC_FAILURE,),
+        notes=("INVALID_RISK_INPUTS: fault identity hash; raw snapshot is invalid",),
+    )
+    return GateAnswer(
+        verdict=_verdict(
+            intent,
+            inputs,
+            None,
+            effect=IntentEffect.RISK_INCREASING,
+            codes=gates.codes,
+            policy=None,
+            fault_inputs_hash=content_hash(identity),
+            gates=gates,
+        ),
+        approval=None,
+    )
+
+
+class _GateRun:
+    """Pure raw-input gates. Reports are evidence, never a replacement for raw checks."""
+
+    def __init__(
+        self,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        state: RiskState,
+        policy: EvaluationPolicy,
+    ) -> None:
+        self.intent, self.inputs, self.limits = intent, inputs, limits
+        self.state, self.policy = state, policy
+        self.settings = _present(policy.gate_policy)
+        self.venue = venue_of(intent.venue)
+        self.spec = inputs.instrument(intent.instrument_key)
+        self.market = inputs.market(intent.instrument_key)
+        self.codes = set(policy.gate_codes)
+        self.notes: set[str] = set()
+        self.keys = {intent.instrument_key} | {
+            row.key for account in inputs.accounts for row in account.positions
+        }
+
+    def require(self, condition: object, code: RiskCode) -> None:
+        if not condition:
+            self.codes.add(code)
+
+    def fresh(self, at: int | None, maximum: int | None) -> bool:
+        return (
+            at is not None and maximum is not None and 0 <= self.inputs.now_utc_ns - at <= maximum
+        )
+
+    def system(self) -> None:
+        facts = self.inputs.operating
+        self.require(
+            self.fresh(facts.as_of_utc_ns, self.settings.operating_max_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        for allowed, code in (
+            (facts.ai_available is True, RiskCode.AI_UNAVAILABLE),
+            (facts.db_ok is True, RiskCode.DB_CORRUPTION),
+            (facts.audit_ok is True, RiskCode.AUDIT_UNWRITABLE),
+            (facts.malformed_ai_response is False, RiskCode.MALFORMED_AI_RESPONSE),
+        ):
+            self.require(allowed, code)
+        self.require(
+            not any(
+                row.withdrawal_permission_detected is True for row in self.inputs.venue_operating
+            ),
+            RiskCode.WITHDRAWAL_PERMISSION_DETECTED,
+        )
+
+    def account(self) -> None:
+        account = self.inputs.account(self.venue)
+        if account is None:
+            self.codes.add(RiskCode.CALC_FAILURE)
+            return
+        self.require(
+            account.modes.one_way is True and account.modes.single_asset_ok is True,
+            RiskCode.ACCOUNT_MODE_UNSUPPORTED,
+        )
+        self.require(account.modes.trading_locked is False, RiskCode.EXCHANGE_DEGRADED)
+        self.require(account.reconciled, RiskCode.RECONCILIATION_PENDING)
+        self.require(
+            self.fresh(account.as_of_utc_ns, self.policy.book_terms.max_account_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        facts = self.inputs.operating_of(self.venue)
+        if facts is None:
+            self.codes.add(RiskCode.VENUE_STATE_UNKNOWN)
+            return
+        self.require(
+            self.fresh(facts.as_of_utc_ns, self.settings.operating_max_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        for allowed, code in (
+            (facts.network_down is False, RiskCode.NETWORK_DOWN),
+            (facts.exchange_degraded is False, RiskCode.EXCHANGE_DEGRADED),
+            (facts.exchange_inconsistent is False, RiskCode.EXCHANGE_INCONSISTENT),
+            (facts.clock_usable is True, RiskCode.CLOCK_SKEW),
+            (
+                facts.withdrawal_permission_detected is False,
+                RiskCode.WITHDRAWAL_PERMISSION_DETECTED,
+            ),
+            (
+                not facts.position_unknown(self.intent.instrument_key),
+                RiskCode.UNKNOWN_POSITION_STATE,
+            ),
+        ):
+            self.require(allowed, code)
+        if facts.reconciliation is not ReconciliationStatus.CLEAN:
+            self.codes.add(
+                RiskCode.RECONCILIATION_FAILED
+                if facts.reconciliation is ReconciliationStatus.FAILED
+                else RiskCode.RECONCILIATION_PENDING
+            )
+
+    def activation(self) -> None:
+        if self.intent.book is not RiskBook.LIVE:
+            return
+        facts = self.inputs.activation_of(self.venue)
+        if (
+            facts is None
+            or facts.state.value == "UNKNOWN"
+            or not self.fresh(facts.as_of_utc_ns, self.settings.operating_max_age_ns)
+        ):
+            self.codes.add(RiskCode.VENUE_STATE_UNKNOWN)
+        else:
+            self.require(facts.state.value == "ACTIVE", RiskCode.VENUE_NOT_ACTIVE)
+
+    def mappings(self) -> None:
+        for key in sorted(self.keys):
+            mapping = self.inputs.coin_mapping(key)
+            if mapping is None:
+                self.codes.add(RiskCode.INSTRUMENT_UNMAPPED)
+                continue
+            resolved = (
+                mapping.match.value == "MATCHED"
+                and mapping.coin is not None
+                and mapping.multiplier is not None
+                and mapping.multiplier > 0
+                and mapping.reference_symbol is not None
+                and self.fresh(mapping.as_of_ms * 1_000_000, self.settings.instrument_max_age_ns)
+            )
+            if key == self.intent.instrument_key:
+                resolved = resolved and mapping.reference_symbol == self.intent.reference_symbol
+            self.require(resolved, RiskCode.INSTRUMENT_UNMAPPED)
+
+    def instrument(self) -> None:
+        spec, market = self.spec, self.market
+        if spec is None or market is None:
+            self.codes.add(RiskCode.CALC_FAILURE)
+            return
+        self.require(
+            spec.family is not ContractFamily.UNKNOWN
+            and spec.family in self.limits.allowed_families,
+            RiskCode.FAMILY_NOT_ALLOWED,
+        )
+        self.require(spec.is_trading, RiskCode.SYMBOL_NOT_ACTIVE)
+        self.require(
+            self.fresh(spec.as_of_utc_ns, self.settings.instrument_max_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        direction = self.intent.entry_direction
+        held = _held(self.intent, self.inputs)
+        if direction is None and held is not None:
+            direction = held.direction
+        if direction is None:
+            account = self.inputs.account(self.venue)
+            working = (
+                None
+                if account is None
+                else next(
+                    (
+                        row
+                        for row in account.working_entries
+                        if row.client_order_id == self.intent.target_ref and row.key == spec.key
+                    ),
+                    None,
+                )
+            )
+            direction = None if working is None else working.direction
+        if direction is not None:
+            self.require(not spec.entry_side_blocked(direction), RiskCode.SYMBOL_REDUCE_ONLY)
+        fees = self.inputs.fee_rates(spec.key)
+        self.require(
+            fees is not None and self.fresh(fees.as_of_utc_ns, self.settings.fee_max_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        mark = market.mark
+        self.require(
+            mark is not None
+            and self.fresh(mark.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        if spec.family in {
+            ContractFamily.CRYPTO_PERPETUAL,
+            ContractFamily.COIN_M_PERPETUAL,
+            ContractFamily.TRADIFI_PERPETUAL,
+        }:
+            self.require(mark is not None and mark.funding_rate is not None, RiskCode.CALC_FAILURE)
+        table = best_bracket_table(self.intent.book, self.inputs.bracket_tables(spec.key))
+        self.require(
+            table is not None
+            and (
+                table.source is BracketSource.SYNTHETIC_PAPER
+                or self.fresh(table.as_of_utc_ns, self.settings.bracket_max_age_ns)
+            ),
+            RiskCode.CALC_FAILURE,
+        )
+        if spec.family in {ContractFamily.QUARTERLY_DELIVERY, ContractFamily.COIN_M_DELIVERY}:
+            self.require(
+                spec.delivery_ms is not None
+                and spec.delivery_ms * 1_000_000 - self.inputs.now_utc_ns
+                > self.limits.min_time_to_delivery_s * 1_000_000_000,
+                RiskCode.DELIVERY_TOO_CLOSE,
+            )
+
+    def quality(self) -> None:
+        global_facts = self.inputs.global_quality
+        maximum = self.policy.method.verdict_max_age_ms * 1_000_000
+        self.codes.update(RiskCode(code.value) for code in global_facts.ntc_codes)
+        self.require(self.fresh(global_facts.as_of_utc_ns, maximum), RiskCode.STALE_MARKET_DATA)
+        for key in sorted(self.keys):
+            market = self.inputs.market(key)
+            if market is None:
+                self.codes.add(RiskCode.STALE_MARKET_DATA)
+                continue
+            facts = market.quality
+            self.codes.update(RiskCode(code.value) for code in facts.ntc_codes)
+            self.require(self.fresh(facts.as_of_utc_ns, maximum), RiskCode.STALE_MARKET_DATA)
+            if (
+                (
+                    not entry_gate_open(facts.state, global_facts.state)
+                    or facts.excluded
+                    or facts.provisional
+                )
+                and not facts.ntc_codes
+                and not global_facts.ntc_codes
+            ):
+                self.codes.add(RiskCode.CALC_FAILURE)
+            if not facts.book_judged:
+                depth = market.liquidity.depth
+                admissible = liquidity_input_admissible(self.intent.book, market.liquidity.source)
+                self.require(
+                    depth is not None
+                    and admissible
+                    and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns),
+                    RiskCode.MISSING_ORDER_BOOK,
+                )
+
+    def sessions(self) -> None:
+        spec, market = self.spec, self.market
+        if spec is None or spec.family is not ContractFamily.TRADIFI_PERPETUAL:
+            return
+        if (
+            market is None
+            or market.sessions is None
+            or not self.fresh(market.sessions_as_of_utc_ns, self.settings.schedule_max_age_ns)
+        ):
+            self.codes.add(RiskCode.SESSION_CLOSED)
+            return
+        now = Fraction(self.inputs.now_utc_ns, 1_000_000)
+        current = session_at(market.sessions, self.inputs.now_utc_ns // 1_000_000)
+        self.require(
+            current is not None
+            and not current.is_no_trading
+            and current.group is spec.session_group,
+            RiskCode.SESSION_CLOSED,
+        )
+        if current is not None:
+            covered_until = current.end_ms
+            for segment in market.sessions:
+                if segment.start_ms == covered_until and not segment.is_no_trading:
+                    covered_until = segment.end_ms
+            self.require(
+                covered_until - now > self.limits.tradfi_pre_close_cutoff_s * 1000,
+                RiskCode.SESSION_CLOSED,
+            )
+        for segment in market.sessions:
+            if segment.is_no_trading and now <= segment.start_ms:
+                self.require(
+                    segment.start_ms - now > self.limits.tradfi_pre_close_cutoff_s * 1000,
+                    RiskCode.SESSION_CLOSED,
+                )
+
+    def liquidity(self) -> None:
+        if self.intent.action is IntentAction.MOVE_PROTECTION:
+            return
+        if self.market is None or self.spec is None:
+            self.codes.add(RiskCode.LIQUIDITY_UNKNOWN)
+            return
+        facts, spec = self.market.liquidity, self.spec
+        self.require(
+            liquidity_input_admissible(self.intent.book, facts.source), RiskCode.LIQUIDITY_UNKNOWN
+        )
+        volume, top, depth = facts.volume, facts.top, facts.depth
+        self.require(
+            volume is not None
+            and self.fresh(volume.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+            RiskCode.LIQUIDITY_UNKNOWN,
+        )
+        if volume is not None:
+            self.require(
+                volume.quote_volume_24h >= self.limits.min_quote_volume_24h, RiskCode.VOLUME_TOO_LOW
+            )
+        self.require(
+            top is not None
+            and self.fresh(top.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+            RiskCode.LIQUIDITY_UNKNOWN,
+        )
+        if top is not None and spec.family is not ContractFamily.UNKNOWN:
+            self.require(
+                not top.spread_above(self.limits.family_limits(spec.family).max_spread_bps),
+                RiskCode.SPREAD_TOO_WIDE,
+            )
+        self.require(
+            depth is not None
+            and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns)
+            and depth.band_fraction <= Decimal("0.005"),
+            RiskCode.LIQUIDITY_UNKNOWN,
+        )
+        self.require(spec.onboard_ms is not None, RiskCode.LIQUIDITY_UNKNOWN)
+        if spec.onboard_ms is not None:
+            self.require(
+                self.inputs.now_utc_ns - spec.onboard_ms * 1_000_000
+                >= self.limits.new_listing_cooldown_hours * 3_600_000_000_000,
+                RiskCode.LISTING_COOLDOWN,
+            )
+
+    def integrity(self) -> None:
+        if self.intent.action is IntentAction.MOVE_PROTECTION:
+            return
+        if not self.settings.integrity_enabled:
+            self.notes.add("market integrity: INACTIVE (explicit HUMAN policy)")
+            return
+        fact = None if self.market is None else self.market.integrity
+        self.require(
+            fact is not None
+            and self.fresh(fact.as_of_utc_ns, self.settings.integrity_max_age_ns)
+            and not fact.flagged,
+            RiskCode.CALC_FAILURE,
+        )
+
+    def guard(self) -> None:
+        origin, guard = self.policy.guard_origin, self.policy.guard
+        live = self.intent.book is RiskBook.LIVE
+        unavailable = RiskCode.GUARD_UNAVAILABLE if live else RiskCode.CALC_FAILURE
+        if origin is None or guard is None:
+            self.codes.add(unavailable)
+            self.notes.add("guard source: UNKNOWN")
+            return
+        source = "SBOX_CLIENT" if live else "VIRTUAL_ACCOUNT"
+        self.require(origin.book is self.intent.book and origin.source.value == source, unavailable)
+        self.require(self.fresh(guard.as_of_ns, self.policy.max_guard_age_ns), unavailable)
+        self.notes.add("guard facts: " + ("LIVE" if live else self.intent.book.value))
+        if not live and origin.canary_source.value == "UNAVAILABLE":
+            self.notes.add("guard facts: " + self.intent.book.value + " (sbox unavailable)")
+            self.require(
+                all(not facts.canary.active for facts in guard.venues.values()),
+                RiskCode.GUARD_BLOCKED,
+            )
+        facts = guard.venues.get(self.venue)
+        if facts is None:
+            self.codes.add(unavailable)
+            return
+        self.require(
+            not guard.halt and not guard.total_latch and not guard.sbox_unstable,
+            RiskCode.GUARD_BLOCKED,
+        )
+        self.require(
+            not facts.entry_blocked
+            and not facts.unrestored
+            and not facts.stale
+            and not facts.daily_latch
+            and (
+                facts.drawdown_rest_until_ns is None
+                or facts.drawdown_rest_until_ns <= self.inputs.now_utc_ns
+            ),
+            RiskCode.GUARD_BLOCKED,
+        )
+        if self.policy.fast:
+            self.require(
+                not guard.fast_latch_total and not facts.fast_latch, RiskCode.GUARD_BLOCKED
+            )
+        if facts.canary.active:
+            mode = origin.canary_other_venues
+            self.require(
+                mode is not None
+                and (mode.value != "PAUSE" or facts.canary.evidence_venue is self.venue),
+                RiskCode.GUARD_BLOCKED,
+            )
+        if live:
+            self.require(
+                guard.live_on and facts.venue_switch.state.value == "STARTED",
+                RiskCode.GUARD_BLOCKED,
+            )
+            self.withdrawal(guard)
+
+    def withdrawal(self, guard: GuardFacts) -> None:
+        own = guard.venues[self.venue]
+        self.require(own.withdrawal_permission.value == "OFF", RiskCode.GUARD_BLOCKED)
+        on_venues = {
+            venue
+            for venue, facts in guard.venues.items()
+            if facts.withdrawal_permission.value == "ON"
+        }
+        if not on_venues:
+            return
+        if guard.human_resumes:
+            self.notes.add("withdrawal exception: UNKNOWN current permission generation")
+        self.codes.add(RiskCode.GUARD_BLOCKED)
+
+    def run(self) -> GateReport:
+        self.codes.update(
+            _early_codes(self.intent, self.inputs, self.limits, self.state, self.policy)
+        )
+        self.system()
+        self.account()
+        self.activation()
+        self.mappings()
+        self.instrument()
+        self.quality()
+        self.sessions()
+        self.liquidity()
+        self.integrity()
+        self.guard()
+        return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
+
+
+def evaluate_gates(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet,
+    state: RiskState,
+    policy: EvaluationPolicy,
+) -> GateReport:
+    """Recompute every entry gate from one immutable snapshot; reductions bypass all facts."""
+    if classify_effect(intent, inputs) is IntentEffect.RISK_REDUCING:
+        return GateReport(codes=(), notes=())
+    if policy.gate_policy is None:
+        return GateReport(
+            codes=catalogue_order((*policy.gate_codes, RiskCode.CALC_FAILURE)),
+            notes=("gate policy: UNKNOWN",),
+        )
+    try:
+        inputs = inputs.canonical_snapshot()
+        return _GateRun(intent, inputs, limits, state, policy).run()
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        return GateReport(
+            codes=catalogue_order((*policy.gate_codes, RiskCode.CALC_FAILURE)),
+            notes=("gate inputs or policy: INVALID",),
         )
 
 
@@ -788,9 +1370,11 @@ class _EntryCase:
         state: RiskState,
         derived: DerivedInputs,
         policy: EvaluationPolicy,
+        gates: GateReport,
     ) -> None:
         self.intent, self.inputs, self.limits = intent, inputs, limits
         self.state, self.derived, self.policy = state, derived, policy
+        self.gates = gates
         self.management = intent.action is IntentAction.MOVE_PROTECTION
         self._instrument_context()
         self._statistics_context()
@@ -815,7 +1399,10 @@ class _EntryCase:
             )
             self.request_quantity = _down(request / Fraction(divisor), self.step)
         self.reentry = reentry_clip(
-            inputs.outcomes, key=self.spec.key, now_utc_ns=inputs.now_utc_ns, method=policy.method
+            tuple(sorted(inputs.outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref))),
+            key=self.spec.key,
+            now_utc_ns=inputs.now_utc_ns,
+            method=policy.method,
         )
         self.reserved_risk, self.reserved_gap, self.reserved_keys = self._reservations()
 
@@ -1168,12 +1755,12 @@ class _EntryCase:
                 and not guard.halt
                 and not guard.total_latch
                 and not guard.sbox_unstable
-                and not guard.fast_latch_total
+                and (not self.policy.fast or not guard.fast_latch_total)
                 and not self.facts.entry_blocked
                 and not self.facts.unrestored
                 and not self.facts.stale
                 and not self.facts.daily_latch
-                and not self.facts.fast_latch,
+                and (not self.policy.fast or not self.facts.fast_latch),
                 RiskCode.GUARD_BLOCKED,
             )
         self.authority_factor = _ONE
@@ -1262,7 +1849,7 @@ class _EntryCase:
         kelly, code = kelly_fraction_for(bucket, intent.book)
         _require(kelly > 0, code or RiskCode.KELLY_NO_EDGE)
         reentry = reentry_clip(
-            self.inputs.outcomes,
+            tuple(sorted(self.inputs.outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref))),
             key=self.spec.key,
             now_utc_ns=self.inputs.now_utc_ns,
             method=policy.method,
@@ -2058,6 +2645,7 @@ class _EntryCase:
             codes=codes,
             policy=internal_policy,
             derived=self.derived,
+            gates=self.gates,
             decision=VerdictDecision.APPROVED_CLIPPED if clipped else VerdictDecision.APPROVED,
             binding_constraint=binding,
             binding_scope=self.state.scope.kind,
@@ -2171,6 +2759,7 @@ class _EntryCase:
             codes=(),
             policy=internal_policy,
             derived=self.derived,
+            gates=self.gates,
             management_action=IntentAction.MOVE_PROTECTION,
             approved_quantity=held.quantity,
             effective_leverage=held.leverage,
@@ -2271,6 +2860,7 @@ def _entry(
     state: RiskState,
     derived: DerivedInputs,
     policy: EvaluationPolicy,
+    gates: GateReport,
 ) -> GateAnswer:
     codes = _early_codes(intent, inputs, limits, state, policy)
     if codes:
@@ -2283,11 +2873,12 @@ def _entry(
                 codes=codes,
                 policy=policy,
                 derived=derived,
+                gates=gates,
             ),
             approval=None,
         )
     try:
-        case = _EntryCase(intent, inputs, limits, state, derived, policy)
+        case = _EntryCase(intent, inputs, limits, state, derived, policy, gates)
         return case.answer(case.search())
     except (_RefusedError, BookError, StatsError) as error:
         return GateAnswer(
@@ -2299,6 +2890,7 @@ def _entry(
                 codes=(error.code,),
                 policy=policy,
                 derived=derived,
+                gates=gates,
             ),
             approval=None,
         )

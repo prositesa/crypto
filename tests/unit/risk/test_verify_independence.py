@@ -19,7 +19,7 @@ from tests.unit.risk.input_support import (
     make_reservation,
     make_vau,
 )
-from tests.unit.risk.state_support import guard, state
+from tests.unit.risk.state_support import state
 from tests.unit.risk.support import (
     TRADE_ID,
     make_approval,
@@ -35,23 +35,44 @@ from trader_domain.guard_wire import (
     AuthorityKind,
     AuthoritySide,
     CeilingView,
+    GlobalSteps,
     PermissionState,
     PositionFact,
     RegisteredAuthority,
+    VenueSteps,
     VenueSwitch,
     VenueSwitchState,
     decode,
     encode,
 )
 from trader_domain.risk_book import BookTerms
-from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, InstrumentDerived, evaluate
+from trader_domain.risk_ceilings import (
+    PaperAccount,
+    PaperPool,
+    PaperSteps,
+    PaperVenueAccount,
+    paper_guard_snapshot,
+)
+from trader_domain.risk_evaluate import (
+    DerivedInputs,
+    EvaluationPolicy,
+    GatePolicy,
+    InstrumentDerived,
+    evaluate,
+    evaluate_gates,
+)
 from trader_domain.risk_inputs import (
     BracketSource,
     BracketTier,
+    CanarySource,
+    CoinMappingFacts,
+    CoinMatch,
     FundingSample,
     GuardLeverageBound,
     LiveAuthorization,
     RiskInputs,
+    VenueActivationFacts,
+    VenueStateName,
 )
 from trader_domain.risk_intent import IntentAction, LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
@@ -86,6 +107,28 @@ def _case() -> tuple[
     )
     inputs, limits, method = make_inputs(), make_limits(), make_method()
     spec = inputs.instruments[0]
+    inputs = inputs.model_copy(
+        update={
+            "coin_mappings": (
+                CoinMappingFacts(
+                    venue=spec.venue,
+                    symbol=spec.symbol,
+                    match=CoinMatch.MATCHED,
+                    coin=spec.base_asset,
+                    multiplier=D(1),
+                    reference_symbol=intent.reference_symbol,
+                    as_of_ms=NOW_UTC_NS // 1_000_000,
+                ),
+            ),
+            "venue_activations": (
+                VenueActivationFacts(
+                    venue_id=VenueId.BINANCE,
+                    state=VenueStateName.ACTIVE,
+                    as_of_utc_ns=NOW_UTC_NS,
+                ),
+            ),
+        }
+    ).canonical_snapshot()
     volatility = VolEstimate(
         coin="BTC",
         quality=VolQuality.OK,
@@ -121,27 +164,44 @@ def _case() -> tuple[
         },
     )
     ceiling = decode(CeilingView, wire.encode(samples.ceiling_view()))
-    snapshot = guard(as_of_ns=NOW_UTC_NS, ceiling_set_sha256=ceiling.sha256, open_count=0)
-    quiet = replace(
-        snapshot.venues[VenueId.BINANCE],
-        equity_guard_usd=D(10_000),
-        headroom_daily_usd=D(10_000),
-        headroom_drawdown_usd=D(10_000),
-        headroom_fast_usd=D(10_000),
-        leverage_in_force={},
-        positions=(),
-        canary=replace(
-            snapshot.venues[VenueId.BINANCE].canary,
-            active=False,
-            evidence_venue=None,
-            risk_cap_fraction=None,
+    snapshot, origin = paper_guard_snapshot(
+        PaperAccount(
+            book=RiskBook.PAPER,
+            venues=(
+                PaperVenueAccount(
+                    venue=VenueId.BINANCE,
+                    pools=(
+                        PaperPool(
+                            pool_id="USDT",
+                            wallet_balance=D(10000),
+                            margin_balance=D(10000),
+                            usd_price=D(1),
+                        ),
+                    ),
+                    positions=(),
+                    pending_entries=(),
+                    day_start_equity_usd=D(10000),
+                    hwm_nav=D(1),
+                    nav_units=D(10000),
+                    reference_capital_usd=D(10000),
+                    fast_realized_pnl_usd=D(0),
+                ),
+            ),
+            as_of_ns=NOW_UTC_NS,
+            facts_seq=1,
         ),
-    )
-    snapshot = replace(
-        snapshot,
-        venues={VenueId.BINANCE: quiet},
-        headroom_total_usd=D(10_000),
-        headroom_gap_usd=D(10_000),
+        ceiling,
+        PaperSteps(
+            venues={
+                VenueId.BINANCE: VenueSteps(
+                    risk_per_trade=D(".005"), daily_loss=D(".1"), drawdown=D(".15"), last_up_ns=None
+                )
+            },
+            fast=GlobalSteps(fast=D(".02"), last_up_ns=None),
+        ),
+        None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
     )
     bound_hash = canonical_sha256(inputs.brackets[0].model_dump())
     policy = EvaluationPolicy(
@@ -191,6 +251,17 @@ def _case() -> tuple[
         reservation_id=None,
         venue_terms=None,
         engine_version="p4-r9",
+        gate_policy=GatePolicy(
+            instrument_max_age_ns=10_000_000_000,
+            depth_snapshot_max_age_ns=10_000_000_000,
+            operating_max_age_ns=10_000_000_000,
+            fee_max_age_ns=10_000_000_000,
+            bracket_max_age_ns=10_000_000_000,
+            schedule_max_age_ns=None,
+            integrity_enabled=False,
+            integrity_max_age_ns=None,
+        ),
+        guard_origin=origin,
     )
     current = state(equity=D(10_000), now_ns=NOW_UTC_NS)
     assert inputs.markets[0].mark is not None
@@ -218,6 +289,7 @@ def _case() -> tuple[
         policy_hash=policy.policy_hash,
         reservation_id=None,
         valid_until_utc_ns=NOW_UTC_NS + policy.verdict_max_age_ns,
+        gates=evaluate_gates(intent, inputs, limits, current, policy),
     )
     approval = make_approval(
         intent_id=intent.intent_id,
@@ -348,7 +420,14 @@ def test_verifier_uses_no_risk_calculation_imports() -> None:
         "risk_evaluate": {"DerivedInputs", "EvaluationPolicy"},
         "risk_inputs": {
             "AccountState",
+            "CanaryOtherVenues",
+            "CanarySource",
+            "CoinMatch",
+            "GuardSource",
+            "MarketFacts",
+            "ReconciliationStatus",
             "TradeOutcome",
+            "VenueStateName",
             "PoolBalance",
             "BracketBasis",
             "BracketSource",

@@ -59,7 +59,7 @@ if len(procs)>4096: raise RuntimeError('process inventory exceeds bound; incompl
 for proc in procs:
     pid=int(proc.name)
     try:
-        raw=(proc/'cmdline').read_bytes()[:4096]
+        with (proc/'cmdline').open('rb') as f:raw=f.read(4096)
         args=raw.decode('utf-8','replace').split('\0')
         if args and args[-1]=='':args.pop()
         roles=[]
@@ -71,7 +71,8 @@ for proc in procs:
         if same_program:
             fields=(proc/'stat').read_text().rsplit(')',1)[1].split()
             row={'pid':pid,'roles':roles,'command_sha256':hashlib.sha256(raw).hexdigest(),
-                 'cpu_s':(int(fields[11])+int(fields[12]))/os.sysconf('SC_CLK_TCK'),'start_ticks':int(fields[19])}
+                 'cpu_s':(int(fields[11])+int(fields[12]))/os.sysconf('SC_CLK_TCK'),'start_ticks':int(fields[19]),
+                 'started_at_ns_approx':time.time_ns()-time.clock_gettime_ns(time.CLOCK_BOOTTIME)+int(int(fields[19])*1e9/os.sysconf('SC_CLK_TCK'))}
             result['processes'][str(pid)]=row
         # Only fd links to the fixed public lock files are emitted. Never expose unrelated names/arguments.
         try:
@@ -122,11 +123,17 @@ for worker in WORKERS:
             if isinstance(row,dict):rows.append(row)
             else:invalid+=1
         except (ValueError,UnicodeError):invalid+=1
-    tops=[r for r in rows if 'bid' in r and 'venue' in r]
-    lag=[r for r in rows if r.get('lag')==venue]
-    indexes=[r for r in rows if 'index' in r]
+    own_process=[r for r in result['processes'].values() if worker in r['roles']]
+    current_since=own_process[0]['started_at_ns_approx'] if len(own_process)==1 else result['now_ns']
+    fresh=[r for r in rows if r.get('rt_ns',0)>=current_since]
+    tops=[r for r in fresh if 'bid' in r and 'venue' in r]
+    lag=[r for r in fresh if r.get('lag')==venue]
+    historical_lag=[r for r in rows if r.get('lag')==venue]
+    indexes=[r for r in fresh if 'index' in r]
     gaps=[r for r in rows if 'gap' in r]
     info.update({'parsed_tail_rows':len(rows),'invalid_tail_rows':invalid,'top_rows':len(tops),
+                 'current_process_since_ns_approx':current_since,'historical_tail_lag_rows':len(historical_lag),
+                 'historical_tail_loop_p99_max_ms':max((r.get('loop_p99_ms') for r in historical_lag if r.get('loop_p99_ms') is not None),default=None),
                  'symbols':sorted({r.get('symbol','') for r in tops}),
                  'index_symbols':sorted({r.get('symbol','') for r in indexes}),
                  'wrong_worker_rows':sum(r.get('worker')!=worker for r in rows) if venue=='kraken' else 0,
@@ -146,7 +153,9 @@ for worker in WORKERS:
         except ValueError:pass
         traffic.append({'at':stamp,'span_s':float(m[1]),'venue':m[2],'frames_per_s':float(m[3]),
                         'kb_per_s':float(m[4]),'top_rows':int(m[5]),'paused':'disk reserve' in m[6]})
-    log_info.update({'traffic':traffic[-4:],'errors':[line for line in text if 'ERROR' in line or 'Traceback' in line][-8:],
+    current_traffic=[r for r in traffic if r['at'] and int(dt.datetime.fromisoformat(r['at']).timestamp()*1e9)>=current_since]
+    log_info.update({'traffic':traffic[-4:],'current_process_traffic':current_traffic[-4:],
+                     'errors':[line for line in text if 'ERROR' in line or 'Traceback' in line][-8:],
                      'last_lines':text[-4:],'logger_utc_offset_s':offset})
     result['workers'][worker]={'venue':venue,'raw':info,'log':log_info,
                               'summary_folder':str(TAPE/'xv-1s'/worker)}
@@ -193,6 +202,8 @@ def evaluate(snapshot: dict, baseline: dict | None, require_interval: bool = Fal
             problems.append(f"{worker}: owned book coverage incomplete")
         if set(raw["index_symbols"]) != ({"PF_USDTUSD"} if worker == "kraken-btc-eth" else set()):
             problems.append(f"{worker}: index ownership mismatch")
+        if raw.get("unflagged_over20", 0):
+            problems.append(f"{worker}: new process has unflagged loop p99 above20ms")
     if snapshot["inspection_errors"]:
         problems.append("target process inspection incomplete")
     interval = {"available": baseline is not None, "growth": {}, "cpu": {}, "legacy_quiet": "unverified"}
@@ -230,6 +241,14 @@ def evaluate(snapshot: dict, baseline: dict | None, require_interval: bool = Fal
                 growth = interval["growth"].get(worker, {})
                 if growth.get("bytes", 0) <= 0 or not growth.get("mtime_advanced"):
                     problems.append(f"{worker}: comparable positive growth not established")
+                traffic = snapshot["workers"][worker]["log"].get("current_process_traffic", [])
+                if not any(row["span_s"] >= 600 and row["top_rows"] > 0 for row in traffic):
+                    problems.append(f"{worker}: nonzero ten-minute traffic line not established")
+                used = interval["cpu"].get(worker)
+                if not used or used["cores"] > 0.7:
+                    problems.append(f"{worker}: comparable CPU<=0.7core not established")
+            if interval["legacy_quiet"] is not True:
+                problems.append("legacy quiet raw file not established for interval")
     elif require_interval:
         problems.append("interval baseline required")
     return {"current_and_requested_interval_pass": not problems, "problems": problems, "interval": interval,

@@ -1030,7 +1030,7 @@ class _EntryCase:
                 raise _RefusedError(RiskCode.CALC_FAILURE)
             if not (mark.funding_rate is not None):
                 raise _RefusedError(RiskCode.CALC_FAILURE)
-            _require(0 <= inputs.now_utc_ns - self.funding.as_of_utc_ns <= policy.max_guard_age_ns)
+            _require(0 <= inputs.now_utc_ns - self.funding.as_of_utc_ns < policy.max_guard_age_ns)
             self.phi = max(
                 Fraction(0),
                 self.sign * Fraction(self.funding.predicted_rate),

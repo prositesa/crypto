@@ -157,6 +157,10 @@ ExposureShare = Annotated[
     Decimal, BeforeValidator(exact_decimal), _within(_ZERO, EXPOSURE_MAX), _FINITE
 ]
 """A notional as a fraction of equity: (0, 125]."""
+CoinCollateralShare = Annotated[
+    Decimal, BeforeValidator(exact_decimal), _within(_ZERO, Decimal(10)), _FINITE
+]
+"""The separate per-coin COIN-M collateral allowance: (0, 10] (plan amendment 9)."""
 KellyShare = Annotated[
     Decimal, BeforeValidator(exact_decimal), _within(_ZERO, KELLY_FRACTION_MAX), _FINITE
 ]
@@ -252,6 +256,7 @@ class RiskLimitSet(_Limits):
     max_underlying_notional_fraction: ExposureShare
     max_gross_exposure_fraction: ExposureShare
     max_net_exposure_fraction: ExposureShare
+    max_coin_collateral_fraction: CoinCollateralShare
     max_open_risk_fraction: Share
     max_cluster_risk_fraction: Share
     max_sector_risk_fraction: Share
@@ -567,6 +572,7 @@ _SCALAR_DIRECTIONS: Final = MappingProxyType(
         "max_underlying_notional_fraction": _LOWER,
         "max_gross_exposure_fraction": _LOWER,
         "max_net_exposure_fraction": _LOWER,
+        "max_coin_collateral_fraction": _LOWER,
         "max_open_risk_fraction": _LOWER,
         "max_cluster_risk_fraction": _LOWER,
         "max_sector_risk_fraction": _LOWER,

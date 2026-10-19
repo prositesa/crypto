@@ -325,3 +325,6 @@ the original CRYPTO/main and existing claim/shared memory. His home/connected no
 releases the router timing hold; pending previously authorized payloads still go through
 the existing synchronizer deploy tests, self-checks and rollback. Continue sequential
 development and GitHub publication; R8/R9 accepted evidence is reused.
+
+The user then said "ابدا بالراوتر": prioritize the pending approved router deployment
+and verification before returning to the preserved R10 draft.

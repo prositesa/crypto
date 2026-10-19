@@ -6,10 +6,10 @@
   "sync-backup/win-naji/prositesa-verbose-fiesta"
  ],
  "branch": "main",
- "busy_reason": "",
+ "busy_reason": "modified tracked files",
  "commit": "c997e4622fd8789dcce141b1bae09c85f292ea10",
  "conflicts": [],
- "dirty": false,
+ "dirty": true,
  "format": 1,
  "machine": "win-naji",
  "os": "windows",
@@ -7876,16 +7876,6 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 53221,
-   "path": "cache/p4-impl/R9/mutations/run-0002/results.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 97952,
-   "path": "cache/p4-impl/R9/mutations/run-0002/snapshot/src/trader_domain/risk_evaluate.py",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 7258,
    "path": "cache/p4-impl/R9/mutations/run-0002/snapshot/tests/contract/transport/test_secret_hygiene.py",
    "reason": "possible secret (secret assignment)"
@@ -15006,12 +14996,14 @@
    "reason": "excluded directory"
   }
  ],
- "wip_refs": [],
+ "wip_refs": [
+  "sync-wip/win-naji/main"
+ ],
  "worktrees": [
   {
    "branch": "main",
    "commit": "c997e4622fd8789dcce141b1bae09c85f292ea10",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   }
  ]

@@ -1,0 +1,22 @@
+..........FF............                                                 [100%]
+================================== FAILURES ===================================
+_ test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1] _
+tests\unit\risk\test_engine_execution_caps.py:286: in test_controlled_live_uses_the_smaller_capital_base_for_the_request
+    _assert_quantity(case, expected, None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='f06bd77920cf64a57f2a64a1f463eed2f52483015bdb028674184002771aaad9'), approval=None, protection_approval=None).approval
+_ test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5] _
+tests\unit\risk\test_engine_execution_caps.py:286: in test_controlled_live_uses_the_smaller_capital_base_for_the_request
+    _assert_quantity(case, expected, None)
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<Contrac...licy_hash='89451defc1b63dbd5be4c3ac8b5e3c003c364855cd0ac91c4ff39f2af7660a06'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]
+2 failed, 22 passed in 1.22s

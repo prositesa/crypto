@@ -1,0 +1,140 @@
+{
+  "status": "READ_ONLY_FINITE_TEST_PLAN_NO_IMPLEMENTATION_OR_RUNTIME",
+  "decision": "No additional finite design blocker identified for the proposed INTERNAL prerequisite. Root adoption, a new synchronized source/test claim, coherent implementation and independent review remain required before execution.",
+  "api": {
+    "json": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-api.json",
+    "json_sha256": "daacf6c64700208ad0019624b58750bf199bbec9767486c09a65f0834f4ea6db",
+    "markdown": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-api.md",
+    "markdown_sha256": "0ed320d5273033d7919863191e59cd487afdd2e983ba77220163fe7bbedf0cb6",
+    "adopted_here": false,
+    "critical_choice": "STRICT whole actual _Root predecessor CAS for every probe candidate. Any genuine root publication makes the candidate ClockInstallStale; no rebase or retry. Only invalidate composes a bounded latest-root shell."
+  },
+  "actual_source_evidence": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "sha256": "e08e883a20f46c59265c6a7e3a74f5297f6fd8f52d2b49a912e9f423f150b1e1",
+      "references": [
+        "232-237: present _Root has financial/audit references and no clock child yet",
+        "879-903: required explicit states/ledgers, actual empty-books construction and current one publication Lock",
+        "915-918: _capture_root takes the SAME _publication Lock",
+        "920-956: read/lookup/load_context copy after locked pointer capture",
+        "972-1010: initial capture and genuine final WHOLE-root CAS; final duplicate comparison/copy is after release",
+        "1013-1065: actual _prepare constructs the complete financial root; future constructor must carry base.clock"
+      ]
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "references": [
+        "291-296: actual AsyncTimeSource.server_time_ms protocol",
+        "299-326: defaulted strict policy and actual age/resync relation",
+        "329-370: native OffsetSample fields and structural checks",
+        "436-484: detached snapshot and CURRENT U+offset pure projection",
+        "813-878: actual private-estimator initialization, snapshot and noninstall probe APIs",
+        "938-965: actual M0/U0/source/U1/M1 ordering and integer sample construction",
+        "1039-1117: existing ManualClock-driven source helpers; FakeTimeSource construction itself reads its supplied clock, so start no-read accounting after fixture setup"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_memory_store.py",
+      "sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+      "references": [
+        "70-132: genuine _case/_repo/_snapshot/_unit, actual evaluate/verify/V2/factory/reserve graph",
+        "135-182: actual legal CLOSE, independent evaluation and minimal final record",
+        "390-405: exact original duplicate recovery",
+        "682-721: actual failure-before-publication and lost-response recovery",
+        "781-796: nondurability and schema-valid but unsupported restored baseline negative"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_cash_memory.py",
+      "sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+      "references": [
+        "91-155: actual cash refusal/equality with complete owned proof",
+        "245-277: duplicate and detached outward cash graph",
+        "310-367: genuine preparation/final-CAS races and two-book constructor"
+      ]
+    },
+    {
+      "path": "tests/unit/risk/test_memory_publication_capture.py",
+      "sha256": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+      "references": [
+        "34-72: delegate the actual Lock; never simulate acquisition or replace it with an unrelated lock",
+        "96-252: real capture wait, before-acquire race, historical read and off-lock real-copy controls",
+        "253-309: genuine winner plus exact root identity/all configured book snapshots after stale/duplicate loser",
+        "312-351: detached outputs and genuine minimal reduction without entry/cash collection"
+      ]
+    }
+  ],
+  "constructor_inventory": {
+    "search_scope": "Literal MemoryRiskRepository calls in tracked src and tests; exactly eight current calls, all tests, no current production constructor found. Historical ignored diagnostic scripts retain their old source pins and are not silently migrated.",
+    "migration_rule": "Add required clock_config without changing original financial state, economic inputs, original guards or expected decisions. Reuse one explicitly named test helper for ordinary fixtures only if the later claim assigns it; no implicit product default or imported installed history.",
+    "explicit_fixture_config": "OwnedClockConfig(source=actual VenueId, policy=actual complete ClockOffsetPolicy(), clock=explicit ManualClock or scripted Clock, time_source=explicit unavailable/scripted AsyncTimeSource). An unavailable source raises if invoked; constructor performs no probe. No preinstalled sample/fake freshness.",
+    "sites": [
+      {"path": "tests/unit/risk/test_memory_store.py", "line": 81, "case": "shared _repo helper", "preserve": "all actual economic/context/ledger fixtures; explicit empty clock does not turn captured-budget commits into app ENTRY authority"},
+      {"path": "tests/unit/risk/test_memory_store.py", "line": 491, "case": "latched seed", "preserve": "original local CAS state slot refusal, not missing-argument failure"},
+      {"path": "tests/unit/risk/test_memory_store.py", "line": 579, "case": "two scopes in one book", "preserve": "sibling scope history and one common source child"},
+      {"path": "tests/unit/risk/test_memory_store.py", "line": 751, "case": "two books/shared audit head", "preserve": "real other-book commit produces stale financial candidate"},
+      {"path": "tests/unit/risk/test_memory_store.py", "line": 784, "case": "durable UNRESTORED seed", "preserve": "is_durable remains False and state stays UNRESTORED"},
+      {"path": "tests/unit/risk/test_memory_store.py", "line": 792, "case": "schema-valid unsupported RESTORED seed", "preserve": "supply valid clock_config, then hit original InvalidCommit restored durable baseline target"},
+      {"path": "tests/unit/risk/test_cash_memory.py", "line": 355, "case": "two-book cash/head case", "preserve": "full actual cash/ledger/context proof and cross-book stale head"},
+      {"path": "tests/unit/risk/test_memory_publication_capture.py", "line": 258, "case": "genuine cross-book competing reduction", "preserve": "real two-book publications and latest winner-root/all-book invariant"}
+    ]
+  },
+  "fixture_and_oracle_rules": [
+    "Suggested NEW module name is test_owned_clock.py under tests/unit/risk; exact path/ownership remains a later root assignment, not authorization here.",
+    "Use actual required public config, repo.clock_source() and public capture/estimate/probe_once/invalidate. Read actual _capture_root only to assert publication identity and preserve the genuine complete financial root; never fabricate an _Root or private clock child.",
+    "Use ScriptedClock and an actual async source coroutine with a custom explicit await checkpoint. Drive coroutine suspension/resumption/cancellation manually, as accepted noninstall tests do, without Proactor/event-loop setup. This proves actual async-body semantics, not scheduler/network behavior.",
+    "For each actual probe independently record M0,U0,source,U1,M1 and compute rtt=M1-M0; midpoint=U1-floor(rtt/2); exchange=server_ms*1000000+500000; offset=exchange-midpoint; uncertainty=ceil((rtt+1000000)/2). Do not call private sample helpers to manufacture expected values.",
+    "For estimate wrapper parity use the prior captured public snapshot.project supplied exactly observed native readings, plus literal current U+offset behavior; the old projection kernel is reused, not independently reimplemented by this slice.",
+    "Use existing genuine _unit/_close helpers for financial races: actual evaluate, independent verification, V2, factory, H1 and owned cash proof. No forged GateAnswer, patched cash refusal, fake approval, zero account or policy/limit change.",
+    "Compare exact actual root identity plus all configured book snapshots, lookup receipts, independent context bytes and full record sequence where relevant. Root identity alone can miss in-place mutation; outward equality alone can miss a needless publication.",
+    "For locks delegate the SAME actual Lock. Use bounded Events, explicit before-acquire handshakes, finally release and bounded joins. Guarded callbacks use actual.acquire(False) to fail immediately on forbidden lock ownership; do not rely on wall-time sleeps or create a second publication lock.",
+    "When testing forged policy completeness after a valid config wrapper, mutate the ACTUAL config.policy original graph before the consuming repo boundary. Do not let an earlier constructor repair/reject the fixture and then count it as the target check.",
+    "No new elapsed-time, health, financial or retry thresholds. Public health is historical projection, not a publication lease or dispatch certificate. Invalidated owned state must not make captured-budget ENTRY tests falsely claim current-source admission."
+  ],
+  "controls": [
+    {"id": "OC01", "target": "required composition and empty initial state", "setup": "Required config, explicit empty books and separately genuine configured books; bomb configured clock/source after setup", "assertions": ["construction performs zero native/provider reads", "one stable repo.clock_source facade", "empty samples/invalidated False/exact source and copied policy", "empty financial repo remains no book/is_durable False", "no external estimator/snapshot/raw sample/config-less constructor or per-operation source/token API"]},
+    {"id": "OC02", "target": "strict ORIGINAL policy/config boundary", "setup": "valid stored-default policy then actual consumed original field/type mutations", "assertions": ["normal default-created policy accepted despite incomplete model_fields_set", "missing default field including paired raw/fields_set erasure refused before repair", "extra raw/private data, bool/int/string/Fraction/wrong native degraded float, invalid relation, source string versus exact VenueId refused", "all config fields required; invalid new config yields ValueError/TypeError without masking original financial InvalidCommit"]},
+    {"id": "OC03", "target": "configured genuine measurement and retention", "setup": "scripted actual async source and independent integer oracle, sequential valid samples beyond actual sample_count", "assertions": ["fixed configured provider called exactly once per actual attempt", "actual probe read order and exact sample fields", "ClockProbeInstalled corresponds to one actual root change", "history is exact last sample_count oldest-to-newest and invalidated False", "no public sample/expected sequence accepted back as install authority"]},
+    {"id": "OC04", "target": "capture and estimate are historical off-lock operations", "setup": "installed real sample, actual-lock callbacks, controlled later invalidation during a delegated read/copy", "assertions": ["capture reads no clock/provider and remains a coherent detached past capture", "estimate preserves mono-then-UTC reads and current U+offset public projection", "all reads/projection/strict copies occur after release", "genuine reentrant newer publication remains installed; historical capture is not silently restamped"]},
+    {"id": "OC05", "target": "private ownership and aliases", "setup": "two repos share explicit collaborators but have distinct config copies; mutate caller and outward actual policy/sample/snapshot graphs on fresh fixtures", "assertions": ["each repo has independent private prober/history", "probe/install or invalidation in one repo cannot alter the other", "caller policy mutation and first result/capture reflection cannot change private state or second output", "where source exposes an actual delegated prober-constructor seam, mutating that genuinely created prober history does not replace Root authority; no synthetic estimator as proof"]},
+    {"id": "OC06", "target": "book publication makes suspended sample stale", "setup": "probe genuinely awaits after predecessor capture; actual nonduplicate ENTRY or cross-book CLOSE commits; then finish valid sample", "assertions": ["ClockInstallStale contains exact valid measured sample, not installed/accepted credit", "winner actual root identity/all books/audit/receipts/context/H1/cash unchanged", "no clock candidate data installed", "no extra provider attempt/rebase/retry"]},
+    {"id": "OC07", "target": "clock publication makes prepared book stale", "setup": "real _prepare completes off-lock and waits; genuine controller probe installs before financial final CAS", "assertions": ["novel financial request returns Stale even when public book revision/head stamp did not change", "no financial/audit/context/hold component publishes", "new owned clock remains exact", "tests exercise actual whole-root identity rather than comparing only AdmissionStamp"]},
+    {"id": "OC08", "target": "nondroppable invalidation during probe", "setup": "valid installed history, genuinely suspended new probe, actual invalidate, then valid probe completion", "assertions": ["invalidate returns exact source/empty invalidated view with zero clock/provider reads", "candidate is stale and cannot clear invalidation or revive samples", "owned invalidation persists through source error/cancel as well", "no rollback to pre-probe snapshot"]},
+    {"id": "OC09", "target": "latest financial shell and opposite race order", "setup": "gate invalidation before actual acquisition while genuine financial winner commits; separately hold prepared financial loser while invalidate publishes", "assertions": ["invalidation uses latest actual winner financial/audit/context references and succeeds, never generic stale-drop", "all configured book snapshots/receipt/context/records/cash/ledger preserved", "prepared financial loser is Stale and cannot restore the old clock", "only bounded fixed-field root shell allocation allowed inside invalidate lock"]},
+    {"id": "OC10", "target": "equal-value invalidation and ABA", "setup": "suspend valid candidate, perform repeated actual invalidations; if needed use genuine probes to reconstruct equal clock values", "assertions": ["every invalidation makes a fresh actual root and clock child identity even when outward values equal", "old predecessor never revives by value/hash/seq equality", "old candidate stays stale", "no fake root assignment or public DTO supplied as a token"]},
+    {"id": "OC11", "target": "two genuine concurrent candidates", "setup": "both actual async probes capture one real predecessor before either source returns; finish in controlled order", "assertions": ["at most one installs; later completed candidate stale", "both samples match their actual observed probe readings", "history includes installed sample only", "exact two provider attempts, no automatic serialization/retry invented"]},
+    {"id": "OC12", "target": "source rejection, original errors and cancellation", "setup": "actual configured source fails, invalid server/native readings trigger old rejection, or manually throw exact cancellation during await; combine with genuine concurrent invalidation/commit", "assertions": ["same original exception identity/reason propagated where defined", "no new sample or financial publication", "latest genuine competing root retained", "source/clock side effects are not falsely described as rolled back", "no physical error reclassified as ClockInstallStale"]},
+    {"id": "OC13", "target": "fallible preparation and prebuilt return", "setup": "delegate actual strict sample/snapshot/result construction then raise unique sentinel before publication; callback may perform actual newer control while off-lock", "assertions": ["no candidate swap precedes return-copy completion", "original failure propagates and latest actual root remains", "all fallible model/copy/projection/result hooks outside actual lock", "both installed/stale return graphs prebuilt before candidate critical section", "hook actual implementation operation after coherent source review, not a guessed unused serializer"]},
+    {"id": "OC14", "target": "invalidation allocation failure honesty", "setup": "after genuine latest financial publication, delegate/instrument real fixed-field root constructor and inject allocation error before its single swap", "assertions": ["failure reported, never successful invalidation view", "latest actual root unchanged", "no graph traversal/model/callback/provider under lock beyond instrumented native shell seam", "no claim application operational recovery already exists"]},
+    {"id": "OC15", "target": "duplicate and genuine reduction remain independent", "setup": "real committed original request, then invalidate and/or suspend a probe; bomb fresh time/source/prepare for exact retry; actual legal CLOSE prepared against latest root", "assertions": ["exact duplicate recovers original receipt/bytes/TTL without new source or preparation/publication", "minimal valid CLOSE commits with no entry lease, cash factory, probe or fresh clock read", "CLOSE preserves current clock child and all unrelated book data", "novel request prepared before a concurrent clock change may still be Stale; no reduction CAS waiver"]}
+  ],
+  "expected_new_source_review_checks": [
+    "Required clock_config is added at all eight current constructor sites before old-module runtime; no optional legacy bypass/default factory.",
+    "All _Root creation sites, especially genuine financial _prepare, preserve the captured child; source publication uses the SAME Lock and actual identity.",
+    "Candidate and both public result graphs are fully prepared off-lock. Candidate critical section contains identity check/pointer store only.",
+    "Invalidation is distinct: latest-root references plus ONE fixed native shell, not a stale captured candidate and not a model/callback builder under lock.",
+    "Configured private prober remains noninstall; its mutable deque is not truth or an outward alias. Caller policy is detached before prober creation.",
+    "No source/default/clock read on repository construction, exact duplicate or minimal reducing path. Source callback failures preserve current root; no generic catch-success.",
+    "No record/V2/economic/clock formula change and no new source or partial-profile certificate in PreparedDecision."
+  ],
+  "proposed_verification_after_future_authorization": {
+    "before_first_runtime": "Root-adopt exact API and claim/sync all source/test owners; preserve first syntax-valid source/test bytes and actual static findings; source author, root and independent peer read coherent final diffs; external exact pins frozen.",
+    "focused_scope": "New owned-clock module plus constructor-affected test_memory_store.py, test_cash_memory.py and test_memory_publication_capture.py. Reuse already accepted pure clock arithmetic/probe evidence; no unrelated 319-clock catalogue or full R11 gate repeat.",
+    "windows": "Root orchestrates one meaningful focused run. If the SAME existing Proactor node remains unsupported, explicitly deselect only tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection, measure deselected IDs and retain that debt. New manual-coroutine controls need no loop setup and must not add skips.",
+    "linux": "Root composes one supported Linux run including the exact old Windows-debt node and required architectural checks, with honest actual collection/origins/pins/gate-profile proof and unique raw artifacts.",
+    "runtime_performed_for_this_plan": false,
+    "acceptance_limits": "Focused component success cannot establish actual Hub/ClockSync/adapter/admin closure, corrected quality judgment UTC, complete69/P01-P18/coordinator, current ENTRY, dispatch, durability or recovery."
+  },
+  "not_in_authorization": [
+    "implementation/source/test edits",
+    "API adoption by this reviewer",
+    "product imports/public fixture calls/runtime/tests",
+    "Git/sync/claims/HANDOFF/spec/shared-memory changes",
+    "router/network/Docker or new branch/worktree",
+    "future OwnedClockRound orchestration/counter/backoff tests before actual writer claim",
+    "actual source authenticity or Python reflection security boundary"
+  ],
+  "read_proof": "File reads, literal-call searches and stdlib hash comparison only. Companion read-proof JSON records exact API/plan hashes and comparison of the API's 23 pinned files. No product code imported."
+}

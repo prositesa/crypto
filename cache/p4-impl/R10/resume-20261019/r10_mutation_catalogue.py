@@ -28,8 +28,10 @@ INDEPENDENT = "tests/unit/risk/test_verify_gates.py"
 CONTRACTS = "tests/unit/risk/test_r10_gate_contracts.py"
 GOLDEN = "tests/unit/risk/test_r10_record_golden.py"
 REPLAY = "src/trader_domain/risk_replay.py"
+INTENT = "src/trader_domain/risk_intent.py"
 REPLAY_TESTS = "tests/unit/risk/test_r10_replay_context.py"
 CONTROLS = "tests/unit/risk/test_r10_mutation_controls.py"
+NUMERIC = "tests/unit/risk/test_r10_numeric_context.py"
 
 
 def sha(value: bytes) -> str:
@@ -43,7 +45,7 @@ def selector(path: str, name: str) -> str:
 def build() -> dict[str, object]:
     sources = {
         path: (ROOT / path).read_bytes()
-        for path in (ENGINE, VERIFY, INPUTS, VERDICT, RECORDS, CODES, REPLAY)
+        for path in (ENGINE, VERIFY, INPUTS, VERDICT, RECORDS, CODES, REPLAY, INTENT)
     }
     watched = dict(sources)
     for path in (
@@ -400,6 +402,29 @@ def build() -> dict[str, object]:
         add(ident, requirement, requirement, REPLAY, scope, old, new,
             [selector(REPLAY_TESTS, name)], oracle=oracle, missing_control=missing)
 
+    # V4 adds only the four distinct defects found by genuine D2/D4 controls.
+    add("R10-D4-TP-SHARE-SUM", "D4: exact TP shares cannot depend on ambient Decimal sum",
+        "Revert ProtectionSpec's exact Fraction sum", INTENT, "ProtectionSpec._within_the_position",
+        "sum((Fraction(level.fraction_of_position) for level in self.take_profits), Fraction(0))",
+        "sum((level.fraction_of_position for level in self.take_profits), Decimal(0))",
+        [selector(NUMERIC, "test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it")],
+        oracle="Literal Fraction sum is 1+1/10**28. Under ROUND_DOWN the Decimal-sum revert silently admits it; the direct constructor must still raise ValidationError. Full hostile-context approved positives are separately pinned by the current six-case numeric control.")
+    add("R10-D4-TP-QUANTITY-SUM", "D4: exact approved TP quantities cannot overclose",
+        "Revert ApprovedOrderIntent's exact Fraction quantity sum", VERDICT, "ApprovedOrderIntent._problems",
+        "sum((Fraction(level.quantity) for level in self.take_profits), Fraction(0)) > Fraction(\n            self.quantity\n        )",
+        "sum((level.quantity for level in self.take_profits), Decimal(0)) > self.quantity",
+        [selector(NUMERIC, "test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step")],
+        oracle="A validated 1e-28 grid closes one exact grid step beyond quantity1; ROUND_DOWN must not conceal it from the approved-order constructor.")
+    e("R10-D4-INVERSE-ABS", "D4: inverse candidate absolute Decimal must stay exact", "_EntryCase._caps",
+      "unit_notional=candidate.unit.delta.copy_abs(),", "unit_notional=abs(candidate.unit.delta),",
+      selector(NUMERIC, "test_full_stored_construction_and_approval_ignore_hostile_decimal_context"),
+      "High-price inverse perpetual/delivery stored reconstruction under precision6/Inexact+Rounded traps must still produce the original complete approved answer and record. Do not count an escaped runtime exception as a kill.")
+    e("R10-D2-CLUSTER-MEMBERS", "D2: cluster member order is a semantic set", "_EntryCase._statistics_context",
+      "and {\n                frozenset(group)\n                for group in clusters(\n                    derived.cvar_model.matrix, threshold=policy.method.cluster_rho\n                )\n            }\n            == {frozenset(group) for group in policy.book_terms.clusters}",
+      "and set(clusters(derived.cvar_model.matrix, threshold=policy.method.cluster_rho))\n            == set(policy.book_terms.clusters)",
+      selector(CONTRACTS, "test_approved_two_account_permutations_preserve_complete_audit_and_prior"),
+      "True owned two-account economics must remain fully approved under reversal of members within the non-singleton BTC/ETH cluster, with identical policy hash, complete audit and prior reuse; a late STATS_UNAVAILABLE is a regression. This is not the existing serializer-order mutation.")
+
     # V3: the ten previously pending controls now have a focused green baseline.
     # None of these edits has been executed as a mutant. Two floor-now edits are
     # equivalent on this schema and are deliberately excluded from kill claims.
@@ -451,28 +476,37 @@ def build() -> dict[str, object]:
     receipt = json.loads(receipt_raw)
     if not receipt["complete"] or not receipt["watched_files_unchanged"]:
         raise ValueError("Focused new controls are not a complete unchanged green baseline")
-    for name, digest in receipt["hashes_after"].items():
-        if name in watched and sha(watched[name]) != digest:
-            raise ValueError("Focused baseline bytes changed: " + name)
+    historical_drift = {
+        name: {"historical": digest, "current": sha(watched[name])}
+        for name, digest in receipt["hashes_after"].items()
+        if name in watched and sha(watched[name]) != digest
+    }
+    if sha(raw_controls) != receipt["hashes_after"][CONTROLS]:
+        raise ValueError("The frozen25-control test changed without a new reviewed baseline")
+    for row in entries:
+        if row["id"] in {"R10-INPUT-ORDER", "R10-POSITION-ORDER", "R10-ACCOUNT-ORDER", "R10-RESERVATION-ORDER"}:
+            row["tests"].append(selector(CONTRACTS, "test_approved_two_account_permutations_preserve_complete_audit_and_prior"))
 
     inventory = {path: sha(raw) for path, raw in sorted(watched.items())}
     if any((ROOT / path).read_bytes() != raw for path, raw in watched.items()):
         raise ValueError("Source/test changed during design capture; do not publish mixed snapshot")
     return {
-        "schema": "r10-mutation-design-v3",
+        "schema": "r10-mutation-design-v4",
         "status": "DESIGN_ONLY_NOT_EXECUTED",
         "owner": "/root/router_tests, same canonical R10 claim",
         "canonical_write_operations": 0,
         "mutant_execution_count": 0,
         "gate_execution_count": 0,
         "baseline_green_claim": False,
-        "new_controls_focused_baseline": {
-            "scope": "Only the new25 direct controls, not a mutation/broad gate acceptance",
+        "historical_new_controls_focused_baseline": {
+            "scope": "Only the new25 direct controls before the later genuine D2/D4 fixes; final source requires its own new baselines",
             "receipt": receipt_path.relative_to(ROOT).as_posix(),
             "receipt_sha256": sha(receipt_raw),
             "test_sha256": sha(raw_controls),
             "linux": "25PASS3.04s; zero failures/errors/skips; pinned offline image",
             "statics": "new-file Ruff/format/strict mypy PASS",
+            "current_source_drift": historical_drift,
+            "final_source_baseline_green_claim": False,
         },
         "existing_r9_acceptance": "Retained independently; not rerun and not counted as new R10 kills.",
         "source_and_selected_test_sha256": inventory,
@@ -496,8 +530,8 @@ def build() -> dict[str, object]:
         ],
         "open_design_obligations": [
             "M43 structural schema/rejected-extra boundary now has a direct control. Root owns separate P7 display-only benchmark/daily-PnL invariance; never remove actual economic provenance to force invariance.",
-            "D2 full approved multi-account/cross-segment fixture is still distinct from existing structural normalization proof.",
-            "D4 current hostile-context full approval uses one linear fixture; add high-price inverse/small grids/multiple TP constructor controls if required by final design.",
+            "D2 now has a true owned approved multi-account/cross-segment fixture and non-singleton cluster-member permutations; selected normalization mutants cite this full proof as well as structural controls. Final source baselines remain mandatory before execution.",
+            "D4 now has six root-owned full hostile-context/inverse/small-grid/multiple-TP and exact-overclose controls. V4 adds three exact independent defect reverts; final source/gate/mutation receipts remain required.",
             "D7 now has eight exact codec edits against independently reviewed fc13032f/current5cd1fec1; external hash, chronology and complete guards remain required. New policy/derived unrelated-namespace controls isolate the exact method keyset guard from the permissive registry factory.",
             "New source/canary/P5 controls use genuine owned producer positives and explicit negative-only metadata faults. Remaining virtual persisted fast/rest and LIVE withdrawal-generation scope must still map to final tests before whole-R10 closure.",
         ],
@@ -506,7 +540,7 @@ def build() -> dict[str, object]:
 
 
 if __name__ == "__main__":
-    target = HERE / "r10-mutation-catalogue-design-v3.json"
+    target = HERE / "r10-mutation-catalogue-design-v4.json"
     payload = build()
     with target.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(payload, stream, indent=2, sort_keys=True)

@@ -1,0 +1,73 @@
+{
+  "schema": "binance-observability-shadow-readiness-v1",
+  "status": "SHADOW_LOCAL_CONTROLS_PASS_INDEPENDENT_REVIEW_PENDING_NO_CANONICAL_STAGE",
+  "files": {
+    "baseline-xv_tops.py": {
+      "bytes": 93632,
+      "sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a"
+    },
+    "xv_tops.py": {
+      "bytes": 104228,
+      "sha256": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d"
+    },
+    "observations_fragment.py": {
+      "bytes": 7665,
+      "sha256": "9e7b295b8db4787c4a28fff25b5a43d886df335a774b60bf948261b25a9c9c68"
+    },
+    "sink_fragment.py": {
+      "bytes": 612,
+      "sha256": "2e97b0d65d79ef96da1fb8ed4a8f7a993d21f9102690090afc97afe713a21911"
+    },
+    "build_candidate.py": {
+      "bytes": 4923,
+      "sha256": "462d89e6f51df7d36e26aa269c8a7053a1af977dfd0bc8f2e12a99e099925a8c"
+    },
+    "test_binance_observations.py": {
+      "bytes": 16675,
+      "sha256": "1f25e9d8900508ab65f44b82f7c1ab13dac4f07b91f0a54c6eafedf5cd3ab93e"
+    },
+    "run_checks.py": {
+      "bytes": 1765,
+      "sha256": "6b0d6cad15ecf16d84c4e5a420b5a2500186b241ed6b1a56f0c0a54654872092"
+    },
+    "paired_callback_overhead.py": {
+      "bytes": 5321,
+      "sha256": "24acd225fbfced08afbc58fb8a1bc66c74df360d9e7862306e65d31304a69bbe"
+    },
+    "run_paired_local.py": {
+      "bytes": 1622,
+      "sha256": "01c042457ca12170c6d2fef267ac382ad6d92fd9fa9d2502c17fb903a08acb85"
+    },
+    "run_paired_native.py": {
+      "bytes": 3478,
+      "sha256": "39c58aa72cbd813162a3b5a91a60afe4bb5afad7ae2e3c95d3fd3781a6e269ab"
+    },
+    "checks-20261019T151858571242Z.json": {
+      "bytes": 7218,
+      "sha256": "0b2e01b6146a13a0ac2806d92231df1d595b56109cbe756574a1eec04e32755b"
+    },
+    "paired-local-20261019T152000591130Z.json": {
+      "bytes": 92677,
+      "sha256": "7f973aafc90789b0f4207e30ccd30d3e98ebf69a076a22fae890c55002da7c49"
+    }
+  },
+  "checks": {
+    "focused": "10PASS0.670s actual17.2/no-network",
+    "source_selftest": "18/18PASSno-network/no-live-locks/temp-output",
+    "paired_local": "4/16/64/256KiB, two AB/BA pairs each,220496genuine messages exact in total; mean observed/baseCPU ratios1.0355/1.0196/1.0101/.9922. No significance/overhead waiver or live inference.",
+    "native_paired": "Prepared only; root review required before execution. Candidate/model literal bytes embedded in stdin, source11f/bundle00b checked read-only, no remote file source/copy/network."
+  },
+  "scope_clarifications": [
+    "Actual code uses receivedtops for the fixed13semantic Sink.top counters. It is distinct from network/WS frames and written/conflated rows.",
+    "Category errors count escaped delegate failures; diag_errors/valid describe observer integrity. An observer ordinary clock/update error cannot prevent or replace original callback/flush outcome.",
+    "Only the Binance live sink selects observation; plain Sink/WorkerSink/feed/DayFile/arithmetic/constants and all nonallowed source helpers are ASTidentical to11f.",
+    "Callbacks/flusher omit decode/feed handling/Sink serialization, TLSbeforecallback and diagnostic JSON/write costs. Both short measurements cannot rule out semantic-readyqueue starvation or other cost.",
+    "No production source, manifest, helper/start/restart, rate/filter/compression/queue/durability/reserve/threshold or partition changes have been staged/deployed."
+  ],
+  "remaining": [
+    "independent reviewer closure for candidate/tests",
+    "parent reviewed actualARM paired stdin run",
+    "after candidate review and parent staging: mandatory fullsource wrapper+dedicated observer tests, harness pins and observed Sink nativepaced validation",
+    "controlled newPID live diagnostic/fullledger without waiving any source11f or earlier REDreceipt"
+  ]
+}

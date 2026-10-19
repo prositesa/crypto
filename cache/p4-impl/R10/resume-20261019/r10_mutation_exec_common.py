@@ -4,15 +4,19 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
 import subprocess
+import tempfile
 
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 IDENT = re.compile(r"R10-[A-Z0-9-]+\Z")
 READY = "STATIC_READY_NOT_RUN"
 EQUIVALENT = "PROVEN_EQUIVALENT_VALID_SCHEMA"
+PRUNED = frozenset({".git", ".venv", ".cache", "_wf", ".pytest_cache", ".hypothesis",
+                    ".import_linter_cache", "__pycache__", ".mypy_cache", ".ruff_cache"})
 
 
 def sha(raw: bytes) -> str:
@@ -24,8 +28,20 @@ def json_bytes(value: object) -> bytes:
 
 
 def save(path: Path, value: object, *, exclusive: bool = False) -> None:
-    with path.open("xb" if exclusive else "wb") as stream:
-        stream.write(json_bytes(value))
+    if exclusive:
+        with path.open("xb") as stream:
+            stream.write(json_bytes(value))
+        return
+    descriptor, name = tempfile.mkstemp(prefix="." + path.name + ".", suffix=".tmp", dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(json_bytes(value))
+            stream.flush()
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 def inside(root: Path, relative: str) -> Path:
@@ -39,7 +55,7 @@ def inside(root: Path, relative: str) -> Path:
 
 
 def inventory(root: Path) -> dict[str, str]:
-    """Every tracked/nonignored pending canonical file; no cache/.git contents."""
+    """Git canonical files plus complete src/tests, excluding generated caches."""
     done = subprocess.run(
         ["git", "-c", "core.fsmonitor=false", "-c", f"safe.directory={root}",
          "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
@@ -47,9 +63,22 @@ def inventory(root: Path) -> dict[str, str]:
     )
     if done.returncode:
         raise ValueError("Cannot enumerate complete canonical Git inventory: " + done.stderr.decode("utf-8", "replace"))
-    names = sorted({name.decode("utf-8") for name in done.stdout.split(b"\0") if name})
+    names = {name.decode("utf-8") for name in done.stdout.split(b"\0") if name}
+    for folder in ("src", "tests"):
+        for current, directories, files in (root / folder).walk(top_down=True, follow_symlinks=False):
+            for name in directories:
+                path = current / name
+                if path.is_symlink() or path.is_junction():
+                    raise ValueError("Linked canonical src/tests directory: " + str(path))
+            directories[:] = sorted(set(directories) - PRUNED)
+            for name in files:
+                path = current / name
+                if path.is_symlink() or path.is_junction():
+                    raise ValueError("Linked canonical src/tests file: " + str(path))
+                if path.suffix not in {".pyc", ".pyo"}:
+                    names.add(path.relative_to(root).as_posix())
     result = {}
-    for name in names:
+    for name in sorted(names):
         if name.split("/", 1)[0] in {".git", ".cache", ".venv", "_wf"}:
             raise ValueError("Generated/ignored state unexpectedly tracked: " + name)
         path = inside(root, name)
@@ -61,6 +90,24 @@ def inventory(root: Path) -> dict[str, str]:
     if not result:
         raise ValueError("Empty canonical inventory is never a complete snapshot")
     return result
+
+
+def bytecode_files(root: Path) -> list[Path]:
+    """Only caller-owned private snapshot paths; never used against canonical."""
+    if root.resolve() != Path("/work"):
+        raise ValueError("Bytecode inspection/cleanup is restricted to private /work")
+    result = []
+    for current, directories, names in root.walk(top_down=True, follow_symlinks=False):
+        for name in directories:
+            if (current / name).is_symlink():
+                raise ValueError("Unexpected private directory link")
+        for name in names:
+            path = current / name
+            if path.suffix in {".pyc", ".pyo"}:
+                if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+                    raise ValueError("Unsafe private bytecode path")
+                result.append(path)
+    return sorted(result)
 
 
 def validate_catalogue(raw: bytes, digest: str, root: Path) -> dict:

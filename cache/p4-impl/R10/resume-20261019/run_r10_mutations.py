@@ -98,7 +98,7 @@ def prepare(args) -> int:
         "schema": "r10-mutation-execution-bundle-v1", "status": "PREPARED_NOT_EXECUTED",
         "catalogue_source_path": str(catalogue_path), "catalogue_sha256": args.catalogue_sha256,
         "canonical_root": str(ROOT), "canonical_sha256": before,
-        "canonical_inventory_definition": "Git tracked plus nonignored pending project files; ignored generated/cache and .git contents excluded; linked/nonregular/credential inputs refused",
+        "canonical_inventory_definition": "Git tracked plus nonignored pending project files UNION complete src/tests fixtures, including ignored fixture bytes; exact gate-generated cache/.git/bytecode exclusions; linked/nonregular/credential inputs refused",
         "image_id": args.image_id, "selected_ids": selected,
         "full_catalogue_selected": set(selected) == known,
         "harness_sha256": {name: sha(content) for name, content in scripts.items()},
@@ -179,13 +179,22 @@ def run(args) -> int:
         except BaseException as failure:
             after, unchanged = {}, False
             error = (error or "") + " canonical inventory: " + str(failure)
-        inner = json.loads((output / "results.json").read_bytes()) if (output / "results.json").is_file() else None
+        inner = None
+        inner_error = None
+        try:
+            candidate = json.loads((output / "results.json").read_bytes())
+            if not isinstance(candidate, dict):
+                raise ValueError("Inner output is not an object")
+            inner = candidate
+        except (OSError, ValueError) as failure:
+            inner_error = str(failure)
         receipt = {"schema": "r10-mutation-host-receipt-v1", "error": error,
                    "container_exit": None if result is None else result.exit_code,
                    "timed_out": None if result is None else result.timed_out,
                    "whole_canonical_sha256_before": before, "whole_canonical_sha256_after": after,
                    "canonical_unchanged": unchanged, "canonical_write_operations": 0,
-                   "inner_report_present": inner is not None, "mutation_acceptance_complete": False}
+                   "inner_report_present": inner is not None, "inner_report_error": inner_error,
+                   "mutation_acceptance_complete": False}
         save(output / "host-receipt.json", receipt, exclusive=True)
     print(json.dumps({"run": str(output), "container_exit": receipt["container_exit"],
                       "canonical_unchanged": unchanged, "inner_status": None if inner is None else inner["status"],

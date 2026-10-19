@@ -10,7 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, "/harness")
-from r10_mutation_exec_common import inside, module_name, save, sha
+from r10_mutation_exec_common import bytecode_files, inside, module_name, save, sha
 
 
 def main() -> int:
@@ -18,6 +18,8 @@ def main() -> int:
     if tree != Path("/work") or not proof.is_relative_to(Path("/evidence")):
         raise ValueError("Wrong private runtime paths")
     request = json.loads(request_path.read_bytes())
+    if bytecode_files(tree):
+        raise ValueError("Private bytecode exists before source-only imports")
     sys.path[:0] = [str(tree / "src"), str(tree)]
     os.chdir(tree)
     modules = {}
@@ -33,6 +35,7 @@ def main() -> int:
         "ignore_environment": sys.flags.ignore_environment, "utf8_mode": sys.flags.utf8_mode,
         "seed": os.environ.get("PYTHONHASHSEED"), "modules": modules,
         "configured": False, "finished": False,
+        "zero_private_bytecode_before_imports": True,
     }
     if (data["version"] != "3.14.8" or data["platform"] != "linux" or data["machine"] != "x86_64"
             or data["ignore_environment"] or data["utf8_mode"] != 1 or data["seed"] != "1"):
@@ -63,6 +66,9 @@ def main() -> int:
                 target = inside(tree, path)
                 if Path(module.__file__).resolve() != target.resolve() or sha(target.read_bytes()) != expected:
                     raise ValueError("Private module identity changed during pytest")
+            if bytecode_files(tree):
+                raise ValueError("A child created unexpected private bytecode")
+            data["zero_private_bytecode_after_tests"] = True
             data.update(finished=True, pytest_exit=int(exitstatus))
             save(proof, data)
 

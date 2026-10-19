@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import signal
 import subprocess
 import sys
 import time
@@ -15,7 +16,7 @@ import traceback
 
 sys.path.insert(0, "/harness")
 from r10_mutation_exec_common import (
-    EQUIVALENT, inside, inventory, json_bytes, mutated_bytes, save, sha, validate_catalogue,
+    EQUIVALENT, PRUNED, bytecode_files, inside, inventory, json_bytes, mutated_bytes, save, sha, validate_catalogue,
 )
 
 SOURCE, WORK, HARNESS, EVIDENCE = map(Path, ("/src", "/work", "/harness", "/evidence"))
@@ -71,6 +72,8 @@ def main() -> int:
     if inventory(SOURCE) != before or any(sha(inside(WORK, path).read_bytes()) != digest for path, digest in before.items()):
         raise ValueError("Private snapshot does not match complete immutable inventory")
     gate = load("r10_pinned_linux_gate", WORK / "scripts/linux_gate.py")
+    if gate.PRUNED_DIRECTORIES != PRUNED:
+        raise ValueError("Source inventory pruning differs from pinned gate policy")
     classifier = load("r10_pinned_r9_classifier", HARNESS / "r9_classifier.py")
 
     def private_inventory() -> dict[str, str]:
@@ -104,14 +107,21 @@ def main() -> int:
 
     def command(label: str, argv: list[str], timeout: int) -> dict:
         started = time.monotonic()
+        process = subprocess.Popen(argv, cwd=WORK, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   text=True, encoding="utf-8", errors="replace", start_new_session=True)
         try:
-            done = subprocess.run(argv, cwd=WORK, env=env, capture_output=True, text=True,
-                                  encoding="utf-8", errors="replace", timeout=timeout, check=False)
-            result = {"exit": done.returncode, "stdout": done.stdout, "stderr": done.stderr}
-        except subprocess.TimeoutExpired as error:
-            def text(value):
-                return value.decode("utf-8", "replace") if isinstance(value, bytes) else value or ""
-            result = {"exit": "timeout", "stdout": text(error.stdout), "stderr": text(error.stderr)}
+            stdout, stderr = process.communicate(timeout=timeout)
+            result = {"exit": process.returncode, "stdout": stdout, "stderr": stderr}
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            # Drain/wait for the killed session before restoring source or
+            # starting another case. The outer container timeout remains a bound.
+            stdout, stderr = process.communicate()
+            result = {"exit": "timeout", "stdout": stdout, "stderr": stderr,
+                      "process_group_killed_and_drained": True}
         result.update(command=argv, seconds=round(time.monotonic() - started, 6))
         log = EVIDENCE / (label + ".log")
         with log.open("x", encoding="utf-8") as stream:
@@ -123,8 +133,15 @@ def main() -> int:
     base_modules = {path: before[path] for path in module_paths}
 
     def pytest(label: str, targets: list[str], module_hashes: dict[str, str]) -> dict:
+        removed = bytecode_files(WORK)
+        for path in removed:
+            path.unlink()
+        if bytecode_files(WORK):
+            raise ValueError("Private bytecode cleanup incomplete")
         proof, junit, request = (EVIDENCE / f"{label}.{suffix}" for suffix in ("imports.json", "xml", "request.json"))
-        save(request, {"module_sha256": module_hashes, "targets": targets}, exclusive=True)
+        save(request, {"module_sha256": module_hashes, "targets": targets,
+                       "private_bytecode_removed": [path.relative_to(WORK).as_posix() for path in removed],
+                       "zero_private_bytecode_before_child": True}, exclusive=True)
         argv = [PYTHON, "/harness/r10_mutation_pytest.py", str(WORK), str(proof), str(request),
                 "-q", "--tb=short", "-p", "no:cacheprovider", "--continue-on-collection-errors",
                 "-o", "verbosity_assertions=2", "--basetemp=/scratch/basetemp",
@@ -139,6 +156,7 @@ def main() -> int:
             result["runtime_proof_valid"] = (
                 identity["configured"] and identity["finished"]
                 and identity["pytest_exit"] == result["exit"] and identity["modules"] == expected
+                and identity["zero_private_bytecode_before_imports"] and identity["zero_private_bytecode_after_tests"]
                 and identity["collected_nodeids"] and len(identity["collected_nodeids"]) == result["tests"]
             )
             result["collection_inventory_sha256"] = sha(json_bytes(sorted(identity["collected_nodeids"])))

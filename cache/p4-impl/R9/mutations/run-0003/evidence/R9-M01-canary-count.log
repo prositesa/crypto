@@ -1,0 +1,20 @@
+.................F....................................F................. [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+____ test_headroom_discrete_counts_canary_and_fast_budget_are_independent _____
+tests\unit\risk\test_ceilings.py:399: in test_headroom_discrete_counts_canary_and_fast_budget_are_independent
+    assert not fence_headroom(replace(case, canary_active=True, canary_open_count=2)).allowed
+E   AssertionError: assert not True
+E    +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=0).allowed
+E    +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=0) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=2, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+E    +      where FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=2, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')) = replace(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')), canary_active=True, canary_open_count=2)
+____ test_guard_position_and_canary_counts_allow_the_last_slot_only[True] _____
+tests\unit\risk\test_engine_mutation_guards.py:176: in test_guard_position_and_canary_counts_allow_the_last_slot_only
+    assert not fence_headroom(full).allowed
+E   AssertionError: assert not True
+E    +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=0).allowed
+E    +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=0) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.291052'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=...e, canary_open_count=1, canary_max_positions=1, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_ceilings.py::test_headroom_discrete_counts_canary_and_fast_budget_are_independent
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_position_and_canary_counts_allow_the_last_slot_only[True]
+2 failed, 71 passed in 1.25s

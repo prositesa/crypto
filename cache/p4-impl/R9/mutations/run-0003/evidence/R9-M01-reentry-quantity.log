@@ -1,0 +1,22 @@
+......................F.................F..                              [100%]
+================================== FAILURES ===================================
+_ test_reentry_caps_are_independent_and_the_window_end_is_excluded[one-nanosecond-inside-quantity] _
+tests\unit\risk\test_engine_budget_controls.py:259: in test_reentry_caps_are_independent_and_the_window_end_is_excluded
+    _assert_quantity(
+tests\unit\risk\test_engine_budget_controls.py:80: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity0-expected0-RISK.INV_LOSS_CHASING] _
+tests\unit\risk\test_engine_budget_controls.py:357: in test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped
+    _assert_quantity(
+tests\unit\risk\test_engine_budget_controls.py:80: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_reentry_caps_are_independent_and_the_window_end_is_excluded[one-nanosecond-inside-quantity]
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity0-expected0-RISK.INV_LOSS_CHASING]
+2 failed, 41 passed in 1.14s

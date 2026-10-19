@@ -1,0 +1,13 @@
+......F................................................................. [ 59%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+_ test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[100-101-RISK.STOP_WRONG_SIDE] _
+tests\unit\risk\test_engine_boundaries.py:134: in test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry
+    assert answer.verdict.reason_codes == (code,)
+E   AssertionError: assert (<RiskCode.ST..._TOO_TIGHT'>,) == (<RiskCode.ST...WRONG_SIDE'>,)
+E     
+E     At index 0 diff: <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'> != <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[100-101-RISK.STOP_WRONG_SIDE]
+1 failed, 120 passed in 2.68s

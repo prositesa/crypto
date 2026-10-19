@@ -1,0 +1,28 @@
+................F............................F....F..................... [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+____ test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w _____
+tests\unit\risk\test_ceilings.py:391: in test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w
+    assert not fence_headroom(replace(case, total_usd=D("2.9"))).allowed
+E   AssertionError: assert not True
+E    +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=2).allowed
+E    +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('8.80000000'), fast_headroom_usd=Decimal('8.80000000'), positions_remaining=9, canary_positions_remaining=2) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+E    +      where FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')) = replace(FenceHeadroomCase(loss_usd=Decimal('2'), next_funding_usd=Decimal('1'), daily_usd=Decimal('10'), drawdown_usd=Decimal(...e, canary_open_count=0, canary_max_positions=2, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')), total_usd=Decimal('2.9'))
+E    +        where Decimal('2.9') = D('2.9')
+_ test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-total] _
+tests\unit\risk\test_engine_mutation_guards.py:119: in test_each_guard_headroom_isolated_at_its_exact_cash_boundary
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='abe9feebcc7f8a061299f5a0939924d937548b8ad03003988743066f350ab975'), approval=None, protection_approval=None).approval
+___ test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[total] ___
+tests\unit\risk\test_engine_mutation_guards.py:162: in test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality
+    assert not fence_headroom(next_step).allowed
+E   AssertionError: assert not True
+E    +  where True = FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10).allowed
+E    +    where FenceHeadroomResult(allowed=True, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=10) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.2923694'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd..., canary_open_count=0, canary_max_positions=10, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_ceilings.py::test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-total]
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_kernel_keeps_each_distinct_monetary_limit_at_equality[total]
+3 failed, 70 passed in 1.15s

@@ -1,0 +1,20 @@
+..................................FF.......                              [100%]
+================================== FAILURES ===================================
+_ test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-hard] _
+tests\unit\risk\test_engine_budget_controls.py:329: in test_state_loss_limit_rejects_at_equality_with_the_specific_reason
+    assert answer.verdict.reason_codes == (code,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.LI...DAILY_LOSS'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>
+E     Use -v to get more diff
+_ test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-working] _
+tests\unit\risk\test_engine_budget_controls.py:329: in test_state_loss_limit_rejects_at_equality_with_the_specific_reason
+    assert answer.verdict.reason_codes == (code,)
+E   AssertionError: assert (<RiskCode.CA...LC_FAILURE'>,) == (<RiskCode.LI...DAILY_LOSS'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-hard]
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-working]
+2 failed, 41 passed in 1.21s

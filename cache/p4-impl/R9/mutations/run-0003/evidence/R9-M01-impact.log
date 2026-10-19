@@ -1,0 +1,13 @@
+.................F......                                                 [100%]
+================================== FAILURES ===================================
+__________ test_fresh_measured_impact_can_only_lower_the_order_size ___________
+tests\unit\risk\test_engine_execution_caps.py:354: in test_fresh_measured_impact_can_only_lower_the_order_size
+    _assert_quantity(
+tests\unit\risk\test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size
+1 failed, 23 passed in 0.95s

@@ -1,0 +1,40 @@
+....F..F.................................FF                              [100%]
+================================== FAILURES ===================================
+_ test_each_current_budget_binds_below_the_other_independent_caps[notional1-working] _
+tests\unit\risk\test_engine_budget_controls.py:123: in test_each_current_budget_binds_below_the_other_independent_caps
+    _assert_quantity(case, D("1.5"), clipped=notional > 150, binding=RiskCode.LIMIT_RISK_PER_TRADE)
+tests\unit\risk\test_engine_budget_controls.py:80: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_each_current_budget_binds_below_the_other_independent_caps[notional2-working] _
+tests\unit\risk\test_engine_budget_controls.py:123: in test_each_current_budget_binds_below_the_other_independent_caps
+    _assert_quantity(case, D("1.5"), clipped=notional > 150, binding=RiskCode.LIMIT_RISK_PER_TRADE)
+tests\unit\risk\test_engine_budget_controls.py:80: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+_ test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity1-expected1-RISK.LIMIT_RISK_PER_TRADE] _
+tests\unit\risk\test_engine_budget_controls.py:357: in test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped
+    _assert_quantity(
+tests\unit\risk\test_engine_budget_controls.py:88: in _assert_quantity
+    assert answer.verdict.binding_constraint is binding
+E   AssertionError: assert <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> is <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>
+E    +  where <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041').binding_constraint
+E    +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...ENUE: 'VENUE'>, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041') = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='30266d93e82dca9390b4f20a0bdd5533c9bb03b9c82c6459b7e49fafa324b66d'), protection_approval=None).verdict
+_ test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity2-expected2-RISK.LIMIT_RISK_PER_TRADE] _
+tests\unit\risk\test_engine_budget_controls.py:357: in test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped
+    _assert_quantity(
+tests\unit\risk\test_engine_budget_controls.py:80: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...licy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional1-working]
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional2-working]
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity1-expected1-RISK.LIMIT_RISK_PER_TRADE]
+FAILED tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity2-expected2-RISK.LIMIT_RISK_PER_TRADE]
+4 failed, 39 passed in 1.18s

@@ -1,0 +1,1805 @@
+"""Pure replayable risk decisions (P4 R9, amendments 8 and 9).
+
+All clocks, closed bars, working limits and guard snapshots are supplied by the caller.
+Reductions deliberately precede every statistical, market and guard dependency. Application
+reservation/audit/state persistence belongs to R11; this module never performs I/O.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from decimal import Context, Decimal
+from fractions import Fraction
+from hashlib import sha256
+from math import lcm
+from types import MappingProxyType
+
+from trader_domain.candles import Candle, Timeframe
+from trader_domain.exchange_models import MarginType, PositionDirection
+from trader_domain.exchange_models import Side as OrderSide
+from trader_domain.guard_wire import CeilingKey, CeilingView, GuardFacts, encode
+from trader_domain.risk_book import (
+    BookError,
+    BookTerms,
+    CapHeadroom,
+    ExposureKind,
+    RiskScope,
+    base_equity,
+    book_exposures,
+    book_metrics,
+    cap_candidate,
+    cap_headroom,
+    equity_for_sizing,
+)
+from trader_domain.risk_ceilings import (
+    FenceFormCase,
+    FenceFundingCase,
+    FenceGapCase,
+    FenceHeadroomCase,
+    FenceLeg,
+    FenceLeverageCase,
+    FenceRiskCase,
+    fence_form,
+    fence_funding,
+    fence_gap,
+    fence_headroom,
+    fence_leverage,
+    fence_risk,
+)
+from trader_domain.risk_codes import RiskCode, catalogue_order
+from trader_domain.risk_inputs import (
+    FundingSample,
+    GuardLeverageBound,
+    HeldPosition,
+    RiskInputs,
+    best_bracket_table,
+    venue_binding_code,
+)
+from trader_domain.risk_intent import (
+    IntentAction,
+    IntentEffect,
+    IntentOrigin,
+    LiveStage,
+    OrderKind,
+    RiskBook,
+    SizingBasis,
+    TimeInForce,
+    TradeIntent,
+    WorkingType,
+    authority_ref_valid,
+)
+from trader_domain.risk_limits import RiskLimitSet, RiskMethod
+from trader_domain.risk_money import (
+    MONEY_QUANTUM,
+    CostTerms,
+    LiquidationEstimate,
+    LiquidationStatus,
+    TickRounding,
+    bracket_for,
+    combined_entry,
+    floor_to_step,
+    liquidation_price,
+    loss_per_unit,
+    price_on_tick,
+    stop_toward_entry,
+)
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import content_hash
+from trader_domain.risk_sizing import (
+    add_on_loss_side,
+    day_multiplier,
+    drawdown_multiplier,
+    effective_risk_fraction,
+    kelly_fraction_for,
+    kelly_start,
+    kelly_terms,
+    liquidation_requirement,
+    notional_to_risk_fraction,
+    reentry_clip,
+    round_trip_cost_fraction,
+    session_multiplier,
+    stop_distance_fraction,
+    stop_sanity,
+    streak_multiplier,
+    vol_multiplier,
+)
+from trader_domain.risk_state import RiskState, StateStatus, TripKind
+from trader_domain.risk_stats import (
+    RATIO_QUANTUM,
+    AtrEstimate,
+    BarClock,
+    CoinSeries,
+    CvarCandidate,
+    CvarModel,
+    StatsError,
+    VolEstimate,
+    VolQuality,
+    correlation_matrix,
+    clusters,
+    fhs_scenarios,
+    max_add_under_cvar,
+    stress_move,
+    vol_estimate,
+    wilder_atr,
+)
+from trader_domain.risk_verdict import (
+    ApprovalProvenance,
+    ApprovedOrderIntent,
+    ApprovedProtectionIntent,
+    LimitUse,
+    RiskVerdict,
+    SettingPrecondition,
+    StopPlan,
+    TakeProfitPlan,
+    VerdictDecision,
+)
+from trader_domain.venue_liquidation import VenueMarginTerms
+from trader_domain.venues import InstrumentKey, venue_of
+
+_CTX = Context(prec=400)
+_ZERO = Decimal(0)
+_ONE = Decimal(1)
+_BPS = Decimal(10000)
+
+
+def _down(value: Fraction, quantum: Decimal = MONEY_QUANTUM) -> Decimal:
+    count = (value / Fraction(quantum)).__floor__()
+    return _CTX.multiply(Decimal(count), quantum)
+
+
+def _up(value: Fraction, quantum: Decimal = MONEY_QUANTUM) -> Decimal:
+    count = (value / Fraction(quantum)).__ceil__()
+    return _CTX.multiply(Decimal(count), quantum)
+
+
+def _sign(side: PositionDirection) -> int:
+    return 1 if side is PositionDirection.LONG else -1
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class InstrumentDerived:
+    """Quantised statistics of one explicitly named instrument."""
+
+    key: InstrumentKey
+    volatility: VolEstimate
+    atr: AtrEstimate
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DerivedInputs:
+    instruments: tuple[InstrumentDerived, ...]
+    cvar_model: CvarModel
+    scenario_set_hash: str
+    stress_moves: Mapping[tuple[str, PositionDirection], Decimal] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if len({item.key for item in self.instruments}) != len(self.instruments):
+            raise ValueError("derived statistics repeat an instrument")
+        if self.scenario_set_hash != self.cvar_model.scenarios.scenario_set_hash:
+            raise ValueError("derived scenario hash does not match")
+        object.__setattr__(self, "stress_moves", MappingProxyType(dict(self.stress_moves)))
+
+    def instrument(self, key: InstrumentKey) -> InstrumentDerived | None:
+        return next((item for item in self.instruments if item.key == key), None)
+
+    @property
+    def derived_hash(self) -> str:
+        return content_hash(
+            {
+                "scenario_set_hash": self.scenario_set_hash,
+                "method": self.cvar_model.method.model_dump(exclude={"ewma_lambda"}),
+                "matrix_coins": self.cvar_model.matrix.coins,
+                "matrix_groups": dict(sorted(self.cvar_model.matrix.groups.items())),
+                "matrix_values": [
+                    [a, b, value] for (a, b), value in sorted(self.cvar_model.matrix.values.items())
+                ],
+                "stress_moves": [
+                    [coin, side.value, value]
+                    for (coin, side), value in sorted(self.stress_moves.items())
+                ],
+                "instruments": [
+                    {
+                        "venue": row.key.segment.value,
+                        "symbol": row.key.symbol,
+                        "vol_quality": row.volatility.quality.value,
+                        "sigma_now": row.volatility.sigma_now,
+                        "sigma_ref": row.volatility.sigma_ref,
+                        "sigma_1h": row.volatility.sigma_1h,
+                        "sigma_1d": row.volatility.sigma_1d,
+                        "sigma_floor": row.volatility.sigma_floor,
+                        "atr_quality": row.atr.quality.value,
+                        "atr": row.atr.atr,
+                    }
+                    for row in sorted(self.instruments, key=lambda item: item.key)
+                ],
+            }
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class EvaluationPolicy:
+    """Explicit composition-root facts; no guessed value can turn an unknown into PASS.
+
+    Non-live callers supply a virtual-account guard snapshot from paper_guard_facts, never
+    a live snapshot. gate_codes is R9's explicit R10 seam: empty means gates were checked open.
+    """
+
+    method: RiskMethod
+    book_terms: BookTerms
+    intent_ttl_ns: int
+    verdict_max_age_ns: int
+    max_guard_age_ns: int
+    authority_margin_ns: int
+    stop_slippage_bps: Decimal
+    entry_slippage_bps: Decimal
+    funding_intervals: int
+    funding: tuple[FundingSample, ...]
+    live_stage: LiveStage
+    reference_equity: Decimal | None
+    gate_codes: tuple[RiskCode, ...]
+    downward_multipliers: tuple[Decimal, ...]
+    ceiling: CeilingView | None
+    guard: GuardFacts | None
+    guard_leverage: GuardLeverageBound | None
+    fence_margin: Decimal
+    fast: bool
+    dry_run: bool
+    reservation_id: str | None
+    venue_terms: VenueMarginTerms | None
+    engine_version: str
+    swing_price: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "intent_ttl_ns",
+            "verdict_max_age_ns",
+            "max_guard_age_ns",
+            "authority_margin_ns",
+            "funding_intervals",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                raise ValueError(f"{name} must be a nonnegative integer")
+        for ratio in (
+            self.stop_slippage_bps,
+            self.entry_slippage_bps,
+            self.fence_margin,
+            *self.downward_multipliers,
+        ):
+            if not _finite_ratio(ratio):
+                raise ValueError("policy ratios must be finite nonnegative Decimals")
+        if self.fence_margin >= 1 or any(value > 1 for value in self.downward_multipliers):
+            raise ValueError("fence margin is below one and brakes never exceed one")
+        if len({item.key for item in self.funding}) != len(self.funding):
+            raise ValueError("funding samples repeat an instrument")
+        if self.swing_price is not None and (
+            not self.swing_price.is_finite() or self.swing_price <= 0
+        ):
+            raise ValueError("a supplied closed-bar swing is a positive finite price")
+
+
+def derive_inputs(
+    series: tuple[CoinSeries, ...],
+    *,
+    decision_bars: Mapping[InstrumentKey, tuple[Candle, ...]],
+    timeframe: Timeframe,
+    clock: BarClock,
+    method: RiskMethod,
+) -> DerivedInputs:
+    """Stage A: only closed caller-owned bars enter the proven quantised statistics kernels."""
+    rows = tuple(
+        InstrumentDerived(
+            key=item.key,
+            volatility=vol_estimate(item, clock=clock, method=method),
+            atr=wilder_atr(decision_bars.get(item.key, ()), timeframe=timeframe, clock=clock),
+        )
+        for item in sorted(series, key=lambda item: item.key)
+    )
+    matrix = correlation_matrix(series, clock=clock, method=method)
+    sigmas = {
+        item.coin: row.volatility.sigma_now
+        for item, row in zip(sorted(series, key=lambda item: item.key), rows, strict=True)
+        if row.volatility.sigma_now is not None
+    }
+    scenarios = fhs_scenarios(series, sigmas, clock=clock, method=method)
+    moves = {
+        (item.coin, side): stress_move(item, side, clock=clock, method=method)
+        for item in series
+        for side in (PositionDirection.LONG, PositionDirection.SHORT)
+    }
+    return DerivedInputs(
+        instruments=rows,
+        cvar_model=CvarModel(scenarios=scenarios, matrix=matrix, method=method),
+        scenario_set_hash=scenarios.scenario_set_hash,
+        stress_moves=moves,
+    )
+
+
+def _held(intent: TradeIntent, inputs: RiskInputs) -> HeldPosition | None:
+    account = inputs.account(venue_of(intent.venue))
+    if account is None:
+        return None
+    return next(
+        (
+            position
+            for position in account.positions
+            if position.key == intent.instrument_key and position.trade_ref == intent.trade_ref
+        ),
+        None,
+    )
+
+
+def classify_effect(intent: TradeIntent, inputs: RiskInputs) -> IntentEffect:
+    """Classify protective changes from held protection alone, without market reads."""
+    if intent.action in {IntentAction.REDUCE, IntentAction.CLOSE, IntentAction.CANCEL_ENTRY}:
+        return IntentEffect.RISK_REDUCING
+    if intent.action is IntentAction.MOVE_PROTECTION:
+        held = _held(intent, inputs)
+        stop = intent.protection.stop if intent.protection is not None else None
+        if held is not None and held.stop_price is not None and stop is not None:
+            if (
+                _sign(held.direction) * (Fraction(stop.trigger_price) - Fraction(held.stop_price))
+                >= 0
+            ):
+                return IntentEffect.RISK_REDUCING
+    return IntentEffect.RISK_INCREASING
+
+
+def reduce_only_valid(intent: TradeIntent, inputs: RiskInputs) -> bool:
+    """A cancellation identifies a working entry; closes/reductions can never open or flip."""
+    if intent.action is IntentAction.CANCEL_ENTRY:
+        account = inputs.account(venue_of(intent.venue))
+        return account is not None and any(
+            entry.key == intent.instrument_key and entry.client_order_id == intent.target_ref
+            for entry in account.working_entries
+        )
+    held = _held(intent, inputs)
+    if held is None:
+        return False
+    if intent.action is IntentAction.CLOSE:
+        return held.quantity > 0
+    if intent.action is IntentAction.REDUCE:
+        return intent.reduce_fraction is not None and 0 < intent.reduce_fraction < 1
+    return (
+        intent.action is IntentAction.MOVE_PROTECTION
+        and classify_effect(intent, inputs) is IntentEffect.RISK_REDUCING
+    )
+
+
+def _verdict(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    *,
+    effect: IntentEffect,
+    codes: tuple[RiskCode, ...],
+    policy: EvaluationPolicy | None,
+    derived: DerivedInputs | None = None,
+    **sized: object,
+) -> RiskVerdict:
+    fields: dict[str, object] = {
+        "intent_id": intent.intent_id,
+        "book": intent.book,
+        "venue": intent.venue,
+        "effect": effect,
+        "decision": VerdictDecision.REJECTED if codes else VerdictDecision.APPROVED,
+        "reason_codes": catalogue_order(codes),
+        "binding_constraint": None,
+        "approved_quantity": None,
+        "approved_notional_usd": None,
+        "approved_notional_fraction": None,
+        "effective_leverage": None,
+        "margin_type": None,
+        "margin_asset": None,
+        "max_loss_fraction": None,
+        "worst_case_loss_r": None,
+        "risk_reward_net": None,
+        "liq_price_estimate": None,
+        "liq_distance_fraction": None,
+        "liq_required_fraction": None,
+        "cvar_contribution_fraction": None,
+        "utilization": (),
+        "limit_set_hash": None if limits is None else limits.content_hash,
+        "limit_set_status": None if limits is None else limits.status,
+        "valid_until_utc_ns": None,
+        "inputs_hash": content_hash(inputs)
+        if effect is IntentEffect.RISK_INCREASING
+        else content_hash(
+            {
+                "intent": intent,
+                "position": _held(intent, inputs),
+                "working_entries": []
+                if intent.action is not IntentAction.CANCEL_ENTRY
+                else [
+                    row
+                    for account in inputs.accounts
+                    for row in account.working_entries
+                    if row.key == intent.instrument_key and row.client_order_id == intent.target_ref
+                ],
+            }
+        ),
+        "derived_hash": None if derived is None else derived.derived_hash,
+        "engine_version": "p4-r9" if policy is None else policy.engine_version,
+        "dry_run": False if policy is None else policy.dry_run,
+        "reservation_id": None,
+    }
+    fields.update(sized)
+    return RiskVerdict.model_validate(fields)
+
+
+def evaluate(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+    *,
+    prior: GateAnswer | None = None,
+) -> GateAnswer:
+    """Stage B; every entry exception fails closed while reductions need no entry facts."""
+    effect = classify_effect(intent, inputs)
+    if effect is IntentEffect.RISK_REDUCING:
+        codes = () if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,)
+        return GateAnswer(
+            verdict=_verdict(intent, inputs, limits, effect=effect, codes=codes, policy=policy),
+            approval=None,
+        )
+    if prior is not None and prior.verdict.intent_id == intent.intent_id:
+        # A duplicate must be the same snapshot and still valid. Dispatch rechecks are
+        # never bypassed by an id whose identity deliberately excludes price and size.
+        if (
+            state is not None
+            and derived is not None
+            and policy is not None
+            and not state.blocks(effect)
+            and prior.verdict.inputs_hash == content_hash(inputs)
+            and limits is not None
+            and prior.verdict.limit_set_hash == limits.content_hash
+            and prior.verdict.valid_until_utc_ns is not None
+            and inputs.now_utc_ns < prior.verdict.valid_until_utc_ns
+        ):
+            from trader_domain.risk_verify import verify_approval  # noqa: PLC0415
+
+            if verify_approval(intent, inputs, limits, state, derived, policy, prior):
+                return prior
+    try:
+        limits = _present(limits)
+        state = _present(state)
+        derived = _present(derived)
+        policy = _present(policy)
+        return _entry(intent, inputs, limits, state, derived, policy)
+    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
+        return GateAnswer(
+            verdict=_verdict(
+                intent, inputs, limits, effect=effect, codes=(RiskCode.CALC_FAILURE,), policy=policy
+            ),
+            approval=None,
+        )
+
+
+def decide(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet | None,
+    state: RiskState | None,
+    derived: DerivedInputs | None,
+    policy: EvaluationPolicy | None,
+    *,
+    prior: GateAnswer | None = None,
+) -> GateAnswer:
+    return evaluate(intent, inputs, limits, state, derived, policy, prior=prior)
+
+
+class _RefusedError(ValueError):
+    def __init__(self, code: RiskCode) -> None:
+        self.code = code
+        super().__init__(code.value)
+
+
+def _require(condition: object, code: RiskCode = RiskCode.CALC_FAILURE) -> None:
+    if not condition:
+        raise _RefusedError(code)
+
+
+def _present[T](value: T | None) -> T:
+    if value is None:
+        raise _RefusedError(RiskCode.CALC_FAILURE)
+    return value
+
+
+def _finite_ratio(value: object) -> bool:
+    return isinstance(value, Decimal) and value.is_finite() and value >= 0
+
+
+def _ratio(value: Fraction, *, up: bool = False) -> Decimal:
+    return _up(value, RATIO_QUANTUM) if up else _down(value, RATIO_QUANTUM)
+
+
+def _joint_step(first: Decimal, second: Decimal) -> Decimal:
+    a, b = Fraction(first), Fraction(second)
+    common = lcm(a.denominator, b.denominator)
+    return _CTX.divide(
+        Decimal(
+            lcm(a.numerator * (common // a.denominator), b.numerator * (common // b.denominator))
+        ),
+        Decimal(common),
+    )
+
+
+def _early_codes(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet,
+    state: RiskState,
+    policy: EvaluationPolicy,
+) -> tuple[RiskCode, ...]:
+    """Collect the technical, state and explicit gate refusals before sizing anything."""
+    codes = list(policy.gate_codes)
+    if intent.book is not inputs.book or intent.book is not state.book:
+        codes.append(RiskCode.CALC_FAILURE)
+    if intent.protection is None or intent.protection.stop is None:
+        codes.append(RiskCode.NO_STOP)
+    if not 0 <= inputs.now_utc_ns - intent.created_utc_ns <= policy.intent_ttl_ns:
+        codes.append(RiskCode.STALE_INTENT)
+    binding = venue_binding_code(intent, inputs)
+    if binding is not None:
+        codes.append(binding)
+    if state.status is StateStatus.UNRESTORED:
+        codes.append(RiskCode.STATE_NOT_RESTORED)
+    if state.trips:
+        codes.append(RiskCode.KILL_SWITCH_ACTIVE)
+        mapping = {
+            TripKind.DAILY_LOSS: RiskCode.LIMIT_DAILY_LOSS,
+            TripKind.DRAWDOWN: RiskCode.LIMIT_DRAWDOWN,
+            TripKind.LOSS_VELOCITY: RiskCode.LIMIT_LOSS_VELOCITY,
+            TripKind.CONSECUTIVE_LOSSES: RiskCode.LIMIT_CONSECUTIVE_LOSSES,
+        }
+        codes.extend(mapping[trip.kind] for trip in state.trips if trip.kind in mapping)
+    if state.day.latched or state.day.loss(state.ledger.nav) >= Fraction(
+        min(limits.daily_loss_fraction, state.working.daily_loss)
+    ):
+        codes.append(RiskCode.LIMIT_DAILY_LOSS)
+    if state.ledger.drawdown >= Fraction(min(limits.max_drawdown_fraction, state.working.drawdown)):
+        codes.append(RiskCode.LIMIT_DRAWDOWN)
+    if intent.book is RiskBook.LIVE:
+        operating = inputs.operating_of(venue_of(intent.venue))
+        consent = inputs.live_authorization
+        venue_consent = inputs.venue_authorization(venue_of(intent.venue))
+        if (
+            operating is None
+            or operating.live_lock_passed is not True
+            or consent is None
+            or venue_consent is None
+            or not venue_consent.bound_to(consent)
+            or policy.ceiling is None
+            or consent.limit_set_hash != policy.ceiling.sha256
+        ):
+            codes.append(RiskCode.LIVE_NOT_AUTHORIZED)
+    account = inputs.account(venue_of(intent.venue))
+    if account is None:
+        codes.append(RiskCode.CALC_FAILURE)
+    else:
+        held = _held(intent, inputs)
+        if intent.action in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
+            if (
+                any(row.key == intent.instrument_key for row in account.positions)
+                or any(row.key == intent.instrument_key for row in account.working_entries)
+                or any(row.key == intent.instrument_key for row in inputs.reservations)
+            ):
+                codes.append(RiskCode.POSITION_CONFLICT)
+        elif (
+            intent.action in {IntentAction.ADD, IntentAction.MOVE_PROTECTION} and held is None
+        ) or (
+            intent.action is IntentAction.REPLACE_ENTRY
+            and not any(
+                row.key == intent.instrument_key and row.client_order_id == intent.target_ref
+                for row in account.working_entries
+            )
+        ):
+            codes.append(RiskCode.POSITION_CONFLICT)
+    spec, market = inputs.instrument(intent.instrument_key), inputs.market(intent.instrument_key)
+    if spec is None or market is None or market.mark is None:
+        codes.append(RiskCode.CALC_FAILURE)
+    else:
+        if spec.family not in limits.allowed_families:
+            codes.append(RiskCode.FAMILY_NOT_ALLOWED)
+        held = _held(intent, inputs)
+        direction = intent.entry_direction or (held.direction if held is not None else None)
+        if direction is None and account is not None:
+            working = next(
+                (
+                    row
+                    for row in account.working_entries
+                    if row.client_order_id == intent.target_ref
+                ),
+                None,
+            )
+            direction = None if working is None else working.direction
+        if (
+            direction is not None
+            and intent.protection is not None
+            and intent.protection.stop is not None
+        ):
+            sign = _sign(direction)
+            stop, mark = (
+                Fraction(intent.protection.stop.trigger_price),
+                Fraction(market.mark.mark_price),
+            )
+            price = Fraction(intent.entry_price) if intent.entry_price is not None else mark
+            if sign * (price - stop) <= 0:
+                codes.append(RiskCode.STOP_WRONG_SIDE)
+            if sign * (mark - stop) <= 0:
+                codes.append(RiskCode.STOP_ALREADY_CROSSED)
+            if any(
+                sign * (Fraction(level.trigger_price) - price) <= 0
+                for level in intent.protection.take_profits
+            ):
+                codes.append(RiskCode.TAKE_PROFIT_WRONG_SIDE)
+            if (
+                intent.entry_price is not None
+                and spec.percent_price_up is not None
+                and spec.percent_price_down is not None
+                and not mark * Fraction(spec.percent_price_down)
+                <= price
+                <= mark * Fraction(spec.percent_price_up)
+            ):
+                codes.append(RiskCode.PRICE_OUT_OF_BAND)
+            if (
+                intent.action is IntentAction.ADD
+                and held is not None
+                and add_on_loss_side(
+                    side=direction,
+                    mark_price=market.mark.mark_price,
+                    legs=((held.quantity, held.entry_price), (spec.step, _down(price))),
+                    contract_size=spec.contract_size,
+                )
+            ):
+                codes.append(RiskCode.INV_NO_MARTINGALE)
+    return catalogue_order(set(codes))
+
+
+@dataclass(frozen=True, slots=True)
+class _Sized:
+    quantity: Decimal
+    leverage: int
+    liquidation: LiquidationEstimate
+    distance: Decimal | None
+    requirement: Decimal
+    caps: tuple[CapHeadroom, ...]
+    binding: RiskCode | None
+
+
+class _EntryCase:
+    """One caller-owned snapshot and the deterministic inner size/leverage search."""
+
+    def __init__(
+        self,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        state: RiskState,
+        derived: DerivedInputs,
+        policy: EvaluationPolicy,
+    ) -> None:
+        self.intent, self.inputs, self.limits = intent, inputs, limits
+        self.state, self.derived, self.policy = state, derived, policy
+        self.management = intent.action is IntentAction.MOVE_PROTECTION
+        spec = inputs.instrument(intent.instrument_key)
+        market = inputs.market(intent.instrument_key)
+        fees = inputs.fee_rates(intent.instrument_key)
+        _require(spec is not None and market is not None and fees is not None)
+        if not (spec is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (market is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (fees is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        _require(
+            market.mark is not None
+            and intent.protection is not None
+            and intent.protection.stop is not None
+        )
+        if not (market.mark is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (intent.protection is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (intent.protection.stop is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        self.spec, self.market, self.fees = spec, market, fees
+        self.account = inputs.account(spec.venue_id)
+        _require(self.account is not None and state.scope.covers(spec.venue_id))
+        if not (self.account is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        self.held = _held(intent, inputs)
+        direction = intent.entry_direction or (
+            self.held.direction if self.held is not None else None
+        )
+        if direction is None:
+            working = next(
+                (
+                    row
+                    for row in self.account.working_entries
+                    if row.client_order_id == intent.target_ref
+                ),
+                None,
+            )
+            direction = None if working is None else working.direction
+        _require(direction is not None, RiskCode.POSITION_CONFLICT)
+        if not (direction is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        self.side, self.sign = direction, _sign(direction)
+        _require(
+            0 <= inputs.now_utc_ns - market.mark.as_of_utc_ns <= policy.book_terms.max_price_age_ns
+        )
+        self.mark = market.mark.mark_price
+        self.raw_stop = intent.protection.stop.trigger_price
+        self.stop = stop_toward_entry(self.raw_stop, side=self.side, tick=spec.tick)
+        if self.management:
+            self.raw_stop = self.stop
+        _require(
+            self.sign * (Fraction(self.mark) - Fraction(self.stop)) > 0,
+            RiskCode.STOP_ALREADY_CROSSED,
+        )
+        if self.management:
+            self.price = self.mark
+        elif intent.entry_price is not None:
+            self.price = intent.entry_price
+            _require(
+                Fraction(self.price) / Fraction(spec.tick) % 1 == 0, RiskCode.PRICE_OUT_OF_BAND
+            )
+        else:
+            _require(intent.order_kind is OrderKind.MARKET)
+            cap = policy.entry_slippage_bps
+            if policy.ceiling is not None:
+                cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])
+            moved = Fraction(self.mark) * (1 + self.sign * Fraction(cap) / 10000)
+            self.price = price_on_tick(
+                _down(moved), spec.tick, TickRounding.DOWN if self.sign > 0 else TickRounding.UP
+            )
+        _require(
+            self.sign * (Fraction(self.price) - Fraction(self.stop)) > 0, RiskCode.STOP_WRONG_SIDE
+        )
+        self.scale = _ONE if spec.contract_value is None else spec.contract_value
+        self.step = (
+            _joint_step(spec.step, spec.market_step)
+            if intent.order_kind is OrderKind.MARKET
+            else spec.step
+        )
+        self.unit_notional = (
+            spec.contract_size
+            if spec.contract_size is not None
+            else _up(Fraction(self.price) * Fraction(self.scale))
+        )
+        self.table = best_bracket_table(intent.book, inputs.bracket_tables(spec.key))
+        _require(self.table is not None)
+        self.stats = derived.instrument(spec.key)
+        _require(self.stats is not None, RiskCode.STATS_UNAVAILABLE)
+        if not (self.stats is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        self.vol = self.stats.volatility
+        _require(
+            self.vol.quality is VolQuality.OK
+            and self.vol.sigma_now is not None
+            and self.vol.sigma_ref is not None,
+            RiskCode.STATS_UNAVAILABLE,
+        )
+        _require(derived.cvar_model.method == policy.method)
+        for key in (
+            {p.key for a in inputs.accounts for p in a.positions}
+            | {r.key for r in inputs.reservations}
+            | {row.key for a in inputs.accounts for row in a.working_entries}
+        ):
+            estimate = derived.instrument(key)
+            _require(
+                estimate is not None and estimate.volatility.quality is VolQuality.OK,
+                RiskCode.STATS_UNAVAILABLE,
+            )
+        _require(
+            bool(derived.stress_moves)
+            and dict(derived.stress_moves) == dict(policy.book_terms.stress_moves)
+            and set(clusters(derived.cvar_model.matrix, threshold=policy.method.cluster_rho))
+            == set(policy.book_terms.clusters),
+            RiskCode.STATS_UNAVAILABLE,
+        )
+        _require(
+            MarginType.ISOLATED in limits.allowed_margin_types
+            and intent.margin_type_pref in {None, MarginType.ISOLATED},
+            RiskCode.ACCOUNT_MODE_UNSUPPORTED,
+        )
+        self.scope_equity = equity_for_sizing(inputs, state.scope, policy.book_terms)
+        paying = equity_for_sizing(inputs, RiskScope.of_venue(spec.venue_id), policy.book_terms)
+        self.base = base_equity(
+            paying,
+            book=intent.book,
+            stage=policy.live_stage,
+            limits=limits,
+            reference_capital=policy.reference_equity,
+        )
+        _require(self.base > 0)
+        exposures = book_exposures(inputs, policy.book_terms)
+        self.all_exposures = tuple(row for row in exposures if state.scope.covers(row.venue))
+        ordinary = tuple(row for row in exposures if row.kind is not ExposureKind.COLLATERAL)
+        self.previous_position = next((row for row in ordinary if row.kind is ExposureKind.POSITION
+                                       and row.key == spec.key), None)
+        if self.management:
+            _require(self.held is not None and self.previous_position is not None,
+                     RiskCode.POSITION_CONFLICT)
+            ordinary = tuple(row for row in ordinary if not (row.kind is ExposureKind.POSITION
+                                                            and row.key == spec.key))
+        self.metrics = book_metrics(
+            scope=state.scope,
+            equity=self.scope_equity,
+            exposures=ordinary,
+        )
+        self.funding = next((row for row in policy.funding if row.key == spec.key), None)
+        self.phi = Fraction(0)
+        rate = Fraction(0)
+        if not spec.family.is_delivery:
+            _require(self.funding is not None and market.mark.funding_rate is not None)
+            if not (self.funding is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            if not (market.mark.funding_rate is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            _require(0 <= inputs.now_utc_ns - self.funding.as_of_utc_ns <= policy.max_guard_age_ns)
+            self.phi = max(
+                Fraction(0),
+                self.sign * Fraction(self.funding.predicted_rate),
+                self.sign * Fraction(self.funding.last_rate),
+            )
+            rate = max(self.phi, self.sign * Fraction(market.mark.funding_rate))
+            _require(policy.funding_intervals >= 1)
+        self.carry_rate = rate * policy.funding_intervals
+        costs = CostTerms(
+            entry_fee_rate=_ZERO if self.management else fees.maker_rate
+            if intent.time_in_force is TimeInForce.GTX
+            else fees.taker_rate,
+            exit_fee_rate=fees.taker_rate,
+            funding_rate=_down(self.sign * rate),
+            funding_intervals=0 if spec.family.is_delivery else policy.funding_intervals,
+            slippage_k=policy.method.slippage_k,
+        )
+        self.loss_unit = loss_per_unit(
+            side=self.side,
+            entry_price=self.price,
+            stop_price=self.raw_stop,
+            stop_slippage=_up(Fraction(self.raw_stop) * Fraction(policy.stop_slippage_bps) / 10000),
+            costs=costs,
+            contract_size=spec.contract_size,
+        )
+        if spec.contract_value is not None:
+            self.loss_unit = _up(Fraction(self.loss_unit) * Fraction(self.scale))
+        sanity = stop_sanity(
+            entry_price=self.price,
+            stop_price=self.raw_stop,
+            swing_price=policy.swing_price,
+            atr=self.stats.atr,
+            round_trip_cost=round_trip_cost_fraction(
+                entry_fee_rate=costs.entry_fee_rate, exit_fee_rate=costs.exit_fee_rate
+            ),
+            method=policy.method,
+        )
+        _require(sanity is None, sanity or RiskCode.STOP_TOO_TIGHT)
+        self._guard_inputs()
+        self.fraction, self.risk_binding = self._risk_fraction()
+        self.risk_quantity = _down(
+            Fraction(self.fraction) * Fraction(self.base) / Fraction(self.loss_unit), self.step
+        )
+        self.request_quantity = self.risk_quantity
+        if self.management:
+            self.risk_quantity = self.request_quantity = _present(self.held).quantity
+        if intent.sizing is not None:
+            request = Fraction(intent.sizing.value) * Fraction(self.base)
+            divisor = (
+                self.loss_unit
+                if intent.sizing.basis is SizingBasis.RISK_FRACTION
+                else self.unit_notional
+            )
+            self.request_quantity = _down(request / Fraction(divisor), self.step)
+        self.reentry = reentry_clip(
+            inputs.outcomes, key=spec.key, now_utc_ns=inputs.now_utc_ns, method=policy.method
+        )
+        self.reserved_risk, self.reserved_gap, self.reserved_keys = self._reservations()
+
+    def _guard_inputs(self) -> None:
+        guard, ceiling, bound = self.policy.guard, self.policy.ceiling, self.policy.guard_leverage
+        _require(
+            guard is not None and ceiling is not None and bound is not None,
+            RiskCode.GUARD_UNAVAILABLE
+            if self.intent.book is RiskBook.LIVE
+            else RiskCode.CALC_FAILURE,
+        )
+        if not (guard is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (ceiling is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (bound is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        self.guard, self.ceiling, self.bound = guard, ceiling, bound
+        _require(guard.ceiling_set_sha256 == ceiling.sha256)
+        _require(
+            0 <= self.inputs.now_utc_ns - guard.as_of_ns <= self.policy.max_guard_age_ns,
+            RiskCode.GUARD_UNAVAILABLE
+            if self.intent.book is RiskBook.LIVE
+            else RiskCode.CALC_FAILURE,
+        )
+        _require(
+            bound.key == self.spec.key
+            and 0 <= self.inputs.now_utc_ns - bound.as_of_utc_ns <= self.policy.max_guard_age_ns
+        )
+        _require(bound.m_eff >= max(ceiling.m_min, Decimal("0.005")))
+        if not (self.table is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        _require(bound.bracket_sha256 == content_hash(self.table))
+        self.facts = guard.venues[self.spec.venue_id]
+        _require(self.spec.family in ceiling.allowed_families, RiskCode.FAMILY_NOT_ALLOWED)
+        if self.intent.book is RiskBook.LIVE:
+            _require(
+                guard.live_on
+                and not guard.halt
+                and not guard.total_latch
+                and not guard.sbox_unstable
+                and not guard.fast_latch_total
+                and not self.facts.entry_blocked
+                and not self.facts.unrestored
+                and not self.facts.stale
+                and not self.facts.daily_latch
+                and not self.facts.fast_latch,
+                RiskCode.GUARD_BLOCKED,
+            )
+        self.authority_factor = _ONE
+        if self.intent.origin is IntentOrigin.AI:
+            intent = self.intent
+            _require(
+                authority_ref_valid(intent.authority_ref, intent.authority_kind),
+                RiskCode.NO_BRAIN_AUTHORITY,
+            )
+            authority = guard.registered_authorities.get(intent.authority_ref or "")
+            _require(
+                authority is not None
+                and intent.authority_kind is not None
+                and intent.authority_scope is not None,
+                RiskCode.NO_BRAIN_AUTHORITY,
+            )
+            if not (authority is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            if not (intent.authority_kind is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            if not (intent.authority_scope is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            scope = intent.authority_scope
+            expanded = set(scope.symbols) | {
+                symbol for group in scope.clusters for symbol in group.symbols
+            }
+            _require(
+                authority.kind.value == intent.authority_kind.value
+                and authority.valid_until_utc_ns == intent.authority_valid_until_utc_ns
+                and intent.created_utc_ns
+                < authority.valid_until_utc_ns - self.policy.authority_margin_ns
+                and self.inputs.now_utc_ns
+                < authority.valid_until_utc_ns - self.policy.authority_margin_ns
+                and self.spec.venue_id not in authority.exclude_venues
+                and expanded == set(authority.symbols)
+                and set(scope.families) == set(authority.families)
+                and set(scope.excluded_symbols) == set(authority.excluded_symbols)
+                and {side.value for side in scope.sides} == {side.value for side in authority.sides}
+                and intent.authority_covers(self.spec.family, self.side),
+                RiskCode.NO_BRAIN_AUTHORITY,
+            )
+            self.authority_factor = authority.size_factor
+        _require(
+            fence_form(
+                FenceFormCase(
+                    side=self.side,
+                    entry_price=self.price,
+                    declared_stop=self.raw_stop,
+                    mark_price=self.mark,
+                    order_kind=OrderKind.LIMIT,
+                    margin_type=MarginType.ISOLATED,
+                    attached_stop=self.stop,
+                )
+            ).allowed,
+            RiskCode.STOP_WRONG_SIDE,
+        )
+
+    def _risk_fraction(self) -> tuple[Decimal, RiskCode | None]:
+        intent, state, limits, policy = self.intent, self.state, self.limits, self.policy
+        if self.management:
+            return min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade), None
+        _require(intent.sizing is not None)
+        if not (intent.sizing is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (self.vol.sigma_now is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (self.vol.sigma_ref is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        request = intent.sizing.value
+        if intent.sizing.basis is SizingBasis.NOTIONAL_FRACTION:
+            request = notional_to_risk_fraction(
+                request, loss_per_unit=self.loss_unit, unit_notional=self.unit_notional
+            )
+        terms = kelly_terms(limits, policy.method)
+        bucket = next(
+            (
+                row.state
+                for row in state.kelly
+                if row.strategy_version_id == intent.strategy_version_id
+            ),
+            None,
+        )
+        if bucket is None:
+            bucket = kelly_start(terms, at_utc_ns=self.inputs.now_utc_ns, pooled_cap=None)
+        kelly, code = kelly_fraction_for(bucket, intent.book)
+        _require(kelly > 0, code or RiskCode.KELLY_NO_EDGE)
+        reentry = reentry_clip(
+            self.inputs.outcomes,
+            key=self.spec.key,
+            now_utc_ns=self.inputs.now_utc_ns,
+            method=policy.method,
+        )
+        factors = [
+            vol_multiplier(
+                sigma_ref=self.vol.sigma_ref,
+                sigma_now=self.vol.sigma_now,
+                floor=limits.vol_multiplier_floor,
+            ),
+            drawdown_multiplier(
+                drawdown=_ratio(state.ledger.drawdown, up=True),
+                limit=min(limits.max_drawdown_fraction, state.working.drawdown),
+                method=policy.method,
+            ),
+            day_multiplier(
+                day_loss=_ratio(state.day.loss(state.ledger.nav), up=True),
+                daily_limit=min(limits.daily_loss_fraction, state.working.daily_loss),
+                method=policy.method,
+            ),
+            streak_multiplier(consecutive_losses=state.consecutive_losses, method=policy.method),
+            state.resume_multiplier if state.resume_remaining else _ONE,
+            self.authority_factor,
+            *policy.downward_multipliers,
+        ]
+        if self.market.sessions is not None:
+            factors.append(
+                session_multiplier(
+                    family=self.spec.family,
+                    segments=self.market.sessions,
+                    now_ms=self.inputs.now_utc_ns // 1_000_000,
+                    method=policy.method,
+                )
+            )
+        effective = effective_risk_fraction(
+            requested=request,
+            kelly_cap=kelly,
+            per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),
+            multipliers=factors,
+            reentry_cap=None if reentry is None else reentry.risk_fraction,
+        )
+        return effective.fraction, effective.binding
+
+    def _usd(self, asset: str, amount: Decimal) -> Decimal:
+        if asset in {"USDT", "USDC", "USD1", "U"}:
+            return amount
+        rows = [
+            (row.mark.as_of_utc_ns, row.mark.index_price)
+            for row in self.inputs.markets
+            if row.mark is not None
+            and (spec := self.inputs.instrument(row.key)) is not None
+            and spec.base_asset == asset
+        ]
+        _require(bool(rows))
+        at, index = min(rows, key=lambda row: (-row[0], row[1]))
+        _require(0 <= self.inputs.now_utc_ns - at <= self.policy.book_terms.max_price_age_ns)
+        return _down(Fraction(amount) * Fraction(index))
+
+    def _reservations(self) -> tuple[Decimal, Decimal, frozenset[InstrumentKey]]:
+        risk, gap = Fraction(0), Fraction(0)
+        keys: set[InstrumentKey] = set()
+        for row in self.inputs.reservations:
+            if row.dispatched:
+                continue
+            spec = self.inputs.instrument(row.key)
+            _require(spec is not None)
+            if not (spec is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            scale = _ONE if spec.contract_value is None else spec.contract_value
+            leg = FenceLeg(
+                side=row.direction,
+                entry_price=row.entry_price,
+                quantity=row.quantity
+                if spec.is_inverse
+                else _up(Fraction(row.quantity) * Fraction(scale)),
+                contract_size=spec.contract_size,
+            )
+            checked = fence_risk(
+                FenceRiskCase(
+                    legs=(leg,),
+                    declared_stop=row.stop_price,
+                    fee_rate=self.ceiling.f_v[spec.venue_id],
+                    slippage_allowance=self.ceiling.slippage_allowance,
+                    equity_guard_usd=_ZERO,
+                    ceiling_fraction=_ZERO,
+                    guard_step_fraction=_ZERO,
+                    canary_cap_fraction=None,
+                    fence_margin=_ZERO,
+                    reserved_risk_usd=_ZERO,
+                    next_funding_usd=_ZERO,
+                )
+            )
+            risk += Fraction(checked.loss_usd)
+            gap += Fraction(self._usd(row.margin_asset, row.margin)) + 2 * Fraction(
+                self.ceiling.f_v[spec.venue_id]
+            ) * Fraction(checked.notional_usd)
+            keys.add(row.key)
+        self.reserved_collateral = self._collateral_extra(include_candidate=False)
+        return _up(risk + Fraction(self.reserved_collateral)), _up(gap), frozenset(keys)
+
+    def _collateral_extra(self, *, include_candidate: bool) -> Decimal:
+        """Q24: unpublished inverse LONG stops revalue each coin wallet only once."""
+        result = Fraction(0)
+        allowance = Fraction(self.ceiling.slippage_allowance)
+        for account in self.inputs.accounts:
+            for pool in account.pools:
+                if pool.asset in {"USDT", "USDC", "USD1", "U"}:
+                    continue
+                extras = []
+                for row in self.inputs.reservations:
+                    if (row.dispatched or row.venue is not pool.venue
+                        or row.margin_asset != pool.asset or row.direction is not PositionDirection.LONG):
+                        continue
+                    spec = self.inputs.instrument(row.key)
+                    if spec is not None and spec.is_inverse:
+                        extras.append(Fraction(row.stop_price))
+                if (include_candidate and self.spec.is_inverse and self.side is PositionDirection.LONG
+                    and pool.venue is self.spec.venue and pool.asset == self.spec.margin_asset):
+                    extras.append(Fraction(self.raw_stop))
+                if not extras:
+                    continue
+                index = Fraction(self._usd(pool.asset, _ONE))
+                existing = []
+                for position in account.positions:
+                    spec = self.inputs.instrument(position.key)
+                    if (spec is not None and spec.is_inverse and position.venue is pool.venue
+                        and position.margin_asset == pool.asset and position.direction is PositionDirection.LONG):
+                        facts = self.guard.venues[account.venue_id]
+                        fact = next((row for row in facts.positions if row.symbol == position.symbol), None)
+                        _require(fact is not None)
+                        existing.append(Fraction(_present(fact).s_star))
+                before = max(Fraction(0), index - min(existing, default=index))
+                after = max(Fraction(0), index - min([*existing, *extras], default=index))
+                _require(pool.wallet_balance >= 0)
+                result += Fraction(pool.wallet_balance) * max(Fraction(0), after - before) * (1 + allowance)
+        return _up(result)
+
+    def _caps(self, leverage: int) -> tuple[tuple[CapHeadroom, ...], Decimal, RiskCode | None]:
+        candidate = cap_candidate(
+            self.inputs,
+            self.spec,
+            self.policy.book_terms,
+            side=self.side,
+            order_kind=self.intent.order_kind or OrderKind.LIMIT,
+            entry_price=self.price,
+            unit_loss=self.loss_unit,
+            margin_type=MarginType.ISOLATED,
+            leverage=leverage,
+        )
+        if self.management:
+            held = _present(self.held)
+            previous = _present(self.previous_position)
+            candidate = replace(candidate, unit=replace(candidate.unit,
+                margin=_up(Fraction(previous.margin) / Fraction(held.quantity))),
+                unit_pool_cost=_ZERO)
+        caps = cap_headroom(self.metrics, candidate, self.limits, base_equity=self.base)
+        quantity, binding = self.risk_quantity, self.risk_binding
+        for cap in caps:
+            if cap.max_quantity is not None and cap.max_quantity < quantity:
+                quantity, binding = cap.max_quantity, cap.code
+        maximum = self.spec.max_qty
+        if self.intent.order_kind is OrderKind.MARKET:
+            maximum = min(maximum, self.spec.market_max_qty)
+        if maximum < quantity:
+            quantity, binding = maximum, RiskCode.LIMIT_POSITION_NOTIONAL
+        if self.reentry is not None and self.reentry.quantity < quantity:
+            quantity, binding = self.reentry.quantity, RiskCode.INV_LOSS_CHASING
+        collateral = sum(
+            (
+                Fraction(row.delta)
+                for row in self.all_exposures
+                if row.kind is ExposureKind.COLLATERAL and row.underlying == self.spec.base_asset
+            ),
+            Fraction(0),
+        )
+        delta = Fraction(candidate.unit.delta)
+        if not self.management and collateral * delta > 0:
+            room = Fraction(self.limits.max_coin_collateral_fraction) * Fraction(
+                self.scope_equity
+            ) - abs(collateral)
+            bounded = _down(max(Fraction(0), room) / abs(delta), self.step)
+            if bounded < quantity:
+                quantity, binding = bounded, RiskCode.LIMIT_COIN_COLLATERAL
+        liquidity = self.market.liquidity
+        _require(
+            liquidity.volume is not None and liquidity.depth is not None, RiskCode.LIQUIDITY_UNKNOWN
+        )
+        if not (liquidity.volume is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (liquidity.depth is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        _require(
+            0
+            <= self.inputs.now_utc_ns - liquidity.volume.as_of_utc_ns
+            <= self.policy.book_terms.max_price_age_ns
+            and 0
+            <= self.inputs.now_utc_ns - liquidity.depth.as_of_utc_ns
+            <= self.policy.book_terms.max_price_age_ns,
+            RiskCode.LIQUIDITY_UNKNOWN,
+        )
+        volume = Fraction(liquidity.volume.quote_volume_24h) * Fraction(
+            self.limits.max_notional_share_of_volume_24h
+        )
+        depth = Fraction(
+            liquidity.depth.ask_notional if self.sign > 0 else liquidity.depth.bid_notional
+        ) * Fraction(self.limits.max_notional_share_of_depth)
+        for budget, code in ((volume, RiskCode.VOLUME_TOO_LOW), (depth, RiskCode.DEPTH_TOO_THIN)):
+            cap_q = _down(budget / Fraction(self.unit_notional), self.step)
+            if cap_q < quantity:
+                quantity, binding = cap_q, code
+        if (
+            liquidity.impact is not None
+            and 0
+            <= self.inputs.now_utc_ns - liquidity.impact.as_of_utc_ns
+            <= self.policy.book_terms.max_price_age_ns
+        ):
+            impact = liquidity.impact.fraction_per_million_notional
+            if impact > 0:
+                cap_q = _down(
+                    Fraction(self.policy.entry_slippage_bps)
+                    / 10000
+                    * 1_000_000
+                    / Fraction(impact)
+                    / Fraction(self.unit_notional),
+                    self.step,
+                )
+                if cap_q < quantity:
+                    quantity, binding = cap_q, RiskCode.DEPTH_TOO_THIN
+        quantity = floor_to_step(quantity, self.step)
+        cvar = max_add_under_cvar(
+            self.derived.cvar_model,
+            self.metrics.cvar_exposures,
+            CvarCandidate(
+                coin=self.spec.base_asset,
+                side=self.side,
+                unit_notional=abs(candidate.unit.delta),
+                step=self.step,
+                upper=quantity,
+            ),
+            budget=_down(
+                Fraction(self.limits.max_portfolio_cvar_fraction) * Fraction(self.scope_equity)
+            ),
+        )
+        if cvar < quantity:
+            quantity, binding = cvar, RiskCode.LIMIT_CVAR
+        return caps, quantity, binding
+
+    def _liquidation(
+        self, quantity: Decimal, leverage: int
+    ) -> tuple[LiquidationEstimate, Decimal | None, Decimal]:
+        if not (self.table is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (self.vol.sigma_now is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        total, entry = quantity, self.price
+        if self.intent.action is IntentAction.ADD:
+            if not (self.held is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            total = _up(Fraction(quantity) + Fraction(self.held.quantity))
+            entry = combined_entry(
+                ((self.held.quantity, self.held.entry_price), (quantity, self.price)),
+                side=self.side,
+                contract_size=self.spec.contract_size,
+            )
+        basis = Fraction(total) * Fraction(self.unit_notional)
+        from trader_domain.risk_inputs import BracketBasis  # noqa: PLC0415
+
+        if self.table.basis is BracketBasis.QUANTITY:
+            basis = (
+                Fraction(total) * Fraction(self.spec.contract_size) / Fraction(entry)
+                if self.spec.contract_size is not None
+                else Fraction(total)
+            )
+        tier = bracket_for(self.table, _up(basis))
+        _require(tier is not None and leverage <= tier.max_leverage, RiskCode.LIMIT_LEVERAGE)
+        notional = Fraction(total) * (
+            Fraction(self.spec.contract_size)
+            if self.spec.contract_size is not None
+            else Fraction(entry) * Fraction(self.scale)
+        )
+        wallet = notional / leverage
+        if self.spec.is_inverse:
+            wallet /= Fraction(entry)
+        estimate = liquidation_price(
+            self.table,
+            model=self.spec.margin_model,
+            side=self.side,
+            quantity=total,
+            entry_price=entry,
+            wallet=_down(wallet),
+            contract_size=self.spec.contract_size,
+            contract_value=self.spec.contract_value,
+            tick=self.spec.tick,
+            cross=None,
+            venue_terms=self.policy.venue_terms,
+        )
+        _require(estimate.status is not LiquidationStatus.CALC_FAILURE)
+        distance = (
+            None
+            if estimate.price is None
+            else _ratio(self.sign * (Fraction(entry) - Fraction(estimate.price)) / Fraction(entry))
+        )
+        requirement = liquidation_requirement(
+            stop_distance=stop_distance_fraction(
+                side=self.side,
+                entry_price=entry,
+                stop_price=self.raw_stop,
+                stop_slippage=_up(
+                    Fraction(self.raw_stop) * Fraction(self.policy.stop_slippage_bps) / 10000
+                ),
+                slippage_k=self.policy.method.slippage_k,
+            ),
+            sigma_d=self.vol.sigma_now,
+            limits=self.limits,
+            open_move=None,
+        )
+        _require(
+            estimate.status is LiquidationStatus.NONE
+            or (
+                estimate.price is not None
+                and self.sign * (Fraction(self.stop) - Fraction(estimate.price)) > 0
+                and distance is not None
+                and distance >= requirement
+            ),
+            RiskCode.LIMIT_LIQUIDATION_BUFFER,
+        )
+        return estimate, distance, requirement
+
+    def _fences(self, quantity: Decimal, leverage: int) -> None:
+        legs = [
+            FenceLeg(
+                side=self.side,
+                entry_price=self.price,
+                quantity=quantity
+                if self.spec.is_inverse
+                else _up(Fraction(quantity) * Fraction(self.scale)),
+                contract_size=self.spec.contract_size,
+            )
+        ]
+        if self.intent.action is IntentAction.ADD:
+            if not (self.held is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            _require(
+                leverage == self.held.leverage
+                and self.facts.leverage_in_force.get(self.spec.symbol) == leverage,
+                RiskCode.LIMIT_LEVERAGE,
+            )
+            legs.insert(
+                0,
+                FenceLeg(
+                    side=self.side,
+                    entry_price=self.held.entry_price,
+                    quantity=self.held.quantity
+                    if self.spec.is_inverse
+                    else _up(Fraction(self.held.quantity) * Fraction(self.scale)),
+                    contract_size=self.spec.contract_size,
+                ),
+            )
+        funding_notional = Fraction(quantity) * (
+            Fraction(self.spec.contract_size)
+            if self.spec.contract_size is not None
+            else Fraction(self.mark) * Fraction(self.scale)
+        )
+        next_payment = _up(funding_notional * self.phi)
+        if self.intent.action is IntentAction.ADD:
+            if not (self.held is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            held_notional = Fraction(self.held.quantity) * (
+                Fraction(self.spec.contract_size)
+                if self.spec.contract_size is not None
+                else Fraction(self.mark) * Fraction(self.scale)
+            )
+            next_payment = _up(Fraction(next_payment) + Fraction(_up(held_notional * self.phi)))
+        if not self.spec.family.is_delivery:
+            if not (self.funding is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            funding = fence_funding(
+                FenceFundingCase(
+                    side=self.side,
+                    notional_usd=_up(funding_notional),
+                    predicted_rate=self.funding.predicted_rate,
+                    last_rate=self.funding.last_rate,
+                    core_funding_usd=_down(
+                        Fraction(quantity) * Fraction(self.unit_notional) * self.carry_rate
+                    ),
+                )
+            )
+            _require(funding.covered, RiskCode.LIMIT_RISK_PER_TRADE)
+        value = self.ceiling.values[CeilingKey.RISK_PER_TRADE]
+        _require(isinstance(value, Decimal))
+        if not (isinstance(value, Decimal)):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        checked = fence_risk(
+            FenceRiskCase(
+                legs=tuple(legs),
+                declared_stop=self.raw_stop,
+                fee_rate=self.ceiling.f_v[self.spec.venue_id],
+                slippage_allowance=self.ceiling.slippage_allowance,
+                equity_guard_usd=self.facts.equity_guard_usd,
+                ceiling_fraction=value,
+                guard_step_fraction=self.facts.steps.risk_per_trade,
+                canary_cap_fraction=self.facts.canary.risk_cap_fraction
+                if self.facts.canary.active
+                else None,
+                fence_margin=self.policy.fence_margin,
+                reserved_risk_usd=self.reserved_risk,
+                next_funding_usd=next_payment,
+            )
+        )
+        _require(checked.allowed, RiskCode.LIMIT_RISK_PER_TRADE)
+        increment = Fraction(checked.loss_usd) + Fraction(next_payment)
+        if self.intent.action is IntentAction.ADD:
+            existing = next((p for p in self.facts.positions if p.symbol == self.spec.symbol), None)
+            _require(existing is not None)
+            if not (existing is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            increment = max(
+                Fraction(0),
+                increment - Fraction(existing.x_pos_usd) - Fraction(existing.f_next_usd),
+            )
+        held_keys = {p.key for a in self.inputs.accounts for p in a.positions}
+        new_keys = self.reserved_keys - held_keys
+        headroom = fence_headroom(
+            FenceHeadroomCase(
+                loss_usd=_up(increment),
+                next_funding_usd=_ZERO,
+                daily_usd=self.facts.headroom_daily_usd,
+                drawdown_usd=self.facts.headroom_drawdown_usd,
+                total_usd=self.guard.headroom_total_usd,
+                fast_venue_usd=self.facts.headroom_fast_usd,
+                fast_total_usd=self.guard.headroom_fast_total_usd,
+                fence_margin=self.policy.fence_margin,
+                reserved_risk_usd=self.reserved_risk,
+                reserved_fast_usd=self.reserved_risk,
+                is_fast=self.policy.fast,
+                open_count=self.guard.open_count,
+                open_count_max=min(
+                    self.guard.open_count_max, int(self.ceiling.values[CeilingKey.OPEN_POSITIONS])
+                ),
+                reserved_new_positions=len(new_keys),
+                candidate_new_position=self.spec.key not in held_keys | self.reserved_keys,
+                canary_active=self.facts.canary.active,
+                canary_open_count=sum(
+                    1 for key in held_keys if venue_of(key.segment) is self.spec.venue_id
+                ),
+                canary_max_positions=self.facts.canary.max_positions_per_venue,
+                canary_reserved_new_positions=sum(
+                    1 for key in new_keys if venue_of(key.segment) is self.spec.venue_id
+                ),
+                collateral_increment_usd=_up(max(Fraction(0),
+                    Fraction(self._collateral_extra(include_candidate=True)) - Fraction(self.reserved_collateral))),
+            )
+        )
+        _require(headroom.allowed, RiskCode.CEILING_HEADROOM)
+        guard_leverage = fence_leverage(
+            FenceLeverageCase(
+                entry_price=self.price,
+                declared_stop=self.raw_stop,
+                buffer_beyond_stop=self.limits.min_liq_buffer_ratio,
+                m_eff=self.bound.m_eff,
+                guard_l_max=self.bound.max_leverage,
+                ceiling_l_max=int(self.ceiling.values[CeilingKey.LEVERAGE]),
+                target_leverage=leverage,
+            )
+        )
+        _require(guard_leverage.allowed, RiskCode.LIMIT_LIQUIDATION_BUFFER)
+        gap = fence_gap(
+            FenceGapCase(
+                notional_usd=_up(Fraction(quantity) * Fraction(self.unit_notional)),
+                target_leverage=leverage,
+                fee_rate=self.ceiling.f_v[self.spec.venue_id],
+                headroom_gap_usd=self.guard.headroom_gap_usd,
+                fence_margin=self.policy.fence_margin,
+                reserved_gap_usd=self.reserved_gap,
+                gap_budget_on=self.guard.gap_budget_on,
+            )
+        )
+        _require(gap.allowed, RiskCode.CEILING_HEADROOM)
+
+    def search(self) -> _Sized:
+        family = self.limits.family_limits(self.spec.family)
+        top = min(
+            self.limits.max_leverage,
+            family.max_leverage,
+            self.bound.max_leverage,
+            self.intent.leverage_request or self.limits.max_leverage,
+            50,
+        )
+        levels = range(1, top + 1)
+        if self.intent.action is IntentAction.ADD:
+            if not (self.held is not None):
+                raise _RefusedError(RiskCode.CALC_FAILURE)
+            _require(self.held.leverage <= top, RiskCode.LIMIT_LEVERAGE)
+            levels = range(self.held.leverage, self.held.leverage + 1)
+        best: _Sized | None = None
+        failure = RiskCode.SIZE_BELOW_MINIMUM
+        for leverage in levels:
+            caps, upper, binding = self._caps(leverage)
+            count = int(Fraction(upper) / Fraction(self.step))
+            if count <= 0:
+                failure = binding or failure
+                continue
+            low, high = 0, count
+            chosen: tuple[LiquidationEstimate, Decimal | None, Decimal] | None = None
+            last_code: RiskCode | None = None
+            while low < high:
+                midpoint = high if low == 0 and high == count else (low + high + 1) // 2
+                quantity = _down(Fraction(midpoint) * Fraction(self.step), self.step)
+                try:
+                    self._fences(quantity, leverage)
+                    answer = self._liquidation(quantity, leverage)
+                except _RefusedError as error:
+                    high, last_code = midpoint - 1, error.code
+                else:
+                    low, chosen = midpoint, answer
+            if low <= 0:
+                failure = last_code or failure
+                continue
+            quantity = _down(Fraction(low) * Fraction(self.step), self.step)
+            if chosen is None:
+                self._fences(quantity, leverage)
+                chosen = self._liquidation(quantity, leverage)
+            if low < count:
+                binding = last_code or RiskCode.CEILING_HEADROOM
+            sized = _Sized(quantity, leverage, *chosen, caps, binding)
+            if best is None or sized.quantity > best.quantity:
+                best = sized
+        _require(best is not None, failure)
+        if not (best is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        _require(
+            best.quantity >= self.spec.min_qty
+            and (
+                self.intent.order_kind is not OrderKind.MARKET
+                or best.quantity >= self.spec.market_min_qty
+            ),
+            RiskCode.SIZE_BELOW_MINIMUM,
+        )
+        if self.spec.min_notional is not None:
+            price = self.mark if self.intent.order_kind is OrderKind.MARKET else self.price
+            minimum_notional = Fraction(best.quantity) * (
+                Fraction(self.spec.contract_size)
+                if self.spec.contract_size is not None
+                else Fraction(price) * Fraction(self.scale)
+            )
+            _require(
+                minimum_notional >= Fraction(self.spec.min_notional), RiskCode.SIZE_BELOW_MINIMUM
+            )
+        return best
+
+    def answer(self, sized: _Sized) -> GateAnswer:
+        intent, spec, policy = self.intent, self.spec, self.policy
+        if not (intent.protection is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (intent.protection.stop is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        if not (self.market.mark is not None):
+            raise _RefusedError(RiskCode.CALC_FAILURE)
+        clipped = sized.quantity < self.request_quantity
+        binding = (sized.binding or RiskCode.LIMIT_RISK_PER_TRADE) if clipped else None
+        codes = catalogue_order((RiskCode.SIZE_CLIPPED, binding)) if binding is not None else ()
+        uses = tuple(
+            LimitUse(
+                code=cap.code,
+                used=_up(Fraction(cap.used) + Fraction(cap.unit_use) * Fraction(sized.quantity)),
+                limit=cap.limit,
+                headroom_after=_down(
+                    Fraction(cap.limit)
+                    - Fraction(cap.used)
+                    - Fraction(cap.unit_use) * Fraction(sized.quantity)
+                ),
+                binding_scope=self.state.scope.kind,
+            )
+            for cap in sized.caps
+            if cap.used >= 0
+        )
+        notional = _up(Fraction(sized.quantity) * Fraction(self.unit_notional))
+        loss = _up(Fraction(sized.quantity) * Fraction(self.loss_unit))
+        internal_policy = replace(policy, dry_run=False)
+        verdict = _verdict(
+            intent,
+            self.inputs,
+            self.limits,
+            effect=IntentEffect.RISK_INCREASING,
+            codes=codes,
+            policy=internal_policy,
+            derived=self.derived,
+            decision=VerdictDecision.APPROVED_CLIPPED if clipped else VerdictDecision.APPROVED,
+            binding_constraint=binding,
+            binding_scope=self.state.scope.kind,
+            approved_quantity=sized.quantity,
+            approved_notional_usd=notional,
+            approved_notional_fraction=_ratio(Fraction(notional) / Fraction(self.base), up=True),
+            effective_leverage=sized.leverage,
+            margin_type=MarginType.ISOLATED,
+            margin_asset=spec.margin_asset,
+            max_loss_fraction=_ratio(Fraction(loss) / Fraction(self.base), up=True),
+            worst_case_loss_r=_ratio(
+                Fraction(loss) / (Fraction(self.fraction) * Fraction(self.base)), up=True
+            ),
+            liq_price_estimate=sized.liquidation.price,
+            liq_distance_fraction=sized.distance,
+            liq_required_fraction=sized.requirement,
+            utilization=uses,
+            valid_until_utc_ns=self.inputs.now_utc_ns + policy.verdict_max_age_ns,
+            reservation_id=None if policy.dry_run else policy.reservation_id,
+        )
+        levels = tuple(
+            TakeProfitPlan(
+                order_type="TAKE_PROFIT_MARKET",
+                trigger_price=price_on_tick(
+                    row.trigger_price,
+                    spec.tick,
+                    TickRounding.DOWN if self.sign > 0 else TickRounding.UP,
+                ),
+                quantity=floor_to_step(
+                    _down(Fraction(sized.quantity) * Fraction(row.fraction_of_position)), spec.step
+                ),
+            )
+            for row in intent.protection.take_profits
+            if floor_to_step(
+                _down(Fraction(sized.quantity) * Fraction(row.fraction_of_position)), spec.step
+            )
+            > 0
+        )
+        approval = ApprovedOrderIntent(
+            intent_id=intent.intent_id,
+            verdict_hash=verdict.verdict_hash,
+            book=intent.book,
+            symbol=spec.symbol,
+            venue=spec.venue,
+            family=spec.family,
+            side=OrderSide.BUY if self.sign > 0 else OrderSide.SELL,
+            quantity=sized.quantity,
+            quantity_step=spec.step,
+            order_kind=OrderKind.LIMIT,
+            entry_price=self.price,
+            price_tick=spec.tick,
+            time_in_force=intent.time_in_force or TimeInForce.IOC,
+            stop=StopPlan(
+                order_type="STOP_MARKET",
+                trigger_price=self.stop,
+                working_type=intent.protection.stop.working_type,
+                close_position=True,
+                quantity=None,
+            ),
+            take_profits=levels,
+            reduce_only=False,
+            target_leverage=sized.leverage,
+            target_margin_type=MarginType.ISOLATED,
+            margin_asset=spec.margin_asset,
+            preconditions=()
+            if self.held is not None
+            else (SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE,),
+            limit_set_hash=self.limits.content_hash,
+            inputs_hash=verdict.inputs_hash,
+            reservation_id=verdict.reservation_id,
+            valid_until_utc_ns=self.inputs.now_utc_ns + policy.verdict_max_age_ns,
+            provenance=ApprovalProvenance(
+                origin=intent.origin,
+                reference_symbol=intent.reference_symbol,
+                authority_ref=intent.authority_ref,
+                authority_kind=intent.authority_kind,
+                declared_stop=self.raw_stop,
+                worst_entry_price=self.price,
+                ceiling_set_sha256=self.ceiling.sha256,
+                guard_snapshot_sha256=sha256(encode(self.guard)).hexdigest(),
+                guard_facts_seq=self.guard.facts_seq,
+                mark_event_ms=self.market.mark.as_of_utc_ns // 1_000_000,
+                bracket_sha256=self.bound.bracket_sha256,
+            ),
+        ).sealed()
+        result = GateAnswer(verdict=verdict, approval=approval)
+        from trader_domain.risk_verify import verify_approval  # noqa: PLC0415
+
+        _require(
+            verify_approval(
+                intent, self.inputs, self.limits, self.state, self.derived, internal_policy, result
+            )
+        )
+        if policy.dry_run:
+            public = verdict.model_copy(update={"dry_run": True, "reservation_id": None})
+            return GateAnswer(verdict=public, approval=None)
+        return result
+
+
+def _entry(
+    intent: TradeIntent,
+    inputs: RiskInputs,
+    limits: RiskLimitSet,
+    state: RiskState,
+    derived: DerivedInputs,
+    policy: EvaluationPolicy,
+) -> GateAnswer:
+    codes = _early_codes(intent, inputs, limits, state, policy)
+    if codes:
+        return GateAnswer(
+            verdict=_verdict(
+                intent,
+                inputs,
+                limits,
+                effect=IntentEffect.RISK_INCREASING,
+                codes=codes,
+                policy=policy,
+                derived=derived,
+            ),
+            approval=None,
+        )
+    try:
+        case = _EntryCase(intent, inputs, limits, state, derived, policy)
+        return case.answer(case.search())
+    except (_RefusedError, BookError, StatsError) as error:
+        return GateAnswer(
+            verdict=_verdict(
+                intent,
+                inputs,
+                limits,
+                effect=IntentEffect.RISK_INCREASING,
+                codes=(error.code,),
+                policy=policy,
+                derived=derived,
+            ),
+            approval=None,
+        )
+
+
+def check_setting_change(
+    inputs: RiskInputs,
+    limits: RiskLimitSet,
+    *,
+    key: InstrumentKey,
+    leverage: int,
+    margin_type: MarginType,
+) -> tuple[RiskCode, ...]:
+    """Refuse an account change outside its exact caps, bracket or current position state."""
+    spec = inputs.instrument(key)
+    account = inputs.account(venue_of(key.segment))
+    if spec is None or account is None or type(leverage) is not int:
+        return (RiskCode.CALC_FAILURE,)
+    codes: list[RiskCode] = []
+    if margin_type is not MarginType.ISOLATED or margin_type not in limits.allowed_margin_types:
+        codes.append(RiskCode.ACCOUNT_MODE_UNSUPPORTED)
+    held = next((row for row in account.positions if row.key == key), None)
+    if held is not None and (held.margin_type is not margin_type or leverage != held.leverage):
+        codes.append(RiskCode.POSITION_CONFLICT)
+    table = best_bracket_table(inputs.book, inputs.bracket_tables(key))
+    maximum = min(limits.max_leverage, limits.family_limits(spec.family).max_leverage)
+    if table is None:
+        codes.append(RiskCode.CALC_FAILURE)
+    elif held is None:
+        maximum = min(maximum, table.tiers[0].max_leverage)
+    else:
+        from trader_domain.risk_inputs import BracketBasis  # noqa: PLC0415
+
+        size = Fraction(held.quantity)
+        if table.basis is BracketBasis.NOTIONAL:
+            size *= (
+                Fraction(spec.contract_size)
+                if spec.contract_size is not None
+                else Fraction(held.entry_price) * Fraction(spec.contract_value or _ONE)
+            )
+        elif spec.contract_size is not None:
+            size *= Fraction(spec.contract_size) / Fraction(held.entry_price)
+        tier = bracket_for(table, _up(size))
+        if tier is None:
+            codes.append(RiskCode.LIMIT_LEVERAGE)
+        else:
+            maximum = min(maximum, tier.max_leverage)
+    if not 1 <= leverage <= maximum:
+        codes.append(RiskCode.LIMIT_LEVERAGE)
+    return catalogue_order(set(codes))

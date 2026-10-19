@@ -8,6 +8,25 @@ metadata:
   modified: 2026-10-15T15:03:19.348Z
 ---
 
+## Current R9 verification checkpoint (2026-10-19, Codex win-naji)
+LATEST 2026-10-19 (ACTIVE sequential R9 continuation): original win-naji/main,
+same Codex session 01a152f4-fc87-7002-8889-bb65035d810f/shared memory.
+R8 native Docker GREEN reused. R9 source checkpoint c997e462 is on GitHub.
+Full Docker P4-R9/run-0001 finished RED: each leg21509passed/6failed/3collect/
+115skipped. New findings: decimal_key8args, formatting, four VEN-1 branches.
+Mutation run-0002 completed142:86killed/55survived/1infra (M02-051 hang),
+byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept.
+Freeze released: reviewed lint/venue fixes and separate boundary/guard/budget
+tests are being applied and checked. Next: update selectors/proofs, pin new
+snapshot, rerun residual mutants and full Docker. Read HANDOFF/verification.json.
+R10 debt proved through virtual PaperAccount producer: own persisted latches/
+drawdown rest need virtual gates; regression-only cache patch saved for R10.
+Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
+Router auto_deploy=false until user explicitly says home/connected. No deployment
+or live activation. SI1 virtual settlement and R11 integration debts remain explicit.
+
+
+
 ## Latest verified state: sequential R9 continuation, 2026-10-19
 
 - Same original win-naji/main/Codex session and existing shared memory. User wants

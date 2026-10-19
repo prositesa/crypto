@@ -3,15 +3,17 @@
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
 LATEST 2026-10-19 (ACTIVE sequential R9 continuation): original win-naji/main,
-same Codex session/shared memory. R8 native Docker GREEN reused. R9 source/tests
-checkpoint c997e462 explicitly pushed (earlier363b93a9 integrated the engine).
-Native focused258 plus separate binding-caps67 after pool reservation fix pass;
-Ruff/strict mypy pass. RK46 whole ADD, G9 signed-X split increments, non-round
-inverse delta, complete K baseline and pool reservation clipping fixed/covered.
-RUNNING: authoritative Docker P4-R9/run-0001 (tools, pytest-A/B; shell16727) and
-142 pinned mutants in .cache/p4-impl/R9/mutations/run-0002 (shell94721). No final
-GREEN/mutation acceptance yet. Source/tests FROZEN until results preserved.
-Read HANDOFF and the existing R9 verification.json for exact commands/next step.
+same Codex session 01a152f4-fc87-7002-8889-bb65035d810f/shared memory.
+R8 native Docker GREEN reused. R9 source checkpoint c997e462 is on GitHub.
+Full Docker P4-R9/run-0001 finished RED: each leg21509passed/6failed/3collect/
+115skipped. New findings: decimal_key8args, formatting, four VEN-1 branches.
+Mutation run-0002 completed142:86killed/55survived/1infra (M02-051 hang),
+byte-exact restoration/canonical unchanged. No R9 acceptance; both receipts kept.
+Freeze released: reviewed lint/venue fixes and separate boundary/guard/budget
+tests are being applied and checked. Next: update selectors/proofs, pin new
+snapshot, rerun residual mutants and full Docker. Read HANDOFF/verification.json.
+R10 debt proved through virtual PaperAccount producer: own persisted latches/
+drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
 Router auto_deploy=false until user explicitly says home/connected. No deployment
 or live activation. SI1 virtual settlement and R11 integration debts remain explicit.

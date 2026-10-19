@@ -289,6 +289,7 @@ class Supervisor:
                         capture.error = type(exc).__name__ + ": " + str(exc)
             for label, capture in zip(("stdout", "stderr"), captures):
                 row[label] = capture.result()
+            row["output_overflow"] = row["output_overflow"] or overflow.is_set()
             row["finished_utc"] = utc()
             row["status"] = "FINISHED" if self.command_complete(row) else "FAILED_OR_INCOMPLETE"
             self.persist()
@@ -469,7 +470,10 @@ class Supervisor:
             if not self.receipt["inputs_canonical_vendor_unchanged"]:
                 self.receipt["status"] = "FAILED_OR_INCOMPLETE_RETAINED"
             self.receipt["finished_utc"] = utc()
-            self.receipt["completed_measurements"] = len(self.receipt["measurements"])
+            self.receipt["attempted_measurements"] = len(self.receipt["measurements"])
+            self.receipt["completed_measurements"] = sum(
+                row.get("classification") in {"PASS_LOCAL_SCOPED", "RED_RETAINED"}
+                for row in self.receipt["measurements"])
             self.persist()
 
 

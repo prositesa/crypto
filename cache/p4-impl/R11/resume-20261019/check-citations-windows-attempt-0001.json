@@ -1,0 +1,89 @@
+{
+  "schema": "r11-check-citations-focused-v1",
+  "status": "PYTEST152PASS_MYPY_FORMAT_PASS_RUFF_ONE_REAL_STYLE_RED",
+  "scope": "One Windows focused invocation only; no Linux/full gate/R11 acceptance.",
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff check src/trader_domain/risk_records.py src/trader_domain/risk_verdict.py tests/unit/risk/test_check_citations.py",
+        "result": {
+          "chunk_id": "a54d40",
+          "wall_time_seconds": 21.9256101,
+          "exit_code": 1,
+          "original_token_count": 89,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\ntoo-many-arguments: Too many arguments in function definition (8 > 7)\n   --> src\\trader_domain\\risk_verdict.py:668:5\n    |\n668 | def check_record(\n    |     ^^^^^^^^^^^^\n669 |     intent: TradeIntent,\n670 |     verdict: RiskVerdict,\n    |\n\nFound 1 error.\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "format",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/risk_records.py src/trader_domain/risk_verdict.py tests/unit/risk/test_check_citations.py",
+        "result": {
+          "chunk_id": "e0d3df",
+          "wall_time_seconds": 21.9052919,
+          "exit_code": 0,
+          "original_token_count": 31,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n3 files already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy",
+        "cmd": "& .venv/Scripts/python.exe -I -m mypy --strict src/trader_domain/risk_records.py src/trader_domain/risk_verdict.py",
+        "result": {
+          "chunk_id": "54e210",
+          "wall_time_seconds": 23.3839277,
+          "exit_code": 0,
+          "original_token_count": 36,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 2 source files\r\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "pytest",
+        "cmd": "& .venv/Scripts/python.exe -I -m pytest tests/unit/risk/test_records.py tests/unit/risk/test_r10_record_golden.py tests/unit/risk/test_check_citations.py -q --junitxml=.cache/p4-impl/R11/resume-20261019/check-citations-windows-attempt-0001.xml",
+        "result": {
+          "chunk_id": "6266a2",
+          "wall_time_seconds": 25.4201514,
+          "exit_code": 0,
+          "original_token_count": 91,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n........................................................................ [ 47%]\r\n........................................................................ [ 94%]\r\n........                                                                 [100%]\r\n152 passed in 1.12s\r\n"
+        }
+      }
+    }
+  ],
+  "inputs": {
+    "host_python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "files": {
+      "src/trader_domain/risk_records.py": {
+        "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+        "bytes": 20760
+      },
+      "src/trader_domain/risk_verdict.py": {
+        "sha256": "7d4884d3cfb41d3d3632e65dfcfeac2b5f44cf26ace79d0343cb016c8145dff5",
+        "bytes": 29523
+      },
+      "tests/unit/risk/test_check_citations.py": {
+        "sha256": "c9280248c3220f73f2cc5384edd9d55fe72ed0f8c87ac150e694ecdd5194c9e8",
+        "bytes": 8803
+      },
+      "tests/fixtures/risk/r10-approved-check-v1.json": {
+        "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+        "bytes": 4015
+      },
+      ".cache/p4-impl/R11/resume-20261019/check-citations-windows-attempt-0001.xml": {
+        "sha256": "7194d7cec908e81fe0d5ccc94f9a899795a94f2a0c9a54a110137123e57ec3b6",
+        "bytes": 23679
+      }
+    }
+  }
+}

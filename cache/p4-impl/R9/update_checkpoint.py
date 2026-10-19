@@ -21,8 +21,12 @@ after validated selector updates, no anchor gaps. Read HANDOFF/verification.json
 no R9 acceptance. Twelve comparisons have reviewed equivalence proofs and are
 still executed; never credit equivalent survivors as assertion kills. PLAN340
 requires Linux-native mutation legB: Windows runs are focused evidence only.
-A cache-only pinned Docker driver is being prepared for ALL142, with fresh
-canonical snapshot/locked dependencies/legB profile and exact restore proofs.
+RUNNING Linux ALL142: .cache/p4-impl/R9/linux-mutations/run-0001, session67297,
+bundle-0001 (bundle-0002 was separately prepared but NEVER launched). Fixed
+catalogue7dbb77d3... changes only M035's missing existing impact-test selector.
+Native run0003 finished129kills/13survivors (12proofs+M035selectiongap), restored
+and canonical unchanged. Linux must prove130genuinekills+12explicit equivalents,
+runtime/locks/profile/restoration; driver completion alone is not acceptance.
 R10 debt proved through virtual PaperAccount producer: own persisted latches/
 drawdown rest need virtual gates; regression-only cache patch saved for R10.
 Code is main, THIS memory/evidence is sync-state; unfinished edits in sync-wip.
@@ -74,6 +78,14 @@ else:
         'equivalence_proofs':['mutation-equivalences.json','guard-mutation-equivalences.json']}
     data['mutations']['scope'] = 'NATIVE Windows focused evidence only. PLAN340 Linux-native mutation leg B remains mandatory; cache driver being prepared. Do not close R9 from native runs plus full gate alone.'
     data['mutations']['selector_gap'] = 'Run0003 M02-035 unexpectedly survived after narrowing selectors; original run0002 killed it. Restore the existing measured-impact test selector in NEW Linux catalogue, preserve old receipt.'
+    data['mutations']['summary'] = current.get('summary')
+    data['linux_mutations'] = {'status':'RUNNING','run':'.cache/p4-impl/R9/linux-mutations/run-0001',
+        'shell_session':67297,'bundle':'.cache/p4-impl/R9/linux-mutation-bundles/bundle-0001',
+        'catalogue_sha256':'7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793',
+        'selection':'ALL142 exact IDs/edits/hash bundles; only M035 selector corrected versus native3',
+        'image_id':'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba',
+        'settings':'Linux Python3.14.8; offline pinned locks; leg B hashseed1/LC_ALL=C; actual Hypothesisgate500; uid1000/networknone',
+        'acceptance_complete':False}
     data['current_delta'] = 'Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.'
     data['next_step'] = 'Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.'
     data['integration_checkpoint'] = '0e51dc8c'

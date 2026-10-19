@@ -35,19 +35,23 @@
     "shell_session": 2051
   },
   "mutations": {
-    "status": "running",
+    "status": "needs_review",
     "run": ".cache/p4-impl/R9/mutations/run-0003",
     "unique_bundles": 142,
     "acceptance_complete": false,
     "shell_session": 35988,
     "selection": "ALL142; same literal edits/IDs, new base snapshot after enum fix and126 new cases",
-    "observed_done": 111,
+    "observed_done": 142,
     "equivalence_proofs": [
       "mutation-equivalences.json",
       "guard-mutation-equivalences.json"
     ],
     "scope": "NATIVE Windows focused evidence only. PLAN340 Linux-native mutation leg B remains mandatory; cache driver being prepared. Do not close R9 from native runs plus full gate alone.",
-    "selector_gap": "Run0003 M02-035 unexpectedly survived after narrowing selectors; original run0002 killed it. Restore the existing measured-impact test selector in NEW Linux catalogue, preserve old receipt."
+    "selector_gap": "Run0003 M02-035 unexpectedly survived after narrowing selectors; original run0002 killed it. Restore the existing measured-impact test selector in NEW Linux catalogue, preserve old receipt.",
+    "summary": {
+      "killed": 129,
+      "survived": 13
+    }
   },
   "current_delta": "Reviewed lint/enum fixes and126 new boundary/control tests pass focused checks. Committed0e51dc8c, confirmed remote main. Full RED retained. New full Docker run0002 is running; production/tests frozen.",
   "next_step": "Finish new selectors/equivalence matrix; prepare pinned mutation snapshot; rerun genuine residuals and wait for existing full Docker run0002. Never alter ledger/scanners/product bounds to pass.",
@@ -179,5 +183,16 @@
         "R9-M44"
       ]
     }
-  ]
+  ],
+  "linux_mutations": {
+    "status": "RUNNING",
+    "run": ".cache/p4-impl/R9/linux-mutations/run-0001",
+    "shell_session": 67297,
+    "bundle": ".cache/p4-impl/R9/linux-mutation-bundles/bundle-0001",
+    "catalogue_sha256": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+    "selection": "ALL142 exact IDs/edits/hash bundles; only M035 selector corrected versus native3",
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "settings": "Linux Python3.14.8; offline pinned locks; leg B hashseed1/LC_ALL=C; actual Hypothesisgate500; uid1000/networknone",
+    "acceptance_complete": false
+  }
 }

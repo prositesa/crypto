@@ -152,7 +152,12 @@ def main() -> int:
         write_json(EVIDENCE / "runtime-preparation.json", preparation)
         if done.returncode:
             raise ValueError(f"Offline gate preparation failed: {name}")
-    runner = load_module("r9_fixed_runner_linux", HARNESS / "run_mutations.py")
+    # The unchanged runner derives ROOT from three parent levels during import.
+    # Preserve its original project-relative depth before rebinding canonical proofs.
+    private_runner = WORK / ".cache/p4-impl/R9/run_mutations.py"
+    private_runner.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(HARNESS / "run_mutations.py", private_runner)
+    runner = load_module("r9_fixed_runner_linux", private_runner)
     runner.ROOT = SOURCE  # Read-only canonical proofs use the actual host source mount.
     runner.RUNS = WORK / ".cache/p4-impl/R9/mutations"
     run = runner.RUNS / "linux-private"

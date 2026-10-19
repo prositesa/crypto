@@ -1,0 +1,35 @@
+{
+  "bundle": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\linux-mutation-bundles\\bundle-0003",
+  "bundle_sha256": "99c6bf0c3a25c293f2fca99e5ca9fda886c102b9b33cd7dec92951cc16d45996",
+  "canonical_write_operations": 0,
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/harness/linux_mutations_inner.py",
+    "--per-mutant-timeout",
+    "300"
+  ],
+  "environment": {
+    "HYPOTHESIS_PROFILE": "gate",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "1",
+    "PYTHONUTF8": "1",
+    "TZ": "UTC"
+  },
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "mounts": [
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO,target=/src,readonly",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\linux-mutation-bundles\\bundle-0003,target=/harness,readonly",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R9\\linux-mutations\\run-0002,target=/evidence",
+    "type=volume,target=/scratch"
+  ],
+  "network": "none",
+  "per_mutant_timeout_s": 300,
+  "same_142_edits": true,
+  "schema": 1,
+  "timeout_s": 14400,
+  "user": "1000:1000"
+}

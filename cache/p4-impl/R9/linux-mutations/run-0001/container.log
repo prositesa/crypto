@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/harness/linux_mutations_inner.py", line 294, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/harness/linux_mutations_inner.py", line 155, in main
+    runner = load_module("r9_fixed_runner_linux", HARNESS / "run_mutations.py")
+  File "/harness/linux_mutations_inner.py", line 36, in load_module
+    spec.loader.exec_module(module)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/harness/run_mutations.py", line 24, in <module>
+    ROOT = Path(__file__).resolve().parents[3]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.14/pathlib/__init__.py", line 68, in __getitem__
+    raise IndexError(idx)
+IndexError: 3

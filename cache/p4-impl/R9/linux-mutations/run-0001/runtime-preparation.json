@@ -1,0 +1,78 @@
+{
+  "canonical_manifest_inputs_verified": 792,
+  "environment": {
+    "HOME": "/home/tester",
+    "HYPOTHESIS_PROFILE": "gate",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C",
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "1",
+    "PYTHONUTF8": "1",
+    "TZ": "UTC"
+  },
+  "gate_implementation_sha256": "314d7a54d0ac41793e4ded2a8e54b7527b389dfec9262c6a77f9f51da75fc4b8",
+  "installed-packages": {
+    "command": [
+      "/opt/venv/bin/python",
+      "-m",
+      "pip",
+      "list",
+      "--format=json"
+    ],
+    "exit": 0
+  },
+  "lock-verify": {
+    "command": [
+      "/opt/venv/bin/python",
+      "-I",
+      "scripts/lock.py",
+      "verify"
+    ],
+    "exit": 0
+  },
+  "locks": {
+    "requirements-dev.lock": {
+      "canonical_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "image_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "requirements.lock": {
+      "canonical_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "image_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    }
+  },
+  "machine": "x86_64",
+  "offline-install": {
+    "command": [
+      "/opt/venv/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "--isolated",
+      "--no-index",
+      "--no-deps",
+      "--no-build-isolation",
+      "--disable-pip-version-check",
+      "--quiet",
+      "-e",
+      "/work"
+    ],
+    "exit": 0
+  },
+  "pip-check": {
+    "command": [
+      "/opt/venv/bin/python",
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit": 0
+  },
+  "platform": "linux",
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "snapshot": {
+    "directories": 112,
+    "files": 882,
+    "skipped": 0
+  }
+}

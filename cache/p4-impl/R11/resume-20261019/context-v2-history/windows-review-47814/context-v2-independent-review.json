@@ -1,0 +1,793 @@
+{
+  "schema": "r11-context-v2-independent-review-v1",
+  "owner": "/root/venues_review",
+  "date": "2026-10-19",
+  "status": "CLOSED_NO_BLOCKER_FOR_LIMITED_PURE_COMPONENT",
+  "r11_accepted": false,
+  "linux_verification_claimed": false,
+  "head_at_review": "2308d58b6c59a3a75569c50914411c1221b8be49",
+  "reviewer_actions": {
+    "source_and_tests_read": true,
+    "metadata_hash_AST_and_XML_reads_only": true,
+    "product_imports": 0,
+    "tests_or_benchmarks": 0,
+    "source_test_edits": 0,
+    "network_router_producer_calls": 0,
+    "commit_sync": 0,
+    "written_only": "context-v2-independent-review.json/.md"
+  },
+  "final_source_sha256": {
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "tests/unit/risk/test_r11_context_v2.py": "b18d94cbe658b1de30ade6d626100b4b61f4f59ff9fb79d2c51bf8437e8e4ebf"
+  },
+  "contract_sha256": {
+    "context-v2-contract.json": "ee28841fdf7fa7f109abcd945479f6b38f4137018c33de5a4da49473b1f8a959",
+    "context-v2-contract.md": "ffbfa48a5a76ec68bb1a521d01ea6beb6010a9db19599d139cfb713c363521d2"
+  },
+  "observed_candidates": [
+    {
+      "source": "e08f638c164c76a2c6f583a246df1d2005b1ccd913e584b1e8189093a2d90f86",
+      "test": "abf1b85c7a16a1d79c9cf82089299ef65c0f8ec0e86cbaf00ba25b9bbf3c815c",
+      "state": "Initial complete syntax source/test read; not final clearance"
+    },
+    {
+      "source": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "test": "7d09b9206bb58b134318a0acd48203ac9d397bc469c9dc986ec944d624ad8d05",
+      "state": "First actual focused invocation; source change frome08 only lint suppress/noqa, no semantic expansion"
+    },
+    {
+      "source": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+      "test": "b18d94cbe658b1de30ade6d626100b4b61f4f59ff9fb79d2c51bf8437e8e4ebf",
+      "state": "Final frozen targeted regex/message-only repair; source unchanged"
+    }
+  ],
+  "v1_independent_proof": {
+    "baseline_commit": "23712dbf272c0f14779d75ed23d21f21743f6549",
+    "baseline_source_sha256": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "nodes": 20,
+    "all_nodes_unchanged": true,
+    "aggregate_AST_sha256": "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34",
+    "per_node_sha256": {
+      "CONTEXT_VERSION": "df8a95b8f823997ae50d0c6aff752436751c011edafb95c76ea01e5b0a221eef",
+      "NonnegativeInt": "3dbc9a0f88b9fef9fba6d1cedcb2b889085fe098f7ec141309cb6da7592f831f",
+      "_Stored": "e4a66ef96f9a1649725cfdb16784776bcb0c397e46f74715ec5ccfa179fcd4b6",
+      "_Method": "bb41191c9263d144db10de094bbae8e7cec534f56b6047afa0e535b73cfcc908",
+      "_Stress": "0da99a1f0bd22ba82545ee7405881a533cfbc5347d2f3240dd3fb8e2922b8f38",
+      "_stress_rows": "9948096b5c57cac9f450ab5094bd6596a55ecf07ab160bbb80a3b29f1c3d67af",
+      "_stress_map": "3dd383f64a6e2e4f282b842e422dc0feae01f7e31ba909d05c375ab3ce1907b3",
+      "_BookTerms": "fd256d08c04c405037ebdb65f0904429c7a8d7931e924395c01445fcbcec139b",
+      "_Gates": "7496668c393028926be626204ff15d74543d43cc9bec29aa4663fe502ba8aeb6",
+      "_Policy": "11a472c1783dbf6c63e6e281a540bf1f56f27a72c100164df56a815827320d1c",
+      "_Volatility": "a629bf003bc81cbbf1679416f6019be8869e7519e07dca6c2f70c8409970f08e",
+      "_Atr": "4187e053e8549f7f1e098e4efa8a9ecf14f36bfa272eda9d8d0cc40054fdc1d5",
+      "_Instrument": "98bb752521f7151bca93b97ca278317de629d57a7352b4b0b7df253117c6ede6",
+      "_Scenarios": "14995c79b313d39e210d1f1f480ae329b9cdff850070e7b475744d2d6fa9b204",
+      "_Correlation": "e58e8c70cbb75d17432924462a50c5a9d7d04f20a9e0e0987da9f772c33911cb",
+      "_Matrix": "2d080c1029dc224eae222d92872d6be46d2892dc5a7fb4902e623f1a9ba99214",
+      "_Derived": "93c6f7f17569291587b5ee9991b99c1535bb48734fca899e23d0d07a7a5dc328",
+      "_Payload": "8cecd0955810b9fb0446ad056297a8889d00abd31e87140f7356acf6bb8af530",
+      "ReplayedDecision": "1ed74557d46e2b0c2e8a3bec083b26632cd40092778bc4388eee2c9771a584ae",
+      "DecisionContext": "05728b296247825cf34373907e61af93af6f4b4ec041c027237e267db1357df4"
+    },
+    "legacy_bytes_sha256": {
+      "tests/unit/risk/test_r10_replay_context.py": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf",
+      "tests/unit/risk/test_r10_record_golden.py": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+      "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc"
+    },
+    "existing_v1_cases_actual_pass": 42,
+    "existing_literal_golden_cases_actual_pass": 3
+  },
+  "blocking_findings": [],
+  "closed_control_accuracy_issue": {
+    "issue": "Initial float label supplied numeric string",
+    "resolution": "Actual rawJSON2.0 CanonicalJsonError control plus separate numeric-string validation case before first execution",
+    "reviewer_rerun": false
+  },
+  "checklist": [
+    {
+      "id": "V1",
+      "status": "PASS_BY_INDEPENDENT_READ",
+      "evidence": [
+        "risk_replay.py:70",
+        "risk_replay.py:427",
+        "test_r11_context_v2.py:115"
+      ],
+      "finding": "All20 preexisting definitions/constants independently AST-equal to accepted23712dbf sourcefc13032f; exact outer2/nested1 composition with no final-record hash or upgrade."
+    },
+    {
+      "id": "CAPTURE",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:663",
+        "risk_replay.py:733",
+        "test_r11_context_v2.py:298"
+      ],
+      "finding": "Capture materializes supplied originals, calls _checked_answer before valid return, compares all canonical actual-answer bytes plus hash/kind/existing sealed payload hash; does not replace fake expected answer."
+    },
+    {
+      "id": "CREATE",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:775",
+        "test_r11_context_v2.py:298",
+        "test_r11_context_v2.py:503"
+      ],
+      "finding": "cited_record revalidates deep plain values/context H2, reevaluates and checks binding/verifier before creation. Own H2 is creation citation only, no self-anchored replay claim."
+    },
+    {
+      "id": "ANCHORS",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:723",
+        "risk_replay.py:780",
+        "test_r11_context_v2.py:327",
+        "test_r11_context_v2.py:545"
+      ],
+      "finding": "Replay requires all3 explicit keywords; context and release references strict and compared before evaluation; canonical externally sealed full record bytes compared exactly, no stored/self fallback."
+    },
+    {
+      "id": "RAW",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:536",
+        "risk_replay.py:584",
+        "risk_replay.py:601",
+        "test_r11_context_v2.py:191",
+        "test_r11_context_v2.py:270"
+      ],
+      "finding": "Original typed canonical wires separate from policy. Actual refused bad-ID/negative-seq/mismatch retained; only representable refs independently derived. Zero retained, no borrowed guard ceiling or wire reordering. Executables require full source/policy/provenance identity."
+    },
+    {
+      "id": "VERIFIER",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:627",
+        "risk_replay.py:633",
+        "test_r11_context_v2.py:346"
+      ],
+      "finding": "Entry uses original non-dry policy; protection only existing dry=False/reservation_id=None normalization. False patched only at v2 alias rejects genuine entry/protection at capture,cited_record,replay while real evaluator remains intact."
+    },
+    {
+      "id": "DRY_REFUSAL",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:604",
+        "risk_replay.py:739",
+        "test_r11_context_v2.py:139",
+        "test_r11_context_v2.py:191",
+        "test_r11_context_v2.py:247"
+      ],
+      "finding": "Public dry/refused/reducing outputs with no approval get no executable stamp. Original policy and actual dry/protection/fallback verdict hash semantics remain unchanged; all expected complete answers reevaluated."
+    },
+    {
+      "id": "EXACT_RECORD",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:761",
+        "risk_replay.py:796",
+        "test_r11_context_v2.py:386",
+        "test_r11_context_v2.py:416",
+        "test_r11_context_v2.py:516"
+      ],
+      "finding": "Exact original refs/H2/audit coordinates passed explicitly. External record seal and exact canonical byte comparison cover every intent/verdict/ref/coordinate/seal field, including resealed foreign records and changed context coordinates."
+    },
+    {
+      "id": "STRUCTURAL",
+      "status": "PASS_BY_READ_AND_AUTHOR_CONTROL",
+      "evidence": [
+        "risk_replay.py:555",
+        "risk_replay.py:717",
+        "test_r11_context_v2.py:450",
+        "test_r11_context_v2.py:495",
+        "test_r11_context_v2.py:503"
+      ],
+      "finding": "Strict version/schema/hash/kind/wire/missing-required-nullable/nested model_copy controls. Float control now supplies actual rawJSON2.0 under CanonicalJsonError oracle, numeric-string control separate."
+    },
+    {
+      "id": "FRESH_CHILD_AND_PURE_SCOPE",
+      "status": "PASS_BY_READ_AND_AUTHOR_EXECUTED_CONTROL",
+      "evidence": [
+        "test_r11_context_v2.py:557",
+        "risk_replay.py:10",
+        "risk_replay.py:645"
+      ],
+      "finding": "Fresh isolated child only stored bytes/external references/root path, no test fixtures; private initially absent pycache, actual repo module/source hashes and selected function-code equality to independently compiled source, StageA/time/guard-port bombs, exact answer/record output. New production code has no I/O, source/Git/image discovery, dynamic loading, ID/store/dispatch or economic reason changes."
+    }
+  ],
+  "actual_author_evidence": {
+    "platform": "Windows CPython3.14.6",
+    "receipt_sha256": {
+      "context-v2-final-freeze.json": "f34940021154d27356c5f657b633ef7e63f690eea3317be590a3375f4b7e4053",
+      "context-v2-final-readiness.md": "b04d19b2ef1fd1d9654dfa7f7849862b2009a34b8749b89ce3140ddb09204c5c",
+      "context-v2-windows-attempt-0001.json": "d356d312c9be74788728cc4fc2430afd0d4f1640ed23e7785d97d61ac833ae07",
+      "context-v2-windows-attempt-0001.xml": "17eed8e3eaa4bb1464fa33819450f11f1e8c41581588443367b89584c81f2c5f",
+      "context-v2-windows-attempt-0002.json": "af4ce28ae9afd9c178f71aba18339d766ec0bce9d07811850d79a10ad407f86f",
+      "context-v2-windows-attempt-0002.xml": "63af959efc788e2185cebc3132388736d636bc0afa382e8b323fa330326b1cef",
+      "context-v2-statics-attempt-0001.json": "0e165fef92e9554f45767c88c94c97ee0f4b0393689c4062b9d3a2a413fae399"
+    },
+    "first_counts": {
+      "PASS": 101,
+      "FAIL": 1,
+      "ERROR": 1
+    },
+    "first_modules": {
+      "tests.unit.risk.test_r11_context_v2": 58,
+      "tests.unit.risk.test_r10_replay_context": 42,
+      "tests.unit.risk.test_r10_record_golden": 3
+    },
+    "first_nonpass": [
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[duplicate-context-key]",
+        "outcome": "FAIL"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof",
+        "outcome": "ERROR"
+      }
+    ],
+    "targeted_repair_counts": {
+      "PASS": 4
+    },
+    "targeted_repair_seconds": 3.93,
+    "repair_cases": [
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[context-space]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[record-space]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[duplicate-context-key]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof",
+        "outcome": "PASS"
+      }
+    ],
+    "repair_subset_of_original_inventory": true,
+    "final_distinct_case_union": 103,
+    "final_counts": {
+      "PASS": 103
+    },
+    "not_second_full_suite": true,
+    "old_RED_INFRA_preserved": true,
+    "final_static_checks": "Read actual Ruff/check and format bothPASS; strict mypy sourcePASS at unchangedfb496",
+    "final_test_delta": "--- actual-first7d09\n+++ finalb18d\n@@ -507,7 +507,7 @@\n         update={\"payload\": context.payload.model_copy(update={\"decision\": forged})}\n     )\n-    with pytest.raises(ValueError, match=\"record_at_utc_ns|[Ss]erializ\"):\n+    with pytest.raises(ValueError, match=r\"record_at_utc_ns|[Ss]erializ\"):\n         changed.to_bytes()\n-    with pytest.raises(ValueError, match=\"record_at_utc_ns|[Ss]erializ\"):\n+    with pytest.raises(ValueError, match=r\"record_at_utc_ns|[Ss]erializ\"):\n         changed.cited_record()\n \n@@ -530,5 +530,5 @@\n         if noncanonical == \"duplicate-context-key\":\n             data = b'{\"context_hash\":\"' + _OTHER.encode() + b'\",' + context.to_bytes()[1:]\n-        with pytest.raises(ValueError, match=\"duplicate|canonical\"):\n+        with pytest.raises(ValueError, match=r\"twice|canonical\"):\n             DecisionContextV2.from_bytes(data, expected_context_hash=context.context_hash)\n \n",
+    "fresh_child": "Actually PASS in targeted repair; no tests/fixtures injected, initially absent private cache, original repo paths/source hashes and selected runtime function code==fresh compiled source, StageA/time/latest-guard bombs, exact answer/record outputs",
+    "per_case_final": [
+      {
+        "module": "tests.unit.risk.test_r10_record_golden",
+        "name": "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_record_golden",
+        "name": "test_literal_golden_has_independently_pinned_file_and_record_body_hashes",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_record_golden",
+        "name": "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_context_hash_binds_all_original_decision_and_audit_dependencies[audit_head]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_context_hash_binds_all_original_decision_and_audit_dependencies[audit_time]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_context_hash_binds_all_original_decision_and_audit_dependencies[intent]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_context_hash_binds_all_original_decision_and_audit_dependencies[limits]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_context_hash_binds_all_original_decision_and_audit_dependencies[now]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_context_hash_binds_all_original_decision_and_audit_dependencies[policy]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[duplicate_key]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[external_hash]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[float]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[hash]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_decode_requires_canonical_strict_bytes_and_the_independent_context_reference[whitespace]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_deserialized_full_context_replays_identical_answer_and_complete_audit_record",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[backward_days]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[bool_version]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_pair]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[duplicate_stress]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[extra]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_method]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[missing_policy]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[noncanonical_guard]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[scenario_hash]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_method]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[unknown_volatility]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_even_rehashed_structurally_invalid_contexts_fail_closed[version]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_exact_guard_wire_order_is_preserved_and_nested_mutation_cannot_bypass_integrity",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_exact_predecision_state_is_bound_and_restored_instead_of_a_later_state",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_family_specific_stored_originals_replay_the_complete_verified_positive[COIN_M_DELIVERY]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_family_specific_stored_originals_replay_the_complete_verified_positive[COIN_M_PERPETUAL]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_family_specific_stored_originals_replay_the_complete_verified_positive[QUARTERLY_DELIVERY]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_family_specific_stored_originals_replay_the_complete_verified_positive[TRADIFI_PERPETUAL]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_forged_source_ewma_is_rejected_before_the_derived_float_is_omitted",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_fresh_isolated_child_replays_only_stored_bytes_with_no_fixture_or_stage_a",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[atr_bars]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[floored]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_full_statistics_metadata_are_context_bound_even_when_legacy_derived_hash_omits_them[readings]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_method_stores_every_declared_key_and_reconstructs_ewma_only_from_half_life",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[ceiling]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[gate_policy]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[guard]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[guard_leverage]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r10_replay_context",
+        "name": "test_stored_unknown_sources_remain_unknown_and_replay_the_original_refusal[guard_origin]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[bad-id]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[mismatch]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[missing-ceiling]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[missing-guard]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_refs[negative-seq]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[context-space]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[duplicate-context-key]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_canonical_external_bytes_are_required_without_whitespace_or_duplicate_key_normalization[record-space]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_capture_and_resealed_context_cannot_publish_a_fabricated_complete_answer[approval]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_capture_and_resealed_context_cannot_publish_a_fabricated_complete_answer[verdict]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_each_external_anchor_is_mandatory_even_with_the_other_two[expected_context_hash]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_each_external_anchor_is_mandatory_even_with_the_other_two[expected_record_bytes]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_each_external_anchor_is_mandatory_even_with_the_other_two[expected_release_sha256]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_executable_publication_requires_the_exact_original_suppliers[ceiling-bytes]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_executable_publication_requires_the_exact_original_suppliers[guard-bytes]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_executable_publication_requires_the_exact_original_suppliers[missing-ceiling]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_executable_publication_requires_the_exact_original_suppliers[missing-guard]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_genuine_complete_answers_and_all_citations_replay_exactly[clipped]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_genuine_complete_answers_and_all_citations_replay_exactly[dry-entry]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_genuine_complete_answers_and_all_citations_replay_exactly[dry-protection]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_genuine_complete_answers_and_all_citations_replay_exactly[entry]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_genuine_complete_answers_and_all_citations_replay_exactly[protection]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[at_utc_ns]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[book]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[ceiling_set_sha256]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[decision_context_sha256]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[facts_seq]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[guard_facts_sha256]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[intent]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[intent_id]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[prev_hash]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_independently_resealed_external_record_must_match_every_coordinate_and_citation[verdict]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_nested_model_copy_forgery_is_revalidated_before_any_record_can_escape",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_nullable_v2_fields_are_required_not_silently_defaulted[expected_answer]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_nullable_v2_fields_are_required_not_silently_defaulted[expected_payload_sha256]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_nullable_v2_fields_are_required_not_silently_defaulted[original_ceiling_wire]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_nullable_v2_fields_are_required_not_silently_defaulted[original_guard_wire]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_nullable_v2_fields_are_required_not_silently_defaulted[release_sha256]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_publishing_bound_positive_still_requires_independent_verification[entry]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_publishing_bound_positive_still_requires_independent_verification[protection]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[bool]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[cycle]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[extra]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[float]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[hash]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[kind]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[nested-version]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[noncanonical-wire]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[numeric-string]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_rehashed_structurally_invalid_context_still_fails[version]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_replay_requires_all_three_explicit_external_anchors",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_resealed_changed_context_coordinates_cannot_reuse_the_original_external_record[record_at_utc_ns]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_resealed_changed_context_coordinates_cannot_reuse_the_original_external_record[record_prev_hash]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_wrong_external_context_or_release_is_refused_before_evaluation[context]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_wrong_external_context_or_release_is_refused_before_evaluation[release]",
+        "outcome": "PASS"
+      },
+      {
+        "module": "tests.unit.risk.test_r11_context_v2",
+        "name": "test_zero_sequence_is_a_real_citation_and_no_verifier_stamp_is_added_to_dry_results",
+        "outcome": "PASS"
+      }
+    ]
+  },
+  "scope_limits": [
+    "No R11 phase acceptance or Linux/full gate claimed by this review",
+    "Opaque supplied release reference is not artifact authentication/measurement/code-loading authority",
+    "Source-path/function/private-cache test proof is not a deployed historical-release producer",
+    "External atomic association/source tokens/book-admission/audit CAS/store/reservation/ID/dispatch and durable recovery remain future integration",
+    "Full typed v2 does not impose entry collection on minimal safety reductions or writes on dry application paths"
+  ],
+  "markdown_sha256": "a7ac7fd51137a3d83e2135fae8124d627a951dfe2a5ea3f7e381068a36b77cd7",
+  "final_source_test_pins_stable_after_review": true
+}

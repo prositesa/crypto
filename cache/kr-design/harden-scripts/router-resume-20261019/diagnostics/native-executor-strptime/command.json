@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "ssh",
+    "-T",
+    "-i",
+    "C:\\Users\\NSDAA\\.ssh\\trader_vps_ed25519",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "--",
+    "trader@172.31.0.2",
+    "/data/recorder/venv/bin/python -I -B - --production /data/recorder/xv_tops.py"
+  ],
+  "exit": 0,
+  "stdin_source_sha256": "cbe9f772677dfcf4f2113b4c4128f2353e094ffa8d217bb1e5aa6b42d0b96795"
+}

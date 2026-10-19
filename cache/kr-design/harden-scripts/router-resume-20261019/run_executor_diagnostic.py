@@ -4,13 +4,16 @@ import json
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 
 
 def main():
     source = HERE / "split-replay-work/profile_executor_setup.py"
-    folder = HERE / "diagnostics/native-executor"
+    label = sys.argv[1] if len(sys.argv) > 1 else "native-executor"
+    assert label.replace("-", "").isalnum()
+    folder = HERE / "diagnostics" / label
     folder.mkdir(exist_ok=False)
     command = shlex.join(["/data/recorder/venv/bin/python", "-I", "-B", "-", "--production", "/data/recorder/xv_tops.py"])
     argv = ["ssh", "-T", "-i", str(Path.home() / ".ssh/trader_vps_ed25519"), "-o", "BatchMode=yes",

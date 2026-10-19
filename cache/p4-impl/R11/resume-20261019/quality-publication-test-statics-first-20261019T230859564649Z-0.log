@@ -1,0 +1,247 @@
+unused-import: [*] `trader_domain.market_models.SymbolSnapshot` imported but unused
+  --> tests\unit\marketdata\test_quality_publication.py:29:50
+   |
+27 | from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetState, OffsetEstimate, OffsetReason
+28 | from trader_domain.contract_family import ContractRecord, ContractVenue
+29 | from trader_domain.market_models import Listing, SymbolSnapshot
+   |                                                  ^^^^^^^^^^^^^^
+30 | from trader_domain.market_quality import (
+31 |     Admission,
+   |
+help: Remove unused import: `trader_domain.market_models.SymbolSnapshot`
+   |
+28 | from trader_domain.contract_family import ContractRecord, ContractVenue
+   - from trader_domain.market_models import Listing, SymbolSnapshot
+29 + from trader_domain.market_models import Listing
+30 | from trader_domain.market_quality import (
+   |
+
+unused-import: [*] `trader_domain.market_quality.DataState` imported but unused
+  --> tests\unit\marketdata\test_quality_publication.py:32:5
+   |
+30 | from trader_domain.market_quality import (
+31 |     Admission,
+32 |     DataState,
+   |     ^^^^^^^^^
+33 |     GlobalVerdict,
+34 |     InputKind,
+   |
+help: Remove unused import
+   |
+31 |     Admission,
+   -     DataState,
+32 |     GlobalVerdict,
+   -     InputKind,
+33 |     InputVerdict,
+34 |     Reason,
+   -     SymbolRequirements,
+35 |     SymbolVerdict,
+   |
+
+unused-import: [*] `trader_domain.market_quality.InputKind` imported but unused
+  --> tests\unit\marketdata\test_quality_publication.py:34:5
+   |
+32 |     DataState,
+33 |     GlobalVerdict,
+34 |     InputKind,
+   |     ^^^^^^^^^
+35 |     InputVerdict,
+36 |     Reason,
+   |
+help: Remove unused import
+   |
+31 |     Admission,
+   -     DataState,
+32 |     GlobalVerdict,
+   -     InputKind,
+33 |     InputVerdict,
+34 |     Reason,
+   -     SymbolRequirements,
+35 |     SymbolVerdict,
+   |
+
+unused-import: [*] `trader_domain.market_quality.SymbolRequirements` imported but unused
+  --> tests\unit\marketdata\test_quality_publication.py:37:5
+   |
+35 |     InputVerdict,
+36 |     Reason,
+37 |     SymbolRequirements,
+   |     ^^^^^^^^^^^^^^^^^^
+38 |     SymbolVerdict,
+39 | )
+   |
+help: Remove unused import
+   |
+31 |     Admission,
+   -     DataState,
+32 |     GlobalVerdict,
+   -     InputKind,
+33 |     InputVerdict,
+34 |     Reason,
+   -     SymbolRequirements,
+35 |     SymbolVerdict,
+   |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\marketdata\test_quality_publication.py:322:24
+    |
+320 |     world, original = _published()
+321 |     before = _legacy(world)
+322 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+323 |         world.store.publish_verdicts({ETH: _named(original).final}, original.global_verdict)
+324 |     assert world.store.capture_quality_pass() == original
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_quality_publication.py:333:5
+    |
+331 |     refreshed = _listing(world)
+332 |     result = world.store.set_listing(refreshed)
+333 |     assert not result.added and not result.removed and not result.updated
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+334 |     assert world.store.capture_quality_pass() == original
+335 |     assert original.time.later_host_utc_ns < refreshed.fetched_utc_ns
+    |
+help: Break down assertion into multiple parts
+    |
+332 |     result = world.store.set_listing(refreshed)
+    -     assert not result.added and not result.removed and not result.updated
+333 +     assert not result.added and not result.removed
+334 +     assert not result.updated
+335 |     assert world.store.capture_quality_pass() == original
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\marketdata\test_quality_publication.py:394:5
+    |
+392 |   def test_rejected_control_does_not_clear_previous_association(operation: str) -> None:
+393 |       world, original = _published()
+394 | /     with pytest.raises(ValueError):
+395 | |         if operation == "disconnect":
+396 | |             world.store.mark_connection_down("")
+397 | |         else:
+398 | |             world.store.invalidate_all("  ")
+    | |____________________________________________^
+399 |       assert world.store.capture_quality_pass() == original
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\marketdata\test_quality_publication.py:394:24
+    |
+392 | def test_rejected_control_does_not_clear_previous_association(operation: str) -> None:
+393 |     world, original = _published()
+394 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+395 |         if operation == "disconnect":
+396 |             world.store.mark_connection_down("")
+    |
+
+complex-structure: `test_forged_original_graph_cannot_replace_any_component` is too complex (22 > 12)
+   --> tests\unit\marketdata\test_quality_publication.py:412:5
+    |
+410 |     ],
+411 | )
+412 | def test_forged_original_graph_cannot_replace_any_component(forgery: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+413 |     world, original = _published()
+414 |     supplied = world.store.capture_quality_pass()
+    |
+
+too-many-branches: Too many branches (22 > 12)
+   --> tests\unit\marketdata\test_quality_publication.py:412:5
+    |
+410 |     ],
+411 | )
+412 | def test_forged_original_graph_cannot_replace_any_component(forgery: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+413 |     world, original = _published()
+414 |     supplied = world.store.capture_quality_pass()
+    |
+
+too-many-statements: Too many statements (56 > 50)
+   --> tests\unit\marketdata\test_quality_publication.py:412:5
+    |
+410 |     ],
+411 | )
+412 | def test_forged_original_graph_cannot_replace_any_component(forgery: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+413 |     world, original = _published()
+414 |     supplied = world.store.capture_quality_pass()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\marketdata\test_quality_publication.py:430:101
+    |
+428 |         object.__setattr__(row.final, "family", _named(supplied, "BTCUSD_PERP").final.family)
+429 |     elif forgery == "wrong-session":
+430 |         object.__setattr__(row.final, "session_group", _named(supplied, "XAUUSDT").final.session_group)
+    |                                                                                                     ^^^
+431 |     elif forgery == "final-aggregate":
+432 |         object.__setattr__(row.final, "gate_open", not row.final.gate_open)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_quality_publication.py:499:5
+    |
+497 |     first = world.store.capture_quality_pass()
+498 |     second = world.store.capture_quality_pass()
+499 |     assert first is not None and second is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+500 |     scalar = _named(second).snapshot.record.tick_size
+501 |     original_gate = _named(second).final.gate_open
+    |
+help: Break down assertion into multiple parts
+    |
+498 |     second = world.store.capture_quality_pass()
+    -     assert first is not None and second is not None
+499 +     assert first is not None
+500 +     assert second is not None
+501 |     scalar = _named(second).snapshot.record.tick_size
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\marketdata\test_quality_publication.py:513:5
+    |
+511 |     legacy = world.store.stored_verdict(BTC)
+512 |     global_legacy = world.store.stored_global_verdict()
+513 |     assert legacy is not None and global_legacy is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+514 |     object.__setattr__(legacy, "gate_open", not original_gate)
+515 |     object.__setattr__(global_legacy, "clock_state", None)
+    |
+help: Break down assertion into multiple parts
+    |
+512 |     global_legacy = world.store.stored_global_verdict()
+    -     assert legacy is not None and global_legacy is not None
+513 +     assert legacy is not None
+514 +     assert global_legacy is not None
+515 |     object.__setattr__(legacy, "gate_open", not original_gate)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\marketdata\test_quality_publication.py:554:101
+    |
+552 |     assert record.family is _named(supplied).final.family
+553 |     assert record.status is not None
+554 |     assert world.store._begin_quality_pass().publish(supplied) is QualityPublicationStatus.ASSOCIATED
+    |                                                                                                     ^
+555 |     result = world.store.capture_quality_pass()
+556 |     assert result is not None
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\marketdata\test_quality_publication.py:647:101
+    |
+645 |     did_control = False
+646 |
+647 |     def validating(cls: type[ContractRecord], value: Any, *args: Any, **kwargs: Any) -> ContractRecord:
+    |                                                                                                     ^^^
+648 |         nonlocal did_control
+649 |         assert cls is ContractRecord
+    |
+
+Found 16 errors.
+[*] 7 fixable with the `--fix` option.
+
+--- STDERR ---

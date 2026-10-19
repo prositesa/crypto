@@ -1,0 +1,65 @@
+unformatted: File would be reformatted
+   --> tests\unit\marketdata\test_quality_publication.py:287:16
+    |
+286 |     assert row.snapshot.session_received_mono_ns is None
+    -     assert any(
+    -         item.since_mono_ns is not None and item.since_mono_ns < later for item in row.inputs
+    -     )
+287 +     assert any(item.since_mono_ns is not None and item.since_mono_ns < later for item in row.inputs)
+288 |     assert row.provisional.as_of_mono_ns == row.final.as_of_mono_ns == later
+--------------------------------------------------------------------------------
+402 |     [
+    -         "bool-time", "wrong-time", "duplicate-row", "rows-list", "wrong-symbol", "wrong-family",
+    -         "wrong-session", "final-aggregate", "provisional-aggregate", "global-aggregate",
+    -         "clock-binding", "missing-book-judged", "missing-snapshot-time", "missing-record-default",
+    -         "record-extra", "record-number-string", "record-enum-string", "input-tuple-list",
+    -         "input-bool-evidence", "requirements-int", "missing-estimate", "estimate-bool",
+403 +         "bool-time",
+404 +         "wrong-time",
+405 +         "duplicate-row",
+406 +         "rows-list",
+407 +         "wrong-symbol",
+408 +         "wrong-family",
+409 +         "wrong-session",
+410 +         "final-aggregate",
+411 +         "provisional-aggregate",
+412 +         "global-aggregate",
+413 +         "clock-binding",
+414 +         "missing-book-judged",
+415 +         "missing-snapshot-time",
+416 +         "missing-record-default",
+417 +         "record-extra",
+418 +         "record-number-string",
+419 +         "record-enum-string",
+420 +         "input-tuple-list",
+421 +         "input-bool-evidence",
+422 +         "requirements-int",
+423 +         "missing-estimate",
+424 +         "estimate-bool",
+425 |     ],
+--------------------------------------------------------------------------------
+444 |     elif forgery == "wrong-session":
+    -         object.__setattr__(row.final, "session_group", _named(supplied, "XAUUSDT").final.session_group)
+445 +         object.__setattr__(
+446 +             row.final, "session_group", _named(supplied, "XAUUSDT").final.session_group
+447 +         )
+448 |     elif forgery == "final-aggregate":
+--------------------------------------------------------------------------------
+570 |     assert record.status is not None
+    -     assert world.store._begin_quality_pass().publish(supplied) is QualityPublicationStatus.ASSOCIATED
+571 +     assert (
+572 +         world.store._begin_quality_pass().publish(supplied) is QualityPublicationStatus.ASSOCIATED
+573 +     )
+574 |     result = world.store.capture_quality_pass()
+--------------------------------------------------------------------------------
+665 |
+    -     def validating(cls: type[ContractRecord], value: Any, *args: Any, **kwargs: Any) -> ContractRecord:
+666 +     def validating(
+667 +         cls: type[ContractRecord], value: Any, *args: Any, **kwargs: Any
+668 +     ) -> ContractRecord:
+669 |         nonlocal did_control
+    |
+
+1 file would be reformatted
+
+--- STDERR ---

@@ -1,0 +1,8 @@
+tests\unit\marketdata\test_quality_publication.py:87: error: Module "trader.marketdata.publisher" does not explicitly export attribute "aggregate_symbol"  [attr-defined]
+tests\unit\marketdata\test_quality_publication.py:88: error: Module "trader.marketdata.publisher" does not explicitly export attribute "aggregate_global"  [attr-defined]
+tests\unit\marketdata\test_quality_publication.py:490: error: Unused "type: ignore" comment, use narrower [call-arg] instead of [misc] code  [unused-ignore]
+tests\unit\marketdata\test_quality_publication.py:698: error: Argument 1 to "classmethod" has incompatible type "def validating(cls: type[ContractRecord], *args: object, **kwargs: object) -> Any"; expected "def (type[ContractRecord], /, *args: object, **kwargs: object) -> Any"  [arg-type]
+tests\unit\marketdata\test_quality_publication.py:698: note: This is likely because "validating" has named arguments: "cls". Consider marking them positional-only
+Found 4 errors in 1 file (checked 1 source file)
+
+--- STDERR ---

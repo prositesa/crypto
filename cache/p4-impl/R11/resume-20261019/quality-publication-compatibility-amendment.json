@@ -1,0 +1,50 @@
+{
+  "utc": "2026-10-19T23:09:23.438296+00:00",
+  "decision": "ADOPT_FINITE_PRERUNTIME_COMPATIBILITY_REFINEMENTS",
+  "base_adoption_sha256": "b67512d3c28fd4486b61a77df4009ff6517356367e0cf1116fc43818cbc7f859",
+  "base_api_unchanged": true,
+  "cause": "Actual unchanged preexisting test/source reads before any runtime exposed two compatibility conflicts; preserve original old test contracts and private provenance separation.",
+  "overrides_and_precisions": [
+    {
+      "id": "COMPAT-VIEW",
+      "evidence": "tests/unit/marketdata/test_view.py:64-66 asserts MarketViewImpl public methods EXACTLY symbol/symbols/book/verdict/global_verdict",
+      "change": "REMOVE proposed MarketViewImpl.capture_quality_pass facade. Keep only actual MarketStateStore.capture_quality_pass. Existing MarketViewImpl and MarketView Protocol public surface unchanged; no new facade is needed in this slice.",
+      "new_test_adjustment": "Read actual store capture beside ordinary view.verdict/global_verdict fallback; no new view.capture call."
+    },
+    {
+      "id": "COMPAT-RESULT-IDENTITY",
+      "evidence": "tests/unit/marketdata/test_publisher.py:436-442 requires stored symbol IS result.verdicts[BTC] and stored global IS result.global_verdict",
+      "change": "Add PRIVATE MarketStateStore._published_quality_values()->tuple[Mapping[str,SymbolVerdict],GlobalVerdict]. Capture ONE _quality pointer and return its legacy graph references, requiring actual global present. Publisher uses those exact legacy values immediately after successful writer.publish for PassResult and unchanged-value change tracking. Never expose/alias private provenance graph.",
+      "writer_status": "writer.publish retains existing QualityPublicationStatus return and one prebuilt-shell swap; no placeholder or later private provenance update."
+    },
+    {
+      "id": "STRICT-ORIGINAL-RECORD",
+      "evidence": "Initial source4f1e92f7 checked scalar shapes only after JSON reconstruction; finiteAPI already requires original types before normalization",
+      "change": "Explicit exact native checks on all declared ContractRecord fields precede ContractRecord.model_validate(dict(raw),strict=True). No JSON/serialization roundtrip. Preserve exact Decimal.as_tuple representation and reject erased defaults/extras/type coercion before public validation can repair them.",
+      "new_test_adjustment": "Copy-time reentrancy injection delegates actual public model_validate, not unused model_dump/model_dump_json."
+    },
+    {
+      "id": "FAILURE-CONTROLS",
+      "change": "A publication validation/copy exception installs no candidate and does not undo an actual reentrant control action. If copy reenters invalidation and then raises, the current invalidated state remains; do not restore older associated provenance."
+    }
+  ],
+  "source_read_fixture_corrections_only": [
+    "Listing is a Pydantic ExchangeModel, not a dataclass; use actual valid Listing construction/model_copy for add/remove/ABA test setup, not dataclasses.replace.",
+    "Actual stale admission makes even SETTLING rows LISTING_UNKNOWN, matching old test_publisher1085-1097; do not invent EXCLUDED precedence in that case.",
+    "Initial Decimal representation expression must genuinely alter coefficient/exponent; use explicit valid exact-value Decimal and preserve tuple through copy."
+  ],
+  "scope_unchanged": "Exact same3source+NEWtest claim4ac; old7tests/clockplan/StageA/cash/session/protocols untouched. Strict structural legacy batch only, original M0/laterU distinct, judgmentUTCNone, no new quality time convention/sourceowner/ENTRY.",
+  "runtime_status": "NO quality-publication runtime has been run; all findings are source/test-read corrections, not executed REDs. Actual static findings are retained separately by authors.",
+  "proof_scope": "Root direct actual-source and old test read. Independent source/test review and first actual runtime/frozen external pins still required.",
+  "old7_test_pins_unchanged": {
+    "tests/unit/marketdata/test_publisher.py": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+    "tests/unit/marketdata/test_view.py": "14164e1da33e85792343deee265545f9dd03dd6eedf4b0e99696ced213eb4d7c",
+    "tests/unit/marketdata/test_state_listing.py": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+    "tests/unit/marketdata/test_state_unproven.py": "2fbe8d1aa5d1b87c86bcebafc6c43c0af9c061d6dd60c4a3d75a3a6f0f3d252a",
+    "tests/unit/marketdata/test_state_tops.py": "6e8b2d5d8e0463b826fa1cbfbfee214c87c79b8996301ed05dd1bfa7f5ebc60c",
+    "tests/unit/marketdata/test_state_marks.py": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+    "tests/unit/marketdata/test_state_books.py": "01632ba7066a1539d14c0544f6a357d18cac88d74bea60a674b098195f51f097"
+  },
+  "source_owner_or_entry_authority": false,
+  "phase_acceptance": false
+}

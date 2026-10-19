@@ -45,10 +45,6 @@ import fcntl, os, sys, time
 assert sys.argv[1] in ("--venue", "--worker") and len(sys.argv) == 3, sys.argv
 venue = sys.argv[2]
 os.makedirs("/data/tape", exist_ok=True)
-if venue.startswith("kraken-"):
-    assert sys.argv[1] == "--worker"
-    gate = open("/data/tape/.xv-kraken.lock", "a")
-    fcntl.flock(gate, fcntl.LOCK_SH | fcntl.LOCK_NB)
 lock = open(f"/data/tape/.xv-{venue}.lock", "a")
 try:
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -58,6 +54,10 @@ except BlockingIOError:
 os.ftruncate(lock.fileno(), 0)
 lock.write(f"{os.getpid()}\\n")
 lock.flush()
+if venue.startswith("kraken-"):
+    assert sys.argv[1] == "--worker"
+    gate = open("/data/tape/.xv-kraken.lock", "a")
+    fcntl.flock(gate, fcntl.LOCK_SH | fcntl.LOCK_NB)
 with open("/data/calls", "a") as f: f.write(f"xv-{venue} {os.getpid()}\\n")
 time.sleep(300)
 """

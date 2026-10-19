@@ -1,6 +1,6 @@
 {
   "schema": "binance-observability-shadow-readiness-v1",
-  "status": "SHADOW_LOCAL_CONTROLS_PASS_INDEPENDENT_REVIEW_PENDING_NO_CANONICAL_STAGE",
+  "status": "SHADOW_LOCAL_NATIVE_CALLBACK_CONTROLS_PASS_REVIEW_CLOSED_NOT_STAGED",
   "files": {
     "baseline-xv_tops.py": {
       "bytes": 93632,
@@ -49,13 +49,25 @@
     "paired-local-20261019T152000591130Z.json": {
       "bytes": 92677,
       "sha256": "7f973aafc90789b0f4207e30ccd30d3e98ebf69a076a22fae890c55002da7c49"
+    },
+    "docker_observability_unittest.py": {
+      "bytes": 2748,
+      "sha256": "e0cc57a32a2a7d187600d11931915b6ebeeb866d260796cbd105effa4a3baa00"
+    },
+    "whole-pipeline-control-design.json": {
+      "bytes": 8484,
+      "sha256": "bd353220992d9f9aced47cf91401eadc8c607b76482758ca5239bd037a4afe12"
+    },
+    "paired-native-20261019T152555692780Z.json": {
+      "bytes": 94825,
+      "sha256": "ea0c3a8a7180d8981e28f501eaf6f7519ab5a75b1aebdec24f79a1a3f5c33293"
     }
   },
   "checks": {
     "focused": "10PASS0.670s actual17.2/no-network",
     "source_selftest": "18/18PASSno-network/no-live-locks/temp-output",
     "paired_local": "4/16/64/256KiB, two AB/BA pairs each,220496genuine messages exact in total; mean observed/baseCPU ratios1.0355/1.0196/1.0101/.9922. No significance/overhead waiver or live inference.",
-    "native_paired": "Prepared only; root review required before execution. Candidate/model literal bytes embedded in stdin, source11f/bundle00b checked read-only, no remote file source/copy/network."
+    "native_paired": "16runs220496frames exact, all observervalid; ARM receipt paired-native-20261019T152555692780Z.json SHAea0c3a8a7180d8981e28f501eaf6f7519ab5a75b1aebdec24f79a1a3f5c33293; helper active15:25:46.766338\u201315:25:55.692475UTC, callback-model only."
   },
   "scope_clarifications": [
     "Actual code uses receivedtops for the fixed13semantic Sink.top counters. It is distinct from network/WS frames and written/conflated rows.",
@@ -65,9 +77,9 @@
     "No production source, manifest, helper/start/restart, rate/filter/compression/queue/durability/reserve/threshold or partition changes have been staged/deployed."
   ],
   "remaining": [
-    "independent reviewer closure for candidate/tests",
-    "parent reviewed actualARM paired stdin run",
-    "after candidate review and parent staging: mandatory fullsource wrapper+dedicated observer tests, harness pins and observed Sink nativepaced validation",
-    "controlled newPID live diagnostic/fullledger without waiving any source11f or earlier REDreceipt"
-  ]
+    "Parent review/approval of whole-pipeline-control-design.json before its harness implementation",
+    "After parent-staged candidate: mandatorysourcewrapper+dedicated observer wrapper, baseline/split sourcepins, observed-Sink nativepaced120 validation",
+    "Controlled newPID live diagnostic/fullledger without waiving any earlierRED; newuserrequirements/R10gate currentlytakepriority"
+  ],
+  "independent_review": "Reviewer closed1879524f source +1f25e9d8 test, no concrete blocker in additive observer scope; tests/binance-observability-source-review.md (resume root)."
 }

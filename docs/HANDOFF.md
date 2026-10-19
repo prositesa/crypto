@@ -21,11 +21,12 @@ commit. History stays in git; this file says only what is true now.
   القائمة. المستخدم أكد نفس الملفات والذاكرة المشتركة وتسجيل نقطة التسليم دائمًا.
   اكتُشف تنفيذ R8 الجزئي في لقطة اللابتوب `6a676d7` (خمسة ملفات)؛ يُستكمل دون إعادة بنائه.
 
-- 2026-10-18، Codex: بطلب المستخدم، Claude وCodex وGemini يستخدمون ذاكرة المشروع
-  الموجودة نفسها، بلا ملف ذاكرة جديد. المسار وطريقة التسليم في AGENTS.md؛ أُضيف التذكير
-  إلى فهرس MEMORY.md الحالي وسُجّل القرار في readme-answers.md. لا تغيير لمهام البرمجة
-  المحجوزة. Gemini يحتاج وصولًا فعليًا للمشروع. محاولة sync في هذه الجلسة توقفت لأن
-  قفل المزامنة محجوز؛ وصول هذه التعديلات إلى GitHub لم يُؤكّد بعد.
+- 2026-10-19، تأكيد الذاكرة المشتركة: Claude وCodex وGemini يستخدمون ملفات ذاكرة
+  Claude الموجودة نفسها في `.claude/projects/C--Users-NSDAA-CRYPTO/memory/`، بلا
+  ذاكرة مشروع بديلة داخل `.codex`. ملفات `.codex` الظاهرة تخص التطبيق وأدواته.
+  تحقق إيصال `h1-archive-memory-publication.json` من تطابق ملفي الذاكرة الفعليين
+  مع GitHub حرفيًا عند `sync-state:6b0d5400`؛6/6 ملفات مختارة مطابقة. المسار الكامل
+  وطريقة التسليم في AGENTS.md. أي مساعد آخر يحتاج وصولًا فعليًا للملفات نفسها.
 
 - كل نسخة تُعمل في أي مكان (اللابتوب، جلسة سحابية، أي ذكاء اصطناعي) تُرفع إلى GitHub، وكل تعديل
   على GitHub ينزل لكل مكان، والراوتر يتحدث من اللابتوب بعد نجاح فحوصات كل ملف. الأداة:
@@ -94,8 +95,12 @@ commit. History stays in git; this file says only what is true now.
   proven public Docker ownership UUIDs, no authentication secret. Originals untouched;
   exact bytes roundtrip-verified in R11resume/h1-history/public-docker-requests-archive.json
   c92a3f1b (hex recovery because ZIP suffix is excluded), cause receipt7e79395c. No
-  secret-filter change. Publish/verify archive and this updated handoff/memory via
-  existing sync; do not repeat unchanged source tests or the26matrix. Old179audit publication
+  secret-filter change. Secondary6-object publication proof COMPLETE/ALL EXACT once:
+  maincd8abee6/state6b0d5400, h1-archive-memory-publication.json dc817d4b; both SAME
+  Claude files, then-current HANDOFF, archive/cause and original26proof. No source
+  tests or26matrix repeated. Latest completed sync reported router SSH timeout;
+  historical deployed health remains historical, not a fresh connectivity claim.
+  Old179audit publication
   discrepancy CLOSED for the single corrected blob atc3d90ba7 (publication-followup).
   R10 final synthesis corrected0c8476c1/830bb953 pins original667source proof separately
   from gate1 finishingHEAD908; no historicalRED relabelled. All179requirements/advice

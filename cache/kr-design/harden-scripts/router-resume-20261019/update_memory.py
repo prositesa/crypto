@@ -21,22 +21,31 @@ harness audit fix ee83c797 deployed after focused controls; only OKX run-0002 re
 360k/120.000298s,0.242749core,p991.439135ms PASS. Original RED never relabelled.
 LIVE unflagged Binance43.499ms/Kraken20.541ms fail20ms rule. PLAN REQUIRES Kraken
 BTC+ETH/other11 split before60day clock; scoped PASS does not cancel live failure.
-Split source3files reviewed CLOSED, frozen99d986e0/10c11650/22ac2325, now STAGED
-canonicalcache with oldbytes preserved in router-resume/pre-split; router stillold5.
+Split source3files reviewed CLOSED, frozen99d986e0/10c11650/22ac2325, DEPLOYED13:31UTC,
+six processes recording; oldbytes preserved in router-resume/pre-split.
 Shared legacygate/ownlocks, distinct files/summaries, oneFXowner, scopedgaps, maxtail
 continuity, majorslegacymaintenance and shutdownexecutorjoin verified. ActualLinux
 starter9/restart11/migration4 PASS;89XV+12functional+8fairness controls PASS.
 Finalcanonical mandatory216run=196PASS/20behaviorskips; baselinepin819951b2 wrapper10PASS;
-simultaneoussplitdd7c89c9 staged,11focused+720frames2proc Linuxsmoke PASS; staged11PASS.
-Windowsloopbacksocketpairhang retainedINFRA, notperformance. auto_deploy=false,
-starterrestarttemporarilynull, finalxv restartsdependentgroup. Tapeunchanged, unrelated
-prevage3471s>1800verified13:23:31UTC. Onlynewsource must precede pinnedharnessafterchecks.
-NEXT finish independentharnessclosure, syncpublish then syncdeploy/selftests/hash/runtime,
-actualarm64 split720k/120s global6000/s and newpacedBN/BY/OK replays, freshlivemeasures,
-restore normal restarts after success. Keep24h/live acceptance and Binance diagnosis open.
+Native.12ssplitselftestdd7 FAILED p9958/73,CPU.667/.917;rolledbacktoolonly,REDkept.
+Reviewed10s60000-frame selftest9bce6643 deployed PASS13focused+actualnative10s,
+allcoldcost/max/samples+same20ms/.7/deadlinesretained;>=1actualprodlagrowadded.
+Nativefirststrptime39ms vswarm.059ms substantiatescoldcost, executor5.7msnotsolecause.
+NO prewarming. NativeKR120PASS720k=375069+344931,CPUs.25025/.24725,p991.771/1.79688;
+independentoriginalindexhashreviewPASS. NativeBN/BY/OK360keach120sPASS,p99~1.4ms.
+All12actualhashmatch+dryrunempty, all5XVnonzero600straffic. FullnewPIDlagledger13:44:
+all13x4+singleFX,same5PIDs,complete208MBread;10BNunflagged21.5–26.7msfailures,
+allothers0. Notjuststartup; NO24h/RCacceptance/60dayclock. Boundedbookcoverageonly,
+everylag/indexretained,notalllaterbookJSONvalidation. Source87ed BinanceONLYyield16
+candidate remainsSHADOWdiagnostics/binance-yield-work, controls/reviewpending.
+NEXT finishBN16controls/review, pin-onlyharnessupdates, syncdeployonlyreviewedfiles,
+nativeBN/live10min/fullledger; restore normalmetadata/auto-deployafterreviewedstaging.
+WindowsProactorsocketpairhang retainedINFRA. Tapeunchanged;genericrollbackretained.
+auto_deploy=false whileunfinished;source-first/harness-pin dependency remains.
 R10 fixture-only checkpoint ed4a33f8 pushed:3testfiles repaired,42+45 focused PASS
 (separate retained receipts), Ruff/format/mypy PASS; prod unchanged, R10 NOT accepted.
-Remaining R10: independent global withdrawal/continuous TradFi horizon, retimed fixture
+Useragain2026-10-19"كمل كل شي":continueSAMEfullprojectafterrouter, nogatewaiver.
+Remaining R10: helperinspectsindependent global withdrawal/continuous TradFi horizon, retimed fixture
 and replay/determinism/contracts/mutations/fullDocker. Reuse R8/R9; no new checkout/lane.
 EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
 and docs/HANDOFF.md. /data ext4 NVMe755GB available; tune2fs absent/reserved count

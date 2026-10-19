@@ -7,6 +7,40 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT17:42UTC supersedes older status below: SAMEClaude memory/repo/claim.
+R10 ACCEPTED at665bbc6e, gate3GREEN21955/leg+56acceptedmutationrows(55behavioral/
+audit+1publicnormalform),2eqZERO;53inherited+3freshprimary, knownledgerunchanged.
+Finalevidence0c8476c1/830bb953 explicitlyseparatesgate1finishingHEAD908fromactual
+667sourceprovenance. R11 INPROGRESS, NOTaccepted: ONLYnewpureH-1kernel
+risk_reservations.py5b07b332/test_reservations.py811adddc +read-onlyA8portsfd4fa644.
+Immutablebookledger, exactnativeunits, originalfullmargin, inclusiveUNDISPATCHED
+expiry; sent/UNKNOWNneverTTL-free; confirmedterminalreleasesONLYunfilled, keeps
+filledpendingrealreconciliation. ConflictsfullNhold/perorderbinding/nofakeguardACK.
+blocks_new_increases isREQUIREDfutureappintegration, not alreadyenforced bykernel.
+FinalWindows3.14.6:53PASS.50s/statics3PASS; actualLinux3.14.8/b04:53PASS2.42s,
+0fail/error/skip,898before/afterexact/import+gateprofileproof/ownedcleanup0.
+R11resume h1-linux-a45212e821a2441f8ac1c5a47a987f95/receipt.json and
+h1-windows-focused-repaired.json. Prior50GREENsource9fb7/testa9a4 kept. Peerfound
+pairedfloor/prefix-erasureknown5->4 whilefullNsafe; actual2RED/1positive kept.
+Repairedeveryeventconflictmandatoryprefixinc0+exactfloorproofincludingNone,
+specconflictsno witness. Oldbytesreverse-reconstructed/SHAverifiedh1-history with
+honestrecoveryreceipt. Rootfullreadcomplete; peerfinalartifactPENDING.
+NoR11fullgate/mutations/app/deploy/durability/fullH1claim. NEXT: settlepartial/
+missingguardcitations/value-boundreadtokens; legacycompatibleoptionalrecordcites,
+strictacyclicContextv2withoutv1change, atomiccontext/audit/state/reserve/IDrepo,
+book-wideCAS+sharedaudithead, idempotent/indeterminatecommitconservatism; wire
+uncovereddispatchblockandunblockedreductions. RealguardACK/filltransfer/virtual
+settlement/durableproducer/recovery/MV14/Krakenstilldebt. Nochosennumericnewpolicy.
+ONELOCALobserverAB2x120PASS receipt047afc59/reviewce322a46: each360000/13symbols,
+exactsemantics749400ad, CPU.176665/.171249,p991.562786/1.559535ms. ActualCPython
+3.14.8Linuxx86_64/ws17.2, all3containersabsent, canonical13/vendor52unchanged.
+Notstatisticalimprovement/nativeARM/NVMe/TLS/live20msacceptance; canonical11f/
+autoTRUEunchanged, observer187SHADOW, heavyLIVE REDstillopen. Nativevalidation/
+syncmanagedstagingnext; ownlock+autohold BEFOREanycanonicalrouterchange.
+Useragainreaffirmed SAMEClaude index+linkednote, ff3dceaedecisionpushed,20exactat
+8b6df39abeforethisnewupdate; freshproofaftercheckpointsyncneeded. Singleold179
+auditpublicationmismatchCLOSEDc3d90ba7 followup, oldevidencepreserved. No.codex
+projectmemory/secondcheckout/renamedfiles; app-globaltoolconfigurationunchanged.
 LATEST17:10UTC: R10 ACCEPTED at665bbc6e. AuthoritativeP4-R10/run0003 GREEN actual
 Python3.14.8Linux/imageb04f0459:21955PASS/5knownFAIL/115SKIP/3knowncollect perleg,
 zero new findings/unchangedledger/locks. Finalv8catalog894ce726/reuseproof167fb661:

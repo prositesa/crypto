@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--pull=never",
+    "--tmpfs",
+    "/tmp",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder:/repo/.cache/recorder:ro",
+    "-v",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019:/repo/.cache/kr-design/harden-scripts/router-resume-20261019:ro",
+    "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "python",
+    "-I",
+    "-B",
+    "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/ready_burst_repro.py"
+  ],
+  "script_sha256": "16e97986120109eff224b92c5382c6ab2c67ccf0280f763c8eecf5f4e41e48ed",
+  "started_utc": "2026-10-19T13:14:16.638997+00:00",
+  "exit": 0,
+  "finished_utc": "2026-10-19T13:14:18.936207+00:00"
+}

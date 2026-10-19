@@ -1653,7 +1653,8 @@ def selftest() -> int:
               and set().union(*map(set, KRAKEN_WORKERS.values())) == {n["kraken"] for n in NAME_TABLE.values()}
               and len({venue_folder(worker) for worker in WORKERS}) == len(WORKERS)
               and len({summary_folder(worker) for worker in WORKERS}) == len(WORKERS)
-              and len({log_path(worker) for worker in WORKERS}) == len(WORKERS))
+              and len({log_path(worker) for worker in WORKERS}) == len(WORKERS)
+              and worker_layout()["legacy_kraken_history"]["finished_day_maintainer"] == "kraken-btc-eth")
         check("exactly one Kraken worker subscribes the PF_USDTUSD index",
               lambda: [json.loads(text)["product_ids"] for worker in KRAKEN_WORKERS
                        for text in worker_feed(worker, list(KRAKEN_WORKERS[worker])).subscribe_messages()

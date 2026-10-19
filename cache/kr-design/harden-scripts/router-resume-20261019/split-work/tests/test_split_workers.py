@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import types
 import unittest
 from unittest import mock
@@ -163,6 +164,40 @@ class SplitWorkerTests(unittest.TestCase):
                 expected = [worker, "kraken"] if worker == "kraken-btc-eth" else [worker]
                 self.assertEqual([args[0] for fn, args in calls], [xv.venue_folder(owner) for owner in expected])
                 self.assertEqual([args[2] for fn, args in calls], [xv.summary_folder(owner) for owner in expected])
+            asyncio.run(run())
+
+    def test_shutdown_joins_cancelled_legacy_maintenance_before_releasing_both_locks(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(xv, "ROOT", Path(folder)):
+            async def run():
+                own_path = xv.ROOT / xv.lock_name("kraken-btc-eth")
+                own = xv.take_lock(own_path)
+                gate = xv.take_legacy_guard()
+                started, release = threading.Event(), threading.Event()
+                def pending_maintenance():
+                    started.set()
+                    if not release.wait(5):
+                        raise RuntimeError("test maintenance was not released")
+                task = asyncio.create_task(asyncio.to_thread(pending_maintenance))
+                while not started.is_set():
+                    await asyncio.sleep(0.001)
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                async def finish():
+                    try:
+                        await xv.finish(types.SimpleNamespace(close=lambda stamp: None, rows=0), own)
+                    finally:
+                        gate.close()
+                finishing = asyncio.create_task(finish())
+                await asyncio.sleep(0.03)
+                self.assertFalse(finishing.done())
+                self.assertIsNone(xv.take_lock(own_path))
+                self.assertIsNone(xv.take_lock(xv.ROOT / xv.lock_name("kraken")))
+                release.set()
+                await finishing
+                for path in (own_path, xv.ROOT / xv.lock_name("kraken")):
+                    handle = xv.take_lock(path)
+                    self.assertIsNotNone(handle)
+                    handle.close()
             asyncio.run(run())
 
     def test_run_venue_subscription_owns_only_its_partition_and_one_index(self):

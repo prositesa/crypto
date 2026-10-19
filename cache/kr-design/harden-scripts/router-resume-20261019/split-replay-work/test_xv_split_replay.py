@@ -1,0 +1,160 @@
+"""Separate split harness controls; native120s performance is never inferred from unit fixtures."""
+import asyncio
+import copy
+import hashlib
+import importlib.util
+import json
+import pathlib
+import struct
+import time
+import unittest
+from unittest import mock
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[4]
+spec = importlib.util.spec_from_file_location("split_replay_tested", HERE / "xv_split_replay.py")
+h = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(h)
+PRODUCTION = HERE.parent / "split-work/xv_tops.py"
+FRAMES = HERE.parent / "harness-work/xv_replay_frames.json"
+
+
+class Channel:
+    def __init__(self, seconds):
+        self.seconds = seconds
+        self.ready = []
+
+    def send(self, value):
+        self.ready.append(value)
+
+    def recv(self):
+        epoch = time.perf_counter_ns() + 20_000_000
+        return {"epoch_ns": epoch, "deadline_ns": epoch + round(self.seconds * 1_000_000_000)}
+
+
+class SplitChecks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.bundle = h.load_bundle(FRAMES)
+        symbols = {row["kraken"] for row in cls.bundle["capture"]["name_table"].values()}
+        cls.groups = {h.MAJORS: ("PF_XBTUSD", "PF_ETHUSD"),
+                      h.OTHER: tuple(sorted(symbols - {"PF_XBTUSD", "PF_ETHUSD"}))}
+
+    def test_full720000_indices_are_exact_disjoint_original_routes(self):
+        route = h.plan(self.bundle, self.groups, 120)
+        sets = {w: set(v) for w, v in route["indices"].items()}
+        self.assertEqual(route["target"], 720000)
+        self.assertFalse(sets[h.MAJORS] & sets[h.OTHER])
+        self.assertEqual(sets[h.MAJORS] | sets[h.OTHER], set(range(720000)))
+        raw = self.bundle["venues"]["kraken"]["frames"]
+        for worker, indices in route["indices"].items():
+            self.assertEqual(route["index_sha256"][worker], hashlib.sha256(b"".join(struct.pack(">Q", i) for i in indices)).hexdigest())
+            self.assertTrue(all(h.owner(json.loads(raw[i]["raw"]), self.groups) == worker
+                                for i in range(len(raw)) if route["routes"][i] == worker))
+        self.assertEqual(len(raw), 15528)  # controls and original13 snapshots are never discarded
+
+    def test_control_and_fx_routing_has_one_owner_and_unknowns_fail_closed(self):
+        self.assertEqual(h.owner({"feed": "ticker", "product_id": h.INDEX}, self.groups), h.MAJORS)
+        self.assertEqual(h.owner({"event": "info", "version": 1}, self.groups), h.MAJORS)
+        self.assertEqual(h.owner({"feed": "heartbeat"}, self.groups), h.MAJORS)
+        for worker, symbols in self.groups.items():
+            for symbol in symbols:
+                self.assertEqual(h.owner({"event": "subscribed", "feed": "book", "product_ids": [symbol]}, self.groups), worker)
+        for message in ({"feed": "challenge"}, {"feed": "book", "product_id": "OTHER"},
+                        {"event": "subscribed", "feed": "book", "product_ids": ["PF_ETHUSD", "PF_SOLUSD"]}):
+            with self.assertRaises(ValueError):
+                h.owner(message, self.groups)
+
+    def good_record(self, worker, route):
+        return {"worker": worker, "seconds": 120, "frames_required": len(route["indices"][worker]),
+                **dict.fromkeys(("received", "decoded", "handled", "production_count"), len(route["indices"][worker])),
+                "index_sha256": route["index_sha256"][worker], "expected_index_sha256": route["index_sha256"][worker],
+                "epoch_ns": 1000000000, "deadline_ns": 121000000000, "started_ns": 1000000000, "completed_ns": 121000000000,
+                "connections": 1, "outgoing_mismatch": False, "decode_errors": 0, "handler_errors": 0, "semantic_errors": 0,
+                "task_errors": [], "unexpected_gaps": [], "missing_symbols": [], "foreign_symbols": [], "foreign_worker_rows": 0,
+                "recorded_symbols": list(self.groups[worker]), "top_rows": 1, "cpu_cores": .7,
+                "lag_windows": [{"p99_ms": 20}], "loop_p99_ms": 20,
+                "terminal_sample_after_interval_and_delivery": True, "lag_rows": [{"loop_p99_ms": 20}],
+                "full_duration_arm64": True, "index_rows": 1 if worker == h.MAJORS else 0,
+                "problems": [], "pipeline_pass": True}
+
+    def test_parent_recomputes_guards_and_rejects_child_forged_pass(self):
+        route = h.plan(self.bundle, self.groups, 120)
+        result = {"epoch_ns": 1000000000, "deadline_ns": 121000000000, "errors": [],
+                  "workers": {w: self.good_record(w, route) for w in h.WORKERS}}
+        self.assertEqual(h.assess_group(result, route), [])
+        for key, value in (("received", 1), ("decoded", 1), ("semantic_errors", 1),
+                           ("cpu_cores", .700001), ("loop_p99_ms", 20.0001),
+                           ("terminal_sample_after_interval_and_delivery", False),
+                           ("outgoing_mismatch", True), ("index_sha256", "0" * 64),
+                           ("lag_rows", []), ("full_duration_arm64", False),
+                           ("completed_ns", 121050000001), ("foreign_worker_rows", 1)):
+            with self.subTest(key=key):
+                bad = copy.deepcopy(result)
+                bad["workers"][h.MAJORS][key] = value
+                self.assertTrue(h.assess_group(bad, route))
+        bad = copy.deepcopy(result)
+        bad["workers"][h.OTHER]["index_rows"] = 1
+        self.assertTrue(h.assess_group(bad, route))
+
+    def exercise(self, bundle=None, mutate=None):
+        xv = h.load_production(PRODUCTION)
+        bundle = copy.deepcopy(self.bundle) if bundle is None else bundle
+        route = h.plan(self.bundle, xv.KRAKEN_WORKERS, .12)
+        channel = Channel(.12)
+        if mutate is not None:
+            mutate(bundle)
+        result = asyncio.run(h.replay_worker(xv, bundle, h.MAJORS, .12, channel, channel, supplied_plan=route))
+        self.assertEqual(len(channel.ready), 1)
+        self.assertGreater(result["top_rows"], 0)
+        return result
+
+    def test_actual_split_worker_pipeline_counts_metadata_and_terminal_sampler(self):
+        result = self.exercise()
+        self.assertEqual(result["received"], result["frames_required"])
+        self.assertEqual(result["decoded"], result["frames_required"])
+        self.assertEqual(result["handled"], result["frames_required"])
+        self.assertEqual(result["production_count"], result["frames_required"])
+        self.assertEqual(result["foreign_worker_rows"], 0)
+        self.assertEqual(result["semantic_errors"], 0)
+        self.assertEqual(result["outgoing_mismatch"], False)
+        self.assertTrue(result["terminal_sample_after_interval_and_delivery"])
+        self.assertGreater(result["index_rows"], 0)
+        self.assertEqual(set(result["recorded_symbols"]), set(self.groups[h.MAJORS]))
+        self.assertFalse(result["full_duration_arm64"])
+
+    def test_real_malformed_control_is_not_silently_omitted(self):
+        result = self.exercise(mutate=lambda b: b["venues"]["kraken"]["frames"][0].update(raw="not JSON"))
+        self.assertGreater(result["decode_errors"], 0)
+        self.assertLess(result["handled"], result["frames_required"])
+        self.assertFalse(result["pipeline_pass"])
+
+    def test_real_book_seq_jump_is_rejected_by_production_and_audit(self):
+        def corrupt(bundle):
+            for frame in bundle["venues"]["kraken"]["frames"]:
+                message = json.loads(frame["raw"])
+                if message.get("feed") == "book" and message.get("product_id") in self.groups[h.MAJORS]:
+                    message["seq"] += 2
+                    frame["raw"] = json.dumps(message)
+                    break
+        result = self.exercise(mutate=corrupt)
+        self.assertTrue(result["semantic_errors"] or result["outgoing_mismatch"] or result["unexpected_gaps"])
+        self.assertFalse(result["pipeline_pass"])
+
+    def test_actual_dropped_ticker_is_a_semantic_failure(self):
+        xv = h.load_production(PRODUCTION)
+        real = xv.KrakenFeed.handle
+        def dropped(self, message, rt_ns, sink):
+            if message.get("feed") == "ticker" and message.get("product_id") == h.INDEX:
+                return []
+            return real(self, message, rt_ns, sink)
+        channel = Channel(.12)
+        with mock.patch.object(xv.KrakenFeed, "handle", dropped):
+            result = asyncio.run(h.replay_worker(xv, self.bundle, h.MAJORS, .12, channel, channel))
+        self.assertGreater(result["semantic_errors"], 0)
+        self.assertEqual(result["index_rows"], 0)
+        self.assertFalse(result["pipeline_pass"])
+
+
+if __name__ == "__main__":
+    unittest.main()

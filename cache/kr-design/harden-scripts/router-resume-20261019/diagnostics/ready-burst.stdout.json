@@ -1,0 +1,86 @@
+{
+  "source_sha256": "46b6253f9fb9d96ce8c0cb5a1af0280675322e27ec53c104973e24ba2f3a3859",
+  "bundle_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "transport": "offline test stub + ready-only genuine Binance raw frames",
+  "storage": "in-memory Files to exclude fsync as a cause in this diagnostic",
+  "cases": [
+    {
+      "yield_every_ready_frames": 0,
+      "target": 30000,
+      "received": 30000,
+      "production_count": 30000,
+      "delivery_s": 0.20215009599996847,
+      "cpu_s": 0.19999999999999996,
+      "sampler_count": 3,
+      "sampler_p99_ms": 193.23353399999178,
+      "sampler_max_ms": 193.23353399999178,
+      "progress_ticks_during_delivery": 0,
+      "production_lag_p99_ms": [
+        192.227
+      ],
+      "task_errors": [],
+      "top_rows": 39
+    },
+    {
+      "yield_every_ready_frames": 16,
+      "target": 30000,
+      "received": 30000,
+      "production_count": 30000,
+      "delivery_s": 0.1970853720000605,
+      "cpu_s": 0.20000000000000007,
+      "sampler_count": 21,
+      "sampler_p99_ms": 0.5709919999981137,
+      "sampler_max_ms": 0.5709919999981137,
+      "progress_ticks_during_delivery": 156,
+      "production_lag_p99_ms": [
+        0.382,
+        0.332,
+        0.296,
+        0.312
+      ],
+      "task_errors": [],
+      "top_rows": 39
+    },
+    {
+      "yield_every_ready_frames": 64,
+      "target": 30000,
+      "received": 30000,
+      "production_count": 30000,
+      "delivery_s": 0.1970543809999299,
+      "cpu_s": 0.20000000000000007,
+      "sampler_count": 20,
+      "sampler_p99_ms": 1.412155000016355,
+      "sampler_max_ms": 1.412155000016355,
+      "progress_ticks_during_delivery": 94,
+      "production_lag_p99_ms": [
+        1.347,
+        1.175,
+        1.227,
+        1.254
+      ],
+      "task_errors": [],
+      "top_rows": 38
+    },
+    {
+      "yield_every_ready_frames": 256,
+      "target": 30000,
+      "received": 30000,
+      "production_count": 30000,
+      "delivery_s": 0.1933053730000438,
+      "cpu_s": 0.18999999999999995,
+      "sampler_count": 16,
+      "sampler_p99_ms": 5.162221000082354,
+      "sampler_max_ms": 5.162221000082354,
+      "progress_ticks_during_delivery": 39,
+      "production_lag_p99_ms": [
+        5.144,
+        5.145,
+        4.539
+      ],
+      "task_errors": [],
+      "top_rows": 39
+    }
+  ],
+  "limits": "Mechanism reproduction is not proof of actual live queue depth or sole cause; no live observations are waived."
+}

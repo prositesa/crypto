@@ -1,0 +1,18 @@
+.....................................F.................................. [ 59%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+____ test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit _____
+tests/unit/risk/test_engine_boundaries.py:432: in test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit
+    assert answer.verdict.reason_codes == (RiskCode.SIZE_BELOW_MINIMUM,)
+E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)
+E     
+E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>
+E     
+E     Full diff:
+E       (
+E     -     <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,
+E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_boundaries.py::test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit
+1 failed, 120 passed in 2.55s

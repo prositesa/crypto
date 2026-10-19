@@ -1,0 +1,229 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 20,
+  "passed": 53
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-daily]",
+   "kind": "failed",
+   "fingerprint": "a7c2d6380c166d011407ed0972fe504890f322fc5bf8a1055ee7931ca42699e6",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-drawdown]",
+   "kind": "failed",
+   "fingerprint": "6613f48b9e60d3cd3023911fd80255e865260067e13524a81877dd827f01cd8a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-total]",
+   "kind": "failed",
+   "fingerprint": "4862ce932c71a6f2864107d3a7a05d42316ffe9468bc566b366f1f619fa1478a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-venue]",
+   "kind": "failed",
+   "fingerprint": "81b4081b2a5283ea0f69c394d98c9014c579fb944bf632eb7a847419361a3050",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional0-fast-total]",
+   "kind": "failed",
+   "fingerprint": "94d56f324ddbda1c169426375ea532ea610c4b74458d8f4ba6f78d75e589e620",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-daily]",
+   "kind": "failed",
+   "fingerprint": "a7c2d6380c166d011407ed0972fe504890f322fc5bf8a1055ee7931ca42699e6",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-drawdown]",
+   "kind": "failed",
+   "fingerprint": "6613f48b9e60d3cd3023911fd80255e865260067e13524a81877dd827f01cd8a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-total]",
+   "kind": "failed",
+   "fingerprint": "4862ce932c71a6f2864107d3a7a05d42316ffe9468bc566b366f1f619fa1478a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-venue]",
+   "kind": "failed",
+   "fingerprint": "81b4081b2a5283ea0f69c394d98c9014c579fb944bf632eb7a847419361a3050",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary[request_notional1-fast-total]",
+   "kind": "failed",
+   "fingerprint": "94d56f324ddbda1c169426375ea532ea610c4b74458d8f4ba6f78d75e589e620",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[guard-0-True]",
+   "kind": "failed",
+   "fingerprint": "52880f20694f244f830299fb15a5040b45c3630f034424d84b7a77eb29ce1397",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[guard-3000000000-True]",
+   "kind": "failed",
+   "fingerprint": "f095fdd66cb22b520f6e355e3f695e9024e8983d8e5a021553c35630cde0f7c2",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum[bound-0-True]",
+   "kind": "failed",
+   "fingerprint": "52880f20694f244f830299fb15a5040b45c3630f034424d84b7a77eb29ce1397",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond[1-True]",
+   "kind": "failed",
+   "fingerprint": "7b78c2739053372c926821cc770cd9b7541481b2bc4eac29b4d340071b07c87b",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond[0-False]",
+   "kind": "failed",
+   "fingerprint": "c0a38043f7740d7ed0407c55783b4dbe9aed244e31cef6946646bdbf2cd95be5",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond[-1-False]",
+   "kind": "failed",
+   "fingerprint": "c0a38043f7740d7ed0407c55783b4dbe9aed244e31cef6946646bdbf2cd95be5",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.006-.980]",
+   "kind": "failed",
+   "fingerprint": "34cb4c17272b964e3f47f59fe20f3a96726659b0274b36c65dd06890ee9efe9a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap[.005-.979]",
+   "kind": "failed",
+   "fingerprint": "63f356aba53e979e91e3c4edc58cf021986f58dc420e457c3f568552a70d4611",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_g9_loss_credit_and_next_funding_are_clamped_separately[0-None]",
+   "kind": "failed",
+   "fingerprint": "eb43584d8bf23d721aad8e3511d84c264d1d0187cf8f87d6ad446be56291e44a",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_mutation_guards.py::test_g9_loss_credit_and_next_funding_are_clamped_separately[.9-.635]",
+   "kind": "failed",
+   "fingerprint": "53e422d6441f16c8e6fca31126170c1ac3c09aed6a989cf7ffc0afe1b1cfeb68",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  }
+ ],
+ "skips": {}
+}

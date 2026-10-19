@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 120
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry[100-101-RISK.STOP_WRONG_SIDE]",
+   "kind": "failed",
+   "fingerprint": "56bfd1bb510737de8381dcae409e24f77b5cdd0f5674ee2bb758959f7265455c",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>,) == (<RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'> != <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.STOP_WRONG_SIDE: 'RISK.STOP_WRONG_SIDE'>,",
+    "E     +     <RiskCode.STOP_TOO_TIGHT: 'RISK.STOP_TOO_TIGHT'>,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

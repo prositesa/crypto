@@ -157,6 +157,34 @@ def test_original_quality_ntcs_survive_the_gate_and_public_refusal_verbatim() ->
     assert set(answer.verdict.reason_codes) == expected
 
 
+def test_new_global_ntc_is_not_masked_by_a_separately_judged_healthy_symbol() -> None:
+    intent, inputs, limits, state, derived, policy = entry_case()
+    approved_case((intent, inputs, limits, state, derived, policy))
+    # These are two actual Phase3 projections: the symbol was judged healthy,
+    # then the current global latency observation became faulty independently.
+    quality, healthy_global = projected_quality(judged_utc_ns=inputs.now_utc_ns)
+    global_fault = make_global(
+        verdict(InputKind.LATENCY, DataState.STALE, reasons=(Reason.LAG_ABOVE_MAX,))
+    )
+    _, current_global = projected_quality(
+        judged_utc_ns=inputs.now_utc_ns, global_override=global_fault
+    )
+    assert not quality.ntc_codes
+    assert not healthy_global.ntc_codes
+    assert current_global.ntc_codes
+    assert {RiskCode(code.value) for code in current_global.ntc_codes} == {
+        RiskCode.ABNORMAL_LATENCY
+    }
+    inputs = with_candidate_quality(inputs, quality, current_global)
+    report = evaluate_gates(intent, inputs, limits, state, policy)
+    assert report.codes == (RiskCode.ABNORMAL_LATENCY,)
+    assert not report.open
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert answer.approval is None
+    assert answer.verdict.reason_codes == (RiskCode.ABNORMAL_LATENCY,)
+
+
 @pytest.mark.parametrize("complete", [True, False])
 @pytest.mark.parametrize(
     ("age_ns", "allowed"),

@@ -1,0 +1,83 @@
+{
+  "schema": "r10-control-gap-repairs-statics-v1",
+  "scope": "Two authorized TEST modules; final min_notional proof included; no production or mutation run",
+  "final": {
+    "commands": [
+      ".venv/Scripts/ruff.exe check tests/unit/risk/test_verify_gates.py tests/unit/risk/test_r10_gate_contracts.py",
+      ".venv/Scripts/ruff.exe format --check tests/unit/risk/test_verify_gates.py tests/unit/risk/test_r10_gate_contracts.py",
+      ".venv/Scripts/mypy.exe --strict tests/unit/risk/test_verify_gates.py tests/unit/risk/test_r10_gate_contracts.py"
+    ],
+    "results": [
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "c4d329",
+          "wall_time_seconds": 0.6838533,
+          "exit_code": 0,
+          "original_token_count": 30,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+        }
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "ac07a6",
+          "wall_time_seconds": 0.6650595,
+          "exit_code": 0,
+          "original_token_count": 31,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n2 files already formatted\n"
+        }
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "4078f7",
+          "wall_time_seconds": 1.3738326,
+          "exit_code": 0,
+          "original_token_count": 36,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 2 source files\r\n"
+        }
+      }
+    ]
+  },
+  "earlier_before_minimum_assertion": {
+    "commands": [
+      ".venv/Scripts/ruff.exe check tests/unit/risk/test_verify_gates.py tests/unit/risk/test_r10_gate_contracts.py",
+      ".venv/Scripts/ruff.exe format --check tests/unit/risk/test_verify_gates.py tests/unit/risk/test_r10_gate_contracts.py",
+      ".venv/Scripts/mypy.exe --strict tests/unit/risk/test_verify_gates.py tests/unit/risk/test_r10_gate_contracts.py"
+    ],
+    "results": [
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "647664",
+          "wall_time_seconds": 4.0318319,
+          "exit_code": 0,
+          "original_token_count": 30,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+        }
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "91a9cb",
+          "wall_time_seconds": 0.0000174,
+          "exit_code": 0,
+          "original_token_count": 31,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n2 files already formatted\n"
+        }
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "27f52b",
+          "wall_time_seconds": 0.3668384,
+          "exit_code": 0,
+          "original_token_count": 36,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 2 source files\r\n"
+        }
+      }
+    ]
+  },
+  "phase_acceptance": false
+}

@@ -1,0 +1,140 @@
+{
+  "status": "SOURCE_FROZEN_OWN_STATICS_PASS_RUNTIME_PENDING",
+  "sources": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+      "bytes": 46488
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    }
+  },
+  "claim": "0b6019932b1959649ab4fdb20a25f196b855b95f",
+  "adoption": {
+    "sha256": "02be1d1785eded5d8f422743d698afecc9189185eab114916eb9c02dc8f37b41",
+    "bytes": 3146
+  },
+  "first_syntax_valid_history": "owned-clock-controller-source-history/first-syntax-valid",
+  "first_red_statics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-statics-first.json",
+    "sha256": "b2524ef758de72173f09f868d0243a35d342eb19f57bee6b207f90dd14f3b949",
+    "bytes": 6708
+  },
+  "final_static_receipt": {
+    "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-statics-repair.json",
+    "sha256": "67fb74f26b4150b3c46b97e7bd56f74888bcde46fb151657e5296233cbc3da5b",
+    "bytes": 2195
+  },
+  "old_memory_function_count": 38,
+  "old_memory_functions_changed": [
+    "MemoryRiskRepository.__init__",
+    "MemoryRiskRepository._prepare"
+  ],
+  "all_other_old_memory_function_bytes_exact": true,
+  "old_financial_commit_complete_bytes_exact": true,
+  "prepare_ast_only_change": "append base.clock to existing candidate Root constructor",
+  "old_clock_whole_file_exact": true,
+  "old_clock_function_count": 69,
+  "other_pins_exact": {
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader_domain/venues.py": {
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+      "bytes": 15768
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "src/trader/adapters/binance/adapter.py": {
+      "sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+      "bytes": 33969
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+      "bytes": 27424
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+      "bytes": 15351
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+      "bytes": 14047
+    },
+    "src/trader/adapters/base/transport/signing.py": {
+      "sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+      "bytes": 13172
+    },
+    "src/trader_domain/quality_publication.py": {
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "bytes": 15438
+    },
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+      "bytes": 28110
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+      "bytes": 39331
+    },
+    "src/trader/risk/cash.py": {
+      "sha256": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+      "bytes": 10978
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-api.json": {
+      "sha256": "a97e0dd4dc1679881d02e1b136fce480451330b3f29e7cf13efc4b4c07dd969a",
+      "bytes": 10947
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-api.md": {
+      "sha256": "0fe8d197e424a6dd858cf7a0eb09ac3e175319e887a315b3551a01d222eb6e90",
+      "bytes": 5160
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-prerequisite-root-adoption.json": {
+      "sha256": "54d7f38e2ce15655ffc1cdb650d7cb426be04da0537cbb1732e62b58aa8e0eda",
+      "bytes": 2289
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-root-clock-install-api.json": {
+      "sha256": "a37f4018eba8cd6100d8e1815c496bd5e0b98d2fcec45a2aa14c469aade13869",
+      "bytes": 16571
+    }
+  },
+  "old_tests_excluded_from_unchanged_proof": "The separately assigned author owns only the explicit constructor/config-helper migrations in these three tests; no source author edits to them.",
+  "controller_publication_lock_calls": {
+    "probe_once": [
+      {
+        "body_ast": "With(items=[withitem(context_expr=Attribute(value=Name(id='repository', ctx=Load()), attr='_publication', ctx=Load()))], body=[If(test=Compare(left=Attribute(value=Name(id='repository', ctx=Load()), attr='_root', ctx=Load()), ops=[Is()], comparators=[Name(id='base', ctx=Load())]), body=[Assign(targets=[Attribute(value=Name(id='repository', ctx=Load()), attr='_root', ctx=Store())], value=Name(id='candidate', ctx=Load())), Assign(targets=[Name(id='published', ctx=Store())], value=Constant(value=True))], orelse=[Assign(targets=[Name(id='published', ctx=Store())], value=Constant(value=False))])])",
+        "calls": []
+      }
+    ],
+    "invalidate": [
+      {
+        "body_ast": "With(items=[withitem(context_expr=Attribute(value=Name(id='repository', ctx=Load()), attr='_publication', ctx=Load()))], body=[Assign(targets=[Name(id='latest', ctx=Store())], value=Attribute(value=Name(id='repository', ctx=Load()), attr='_root', ctx=Load())), Assign(targets=[Attribute(value=Name(id='repository', ctx=Load()), attr='_root', ctx=Store())], value=Call(func=Name(id='_Root', ctx=Load()), args=[Attribute(value=Name(id='latest', ctx=Load()), attr='head', ctx=Load()), Attribute(value=Name(id='latest', ctx=Load()), attr='books', ctx=Load()), Attribute(value=Name(id='latest', ctx=Load()), attr='receipts', ctx=Load()), Attribute(value=Name(id='latest', ctx=Load()), attr='contexts', ctx=Load()), Attribute(value=Name(id='latest', ctx=Load()), attr='records', ctx=Load()), Name(id='owned', ctx=Load())]))])",
+        "calls": [
+          "_Root"
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Internal producer prerequisite only; captured-budget financial component stays so.",
+    "ClockSync/Hub/adapter/admin not migrated; no closed writer/source/ENTRY/dispatch/durability authority.",
+    "No runtime/tests/product imports performed by source author.",
+    "First syntax-valid and actual Ruff/format failures retained; no false first GREEN claim."
+  ]
+}

@@ -1,0 +1,73 @@
+typing-only-first-party-import: Move application import `trader_domain.risk_state.RiskState` into a type-checking block
+  --> tests\unit\risk\test_owned_clock_source.py:40:38
+   |
+38 | from trader_domain.risk_intent import RiskBook
+39 | from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+40 | from trader_domain.risk_state import RiskState
+   |                                      ^^^^^^^^^
+41 | from trader_domain.venues import VenueId
+   |
+help: Move into type-checking block
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:279:9
+    |
+277 |         actual.__dict__["sample_count"] = 2.0
+278 |     if boundary == "config":
+279 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |     elif boundary == "repository":
+281 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:281:9
+    |
+279 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)
+280 |     elif boundary == "repository":
+281 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+282 |     else:
+283 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:283:9
+    |
+281 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+282 |     else:
+283 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+284 |     with pytest.raises((ValueError, TypeError)):
+285 |         operation()
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:518:9
+    |
+516 |     before = repo.clock_source().capture()
+517 |     if kind == "stale-sample":
+518 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+519 |     else:
+520 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:520:9
+    |
+518 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)
+519 |     else:
+520 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+521 |     with pytest.raises((ValueError, TypeError)):
+522 |         operation()
+    |
+help: Rewrite `operation` as a `def`
+
+Found 6 errors.
+No fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

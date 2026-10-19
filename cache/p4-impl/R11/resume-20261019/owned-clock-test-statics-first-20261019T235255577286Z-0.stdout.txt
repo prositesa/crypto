@@ -1,0 +1,370 @@
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\risk\test_memory_store.py:820:101
+    |
+818 |     with pytest.raises(InvalidCommit, match="restored durable baseline"):
+819 |         MemoryRiskRepository(
+820 |             states=(unsupported,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+    |                                                                                                     ^^
+821 |         )
+822 |     with pytest.raises(InvalidCommit, match="exact RiskBook"):
+    |
+
+unnecessary-default-type-args: [*] Unnecessary default type arguments
+  --> tests\unit\risk\test_owned_clock_source.py:82:28
+   |
+80 |     """One genuine await suspension, with no scheduler, sleep or sockets."""
+81 |
+82 |     def __await__(self) -> Generator[object, None, None]:
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+83 |         yield MARKER
+   |
+help: Remove default type arguments
+   |
+81 |
+   -     def __await__(self) -> Generator[object, None, None]:
+82 +     def __await__(self) -> Generator[object]:
+83 |         yield MARKER
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_owned_clock_source.py:196:101
+    |
+195 | def _off_lock(actual: Lock) -> None:
+196 |     assert actual.acquire(blocking=False), "provider/model/copy operation ran under publication lock"
+    |                                                                                                     ^
+197 |     actual.release()
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\risk\test_owned_clock_source.py:272:5
+    |
+270 |       else:
+271 |           actual.__dict__["sample_count"] = 2.0
+272 | /     with pytest.raises((ValueError, TypeError)):
+273 | |         if boundary == "config":
+274 | |             _config(clock, source, actual)
+275 | |         elif boundary == "repository":
+276 | |             MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+277 | |         else:
+278 | |             ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)
+    | |___________________________________________________________________________^
+279 |       assert source.calls == 0
+280 |       assert clock.trace == []
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:312:5
+    |
+310 |     with pytest.raises((ValueError, TypeError)):
+311 |         MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+312 |     assert clock.trace == [] and source.calls == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+311 |         MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+    -     assert clock.trace == [] and source.calls == 0
+312 +     assert clock.trace == []
+313 +     assert source.calls == 0
+314 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:323:5
+    |
+321 |     with pytest.raises((ValueError, TypeError)):
+322 |         MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+323 |     assert clock.trace == [] and source.calls == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+322 |         MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+    -     assert clock.trace == [] and source.calls == 0
+323 +     assert clock.trace == []
+324 +     assert source.calls == 0
+325 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:468:5
+    |
+466 |     first = MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+467 |     second = MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+468 |     assert len(constructed) == 2 and constructed[0] is not constructed[1]
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+469 |     installed = _install(first)
+470 |     held = first.clock_source().capture()
+    |
+help: Break down assertion into multiple parts
+    |
+467 |     second = MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+    -     assert len(constructed) == 2 and constructed[0] is not constructed[1]
+468 +     assert len(constructed) == 2
+469 +     assert constructed[0] is not constructed[1]
+470 |     installed = _install(first)
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\risk\test_owned_clock_source.py:496:5
+    |
+494 |           object.__setattr__(sample, "anchor_mono_ns", True)
+495 |       before = repo.clock_source().capture()
+496 | /     with pytest.raises((ValueError, TypeError)):
+497 | |         if kind == "stale-sample":
+498 | |             ClockInstallStale(sample=sample)
+499 | |         else:
+500 | |             ClockProbeInstalled(sample=sample, view=view)
+    | |_________________________________________________________^
+501 |       assert repo.clock_source().capture() == before
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:541:5
+    |
+539 |         clock.guard = None
+540 |         assert result_estimate == expected
+541 |     assert changed and invalidation is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+542 |     assert controller.capture() == invalidation
+543 |     assert invalidation.snapshot.invalidated and invalidation.snapshot.samples == ()
+    |
+help: Break down assertion into multiple parts
+    |
+540 |         assert result_estimate == expected
+    -     assert changed and invalidation is not None
+541 +     assert changed
+542 +     assert invalidation is not None
+543 |     assert controller.capture() == invalidation
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:543:5
+    |
+541 |     assert changed and invalidation is not None
+542 |     assert controller.capture() == invalidation
+543 |     assert invalidation.snapshot.invalidated and invalidation.snapshot.samples == ()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+544 |     assert source.calls == 1
+    |
+help: Break down assertion into multiple parts
+    |
+542 |     assert controller.capture() == invalidation
+    -     assert invalidation.snapshot.invalidated and invalidation.snapshot.samples == ()
+543 +     assert invalidation.snapshot.invalidated
+544 +     assert invalidation.snapshot.samples == ()
+545 |     assert source.calls == 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:606:13
+    |
+604 |             winner_root, financial = repo._capture_root(), _projection(repo)
+605 |             snapshot = repo.read(case[0].book)
+606 |             assert snapshot is not None and snapshot.stamp == unit.expected
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+607 |             winner_clock = repo.clock_source().capture()
+608 |         finally:
+    |
+help: Break down assertion into multiple parts
+    |
+605 |             snapshot = repo.read(case[0].book)
+    -             assert snapshot is not None and snapshot.stamp == unit.expected
+606 +             assert snapshot is not None
+607 +             assert snapshot.stamp == unit.expected
+608 |             winner_clock = repo.clock_source().capture()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:632:9
+    |
+630 |         invalidated = repo.clock_source().invalidate()
+631 |         root = repo._capture_root()
+632 |         assert invalidated.snapshot.invalidated and invalidated.snapshot.samples == ()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+633 |         clock.forbid = source.forbid = False
+634 |         result = _finish(coroutine)
+    |
+help: Break down assertion into multiple parts
+    |
+631 |         root = repo._capture_root()
+    -         assert invalidated.snapshot.invalidated and invalidated.snapshot.samples == ()
+632 +         assert invalidated.snapshot.invalidated
+633 +         assert invalidated.snapshot.samples == ()
+634 |         clock.forbid = source.forbid = False
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:657:13
+    |
+655 |             assert observed.attempted.wait(WAIT)
+656 |             winner = repo.commit(unit)
+657 |             assert isinstance(winner, Committed) and not winner.duplicate
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+658 |             latest, financial = repo._capture_root(), _projection(repo)
+659 |         finally:
+    |
+help: Break down assertion into multiple parts
+    |
+656 |             winner = repo.commit(unit)
+    -             assert isinstance(winner, Committed) and not winner.duplicate
+657 +             assert isinstance(winner, Committed)
+658 +             assert not winner.duplicate
+659 |             latest, financial = repo._capture_root(), _projection(repo)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:664:5
+    |
+662 |     root = repo._capture_root()
+663 |     assert root is not latest
+664 |     assert result.snapshot.invalidated and result.snapshot.samples == ()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+665 |     assert repo.clock_source().capture() == result
+666 |     assert _projection(repo) == financial
+    |
+help: Break down assertion into multiple parts
+    |
+663 |     assert root is not latest
+    -     assert result.snapshot.invalidated and result.snapshot.samples == ()
+664 +     assert result.snapshot.invalidated
+665 +     assert result.snapshot.samples == ()
+666 |     assert repo.clock_source().capture() == result
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_owned_clock_source.py:735:101
+    |
+733 |     unit = _unit(repo, case)
+734 |     coroutine = repo.clock_source().probe_once()
+735 |     error = CancelledError("actual await cancelled") if mode == "cancel" else TimeSourceError("down")
+    |                                                                                                     ^
+736 |     try:
+737 |         assert coroutine.send(None) is MARKER
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\risk\test_owned_clock_source.py:816:101
+    |
+814 |     error = RuntimeError("actual public result construction failed")
+815 |     original = (
+816 |         memory_store.ClockProbeInstalled if returned == "installed" else memory_store.ClockInstallStale
+    |                                                                                                     ^^^
+817 |     )
+818 |     reached: list[object] = []
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:899:9
+    |
+897 |     def shell(*args: Any, **kwargs: Any) -> Any:
+898 |         assert actual.locked(), "invalidation must use latest references inside same lock"
+899 |         assert len(args) == 6 and not kwargs
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+900 |         for index, field in enumerate(("head", "books", "receipts", "contexts", "records")):
+901 |             assert args[index] is getattr(latest, field)
+    |
+help: Break down assertion into multiple parts
+    |
+898 |         assert actual.locked(), "invalidation must use latest references inside same lock"
+    -         assert len(args) == 6 and not kwargs
+899 +         assert len(args) == 6
+900 +         assert not kwargs
+901 |         for index, field in enumerate(("head", "books", "receipts", "contexts", "records")):
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:919:9
+    |
+917 |     else:
+918 |         view = repo.clock_source().invalidate()
+919 |         assert view.snapshot.invalidated and view.snapshot.samples == ()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+920 |         assert len(shells) == 1 and repo._capture_root() is shells[0]
+921 |     assert policy_copies > 0
+    |
+help: Break down assertion into multiple parts
+    |
+918 |         view = repo.clock_source().invalidate()
+    -         assert view.snapshot.invalidated and view.snapshot.samples == ()
+919 +         assert view.snapshot.invalidated
+920 +         assert view.snapshot.samples == ()
+921 |         assert len(shells) == 1 and repo._capture_root() is shells[0]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:920:9
+    |
+918 |         view = repo.clock_source().invalidate()
+919 |         assert view.snapshot.invalidated and view.snapshot.samples == ()
+920 |         assert len(shells) == 1 and repo._capture_root() is shells[0]
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+921 |     assert policy_copies > 0
+922 |     assert _projection(repo) == financial
+    |
+help: Break down assertion into multiple parts
+    |
+919 |         assert view.snapshot.invalidated and view.snapshot.samples == ()
+    -         assert len(shells) == 1 and repo._capture_root() is shells[0]
+920 +         assert len(shells) == 1
+921 +         assert repo._capture_root() is shells[0]
+922 |     assert policy_copies > 0
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:941:5
+    |
+939 |         patch.setattr(MemoryRiskRepository, "_prepare", staticmethod(_bomb))
+940 |         duplicate = repo.commit(unit)
+941 |     assert isinstance(duplicate, Committed) and duplicate.duplicate
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+942 |     assert duplicate.receipt == original.receipt
+943 |     assert repo._capture_root() is root
+    |
+help: Break down assertion into multiple parts
+    |
+940 |         duplicate = repo.commit(unit)
+    -     assert isinstance(duplicate, Committed) and duplicate.duplicate
+941 +     assert isinstance(duplicate, Committed)
+942 +     assert duplicate.duplicate
+943 |     assert duplicate.receipt == original.receipt
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:963:9
+    |
+961 |         monkeypatch.setattr(memory_store, "opening_cash_requirement_from_context", _bomb)
+962 |         result = closing.commit(close_unit)
+963 |         assert isinstance(result, Committed) and not result.duplicate
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+964 |         assert result.receipt.context is None and result.receipt.cash is None
+965 |         assert closing.clock_source().capture().snapshot.samples == ()
+    |
+help: Break down assertion into multiple parts
+    |
+962 |         result = closing.commit(close_unit)
+    -         assert isinstance(result, Committed) and not result.duplicate
+963 +         assert isinstance(result, Committed)
+964 +         assert not result.duplicate
+965 |         assert result.receipt.context is None and result.receipt.cash is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_clock_source.py:964:9
+    |
+962 |         result = closing.commit(close_unit)
+963 |         assert isinstance(result, Committed) and not result.duplicate
+964 |         assert result.receipt.context is None and result.receipt.cash is None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+965 |         assert closing.clock_source().capture().snapshot.samples == ()
+966 |         winner = closing._capture_root()
+    |
+help: Break down assertion into multiple parts
+    |
+963 |         assert isinstance(result, Committed) and not result.duplicate
+    -         assert result.receipt.context is None and result.receipt.cash is None
+964 +         assert result.receipt.context is None
+965 +         assert result.receipt.cash is None
+966 |         assert closing.clock_source().capture().snapshot.samples == ()
+    |
+
+Found 22 errors.
+[*] 16 fixable with the `--fix` option.

@@ -1,0 +1,59 @@
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_memory_store.py:820:35
+    |
+819 |         MemoryRiskRepository(
+    -             states=(unsupported,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+820 +             states=(unsupported,),
+821 +             ledgers=(empty_ledger(case[0].book),),
+822 +             clock_config=_clock_config(),
+823 |         )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_owned_clock_source.py:196:44
+    |
+195 | def _off_lock(actual: Lock) -> None:
+    -     assert actual.acquire(blocking=False), "provider/model/copy operation ran under publication lock"
+196 +     assert actual.acquire(blocking=False), (
+197 +         "provider/model/copy operation ran under publication lock"
+198 +     )
+199 |     actual.release()
+--------------------------------------------------------------------------------
+344 |     assert clock.trace == [
+    -         ("M", MONO), ("U", UTC), ("source", None), ("U", UTC + rtt), ("M", MONO + rtt)
+345 +         ("M", MONO),
+346 +         ("U", UTC),
+347 +         ("source", None),
+348 +         ("U", UTC + rtt),
+349 +         ("M", MONO + rtt),
+350 |     ]
+--------------------------------------------------------------------------------
+396 |     [
+    -         "caller-policy", "config-policy", "capture-policy", "capture-sample", "installed-sample",
+    -         "installed-view-policy", "installed-view-sample", "invalidation-policy",
+397 +         "caller-policy",
+398 +         "config-policy",
+399 +         "capture-policy",
+400 +         "capture-sample",
+401 +         "installed-sample",
+402 +         "installed-view-policy",
+403 +         "installed-view-sample",
+404 +         "invalidation-policy",
+405 |     ],
+--------------------------------------------------------------------------------
+746 |     coroutine = repo.clock_source().probe_once()
+    -     error = CancelledError("actual await cancelled") if mode == "cancel" else TimeSourceError("down")
+747 +     error = (
+748 +         CancelledError("actual await cancelled") if mode == "cancel" else TimeSourceError("down")
+749 +     )
+750 |     try:
+--------------------------------------------------------------------------------
+829 |     original = (
+    -         memory_store.ClockProbeInstalled if returned == "installed" else memory_store.ClockInstallStale
+830 +         memory_store.ClockProbeInstalled
+831 +         if returned == "installed"
+832 +         else memory_store.ClockInstallStale
+833 |     )
+    |
+
+2 files would be reformatted, 2 files already formatted

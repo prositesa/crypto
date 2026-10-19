@@ -1,0 +1,12 @@
+tests\unit\risk\test_reservation_factory.py:250: error: Argument 1 to "Fraction" has incompatible type "Decimal | None"; expected "float | Decimal | str"  [arg-type]
+tests\unit\risk\test_reservation_factory.py:254: error: Argument 1 to "Fraction" has incompatible type "Decimal | None"; expected "float | Decimal | str"  [arg-type]
+tests\unit\risk\test_reservation_factory.py:291: error: Argument 1 to "Fraction" has incompatible type "Decimal | None"; expected "float | Decimal | str"  [arg-type]
+tests\unit\risk\test_reservation_factory.py:328: error: Argument 1 to "Fraction" has incompatible type "Decimal | None"; expected "float | Decimal | str"  [arg-type]
+tests\unit\risk\test_reservation_factory.py:405: error: Argument 1 to "Fraction" has incompatible type "Decimal | None"; expected "float | Decimal | str"  [arg-type]
+tests\unit\risk\test_reservation_factory.py:532: error: Argument 1 to "reservation_spec_from_context" has incompatible type "bytearray"; expected "bytes"  [arg-type]
+tests\unit\risk\test_owned_clock_source.py:147: error: Incompatible types in assignment (expression has type "tuple[RiskState]", variable has type "tuple[RiskState, RiskState]")  [assignment]
+tests\unit\risk\test_owned_clock_source.py:147: error: Incompatible types in assignment (expression has type "tuple[ReservationLedger]", variable has type "tuple[ReservationLedger, ReservationLedger]")  [assignment]
+tests\unit\risk\test_owned_clock_source.py:457: error: Module "trader.risk.memory_store" does not explicitly export attribute "ClockOffsetEstimator"  [attr-defined]
+tests\unit\risk\test_owned_clock_source.py:816: error: Module "trader.risk.memory_store" does not explicitly export attribute "ClockProbeInstalled"  [attr-defined]
+tests\unit\risk\test_owned_clock_source.py:816: error: Module "trader.risk.memory_store" does not explicitly export attribute "ClockInstallStale"  [attr-defined]
+Found 11 errors in 2 files (checked 4 source files)

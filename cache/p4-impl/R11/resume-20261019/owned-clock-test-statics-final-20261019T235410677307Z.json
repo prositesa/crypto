@@ -1,0 +1,143 @@
+{
+  "status": "CHANGED_FOUR_TESTS_STATIC_SCOPE_ONLY",
+  "before_repairs": {
+    "tests/unit/risk/test_owned_clock_source.py": "408df7e78354f80751063aeace00a3d5534fbb5354ed405bf3471b04b06b1256",
+    "tests/unit/risk/test_memory_store.py": "bbeddb814aaf833efb09be860071013587494e2b018984fafba15745f94a4f04",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "after_repairs": {
+    "tests/unit/risk/test_owned_clock_source.py": "afa8897d7bbdd7da9bac6428b7eb2b71c51284ed76c4f65d88befbfe8d87e731",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "after_checks": {
+    "tests/unit/risk/test_owned_clock_source.py": "afa8897d7bbdd7da9bac6428b7eb2b71c51284ed76c4f65d88befbfe8d87e731",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+  },
+  "stable_during_checks": true,
+  "repair_runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--fix",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (102 > 100)\n   --> tests\\unit\\risk\\test_memory_store.py:820:101\n    |\n818 |     with pytest.raises(InvalidCommit, match=\"restored durable baseline\"):\n819 |         MemoryRiskRepository(\n820 |             states=(unsupported,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()\n    |                                                                                                     ^^\n821 |         )\n822 |     with pytest.raises(InvalidCommit, match=\"exact RiskBook\"):\n    |\n\ntyping-only-first-party-import: Move application import `trader_domain.risk_state.RiskState` into a type-checking block\n  --> tests\\unit\\risk\\test_owned_clock_source.py:40:38\n   |\n38 | from trader_domain.risk_intent import RiskBook\n39 | from trader_domain.risk_reservations import ReservationLedger, empty_ledger\n40 | from trader_domain.risk_state import RiskState\n   |                                      ^^^^^^^^^\n41 | from trader_domain.venues import VenueId\n   |\nhelp: Move into type-checking block\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\risk\\test_owned_clock_source.py:200:101\n    |\n199 | def _off_lock(actual: Lock) -> None:\n200 |     assert actual.acquire(blocking=False), \"provider/model/copy operation ran under publication lock\"\n    |                                                                                                     ^\n201 |     actual.release()\n    |\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:277:9\n    |\n275 |         actual.__dict__[\"sample_count\"] = 2.0\n276 |     if boundary == \"config\":\n277 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n278 |     elif boundary == \"repository\":\n279 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:279:9\n    |\n277 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)\n278 |     elif boundary == \"repository\":\n279 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n280 |     else:\n281 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:281:9\n    |\n279 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)\n280 |     else:\n281 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n282 |     with pytest.raises((ValueError, TypeError)):\n283 |         operation()\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:506:9\n    |\n504 |     before = repo.clock_source().capture()\n505 |     if kind == \"stale-sample\":\n506 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n507 |     else:\n508 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:508:9\n    |\n506 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)\n507 |     else:\n508 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n509 |     with pytest.raises((ValueError, TypeError)):\n510 |         operation()\n    |\nhelp: Rewrite `operation` as a `def`\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\risk\\test_owned_clock_source.py:751:101\n    |\n749 |     unit = _unit(repo, case)\n750 |     coroutine = repo.clock_source().probe_once()\n751 |     error = CancelledError(\"actual await cancelled\") if mode == \"cancel\" else TimeSourceError(\"down\")\n    |                                                                                                     ^\n752 |     try:\n753 |         assert coroutine.send(None) is MARKER\n    |\n\nFound 26 errors (17 fixed, 9 remaining).\nNo fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-repair-ruff.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-repair-ruff.stderr.txt"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files reformatted, 2 files left unchanged\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-repair-format.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-repair-format.stderr.txt"
+    }
+  ],
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 1,
+      "stdout": "typing-only-first-party-import: Move application import `trader_domain.risk_state.RiskState` into a type-checking block\n  --> tests\\unit\\risk\\test_owned_clock_source.py:40:38\n   |\n38 | from trader_domain.risk_intent import RiskBook\n39 | from trader_domain.risk_reservations import ReservationLedger, empty_ledger\n40 | from trader_domain.risk_state import RiskState\n   |                                      ^^^^^^^^^\n41 | from trader_domain.venues import VenueId\n   |\nhelp: Move into type-checking block\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:279:9\n    |\n277 |         actual.__dict__[\"sample_count\"] = 2.0\n278 |     if boundary == \"config\":\n279 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n280 |     elif boundary == \"repository\":\n281 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:281:9\n    |\n279 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)\n280 |     elif boundary == \"repository\":\n281 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n282 |     else:\n283 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:283:9\n    |\n281 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)\n282 |     else:\n283 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n284 |     with pytest.raises((ValueError, TypeError)):\n285 |         operation()\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:518:9\n    |\n516 |     before = repo.clock_source().capture()\n517 |     if kind == \"stale-sample\":\n518 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n519 |     else:\n520 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)\n    |\nhelp: Rewrite `operation` as a `def`\n\nlambda-assignment: Do not assign a `lambda` expression, use a `def`\n   --> tests\\unit\\risk\\test_owned_clock_source.py:520:9\n    |\n518 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)\n519 |     else:\n520 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n521 |     with pytest.raises((ValueError, TypeError)):\n522 |         operation()\n    |\nhelp: Rewrite `operation` as a `def`\n\nFound 6 errors.\nNo fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-0.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-0.stderr.txt"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-1.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-1.stderr.txt"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 1,
+      "stdout": "tests\\unit\\risk\\test_owned_clock_source.py:476: error: Module \"trader.risk.memory_store\" does not explicitly export attribute \"ClockOffsetEstimator\"  [attr-defined]\r\nFound 1 error in 1 file (checked 4 source files)\r\n",
+      "stderr": "",
+      "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-2.stdout.txt",
+      "stderr_path": ".cache\\p4-impl\\R11\\resume-20261019\\owned-clock-test-statics-final-20261019T235410677307Z-2.stderr.txt"
+    }
+  ],
+  "mypy_mode": "--strict --follow-imports=silent retains imported types and omits independent imported module body diagnostics; not whole test graph clean",
+  "unchanged_transitive_factory_debt": {
+    "path": "tests/unit/risk/test_reservation_factory.py",
+    "sha256": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+    "findings": [
+      "250 Fraction(Decimal|None)",
+      "254 Fraction(Decimal|None)",
+      "291 Fraction(Decimal|None)",
+      "328 Fraction(Decimal|None)",
+      "405 Fraction(Decimal|None)",
+      "532 intentional bytearray argument versus bytes"
+    ]
+  },
+  "product_runtime_calls": 0,
+  "tests_executed": 0
+}

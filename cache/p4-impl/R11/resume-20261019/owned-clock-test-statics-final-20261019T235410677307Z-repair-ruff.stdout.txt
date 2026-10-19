@@ -1,0 +1,104 @@
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\risk\test_memory_store.py:820:101
+    |
+818 |     with pytest.raises(InvalidCommit, match="restored durable baseline"):
+819 |         MemoryRiskRepository(
+820 |             states=(unsupported,), ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+    |                                                                                                     ^^
+821 |         )
+822 |     with pytest.raises(InvalidCommit, match="exact RiskBook"):
+    |
+
+typing-only-first-party-import: Move application import `trader_domain.risk_state.RiskState` into a type-checking block
+  --> tests\unit\risk\test_owned_clock_source.py:40:38
+   |
+38 | from trader_domain.risk_intent import RiskBook
+39 | from trader_domain.risk_reservations import ReservationLedger, empty_ledger
+40 | from trader_domain.risk_state import RiskState
+   |                                      ^^^^^^^^^
+41 | from trader_domain.venues import VenueId
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_owned_clock_source.py:200:101
+    |
+199 | def _off_lock(actual: Lock) -> None:
+200 |     assert actual.acquire(blocking=False), "provider/model/copy operation ran under publication lock"
+    |                                                                                                     ^
+201 |     actual.release()
+    |
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:277:9
+    |
+275 |         actual.__dict__["sample_count"] = 2.0
+276 |     if boundary == "config":
+277 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+278 |     elif boundary == "repository":
+279 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:279:9
+    |
+277 |         operation: Callable[[], object] = lambda: _config(clock, source, actual)
+278 |     elif boundary == "repository":
+279 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |     else:
+281 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:281:9
+    |
+279 |         operation = lambda: MemoryRiskRepository(states=(), ledgers=(), clock_config=config)
+280 |     else:
+281 |         operation = lambda: ClockSourceView(source=VenueId.BINANCE, snapshot=view.snapshot)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+282 |     with pytest.raises((ValueError, TypeError)):
+283 |         operation()
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:506:9
+    |
+504 |     before = repo.clock_source().capture()
+505 |     if kind == "stale-sample":
+506 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+507 |     else:
+508 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)
+    |
+help: Rewrite `operation` as a `def`
+
+lambda-assignment: Do not assign a `lambda` expression, use a `def`
+   --> tests\unit\risk\test_owned_clock_source.py:508:9
+    |
+506 |         operation: Callable[[], object] = lambda: ClockInstallStale(sample=sample)
+507 |     else:
+508 |         operation = lambda: ClockProbeInstalled(sample=sample, view=view)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+509 |     with pytest.raises((ValueError, TypeError)):
+510 |         operation()
+    |
+help: Rewrite `operation` as a `def`
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_owned_clock_source.py:751:101
+    |
+749 |     unit = _unit(repo, case)
+750 |     coroutine = repo.clock_source().probe_once()
+751 |     error = CancelledError("actual await cancelled") if mode == "cancel" else TimeSourceError("down")
+    |                                                                                                     ^
+752 |     try:
+753 |         assert coroutine.send(None) is MARKER
+    |
+
+Found 26 errors (17 fixed, 9 remaining).
+No fixes available (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

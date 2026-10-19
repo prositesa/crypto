@@ -1,0 +1,36 @@
+{
+  "status": "ROOT_ADOPTED_AFTER_CLAIM_COMMIT_AND_COMPLETED_NORMAL_SYNC_BEFORE_AUTHOR_EDITS",
+  "created_utc": "2026-10-19T23:25:41.373450+00:00",
+  "claim_commit": "58c3e609d7134af26b153771886b420bb0442aa5",
+  "api_sha256": "a97e0dd4dc1679881d02e1b136fce480451330b3f29e7cf13efc4b4c07dd969a",
+  "source_pins_verified": 13,
+  "independent_review": "9d36368a27d3142f019edfd9146a7d8c98583f25a4f347edc59bec85dc17a7fe",
+  "baseline": {
+    "src/trader_domain/clock.py": {
+      "sha256": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+      "bytes": 46907,
+      "functions": 67,
+      "saved": ".cache/p4-impl/R11/resume-20261019/source-prerequisite-root-baseline/clock.py"
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "bytes": 41357,
+      "functions": 38,
+      "saved": ".cache/p4-impl/R11/resume-20261019/source-prerequisite-root-baseline/memory_store.py"
+    }
+  },
+  "tracked_count": 917,
+  "root_choice": "A: prerequisite ONLY; actual full source association remains required before actual app ENTRY. No source-owner/ENTRY acceptance.",
+  "source_owner": "/root/router_tests: exact two existing source files only",
+  "test_owner": "/root/recorder_review: exact two NEW modules only",
+  "test_paths": [
+    "tests/unit/clock/test_probe_candidates.py",
+    "tests/unit/risk/test_memory_publication_capture.py"
+  ],
+  "root_test_choice": "Delegating acquisition wrapper uses SAME original real publication Lock, including deterministic gate BEFORE acquisition and actual competing commit; actual coroutine suspension/cancellation without Windows Proactor setup. Old economic fixtures unchanged.",
+  "runtime_plan": "After source/test/root/peer freeze: Windows new two modules plus existing test_memory_store except exact existing Proactor infra debt node; Linux same plus that old node and three architecture tests. Record exact sets, no claim no-deselection.",
+  "known_windows_deselection": "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+  "do_not_rerun": "Prior quality/clock_plan/StageA/cash suites without changed dependency; prior receipts retained.",
+  "product_calls": 0,
+  "tests_run": 0
+}

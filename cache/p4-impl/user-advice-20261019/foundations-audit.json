@@ -36,7 +36,7 @@
       "topic": "Kill switches, loss limits and drawdown",
       "status": "TESTED_FOUNDATION",
       "phase": "Phase4; actual dispatch/recovery Phase5",
-      "implemented": "Pure state transitions latch daily loss, drawdown, velocity, streak and outage trips; restrict increases while reductions remain allowed, produce events/commands and enforce scoped resume evidence. Key defaults are daily loss .02 and max drawdown .10, not a newly adopted20%.",
+      "implemented": "Pure state transitions latch daily loss, drawdown, velocity, streak and outage trips; restrict increases while reductions remain allowed, produce events/commands and enforce scoped resume evidence. Key defaults are daily loss .02 and max drawdown .10. These are separate existing defaults; the advice20% number concerns fee/expected-profit ratio, not drawdown.",
       "missing_acceptance": [
         "Connect real exchange/equity observations, durable state, dispatch, reconciliation and independent safe-box enforcement.",
         "Prove venue-side cancellation/flatten/restart/recovery and full phase gates; pure transition tests do not prove a live kill switch.",
@@ -157,7 +157,7 @@
       "missing_acceptance": [
         "Implement and validate complete execution/fill model, spread, queue/nonfill/adverse-selection, impact, latency, venue-specific fee tiers and realized funding.",
         "Establish positive net edge from honest out-of-sample, walk-forward and forward evidence. Cost-aware risk bounds alone neither estimate alpha nor prove profitability.",
-        "No universal2x-cost expected-edge admission rule has been adopted by this audit."
+        "No universal fee/expected-profit ratio20% or expected-profit2x-cost admission rule has been adopted by this audit. Current4x round-trip-cost rule is only a stop-distance sanity floor."
       ],
       "code_references": [
         {
@@ -240,7 +240,7 @@
       "missing_acceptance": [
         "Enforce on real reconciled positions, reservations, outstanding orders and all entry/ADD dispatch paths.",
         "The implemented loss-side condition is price geometry, not an all-in after-fee/funding unrealized-PnL test.",
-        "No generic10-minute per-trade cooldown or automatic doubling has been authorized; reentry clipping is not unconditional reentry prohibition."
+        "No automatic doubling is authorized; the existing same-instrument reentry clip and distinct trip-resume timers have their actual policy semantics. The advice10M number concerns24h volume, not a cooldown."
       ],
       "code_references": [
         {
@@ -301,11 +301,11 @@
       "topic": "Portfolio heat, aggregate coin/cluster/CVaR and stress budgets",
       "status": "TESTED_FOUNDATION",
       "phase": "Phase4; own exchange facts/dispatch Phase5",
-      "implemented": "Typed limits include per-trade, open risk, per-coin collateral, cluster, portfolio CVaR and stress bounds. Correlations are estimated conservatively; clusters are rebuilt from the matrix. Opposite exposure does not free stop-risk/cluster budget. Pending/reserved exposure and full multi-account controls exist in tests; this is more precise than an undefined heat percentage.",
+      "implemented": "Typed limits include per-trade, open risk, per-coin collateral, cluster, portfolio CVaR and stress bounds. Correlations are estimated conservatively; clusters are rebuilt from the matrix. Opposite exposure does not free stop-risk/cluster budget. Pending/reserved exposure and full multi-account controls exist in tests; this is more precise than an undefined heat percentage. Liquidity gate separately checks fresh24h quote volume against min_quote_volume_24h, whose starting key default is5,000,000 quote units (COIN-M convertedUSD). It also caps notional by measured volume/depth/impact, so a10MUSD volume proposal alone is neither the current key nor proof of executable liquidity.",
       "missing_acceptance": [
         "Wire full reconciled cross-account/cross-venue holdings, working orders and atomic reservations into production guard facts.",
         "Complete integration/storage and native/live gates. Model correlation and stress cannot guarantee a bound on real discontinuous loss.",
-        "Do not infer an aggregate-open-unrealized-loss threshold, correlated-position COUNT cap or70% allocation/confidence rule from existing fractional risk budgets."
+        "Do not infer an aggregate-open-unrealized-loss threshold or correlated-position COUNT cap from existing fractional risk budgets. The advice70% number concerns API rate-limit utilization, not portfolio allocation/confidence."
       ],
       "code_references": [
         {
@@ -343,6 +343,24 @@
           "line": 479,
           "anchor": "def base_equity(",
           "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 1651,
+          "anchor": "\"risk.limits.min_quote_volume_24h\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "line": 979,
+          "anchor": "volume.quote_volume_24h >= self.limits.min_quote_volume_24h, RiskCode.VOLUME_TOO_LOW",
+          "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "line": 2158,
+          "anchor": "def _liquidity_quantity(",
+          "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
         }
       ],
       "test_references": [
@@ -357,6 +375,18 @@
           "line": 125,
           "anchor": "def test_cr04_an_opposite_position_frees_no_cluster_risk() -> None:",
           "sha256": "a78867b7ad25446ac7852ae74dabe8f08d1a9ffceab06401965a3960ed0dadec"
+        },
+        {
+          "path": "tests/unit/risk/test_engine_execution_caps.py",
+          "line": 347,
+          "anchor": "def test_volume_cap_clips_at_the_exact_measured_quote_share() -> None:",
+          "sha256": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f"
+        },
+        {
+          "path": "tests/unit/risk/test_engine_execution_caps.py",
+          "line": 368,
+          "anchor": "def test_depth_cap_uses_only_the_side_that_will_be_taken(side: PositionDirection) -> None:",
+          "sha256": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f"
         }
       ],
       "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
@@ -423,7 +453,7 @@
       "missing_acceptance": [
         "Implement/publish causal feature producers, full intended regime/context classes and strategy routing, with timing/provenance and out-of-sample validation.",
         "Wire providers, scheduler, calibrated episodes and persisted feedback; prove stale/missing/contradictory inputs fail closed.",
-        "A70% raw confidence threshold is not equivalent to a calibrated probability or evidence of net returns; no such new threshold is adopted here."
+        "Raw confidence alone is not a calibrated probability or evidence of net returns. The advice70% number concerns API rate-limit utilization; it proposes no new confidence gate."
       ],
       "code_references": [
         {
@@ -570,11 +600,12 @@
       "topic": "API budgets, WebSocket transport and reconnect",
       "status": "PARTIAL",
       "phase": "Phase2/3 read side; Phase5 trade side",
-      "implemented": "Binance read side has shared host weight pools/reserves,429 throttles and418 bans. Stream transport restricts TLS/origin/control APIs. Market-data supervisor implements bounded retries, jitter/backoff, per-host reconnect caps, watchdog/rotation and explicit stale/unknown behavior. It is explicitly PUBLIC READ SIDE ONLY, not order retries or venue protection.",
+      "implemented": "Binance read side has shared host weight pools/reserves,429 throttles and418 bans. Stream transport restricts TLS/origin/control APIs. Market-data supervisor implements bounded retries, jitter/backoff, per-host reconnect caps, watchdog/rotation and explicit stale/unknown behavior. It is explicitly PUBLIC READ SIDE ONLY, not order retries or venue protection. Current rate.ip_weight_fraction and rate.order_fraction defaults are.5, not the proposed.70. WeightBudget applies the non-PROTECT cap to a KNOWN live pool; with an unknown pool no cap is enforced, although bans/throttles/counting remain. The order-count share is explicitly a Phase5 consumer.",
       "missing_acceptance": [
         "Complete future application supervision and production integration; prove live reconnection/rate-limit behavior and venue-specific resource budgets.",
         "Implement each exchange trading adapter and order budget/protection/reconciliation path independently; public frame recording is not four-venue trading readiness.",
-        "Do not retry indeterminate order writes as if they were idempotent reads."
+        "Do not retry indeterminate order writes as if they were idempotent reads.",
+        "Verify unknown venue/host quota sources and safe trade-side order budgets; the current read-side unknown-pool behavior must not be described as enforcing a universal70% utilization ceiling."
       ],
       "code_references": [
         {
@@ -600,6 +631,24 @@
           "line": 16,
           "anchor": "Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. Public streams only: there is no private route in the",
           "sha256": "1513510df467a6c81da7a5a89fd5b48b8c6a459e0a0c574adf16ec8bccdedd5e"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 637,
+          "anchor": "RATE_IP_WEIGHT_FRACTION_DEFAULT: Final = 0.5",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        },
+        {
+          "path": "src/trader/config/keys.py",
+          "line": 638,
+          "anchor": "RATE_ORDER_FRACTION_DEFAULT: Final = 0.5",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        },
+        {
+          "path": "src/trader/adapters/binance/budget.py",
+          "line": 132,
+          "anchor": "def lane_cap(limit_per_minute: int, fraction: float) -> int:",
+          "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b"
         }
       ],
       "test_references": [
@@ -626,6 +675,18 @@
           "line": 299,
           "anchor": "def test_a_host_never_sees_more_attempts_in_an_hour_than_the_cap_allows() -> None:",
           "sha256": "b4a17074f6975e6b9b50fa8ae1695b0b839cf565f2e21b2070551c13ae2baeb4"
+        },
+        {
+          "path": "tests/unit/binance_read/test_budget.py",
+          "line": 91,
+          "anchor": "def test_a_non_protect_lane_may_fill_the_cap_exactly_and_not_one_more(lane: Lane) -> None:",
+          "sha256": "584c7ebd35cada8e97b7622ea7a3a5280ba46fdd2c9cdbac8e71b20739c4fbe4"
+        },
+        {
+          "path": "tests/unit/binance_read/test_budget.py",
+          "line": 254,
+          "anchor": "def test_an_unknown_pool_enforces_no_cap_but_still_counts() -> None:",
+          "sha256": "584c7ebd35cada8e97b7622ea7a3a5280ba46fdd2c9cdbac8e71b20739c4fbe4"
         }
       ],
       "runtime_status": "Not established by this source audit; no service, account, venue or router was queried."
@@ -803,21 +864,21 @@
   ],
   "proposed_constants_not_adopted": [
     {
-      "proposal": "20% drawdown",
+      "proposal": "Fees at most20% of expected profit",
       "adopted": false,
-      "actual": "Starting risk.limits.max_drawdown_fraction key is.10; daily key.02. Actual stored settings not read. Existing state progression/effective ceilings must still be obeyed.",
+      "actual": "Proposal only; no20% fee/expected-profit admission ratio is implemented or adopted. Cost-aware loss sizing exists, while expected_value_r remains recorded AI metadata; strategy netedge validation remains incomplete. Existing daily-loss.02/drawdown.10 key defaults are separate facts, not the meaning of this20% proposal.",
       "refs": [
         {
-          "path": "src/trader/config/keys.py",
-          "line": 1563,
-          "anchor": "\"risk.limits.max_drawdown_fraction\",",
-          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+          "path": "src/trader_domain/risk_money.py",
+          "line": 1028,
+          "anchor": "def loss_per_unit(",
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832"
         },
         {
-          "path": "src/trader/config/keys.py",
-          "line": 1558,
-          "anchor": "\"risk.limits.daily_loss_fraction\",",
-          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+          "path": "src/trader_domain/risk_intent.py",
+          "line": 705,
+          "anchor": "expected_value_r: RecordedNumber | None",
+          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
         }
       ]
     },
@@ -841,40 +902,52 @@
       ]
     },
     {
-      "proposal": "70% threshold",
+      "proposal": "70% API rate-limit utilization",
       "adopted": false,
-      "actual": "Exact advice meaning must be preserved by parent; no new70% confidence, allocation or promotion rule is adopted. Raw confidence is recorded, never sized; calibrated evidence is a separate contract.",
+      "actual": "Proposal only. Current governed IP-weight/order-share defaults are.5. Known live weight pools cap non-PROTECT usage; unknown pools are counted but not capped, while bans/throttles still apply. Order-count governor is a Phase5 consumer. This70% says nothing about confidence or allocation.",
       "refs": [
         {
-          "path": "src/trader_domain/risk_intent.py",
-          "line": 703,
-          "anchor": "raw_confidence: Probability | None",
-          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+          "path": "src/trader/config/keys.py",
+          "line": 637,
+          "anchor": "RATE_IP_WEIGHT_FRACTION_DEFAULT: Final = 0.5",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
         },
         {
-          "path": "src/trader_domain/risk_sizing.py",
-          "line": 606,
-          "anchor": "def effective_risk_fraction(",
-          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+          "path": "src/trader/config/keys.py",
+          "line": 638,
+          "anchor": "RATE_ORDER_FRACTION_DEFAULT: Final = 0.5",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+        },
+        {
+          "path": "src/trader/adapters/binance/budget.py",
+          "line": 143,
+          "anchor": "class WeightBudget:",
+          "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b"
         }
       ]
     },
     {
-      "proposal": "10-minute cooldown",
+      "proposal": "Minimum10MUSD24h volume",
       "adopted": false,
-      "actual": "No universal new10m rule. Transient-trip tests enforce900 continuously clean seconds, drawdown/loss-streak tests24h; daily latch uses corrected UTC day and human-only trips need own evidence. These distinct semantics are not interchangeable.",
+      "actual": "Proposal only, not10-minute cooldown. Current min_quote_volume_24h key default is5,000,000 in pair quote units (COIN-M convertedUSD). Gate checks fresh measured volume and separate spread/depth; sizing uses volume/depth/impact caps.24h turnover alone does not certify fills. Actual stored user settings were not read.",
       "refs": [
         {
-          "path": "tests/unit/risk/test_kill_switch.py",
-          "line": 69,
-          "anchor": "def test_transient_trip_resumes_only_after_900_continuously_clean_seconds(kind: TripKind) -> None:",
-          "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83"
+          "path": "src/trader/config/keys.py",
+          "line": 1651,
+          "anchor": "\"risk.limits.min_quote_volume_24h\",",
+          "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
         },
         {
-          "path": "tests/unit/risk/test_kill_switch.py",
-          "line": 113,
-          "anchor": "def test_loss_streak_resumes_after_24_hours_and_breakeven_does_not_erase_it() -> None:",
-          "sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83"
+          "path": "src/trader_domain/risk_evaluate.py",
+          "line": 979,
+          "anchor": "volume.quote_volume_24h >= self.limits.min_quote_volume_24h, RiskCode.VOLUME_TOO_LOW",
+          "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+        },
+        {
+          "path": "src/trader_domain/risk_evaluate.py",
+          "line": 2158,
+          "anchor": "def _liquidity_quantity(",
+          "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
         }
       ]
     },
@@ -1140,7 +1213,21 @@
     "tests/unit/risk/test_sizing.py": "99738106e0e57aea94cc073aeaa27e9d3ebdd73043f73aeb2b7ae17260e65e89",
     "tests/unit/risk/test_state.py": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
     "tests/unit/vault/test_scrub.py": "825ddef6e83a1bf4e732d1a6a5271497f9fc5a466e55471bcefb08dc824a5bb3",
-    "tests/unit/vault/test_secret.py": "82bbbfdf228b52507f8f6564b527b80c4b7b3690cd7a5ff814a89832a73c702e"
+    "tests/unit/vault/test_secret.py": "82bbbfdf228b52507f8f6564b527b80c4b7b3690cd7a5ff814a89832a73c702e",
+    "tests/unit/binance_read/test_budget.py": "584c7ebd35cada8e97b7622ea7a3a5280ba46fdd2c9cdbac8e71b20739c4fbe4",
+    "tests/unit/risk/test_engine_execution_caps.py": "dc0f05004ce87735a2ac17e2fe7a527d932cec261417156ef3eece3cafdc889f"
   },
-  "overall": "Useful tested risk/statistics/read-side/secret-hygiene foundations exist. Automatic profitable RL/walk-forward/promotion, live execution/venue-native protections and Linux sealed vault are not delivered by them; current project/phase/runtime acceptance remains separately pending. No advice constant is adopted by this audit."
+  "overall": "Useful tested risk/statistics/read-side/secret-hygiene foundations exist. Automatic profitable RL/walk-forward/promotion, live execution/venue-native protections and Linux sealed vault are not delivered by them; current project/phase/runtime acceptance remains separately pending. No advice constant is adopted by this audit.",
+  "correction": {
+    "utc": "2026-10-19T16:38:34.464784+00:00",
+    "reason": "Parent supplied exact original meanings after ambiguous shorthand. Initial audit wrongly attached20% to drawdown,70% to confidence/allocation and10M to cooldown. Corrected in place; these mistaken interpretations are not user requirements.",
+    "initial_bytes_preserved": {
+      "path": ".cache/p4-impl/user-advice-20261019/history/foundations-initial-shorthand",
+      "sha256": {
+        "foundations-audit.json": "39f94b49e0199d8cd66153f8ea07ba4933535cffd01524e674033ebaa5306600",
+        "foundations-audit.md": "4e750658ca49f1fa678d793db095e9f1c8529d3ec442c1650fc1f04347370b22"
+      }
+    },
+    "unchanged": "All other topic statuses, dependency conclusions, acceptance limitations and original snapshot evidence remain; only topic/constant clarification and exact additional volume/budget references changed."
+  }
 }

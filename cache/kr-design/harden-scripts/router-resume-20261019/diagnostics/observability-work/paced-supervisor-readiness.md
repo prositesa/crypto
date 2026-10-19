@@ -1,0 +1,15 @@
+# Local paced supervisor — prepared, not run
+
+[run_paced_pipeline.py](<C:/Users/NSDAA/CRYPTO/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/run_paced_pipeline.py>) is frozen for root review: SHA**c87bc46ce1662ac30d12ff4549d62efc69973d54e1a1d8b6fd5bf0714dca0a85**,27305bytes. Syntax AST parse passed. The driver was **not imported or executed**, including prepare-only; no Docker, benchmark, router or test run occurred. Existing260b/6786/a44b and final022ace receipt remain unchanged.
+
+Default invocation only prepares a unique receipt, input/vendor hashes and planned argv. Explicit **--execute** is required for two sequential LOCAL measurements: baseline11f then observed187, once each. Root must first finish competing fullgate/mutations and complete this source read. There is no scheduled future run, retry or statistical guarantee from two observations.
+
+The same immutable a2b… image, pull-never/network-none/read-only container, three read-only input mounts and64MiB /tmp tmpfs are used. Actual guard target is the readable read-only recorder input bind; original reserve limits remain active, and its filesystem facts are reported honestly. This proves neither router NVMe nor transport behavior.
+
+The supervisor pins the accepted harness/replay/full capture/source/model bytes and validates all52vendor modules against the two literal previously observed raw variants. It records all12canonical public files plus manifest hash/autoTRUE before/after and after each arm. Local Docker socket metadata is validated, remote endpoints refused, and each daemon call is pinned to the chosen local socket. No source/package loader is executed by prepare-only.
+
+Each run has a unique name and owner label. Removal requires the exact run's owner label; a fresh query must prove absence. Timeout/overflow/exception paths clean only that owned container, kill/wait the client as needed, and drain pipes with bounded joins. Unknown ownership/cleanup aborts B. Normal stdout/stderr are retained fully with hashes;1MiB per-stream overflow, invalid UTF8 or incomplete drain is an explicit failed result, never accepted evidence. Unique receipts are atomically updated on handled failures too. These failure branches remain **unexecuted**, awaiting source review.
+
+Original limits remain3000raw/s for120s,360000frames, elapsed<=120.05s, CPU<=.7core and p99<=20ms. Full JSON/result identity and exact cross-arm semantic-input digest/count/name equality are checked. The original harness's conservative outer runtime CPU and actual readback/terminal audits are retained. Complete JSON RED is saved and B may run once after proven cleanup/stable inputs; infrastructure/protocol/drift/cleanup failure aborts B. Raw real-time conflated output bytes need not match.
+
+Detailed policy/commands and exclusions are in [readiness JSON](<C:/Users/NSDAA/CRYPTO/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/paced-supervisor-readiness.json>). Preparation is not performance acceptance, native execution permission or deployment authorization; live failures and24h/60day debt remain open.

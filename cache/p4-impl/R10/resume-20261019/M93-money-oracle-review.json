@@ -1,0 +1,114 @@
+{
+  "schema": "r10-m93-primary-oracle-read-review-v1",
+  "reviewer": "/root/venues_review",
+  "date": "2026-10-19",
+  "status": "PRIMARY_ORACLE_NOT_REACHED_EVIDENCE_INCOMPLETE",
+  "automatic_label": "killed",
+  "automatic_candidate_only": true,
+  "actual_mutant_summary": {
+    "id": "R10-M93-MONEY",
+    "path": "src/trader_domain/risk_records.py",
+    "scope": "plain",
+    "base_source_sha256": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "mutant_source_sha256": "264e66e254cc1003253b7fbe38eb60ccb5c8f1122623c5c1ea9ab706f2427650",
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "exit": 1,
+    "runtime_proof_valid": true,
+    "byte_exact_restored": true,
+    "baseline": "d9d9a70758fff6ba4e3a",
+    "case_inventory_sha256": "a7f31790e1a4fcc1d5023bd19c33ffee933763a5632f63bea4c8e489cb46645a",
+    "collection_inventory_sha256": "d9d9a70758fff6ba4e3ad465cacc12ef03e156397d236062da4c65a373030aa8"
+  },
+  "actual_failure": "test_r10_record_golden.py:52 approved_case => gate_support.py:54 assertion CALC_FAILURE. Full literal lines53-58 not reached.",
+  "first_internal_calculation_exception_identified": false,
+  "baseline_summary": {
+    "status": "passed",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exit": 0,
+    "runtime_proof_valid": true,
+    "case_inventory_sha256": "a7f31790e1a4fcc1d5023bd19c33ffee933763a5632f63bea4c8e489cb46645a",
+    "collection_inventory_sha256": "d9d9a70758fff6ba4e3ad465cacc12ef03e156397d236062da4c65a373030aa8"
+  },
+  "source_and_evidence_sha256": {
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "src/trader_domain/risk_verdict.py": "9d94d1dd9f11fd8c61d4f0ad5da151cf50dadc5c0ab8018ec3bd2982215bccf7",
+    "tests/unit/risk/test_records.py": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f",
+    "tests/unit/risk/test_r10_record_golden.py": "6566c5416df4723a2a3d5ca3faac05505afd1f92800466a10aa2edb2043b0d57",
+    "tests/unit/risk/test_one_encoder.py": "bfcfdbd62da0d60ef5e57e1b827c7c0baf53c73729cbdbd4a031c050bbcd7140",
+    "tests/unit/domain/test_contract_family.py": "96a355b5939fa4c30ad82af24af0fa0ab0e393d412c6252cd17de7c394f6b839",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0002\\R10-M93-MONEY.xml": "b271c4e99b2ee247beae5e6117a888cc47993165aec66c4217d29b5297e92232",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0002\\R10-M93-MONEY.log": "a85953fb76d3061df372f6ea5f54cbad0b2b5ae7b7b8fd560c02fb8f32e211cb",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0002\\R10-M93-MONEY.imports.json": "8463c7c24ffd2815f4422c2bf92630f44bda95d5aee522446c9d1d2da3594a12",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0002\\R10-M93-MONEY.request.json": "e65fb0ee5247c4a5ab29a034a62055d285f3e7a872e7376e2e4ab7a31bbe8a94",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-executions\\run-0002\\baseline-d9d9a70758fff6ba4e3a.xml": "437afb4c9213c9c077eba54dce77c6be18b083e36e8731ceb188955c4778d03d",
+    ".cache\\p4-impl\\R10\\resume-20261019\\mutation-execution-bundles\\bundle-0002\\catalogue.json": "99fec7bb21433e90d1b0227fd84875bc861bce06e155ff985b1eb7a60e130abc"
+  },
+  "direct_existing_controls": [
+    {
+      "selector": "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text",
+      "refs": [
+        "tests/unit/risk/test_records.py:90",
+        "tests/unit/risk/test_records.py:102"
+      ],
+      "meaning": "Direct plain/canonical_json literal text formatting oracle.",
+      "limit": "Seven original values lack observable high-significant-digit monetary rounding case; no new mutant run."
+    },
+    {
+      "selector": "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict",
+      "refs": [
+        "tests/unit/risk/test_r10_record_golden.py:61"
+      ],
+      "meaning": "Raw plain-string record byte roundtrip, then typed construction.",
+      "limit": "Does not reserialize typed verdict/check record; no direct typedDecimal oracle currently. No survival result claimed."
+    },
+    {
+      "selector": "tests/unit/domain/test_contract_family.py::test_decimal_text_is_canonical",
+      "refs": [
+        "tests/unit/domain/test_contract_family.py:684"
+      ],
+      "meaning": "Existing longDecimal literal supports exact text value.",
+      "limit": "Calls unmutated decimal_text directly; M93 changes caller plain, so no kill credit from this alone."
+    }
+  ],
+  "narrow_proposed_root_test_delta": [
+    {
+      "file": "tests/unit/risk/test_records.py",
+      "change": "One literal high-precision monetaryDecimal/text row in existing parameterization, all7oldcases/bothassertions retained.",
+      "reason": "Observable exact significant-digit preservation, not just formatting or float repr coincidence.",
+      "example": "12345678901234567890.12345678",
+      "expected": "Independent literal exact text, never production-derived."
+    },
+    {
+      "file": "tests/unit/risk/test_r10_record_golden.py",
+      "change": "Existing standalone typed readback rebuilds check_record from deserialized typed intent/verdict and actual literal coordinates, asserts all canonical bytes equal immutable fixture.",
+      "reason": "Whole typed-to-wire literal oracle without approved_case prerequisite; preserve original evaluator integration test and fixture pins."
+    }
+  ],
+  "execution_conditions": [
+    "Wait roottrackedfreeze/fullgate2 handling.",
+    "Owner authorization/review of exacttests.",
+    "Focused meaningful baseline/static receipt for changes.",
+    "New immutable catalogue/bundle pins/selectors/inventories.",
+    "All newgreenselectorbaselines before M93.",
+    "Preserve original run0002; no retrospective oracle-credit rewriting."
+  ],
+  "no_impl_mirror": "Fixed public canonical Decimal text plus independent literal4015byte fixture, not expected output computed via production helper.",
+  "primary_kill_accepted": false,
+  "r10_accepted": false,
+  "activity": {
+    "source_test_catalogue_edits": 0,
+    "tests": 0,
+    "mutants": 0,
+    "baseline_reruns": 0,
+    "router_calls": 0
+  },
+  "review_md_sha256": "da9828789dd130c240f7cd07feda77738da617127b8b2f632d2b42c823303765"
+}

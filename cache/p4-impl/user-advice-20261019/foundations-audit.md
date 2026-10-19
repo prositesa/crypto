@@ -2,13 +2,15 @@
 
 الموجود أساس مختبَر لحساب المخاطر والبيانات؛ هذا لا يثبت جاهزية التداول الآلي أو ربحية استراتيجية. لم يُعتمد أي رقم جديد من النصائح.
 
-Checkpoint `12337caf98c1a90d56bc77cd9563af0b4ca930b3`; 896 tracked files unchanged. Read-only: no tests, installation, router/network or canonical writes. Existing focused proofs are reused with their narrow scope; fullgate/mutation acceptance belongs to root.
+Checkpoint `12337caf98c1a90d56bc77cd9563af0b4ca930b3`; original896-file snapshot unchanged. Read-only: no tests, installation, router/network or canonical writes. Existing focused proofs retain their narrow scope; fullgate/mutation acceptance belongs to root.
+
+Corrected original meanings:20% is fees/expected profit,70% is API utilization,10M is USD24h volume. The initial shorthand interpretation is preserved in history and is not a user requirement. Other coverage/acceptance is unchanged.
 
 Classification: TESTED_FOUNDATION = implementation + meaningful cited tests, with runtime/integration still outstanding. PARTIAL = material components missing. PLANNED_ONLY = design/placeholders, not functioning system.
 
 ## F01 Kill switches, loss limits and drawdown — TESTED_FOUNDATION
 
-Pure state transitions latch daily loss, drawdown, velocity, streak and outage trips; restrict increases while reductions remain allowed, produce events/commands and enforce scoped resume evidence. Key defaults are daily loss .02 and max drawdown .10, not a newly adopted20%.
+Pure state transitions latch daily loss, drawdown, velocity, streak and outage trips; restrict increases while reductions remain allowed, produce events/commands and enforce scoped resume evidence. Key defaults are daily loss .02 and max drawdown .10. These are separate existing defaults; the advice20% number concerns fee/expected-profit ratio, not drawdown.
 
 Phase: Phase4; actual dispatch/recovery Phase5.
 
@@ -48,7 +50,7 @@ Test evidence (existing, not rerun): [tests/unit/risk/test_risk_math_golden.py:1
 Missing acceptance:
 - Implement and validate complete execution/fill model, spread, queue/nonfill/adverse-selection, impact, latency, venue-specific fee tiers and realized funding.
 - Establish positive net edge from honest out-of-sample, walk-forward and forward evidence. Cost-aware risk bounds alone neither estimate alpha nor prove profitability.
-- No universal2x-cost expected-edge admission rule has been adopted by this audit.
+- No universal fee/expected-profit ratio20% or expected-profit2x-cost admission rule has been adopted by this audit. Current4x round-trip-cost rule is only a stop-distance sanity floor.
 
 ## F04 Martingale, adding to losing positions and loss chasing — TESTED_FOUNDATION
 
@@ -63,22 +65,22 @@ Test evidence (existing, not rerun): [tests/unit/risk/test_sizing.py:852](C:/Use
 Missing acceptance:
 - Enforce on real reconciled positions, reservations, outstanding orders and all entry/ADD dispatch paths.
 - The implemented loss-side condition is price geometry, not an all-in after-fee/funding unrealized-PnL test.
-- No generic10-minute per-trade cooldown or automatic doubling has been authorized; reentry clipping is not unconditional reentry prohibition.
+- No automatic doubling is authorized; the existing same-instrument reentry clip and distinct trip-resume timers have their actual policy semantics. The advice10M number concerns24h volume, not a cooldown.
 
 ## F05 Portfolio heat, aggregate coin/cluster/CVaR and stress budgets — TESTED_FOUNDATION
 
-Typed limits include per-trade, open risk, per-coin collateral, cluster, portfolio CVaR and stress bounds. Correlations are estimated conservatively; clusters are rebuilt from the matrix. Opposite exposure does not free stop-risk/cluster budget. Pending/reserved exposure and full multi-account controls exist in tests; this is more precise than an undefined heat percentage.
+Typed limits include per-trade, open risk, per-coin collateral, cluster, portfolio CVaR and stress bounds. Correlations are estimated conservatively; clusters are rebuilt from the matrix. Opposite exposure does not free stop-risk/cluster budget. Pending/reserved exposure and full multi-account controls exist in tests; this is more precise than an undefined heat percentage. Liquidity gate separately checks fresh24h quote volume against min_quote_volume_24h, whose starting key default is5,000,000 quote units (COIN-M convertedUSD). It also caps notional by measured volume/depth/impact, so a10MUSD volume proposal alone is neither the current key nor proof of executable liquidity.
 
 Phase: Phase4; own exchange facts/dispatch Phase5.
 
-Code: [src/trader_domain/risk_limits.py:261](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_limits.py:261), [src/trader_domain/risk_limits.py:265](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_limits.py:265), [src/trader_domain/risk_stats.py:799](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_stats.py:799), [src/trader_domain/risk_stats.py:896](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_stats.py:896), [src/trader_domain/risk_stats.py:1234](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_stats.py:1234), [src/trader_domain/risk_book.py:479](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_book.py:479).
+Code: [src/trader_domain/risk_limits.py:261](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_limits.py:261), [src/trader_domain/risk_limits.py:265](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_limits.py:265), [src/trader_domain/risk_stats.py:799](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_stats.py:799), [src/trader_domain/risk_stats.py:896](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_stats.py:896), [src/trader_domain/risk_stats.py:1234](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_stats.py:1234), [src/trader_domain/risk_book.py:479](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_book.py:479), [src/trader/config/keys.py:1651](C:/Users/NSDAA/CRYPTO/src/trader/config/keys.py:1651), [src/trader_domain/risk_evaluate.py:979](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_evaluate.py:979), [src/trader_domain/risk_evaluate.py:2158](C:/Users/NSDAA/CRYPTO/src/trader_domain/risk_evaluate.py:2158).
 
-Test evidence (existing, not rerun): [tests/unit/risk/test_portfolio_correlation.py:96](C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_portfolio_correlation.py:96), [tests/unit/risk/test_portfolio_correlation.py:125](C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_portfolio_correlation.py:125).
+Test evidence (existing, not rerun): [tests/unit/risk/test_portfolio_correlation.py:96](C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_portfolio_correlation.py:96), [tests/unit/risk/test_portfolio_correlation.py:125](C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_portfolio_correlation.py:125), [tests/unit/risk/test_engine_execution_caps.py:347](C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_engine_execution_caps.py:347), [tests/unit/risk/test_engine_execution_caps.py:368](C:/Users/NSDAA/CRYPTO/tests/unit/risk/test_engine_execution_caps.py:368).
 
 Missing acceptance:
 - Wire full reconciled cross-account/cross-venue holdings, working orders and atomic reservations into production guard facts.
 - Complete integration/storage and native/live gates. Model correlation and stress cannot guarantee a bound on real discontinuous loss.
-- Do not infer an aggregate-open-unrealized-loss threshold, correlated-position COUNT cap or70% allocation/confidence rule from existing fractional risk budgets.
+- Do not infer an aggregate-open-unrealized-loss threshold or correlated-position COUNT cap from existing fractional risk budgets. The advice70% number concerns API rate-limit utilization, not portfolio allocation/confidence.
 
 ## F06 ATR stops and scenario stress — TESTED_FOUNDATION
 
@@ -108,7 +110,7 @@ Test evidence (existing, not rerun): [tests/unit/brain/test_targets.py:130](C:/U
 Missing acceptance:
 - Implement/publish causal feature producers, full intended regime/context classes and strategy routing, with timing/provenance and out-of-sample validation.
 - Wire providers, scheduler, calibrated episodes and persisted feedback; prove stale/missing/contradictory inputs fail closed.
-- A70% raw confidence threshold is not equivalent to a calibrated probability or evidence of net returns; no such new threshold is adopted here.
+- Raw confidence alone is not a calibrated probability or evidence of net returns. The advice70% number concerns API rate-limit utilization; it proposes no new confidence gate.
 
 ## F08 Reinforcement learning and automatic parameter learning — PLANNED_ONLY
 
@@ -138,18 +140,19 @@ Missing acceptance:
 
 ## F10 API budgets, WebSocket transport and reconnect — PARTIAL
 
-Binance read side has shared host weight pools/reserves,429 throttles and418 bans. Stream transport restricts TLS/origin/control APIs. Market-data supervisor implements bounded retries, jitter/backoff, per-host reconnect caps, watchdog/rotation and explicit stale/unknown behavior. It is explicitly PUBLIC READ SIDE ONLY, not order retries or venue protection.
+Binance read side has shared host weight pools/reserves,429 throttles and418 bans. Stream transport restricts TLS/origin/control APIs. Market-data supervisor implements bounded retries, jitter/backoff, per-host reconnect caps, watchdog/rotation and explicit stale/unknown behavior. It is explicitly PUBLIC READ SIDE ONLY, not order retries or venue protection. Current rate.ip_weight_fraction and rate.order_fraction defaults are.5, not the proposed.70. WeightBudget applies the non-PROTECT cap to a KNOWN live pool; with an unknown pool no cap is enforced, although bans/throttles/counting remain. The order-count share is explicitly a Phase5 consumer.
 
 Phase: Phase2/3 read side; Phase5 trade side.
 
-Code: [src/trader/adapters/binance/budget.py:143](C:/Users/NSDAA/CRYPTO/src/trader/adapters/binance/budget.py:143), [src/trader/adapters/base/transport/ws_transport.py:223](C:/Users/NSDAA/CRYPTO/src/trader/adapters/base/transport/ws_transport.py:223), [src/trader/marketdata/link.py:515](C:/Users/NSDAA/CRYPTO/src/trader/marketdata/link.py:515), [src/trader/marketdata/supervisor.py:16](C:/Users/NSDAA/CRYPTO/src/trader/marketdata/supervisor.py:16).
+Code: [src/trader/adapters/binance/budget.py:143](C:/Users/NSDAA/CRYPTO/src/trader/adapters/binance/budget.py:143), [src/trader/adapters/base/transport/ws_transport.py:223](C:/Users/NSDAA/CRYPTO/src/trader/adapters/base/transport/ws_transport.py:223), [src/trader/marketdata/link.py:515](C:/Users/NSDAA/CRYPTO/src/trader/marketdata/link.py:515), [src/trader/marketdata/supervisor.py:16](C:/Users/NSDAA/CRYPTO/src/trader/marketdata/supervisor.py:16), [src/trader/config/keys.py:637](C:/Users/NSDAA/CRYPTO/src/trader/config/keys.py:637), [src/trader/config/keys.py:638](C:/Users/NSDAA/CRYPTO/src/trader/config/keys.py:638), [src/trader/adapters/binance/budget.py:132](C:/Users/NSDAA/CRYPTO/src/trader/adapters/binance/budget.py:132).
 
-Test evidence (existing, not rerun): [tests/unit/binance_market/test_shared_budgets.py:125](C:/Users/NSDAA/CRYPTO/tests/unit/binance_market/test_shared_budgets.py:125), [tests/unit/binance_market/test_shared_budgets.py:150](C:/Users/NSDAA/CRYPTO/tests/unit/binance_market/test_shared_budgets.py:150), [tests/unit/marketdata/test_supervisor_reconnect.py:53](C:/Users/NSDAA/CRYPTO/tests/unit/marketdata/test_supervisor_reconnect.py:53), [tests/unit/marketdata/test_supervisor_reconnect.py:299](C:/Users/NSDAA/CRYPTO/tests/unit/marketdata/test_supervisor_reconnect.py:299).
+Test evidence (existing, not rerun): [tests/unit/binance_market/test_shared_budgets.py:125](C:/Users/NSDAA/CRYPTO/tests/unit/binance_market/test_shared_budgets.py:125), [tests/unit/binance_market/test_shared_budgets.py:150](C:/Users/NSDAA/CRYPTO/tests/unit/binance_market/test_shared_budgets.py:150), [tests/unit/marketdata/test_supervisor_reconnect.py:53](C:/Users/NSDAA/CRYPTO/tests/unit/marketdata/test_supervisor_reconnect.py:53), [tests/unit/marketdata/test_supervisor_reconnect.py:299](C:/Users/NSDAA/CRYPTO/tests/unit/marketdata/test_supervisor_reconnect.py:299), [tests/unit/binance_read/test_budget.py:91](C:/Users/NSDAA/CRYPTO/tests/unit/binance_read/test_budget.py:91), [tests/unit/binance_read/test_budget.py:254](C:/Users/NSDAA/CRYPTO/tests/unit/binance_read/test_budget.py:254).
 
 Missing acceptance:
 - Complete future application supervision and production integration; prove live reconnection/rate-limit behavior and venue-specific resource budgets.
 - Implement each exchange trading adapter and order budget/protection/reconciliation path independently; public frame recording is not four-venue trading readiness.
 - Do not retry indeterminate order writes as if they were idempotent reads.
+- Verify unknown venue/host quota sources and safe trade-side order budgets; the current read-side unknown-pool behavior must not be described as enforcing a universal70% utilization ceiling.
 
 ## F11 Exchange-side stops, protection and independent approval — PARTIAL
 
@@ -199,10 +202,10 @@ Missing acceptance:
 
 | Proposal | Current code and limit |
 |---|---|
-| 20% drawdown | Starting risk.limits.max_drawdown_fraction key is.10; daily key.02. Actual stored settings not read. Existing state progression/effective ceilings must still be obeyed. |
+| Fees at most20% of expected profit | Proposal only; no20% fee/expected-profit admission ratio is implemented or adopted. Cost-aware loss sizing exists, while expected_value_r remains recorded AI metadata; strategy netedge validation remains incomplete. Existing daily-loss.02/drawdown.10 key defaults are separate facts, not the meaning of this20% proposal. |
 | 2-5x leverage | Starting max leverage5 is a cap, no blanket minimum2 or fixed trade leverage. Engine searches feasible margin/liquidation bounds; notional never grows because leverage is available. |
-| 70% threshold | Exact advice meaning must be preserved by parent; no new70% confidence, allocation or promotion rule is adopted. Raw confidence is recorded, never sized; calibrated evidence is a separate contract. |
-| 10-minute cooldown | No universal new10m rule. Transient-trip tests enforce900 continuously clean seconds, drawdown/loss-streak tests24h; daily latch uses corrected UTC day and human-only trips need own evidence. These distinct semantics are not interchangeable. |
+| 70% API rate-limit utilization | Proposal only. Current governed IP-weight/order-share defaults are.5. Known live weight pools cap non-PROTECT usage; unknown pools are counted but not capped, while bans/throttles still apply. Order-count governor is a Phase5 consumer. This70% says nothing about confidence or allocation. |
+| Minimum10MUSD24h volume | Proposal only, not10-minute cooldown. Current min_quote_volume_24h key default is5,000,000 in pair quote units (COIN-M convertedUSD). Gate checks fresh measured volume and separate spread/depth; sizing uses volume/depth/impact caps.24h turnover alone does not certify fills. Actual stored user settings were not read. |
 | Net edge at least2x costs | No universal new2x expected-edge rule. Current4x round-trip fee floor applies to stop distance, not proof of profitable net alpha. Full netedge evidence remains a Lab/forward requirement. |
 
 Source: [docs/spec/RULES-PRECEDENCE.md:33](C:/Users/NSDAA/CRYPTO/docs/spec/RULES-PRECEDENCE.md:33), [docs/spec/RULES-PRECEDENCE.md:31](C:/Users/NSDAA/CRYPTO/docs/spec/RULES-PRECEDENCE.md:31), [docs/spec/RULES-PRECEDENCE.md:45](C:/Users/NSDAA/CRYPTO/docs/spec/RULES-PRECEDENCE.md:45).

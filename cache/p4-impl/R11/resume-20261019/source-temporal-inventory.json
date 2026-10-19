@@ -143,7 +143,8 @@
     "membership": "a>=T-W is T<=a+W: true branch ends a+W+1; a>T-W is T<a+W: true branch ends a+W. Preserve literal >= versus >",
     "floor_ms": "l<=floor(T/M)<u gives [l*M,u*M). abs(floor(T/M)-edge)<=Wms gives [(edge-Wms)*M,(edge+Wms+1)*M)",
     "aggregation": "For each actual consumed predicate/selector membership, compute the connected half-open component of its T-truth region containing T0; intersect all active components and the fixed original approval expiry. If union-valued, choose the component containing T0, never its hull. This is exact for the retained branch vector, potentially stricter than the maximal economic acceptance set; it is not a claim the full re-evaluated answer/hash/TTL at another now is identical",
-    "noninterval": "Clock health/selection is a region in paired hostUTC and monotonic readings. Bar freshness also depends on the actual BarClock uncertainty. Source generations, boolean source changes and output identities are not converted to fake time limits. Retain these explicit conditions separately"
+    "noninterval": "Clock health/selection is a region in paired hostUTC and monotonic readings. Bar freshness also depends on the actual BarClock uncertainty. Source generations, boolean source changes and output identities are not converted to fake time limits. Retain these explicit conditions separately",
+    "bar_clock_bridge": "BarClock.exchange_now_ms X is a caller-supplied original; current code does not automatically bind it to RiskInputs.now_utc_ns. A01-A04 are exact in X. Root has adopted the FUTURE collector binding X=correctedT//1000000 and u=(nonnegative actual estimate uncertainty_ns+999999)//1000000, strict integer CEILING. Their UTC conversions require that real binding. This choice is not implemented source authority"
   },
   "inventory": [
     {
@@ -560,7 +561,7 @@
         "Q:316-318"
       ],
       "expr": "bar.close_time_ms <= BarClock.exchange_now_ms-BarClock.uncertainty_ms",
-      "interval": "for fixed integer uncertainty u and X=floor(T/M): X>=close+u gives [(close+u)*M,infinity); source closed flag remains separate"
+      "interval": "For supplied integer BarClock X and fixed u, X>=close+u. ONLY under actual collector binding X=floor(T/M) does this give [(close+u)*M,infinity); source closed flag remains separate"
     },
     {
       "id": "A02",
@@ -574,7 +575,7 @@
         "Q:688"
       ],
       "expr": "last_closed_open=floor((X-u+1)/L)*L-L; fresh requires last_bar.open_time_ms==last_closed_open",
-      "interval": "for fixed u and last open O: [(O+L-1+u)*M,(O+2*L-1+u)*M). Instantiate H1, D1 and actual decision timeframe where consumed",
+      "interval": "For supplied X, fixed u and last open O: X in [O+L-1+u,O+2*L-1+u). ONLY if the real collector proves X=floor(T/M), convert to UTC [(O+L-1+u)*M,(O+2*L-1+u)*M). Instantiate H1, D1 and actual decision timeframe where consumed",
       "more_than_interval": "If the actual uncertainty-to-ms value changes, require an explicit uncertainty condition/rederive interval; do not freeze a rounded old margin without proof"
     },
     {
@@ -586,7 +587,7 @@
         "Q:1418-1420"
       ],
       "expr": "bar.closed, right kind/timeframe/order and every bar.open<=clock.last_closed; correlations allow gaps; stress_move checks shape but not fresh-last equality",
-      "interval": "closed-flagged maximum open O requires X-u>=O+L-1; no new upper freshness bound invented for a shape-only standalone kernel. Other actual vol/ATR/FHS kernels impose A02 separately"
+      "interval": "Supplied BarClock X must obey X-u>=O+L-1 for closed-flagged maximum open O. No UTC interval is asserted without the actual X-to-corrected-T binding. No fresh-last upper bound is invented for shape-only kernels; actual vol/ATR/FHS impose A02 separately"
     },
     {
       "id": "A04",
@@ -872,7 +873,7 @@
         "M:979-1001",
         "I:1148-1156"
       ],
-      "expr": "IF a future real producer defines start=floor(T/M) and end=start+Hms, with fixed actual next Fms and actual cadence Cms>0: require start<=F; n=0 for start+H<F, else n=floor((start+H-F)/C)+1",
+      "expr": "IF a future real producer defines start=floor(T/M) and end=start+Hms for explicit integer Hms>=0, with fixed actual next Fms and actual cadence Cms>0: require start<=F; n=0 for start+H<F, else n=floor((start+H-F)/C)+1",
       "interval": "n0: start<F-H. n>=1: F+(n-1)*C-H<=start<F+n*C-H. Intersect start<=F and start>=0; convert integer-ms interval to UTC ns exactly. Every entry boundary start=F+k*C-H (k>=0) is inclusive, and old next becomes invalid at start=F+1. This is a derived conditional formula, not an existing chosen H or default cadence",
       "more_than_interval": "Different start/end construction needs its literal expressions. A new next-funding/cadence publication is a source-value change, not silently inferred at a timer. No invented hold duration, eight-hour cadence or funding-count refresh"
     },
@@ -929,14 +930,14 @@
       "Require the actual selected sample to be usable throughout and every better-ranked sample to be unusable throughout; if an actual consumer depends on usable counts/other memberships, prove those memberships too. Existing ranking is (rtt,-anchorMono), including original stable tie order. Worst sample uncertainty at age b and actual degraded/resync/alarm comparisons preserve required entry-health/BarClock branches. Do not require continuously changing age or uncertainty to be byte-equal for no reason"
     ],
     "entry_health_binding": "Actual risk StageB checks OperatingFacts.clock_usable is True (E:773,V:149), not a ClockOffsetState object. Existing preflight check_clock at src/trader/sys/preflight/checks.py:336-379 maps OK to PASS and DEGRADED to WARN, while no real R11 collector currently supplies the governing bool/mapping. Implement that actual producer contract explicitly; do not invent signing=>entry or a new threshold",
-    "bar_clock_constraint": "Actual BarClock.uncertainty_ms is an integer (Q:310-318), whereas market_quality.uncertainty_ms_of returns estimate.uncertainty_ns/1000000 as FLOAT (src/trader_domain/market_quality.py:1132-1136). The real collector's integer conversion is not yet implemented. Do not choose an unapproved ceil/floor/round rule. A certificate needs the actual converted-u identity or a proved 2D closure constraint across the bracket; this is a precise missing producer support item",
+    "bar_clock_constraint": "Actual BarClock.uncertainty_ms is integer (Q:310-318); market_quality.uncertainty_ms_of returns uncertainty_ns/1000000 as FLOAT (market_quality.py:1132-1136). Root engineering choice for future real collector is exchange_now_ms=correctedT//1000000 and uncertainty_ms=(nonnegative actual estimate uncertainty_ns+999999)//1000000, integer CEILING. This is conservative unit conversion, not a new threshold or the float helper. Plain BarClock/current StageB do not implement the relation. Certificate must retain this actual converted-u/selected-clock binding and prove final closure/freshness over the bracket, not assume frozen old u remains valid",
     "source_hooks": "Actual estimator record/invalidate and source selection/publication must update the SAME immutable governing owner root visible to captured ports. Snapshot export is SINGLE OWNER and carries values, not cross-thread consistency, producer authenticity, atomic multi-source observation or local generation authority",
     "semantics_limit": "Freshness predicates use the corrected point time supplied by the current design; no new exchange-uncertainty widening is invented. Bracket guards conservatively retain the existing clock/bar health semantics, not a claim of knowing exact exchange time or simultaneous exchange data"
   },
   "missing_support": [
     "No real R11 RiskGate collector/engine currently binds all port producers and repository public captures/writers to one owner/lock. Existing source ports remain independent; a copied generation/hash/timestamp cannot close the read-check-publish race",
     "ClockOffsetSnapshot is now a tested pure prerequisite at root checkpoint63aead0f, but actual trusted paired-read ownership, producer record/invalidate hooks, selected-exchange mapping and entry OperatingFacts.clock_usable publication are not integrated",
-    "The actual BarClock integer uncertainty bridge and binding of its exchange_now_ms to the final chosen corrected clock require an explicit producer contract; the existing float quality helper is not that bridge",
+    "Root has now settled the future BarClock unit conversion (same correctedT//1000000, nonnegative uncertainty integer CEILING). Actual source/clock producer binding and bracket-aware closure proof remain unimplemented; plain BarClock does not enforce it",
     "The finite TemporalCertificate compiler must enumerate the consumed concrete rows/selector memberships and original truth component. This cache inventory/API is source-read evidence, not implemented compilation or executed boundary proof. Unknown unsupported consumed branch must close the increase",
     "Conditional state observation/resume/day/Kelly/expiry and moving funding-horizon producers are not silently implemented by StageB. If later composition invokes one, its relevant P boundaries join the certificate and actual proposed state/ledger publication. Moving hold horizon/cadence cannot be inferred from policy.funding_intervals",
     "The bounded immutable final-evidence binding and same-root PublicationLink association require later assigned implementation. Stored V2 alone proves the original decision time, not later publication-clock evidence",
@@ -957,5 +958,28 @@
     "benchmarks": 0,
     "git_sync_router_operations": 0,
     "tracked_edits": 0
+  },
+  "precision_history": {
+    "initial_json_sha256": "a6dfcb2b001949f067dca375b0ac61de156084edb29410f50a566e6b3acd0f17",
+    "initial_md_sha256": "f92e76f77f896fc320c65de5cb7b60fe19fb181e3d42f00b8805ef06a5aa5b58",
+    "path": ".cache/p4-impl/R11/resume-20261019/source-temporal-history/initial",
+    "change": "Explicitly separate exact supplied-BarClock-X inequalities from conditional UTC conversion and specify nonnegative integer future hold H. No source/test/threshold change",
+    "pre_root_conversion_json_sha256": "09d52308a4d0d488084c56ee6ae37514701f00e1c3fafe1c692e6642d2863634",
+    "pre_root_conversion_md_sha256": "38ec2e64aef898feb88466762b62cebdd1d0cff542253165da54525ab3177f6e"
+  },
+  "root_approved_future_bridge": {
+    "status": "ROOT_ENGINEERING_CHOICE_ADOPTED_PREPARATORY_NOT_IMPLEMENTED",
+    "exchange_now_ms": "correctedT//1000000 using the SAME owner-selected actual corrected clock observation",
+    "uncertainty_ms": "(actual_nonnegative_estimate_uncertainty_ns+1000000-1)//1000000 using strict integer arithmetic",
+    "meaning": "Conservative unit conversion into the existing integer BarClock, not a new numeric risk/clock threshold, not the float market_quality helper, not current automatic source coupling",
+    "remaining": "Implement actual producer binding, retain original clock source/sample/observation and prove closure/freshness across final clock bracket. Existing plain BarClock/current StageB still do not enforce this relation"
+  },
+  "independent_read_review": {
+    "reviewer": "/root/venues_review",
+    "reviewed_initial_json_sha256": "a6dfcb2b001949f067dca375b0ac61de156084edb29410f50a566e6b3acd0f17",
+    "scope": "typed API/paired clock and T33-T38/P14/P17/P18; independently crosschecked selected source formulas",
+    "result": "No substantive preparatory blocker; explicitly require future BarClock binding/nonnegative integer H, conservative bracket refusal, actual counts/health/producer obligations",
+    "executions": 0,
+    "limit": "Not a formal whole-inventory completeness proof or runtime acceptance"
   }
 }

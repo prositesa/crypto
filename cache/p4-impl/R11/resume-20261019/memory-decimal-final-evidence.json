@@ -1,0 +1,61 @@
+{
+  "schema": "r11-memory-decimal-root-evidence-v1",
+  "utc": "2026-10-19T20:49:14.013312+00:00",
+  "source": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+  "test": "f35228c7c8679259059b3cc4c1c6ae97bd00a54303a348644418d9f829fd5b4c",
+  "before": "memory-decimal-before-20261019T204056910423Z.json",
+  "before_result": "3actualRED",
+  "windows": "memory-decimal-after-20261019T204434794839Z.json",
+  "windows_result": "11actualPASS5.30s",
+  "linux": ".cache\\p4-impl\\R11\\resume-20261019\\memory-decimal-linux-816204452baa47b79972bef40f585290\\receipt.json",
+  "linux_result": "16actualPASS9.43s/0fail/error/skip;905inputsunchanged/6pinsandorigins; b04/Python3.14.8/UID1000/gate500/freshcache/networknone/ownedcleanup0",
+  "independent_review": "memory-decimal-independent-review.json",
+  "limits": [
+    "narrowcopyonly; nofinancialcashfence/fullR11gate",
+    "wholeoldcashdiagnosticFALSEretained;750armprovedmodeledgap;1000.5standalonenotrerun",
+    "countutilizationdisplaybugseparate:gateactualdistinctcount2vsdisplay6, futurecorrectmonetaryzero-controlneeded",
+    "noExactDecimalgrammar/legacyseal/moneylimit/Fractionchange"
+  ],
+  "raw": {
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/receipt.json": {
+      "sha256": "a7763b8a281713c6540620b4eaf9e86c5c0992a41adfa54ed063c84a7e8decbb",
+      "bytes": 211289
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/imports.json": {
+      "sha256": "29bab125d6870e7bfb0f276aa5c9c5f601d4ee93d06413c634435f2417b75466",
+      "bytes": 4190
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/tests.xml": {
+      "sha256": "48028abba66767cd5d324f8f4f177771f0ab5f3ce148a7555169909ae2f119e0",
+      "bytes": 2729
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/run.log": {
+      "sha256": "0595bbdcdaaf2b9f6451983909a6abfbd1ae6ad06a5c39a1f73fee9c7a92d672",
+      "bytes": 99
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/container.json": {
+      "sha256": "f6669d038d8d5fcfeb33f9dacd8664347d821953f57a8576ffe10c225f46e231",
+      "bytes": 375
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-linux-816204452baa47b79972bef40f585290/cleanup-inspect-b27bf78fe2e5.json": {
+      "sha256": "4e0cbf340e443ba3a181151eb1ed91614b7cde37c8f48b559e1a60dbe062c284",
+      "bytes": 18447
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-before-20261019T204056910423Z.json": {
+      "sha256": "e4c84a711f2550e0baf14f5cd26b7c2e5ea3c5c661c00d299eea90aead81f1de",
+      "bytes": 19334
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-after-20261019T204434794839Z.json": {
+      "sha256": "69bf9418ed4433ed31895e18fd094048e561ba12207e3b72438e2af7d0b35765",
+      "bytes": 1777
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-final-freeze.json": {
+      "sha256": "3f5c04fdc577a29b2849330a0dc62eae86431916de503afd6e0a0d816099f8a2",
+      "bytes": 4592
+    },
+    ".cache/p4-impl/R11/resume-20261019/memory-decimal-independent-review.json": {
+      "sha256": "71bf97013eceee1402336c18c182f3139acf43ae2435f7d8573f027a55cefe5f",
+      "bytes": 6828
+    }
+  }
+}

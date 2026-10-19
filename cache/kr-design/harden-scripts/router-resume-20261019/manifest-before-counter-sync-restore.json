@@ -1,0 +1,284 @@
+{
+ "auto_deploy": false,
+ "entries": [
+  {
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/home/trader/kraken_key_check.py",
+    "--selftest"
+   ],
+   "dst": "/home/trader/kraken_key_check.py",
+   "mode": "0644",
+   "name": "kraken_key_check",
+   "restart": null,
+   "src": "cache/okx-check/kraken_key_check.py",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "-B",
+     "-m",
+     "unittest",
+     "discover",
+     "-s",
+     "tests",
+     "-t",
+     "."
+    ],
+    "cwd": "cache/okx-check"
+   }
+  },
+  {
+   "name": "restart_venues",
+   "src": "cache/venues/restart-venues.sh",
+   "dst": "/data/archive/restart-venues.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/archive/restart-venues.sh"
+   ],
+   "restart": null
+  },
+  {
+   "name": "start_venues",
+   "src": "cache/venues/start-venues.sh",
+   "dst": "/data/archive/start-venues.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/archive/start-venues.sh"
+   ],
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
+  },
+  {
+   "name": "venues_enabled",
+   "src": "cache/venues/venues.enabled",
+   "dst": "/data/archive/venues.enabled",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": null,
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
+  },
+  {
+   "name": "venues",
+   "src": "cache/venues/venues.py",
+   "dst": "/data/archive/venues.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/venues"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/archive/venues.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/archive/restart-venues.sh"
+   ]
+  },
+  {
+   "name": "restart_recorder",
+   "src": "cache/recorder/restart-recorder.sh",
+   "dst": "/data/recorder/restart-recorder.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/recorder/restart-recorder.sh"
+   ],
+   "restart": null
+  },
+  {
+   "name": "start_recorder",
+   "src": "cache/recorder/start-recorder.sh",
+   "dst": "/data/recorder/start-recorder.sh",
+   "mode": "0755",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "sh",
+    "-n",
+    "/data/recorder/start-recorder.sh"
+   ],
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
+  },
+  {
+   "name": "tape_recorder",
+   "src": "cache/recorder/tape_recorder.py",
+   "dst": "/data/recorder/tape_recorder.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/tape_recorder.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
+  },
+  {
+   "name": "xv_tops",
+   "src": "cache/recorder/xv_tops.py",
+   "dst": "/data/recorder/xv_tops.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/xv_tops.py",
+    "--selftest"
+   ],
+   "restart": [
+    "sh",
+    "/data/recorder/restart-recorder.sh"
+   ]
+  },
+  {
+   "name": "xv_replay_frames",
+   "src": "cache/recorder/xv_replay_frames.json",
+   "dst": "/data/recorder/xv_replay_frames.json",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "-c",
+    "import hashlib,json,sys; from pathlib import Path; p=Path(sys.argv[1]); assert hashlib.sha256(p.read_bytes()).hexdigest()==sys.argv[2]; b=json.loads(p.read_bytes()); assert b['schema']==2; assert set(b['venues'])=={'binance','bybit','okx','kraken'}; print('SELFTEST: PASS xv_replay_frames SHA256/JSON')",
+    "/data/recorder/xv_replay_frames.json",
+    "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f"
+   ],
+   "restart": null
+  },
+  {
+   "name": "xv_replay",
+   "src": "cache/recorder/xv_replay.py",
+   "dst": "/data/recorder/xv_replay.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "/data/recorder/xv_replay.py",
+    "--selftest"
+   ],
+   "restart": null
+  },
+  {
+   "name": "xv_split_replay",
+   "src": "cache/recorder/xv_split_replay.py",
+   "dst": "/data/recorder/xv_split_replay.py",
+   "mode": "0644",
+   "test": {
+    "argv": [
+     "{python}",
+     "-I",
+     "../sync-router/docker_split_replay_unittest.py"
+    ],
+    "cwd": "cache/recorder"
+   },
+   "after": [
+    "/data/recorder/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import json,pathlib,subprocess,sys\npaths={n:pathlib.Path('/tmp/crypto-xv-counter-selftest.'+n) for n in ('stdout','stderr')}\nif any(p.exists() for p in paths.values()):raise RuntimeError('preserve previous counter diagnostic')\np=subprocess.run([sys.executable,'-I','-B','/data/recorder/xv_split_replay.py','--selftest'],capture_output=True,text=True,timeout=90)\nfor n,target in paths.items():\n with target.open('x',encoding='utf-8') as f:f.write(getattr(p,n))\nlines=[x for x in p.stdout.splitlines() if x.startswith('{')]\nif lines:\n r=json.loads(lines[0]); summary={'exit':p.returncode,'problems':r.get('problems'),'errors':r.get('errors'),'workers':{w:{k:v.get(k) for k in ('problems','cpu_cores','loop_p99_ms','received','frames_required')} for w,v in r.get('workers',{}).items()}}\nelse:summary={'exit':p.returncode,'stderr':p.stderr[-300:]}\nprint(json.dumps(summary,separators=(',',':')))\nsys.exit(p.returncode)\n"
+   ],
+   "restart": null
+  }
+ ],
+ "format": 1,
+ "host": "trader@172.31.0.2",
+ "identity": "~/.ssh/trader_vps_ed25519",
+ "inventory_roots": [
+  "/home/trader",
+  "/data"
+ ],
+ "port": 22
+}

@@ -1,0 +1,28 @@
+{
+  "scope": "D7 frozen42 two-file static output; all three tools explicitly report PASS in combined stdout. No full R10 acceptance.",
+  "hashes": {
+    "src/trader_domain/risk_replay.py": "fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb",
+    "tests/unit/risk/test_r10_replay_context.py": "5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf"
+  },
+  "combined_tool_result": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "1d8edc",
+      "wall_time_seconds": 0.0000059,
+      "exit_code": 0,
+      "original_token_count": 99,
+      "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n2 files already formatted\nSuccess: no issues found in 2 source files\r\nsrc/trader_domain/risk_replay.py fc13032f0bfddbea567b208f9a35401020fd2de23390831e3af2a2c89f4641fb\r\ntests/unit/risk/test_r10_replay_context.py 5cd1fec1b22447a9cb0c2c771d5b7cc60a6b4a85922442b6dcc3f241ea6b84bf\r\n"
+    }
+  },
+  "windows42_result": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "5c1b91",
+      "wall_time_seconds": 0.0000079,
+      "exit_code": 0,
+      "original_token_count": 50,
+      "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n..........................................                               [100%]\r\n42 passed in 3.16s\r\n"
+    }
+  },
+  "linux_receipt": "replay-context-linux-42.json"
+}

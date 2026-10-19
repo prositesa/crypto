@@ -32,6 +32,49 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- USER REAFFIRMED Linux/router-only runtime, 2026-10-19: no Windows installer or
+  Windows runtime. Phase20 is Linux service deployment/updates plus web setup wizard.
+  Fixed misleading active labels in docs/README.md and ARCHITECTURE.md, and the old
+  DEPLOYMENT_DESKTOP.md title; filename/DP ids retained with binding Linux override.
+  Laptop canonical checkout/tests/GitHub sync are development/preservation tools only.
+  Current recorder/archive runtime is on CCR2116; unfinished product not falsely called
+  deployed. Existing RULES-PRECEDENCE.md39–42 already established this, no new platform.
+
+- ROUTER SOURCE87 LIVE 2026-10-19 14:03UTC, SAME claim: Binance-only yield16/source
+  87ed3190, baseline360e2805/split3999a859 installed through synchronizer; helper/start
+  unchanged. Safe rollback preflight proved unrelated helper/start backups1900s>1800,
+  tape5843s; no unrelated refresh. Mandatory canonical218 tests and focused10+13 PASS;
+  native source17selfchecks and split10s smoke PASS. Actual12hashes match, final dry-run
+  empty; normal per-entry restarts and user-approved auto_deploy=TRUE RESTORED. Canonical
+  recorder payloads are FROZEN: future fixes stay shadow until root holds auto again.
+  Source87 Binance native120s PASS360000/120.000939s,.242665core,p991.352ms. Other venue
+  path still64, original source99 scoped120s passes retained with exact two-line delta
+  and new-source10s split proof; never relabel old receipts as source87 measurements.
+  Native ready-only120k comparison matched semantic digest/all13: p9910.005->3.897ms,
+  CPU6.92->7.12s; ordered/tmp/cold bias and shortened.25s lag scope explicit.
+  LIVE gate STILL RED: full source87 ledger through~14:10 retained6BN unflagged20.4–
+  23.958ms, two heavy85k/88k-frame windows CPU7.61/7.84s; other4workers0. Not startup.
+  Read-only exact-PID30s/20ms proc sampler RUNNING root session from collect_binance_proc;
+  no source/ptrace/kernel changes. All earlier RED evidence remains, no24h/60day clock.
+  Separate confirmed telemetry defect: report replaces COUNTS list while receiver holds
+  its old reference, so later10min frame/kB counters print0; top rows and LAG_FRAMES stay
+  valid. Helper prepares shadow in-place-reset fix plus genuine second-report test.
+
+- R10 SAME claim continuation: independently reviewed verifier global positiveP5 veto
+  and exact known-open TradFi horizon implemented in risk_verify.py/test_verify_gates.py,
+  79focused+Ruff/format/mypy PASS;39,825 independent interval-oracle cases0mismatch.
+  Source0bfd20fb/test974e434e frozen pending checkpoint commit. Root risk_evaluate.py now
+  aligns raw SESSION_CLOSED coverage and canonicalizes unnamed multiplier multiset with
+  duplicates preserved; new family regressions first2FAIL then overlap1FAIL retained,
+  afterfix34familyPASS. Contract tests revealed true policy-order hash gap, fixed; latest
+  combined69PASS/2fixture failures are captured minimum-notional50 versus.2factor case,
+  owner is repairing a real approved positive, not relaxing limits. Ruff root2filesPASS;
+  mypy currently blocked only by helper's WIP gate_support.py230 redundant-expr.
+  Ownership: root evaluator+family tests; venues_review NEW test_r10_gate_contracts.py;
+  router_tests gate_support.py retimed_entry_case +NEW integration/risk/test_replay_gates.py.
+  Rebuild only synthetic UTC metadata/own virtual guard atomically, preserve actualPhase3
+  judgments. R10 not accepted; full phase gate/mutations/D6/D7 and later tasks remain.
+
 - ROUTER VERIFIED UPDATE 2026-10-19 13:50UTC, SAME claim/source99d986e0:
   reviewed split replay9bce6643 DEPLOYED via synchronizer, mandatory13focused checks
   and actual native10s selfcheck PASS60000=31113+28887. Exact first cold maxima58/73ms

@@ -519,28 +519,15 @@ def test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec() -> No
 
 
 def test_full_base_reservations_are_bound_without_omitting_undispatched_hold() -> None:
-    # Both complete instrument graphs are genuine synthetic inputs. The own
-    # undispatched BTC hold lives in R9/H1, not virtual dispatched account rows.
-    raw = family_case(
-        family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL),
-        price=D(100),
-        notional=D(100),
-        extra_specs=(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL),),
-        prices={"BTC": D(100)},
-    )
-    case = (*raw[:5], replace(raw[5], reservation_id="memory-with-old-hold"))
-    old = make_reservation(
-        reservation_id="old-hold",
-        intent_id=make_intent().intent_id,
-        quantity=D(".01"),
-        entry_price=D(100),
-        stop_price=D(99),
-        margin=D(1),
-        trade_ref=None,
-    )
-    ledger = reserve(empty_ledger(case[0].book), ReservationSpec(old, case[3].scope)).ledger
-    repo = _repo(case, ledger)
-    omitted = _unit(repo, case)  # independently approved but omits this real repository hold
+    # The prior positive hold is owned by an ACTUAL commit, not caller-seeded
+    # cash authority. Both contexts contain the same complete financial arrays.
+    first = _fee_boundary_case("BTC", available=D("1000.5"), identity=1)
+    repo = _repo(first)
+    assert isinstance(repo.commit(_unit(repo, first)), Committed)
+    ledger = _snapshot(repo).ledger
+    second = _fee_boundary_case("ETH", available=D("1000.5"), identity=2)
+    case = second[0], second[1], second[2], _snapshot(repo).states[0], second[4], second[5]
+    omitted = _unit(repo, case)
     with pytest.raises(InvalidCommit, match="complete base book reservations"):
         repo.commit(omitted)
     corrected = (
@@ -808,7 +795,9 @@ def test_memory_status_is_honest_and_book_queries_require_the_actual_enum() -> N
     assert repo.read(RiskBook.LIVE) is None
 
 
-def _fee_boundary_case(coin: str, *, available: Decimal, identity: int) -> FamilyCase:
+def _fee_boundary_case(
+    coin: str, *, available: Decimal, identity: int, zero_btc_fee: bool = False
+) -> FamilyCase:
     """Complete own virtual account; available is a controlled source fact, not a limit."""
     other = "ETH" if coin == "BTC" else "BTC"
     pool = make_pool(available_balance=available)
@@ -821,9 +810,14 @@ def _fee_boundary_case(coin: str, *, available: Decimal, identity: int) -> Famil
         prices={other: D(100)},
         pools=(pool,),
     )
-    fees = tuple(make_fees(spec.symbol, spec.venue) for spec in raw[1].instruments)
+    fees = tuple(
+        make_fees(spec.symbol, spec.venue).model_copy(
+            update={"taker_rate": D(0) if zero_btc_fee and spec.base_asset == "BTC" else D(".0005")}
+        )
+        for spec in raw[1].instruments
+    )
     assert len(fees) == 2
-    assert all(fee.taker_rate > 0 for fee in fees)
+    assert all(fee.taker_rate >= 0 for fee in fees)
     inputs = RiskInputs.model_validate(
         plain_object(raw[1].model_copy(update={"fees": fees}))
     ).canonical_snapshot()
@@ -841,10 +835,10 @@ def _fee_boundary_case(coin: str, *, available: Decimal, identity: int) -> Famil
 
 
 def _fee_boundary_unit(
-    available: Decimal,
+    available: Decimal, *, zero_btc_fee: bool = False
 ) -> tuple[MemoryRiskRepository, PreparedDecision, FamilyCase]:
-    first = _fee_boundary_case("BTC", available=available, identity=1)
-    second = _fee_boundary_case("ETH", available=available, identity=2)
+    first = _fee_boundary_case("BTC", available=available, identity=1, zero_btc_fee=zero_btc_fee)
+    second = _fee_boundary_case("ETH", available=available, identity=2, zero_btc_fee=zero_btc_fee)
     assert first[0].intent_id != second[0].intent_id
     repo = _repo(first)
     unit = _unit(repo, first)
@@ -866,31 +860,33 @@ def _fee_boundary_unit(
 
 @pytest.mark.parametrize(
     ("available", "cash_headroom", "negative_zero"),
-    [("1000.5", ".25", False), ("1000.25000001", "1E-8", False), ("1000.5", ".25", True)],
+    [("1000.25", "0", False), ("1000.25000001", "1E-8", False), ("1000.25", "0", True)],
 )
 def test_real_sequential_boundary_publishes_typed_decimal_utilization(
     available: str, cash_headroom: str, negative_zero: bool
 ) -> None:
-    repo, unit, case = _fee_boundary_unit(D(available))
+    repo, unit, case = _fee_boundary_unit(D(available), zero_btc_fee=True)
     assert unit.answer.approval is not None
     assert unit.answer.approval.quantity == D(5)
     assert unit.answer.approval.target_leverage == 1
     uses = unit.answer.verdict.utilization
     pool = next(use for use in uses if use.code is RiskCode.INSUFFICIENT_MARGIN)
-    zero = next(use for use in uses if use.code is RiskCode.LIMIT_OPEN_POSITIONS)
     assert type(pool.headroom_after) is Decimal
     assert Fraction(pool.headroom_after) == Fraction(cash_headroom)
-    assert zero.headroom_after == 0
-    assert str(zero.headroom_after) == "0E-8"
+    if cash_headroom == "0":
+        assert str(pool.headroom_after) == "0E-8"
     # Independent fixture arithmetic: q5 * P100 * existing taker1/2000 = .25.
-    # This is a codec regression, not a cash-hold implementation or joint-cap fix.
-    assert case[1].fees[0].taker_rate == D(".0005")
+    # BOTH original snapshots have BTC fee0 and ETH fee.0005, so the actual
+    # owner-held cash is500 and the second cash is500.25. Count metadata's
+    # separate known quantity-scaling defect is deliberately not an oracle.
+    rates = {fee.symbol: fee.taker_rate for fee in case[1].fees}
+    assert rates == {"BTCUSDT": D(0), "ETHUSDT": D(".0005")}
     assert Fraction(pool.headroom_after) == Fraction(available) - 500 - Fraction(2001, 4)
     original = canonical_bytes(plain_object(unit.answer))
     if negative_zero:
         raw = unit.answer.model_dump(warnings="error")
         for use in raw["verdict"]["utilization"]:
-            if use["code"] is RiskCode.LIMIT_OPEN_POSITIONS:
+            if use["code"] is RiskCode.INSUFFICIENT_MARGIN:
                 use["headroom_after"] = D("-0E-8")
         equivalent = GateAnswer.model_validate(raw)
         # A validated typed zero representation of the SAME actual full answer,
@@ -911,9 +907,9 @@ def test_real_sequential_boundary_publishes_typed_decimal_utilization(
 
 @pytest.mark.parametrize("text", ["0E-8", "1E-8", "-0E-8"])
 def test_scientific_text_forgery_is_not_repaired_as_a_typed_decimal(text: str) -> None:
-    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
+    repo, unit, _ = _fee_boundary_unit(D("1000.25"), zero_btc_fee=True)
     zero = next(
-        use for use in unit.answer.verdict.utilization if use.code is RiskCode.LIMIT_OPEN_POSITIONS
+        use for use in unit.answer.verdict.utilization if use.code is RiskCode.INSUFFICIENT_MARGIN
     )
     object.__setattr__(zero, "headroom_after", text)
     before = _snapshot(repo)

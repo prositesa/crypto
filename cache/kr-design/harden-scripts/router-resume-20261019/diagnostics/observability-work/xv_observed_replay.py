@@ -180,6 +180,8 @@ class ReplayContext:
             problems.append("connection option/factory checks were not exactly once")
         if result.get("decoded_frames") != result["frames_required"]:
             problems.append("not every required raw frame was decoded")
+        if set(result.get("recorded_symbols", [])) != set(self.symbols):
+            problems.append("actual DayFile readback did not publish exactly all13 expected symbols")
         if result.get("audited_top_calls") != result.get("terminal_top_calls"):
             problems.append("independent top audit differs from production AuditedSink")
         if any(result.get("audited_top_calls", {}).get(s, 0) != n for s, n in self.expected_tops.items()):
@@ -199,6 +201,8 @@ class ReplayContext:
                 problems.append("persisted plus terminal receivedtops do not equal independent top counts")
             if any(w.get("callback", {}).get("calls", 0) != 0 for w in windows if isinstance(w, dict)):
                 problems.append("direct-message replay unexpectedly claimed transport callbacks")
+            if any(w.get("flusher", {}).get("errors", 0) != 0 for w in windows if isinstance(w, dict)):
+                problems.append("a production flusher call raised an exception")
             if all(isinstance(w, dict) for w in windows):
                 if [w.get("window_index") for w in windows] != list(range(len(windows))):
                     problems.append("observer windows were omitted, duplicated or reordered")

@@ -1,0 +1,58 @@
+{
+  "scope": "functional controls only; no120s/native or capacity acceptance",
+  "image": "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+  "inputs": {
+    ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\xv_tops.py": "1879524f441f9e323f61a8b791be750a81bd73d82b9caab42419f736639d878d",
+    ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\baseline-xv_tops.py": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+    ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\websockets_callback_model.py": "58129235a99efbdd6dffe00ffba65e6693828812b1757bce51906d7d1f305855",
+    ".cache\\recorder\\xv_replay.py": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+    ".cache\\recorder\\xv_replay_frames.json": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+    ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\xv_observed_replay.py": "d58208894c01d8f60fe7d5ad26bf384701764f3d93cf30049023e99f3ad438e0",
+    ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\test_xv_observed_replay.py": "776786a1e8c9db1ae61c470627f9b72c6d4539639294817a693b7e00e5c40fcb",
+    ".cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics\\observability-work\\run_whole_pipeline_checks.py": "a44b321e5bdfe3b79a037901a61769a5fef53902185662f89caaa6ce25db9a38"
+  },
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--network=none",
+    "--read-only",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\recorder,dst=/repo/.cache/recorder,readonly",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\harden-scripts\\router-resume-20261019\\diagnostics,dst=/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics,readonly",
+    "--mount",
+    "type=bind,src=C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\websockets,dst=/vendor/websockets,readonly",
+    "--tmpfs",
+    "/tmp:rw,noexec,nosuid,size=64m",
+    "--workdir",
+    "/repo",
+    "--env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "python:3.14-slim-trixie@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+    "python",
+    "-I",
+    "-B",
+    "/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/test_xv_observed_replay.py",
+    "-v"
+  ],
+  "started_rt_ns": 1792425709152952200,
+  "finished_rt_ns": 1792425721788237000,
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "test_actual_disconnect_reconnect_refuses_second_connection (__main__.WholePathControls.test_actual_disconnect_reconnect_refuses_second_connection) ... ok\ntest_actual_sink_dayfile_both_arms_semantics_counts_factory_and_cleanup (__main__.WholePathControls.test_actual_sink_dayfile_both_arms_semantics_counts_factory_and_cleanup) ... ok\ntest_caught_production_flush_error_remains_visible_and_fails (__main__.WholePathControls.test_caught_production_flush_error_remains_visible_and_fails) ... ok\ntest_corrupt_received_frame_is_rejected_by_actual_decode_path (__main__.WholePathControls.test_corrupt_received_frame_is_rejected_by_actual_decode_path) ... ok\ntest_observer_clock_fault_does_not_lose_frames_but_refuses_metrics (__main__.WholePathControls.test_observer_clock_fault_does_not_lose_frames_but_refuses_metrics) ... ok\ntest_options_clock_tail_readback_and_original_threshold_negative_controls (__main__.WholePathControls.test_options_clock_tail_readback_and_original_threshold_negative_controls) ... ok\ntest_pins_and_reused_feed_decode_and_sampler_are_unchanged (__main__.WholePathControls.test_pins_and_reused_feed_decode_and_sampler_are_unchanged) ... FAIL\ntest_skipped_semantic_top_is_rejected_by_actual_feed_audit_and_readback (__main__.WholePathControls.test_skipped_semantic_top_is_rejected_by_actual_feed_audit_and_readback) ... ok\ntest_two_production_reports_plus_terminal_counts_and_negative_omission (__main__.WholePathControls.test_two_production_reports_plus_terminal_counts_and_negative_omission) ... ok\ntest_unknown_guard_filesystem_cannot_be_accepted_as_unpaused (__main__.WholePathControls.test_unknown_guard_filesystem_cannot_be_accepted_as_unpaused) ... ok\n\n======================================================================\nFAIL: test_pins_and_reused_feed_decode_and_sampler_are_unchanged (__main__.WholePathControls.test_pins_and_reused_feed_decode_and_sampler_are_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/repo/.cache/kr-design/harden-scripts/router-resume-20261019/diagnostics/observability-work/test_xv_observed_replay.py\", line 70, in test_pins_and_reused_feed_decode_and_sampler_are_unchanged\n    self.assertEqual(left.co_code, right.co_code)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: b'<\\x[28 chars]02^\\xd0t\\x03V\\x013\\x01R\\x01\\x17\\x00l\\x08t\\x04R[71 chars]\\x00' != b'<\\x[28 chars]02^\\x0et\\x03V\\x013\\x01R\\x01\\x17\\x00l\\x08t\\x04R[71 chars]\\x00'\n\n----------------------------------------------------------------------\nRan 10 tests in 2.737s\n\nFAILED (failures=1)\n",
+  "inputs_unchanged": true,
+  "canonical_before": {
+    "xv_tops.py": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+    "tape_recorder.py": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+    "start-recorder.sh": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a",
+    "restart-recorder.sh": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee"
+  },
+  "canonical_after": {
+    "xv_tops.py": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+    "tape_recorder.py": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+    "start-recorder.sh": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a",
+    "restart-recorder.sh": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee"
+  }
+}

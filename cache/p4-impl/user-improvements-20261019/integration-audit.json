@@ -1,5 +1,5 @@
 {
-  "schema": "numbered-improvement-integration-audit-v1",
+  "schema": "numbered-improvement-integration-audit-v2",
   "at_utc": "2026-10-19T15:55:49.688625+00:00",
   "source_audit_sha256": {
     "audit-001-060.json": "4abd0a34304d12089bb47c33d913a629c7200eaf0931ce43577751d47402b559",
@@ -306,7 +306,33 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:192",
+        "docs/spec/master-prompt.md:216",
+        "docs/spec/master-prompt.md:219",
+        "docs/spec/master-prompt.md:36",
+        "docs/spec/master-prompt.md:51",
+        "docs/spec/master-prompt.md:54",
+        "src/trader/agent/__init__.py:4",
+        "src/trader_domain/brain_calibration.py:303",
+        "src/trader_domain/brain_ensemble.py:1129",
+        "src/trader_domain/brain_ensemble.py:1182",
+        "src/trader_domain/brain_ensemble.py:1257",
+        "src/trader_domain/brain_ensemble.py:1322",
+        "src/trader_domain/brain_outputs.py:664",
+        "src/trader_domain/brain_outputs.py:749",
+        "src/trader_domain/brain_outputs.py:849",
+        "src/trader_domain/brain_scoring.py:626",
+        "src/trader_domain/market_quality.py:2167",
+        "src/trader_domain/risk_evaluate.py:1105",
+        "tests/integration/risk/test_replay_gates.py:245",
+        "tests/unit/brain/test_calibration.py:149",
+        "tests/unit/brain/test_ensemble.py:783",
+        "tests/unit/brain/test_ensemble.py:873",
+        "tests/unit/brain/test_outputs.py:864"
+      ]
     },
     {
       "id": 2,
@@ -487,7 +513,20 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1226",
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:39",
+        "docs/spec/master-prompt.md:45",
+        "src/trader_domain/brain_targets.py:242",
+        "src/trader_domain/market_quality.py:1693",
+        "src/trader_domain/order_book.py:116",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "tests/unit/brain/test_targets.py:130",
+        "tests/unit/domain/test_market_quality_rules.py:773",
+        "tests/unit/domain/test_market_quality_rules.py:870"
+      ]
     },
     {
       "id": 3,
@@ -679,7 +718,23 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p5-design/PLAN.md:1505",
+        ".cache/p5-design/PLAN.md:1540",
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:228",
+        "docs/spec/master-prompt.md:231",
+        "docs/spec/master-prompt.md:57",
+        "docs/spec/master-prompt.md:60",
+        "src/trader/adapters/paper/__init__.py:4",
+        "src/trader/execution/__init__.py:4",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_state.py:89",
+        "src/trader_lab/__init__.py:4",
+        "tests/unit/risk/test_engine_execution_caps.py:342"
+      ]
     },
     {
       "id": 4,
@@ -896,7 +951,24 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1171",
+        ".cache/p12-design/PLAN.md:1108",
+        "docs/spec/master-prompt.md:132",
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:138",
+        "docs/spec/master-prompt.md:141",
+        "docs/spec/master-prompt.md:78",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_sizing.py:522",
+        "src/trader_domain/risk_sizing.py:606",
+        "src/trader_domain/risk_stats.py:1234",
+        "src/trader_domain/risk_stats.py:799",
+        "tests/unit/risk/test_portfolio_correlation.py:96",
+        "tests/unit/risk/test_sizing.py:319"
+      ]
     },
     {
       "id": 5,
@@ -1064,7 +1136,21 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        ".cache/learning-design/PLAN.md:1417",
+        ".cache/p12-design/PLAN.md:1108",
+        "docs/spec/master-prompt.md:105",
+        "docs/spec/master-prompt.md:108",
+        "docs/spec/master-prompt.md:114",
+        "docs/spec/master-prompt.md:126",
+        "docs/spec/master-prompt.md:87",
+        "docs/spec/master-prompt.md:90",
+        "docs/spec/master-prompt.md:96",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_lab/__init__.py:4"
+      ]
     },
     {
       "id": 6,
@@ -1224,7 +1310,20 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p12-design/PLAN.md:1108",
+        "docs/spec/master-prompt.md:108",
+        "docs/spec/master-prompt.md:111",
+        "docs/spec/master-prompt.md:114",
+        "docs/spec/master-prompt.md:156",
+        "docs/spec/master-prompt.md:162",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_domain/risk_intent.py:131",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_lab/__init__.py:4",
+        "tests/unit/risk/test_sizing.py:256"
+      ]
     },
     {
       "id": 7,
@@ -1400,7 +1499,22 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p5-design/PLAN.md:1505",
+        "docs/spec/master-prompt.md:165",
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:198",
+        "docs/spec/master-prompt.md:201",
+        "docs/spec/master-prompt.md:5",
+        "docs/spec/master-prompt.md:75",
+        "src/trader/agent/__init__.py:4",
+        "src/trader/execution/__init__.py:4",
+        "src/trader_domain/market_quality.py:2167",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_state.py:89",
+        "tests/unit/risk/test_kill_switch.py:56"
+      ]
     },
     {
       "id": 8,
@@ -1532,7 +1646,18 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1272",
+        ".cache/p10-design/PLAN.md:1226",
+        "docs/spec/master-prompt.md:102",
+        "docs/spec/master-prompt.md:105",
+        "docs/spec/master-prompt.md:117",
+        "docs/spec/master-prompt.md:48",
+        "src/trader/intel/__init__.py:4",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_lab/__init__.py:4"
+      ]
     },
     {
       "id": 9,
@@ -1715,7 +1840,23 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:144",
+        "docs/spec/master-prompt.md:189",
+        "docs/spec/master-prompt.md:192",
+        "docs/spec/master-prompt.md:195",
+        "docs/spec/master-prompt.md:72",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_domain/brain_outputs.py:849",
+        "src/trader_domain/risk_records.py:282",
+        "src/trader_domain/risk_records.py:404",
+        "src/trader_domain/risk_state.py:426",
+        "src/trader_domain/risk_state.py:817",
+        "tests/unit/risk/test_engine_rules.py:55",
+        "tests/unit/risk/test_records.py:227"
+      ]
     },
     {
       "id": 10,
@@ -1803,7 +1944,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        ".cache/p10-design/PLAN.md:1226",
+        ".cache/p5-design/PLAN.md:1505",
+        "docs/spec/master-prompt.md:255",
+        "docs/spec/master-prompt.md:258"
+      ]
     },
     {
       "id": 11,
@@ -1931,7 +2079,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1226",
+        "docs/spec/master-prompt.md:225",
+        "docs/spec/master-prompt.md:42",
+        "docs/spec/master-prompt.md:48",
+        "src/trader/execution/__init__.py:4",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_domain/brain_outputs.py:795",
+        "src/trader_domain/brain_outputs.py:849"
+      ]
     },
     {
       "id": 12,
@@ -2027,7 +2185,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:132",
+        "docs/spec/master-prompt.md:78",
+        "src/trader_domain/risk_stats.py:1234",
+        "src/trader_domain/risk_stats.py:799",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 13,
@@ -2112,7 +2277,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:123",
+        "docs/spec/master-prompt.md:126",
+        "docs/spec/master-prompt.md:144",
+        "src/trader/learn/__init__.py:4"
+      ]
     },
     {
       "id": 14,
@@ -2257,7 +2429,19 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:216",
+        "docs/spec/master-prompt.md:219",
+        "docs/spec/master-prompt.md:48",
+        "src/trader_domain/market_quality.py:2167",
+        "src/trader_domain/risk_evaluate.py:1105",
+        "src/trader_domain/risk_records.py:404",
+        "src/trader_domain/risk_sizing.py:412",
+        "tests/unit/risk/test_records.py:227",
+        "tests/unit/risk/test_sizing.py:256"
+      ]
     },
     {
       "id": 15,
@@ -2383,7 +2567,18 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:216",
+        "docs/spec/master-prompt.md:51",
+        "docs/spec/master-prompt.md:54",
+        "src/trader/agent/__init__.py:4",
+        "src/trader_domain/brain_ensemble.py:1129",
+        "src/trader_domain/brain_outputs.py:664",
+        "src/trader_domain/brain_outputs.py:749",
+        "src/trader_domain/brain_outputs.py:849",
+        "tests/unit/brain/test_ensemble.py:783"
+      ]
     },
     {
       "id": 16,
@@ -2480,7 +2675,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:129",
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:219",
+        "src/trader_domain/brain_calibration.py:303",
+        "src/trader_domain/risk_sizing.py:307",
+        "tests/unit/brain/test_calibration.py:149"
+      ]
     },
     {
       "id": 17,
@@ -2579,7 +2782,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:102",
+        "docs/spec/master-prompt.md:105",
+        "docs/spec/master-prompt.md:111",
+        "src/trader/intel/__init__.py:4",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_lab/__init__.py:4"
+      ]
     },
     {
       "id": 18,
@@ -2726,7 +2937,18 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        ".cache/p10-design/PLAN.md:1920",
+        "docs/spec/master-prompt.md:69",
+        "docs/spec/master-prompt.md:72",
+        "docs/spec/master-prompt.md:75",
+        "docs/spec/master-prompt.md:93",
+        "src/trader/execution/__init__.py:4",
+        "src/trader_domain/brain_outputs.py:849",
+        "tests/unit/risk/test_engine_rules.py:55"
+      ]
     },
     {
       "id": 19,
@@ -2826,7 +3048,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:138",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_sizing.py:606",
+        "tests/unit/risk/test_sizing.py:319"
+      ]
     },
     {
       "id": 20,
@@ -2933,7 +3162,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:120",
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:30",
+        "src/trader_domain/risk_sizing.py:522",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_state.py:89"
+      ]
     },
     {
       "id": 21,
@@ -3060,7 +3297,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1417",
+        "docs/spec/master-prompt.md:159",
+        "docs/spec/master-prompt.md:162",
+        "src/trader/adapters/paper/__init__.py:4",
+        "src/trader_domain/risk_book.py:479",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_lab/__init__.py:4",
+        "tests/unit/risk/test_sizing.py:256"
+      ]
     },
     {
       "id": 22,
@@ -3168,7 +3415,16 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:144",
+        "docs/spec/master-prompt.md:150",
+        "docs/spec/master-prompt.md:90",
+        "docs/spec/master-prompt.md:93",
+        "src/trader/execution/__init__.py:4",
+        "src/trader/learn/__init__.py:4"
+      ]
     },
     {
       "id": 23,
@@ -3318,7 +3574,21 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1171",
+        "docs/spec/master-prompt.md:147",
+        "docs/spec/master-prompt.md:15",
+        "docs/spec/master-prompt.md:18",
+        "docs/spec/master-prompt.md:204",
+        "docs/spec/master-prompt.md:30",
+        "src/trader/agent/__init__.py:4",
+        "src/trader_domain/brain_calibration.py:303",
+        "src/trader_domain/brain_outputs.py:849",
+        "src/trader_domain/brain_weights.py:395",
+        "src/trader_harness/providers/claude/__init__.py:4",
+        "tests/unit/brain/test_weights.py:158"
+      ]
     },
     {
       "id": 24,
@@ -3453,7 +3723,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p5-design/PLAN.md:1505",
+        "docs/spec/master-prompt.md:165",
+        "docs/spec/master-prompt.md:168",
+        "src/trader/execution/__init__.py:4",
+        "src/trader_domain/risk_state.py:426",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_state.py:89",
+        "tests/unit/risk/test_kill_switch.py:56"
+      ]
     },
     {
       "id": 25,
@@ -3581,7 +3861,19 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:159",
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:264",
+        "docs/spec/master-prompt.md:33",
+        "docs/spec/master-prompt.md:78",
+        "docs/spec/master-prompt.md:81",
+        "src/trader_domain/risk_intent.py:332",
+        "src/trader_domain/risk_sizing.py:606",
+        "src/trader_domain/risk_state.py:817",
+        "tests/unit/risk/test_kill_switch.py:56"
+      ]
     },
     {
       "id": 26,
@@ -3684,7 +3976,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:138",
+        "docs/spec/master-prompt.md:78",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_sizing.py:606",
+        "tests/unit/risk/test_engine_execution_caps.py:342"
+      ]
     },
     {
       "id": 27,
@@ -3794,7 +4094,16 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:81",
+        "src/trader_domain/risk_sizing.py:1108",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_sizing.py:522",
+        "tests/unit/risk/test_sizing.py:319",
+        "tests/unit/risk/test_sizing.py:821"
+      ]
     },
     {
       "id": 28,
@@ -3887,7 +4196,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:120",
+        "docs/spec/master-prompt.md:45",
+        "docs/spec/master-prompt.md:48",
+        "src/trader_domain/brain_targets.py:242",
+        "tests/unit/brain/test_targets.py:130"
+      ]
     },
     {
       "id": 29,
@@ -3988,7 +4304,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:129",
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:219",
+        "src/trader_domain/brain_calibration.py:303",
+        "src/trader_domain/risk_intent.py:332",
+        "src/trader_domain/risk_sizing.py:307"
+      ]
     },
     {
       "id": 30,
@@ -4089,7 +4413,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:120",
+        "docs/spec/master-prompt.md:123",
+        "docs/spec/master-prompt.md:135",
+        "src/trader_domain/risk_sizing.py:307",
+        "src/trader_domain/risk_sizing.py:412",
+        "tests/unit/risk/test_sizing.py:256"
+      ]
     },
     {
       "id": 31,
@@ -4179,7 +4511,13 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:69",
+        "docs/spec/master-prompt.md:72",
+        "src/trader_domain/risk_evaluate.py:1105",
+        "tests/unit/risk/test_engine_rules.py:55"
+      ]
     },
     {
       "id": 32,
@@ -4313,7 +4651,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p5-design/PLAN.md:1505",
+        "docs/spec/master-prompt.md:228",
+        "docs/spec/master-prompt.md:48",
+        "docs/spec/master-prompt.md:78",
+        "src/trader/intel/__init__.py:4",
+        "src/trader_domain/risk_ceilings.py:343",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_sizing.py:696"
+      ]
     },
     {
       "id": 33,
@@ -4393,7 +4741,13 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:81",
+        "src/trader_domain/risk_sizing.py:1108",
+        "tests/unit/risk/test_sizing.py:821"
+      ]
     },
     {
       "id": 34,
@@ -4477,7 +4831,13 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:144",
+        "docs/spec/master-prompt.md:90",
+        "src/trader_domain/risk_records.py:404",
+        "src/trader_domain/risk_state.py:89"
+      ]
     },
     {
       "id": 35,
@@ -4577,7 +4937,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:102",
+        "docs/spec/master-prompt.md:111",
+        "docs/spec/master-prompt.md:120",
+        "docs/spec/master-prompt.md:45",
+        "src/trader_domain/brain_targets.py:242",
+        "tests/unit/brain/test_targets.py:130"
+      ]
     },
     {
       "id": 37,
@@ -4709,7 +5077,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1417",
+        ".cache/p12-design/PLAN.md:1108",
+        "docs/spec/master-prompt.md:108",
+        "docs/spec/master-prompt.md:114",
+        "docs/spec/master-prompt.md:129",
+        "src/trader_domain/risk_stats.py:1234",
+        "src/trader_domain/risk_stats.py:1465",
+        "src/trader_lab/__init__.py:4"
+      ]
     },
     {
       "id": 38,
@@ -4814,7 +5192,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:96",
+        "docs/spec/master-prompt.md:99",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_domain/brain_targets.py:886",
+        "tests/unit/brain/test_targets.py:579"
+      ]
     },
     {
       "id": 39,
@@ -4907,7 +5293,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:69",
+        "docs/spec/master-prompt.md:78",
+        "docs/spec/master-prompt.md:81",
+        "src/trader_domain/risk_sizing.py:1145",
+        "src/trader_domain/risk_sizing.py:606"
+      ]
     },
     {
       "id": 40,
@@ -4993,7 +5386,13 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:138",
+        "src/trader_domain/risk_sizing.py:412",
+        "tests/unit/risk/test_sizing.py:319"
+      ]
     },
     {
       "id": 41,
@@ -5097,7 +5496,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:165",
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:18",
+        "docs/spec/master-prompt.md:189",
+        "src/trader_domain/market_quality.py:2167",
+        "src/trader_domain/risk_state.py:89"
+      ]
     },
     {
       "id": 42,
@@ -5209,7 +5616,16 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:108",
+        "docs/spec/master-prompt.md:123",
+        "docs/spec/master-prompt.md:129",
+        "docs/spec/master-prompt.md:222",
+        "src/trader_domain/brain_targets.py:886",
+        "src/trader_domain/market_quality.py:2167",
+        "tests/unit/brain/test_targets.py:579"
+      ]
     },
     {
       "id": 43,
@@ -5306,7 +5722,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:42",
+        "docs/spec/master-prompt.md:48",
+        "docs/spec/master-prompt.md:51",
+        "src/trader_domain/brain_outputs.py:795",
+        "src/trader_domain/brain_outputs.py:849"
+      ]
     },
     {
       "id": 44,
@@ -5403,7 +5826,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:39",
+        "docs/spec/master-prompt.md:48",
+        "docs/spec/master-prompt.md:78",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "tests/unit/risk/test_engine_execution_caps.py:342"
+      ]
     },
     {
       "id": 45,
@@ -5514,7 +5944,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1171",
+        "docs/spec/master-prompt.md:120",
+        "docs/spec/master-prompt.md:123",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_domain/brain_weights.py:395",
+        "src/trader_domain/risk_sizing.py:412"
+      ]
     },
     {
       "id": 46,
@@ -5605,7 +6043,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:51",
+        "docs/spec/master-prompt.md:69",
+        "docs/spec/master-prompt.md:72",
+        "src/trader_domain/brain_outputs.py:664",
+        "src/trader_domain/brain_outputs.py:849"
+      ]
     },
     {
       "id": 47,
@@ -5694,7 +6139,13 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:114",
+        "docs/spec/master-prompt.md:132",
+        "docs/spec/master-prompt.md:135",
+        "src/trader_domain/risk_stats.py:735"
+      ]
     },
     {
       "id": 48,
@@ -5779,7 +6230,14 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:123",
+        "docs/spec/master-prompt.md:126",
+        "docs/spec/master-prompt.md:144",
+        "src/trader/learn/__init__.py:4"
+      ]
     },
     {
       "id": 49,
@@ -5859,7 +6317,13 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:96",
+        "docs/spec/master-prompt.md:99",
+        "src/trader_domain/brain_targets.py:886",
+        "tests/unit/brain/test_targets.py:579"
+      ]
     },
     {
       "id": 50,
@@ -5956,7 +6420,13 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:69",
+        "docs/spec/master-prompt.md:72",
+        "docs/spec/master-prompt.md:78",
+        "src/trader_domain/risk_ceilings.py:343"
+      ]
     },
     {
       "id": 51,
@@ -6058,7 +6528,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:81",
+        "src/trader_domain/risk_sizing.py:1108",
+        "src/trader_domain/risk_sizing.py:1145",
+        "src/trader_domain/risk_state.py:817",
+        "tests/unit/risk/test_sizing.py:821"
+      ]
     },
     {
       "id": 52,
@@ -6165,7 +6643,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        ".cache/p10-design/PLAN.md:1920",
+        "docs/spec/master-prompt.md:144",
+        "docs/spec/master-prompt.md:90",
+        "docs/spec/master-prompt.md:93",
+        "src/trader/learn/__init__.py:4"
+      ]
     },
     {
       "id": 53,
@@ -6274,7 +6760,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:102",
+        "docs/spec/master-prompt.md:132",
+        "docs/spec/master-prompt.md:135",
+        "src/trader_domain/risk_stats.py:1234",
+        "src/trader_domain/risk_stats.py:799",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 54,
@@ -6402,7 +6896,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p12-design/PLAN.md:1108",
+        "docs/spec/master-prompt.md:108",
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:228",
+        "src/trader_domain/brain_targets.py:886",
+        "src/trader_domain/market_quality.py:2167",
+        "src/trader_lab/__init__.py:4",
+        "tests/integration/risk/test_replay_gates.py:245"
+      ]
     },
     {
       "id": 55,
@@ -6551,7 +7055,19 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1417",
+        "docs/spec/master-prompt.md:105",
+        "docs/spec/master-prompt.md:114",
+        "docs/spec/master-prompt.md:159",
+        "docs/spec/master-prompt.md:162",
+        "src/trader/adapters/paper/__init__.py:4",
+        "src/trader_domain/risk_book.py:479",
+        "src/trader_domain/risk_intent.py:131",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_lab/__init__.py:4"
+      ]
     },
     {
       "id": 56,
@@ -6663,7 +7179,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:147",
+        "docs/spec/master-prompt.md:204",
+        "docs/spec/master-prompt.md:219",
+        "docs/spec/master-prompt.md:30",
+        "src/trader_domain/brain_calibration.py:303",
+        "src/trader_domain/brain_scoring.py:626",
+        "src/trader_domain/brain_weights.py:395",
+        "tests/unit/brain/test_weights.py:158"
+      ]
     },
     {
       "id": 57,
@@ -6812,7 +7338,20 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:132",
+        "docs/spec/master-prompt.md:135",
+        "docs/spec/master-prompt.md:168",
+        "docs/spec/master-prompt.md:39",
+        "docs/spec/master-prompt.md:78",
+        "src/trader_domain/risk_ceilings.py:343",
+        "src/trader_domain/risk_evaluate.py:1105",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_stats.py:1234",
+        "src/trader_domain/risk_stats.py:1465",
+        "src/trader_domain/risk_stats.py:799"
+      ]
     },
     {
       "id": 58,
@@ -6928,7 +7467,17 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:165",
+        "docs/spec/master-prompt.md:198",
+        "docs/spec/master-prompt.md:201",
+        "docs/spec/master-prompt.md:75",
+        "src/trader_domain/risk_state.py:426",
+        "src/trader_domain/risk_state.py:817",
+        "tests/unit/risk/test_engine_rules.py:55",
+        "tests/unit/risk/test_kill_switch.py:56"
+      ]
     },
     {
       "id": 59,
@@ -7027,7 +7576,15 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1272",
+        "docs/spec/master-prompt.md:105",
+        "docs/spec/master-prompt.md:114",
+        "docs/spec/master-prompt.md:162",
+        "src/trader/adapters/paper/__init__.py:4",
+        "src/trader/learn/__init__.py:4"
+      ]
     },
     {
       "id": 60,
@@ -7133,7 +7690,16 @@
             "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
           }
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1417",
+        "docs/spec/master-prompt.md:108",
+        "docs/spec/master-prompt.md:114",
+        "docs/spec/master-prompt.md:129",
+        "docs/spec/master-prompt.md:264",
+        "src/trader/learn/__init__.py:4",
+        "src/trader_lab/__init__.py:4"
+      ]
     },
     {
       "id": 61,
@@ -7214,7 +7780,18 @@
         "conflicts": [
           "An aggressive posture must remain inside user-owned hard caps and qualified working limits; no autonomous upward hard-limit override."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:175",
+        ".cache/p10-design/PLAN.md:1277",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:46",
+        "src/trader/agent/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_sizing.py:606",
+        "tests/unit/risk/test_engine_budget_controls.py:138"
+      ]
     },
     {
       "id": 62,
@@ -7295,7 +7872,20 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Candidate admission has a debate count cap/deduplication and discussions have deadlines. The provider resource governor and quality-driven economical activity controller are planned; the agent runtime package is a placeholder.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/brain-design/PLAN.md:946",
+        ".cache/brain-design/PLAN.md:976",
+        "docs/spec/master-prompt.md:19",
+        "docs/spec/master-prompt.md:28",
+        "src/trader/agent/__init__.py:1",
+        "src/trader_domain/brain_ensemble.py:622",
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader_domain/brain_ensemble.py:908",
+        "tests/unit/brain/test_ensemble.py:422",
+        "tests/unit/brain/test_ensemble.py:444",
+        "tests/unit/brain/test_ensemble.py:627"
+      ]
     },
     {
       "id": 63,
@@ -7376,7 +7966,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Correlation matrices, deterministic clusters, underlying aggregation and cluster risk headroom exist. They do not detect synchronized signal timestamps or prove distinct causal information/factors.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:405",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:40",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_stats.py:799",
+        "src/trader_domain/risk_stats.py:872",
+        "src/trader_domain/risk_stats.py:896",
+        "tests/unit/risk/test_portfolio_correlation.py:92",
+        "tests/unit/risk/test_stats.py:714"
+      ]
     },
     {
       "id": 64,
@@ -7454,7 +8055,20 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Discussion/approval deadlines and stale-quality refusal exist. A strategy-specific signal lifetime plus material-context invalidation all the way to OMS dispatch/cancel is not implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1596",
+        ".cache/p10-design/PLAN.md:1641",
+        ".cache/p5-design/PLAN.md:174",
+        "docs/spec/master-prompt.md:43",
+        "docs/spec/master-prompt.md:64",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_domain/brain_ensemble.py:908",
+        "src/trader_domain/risk_evaluate.py:1806",
+        "src/trader_domain/risk_intent.py:709",
+        "tests/unit/brain/test_ensemble.py:635",
+        "tests/unit/risk/test_engine_gates.py:110"
+      ]
     },
     {
       "id": 65,
@@ -7525,7 +8139,17 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Event-aware immediate trade/discipline autopsies and retained event-linked lessons are specified/planned; trader.learn has no implementation beyond its phase placeholder.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1054",
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/learning-design/PLAN.md:976",
+        "docs/spec/master-prompt.md:145",
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:94",
+        "src/trader/intel/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 66,
@@ -7599,7 +8223,16 @@
         "conflicts": [
           "OPEN_UNREALIZED_SCOPE_UNRESOLVED: requested total-book open-loss reduction policy differs from Amendment7's cancellation of aggregate market-loss shutdown trips. Numeric activation ceiling and safe action ownership are not settled."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:166",
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/readme-answers.md:168",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_state.py:702",
+        "tests/unit/risk/test_kill_switch.py:125",
+        "tests/unit/risk/test_kill_switch.py:56"
+      ]
     },
     {
       "id": 67,
@@ -7670,7 +8303,15 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "No executable windfall/luck attribution or promotion discount for news/liquidation-assisted gains was found. Planned generic attribution and robustness do not yet define this causal classification.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:393",
+        ".cache/learning-design/PLAN.md:976",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:94",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 68,
@@ -7745,7 +8386,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Evidence-gated rule/model admission, robustness and champion/challenger comparison are detailed in the learning plan. Runtime Lab/Promo packages remain placeholders.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1428",
+        ".cache/learning-design/PLAN.md:515",
+        ".cache/learning-design/PLAN.md:622",
+        "docs/spec/master-prompt.md:106",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:160",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ]
     },
     {
       "id": 69,
@@ -7822,7 +8474,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Persistent slippage-error monitoring and downward execution multipliers/cost-model raises are designed, but no live execution-quality monitor or controller exists in trader.learn/execution.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:463",
+        ".cache/p5-design/PLAN.md:1505",
+        "docs/spec/master-prompt.md:124",
+        "docs/spec/master-prompt.md:232",
+        "docs/spec/master-prompt.md:91",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 70,
@@ -7898,7 +8559,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "No executable per-symbol behavioral memory/profile combines misleading signals, levels, liquidations and funding. Raw market evidence and per-lineage cells are ingredients, not the requested decision profile.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1085",
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/p10-design/PLAN.md:1245",
+        ".cache/recorder/tape_recorder.py:3",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:40",
+        "src/trader/intel/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 71,
@@ -7980,7 +8652,20 @@
         "conflicts": [
           "ROBUSTNESS_VS_CRITICAL_SUFFICIENCY: tolerating optional missing data cannot override M§55 NO_TRADE for critical missing/corrupted facts."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1095",
+        "docs/spec/master-prompt.md:169",
+        "docs/spec/master-prompt.md:223",
+        "docs/spec/master-prompt.md:229",
+        "src/trader_domain/market_quality.py:31",
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_lab/__init__.py:1",
+        "tests/unit/domain/test_market_quality_aggregation.py:148",
+        "tests/unit/risk/test_engine_gates.py:205",
+        "tests/unit/risk/test_engine_gates.py:61",
+        "tests/unit/risk/test_engine_gates.py:79"
+      ]
     },
     {
       "id": 72,
@@ -8051,7 +8736,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Hard/soft time-stop semantics and locked holding horizons are designed in PM-4. No ExitEngine or actual time-exit runtime exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1931",
+        ".cache/p10-design/PLAN.md:1952",
+        ".cache/p10-design/PLAN.md:2032",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1"
+      ]
     },
     {
       "id": 73,
@@ -8118,7 +8812,15 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Counterfactual missed-opportunity, NO_TRADE and cost attribution are planned. There is no executable measurement/threshold-calibration pipeline comparing hesitation with premature entries.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1074",
+        ".cache/learning-design/PLAN.md:1080",
+        "docs/spec/master-prompt.md:100",
+        "docs/spec/master-prompt.md:145",
+        "docs/spec/master-prompt.md:97",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 74,
@@ -8207,7 +8909,20 @@
         "conflicts": [
           "EARLY_SUCCESS_VS_LIVE_QUALIFICATION: probation and slow scaling cannot introduce unqualified micro-LIVE exploration."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:195",
+        ".cache/learning-design/PLAN.md:515",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:136",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_sizing.py:606",
+        "tests/unit/risk/test_sizing.py:199",
+        "tests/unit/risk/test_sizing.py:319",
+        "tests/unit/risk/test_sizing.py:326"
+      ]
     },
     {
       "id": 75,
@@ -8290,7 +9005,20 @@
         "conflicts": [
           "ADVISORY_VS_ENGINE_AUTHORITY: advisory Risk/Bear consensus may be calibrated; a deterministic Risk Engine refusal cannot be voted away."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:281",
+        ".cache/learning-design/PLAN.md:593",
+        "docs/spec/master-prompt.md:25",
+        "docs/spec/master-prompt.md:31",
+        "docs/spec/master-prompt.md:34",
+        "src/trader/agent/__init__.py:1",
+        "src/trader_domain/brain_ensemble.py:1182",
+        "src/trader_domain/brain_weights.py:395",
+        "tests/unit/brain/test_ensemble.py:544",
+        "tests/unit/brain/test_ensemble.py:873",
+        "tests/unit/brain/test_ensemble.py:885"
+      ]
     },
     {
       "id": 76,
@@ -8369,7 +9097,20 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Liquidity/funding/volatility/correlation inputs and downward-factor slots exist. A historical context weakness map and validated context-specific tightening controller are only planned.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1085",
+        ".cache/learning-design/PLAN.md:459",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:46",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_stats.py:799",
+        "tests/unit/risk/test_engine_budget_controls.py:193",
+        "tests/unit/risk/test_stats.py:1107"
+      ]
     },
     {
       "id": 77,
@@ -8446,7 +9187,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Marked portfolio metrics, margin/stress/cluster caps and independent headroom are executable. Drift detection and a methodical close/reduce rebalance scheduler are planned in PM-7, not running.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1975",
+        ".cache/p10-design/PLAN.md:1983",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:136",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_evaluate.py:1496",
+        "tests/unit/risk/test_book.py:1159",
+        "tests/unit/risk/test_portfolio_correlation.py:125"
+      ]
     },
     {
       "id": 78,
@@ -8513,7 +9265,15 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Live thesis tracking, immutable invalidation predicates and MANAGE reviews are designed. No executable per-open-trade thesis monitor/ExitEngine exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1985",
+        ".cache/p10-design/PLAN.md:2116",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/agent/__init__.py:1",
+        "src/trader/intel/__init__.py:1"
+      ]
     },
     {
       "id": 79,
@@ -8598,7 +9358,18 @@
         "conflicts": [
           "RESEARCH_POSTURE_VS_VOID_MODES: OBSERVE/SHADOW remain void RiskBook modes; use no-new-live-exposure posture and existing simulation/PAPER books."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1284",
+        ".cache/learning-design/PLAN.md:327",
+        "docs/spec/RULES-PRECEDENCE.md:13",
+        "docs/spec/master-prompt.md:118",
+        "docs/spec/master-prompt.md:163",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_state.py:858",
+        "src/trader_lab/__init__.py:1",
+        "tests/unit/risk/test_kill_switch.py:56"
+      ]
     },
     {
       "id": 80,
@@ -8671,7 +9442,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Net improvement/stability and champion veto criteria are specified/planned, but no executable complexity-retention/pruning or promotion runtime exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1428",
+        ".cache/learning-design/PLAN.md:622",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:160",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ]
     },
     {
       "id": 81,
@@ -8753,7 +9533,19 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Current fresh volume/spread/depth admission and caps are executable. Per-symbol historically weak-hour maps and evidence-based expansion as execution stabilizes are not implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1085",
+        ".cache/p10-design/PLAN.md:1285",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:49",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_sizing.py:606",
+        "tests/unit/risk/test_engine_gates.py:165",
+        "tests/unit/risk/test_engine_gates.py:205"
+      ]
     },
     {
       "id": 82,
@@ -8827,7 +9619,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Sequence-synchronized local books, censored depth/walk outputs and a Risk integrity fact gate exist. Actual bait/disappearing-liquidity detection and confidence-based depth adjustment are not implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1109",
+        "docs/spec/RULES-PRECEDENCE.md:53",
+        "docs/spec/master-prompt.md:40",
+        "src/trader_domain/order_book.py:1107",
+        "src/trader_domain/order_book.py:1141",
+        "src/trader_domain/order_book.py:636",
+        "src/trader_domain/risk_evaluate.py:1005",
+        "tests/unit/domain/test_order_book.py:1175",
+        "tests/unit/domain/test_order_book.py:1182"
+      ]
     },
     {
       "id": 83,
@@ -8908,7 +9711,17 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Risk management actions recompute fees/funding with management-specific cost handling. No hold-versus-entry event/violent-move review scheduler exists; funding hold rules remain PM-6 design.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1966",
+        ".cache/p10-design/PLAN.md:2116",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_intent.py:159",
+        "tests/unit/risk/test_families.py:490"
+      ]
     },
     {
       "id": 84,
@@ -8983,7 +9796,16 @@
         "conflicts": [
           "SINGLE_LOSS_VS_VALIDATED_CHANGE: repeated-scenario cooling needs governed evidence; one loss cannot automatically mutate LIVE strategy, and 3–5 is not a selected default."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1171",
+        ".cache/learning-design/PLAN.md:431",
+        "docs/spec/master-prompt.md:124",
+        "docs/spec/master-prompt.md:88",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_state.py:702",
+        "tests/unit/risk/test_kill_switch.py:113"
+      ]
     },
     {
       "id": 85,
@@ -9055,7 +9877,17 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Intent time-in-force/order vocabulary and maker/taker cost differentiation exist. A real urgency/liquidity-driven dispatch style selector and execution tools are future P5/OP implementation.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1701",
+        ".cache/p5-design/PLAN.md:1505",
+        ".cache/p5-design/PLAN.md:1513",
+        "docs/spec/master-prompt.md:178",
+        "docs/spec/master-prompt.md:64",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:1643",
+        "src/trader_domain/risk_intent.py:186"
+      ]
     },
     {
       "id": 86,
@@ -9134,7 +9966,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "RiskLimitSet has one global max_open_positions count; cap_headroom also bounds cluster RISK exposure. No independent count cap for correlated/cluster positions exists, even though correlation exposure tests include a rejected fifth long.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1975",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_book.py:1007",
+        "src/trader_domain/risk_book.py:1411",
+        "src/trader_domain/risk_book.py:1462",
+        "src/trader_domain/risk_limits.py:264",
+        "tests/unit/risk/test_portfolio_correlation.py:147",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 87,
@@ -9208,7 +10051,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Pure multi-TP/protection construction and quantity/minimum constraints exist. Executable learning comparing partial exits against full exits for whole-trade net outcome does not.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:393",
+        ".cache/p10-design/PLAN.md:1960",
+        "docs/spec/master-prompt.md:145",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2685",
+        "src/trader_domain/risk_evaluate.py:2800",
+        "tests/unit/risk/test_protection_approval.py:231"
+      ]
     },
     {
       "id": 88,
@@ -9283,7 +10137,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Paper fill realism, actual/modelled cost comparison and rollback triggers are designed. PaperVenue/runtime learn calibration are placeholders, so no continuous Paper-versus-Live divergence control is operating.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1086",
+        ".cache/learning-design/PLAN.md:189",
+        ".cache/learning-design/PLAN.md:576",
+        "docs/spec/master-prompt.md:229",
+        "docs/spec/master-prompt.md:232",
+        "src/trader/adapters/paper/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 89,
@@ -9354,7 +10217,17 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Targeted CANCEL_ENTRY/REPLACE_ENTRY intents identify a working order, and approvals carry validity. No OMS/Guard pending-order invalidation/cancel workflow is implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1596",
+        ".cache/p5-design/PLAN.md:174",
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:67",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:1286",
+        "src/trader_domain/risk_intent.py:228",
+        "src/trader_domain/risk_intent.py:727"
+      ]
     },
     {
       "id": 90,
@@ -9430,7 +10303,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Execution timing, shortfall attribution, rejects and per-family/symbol throttles are designed, but no per-trade execution-quality scoring/feedback runtime exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:393",
+        ".cache/learning-design/PLAN.md:463",
+        ".cache/learning-design/PLAN.md:953",
+        "docs/spec/master-prompt.md:145",
+        "docs/spec/master-prompt.md:91",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 91,
@@ -9515,7 +10397,21 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Local book gap/stale withdrawal, conservative slipped-stop/liquidation/stress math and trip actions exist. End-to-end gap/jump/liquidation stop execution and thesis reassessment are not implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1935",
+        ".cache/p10-design/PLAN.md:1985",
+        "docs/spec/master-prompt.md:166",
+        "docs/spec/master-prompt.md:73",
+        "docs/spec/master-prompt.md:76",
+        "src/trader_domain/order_book.py:828",
+        "src/trader_domain/risk_sizing.py:747",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_stats.py:1441",
+        "tests/unit/domain/test_order_book.py:320",
+        "tests/unit/risk/test_kill_switch.py:423",
+        "tests/unit/risk/test_sizing.py:633"
+      ]
     },
     {
       "id": 92,
@@ -9608,7 +10504,21 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Volatility sizing brakes, fresh liquidity gates, conservative adverse funding costs and minimum directional candidate edge are executable. A joint cost/regime-sensitive required-net-edge and activity controller is not.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1150",
+        ".cache/p10-design/PLAN.md:1285",
+        "docs/spec/master-prompt.md:160",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_evaluate.py:961",
+        "src/trader_domain/risk_sizing.py:473",
+        "tests/unit/brain/test_ensemble.py:370",
+        "tests/unit/risk/test_engine_budget_controls.py:193",
+        "tests/unit/risk/test_families.py:87"
+      ]
     },
     {
       "id": 93,
@@ -9672,7 +10582,14 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "CfLedger is planned to retain NO_TRADE, rejected/clipped intents, vetoed signals and expired plans. No implementation records one-condition near-misses or evaluates the filter's avoided losses/missed gains.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1074",
+        ".cache/learning-design/PLAN.md:1080",
+        "docs/spec/master-prompt.md:100",
+        "docs/spec/master-prompt.md:97",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 94,
@@ -9742,7 +10659,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "No configurable winning-sequence review/brake exists. Current loss-streak and weekly Kelly step brakes do not detect inflated confidence specifically after wins.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:160",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_sizing.py:412",
+        "src/trader_domain/risk_state.py:702",
+        "tests/unit/risk/test_sizing.py:319",
+        "tests/unit/risk/test_sizing.py:437"
+      ]
     },
     {
       "id": 95,
@@ -9814,7 +10740,17 @@
         "conflicts": [
           "SYMBOL_SKILL_VS_EXECUTION_THROTTLE: planned L7 m_symbol is explicitly execution-quality-only, never PnL. Skill/PnL-ranked prioritization needs its own explicit contract rather than silent reuse."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:424",
+        ".cache/learning-design/PLAN.md:466",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:49",
+        "src/trader/intel/__init__.py:1",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/brain_weights.py:395"
+      ]
     },
     {
       "id": 96,
@@ -9905,7 +10841,20 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Pure outage/fault trips, fail-closed data tests and market stress math exist. Regular full operational chaos rehearsals through OMS/protectors/positions, with measured emergency outcomes, remain planned.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p5-design/PLAN.md:2014",
+        "docs/spec/master-prompt.md:166",
+        "docs/spec/master-prompt.md:238",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_domain/risk_state.py:679",
+        "src/trader_domain/risk_state.py:817",
+        "src/trader_domain/risk_stats.py:1441",
+        "src/trader_lab/__init__.py:1",
+        "tests/unit/domain/test_order_book.py:320",
+        "tests/unit/risk/test_kill_switch.py:413",
+        "tests/unit/risk/test_kill_switch.py:423"
+      ]
     },
     {
       "id": 97,
@@ -9977,7 +10926,17 @@
         "conflicts": [
           "ROLLING_BUDGET_SCOPE_UNRESOLVED: rolling loss/risk budgets cannot silently restore cancelled aggregate daily/drawdown/consecutive/velocity trips; window/base/threshold require explicit design."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/readme-answers.md:168",
+        "src/trader_domain/risk_sizing.py:1108",
+        "src/trader_domain/risk_state.py:299",
+        "src/trader_domain/risk_state.py:702",
+        "tests/unit/risk/test_engine_budget_controls.py:240",
+        "tests/unit/risk/test_kill_switch.py:592"
+      ]
     },
     {
       "id": 98,
@@ -10062,7 +11021,20 @@
         "conflicts": [
           "STRICT_ADD_VS_AVERAGING_DOWN: the new losing-position wording does not authorize ADD to held losers; existing no-martingale gate remains mandatory."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1983",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:82",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_evaluate.py:1677",
+        "src/trader_domain/risk_sizing.py:1145",
+        "tests/unit/risk/test_families.py:327",
+        "tests/unit/risk/test_families.py:374",
+        "tests/unit/risk/test_sizing.py:852",
+        "tests/unit/risk/test_sizing.py:871"
+      ]
     },
     {
       "id": 99,
@@ -10131,7 +11103,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "No executable continuously scored original-trade-reason health exists. Thesis/evidence MANAGE packs and locked invalidation predicates are designed.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1985",
+        ".cache/p10-design/PLAN.md:2116",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/agent/__init__.py:1",
+        "src/trader/intel/__init__.py:1"
+      ]
     },
     {
       "id": 100,
@@ -10199,7 +11180,15 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Daily/weekly honest reports, learning changes/rollbacks/freezes and memory are required/planned. No integrated operational review generator ties those records to frozen policies and controlled next changes.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1366",
+        ".cache/learning-design/PLAN.md:990",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:154",
+        "docs/spec/master-prompt.md:157",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 101,
@@ -10287,7 +11276,19 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Adverse funding is included in management cost/risk computations and next-payment guard math. No running hold-to-next-funding edge comparison/close scheduler exists; PM-6 describes it.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1966",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_ceilings.py:343",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_engine_boundaries.py:222",
+        "tests/unit/risk/test_families.py:490",
+        "tests/unit/risk/test_risk_math_golden.py:1709"
+      ]
     },
     {
       "id": 102,
@@ -10367,7 +11368,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Funding/price/OI pattern discovery and research cards are specified/planned. No executable funding-chase detector or validated crowd-avoidance admission policy exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1246",
+        ".cache/p10-design/PLAN.md:1709",
+        ".cache/p10-design/PLAN.md:1715",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:40",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ]
     },
     {
       "id": 103,
@@ -10451,7 +11461,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Fresh depth, spread and 24h quote-volume checks exist. A causal per-symbol hour-of-day depth/cost map and its sizing/entry integration do not.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/p10-design/PLAN.md:944",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:49",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/order_book.py:1107",
+        "src/trader_domain/risk_evaluate.py:961",
+        "tests/unit/risk/test_engine_gates.py:165",
+        "tests/unit/risk/test_engine_gates.py:205"
+      ]
     },
     {
       "id": 104,
@@ -10519,7 +11540,15 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Price plus OI expansion/rejection is a named discovery pattern and P10 scan feature design. Current Intel package contains no executable OI-context detector/decision wiring.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1040",
+        ".cache/p10-design/PLAN.md:1109",
+        ".cache/p10-design/PLAN.md:1249",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:40",
+        "src/trader/intel/__init__.py:1"
+      ]
     },
     {
       "id": 105,
@@ -10597,7 +11626,15 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Liquidation sample capture is real, and P10 cascade/flow features are designed. An early-acceleration detector driving caution/reduction/defer is not implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1109",
+        ".cache/p10-design/PLAN.md:1248",
+        ".cache/recorder/tape_recorder.py:3",
+        "docs/spec/master-prompt.md:166",
+        "docs/spec/master-prompt.md:40",
+        "src/trader/intel/__init__.py:1"
+      ]
     },
     {
       "id": 106,
@@ -10664,7 +11701,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Risk admission explicitly requires known onboard time and enforces new-listing cooldown. Post-cooldown maturity-dependent smaller size/stricter admission and a longer-observation evidence policy are absent.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1150",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:79",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997",
+        "src/trader_domain/risk_limits.py:297",
+        "tests/unit/domain/test_market_quality_aggregation.py:474"
+      ]
     },
     {
       "id": 107,
@@ -10737,7 +11783,17 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Strategy classes, distinct lineage/family attribution and funding-time research cards are designed. No directional/funding strategy runtime with separately validated performance exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1085",
+        ".cache/p10-design/PLAN.md:1709",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:112",
+        "docs/spec/master-prompt.md:115",
+        "src/trader/intel/__init__.py:1",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ]
     },
     {
       "id": 108,
@@ -10820,7 +11876,19 @@
         "conflicts": [
           "AGGREGATE_REDUCTION_VS_PER_TRADE_BRAKE: existing per-intent volatility brake is not an aggregate reduction policy, whose scope/actions require explicit governance."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1975",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:79",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_sizing.py:606",
+        "tests/unit/risk/test_engine_budget_caps.py:157",
+        "tests/unit/risk/test_engine_budget_controls.py:193",
+        "tests/unit/risk/test_sizing.py:400"
+      ]
     },
     {
       "id": 109,
@@ -10909,7 +11977,21 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Exact signed funding estimates, true venue funding-time counting and conservative next-payment reserves exist. No cumulative per-position funding-versus-price-return review/hold controller exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:395",
+        ".cache/learning-design/PLAN.md:401",
+        ".cache/p10-design/PLAN.md:1966",
+        "docs/spec/master-prompt.md:145",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_ceilings.py:805",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_ceilings.py:553",
+        "tests/unit/risk/test_risk_math_golden.py:1630"
+      ]
     },
     {
       "id": 110,
@@ -10988,7 +12070,19 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Risk uses the maximum absolute correlation across aligned hourly/daily windows with conservative missing fallbacks; cluster and crash/stress loss caps exist. It does not estimate joint downside/stress-regime correlation from conditional stress observations.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:552",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_stats.py:1441",
+        "src/trader_domain/risk_stats.py:799",
+        "src/trader_domain/risk_stats.py:896",
+        "tests/unit/risk/test_portfolio_correlation.py:125",
+        "tests/unit/risk/test_stats.py:1107",
+        "tests/unit/risk/test_stats.py:618"
+      ]
     },
     {
       "id": 111,
@@ -11065,7 +12159,17 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Risk rejects excessive spread and requires fresh current depth. IOC/GTX vocabulary and capped execution are designed, but no actual spread-widening wait/IOC/cancel response controller exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p5-design/PLAN.md:1505",
+        ".cache/p5-design/PLAN.md:1513",
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:76",
+        "src/trader/execution/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:988",
+        "src/trader_domain/risk_intent.py:186",
+        "tests/unit/risk/test_engine_gates.py:205"
+      ]
     },
     {
       "id": 112,
@@ -11134,7 +12238,14 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Event-linked loss/win autopsies with liquidation context and execution timing are planned. No immediate post-liquidation-wave discipline/slippage review runtime exists.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:953",
+        ".cache/learning-design/PLAN.md:976",
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:94",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 113,
@@ -11210,7 +12321,15 @@
         "conflicts": [
           "GROWTH_RATE_VS_SIZE_CAP: no symbolic reuse of absolute size or weekly Kelly caps can claim to implement a per-symbol exposure accumulation rate."
         ]
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_book.py:1330",
+        "src/trader_domain/risk_sizing.py:412",
+        "tests/unit/risk/test_engine_budget_controls.py:138",
+        "tests/unit/risk/test_sizing.py:319"
+      ]
     },
     {
       "id": 114,
@@ -11291,7 +12410,18 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Regime-split learning estimates and champion/challenger robustness are planned. Existing provider/barrier labels do not implement strategy performance stratification and promotion across calm/violent regimes.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:459",
+        ".cache/learning-design/PLAN.md:515",
+        ".cache/learning-design/PLAN.md:622",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:46",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_lab/__init__.py:1"
+      ]
     },
     {
       "id": 115,
@@ -11377,7 +12507,22 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Real synchronized book bands/walks distinguish censored coverage from insufficient liquidity, and Risk requires fresh depth. Reliable-depth persistence/cancellation adjustment and actual fill calibration are not implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1109",
+        ".cache/p10-design/PLAN.md:360",
+        ".cache/p5-design/PLAN.md:968",
+        "docs/spec/RULES-PRECEDENCE.md:53",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:76",
+        "src/trader_domain/order_book.py:1107",
+        "src/trader_domain/order_book.py:1141",
+        "src/trader_domain/order_book.py:425",
+        "src/trader_domain/risk_evaluate.py:994",
+        "tests/unit/domain/test_order_book.py:1175",
+        "tests/unit/domain/test_order_book.py:1182",
+        "tests/unit/risk/test_engine_gates.py:165"
+      ]
     },
     {
       "id": 116,
@@ -11451,7 +12596,16 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "funding_times_within counts multiple venue-scheduled events and conservative costs multiply the explicit funding interval count. Horizon uncertainty/forecast scenarios and actual long-hold decision integration are absent.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1970",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_risk_math_golden.py:1679",
+        "tests/unit/risk/test_risk_math_golden.py:1709"
+      ]
     },
     {
       "id": 117,
@@ -11535,7 +12689,20 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Minimum pool edge, data/quorum admission, same-side deduplication and daily debate caps are executable. No detector links excess low-quality signals/noise to a persistent activity/selectivity posture.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/brain-design/PLAN.md:946",
+        ".cache/learning-design/PLAN.md:431",
+        "docs/spec/master-prompt.md:124",
+        "docs/spec/master-prompt.md:160",
+        "docs/spec/master-prompt.md:49",
+        "src/trader/agent/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/brain_ensemble.py:674",
+        "tests/unit/brain/test_ensemble.py:370",
+        "tests/unit/brain/test_ensemble.py:422",
+        "tests/unit/brain/test_ensemble.py:444"
+      ]
     },
     {
       "id": 118,
@@ -11616,7 +12783,19 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Extreme-funding pattern research, conservative funding math and general stress/promotion requirements exist. No strategy-level historical positive/negative extreme-funding stress acceptance suite runs.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:515",
+        ".cache/p10-design/PLAN.md:1709",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:106",
+        "docs/spec/master-prompt.md:109",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_lab/__init__.py:1",
+        "tests/unit/risk/test_risk_math_golden.py:1129",
+        "tests/unit/risk/test_risk_math_golden.py:1216"
+      ]
     },
     {
       "id": 119,
@@ -11689,7 +12868,15 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Exact signal/entry-delay/spread-impact/exit/fee/funding attribution is designed, but there is no executable per-trade attribution/repair feedback pipeline.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:393",
+        ".cache/learning-design/PLAN.md:976",
+        "docs/spec/master-prompt.md:145",
+        "docs/spec/master-prompt.md:91",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/learn/__init__.py:1"
+      ]
     },
     {
       "id": 120,
@@ -11780,7 +12967,25 @@
         "test_execution": "NOT_RUN_READ_AUDIT",
         "existing": "Continuous Linux router raw recorders and executable pure quality/Risk safety foundations exist. Integrated24/7 trading protection/reconciliation, position review and learning/report services are not implemented.",
         "conflicts": []
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1366",
+        ".cache/linux-design/PLAN.md:1",
+        ".cache/recorder/tape_recorder.py:3",
+        ".cache/recorder/xv_tops.py:1",
+        "docs/spec/RULES-PRECEDENCE.md:45",
+        "docs/spec/master-prompt.md:10",
+        "docs/spec/master-prompt.md:151",
+        "docs/spec/master-prompt.md:166",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:76",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/market_quality.py:31",
+        "tests/unit/domain/test_market_quality_rules.py:235",
+        "tests/unit/risk/test_kill_switch.py:413",
+        "tests/unit/risk/test_kill_switch.py:56"
+      ]
     },
     {
       "id": 121,
@@ -11850,7 +13055,15 @@
         "safe_interpretation": "Existing P10 cascade thresholds are proposal/design values, not production constants; new evidence cannot authorize entry through a Risk block.",
         "requirement": "After liquidation, require stronger evidence before treating the first rebound as reversal; reduce false-recovery entries.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1704",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:130",
+        "docs/spec/master-prompt.md:46",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997"
+      ]
     },
     {
       "id": 122,
@@ -11924,7 +13137,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Treat persistent positive/negative funding as explicit thesis context or reduce prolonged exposure.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1966",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:70",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_families.py:87",
+        "tests/unit/risk/test_risk_math_golden.py:1679"
+      ]
     },
     {
       "id": 123,
@@ -12003,7 +13227,19 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Evaluate signals net of expected slippage, spread and near funding; reject weak net opportunities early.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1154",
+        ".cache/p5-design/PLAN.md:2014",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:229",
+        "docs/spec/master-prompt.md:49",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_families.py:87",
+        "tests/unit/risk/test_risk_math_golden.py:1679"
+      ]
     },
     {
       "id": 124,
@@ -12071,7 +13307,19 @@
         "safe_interpretation": "Expiry cancels entries only; never remove exchange protection before replacement or treat an unknown cancel outcome as canceled.",
         "requirement": "Pending orders have maximum lifetimes tied to signal and liquidity; cancel expired context.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:411",
+        ".cache/p5-design/PLAN.md:2014",
+        "docs/spec/master-prompt.md:61",
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:67",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2680",
+        "src/trader_domain/risk_verdict.py:411",
+        "tests/unit/risk/test_verify_independence.py:815"
+      ]
     },
     {
       "id": 125,
@@ -12135,7 +13383,15 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "After listing/index/structural news changes, closely monitor the symbol and do not assume old behavior remains valid.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1712",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:40",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997",
+        "tests/unit/risk/test_engine_gates.py:78"
+      ]
     },
     {
       "id": 126,
@@ -12207,7 +13463,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Track volatility risk independently from directional notional exposure.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1277",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_sizing.py:489",
+        "src/trader_domain/risk_sizing.py:522",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:621",
+        "tests/unit/risk/test_engine_budget_controls.py:193"
+      ]
     },
     {
       "id": 127,
@@ -12277,7 +13544,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Rapid repricing has explicit ADD/protection-only/temporary-freeze rules.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1701",
+        ".cache/p10-design/PLAN.md:1983",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:76",
+        "docs/spec/master-prompt.md:82",
+        "src/trader_domain/risk_evaluate.py:1347",
+        "src/trader_domain/risk_intent.py:664",
+        "tests/unit/risk/test_engine_final_controls.py:189",
+        "tests/unit/risk/test_families.py:374"
+      ]
     },
     {
       "id": 128,
@@ -12351,7 +13629,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Backtest validation includes realistic outages and data gaps; do not trust idealized clean histories alone.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p12-design/PLAN.md:831",
+        "docs/spec/master-prompt.md:229",
+        "docs/spec/master-prompt.md:238",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/learn/__init__.py:1",
+        "src/trader/marketdata/feeds.py:1",
+        "tests/integration/marketdata/test_replay_backfill.py:304",
+        "tests/integration/marketdata/test_replay_faults.py:159",
+        "tests/integration/marketdata/test_replay_faults.py:307"
+      ]
     },
     {
       "id": 129,
@@ -12427,7 +13716,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Detect crowded ideas/directions/symbols and increase caution against correlated liquidation risk.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1715",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:40",
+        "src/trader_domain/risk_book.py:1179",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:896",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 130,
@@ -12494,7 +13794,16 @@
         "safe_interpretation": "No global guessed blackout interval; protective orders remain active and only verified available news facts may influence decisions.",
         "requirement": "Use event-aware entry/holding/size policies before, during and after high-impact news without blindly chasing it.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1711",
+        "docs/MARKET_INTELLIGENCE.md:195",
+        "docs/spec/master-prompt.md:226",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:46",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997"
+      ]
     },
     {
       "id": 131,
@@ -12559,7 +13868,16 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Review stagnant positions consuming time/funding/attention with a criterion separate from stop/target.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1952",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2680",
+        "src/trader_domain/risk_verdict.py:411"
+      ]
     },
     {
       "id": 132,
@@ -12629,7 +13947,17 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Poor initial execution immediately tightens ADD admission.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:463",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:91",
+        "src/trader_domain/risk_evaluate.py:1347",
+        "src/trader_domain/risk_intent.py:664",
+        "tests/unit/risk/test_engine_final_controls.py:189",
+        "tests/unit/risk/test_families.py:374"
+      ]
     },
     {
       "id": 133,
@@ -12707,7 +14035,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Detect persistent portfolio dependence on one or two leader symbols despite nominal symbol variety.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:549",
+        "docs/spec/master-prompt.md:118",
+        "docs/spec/master-prompt.md:133",
+        "src/trader_domain/risk_book.py:1179",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:896",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 134,
@@ -12789,7 +14128,22 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Simulate emergency exit with all symbols adverse and collapsed depth; measure exit time, cost and orderly recovery.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p12-design/PLAN.md:633",
+        "docs/spec/master-prompt.md:165",
+        "docs/spec/master-prompt.md:238",
+        "docs/spec/master-prompt.md:52",
+        "docs/spec/master-prompt.md:76",
+        "src/trader_domain/risk_money.py:1028",
+        "src/trader_domain/risk_money.py:709",
+        "src/trader_domain/risk_stats.py:1407",
+        "src/trader_domain/risk_stats.py:1465",
+        "tests/unit/risk/test_risk_math_golden.py:1184",
+        "tests/unit/risk/test_risk_math_golden.py:615",
+        "tests/unit/risk/test_stats.py:1149",
+        "tests/unit/risk/test_stats.py:1215"
+      ]
     },
     {
       "id": 135,
@@ -12862,7 +14216,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Match holding horizon to persistent versus short violent moves.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1928",
+        ".cache/p10-design/PLAN.md:1952",
+        "docs/spec/master-prompt.md:43",
+        "docs/spec/master-prompt.md:46",
+        "docs/spec/master-prompt.md:70",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2680",
+        "src/trader_domain/risk_verdict.py:411"
+      ]
     },
     {
       "id": 136,
@@ -12931,6 +14296,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Repeated thesis failures downweight/freeze the strategy even if superficial rules still pass.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1171",
+        ".cache/learning-design/PLAN.md:473",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:88",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 136,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -12999,7 +14390,16 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Weight confirmations by source/factor independence and discount duplicated information.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/MARKET_INTELLIGENCE.md:274",
+        "docs/spec/master-prompt.md:217",
+        "docs/spec/master-prompt.md:25",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/brain_ensemble.py:550",
+        "tests/unit/brain/test_ensemble.py:149",
+        "tests/unit/brain/test_ensemble.py:873"
+      ]
     },
     {
       "id": 138,
@@ -13075,7 +14475,20 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Low-relative-volume symbols have lower exposure ceilings and stricter execution constraints.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/MARKET_INTELLIGENCE.md:224",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_evaluate.py:971",
+        "tests/unit/brain/test_ensemble.py:351",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_engine_execution_caps.py:296",
+        "tests/unit/risk/test_engine_execution_caps.py:317",
+        "tests/unit/risk/test_engine_execution_caps.py:342"
+      ]
     },
     {
       "id": 139,
@@ -13150,6 +14563,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Rank strategies by realized net funding-adjusted quality, rather than pre-funding return.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:391",
+        ".cache/learning-design/PLAN.md:605",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:130",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 139,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -13225,7 +14664,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "No scaling of size/symbols/strategies during noisy or unstable performance; require evidence of stability.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:486",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:136",
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_sizing.py:489",
+        "src/trader_domain/risk_sizing.py:522",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:621",
+        "tests/unit/risk/test_engine_budget_controls.py:193"
+      ]
     },
     {
       "id": 141,
@@ -13292,7 +14742,15 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Detect strong price movement unsupported by volume, sustained flow or reliable depth; refuse/reduce hollow signals.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1250",
+        "docs/MARKET_INTELLIGENCE.md:268",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:49",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997"
+      ]
     },
     {
       "id": 142,
@@ -13367,7 +14825,21 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Treat simultaneous proximity to liquidation across positions as portfolio risk; reduce aggregate size/defer entry.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1935",
+        ".cache/p10-design/PLAN.md:1975",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_money.py:1028",
+        "src/trader_domain/risk_money.py:709",
+        "src/trader_domain/risk_stats.py:1407",
+        "src/trader_domain/risk_stats.py:1465",
+        "tests/unit/risk/test_risk_math_golden.py:1184",
+        "tests/unit/risk/test_risk_math_golden.py:615",
+        "tests/unit/risk/test_stats.py:1149",
+        "tests/unit/risk/test_stats.py:1215"
+      ]
     },
     {
       "id": 143,
@@ -13441,7 +14913,17 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Directional entry against strong funding needs sufficient additional net edge or refusal.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1966",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:70",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_families.py:87",
+        "tests/unit/risk/test_risk_math_golden.py:1679"
+      ]
     },
     {
       "id": 144,
@@ -13514,6 +14996,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Repeated slippage/reject/latency problems trigger temporary less-aggressive execution, independently from signal count.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:463",
+        ".cache/learning-design/PLAN.md:466",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:91",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 144,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -13583,7 +15091,17 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Reassess formerly profitable positions that now consume funding/time without progress; past gains do not justify indefinite holding.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1952",
+        ".cache/p10-design/PLAN.md:1966",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2680",
+        "src/trader_domain/risk_verdict.py:411"
+      ]
     },
     {
       "id": 146,
@@ -13657,7 +15175,19 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Funding jumps trigger explicit temporary entry/holding shock rules.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1966",
+        "docs/MARKET_INTELLIGENCE.md:233",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:70",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_families.py:87",
+        "tests/unit/risk/test_risk_math_golden.py:1679"
+      ]
     },
     {
       "id": 147,
@@ -13718,6 +15248,30 @@
         "safe_interpretation": "This adds a PnL/risk-attribution review beyond LE's execution-only m_symbol rule. Amend that design explicitly; do not silently feed raw USD PnL into a risk-increasing learner.",
         "requirement": "Measure each symbol's contribution to aggregate drawdown and downweight/review persistently negative contributors.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:466",
+        "docs/spec/master-prompt.md:118",
+        "docs/spec/master-prompt.md:133",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 147,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -13781,7 +15335,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Prevent contradictory entry/exit/hedge pending orders on a symbol; reconcile the intended state before submitting more.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p5-design/PLAN.md:370",
+        ".cache/p5-design/PLAN.md:687",
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:67",
+        "docs/spec/master-prompt.md:70",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2680",
+        "src/trader_domain/risk_verdict.py:411"
+      ]
     },
     {
       "id": 149,
@@ -13853,7 +15418,19 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Stress near-one correlation to expose fragile diversification before promotion.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:549",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:133",
+        "src/trader_domain/risk_book.py:1179",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:896",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 150,
@@ -13922,6 +15499,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Temporarily downweight exhausted repetitive signals after recent failure/weakening until statistically justified recovery.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1171",
+        ".cache/learning-design/PLAN.md:473",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:124",
+        "docs/spec/master-prompt.md:136",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 150,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -14004,7 +15607,23 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Separate directional admission from sizing; valid direction can still require small size due to liquidity/funding/correlation.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1154",
+        "docs/spec/master-prompt.md:34",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader_domain/risk_book.py:1179",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_evaluate.py:971",
+        "tests/unit/brain/test_ensemble.py:351",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_engine_execution_caps.py:296",
+        "tests/unit/risk/test_engine_execution_caps.py:317",
+        "tests/unit/risk/test_engine_execution_caps.py:342"
+      ]
     },
     {
       "id": 152,
@@ -14078,7 +15697,19 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Monitor realized versus expected volatility and reassess stops, size and holding on material persistent divergence.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1277",
+        ".cache/p10-design/PLAN.md:2117",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_sizing.py:489",
+        "src/trader_domain/risk_sizing.py:522",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:621",
+        "tests/unit/risk/test_engine_budget_controls.py:193"
+      ]
     },
     {
       "id": 153,
@@ -14146,7 +15777,17 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "For closely spaced funding events evaluate cumulative expected cost across the near sequence.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1970",
+        "docs/spec/master-prompt.md:229",
+        "docs/spec/master-prompt.md:70",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_families.py:87",
+        "tests/unit/risk/test_risk_math_golden.py:1679"
+      ]
     },
     {
       "id": 154,
@@ -14215,6 +15856,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Flag strategies dependent on a narrow single regime and constrain their general portfolio allocation.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:549",
+        ".cache/learning-design/PLAN.md:605",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:112",
+        "docs/spec/master-prompt.md:115",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 154,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -14283,7 +15950,17 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Evidence-based partial exits may secure risk while retaining a still-valid incompletely realized thesis.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1960",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "docs/spec/master-prompt.md:94",
+        "src/trader_domain/risk_intent.py:446",
+        "src/trader_domain/risk_verdict.py:381",
+        "tests/unit/risk/test_protection_approval.py:120",
+        "tests/unit/risk/test_r10_numeric_context.py:1"
+      ]
     },
     {
       "id": 156,
@@ -14350,7 +16027,16 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Include capital efficiency and forgone cleaner opportunities when reviewing long stagnant holds.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1952",
+        "docs/spec/master-prompt.md:139",
+        "docs/spec/master-prompt.md:73",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2680",
+        "src/trader_domain/risk_verdict.py:411"
+      ]
     },
     {
       "id": 157,
@@ -14415,7 +16101,16 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Repeated broken local structures require stricter entry and fewer unverified technical assumptions.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1171",
+        "docs/MARKET_INTELLIGENCE.md:268",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:121",
+        "docs/spec/master-prompt.md:91",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997"
+      ]
     },
     {
       "id": 158,
@@ -14484,6 +16179,32 @@
         "safe_interpretation": "Crypto weekend is a regime/evidence split, not a daily/weekend trading shutdown. TradFi schedule gates remain instrument-specific.",
         "requirement": "Evaluate crypto weekday/weekend stability separately without overgeneralizing a favorable subset.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:195",
+        ".cache/learning-design/PLAN.md:549",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:130",
+        "docs/spec/master-prompt.md:46",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 158,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -14558,7 +16279,17 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Early alert on same-direction/common-factor concentration before losses materialize.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1975",
+        "docs/spec/master-prompt.md:133",
+        "src/trader_domain/risk_book.py:1179",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:896",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 160,
@@ -14633,7 +16364,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Do not grow size/add symbols/activate strategies during noise, unexplained drawdown or poor execution; expand only under demonstrated stability.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:486",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:136",
+        "src/trader_domain/risk_sizing.py:473",
+        "src/trader_domain/risk_sizing.py:489",
+        "src/trader_domain/risk_sizing.py:522",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:621",
+        "tests/unit/risk/test_engine_budget_controls.py:193"
+      ]
     },
     {
       "id": 161,
@@ -14703,7 +16445,15 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "After a crash require persistent volume/flow/structure confirmation before treating the first rebound as recovery.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1704",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:130",
+        "docs/spec/master-prompt.md:46",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997"
+      ]
     },
     {
       "id": 162,
@@ -14774,6 +16524,31 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Audit trading concentrated in a few hours for real edge versus operational/time bias.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:955",
+        "docs/spec/master-prompt.md:130",
+        "docs/spec/master-prompt.md:145",
+        "docs/spec/master-prompt.md:157",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 162,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -14849,7 +16624,21 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Model portfolio liquidation-chain risk when several positions have similar small liquidation distance.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1935",
+        ".cache/p10-design/PLAN.md:1975",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_money.py:1028",
+        "src/trader_domain/risk_money.py:709",
+        "src/trader_domain/risk_stats.py:1407",
+        "src/trader_domain/risk_stats.py:1465",
+        "tests/unit/risk/test_risk_math_golden.py:1184",
+        "tests/unit/risk/test_risk_math_golden.py:615",
+        "tests/unit/risk/test_stats.py:1149",
+        "tests/unit/risk/test_stats.py:1215"
+      ]
     },
     {
       "id": 164,
@@ -14918,7 +16707,16 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Weak/opposing order flow lowers conviction or refuses a technical entry.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1250",
+        ".cache/p10-design/PLAN.md:1701",
+        "docs/spec/master-prompt.md:103",
+        "docs/spec/master-prompt.md:40",
+        "docs/spec/master-prompt.md:49",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997"
+      ]
     },
     {
       "id": 165,
@@ -14991,6 +16789,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Isolate lucky execution-window effects from genuine thesis quality before promotion.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:391",
+        ".cache/learning-design/PLAN.md:549",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:91",
+        "docs/spec/master-prompt.md:94",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 165,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -15058,7 +16882,16 @@
         "safe_interpretation": "Do not invent a single global delay or required bar count. Strategy-specific evidence/lifetime must be validated and versioned under hard Risk limits.",
         "requirement": "Signals should survive sufficient distinct observations before entry; minimum evidence/lifetime is strategy-specific, not a new guessed global delay.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1701",
+        ".cache/p10-design/PLAN.md:1704",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:130",
+        "docs/spec/master-prompt.md:43",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:997"
+      ]
     },
     {
       "id": 167,
@@ -15123,6 +16956,30 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Detect systematically premature profitable exits and adjust validated holding policy rather than celebrating all gains.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:100",
+        "docs/spec/master-prompt.md:94",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 167,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -15207,7 +17064,21 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Symbols with unstable spreads have stricter entry/exit execution constraints and lower size ceilings.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/MARKET_INTELLIGENCE.md:194",
+        "docs/MARKET_INTELLIGENCE.md:224",
+        "docs/spec/master-prompt.md:49",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_evaluate.py:971",
+        "tests/unit/brain/test_ensemble.py:351",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_engine_execution_caps.py:296",
+        "tests/unit/risk/test_engine_execution_caps.py:317",
+        "tests/unit/risk/test_engine_execution_caps.py:342"
+      ]
     },
     {
       "id": 169,
@@ -15278,7 +17149,19 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Explicitly reconcile conflicting short/medium horizon theses on the same underlying before orders.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1604",
+        ".cache/p5-design/PLAN.md:370",
+        "docs/spec/master-prompt.md:43",
+        "docs/spec/master-prompt.md:64",
+        "docs/spec/master-prompt.md:67",
+        "docs/spec/master-prompt.md:70",
+        "src/trader/execution/__init__.py:1",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/risk_evaluate.py:2680",
+        "src/trader_domain/risk_verdict.py:411"
+      ]
     },
     {
       "id": 170,
@@ -15341,6 +17224,30 @@
         "safe_interpretation": "Do not replace net-return/tail-risk/stability promotion gates with a single capital-efficiency score or bias toward harmful fast turnover.",
         "requirement": "Measure strategy capital employed and holding time relative to achieved net return.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:391",
+        "docs/spec/master-prompt.md:139",
+        "docs/spec/master-prompt.md:145",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 170,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -15423,7 +17330,22 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Persistent thinning depth or wider spread during a position raises protection priority.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        "docs/MARKET_INTELLIGENCE.md:238",
+        "docs/MARKET_INTELLIGENCE.md:261",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:73",
+        "docs/spec/master-prompt.md:76",
+        "src/trader_domain/brain_ensemble.py:674",
+        "src/trader_domain/risk_evaluate.py:2158",
+        "src/trader_domain/risk_evaluate.py:971",
+        "tests/unit/brain/test_ensemble.py:351",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_engine_execution_caps.py:296",
+        "tests/unit/risk/test_engine_execution_caps.py:317",
+        "tests/unit/risk/test_engine_execution_caps.py:342"
+      ]
     },
     {
       "id": 172,
@@ -15493,7 +17415,17 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "ADD far from original thesis entry region needs a new independent rationale rather than disguising price chasing.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1983",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:79",
+        "docs/spec/master-prompt.md:82",
+        "src/trader_domain/risk_evaluate.py:1347",
+        "src/trader_domain/risk_intent.py:664",
+        "tests/unit/risk/test_engine_final_controls.py:189",
+        "tests/unit/risk/test_families.py:374"
+      ]
     },
     {
       "id": 173,
@@ -15562,6 +17494,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Attribute loss-avoidance skill separately from profitable-opportunity capture; expansion depends on demonstrated source of value.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1054",
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:100",
+        "docs/spec/master-prompt.md:130",
+        "docs/spec/master-prompt.md:97",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 173,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -15630,7 +17588,15 @@
         "safe_interpretation": "Decision-rate/resource caps are distinct from evidence-based error cooling. No guessed count/window, and no pause of stop/protection/reconciliation.",
         "requirement": "Excess clustered major decisions can trigger evidence-based temporary cooling to avoid correlated errors.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1604",
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:82",
+        "src/trader/intel/__init__.py:1",
+        "src/trader_domain/brain_ensemble.py:674",
+        "tests/unit/brain/test_ensemble.py:444"
+      ]
     },
     {
       "id": 175,
@@ -15703,6 +17669,32 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Downweight symbols with good Paper results but persistently poor real fills/rejects/funding.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:466",
+        ".cache/learning-design/PLAN.md:568",
+        "docs/spec/master-prompt.md:112",
+        "docs/spec/master-prompt.md:115",
+        "docs/spec/master-prompt.md:232",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 175,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     },
     {
@@ -15781,7 +17773,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Expected funding cost grows with holding horizon; longer horizons require sufficient net edge.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p10-design/PLAN.md:1970",
+        "docs/spec/master-prompt.md:229",
+        "docs/spec/master-prompt.md:70",
+        "docs/spec/master-prompt.md:79",
+        "src/trader_domain/risk_evaluate.py:1621",
+        "src/trader_domain/risk_money.py:942",
+        "src/trader_domain/risk_money.py:979",
+        "tests/unit/risk/test_families.py:87",
+        "tests/unit/risk/test_risk_math_golden.py:1679"
+      ]
     },
     {
       "id": 177,
@@ -15861,7 +17864,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Measure common-factor concentration such as broad market risk, dollar liquidity and sector, beyond symbol names.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:549",
+        "docs/spec/master-prompt.md:133",
+        "docs/spec/master-prompt.md:40",
+        "src/trader_domain/risk_book.py:1179",
+        "src/trader_domain/risk_stats.py:1139",
+        "src/trader_domain/risk_stats.py:896",
+        "tests/unit/risk/test_engine_book_caps.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:125",
+        "tests/unit/risk/test_portfolio_correlation.py:96"
+      ]
     },
     {
       "id": 178,
@@ -15943,7 +17957,22 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Stress stop-distance realism under sharp moves and gaps before accepting a policy.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/p12-design/PLAN.md:463",
+        "docs/spec/master-prompt.md:109",
+        "docs/spec/master-prompt.md:229",
+        "docs/spec/master-prompt.md:52",
+        "docs/spec/master-prompt.md:76",
+        "src/trader_domain/risk_money.py:1028",
+        "src/trader_domain/risk_money.py:709",
+        "src/trader_domain/risk_stats.py:1407",
+        "src/trader_domain/risk_stats.py:1465",
+        "tests/unit/risk/test_risk_math_golden.py:1184",
+        "tests/unit/risk/test_risk_math_golden.py:615",
+        "tests/unit/risk/test_stats.py:1149",
+        "tests/unit/risk/test_stats.py:1215"
+      ]
     },
     {
       "id": 179,
@@ -16019,7 +18048,18 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Rare opportunities with insufficient samples receive conservative confidence/size; rarity is not quality evidence.",
         "direct_requirement_accepted": false
-      }
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:405",
+        ".cache/learning-design/PLAN.md:486",
+        "docs/spec/master-prompt.md:127",
+        "docs/spec/master-prompt.md:130",
+        "docs/spec/master-prompt.md:31",
+        "src/trader/learn/__init__.py:1",
+        "src/trader_domain/risk_sizing.py:356",
+        "src/trader_domain/risk_sizing.py:412",
+        "tests/unit/risk/test_sizing.py:157"
+      ]
     },
     {
       "id": 180,
@@ -16094,7 +18134,41 @@
         "safe_interpretation": "Advisory/validated policy may tighten or refuse new risk; it must preserve hard Risk veto, user-owned ceilings, protective actions and phase gates.",
         "requirement": "Fix the actual data/execution/concentration/funding bottleneck before increasing signals or activity.",
         "direct_requirement_accepted": false
+      },
+      "accepted_evidence_references": [
+        ".cache/learning-design/PLAN.md:1346",
+        "docs/spec/master-prompt.md:118",
+        "docs/spec/master-prompt.md:136",
+        "docs/spec/master-prompt.md:265",
+        "docs/spec/master-prompt.md:91",
+        "src/trader/learn/__init__.py:1"
+      ],
+      "reference_errata": {
+        "id": 180,
+        "exclude_from_accepted_evidence": [
+          "src/trader_domain/risk_sizing.py:356",
+          "src/trader_domain/risk_sizing.py:412"
+        ],
+        "reason": "These lines implement bootstrap/lower-confidence-bound Kelly risk sizing, not this item's missing learning, attribution, promotion or review controller. Source existence and line bounds do not establish semantic relevance.",
+        "meaningful_verified_replacements": [],
+        "remaining_verified_scope_reference": {
+          "reference": "src/trader/learn/__init__.py:1",
+          "meaning": "Docstring-only future owner/absence evidence, not executable implementation."
+        },
+        "retain_existing_design_and_spec_references": true,
+        "change_requirement": false,
+        "change_status": false,
+        "change_phase": false,
+        "change_missing_acceptance": false
       }
     }
-  ]
+  ],
+  "reference_errata": {
+    "path": "merged-reference-corrections.json",
+    "sha256": "9121e2c1914905b192b9a8aeeb0fae39bc0bbce60b77c62be8013b2c7c5873bd",
+    "applied_utc": "2026-10-19T16:02:41.645998+00:00",
+    "preserved_initial_integration_sha256": "cd3f66565429729b0d613cdc1fb5eca643860e4176b006209d76113407ccd3b5",
+    "scope": "Exclude28 irrelevant Kelly citations across14rows; no requirement/status/phase/acceptance/original_row changes;179 retains its legitimate Kelly foundation evidence.",
+    "original_snapshot_references_remain_historical": true
+  }
 }

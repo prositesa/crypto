@@ -1,0 +1,81 @@
+{
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "platform": "linux",
+  "machine": "x86_64",
+  "executable": "/opt/venv/bin/python",
+  "pycache_prefix": "/tmp/h1-pycache",
+  "production": {
+    "trader_domain.risk_reservations": {
+      "path": "/repo/src/trader_domain/risk_reservations.py",
+      "sha256": "9fb7af33a48ef66495be2479aed02d13b602fb4ec391b61b17d1ed5a00f32e76"
+    },
+    "trader_domain.risk_ports": {
+      "path": "/repo/src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    }
+  },
+  "collected": [
+    "tests/unit/risk/test_reservations.py::test_original_snapshot_and_book_wide_native_identity_are_immutable",
+    "tests/unit/risk/test_reservations.py::test_reservation_id_retries_and_conflicts_keep_original_even_after_expiry",
+    "tests/unit/risk/test_reservations.py::test_only_never_dispatched_approval_expires_at_inclusive_ttl[-1-False]",
+    "tests/unit/risk/test_reservations.py::test_only_never_dispatched_approval_expires_at_inclusive_ttl[0-True]",
+    "tests/unit/risk/test_reservations.py::test_only_never_dispatched_approval_expires_at_inclusive_ttl[1-True]",
+    "tests/unit/risk/test_reservations.py::test_possible_send_and_unknown_survive_ttl_with_whole_margin[False]",
+    "tests/unit/risk/test_reservations.py::test_possible_send_and_unknown_survive_ttl_with_whole_margin[True]",
+    "tests/unit/risk/test_reservations.py::test_partial_and_all_fill_receipts_never_release_before_actual_terminal",
+    "tests/unit/risk/test_reservations.py::test_terminal_cumulative_before_late_fill_ids_is_max_not_sum_or_reconciled",
+    "tests/unit/risk/test_reservations.py::test_final_zero_releases_only_unfilled_and_retains_event_tombstones",
+    "tests/unit/risk/test_reservations.py::test_new_contradictory_fact_after_final_zero_reholds_full_commitment[FILL]",
+    "tests/unit/risk/test_reservations.py::test_new_contradictory_fact_after_final_zero_reholds_full_commitment[UNKNOWN]",
+    "tests/unit/risk/test_reservations.py::test_new_contradictory_fact_after_final_zero_reholds_full_commitment[DISPATCH]",
+    "tests/unit/risk/test_reservations.py::test_lower_or_changed_final_and_impossible_quantity_never_reduce_known_lower_bound[amount0]",
+    "tests/unit/risk/test_reservations.py::test_lower_or_changed_final_and_impossible_quantity_never_reduce_known_lower_bound[amount1]",
+    "tests/unit/risk/test_reservations.py::test_lower_or_changed_final_and_impossible_quantity_never_reduce_known_lower_bound[amount2]",
+    "tests/unit/risk/test_reservations.py::test_fill_above_original_or_final_stays_separate_and_projection_still_reholds",
+    "tests/unit/risk/test_reservations.py::test_changed_fill_id_content_and_client_binding_are_not_overwritten",
+    "tests/unit/risk/test_reservations.py::test_conflicting_late_fill_preserves_witness_without_claiming_reconciliation",
+    "tests/unit/risk/test_reservations.py::test_conflicting_fills_witness_prefix_without_summing_conflicting_histories",
+    "tests/unit/risk/test_reservations.py::test_same_fill_id_larger_conflict_is_replacement_lower_bound_not_double_count",
+    "tests/unit/risk/test_reservations.py::test_impossible_foreign_or_unbound_facts_cannot_create_a_credible_floor[above-original]",
+    "tests/unit/risk/test_reservations.py::test_impossible_foreign_or_unbound_facts_cannot_create_a_credible_floor[other-order]",
+    "tests/unit/risk/test_reservations.py::test_impossible_foreign_or_unbound_facts_cannot_create_a_credible_floor[unbound]",
+    "tests/unit/risk/test_reservations.py::test_conflict_floor_is_revalidated_against_event_and_accepted_prefix[floor]",
+    "tests/unit/risk/test_reservations.py::test_conflict_floor_is_revalidated_against_event_and_accepted_prefix[prefix]",
+    "tests/unit/risk/test_reservations.py::test_conflict_floor_is_revalidated_against_event_and_accepted_prefix[bool]",
+    "tests/unit/risk/test_reservations.py::test_conflict_floor_is_revalidated_against_event_and_accepted_prefix[missing]",
+    "tests/unit/risk/test_reservations.py::test_conflict_floor_is_revalidated_against_event_and_accepted_prefix[unbound]",
+    "tests/unit/risk/test_reservations.py::test_foreign_identity_is_invalid_without_mutating_original[book]",
+    "tests/unit/risk/test_reservations.py::test_foreign_identity_is_invalid_without_mutating_original[key]",
+    "tests/unit/risk/test_reservations.py::test_foreign_identity_is_invalid_without_mutating_original[trade]",
+    "tests/unit/risk/test_reservations.py::test_expiry_rejects_bool_or_out_of_range_time[True]",
+    "tests/unit/risk/test_reservations.py::test_expiry_rejects_bool_or_out_of_range_time[False]",
+    "tests/unit/risk/test_reservations.py::test_expiry_rejects_bool_or_out_of_range_time[-1]",
+    "tests/unit/risk/test_reservations.py::test_expiry_rejects_bool_or_out_of_range_time[18446744073709551616]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[list]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[revision]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[scope]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[snapshot]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[extra]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[event]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[units]",
+    "tests/unit/risk/test_reservations.py::test_public_operations_revalidate_nested_frozen_objects_and_model_copy[pair]",
+    "tests/unit/risk/test_reservations.py::test_projection_refuses_nonterminating_or_overflow_without_rounding[quantity0]",
+    "tests/unit/risk/test_reservations.py::test_projection_refuses_nonterminating_or_overflow_without_rounding[quantity1]",
+    "tests/unit/risk/test_reservations.py::test_projection_refuses_nonterminating_or_overflow_without_rounding[quantity2]",
+    "tests/unit/risk/test_reservations.py::test_projection_is_exact_under_hostile_decimal_context_without_proration",
+    "tests/unit/risk/test_reservations.py::test_structural_constructors_and_rational_work_bound_fail_closed",
+    "tests/unit/risk/test_reservations.py::test_projection_cannot_omit_its_own_pending_admission_obligation"
+  ],
+  "hypothesis": {
+    "max_examples": 500,
+    "derandomize": true,
+    "database_none": true,
+    "deadline_none": true
+  },
+  "pytest_exit": 0,
+  "source_hashes_after": {
+    "src/trader_domain/risk_reservations.py": "9fb7af33a48ef66495be2479aed02d13b602fb4ec391b61b17d1ed5a00f32e76",
+    "tests/unit/risk/test_reservations.py": "a9a4ec814f239c6e05201a3d8d7609affcf7721d4980ea5aaa6993e738addc1d",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+  }
+}

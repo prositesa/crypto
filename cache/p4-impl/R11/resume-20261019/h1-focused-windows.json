@@ -1,0 +1,88 @@
+{
+  "schema": "r11-h1-focused-windows-v1",
+  "status": "PASS_WINDOWS_ONLY_LINUX_PENDING",
+  "scope": "Only the new reservation module and three-file statics; not full H1 or R11 acceptance.",
+  "first_static_attempt": ".cache/p4-impl/R11/resume-20261019/h1-statics-attempt-0001.json",
+  "routine_cleanup": "Ruff --fix found 18 style errors, fixed13; remaining5 formatting/test-name issues corrected. No failing pytest was observed or fabricated.",
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff check src/trader_domain/risk_reservations.py tests/unit/risk/test_reservations.py src/trader_domain/risk_ports.py",
+        "result": {
+          "chunk_id": "bbdcbe",
+          "wall_time_seconds": 0.8490909,
+          "exit_code": 0,
+          "original_token_count": 30,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "format",
+        "cmd": "& .venv/Scripts/python.exe -I -m ruff format --check src/trader_domain/risk_reservations.py tests/unit/risk/test_reservations.py src/trader_domain/risk_ports.py",
+        "result": {
+          "chunk_id": "c36312",
+          "wall_time_seconds": 0.8018623,
+          "exit_code": 0,
+          "original_token_count": 31,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n3 files already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy",
+        "cmd": "& .venv/Scripts/python.exe -I -m mypy --strict src/trader_domain/risk_reservations.py tests/unit/risk/test_reservations.py src/trader_domain/risk_ports.py",
+        "result": {
+          "chunk_id": "7c3376",
+          "wall_time_seconds": 1.4864909,
+          "exit_code": 0,
+          "original_token_count": 36,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 3 source files\r\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "pytest",
+        "cmd": "& .venv/Scripts/python.exe -I -m pytest tests/unit/risk/test_reservations.py -q --junitxml=.cache/p4-impl/R11/resume-20261019/h1-windows-focused-attempt-0001.xml",
+        "result": {
+          "chunk_id": "f649d3",
+          "wall_time_seconds": 3.2616034,
+          "exit_code": 0,
+          "original_token_count": 50,
+          "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n..................................................                       [100%]\r\n50 passed in 0.57s\r\n"
+        }
+      }
+    }
+  ],
+  "inputs": {
+    "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "files": {
+      "src/trader_domain/risk_reservations.py": {
+        "sha256": "9fb7af33a48ef66495be2479aed02d13b602fb4ec391b61b17d1ed5a00f32e76",
+        "bytes": 30833
+      },
+      "tests/unit/risk/test_reservations.py": {
+        "sha256": "a9a4ec814f239c6e05201a3d8d7609affcf7721d4980ea5aaa6993e738addc1d",
+        "bytes": 23151
+      },
+      "src/trader_domain/risk_ports.py": {
+        "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+        "bytes": 16271
+      },
+      ".cache/p4-impl/R11/resume-20261019/h1-windows-focused-attempt-0001.xml": {
+        "sha256": "671393e5d44af5bedc2cf7348db19eba972ace1bac9d15af08977a759dfe7b72",
+        "bytes": 7850
+      }
+    }
+  }
+}

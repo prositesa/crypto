@@ -1,0 +1,158 @@
+{
+  "status": "CONTRACT_AND_FULL_SOURCE_READ_CLOSED_NO_BLOCKER_TEST_RUNTIME_PENDING",
+  "scope": "Same R11 claim; cache-only independent finite API review. No product imports, executions, tests, Git, sync, network or router actions.",
+  "pins": {
+    "cash-memory-integration-api.json": "09418d1ec6027fdb56fe32958154d46b38733974a1561467b55129ff3229d774",
+    "cash-memory-integration-api.md": "f8d98f3847cc3e8073882165f489d95996baa2149784db12c99baeef6931f8cf",
+    "cash-memory-fixture-plan.json": "ee58b22db423579a34ec0c4cab773c86b450e8d794ee8dae389f6e756db9189f",
+    "cash-memory-fixture-plan.md": "aa70b21775bd9d3e63481f9bc09d5674561271f19627fe91ae6d34d9c1850ae4",
+    "cash-memory-root-adoption.json": "859d7bf6024b075842444d7701490b90d25622225556ca22dcb3c9bd0c6c7c50"
+  },
+  "adopted_claim": "e08da800 as reported by root; no reviewer Git operation",
+  "blockers": [],
+  "contract_findings": [
+    {
+      "id": "C1",
+      "finding": "Mandatory existing commit path derives every actual entry/ADD after detached context/spec validation; PreparedDecision stays unchanged and no caller optional cash flag/DTO can bypass it."
+    },
+    {
+      "id": "C2",
+      "finding": "Every positive base H1 item requires independent private committed receipt/context/record/spec binding and public producer rederivation. All positive financial epochs are compared before same-pool filtering, including timestamps and release."
+    },
+    {
+      "id": "C3",
+      "finding": "Exact native raw A is charged full original H once per positive same-pool hold plus new H. No IM double debit, synthetic balance overlay, partial-fill proration or label-only authority."
+    },
+    {
+      "id": "C4",
+      "finding": "Both prepared refusal and success pass the original duplicate/root/book/head final CAS. Exact duplicate returns original cash/TTL; refusal changes no root component or ID and has no executable answer/spec or fabricated v2 rejection."
+    },
+    {
+      "id": "C5",
+      "finding": "Required detached snapshot/receipt cash fields and private-only owner holds are coherent. Empty public views for positive seed mean unproven, never zero liability."
+    },
+    {
+      "id": "C6",
+      "finding": "Protection-only/minimal reductions remain outside new entry cash creation. Existing unresolved H1 gate behavior and strict wire/alias checks remain intact."
+    }
+  ],
+  "fixture_findings": [
+    "Genuine first BTC publication then complete ETH full retained projection tests owner proof; injected positive seed success must become closed unsupported-proof control.",
+    "Asymmetric original BTC fee0/ETH fee0.0005 in BOTH contexts gives real monetary zero/tiny codec controls without endorsing known OPEN_POSITIONS display bug.",
+    "Keep former both-fee tiny/750 admissible-baseline counterexamples as cash refusals, and equality1000.5 as genuine exact success.",
+    "Test duplicate-before-validation and committed-identical winner over prepared refusal, exact epoch timestamps even favorable changes, same/cross-book shared-head race, no partial root/audit/cash, and outward graph detachment."
+  ],
+  "adversarial_source_checklist": [
+    "All prior owner data must come from root indexes and original successful receipts, not three copied hashes or supplied DTO.",
+    "New requirement must bind exact detached installed spec and final record; no rereading raw caller mutable objects.",
+    "FullH remains for every positive retained item; read summaries must not invoke unsafe/nonterminating projection.",
+    "Build and detach all graphs outside lock; final failure/duplicate/CAS branches must not call producer or publish partial roots.",
+    "Returned cash requirement, Fraction, PayingPool and nested spec graphs must not alias private state.",
+    "Malformed unit/context/audit exceptions must remain distinct from valid unsupported-epoch/shortfall result."
+  ],
+  "limits": [
+    "Captured-original-facts budget only; current governing source freshness, publication clock evidence and real-runtime source ownership are not provided.",
+    "Cash refusal has no stored audit/receipt; future engine honest nonexecutable refusal record/association remains required.",
+    "No lifecycle publisher/repricing/initial proof import/durable repository/per-order exchange coverage or full R11 acceptance.",
+    "Repeated replays/copies are correctness work outside lock; no performance acceptance."
+  ],
+  "source_review_pending": {
+    "source_actual_sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "source_lines": 1057,
+    "complete_source_and_unified_delta_read": true,
+    "tests": "pending final coherent author freeze",
+    "runtime": "No reviewer execution; author source statics only so far"
+  },
+  "source_read": {
+    "baseline_sha256": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "ast_unchanged": [
+      "InvalidCommit",
+      "RequestConflict",
+      "EvaluationRequest",
+      "AdmissionStamp",
+      "ContextBinding",
+      "PreparedDecision",
+      "Committed",
+      "Stale",
+      "AnchoredDecision",
+      "_Root",
+      "_same_shape",
+      "_model",
+      "_tuple",
+      "_scope",
+      "_state",
+      "_fraction",
+      "_spec",
+      "_binding",
+      "_event",
+      "_conflict",
+      "_ledger",
+      "_stamp",
+      "_request",
+      "_context",
+      "_record",
+      "_audit",
+      "_states",
+      "_reserve_for",
+      "_check_context",
+      "MemoryRiskRepository.is_durable",
+      "MemoryRiskRepository.admission",
+      "MemoryRiskRepository.lookup",
+      "MemoryRiskRepository.load_context",
+      "MemoryRiskRepository._find",
+      "MemoryRiskRepository._current"
+    ],
+    "ast_changed": [
+      "BookSnapshot",
+      "DecisionReceipt",
+      "_Book",
+      "_receipt",
+      "MemoryRiskRepository.__init__",
+      "MemoryRiskRepository.read",
+      "MemoryRiskRepository.commit",
+      "MemoryRiskRepository._prepare"
+    ],
+    "ast_added": [
+      "CashHoldView",
+      "CashPublication",
+      "CashBudgetRejected",
+      "_CashHold",
+      "_pool",
+      "_hold_view",
+      "_cash_views",
+      "_cash_copy",
+      "_owned_requirement",
+      "_available_native",
+      "_cash_for"
+    ],
+    "checks": [
+      {
+        "path": "src/trader/risk/memory_store.py:730",
+        "finding": "Actual owner receipt, final record bytes, root context index, root record history and original afterstamp are required before independent cash rederivation. Exact producer result matches both private hold and original receipt plus current full reservation spec."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:785",
+        "finding": "Derives from owned binding and exact final record after context validation; exact installed complete spec; every positive ledger item checked for one actual hold and full epoch before same-pool summation. Uses full native H and Fraction raw A; equality passes."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:457",
+        "finding": "Public receipt cash reconstructs validated detached requirement and fresh pool/Fraction wrappers; snapshots expose fresh owned positive summary views without reservation projection."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:965",
+        "finding": "Original duplicate precedes candidate validation. Success and nonpublication refusal both run exact final root/book/sharedhead CAS. A concurrent identical commit returns original result; tiny lock has no producer/evaluator/copy callback."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:1005",
+        "finding": "New requirement is mandatory for actual entry/ADD. No alternate caller flag/path; PreparedDecision and existing strict audit/context/reserve checks AST unchanged. No cash graph for minimal/nonentry path."
+      }
+    ]
+  },
+  "statics_read": {
+    "final_receipt": "cash-memory-source-statics-20261019T211548751060Z.json",
+    "sha256": "a019acc22a4cddc46beb183bc62c2bce94a10b0a7d8889711903abde8b443e9e",
+    "source": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "reported_and_read_checks": "Ruff check, format check and strict no-incremental mypy source: three exit0, unchanged source",
+    "historical": "Earlier actual Ruff complexity/unused-noqa static failure preserved; no runtime RED invented."
+  }
+}

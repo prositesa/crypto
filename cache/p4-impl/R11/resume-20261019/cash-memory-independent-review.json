@@ -1,5 +1,5 @@
 {
-  "status": "CONTRACT_AND_FULL_SOURCE_READ_CLOSED_NO_BLOCKER_TEST_RUNTIME_PENDING",
+  "status": "CONTRACT_SOURCE_TEST_READ_CLOSED_NO_BLOCKER_RUNTIME_PENDING",
   "scope": "Same R11 claim; cache-only independent finite API review. No product imports, executions, tests, Git, sync, network or router actions.",
   "pins": {
     "cash-memory-integration-api.json": "09418d1ec6027fdb56fe32958154d46b38733974a1561467b55129ff3229d774",
@@ -60,7 +60,7 @@
     "source_actual_sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
     "source_lines": 1057,
     "complete_source_and_unified_delta_read": true,
-    "tests": "pending final coherent author freeze",
+    "tests": "Complete coherent test source read closed/no blocker; actual runtime pending",
     "runtime": "No reviewer execution; author source statics only so far"
   },
   "source_read": {
@@ -154,5 +154,32 @@
     "source": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
     "reported_and_read_checks": "Ruff check, format check and strict no-incremental mypy source: three exit0, unchanged source",
     "historical": "Earlier actual Ruff complexity/unused-noqa static failure preserved; no runtime RED invented."
+  },
+  "test_read": {
+    "existing_module_sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    "new_module_sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+    "new_module_lines": 586,
+    "scope": "Complete new test module plus complete existing f352→4fab migration delta read; no test import or execution.",
+    "findings": [
+      "Genuine baseline approved/verified750 and both-fee tiny are now nonpublication cash refusals, equality1000.5 remains actual full owner success.",
+      "Monetary zero/tiny codec fixture uses BTCfee0/ETHfee.0005 in BOTH financial graphs, without asserting known bad count metadata.",
+      "Genuine timestamp-only/favorable available/release changes, unknown seed, original duplicate before malformed candidate, source bytes/three anchors, and detached receipt/snapshot graphs are meaningful controls.",
+      "Actual two-thread prepared SOURCE_CHANGED loses to identical committed request; early shared-head cross-book stale is separately labeled.",
+      "Coin native pool and modeled OKX CV plus mixed other-pool full-epoch controls still require runtime proof; no LIVE adapter/cost-row claim.",
+      "Five lifecycle phases are explicitly helper-only shadow arguments, never public lifecycle ingestion or skipped public unresolved gates."
+    ],
+    "statics": {
+      "receipt": "cash-memory-statics-20261019T212008573534Z.json",
+      "sha256": "98e46b54cfff5510a84222c7597b1ee10ee9e1a5beb5c4a058da0d98ef912151",
+      "actual": "Format/check-format/Ruff and two-test local strict mypy all exit0. Test mypy uses --follow-imports=silent; no full graph static acceptance.",
+      "history": "Earlier actual test static RED928ed preserved; no pytest acceptance yet."
+    }
+  },
+  "helper_read": {
+    "path": "check_cash_memory_linux.py",
+    "sha256": "786b65fa47da73867278267855c9f5ddf95620116acc161af7aec24d37f3a897",
+    "reference_sha256": "d0cbabe255fb7f8b2a71c23db84ec79336d0679ccb2a9d16fabd651899fea012",
+    "scope": "Full finite diff read; only scope/constants/paths:8prod+4test pins,909base+new1=910, both affected modules+3selected architecture controls. Generic previously accepted body unchanged.",
+    "preserved_safety": "Pinned b04/no-pull/Linux3.14.8 UID1000/networknone/ROrepo/freshprivatecache/gate500/exactownerrawcleanup/failure receipts. No Docker execution by reviewer."
   }
 }

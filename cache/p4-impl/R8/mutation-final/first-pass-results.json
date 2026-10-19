@@ -1,0 +1,579 @@
+{
+  "catalogue": ".cache/p4-impl/R8/mutation-final/mutations.json",
+  "catalogue_sha256": "0158cf3669563601c80f27fd75140b3f2c3e5840e30050637359ba728d04f207",
+  "count": 27,
+  "python": "/workspace/crypto/.cache/cloud-runtime/venv/bin/python",
+  "python_version": "Python 3.14.8",
+  "copy_root": ".cache/p4-impl/R8/mutation-final/tree",
+  "import_verified": "/workspace/crypto/.cache/p4-impl/R8/mutation-final/tree/src/trader_domain/risk_state.py",
+  "source_sha256": {
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+  },
+  "test_source_sha256": {
+    "tests/unit/risk/test_state.py": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "tests/unit/risk/test_kill_switch.py": "1b23725fd6cb82141efb98ba0b0d4bb89330501670620c377a052ef39f153825",
+    "tests/unit/risk/state_support.py": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1"
+  },
+  "missing_sources": [],
+  "missing_test_files": [],
+  "results": [
+    {
+      "id": "R8-M50",
+      "edit": "UTC day releases one second early",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_day_latch_releases_at_exact_corrected_midnight"
+      ],
+      "seconds": 2.61,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M50.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M50.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M51",
+      "edit": "SYSTEM allowed to resume ENGINE_FAULT with a human receipt",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+      ],
+      "seconds": 2.387,
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M51.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M51.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M52",
+      "edit": "breakeven resets consecutive loss counter",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak"
+      ],
+      "seconds": 1.1,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M52.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M52.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M53",
+      "edit": "trip blocks a risk-reducing effect",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions"
+      ],
+      "seconds": 1.25,
+      "tests": 9,
+      "failures": 9,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M53.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M53.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M54",
+      "edit": "core may clear a GUARD-source trip",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+      ],
+      "seconds": 1.124,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M54.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M54.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M55",
+      "edit": "race codes counted as GUARD_DISAGREE",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement"
+      ],
+      "seconds": 1.244,
+      "tests": 8,
+      "failures": 7,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M55.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M55.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M56",
+      "edit": "human-only resume skips the safe-box receipt",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+      ],
+      "seconds": 1.256,
+      "tests": 6,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M56.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M56.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M57",
+      "edit": "a VENUE stop resets every venue",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset"
+      ],
+      "seconds": 1.098,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M57.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M57.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M57b",
+      "edit": "reset daily/drawdown to start regardless of current loss",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_reset_floor_keeps_headroom_instead_of_resetting_to_start"
+      ],
+      "seconds": 1.242,
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M57b.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M57b.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M58",
+      "edit": "restore skips saved-state integrity verification",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_tampering_and_foreign_scope_cannot_restore"
+      ],
+      "seconds": 1.185,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M58.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M58.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M59",
+      "edit": "replayed guard facts can clear newer guard latches",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+      ],
+      "seconds": 1.933,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M59.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M59.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M60",
+      "edit": "estimated mark establishes a new HWM",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm"
+      ],
+      "seconds": 2.788,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M60.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M60.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M61",
+      "edit": "future winning outcome accepted before it closes",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_future_outcomes_and_state_snapshots_are_refused"
+      ],
+      "seconds": 2.389,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M61.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M61.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M62",
+      "edit": "UNRESTORED placeholder is promoted merely by checksum round trip",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore"
+      ],
+      "seconds": 2.688,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M62.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M62.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M63",
+      "edit": "resume receipt accepts the wrong date",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases"
+      ],
+      "seconds": 2.382,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M63.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M63.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M64",
+      "edit": "automatic drawdown rebase resets reference capital",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_rebase_never_changes_total_loss_reference_or_units"
+      ],
+      "seconds": 3.248,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M64.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M64.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M65",
+      "edit": "outage episode count ignored while current feed is clean",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered"
+      ],
+      "seconds": 3.959,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M65.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M65.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M66",
+      "edit": "automatic resume computes a floor from estimated recovery equity",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh"
+      ],
+      "seconds": 3.309,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M66.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M66.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M67",
+      "edit": "cleared guard latch omits post-resume trade counter",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake"
+      ],
+      "seconds": 3.809,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M67.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M67.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M68",
+      "edit": "cleared guard latch omits configured resume multiplier",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 0,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake"
+      ],
+      "seconds": 2.963,
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M68.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M68.xml",
+      "status": "survived",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M69",
+      "edit": "venue FAST_LOSS does not reset the fast working limit",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit"
+      ],
+      "seconds": 3.194,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M69.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M69.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M70",
+      "edit": "drawdown resume rebases using estimated equity",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_drawdown_resume_waits_for_fresh_equity_before_rebasing"
+      ],
+      "seconds": 2.897,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M70.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M70.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M71",
+      "edit": "zero day-start NAV raises instead of staying blocked",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero"
+      ],
+      "seconds": 2.74,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M71.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M71.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M72",
+      "edit": "withdrawn profits forbid nonpositive reference capital",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive"
+      ],
+      "seconds": 2.887,
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M72.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M72.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M73",
+      "edit": "older winning outcome may erase a newer loss",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_state.py::test_late_earlier_win_cannot_erase_a_more_recent_loss"
+      ],
+      "seconds": 2.593,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M73.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M73.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M74",
+      "edit": "daily latch release accepts time before latest observation",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_daily_release_refuses_time_before_the_latest_guard_observation"
+      ],
+      "seconds": 2.693,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M74.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M74.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    },
+    {
+      "id": "R8-M75",
+      "edit": "fast working limit resets without its transition effect description",
+      "path": "src/trader_domain/risk_state.py",
+      "old_matches": 1,
+      "exit": 1,
+      "test_targets": [
+        "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit"
+      ],
+      "seconds": 2.773,
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": ".cache/p4-impl/R8/mutation-final/R8-M75.log",
+      "junit": ".cache/p4-impl/R8/mutation-final/R8-M75.xml",
+      "status": "killed",
+      "byte_exact_restored": true
+    }
+  ],
+  "baseline": {
+    "exit": 0,
+    "test_targets": [
+      "tests/unit/risk/test_state.py::test_day_latch_releases_at_exact_corrected_midnight",
+      "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act",
+      "tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak",
+      "tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions",
+      "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts",
+      "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement",
+      "tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset",
+      "tests/unit/risk/test_kill_switch.py::test_reset_floor_keeps_headroom_instead_of_resetting_to_start",
+      "tests/unit/risk/test_state.py::test_tampering_and_foreign_scope_cannot_restore",
+      "tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm",
+      "tests/unit/risk/test_state.py::test_future_outcomes_and_state_snapshots_are_refused",
+      "tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore",
+      "tests/unit/risk/test_kill_switch.py::test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases",
+      "tests/unit/risk/test_state.py::test_rebase_never_changes_total_loss_reference_or_units",
+      "tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered",
+      "tests/unit/risk/test_kill_switch.py::test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh",
+      "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake",
+      "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit",
+      "tests/unit/risk/test_kill_switch.py::test_drawdown_resume_waits_for_fresh_equity_before_rebasing",
+      "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero",
+      "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive",
+      "tests/unit/risk/test_state.py::test_late_earlier_win_cannot_erase_a_more_recent_loss",
+      "tests/unit/risk/test_kill_switch.py::test_daily_release_refuses_time_before_the_latest_guard_observation"
+    ],
+    "seconds": 3.082,
+    "tests": 46,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": ".cache/p4-impl/R8/mutation-final/baseline.log",
+    "junit": ".cache/p4-impl/R8/mutation-final/baseline.xml",
+    "status": "passed"
+  },
+  "copy_sources_restored": true,
+  "main_sources_unchanged": true,
+  "summary": {
+    "killed": 26,
+    "survived": 1,
+    "target_mismatch": 0,
+    "infrastructure_error": 0
+  },
+  "status": "needs_review"
+}

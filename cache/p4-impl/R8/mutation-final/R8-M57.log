@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_no_aggregate_market_loss_trip_and_no_other_venue_reset __________
+tests/unit/risk/test_state.py:252: in test_no_aggregate_market_loss_trip_and_no_other_venue_reset
+    assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)
+E   AssertionError: assert (RiskScope(ki... venue=None),) == (RiskScope(ki... 'BINANCE'>),)
+E     
+E     At index 0 diff: RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None) != RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset
+1 failed in 0.59s

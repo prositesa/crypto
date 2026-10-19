@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm _______
+tests/unit/risk/test_kill_switch.py:444: in test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm
+    assert stale.ledger.hwm_nav.fraction == 1
+E   AssertionError: assert Fraction(6, 5) == 1
+E    +  where Fraction(6, 5) = Rational(numerator=6, denominator=5).fraction
+E    +    where Rational(numerator=6, denominator=5) = NavLedger(equity=Decimal('240'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=R...5), hwm_nav=Rational(numerator=6, denominator=5), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).hwm_nav
+E    +      where NavLedger(equity=Decimal('240'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=R...5), hwm_nav=Rational(numerator=6, denominator=5), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI...st_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=True, working_reset_pending=True).ledger
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm
+1 failed in 0.64s

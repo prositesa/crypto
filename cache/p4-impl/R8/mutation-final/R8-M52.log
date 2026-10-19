@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak __
+tests/unit/risk/test_state.py:171: in test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak
+    assert observed.consecutive_losses == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).consecutive_losses
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak
+1 failed in 0.58s

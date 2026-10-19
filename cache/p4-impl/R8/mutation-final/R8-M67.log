@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_guard_release_applies_the_configured_resume_brake ____________
+tests/unit/risk/test_kill_switch.py:546: in test_guard_release_applies_the_configured_resume_brake
+    assert released.state.resume_remaining == POLICY.resume_trades
+E   AssertionError: assert 0 == 5
+E    +  where 0 = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA...e52a2703058cee3ffab888fa7f1f1feabfdd8b626a8ffa483d04e7a3361f2a80', equity_estimated=False, working_reset_pending=False).resume_remaining
+E    +    where RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA...e52a2703058cee3ffab888fa7f1f1feabfdd8b626a8ffa483d04e7a3361f2a80', equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<...rd facts cleared'),), commands=(), step_resets=(), fast_step_reset=False, notices=('Guard latch cleared: DAILY_LOSS',)).state
+E    +  and   5 = RiskPolicy(total_loss_fraction=Decimal('0.40'), loss_velocity_fraction=Decimal('0.015'), loss_velocity_window_s=3600, ...00, loss_cool_s=86400, drawdown_cool_s=86400, resume_multiplier=Decimal('0.5'), resume_trades=5, flatten_drawdown=True).resume_trades
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake
+1 failed in 2.17s

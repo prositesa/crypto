@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_fast_guard_latch_resets_fast_working_limit ________________
+tests/unit/risk/test_kill_switch.py:564: in test_fast_guard_latch_resets_fast_working_limit
+    assert stopped.fast_step_reset
+E   AssertionError: assert False
+E    +  where False = StateTransition(state=RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<...opeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), fast_step_reset=False, notices=('FAST_LOSS: BINANCE',)).fast_step_reset
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit
+1 failed in 1.59s

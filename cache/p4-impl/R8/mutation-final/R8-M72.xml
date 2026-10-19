@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.639" timestamp="2026-10-19T00:38:20.596722+00:00" hostname="5ea07c8892b3"><testcase classname="tests.unit.risk.test_state" name="test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal0]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger&#10;reference_capital&#10;  Input should be greater than 0 [type=greater_than, input_value=Decimal('0'), input_type=Decimal]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/greater_than">tests/unit/risk/test_state.py:279: in test_withdrawn_profits_may_make_reference_capital_nonpositive
+    flowed = ledger.flow(withdrawal)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:214: in flow
+    return self.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger
+E   reference_capital
+E     Input should be greater than 0 [type=greater_than, input_value=Decimal('0'), input_type=Decimal]
+E       For further information visit https://errors.pydantic.dev/2.13/v/greater_than</failure></testcase><testcase classname="tests.unit.risk.test_state" name="test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal1]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger&#10;reference_capital&#10;  Input should be greater than 0 [type=greater_than, input_value=Decimal('-50'), input_type=Decimal]&#10;    For further information visit https://errors.pydantic.dev/2.13/v/greater_than">tests/unit/risk/test_state.py:279: in test_withdrawn_profits_may_make_reference_capital_nonpositive
+    flowed = ledger.flow(withdrawal)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:214: in flow
+    return self.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger
+E   reference_capital
+E     Input should be greater than 0 [type=greater_than, input_value=Decimal('-50'), input_type=Decimal]
+E       For further information visit https://errors.pydantic.dev/2.13/v/greater_than</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_six_outage_episodes_trip_even_when_current_feed_has_recovered ______
+tests/unit/risk/test_kill_switch.py:419: in test_six_outage_episodes_trip_even_when_current_feed_has_recovered
+    assert result.state.trip(TripKind.DATA_OUTAGE) is not None
+E   AssertionError: assert None is not None
+E    +  where None = trip(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue..._sha256=None, equity_estimated=False, working_reset_pending=False), events=(), commands=(), step_resets=(), notices=()).state
+E    +    and   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'> = TripKind.DATA_OUTAGE
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered
+1 failed in 0.63s

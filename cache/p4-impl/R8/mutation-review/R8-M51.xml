@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="6" time="0.739" timestamp="2026-10-19T00:33:27.357797+00:00" hostname="5ea07c8892b3"><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[ENGINE_FAULT-ENGINE_FAULT]" time="0.006"><failure message="Failed: DID NOT RAISE ResumeRefusedError">tests/unit/risk/test_kill_switch.py:164: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[USER_STOP-STOP_LIVE]" time="0.004"><failure message="Failed: DID NOT RAISE ResumeRefusedError">tests/unit/risk/test_kill_switch.py:164: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[RECON_UNRESOLVED-RECON_UNRESOLVED]" time="0.004"><failure message="Failed: DID NOT RAISE ResumeRefusedError">tests/unit/risk/test_kill_switch.py:164: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[LIQUIDATION-LIQUIDATION]" time="0.004"><failure message="Failed: DID NOT RAISE ResumeRefusedError">tests/unit/risk/test_kill_switch.py:164: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]" time="0.004"><failure message="Failed: DID NOT RAISE ResumeRefusedError">tests/unit/risk/test_kill_switch.py:164: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]" time="0.004"><failure message="Failed: DID NOT RAISE ResumeRefusedError">tests/unit/risk/test_kill_switch.py:164: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError</failure></testcase></testsuite></testsuites>

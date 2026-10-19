@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_late_earlier_win_cannot_erase_a_more_recent_loss _____________
+tests/unit/risk/test_state.py:302: in test_late_earlier_win_cannot_erase_a_more_recent_loss
+    with pytest.raises(StateError, match="chronological"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE StateError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_late_earlier_win_cannot_erase_a_more_recent_loss
+1 failed in 1.47s

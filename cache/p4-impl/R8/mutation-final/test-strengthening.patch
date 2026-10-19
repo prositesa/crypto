@@ -1,0 +1,29 @@
+--- copied-before/test_kill_switch.py
++++ copied-after/test_kill_switch.py
+@@ -531,7 +531,10 @@
+     assert not any(command.kind is KillCommand.FLATTEN for command in fresh.commands)
+ 
+ 
+-def test_guard_release_applies_the_configured_resume_brake() -> None:
++@pytest.mark.parametrize(
++    "policy", [POLICY, RiskPolicy(resume_multiplier=D(".25"), resume_trades=7)]
++)
++def test_guard_release_applies_the_configured_resume_brake(policy: RiskPolicy) -> None:
+     live = state(book=RiskBook.LIVE)
+     facts = guard()
+     active = replace(
+@@ -542,9 +545,11 @@
+         },
+     )
+     stopped = mirror_guard(live, active, now_ns=NOW).state
+-    released = mirror_guard(stopped, replace(facts, facts_seq=2, as_of_ns=NOW + 1), now_ns=NOW + 1)
+-    assert released.state.resume_remaining == POLICY.resume_trades
+-    assert released.state.resume_multiplier == POLICY.resume_multiplier
++    released = mirror_guard(
++        stopped, replace(facts, facts_seq=2, as_of_ns=NOW + 1), now_ns=NOW + 1, policy=policy
++    )
++    assert released.state.resume_remaining == policy.resume_trades
++    assert released.state.resume_multiplier == policy.resume_multiplier
+     assert released.events
+ 
+ 

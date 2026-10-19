@@ -1,0 +1,12 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_guard_release_applies_the_configured_resume_brake[policy1] ________
+tests/unit/risk/test_kill_switch.py:552: in test_guard_release_applies_the_configured_resume_brake
+    assert released.state.resume_multiplier == policy.resume_multiplier
+E   AssertionError: assert Decimal('0.5') == Decimal('0.25')
+E    +  where Decimal('0.5') = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA...e52a2703058cee3ffab888fa7f1f1feabfdd8b626a8ffa483d04e7a3361f2a80', equity_estimated=False, working_reset_pending=False).resume_multiplier
+E    +    where RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA...e52a2703058cee3ffab888fa7f1f1feabfdd8b626a8ffa483d04e7a3361f2a80', equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<...rd facts cleared'),), commands=(), step_resets=(), fast_step_reset=False, notices=('Guard latch cleared: DAILY_LOSS',)).state
+E    +  and   Decimal('0.25') = RiskPolicy(total_loss_fraction=Decimal('0.40'), loss_velocity_fraction=Decimal('0.015'), loss_velocity_window_s=3600, ...0, loss_cool_s=86400, drawdown_cool_s=86400, resume_multiplier=Decimal('0.25'), resume_trades=7, flatten_drawdown=True).resume_multiplier
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake[policy1]
+1 failed, 1 passed in 1.49s

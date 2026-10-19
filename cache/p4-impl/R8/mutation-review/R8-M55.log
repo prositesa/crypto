@@ -1,0 +1,67 @@
+FFFF.FFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.RISK_PER_TRADE_RACE] _
+tests/unit/risk/test_kill_switch.py:234: in test_races_and_registration_refusals_do_not_count_as_disagreement
+    assert result.state.trip(TripKind.GUARD_DISAGREE) is None
+E   AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None
+E    +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), notices=('GUARD_DISAGREE: BINANCE',)).state
+E    +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE
+_ test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.STOP_SIDE_RACE] _
+tests/unit/risk/test_kill_switch.py:234: in test_races_and_registration_refusals_do_not_count_as_disagreement
+    assert result.state.trip(TripKind.GUARD_DISAGREE) is None
+E   AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None
+E    +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), notices=('GUARD_DISAGREE: BINANCE',)).state
+E    +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE
+_ test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.AUTHORITY_EXPIRED] _
+tests/unit/risk/test_kill_switch.py:234: in test_races_and_registration_refusals_do_not_count_as_disagreement
+    assert result.state.trip(TripKind.GUARD_DISAGREE) is None
+E   AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None
+E    +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), notices=('GUARD_DISAGREE: BINANCE',)).state
+E    +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE
+_ test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.FUNDING_RESERVE] _
+tests/unit/risk/test_kill_switch.py:234: in test_races_and_registration_refusals_do_not_count_as_disagreement
+    assert result.state.trip(TripKind.GUARD_DISAGREE) is None
+E   AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None
+E    +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), notices=('GUARD_DISAGREE: BINANCE',)).state
+E    +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE
+_ test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.CANCEL_TERMINAL] _
+tests/unit/risk/test_kill_switch.py:234: in test_races_and_registration_refusals_do_not_count_as_disagreement
+    assert result.state.trip(TripKind.GUARD_DISAGREE) is None
+E   AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None
+E    +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), notices=('GUARD_DISAGREE: BINANCE',)).state
+E    +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE
+_ test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.FEE_ABOVE_CEILING] _
+tests/unit/risk/test_kill_switch.py:234: in test_races_and_registration_refusals_do_not_count_as_disagreement
+    assert result.state.trip(TripKind.GUARD_DISAGREE) is None
+E   AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None
+E    +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), notices=('GUARD_DISAGREE: BINANCE',)).state
+E    +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE
+_ test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.AUTHORITY_REUSED] _
+tests/unit/risk/test_kill_switch.py:234: in test_races_and_registration_refusals_do_not_count_as_disagreement
+    assert result.state.trip(TripKind.GUARD_DISAGREE) is None
+E   AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None
+E    +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: '... venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).trip
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), notices=('GUARD_DISAGREE: BINANCE',)).state
+E    +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.RISK_PER_TRADE_RACE]
+FAILED tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.STOP_SIDE_RACE]
+FAILED tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.AUTHORITY_EXPIRED]
+FAILED tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.FUNDING_RESERVE]
+FAILED tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.CANCEL_TERMINAL]
+FAILED tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.FEE_ABOVE_CEILING]
+FAILED tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.AUTHORITY_REUSED]
+7 failed, 1 passed in 0.73s

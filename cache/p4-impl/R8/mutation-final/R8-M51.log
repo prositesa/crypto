@@ -1,0 +1,40 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_human_only_stops_require_the_matching_safe_box_act[ENGINE_FAULT-ENGINE_FAULT] _
+tests/unit/risk/test_kill_switch.py:165: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError
+_ test_human_only_stops_require_the_matching_safe_box_act[USER_STOP-STOP_LIVE] _
+tests/unit/risk/test_kill_switch.py:165: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError
+_ test_human_only_stops_require_the_matching_safe_box_act[RECON_UNRESOLVED-RECON_UNRESOLVED] _
+tests/unit/risk/test_kill_switch.py:165: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError
+_ test_human_only_stops_require_the_matching_safe_box_act[LIQUIDATION-LIQUIDATION] _
+tests/unit/risk/test_kill_switch.py:165: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError
+_ test_human_only_stops_require_the_matching_safe_box_act[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED] _
+tests/unit/risk/test_kill_switch.py:165: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError
+_ test_human_only_stops_require_the_matching_safe_box_act[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE] _
+tests/unit/risk/test_kill_switch.py:165: in test_human_only_stops_require_the_matching_safe_box_act
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[ENGINE_FAULT-ENGINE_FAULT]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[USER_STOP-STOP_LIVE]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[RECON_UNRESOLVED-RECON_UNRESOLVED]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[LIQUIDATION-LIQUIDATION]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]
+6 failed in 1.29s

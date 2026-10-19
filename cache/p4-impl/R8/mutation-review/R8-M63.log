@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases _______
+tests/unit/risk/test_kill_switch.py:198: in test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases
+    with pytest.raises(ResumeRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ResumeRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases
+1 failed in 0.62s

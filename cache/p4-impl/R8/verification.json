@@ -1,0 +1,41 @@
+{
+  "task": "P4-R8",
+  "date": "2026-10-19",
+  "status": "full-gate-pending",
+  "recovered_wip": "6a676d7",
+  "source_sha256": {
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_records.py": "1eeaa5d410c21723b9c5d33fcc499f073754376d35cb9d749dd3b4f9816e34ca",
+    "tests/unit/risk/state_support.py": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1",
+    "tests/unit/risk/test_state.py": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+    "tests/unit/risk/test_kill_switch.py": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83"
+  },
+  "focused": {
+    "passed": 72,
+    "failed": 0,
+    "command": ".cache/cloud-runtime/venv/bin/python -m pytest tests/unit/risk/test_state.py tests/unit/risk/test_kill_switch.py -q --basetemp=.cache/p4-impl/R8/cloud-pytest-tmp"
+  },
+  "review": {
+    "confirmed": 7,
+    "resolved": 7,
+    "findings": ".cache/p4-impl/R8/review/findings.md",
+    "closure": ".cache/p4-impl/R8/review/closure.md"
+  },
+  "mutations": {
+    "killed": 27,
+    "total": 27,
+    "results": ".cache/p4-impl/R8/mutation-final/results.json"
+  },
+  "gate": {
+    "run": ".cache/linux-gate/P4-R8-cloud/run-0003",
+    "runner": ".cache/p4-impl/R8/cloud-runner/gate.py",
+    "image": "trader-linux-test-cloud:r8-ca",
+    "variant": "Exact original runner base/locks and gate commands; BuildKit CA secret only for pip downloads. Laptop original gate remains authoritative."
+  },
+  "limitations": [
+    "R8 only; R9-R14 and Phase 4 exit not done.",
+    "R11 must consume fast_step_reset separately from per-venue step_resets.",
+    "Late unseen out-of-order outcomes fail closed with StateError; R11 must map it to engine fault and obtain authoritative replay.",
+    "No router operations or real-money activation."
+  ]
+}

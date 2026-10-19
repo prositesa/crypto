@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.596" timestamp="2026-10-19T00:33:34.993913+00:00" hostname="5ea07c8892b3"><testcase classname="tests.unit.risk.test_state" name="test_no_aggregate_market_loss_trip_and_no_other_venue_reset" time="0.004"><failure message="AssertionError: assert (RiskScope(ki... venue=None),) == (RiskScope(ki... 'BINANCE'&gt;),)&#10;  &#10;  At index 0 diff: RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None) != RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)&#10;  Use -v to get more diff">tests/unit/risk/test_state.py:252: in test_no_aggregate_market_loss_trip_and_no_other_venue_reset
+    assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)
+E   AssertionError: assert (RiskScope(ki... venue=None),) == (RiskScope(ki... 'BINANCE'&gt;),)
+E     
+E     At index 0 diff: RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None) != RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)
+E     Use -v to get more diff</failure></testcase></testsuite></testsuites>

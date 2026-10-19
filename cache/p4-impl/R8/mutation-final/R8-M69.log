@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_fast_guard_latch_resets_fast_working_limit ________________
+tests/unit/risk/test_kill_switch.py:562: in test_fast_guard_latch_resets_fast_working_limit
+    assert stopped.state.working.fast == D(".02")
+E   AssertionError: assert Decimal('0.10') == Decimal('0.02')
+E    +  where Decimal('0.10') = WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None).fast
+E    +    where WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.10'), daily_pending=None, drawdown_pending=None) = RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA...8bfc45538584d1a4486bdb420988d35a1ea6340183055c53463b1d73017ae834', equity_estimated=False, working_reset_pending=False).working
+E    +      where RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA...8bfc45538584d1a4486bdb420988d35a1ea6340183055c53463b1d73017ae834', equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.LIVE: 'LIVE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<...opeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), fast_step_reset=False, notices=('FAST_LOSS: BINANCE',)).state
+E    +  and   Decimal('0.02') = D('.02')
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit
+1 failed in 1.82s

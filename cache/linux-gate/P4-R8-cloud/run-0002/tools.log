@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+All checks passed!
+===== ruff-format: ruff format --check .
+657 files already formatted
+===== mypy: mypy --strict

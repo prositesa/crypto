@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_drawdown_resume_waits_for_fresh_equity_before_rebasing __________
+tests/unit/risk/test_kill_switch.py:576: in test_drawdown_resume_waits_for_fresh_equity_before_rebasing
+    assert stale.trip(TripKind.DRAWDOWN) is not None
+E   AssertionError: assert None is not None
+E    +  where None = trip(<TripKind.DRAWDOWN: 'DRAWDOWN'>)
+E    +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI...st_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=True, working_reset_pending=True).trip
+E    +    and   <TripKind.DRAWDOWN: 'DRAWDOWN'> = TripKind.DRAWDOWN
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_drawdown_resume_waits_for_fresh_equity_before_rebasing
+1 failed in 1.58s

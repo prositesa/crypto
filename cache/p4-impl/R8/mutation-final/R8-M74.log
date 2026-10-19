@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_daily_release_refuses_time_before_the_latest_guard_observation ______
+tests/unit/risk/test_kill_switch.py:591: in test_daily_release_refuses_time_before_the_latest_guard_observation
+    with pytest.raises(StateError, match="latest corrected observation"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE StateError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_daily_release_refuses_time_before_the_latest_guard_observation
+1 failed in 1.52s

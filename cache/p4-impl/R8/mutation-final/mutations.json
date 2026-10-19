@@ -1,0 +1,272 @@
+[
+  {
+    "id": "R8-M50",
+    "edit": "UTC day releases one second early",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "return now_ns // DAY_NS",
+    "new": "return (now_ns + NS_PER_S) // DAY_NS",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_day_latch_releases_at_exact_corrected_midnight"
+    ]
+  },
+  {
+    "id": "R8-M51",
+    "edit": "SYSTEM allowed to resume ENGINE_FAULT with a human receipt",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if actor is not ResumeActor.HUMAN_SAFEBOX:",
+    "new": "if False:",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+    ]
+  },
+  {
+    "id": "R8-M52",
+    "edit": "breakeven resets consecutive loss counter",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "elif outcome.r_net > 0:",
+    "new": "elif outcome.r_net >= 0:",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak"
+    ]
+  },
+  {
+    "id": "R8-M53",
+    "edit": "trip blocks a risk-reducing effect",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if effect is not IntentEffect.RISK_INCREASING:",
+    "new": "if False:",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions"
+    ]
+  },
+  {
+    "id": "R8-M54",
+    "edit": "core may clear a GUARD-source trip",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if trip.source is TripSource.GUARD:\n        raise ResumeRefusedError(\"core cannot clear a GUARD-source trip\")",
+    "new": "if False:\n        raise ResumeRefusedError(\"core cannot clear a GUARD-source trip\")",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+    ]
+  },
+  {
+    "id": "R8-M55",
+    "edit": "race codes counted as GUARD_DISAGREE",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if kind_of(code) is RefusalKind.RACE or code not in _DISAGREEMENT_CODES:",
+    "new": "if False:",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement"
+    ]
+  },
+  {
+    "id": "R8-M56",
+    "edit": "human-only resume skips the safe-box receipt",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "state = _authorize_resume(state, _human_evidence(state, trip, facts), facts)",
+    "new": "state = state",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act"
+    ]
+  },
+  {
+    "id": "R8-M57",
+    "edit": "a VENUE stop resets every venue",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "scope = scope or (RiskScope.aggregate() if kind in _HUMAN_ONLY else state.scope)",
+    "new": "scope = RiskScope.aggregate()",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset"
+    ]
+  },
+  {
+    "id": "R8-M57b",
+    "edit": "reset daily/drawdown to start regardless of current loss",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "return min(old, eligible[0] if eligible else steps[-1])",
+    "new": "return steps[0]",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_reset_floor_keeps_headroom_instead_of_resetting_to_start"
+    ]
+  },
+  {
+    "id": "R8-M58",
+    "edit": "restore skips saved-state integrity verification",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "    record.verify()\n    try:",
+    "new": "    # mutation: skipped verification\n    try:",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_tampering_and_foreign_scope_cannot_restore"
+    ]
+  },
+  {
+    "id": "R8-M59",
+    "edit": "replayed guard facts can clear newer guard latches",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if state.last_guard_seq is not None:",
+    "new": "if False:",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts"
+    ]
+  },
+  {
+    "id": "R8-M60",
+    "edit": "estimated mark establishes a new HWM",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "ledger = ledger.mark(obs.equity, closed_equity=obs.closed_equity, estimated=obs.estimated)",
+    "new": "ledger = ledger.mark(obs.equity, closed_equity=obs.closed_equity, estimated=False)",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm"
+    ]
+  },
+  {
+    "id": "R8-M61",
+    "edit": "future winning outcome accepted before it closes",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if outcome.closed_utc_ns > state.last_observed_ns:",
+    "new": "if False:",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_future_outcomes_and_state_snapshots_are_refused"
+    ]
+  },
+  {
+    "id": "R8-M62",
+    "edit": "UNRESTORED placeholder is promoted merely by checksum round trip",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "status = state.status if state.status is StateStatus.UNRESTORED else StateStatus.RESTORED",
+    "new": "status = StateStatus.RESTORED",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore"
+    ]
+  },
+  {
+    "id": "R8-M63",
+    "edit": "resume receipt accepts the wrong date",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if not trip.started_ns <= record.at_ns <= facts.now_ns:",
+    "new": "if False:",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_safe_box_act_wrong_kind_scope_date_or_replay_never_releases"
+    ]
+  },
+  {
+    "id": "R8-M64",
+    "edit": "automatic drawdown rebase resets reference capital",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "return self.model_copy(update={\"hwm_nav\": self.nav})",
+    "new": "return self.model_copy(update={\"hwm_nav\": self.nav, \"reference_capital\": self.equity})",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_rebase_never_changes_total_loss_reference_or_units"
+    ]
+  },
+  {
+    "id": "R8-M65",
+    "edit": "outage episode count ignored while current feed is clean",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "return duration or episodes >= policy.data_outage_trip_episodes",
+    "new": "return duration",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_six_outage_episodes_trip_even_when_current_feed_has_recovered"
+    ]
+  },
+  {
+    "id": "R8-M66",
+    "edit": "automatic resume computes a floor from estimated recovery equity",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "    ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger\n    if state.equity_estimated:\n",
+    "new": "    ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger\n    if False:\n",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fresh"
+    ]
+  },
+  {
+    "id": "R8-M67",
+    "edit": "cleared guard latch omits post-resume trade counter",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "            resume_remaining=policy.resume_trades,\n",
+    "new": "",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake"
+    ]
+  },
+  {
+    "id": "R8-M68",
+    "edit": "cleared guard latch omits configured resume multiplier",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "            resume_multiplier=policy.resume_multiplier,\n",
+    "new": "",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_guard_release_applies_the_configured_resume_brake"
+    ]
+  },
+  {
+    "id": "R8-M69",
+    "edit": "venue FAST_LOSS does not reset the fast working limit",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "    reset_fast = scope.kind is ScopeKind.AGGREGATE or kind is TripKind.FAST_LOSS",
+    "new": "    reset_fast = scope.kind is ScopeKind.AGGREGATE",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit"
+    ]
+  },
+  {
+    "id": "R8-M70",
+    "edit": "drawdown resume rebases using estimated equity",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "    if trip.kind is TripKind.DRAWDOWN and (state.equity_estimated or state.ledger.estimated):",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_drawdown_resume_waits_for_fresh_equity_before_rebasing"
+    ]
+  },
+  {
+    "id": "R8-M71",
+    "edit": "zero day-start NAV raises instead of staying blocked",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "        if self.start_nav.fraction == 0:\n            # An exhausted book stays blocked across midnight; 0/0 cannot release its latch.\n            return Fraction(1)",
+    "new": "        if self.start_nav.fraction == 0:\n            raise StateError(\"zero day-start NAV\")",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero"
+    ]
+  },
+  {
+    "id": "R8-M72",
+    "edit": "withdrawn profits forbid nonpositive reference capital",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "    reference_capital: ExactDecimal",
+    "new": "    reference_capital: Annotated[ExactDecimal, Field(gt=0)]",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive"
+    ]
+  },
+  {
+    "id": "R8-M73",
+    "edit": "older winning outcome may erase a newer loss",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "        if last_key is not None and key < last_key:",
+    "new": "        if False:",
+    "tests": [
+      "tests/unit/risk/test_state.py::test_late_earlier_win_cannot_erase_a_more_recent_loss"
+    ]
+  },
+  {
+    "id": "R8-M74",
+    "edit": "daily latch release accepts time before latest observation",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "    if now_ns < state.last_observed_ns:\n        raise StateError(\"daily release cannot precede the latest corrected observation\")",
+    "new": "    if False:\n        raise StateError(\"daily release cannot precede the latest corrected observation\")",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_daily_release_refuses_time_before_the_latest_guard_observation"
+    ]
+  },
+  {
+    "id": "R8-M75",
+    "edit": "fast working limit resets without its transition effect description",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "        fast_step_reset=reset_fast,",
+    "new": "        fast_step_reset=False,",
+    "tests": [
+      "tests/unit/risk/test_kill_switch.py::test_fast_guard_latch_resets_fast_working_limit"
+    ]
+  }
+]

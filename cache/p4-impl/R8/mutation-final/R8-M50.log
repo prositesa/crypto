@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_day_latch_releases_at_exact_corrected_midnight ______________
+tests/unit/risk/test_state.py:135: in test_day_latch_releases_at_exact_corrected_midnight
+    assert not released.state.day.latched
+E   AssertionError: assert not True
+E    +  where True = DayLedger(day_key=1, start_nav=Rational(numerator=1, denominator=1), latched=True).latched
+E    +    where DayLedger(day_key=1, start_nav=Rational(numerator=1, denominator=1), latched=True) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).day
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...timated=False, working_reset_pending=False), events=(), commands=(), step_resets=(), fast_step_reset=False, notices=()).state
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_day_latch_releases_at_exact_corrected_midnight
+1 failed in 1.43s

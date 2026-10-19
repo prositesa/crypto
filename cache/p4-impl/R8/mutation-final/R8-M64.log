@@ -1,0 +1,11 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_rebase_never_changes_total_loss_reference_or_units ____________
+tests/unit/risk/test_state.py:60: in test_rebase_never_changes_total_loss_reference_or_units
+    assert rebased.reference_capital == D(200)
+E   AssertionError: assert Decimal('150') == Decimal('200')
+E    +  where Decimal('150') = NavLedger(equity=Decimal('150'), reference_capital=Decimal('150'), units=Rational(numerator=200, denominator=1), nav=R...4), hwm_nav=Rational(numerator=3, denominator=4), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).reference_capital
+E    +  and   Decimal('200') = D(200)
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_rebase_never_changes_total_loss_reference_or_units
+1 failed in 1.84s

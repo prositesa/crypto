@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero _____
+tests/unit/risk/test_state.py:290: in test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero
+    midnight = evaluate_trips(exhausted, observation(now_ns=DAY_NS, equity=D(0)), POLICY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:833: in evaluate_trips
+    state = _pending_working(initial.state, fresh=not observation.estimated)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:768: in _pending_working
+    floor = reset_working(working, state.ledger, state.day)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:287: in reset_working
+    daily = _floor_step(limits.daily_loss, day.loss(ledger.nav), DAILY_STEPS)
+                                           ^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:254: in loss
+    raise StateError("zero day-start NAV")
+E   trader_domain.risk_state.StateError: zero day-start NAV
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero
+1 failed in 1.61s

@@ -1,0 +1,85 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+__ test_every_trip_blocks_increases_and_never_blocks_reductions[DATA_OUTAGE] ___
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...eKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), fast_step_reset=False, notices=('DATA_OUTAGE: BINANCE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+____ test_every_trip_blocks_increases_and_never_blocks_reductions[AI_FAULT] ____
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...copeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), fast_step_reset=False, notices=('AI_FAULT: BINANCE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+_ test_every_trip_blocks_increases_and_never_blocks_reductions[EXCHANGE_FAULT] _
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...nd.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),), fast_step_reset=False, notices=('EXCHANGE_FAULT: BINANCE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+__ test_every_trip_blocks_increases_and_never_blocks_reductions[ENGINE_FAULT] __
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...ope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),), fast_step_reset=True, notices=('ENGINE_FAULT: AGGREGATE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+___ test_every_trip_blocks_increases_and_never_blocks_reductions[USER_STOP] ____
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...kScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),), fast_step_reset=True, notices=('USER_STOP: AGGREGATE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+_ test_every_trip_blocks_increases_and_never_blocks_reductions[RECON_UNRESOLVED] _
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),), fast_step_reset=True, notices=('RECON_UNRESOLVED: AGGREGATE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+__ test_every_trip_blocks_increases_and_never_blocks_reductions[LIQUIDATION] ___
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...cope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),), fast_step_reset=True, notices=('LIQUIDATION: AGGREGATE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+_ test_every_trip_blocks_increases_and_never_blocks_reductions[WITHDRAWALS_ENABLED] _
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...d=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),), fast_step_reset=True, notices=('WITHDRAWALS_ENABLED: AGGREGATE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+_ test_every_trip_blocks_increases_and_never_blocks_reductions[KEY_OR_ACCOUNT_CHANGE] _
+tests/unit/risk/test_kill_switch.py:59: in test_every_trip_blocks_increases_and_never_blocks_reductions
+    assert not result.state.blocks(IntentEffect.RISK_REDUCING)
+E   AssertionError: assert not True
+E    +  where True = blocks(<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>)
+E    +    where blocks = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).blocks
+E    +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False) = StateTransition(state=RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue...<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),), fast_step_reset=True, notices=('KEY_OR_ACCOUNT_CHANGE: AGGREGATE',)).state
+E    +    and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[DATA_OUTAGE]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[AI_FAULT]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[EXCHANGE_FAULT]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[ENGINE_FAULT]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[USER_STOP]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[RECON_UNRESOLVED]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[LIQUIDATION]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[WITHDRAWALS_ENABLED]
+FAILED tests/unit/risk/test_kill_switch.py::test_every_trip_blocks_increases_and_never_blocks_reductions[KEY_OR_ACCOUNT_CHANGE]
+9 failed in 0.72s

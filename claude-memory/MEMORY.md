@@ -12,3 +12,13 @@ C:/Users/NSDAA/CRYPTO when the other assistant hits its usage limit. No separate
 worktree, branch or task lane for this continuation. Reuse completed checks. Codex finished
 Claude's SI0 prerequisite (saved green gate, 10/10 mutation cases killed, L-1 plan handoffs)
 and continues P4 R8; the exact latest stop belongs in the existing HANDOFF.
+
+2026-10-19 cloud continuation (Codex, linux-5ea07c8892b3): user explicitly confirms
+continuing through the existing GitHub/laptop sync using SAME shared memory, files and task,
+no new branch or memory. Always save exact progress/next steps before stopping; do not keep
+asking for permissions for authorized work. Existing laptop WIP 6a676d7 contained unfinished
+R8 beyond the old HANDOFF. Recovered it into main, kept SI0 evidence. R8 review found seven
+reproduced defects and fixes; focused suite now 72 passed, full cloud Linux gate in progress.
+Read docs/HANDOFF.md for latest exact state and results. Here /home/agent is read-only; the
+same synced memory lives at /workspace/shared/.claude/projects/-workspace-crypto/memory/
+using sync_state.Host(home=Path('/workspace/shared')); never change HOME.

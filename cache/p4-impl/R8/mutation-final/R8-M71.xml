@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.608" timestamp="2026-10-19T00:38:17.797220+00:00" hostname="5ea07c8892b3"><testcase classname="tests.unit.risk.test_state" name="test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero" time="0.004"><failure message="trader_domain.risk_state.StateError: zero day-start NAV">tests/unit/risk/test_state.py:290: in test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero
+    midnight = evaluate_trips(exhausted, observation(now_ns=DAY_NS, equity=D(0)), POLICY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:833: in evaluate_trips
+    state = _pending_working(initial.state, fresh=not observation.estimated)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:768: in _pending_working
+    floor = reset_working(working, state.ledger, state.day)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:287: in reset_working
+    daily = _floor_step(limits.daily_loss, day.loss(ledger.nav), DAILY_STEPS)
+                                           ^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:254: in loss
+    raise StateError("zero day-start NAV")
+E   trader_domain.risk_state.StateError: zero day-start NAV</failure></testcase></testsuite></testsuites>

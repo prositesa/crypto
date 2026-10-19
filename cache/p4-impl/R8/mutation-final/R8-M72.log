@@ -1,0 +1,26 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal0] __
+tests/unit/risk/test_state.py:279: in test_withdrawn_profits_may_make_reference_capital_nonpositive
+    flowed = ledger.flow(withdrawal)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:214: in flow
+    return self.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger
+E   reference_capital
+E     Input should be greater than 0 [type=greater_than, input_value=Decimal('0'), input_type=Decimal]
+E       For further information visit https://errors.pydantic.dev/2.13/v/greater_than
+__ test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal1] __
+tests/unit/risk/test_state.py:279: in test_withdrawn_profits_may_make_reference_capital_nonpositive
+    flowed = ledger.flow(withdrawal)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/risk_state.py:214: in flow
+    return self.model_validate(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for NavLedger
+E   reference_capital
+E     Input should be greater than 0 [type=greater_than, input_value=Decimal('-50'), input_type=Decimal]
+E       For further information visit https://errors.pydantic.dev/2.13/v/greater_than
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal0]
+FAILED tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive[withdrawal1]
+2 failed in 1.64s

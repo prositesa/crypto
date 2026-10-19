@@ -1,0 +1,11 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_durable_books_fail_closed_until_a_verified_restore ____________
+tests/unit/risk/test_state.py:79: in test_durable_books_fail_closed_until_a_verified_restore
+    assert restored.status is StateStatus.UNRESTORED
+E   AssertionError: assert <StateStatus.RESTORED: 'RESTORED'> is <StateStatus.UNRESTORED: 'UNRESTORED'>
+E    +  where <StateStatus.RESTORED: 'RESTORED'> = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BI..._guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).status
+E    +  and   <StateStatus.UNRESTORED: 'UNRESTORED'> = StateStatus.UNRESTORED
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_durable_books_fail_closed_until_a_verified_restore
+1 failed in 1.49s

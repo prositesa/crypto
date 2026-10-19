@@ -1,0 +1,23 @@
+{
+ "label": "P4-R8-cloud",
+ "run": "run-0001",
+ "head": "fd5d3608d17a32cc2c922bffd16216a3a890121a",
+ "image": {
+  "tag": "trader-linux-test-cloud:r8-ca",
+  "id": "sha256:7988c7fdf910360376feab5aa5a56707a10c3aad42a0e9be5f576e8dcfac9741"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {},
+ "counts": {},
+ "verdict": "INFRA",
+ "findings": [
+  "pytest-A: no result line (exit 137; /workspace/crypto/.cache/linux-gate/P4-R8-cloud/run-0001/pytest-A.log)",
+  "pytest-B: no result line (exit 137; /workspace/crypto/.cache/linux-gate/P4-R8-cloud/run-0001/pytest-B.log)",
+  "tools: no result line (exit 137; /workspace/crypto/.cache/linux-gate/P4-R8-cloud/run-0001/tools.log)"
+ ]
+}

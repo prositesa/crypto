@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_tampering_and_foreign_scope_cannot_restore ________________
+tests/unit/risk/test_state.py:112: in test_tampering_and_foreign_scope_cannot_restore
+    with pytest.raises(RecordIntegrityError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE RecordIntegrityError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_tampering_and_foreign_scope_cannot_restore
+1 failed in 0.59s

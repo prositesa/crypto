@@ -25,3 +25,8 @@ step in the SAME HANDOFF before stopping so the next assistant does not repeat d
 **Why:** he was frustrated by repeated confirmation questions while long workflows waited on him; he trusts the recommended defaults.
 
 **How to apply:** chain the work (workflow after workflow, phase after phase) and take the recommended option yourself, recording each decision in docs/spec/readme-answers.md and reporting it briefly afterwards. Local git commits at clean checkpoints are covered. Still stop only for what the safety rules require from him personally: new downloads not yet approved, anything on his router or accounts (he runs those commands), real money / GO LIVE, credentials, and prohibited actions. See [[ai-trader-desktop]].
+
+2026-10-19: user explicitly confirms cloud work is expected to reach GitHub and the laptop
+through the existing sync; continue the same project files and same shared memory. Always
+record completed/unfinished work, saved results, blockers and exact next step in the existing
+HANDOFF before every pause. He explicitly says not to ask him again for routine approvals.

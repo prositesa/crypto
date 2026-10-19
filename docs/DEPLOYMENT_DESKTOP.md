@@ -1,4 +1,19 @@
-# DEPLOYMENT_DESKTOP - Windows desktop deployment, first run, dashboard, operations
+# DEPLOYMENT_DESKTOP - Linux router deployment, first run, dashboard, operations
+
+## Current deployment target (binding; reaffirmed 2026-10-19)
+
+The product runs entirely on Linux in the user's MikroTik CCR2116 container, including
+its services, persistent runtime state and web portal. The user's devices access that
+portal through a browser; the product has no Windows runtime dependency. The laptop's
+canonical CRYPTO checkout, tests and GitHub synchronizer are development and preservation
+tools, not a second production server.
+
+Phase20 delivers Linux service deployment, updates and the same ten-step first-run
+wizard. It does not build a Windows installer, tray shell, Windows service or logon task.
+RULES-PRECEDENCE.md's amendments of M§1, M§56, M§61, M§62 and M§79 override the historical
+Windows mechanisms below wherever they conflict. The filename and DP identifiers stay
+unchanged so existing cross-references remain valid; old Windows paragraphs record the
+earlier design and do not authorize implementation.
 
 Document ID: DP. Date: 2026-10-08; revised 2026-10-09 after review findings F-21, PT-08, F18, F19, F20; the five fixes were then re-verified against GL, SC, MI, AR, both specifications and the sources DP-S1..S6 (re-read 2026-10-09), and the residual inconsistencies found are closed (DP-AL02, DP-AL08, attestation wording, DP-HC01, step labels). Phase 1 of 20 (M§84): architecture only. Amended 2026-10-09 to the user's recorded answers (`spec/readme-answers.md`, RD-Q-nn): every changed passage is labelled USER DEPARTURE 2026-10-09 with the answer row id; the list is "Amendments 2026-10-09" at the end. Inputs: `GLOSSARY.md` (GL, binding), research `runtime.md` (RT), `providers.md` (CL, CX, GM, OL, PRV, PRB), `binance.md` (BX); cross-references to `SECURITY.md` (SC), `MARKET_INTELLIGENCE.md` (MI), `AI_AGENT.md` (AG). Owned: M§1 (deployment side), M§60, M§62, M§78, M§79, M§81, M§82, A§2 (deployment side), A§22, A§43. Used: M§54, M§77 (controls, GO LIVE screen), M§63 (log view), M§80 (cards; state machine in AI_PROVIDERS.md), M§57 and A§31, A§32 (isolation levels, setup side only; mechanism and tests are SC 5 and VP-09).
 
@@ -63,7 +78,7 @@ Stack (M§60), pins of 2026-10-08, re-resolved by VP-08; PIN MOVED 2026-10-09 pe
 | Optional / excluded | Ollama, PostgreSQL profile / Redis, `keyring`, pandas, PyYAML. PySide6 REMOVED 2026-10-15 with the `ui-shell` group: the GUI toolkit follows the dashboard decision, a web portal (RULES-PRECEDENCE.md, amendment of M§61) |
 | Step 1b additions (2026-10-09; no pin existed above, so these are the versions pip resolved for CPython 3.14.6 win_amd64 and locked; the lock files hold every transitive pin) | Installer: pip 26.1.2 (wheels only, `--require-hashes`). Runtime: `alembic` 1.20.0 (core), `numpy` 2.5.3 (lab only). Dev tools: `pytest` 9.1.1, `hypothesis` 6.168.5, `coverage` 7.16.2, `pytest-cov` 7.1.0, `mypy` 2.4.0, `ruff` 0.16.10, `import-linter` 2.15, `setuptools` 84.0.0 (build backend). A bump is human-approved maintenance (SC section 11) |
 
-Release artifact: code, migrations, vendored dashboard assets (no CDN) and a hash-pinned wheels-only wheelhouse; the venv builds offline (flags REQUIRES_VERIFICATION, VP-08). Installer toolkit and code signing: Phase 20 (DP-RV01).
+Release artifact: code, migrations, vendored dashboard assets (no CDN) and a hash-pinned wheels-only wheelhouse; the venv builds offline (flags REQUIRES_VERIFICATION, VP-08). Linux service deployment and update packaging: Phase20 (DP-RV01 as amended by RULES-PRECEDENCE.md); Windows installer and Windows code-signing work are withdrawn.
 
 ## 3. First-run wizard (M§79) and provider setup states (M§80)
 

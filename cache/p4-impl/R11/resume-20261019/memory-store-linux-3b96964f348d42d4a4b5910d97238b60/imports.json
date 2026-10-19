@@ -1,0 +1,136 @@
+{
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "platform": "linux",
+  "machine": "x86_64",
+  "executable": "/opt/venv/bin/python",
+  "pycache_prefix": "/tmp/memory-store-pycache",
+  "production": {
+    "trader.risk.memory_store": {
+      "path": "/repo/src/trader/risk/memory_store.py",
+      "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd"
+    },
+    "trader.risk.reservations": {
+      "path": "/repo/src/trader/risk/reservations.py",
+      "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a"
+    },
+    "trader_domain.risk_replay": {
+      "path": "/repo/src/trader_domain/risk_replay.py",
+      "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "/repo/src/trader_domain/risk_reservations.py",
+      "sha256": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/repo/src/trader_domain/risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    }
+  },
+  "collected": [
+    "tests/unit/risk/test_memory_store.py::test_real_rejected_nondry_answer_commits_without_inventing_a_hold",
+    "tests/unit/risk/test_memory_store.py::test_actual_approved_dry_run_cannot_publish_any_component",
+    "tests/unit/risk/test_memory_store.py::test_real_protection_widening_requires_context_but_never_an_entry_spec",
+    "tests/unit/risk/test_memory_store.py::test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[False]",
+    "tests/unit/risk/test_memory_store.py::test_executable_increase_cannot_ignore_native_pending_or_conflict_hold[True]",
+    "tests/unit/risk/test_memory_store.py::test_executable_increase_refuses_nonterminating_native_projection",
+    "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[reduction]",
+    "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[rejection]",
+    "tests/unit/risk/test_memory_store.py::test_nonentry_answer_cannot_attach_even_a_valid_entry_spec[protection]",
+    "tests/unit/risk/test_memory_store.py::test_entry_payload_cannot_omit_its_reservation_spec",
+    "tests/unit/risk/test_memory_store.py::test_genuine_entry_commits_one_complete_unit_and_independent_context_anchor",
+    "tests/unit/risk/test_memory_store.py::test_original_request_retry_precedes_stale_cas_and_never_renews_result",
+    "tests/unit/risk/test_memory_store.py::test_valid_changed_content_under_same_deterministic_key_is_direct_conflict",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[extra]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[enum-string]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[nested-price-string]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra[bool-time]",
+    "tests/unit/risk/test_memory_store.py::test_public_wire_copy_rejects_strenum_json_key_normalization",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[entry_price]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[stop_price]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[direction]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[quantity]",
+    "tests/unit/risk/test_memory_store.py::test_bound_spec_mismatch_cannot_publish_even_with_valid_reconstructed_proposal[ttl]",
+    "tests/unit/risk/test_memory_store.py::test_self_consistent_genuine_context_for_wrong_local_state_is_refused",
+    "tests/unit/risk/test_memory_store.py::test_same_identity_but_wrong_margin_cannot_replace_full_factory_spec",
+    "tests/unit/risk/test_memory_store.py::test_full_base_reservations_are_bound_without_omitting_undispatched_hold",
+    "tests/unit/risk/test_memory_store.py::test_arbitrary_ledger_overwrite_is_not_a_reserve_transition",
+    "tests/unit/risk/test_memory_store.py::test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[intermediate-check]",
+    "tests/unit/risk/test_memory_store.py::test_sealed_extra_audit_records_cannot_be_smuggled_into_a_valid_batch[orphan-state]",
+    "tests/unit/risk/test_memory_store.py::test_scope_updates_have_matching_records_and_preserve_sibling_history",
+    "tests/unit/risk/test_memory_store.py::test_public_snapshots_receipts_and_submitted_graphs_do_not_alias_storage",
+    "tests/unit/risk/test_memory_store.py::test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[False]",
+    "tests/unit/risk/test_memory_store.py::test_fraction_events_and_conflict_witnesses_are_detached_without_rounding[True]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[unreduced]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[bool]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[zero]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[oversized]",
+    "tests/unit/risk/test_memory_store.py::test_original_forged_fraction_is_refused_before_any_normalizing_clone[witness]",
+    "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "tests/unit/risk/test_memory_store.py::test_ordinary_minimal_answer_cannot_belong_to_another_intent",
+    "tests/unit/risk/test_memory_store.py::test_failure_in_return_copy_before_publication_leaves_every_component_unchanged",
+    "tests/unit/risk/test_memory_store.py::test_lost_response_after_actual_publication_recovers_exactly_one_original_commit",
+    "tests/unit/risk/test_memory_store.py::test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[False]",
+    "tests/unit/risk/test_memory_store.py::test_competing_same_book_facades_recheck_root_and_exact_duplicate_under_lock[True]",
+    "tests/unit/risk/test_memory_store.py::test_shared_audit_head_cas_blocks_other_book_even_when_its_revision_is_unchanged",
+    "tests/unit/risk/test_memory_store.py::test_valid_shape_wrong_independent_context_reference_cannot_publish[context_hash]",
+    "tests/unit/risk/test_memory_store.py::test_valid_shape_wrong_independent_context_reference_cannot_publish[release_sha256]",
+    "tests/unit/risk/test_memory_store.py::test_valid_shape_wrong_independent_context_reference_cannot_publish[record_hash]",
+    "tests/unit/risk/test_memory_store.py::test_memory_status_is_honest_and_book_queries_require_the_actual_enum",
+    "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[base]",
+    "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[inverse]",
+    "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]",
+    "tests/unit/risk/test_reservation_factory.py::test_genuine_short_uses_positive_initial_margin_not_a_different_opening_cash_cost",
+    "tests/unit/risk/test_reservation_factory.py::test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size",
+    "tests/unit/risk/test_reservation_factory.py::test_original_market_uses_the_real_protective_limit_worst_entry",
+    "tests/unit/risk/test_reservation_factory.py::test_raw_declared_stop_survives_a_genuinely_tighter_attached_tick_stop",
+    "tests/unit/risk/test_reservation_factory.py::test_real_add_keeps_its_trade_and_only_the_increment_not_the_held_wallet",
+    "tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context",
+    "tests/unit/risk/test_reservation_factory.py::test_actual_captured_okx_raw_live_remains_refused_without_status_normalization",
+    "tests/unit/risk/test_reservation_factory.py::test_genuine_default_none_id_cannot_be_replaced_by_a_factory_fallback",
+    "tests/unit/risk/test_reservation_factory.py::test_non_entry_answers_never_create_a_reservation[dry]",
+    "tests/unit/risk/test_reservation_factory.py::test_non_entry_answers_never_create_a_reservation[rejected]",
+    "tests/unit/risk/test_reservation_factory.py::test_non_entry_answers_never_create_a_reservation[protection]",
+    "tests/unit/risk/test_reservation_factory.py::test_wrong_external_anchors_are_not_defaulted_or_substituted[hash]",
+    "tests/unit/risk/test_reservation_factory.py::test_wrong_external_anchors_are_not_defaulted_or_substituted[release]",
+    "tests/unit/risk/test_reservation_factory.py::test_wrong_external_anchors_are_not_defaulted_or_substituted[record]",
+    "tests/unit/risk/test_reservation_factory.py::test_changed_original_supplier_cannot_be_hidden_by_a_resealed_context",
+    "tests/unit/risk/test_reservation_factory.py::test_all_three_factory_anchor_keywords_are_individually_mandatory[expected_context_hash]",
+    "tests/unit/risk/test_reservation_factory.py::test_all_three_factory_anchor_keywords_are_individually_mandatory[expected_release_sha256]",
+    "tests/unit/risk/test_reservation_factory.py::test_all_three_factory_anchor_keywords_are_individually_mandatory[expected_record_bytes]",
+    "tests/unit/risk/test_reservation_factory.py::test_factory_rejects_mutable_context_buffers_and_never_changes_the_evidence",
+    "tests/unit/risk/test_inputs.py::test_the_spread_of_the_captured_touch_is_exact_and_the_comparison_has_no_rounding",
+    "tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps[comparison]",
+    "tests/unit/risk/test_inputs.py::test_spread_uses_explicit_context_with_hostile_exponent_and_traps[display]"
+  ],
+  "test_modules": {
+    "tests/unit/risk/test_memory_store.py": {
+      "path": "/repo/tests/unit/risk/test_memory_store.py",
+      "sha256": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d"
+    },
+    "tests/unit/risk/test_reservation_factory.py": {
+      "path": "/repo/tests/unit/risk/test_reservation_factory.py",
+      "sha256": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30"
+    },
+    "tests/unit/risk/test_inputs.py": {
+      "path": "/repo/tests/unit/risk/test_inputs.py",
+      "sha256": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48"
+    }
+  },
+  "hypothesis": {
+    "max_examples": 500,
+    "derandomize": true,
+    "database_none": true,
+    "deadline_none": true
+  },
+  "pytest_exit": 0,
+  "source_hashes_after": {
+    "src/trader/risk/memory_store.py": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "tests/unit/risk/test_memory_store.py": "93039af14792f3103dc105b4b50c5c89a0213df63271e3c522a095431e96347d",
+    "tests/unit/risk/test_reservation_factory.py": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+    "tests/unit/risk/test_inputs.py": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48"
+  }
+}

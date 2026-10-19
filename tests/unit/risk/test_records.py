@@ -97,6 +97,10 @@ def test_the_canonical_text_is_ascii_and_escapes_the_rest() -> None:
         (D("0.000"), "0"),
         (D("-12.500"), "-12.5"),
         (D("1E-8"), "0.00000001"),
+        (
+            D("100000000.12345678901234567890123456789"),
+            "100000000.12345678901234567890123456789",
+        ),
     ],
 )
 def test_a_decimal_is_written_as_its_canonical_text(number: Decimal, text: str) -> None:

@@ -76,3 +76,6 @@ def test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict() -> No
     assert verdict.inputs_hash == INPUTS_HASH
     assert verdict.gates is not None
     assert verdict.gates.open
+    rebuilt = check_record(intent, verdict, prev_hash=record.prev_hash, at_utc_ns=record.at_utc_ns)
+    assert rebuilt.record_hash == BODY_SHA256
+    assert rebuilt.to_json().encode("ascii") == raw

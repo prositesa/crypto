@@ -1,8 +1,8 @@
 {
-  "status": "PREPARATORY_PROPOSAL_ROOT_REVIEW_REQUIRED_NOT_IMPLEMENTED",
-  "revision": 3,
-  "previous_reviewed_json_sha256": "f42ba4aeb92133d5ef981bf50f09173175fece11724c4107de70ac250c80700e",
-  "scope": "Smallest value-bound governing-source publication/collection contract for later real R11 collector and engine; no source/test edits or execution",
+  "status": "ROOT_ADOPTED_FINITE_OWNER_CLOCK_DESIGN_ONLY_NOT_IMPLEMENTED",
+  "revision": 4,
+  "previous_reviewed_json_sha256": "9625d48dbfa3a4e6a74663356cabaf5b8654ce3763fe9958ecdb326c84ba826e",
+  "scope": "Same R11 source-owner design; current host U+offset/final paired reads and complete actual original association. No source ownership/ENTRY/implementation acceptance.",
   "source_pins": {
     "src/trader_domain/risk_ports.py": {
       "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
@@ -13,8 +13,8 @@
       "bytes": 27153
     },
     "src/trader_domain/clock.py": {
-      "sha256": "c0fc1e34215effaad3c28deb5d4c74ad58c84f1adb618ded2d994ce83450d200",
-      "bytes": 34123
+      "sha256": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+      "bytes": 45585
     },
     "src/trader_domain/risk_inputs.py": {
       "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
@@ -29,8 +29,8 @@
       "bytes": 50124
     },
     "src/trader_domain/risk_book.py": {
-      "sha256": "b4979e7b03bfea4e894bfbe20ba825fe7d6da439f23a66c0d70c3614bc31e05e",
-      "bytes": 61847
+      "sha256": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+      "bytes": 61871
     },
     "src/trader_domain/risk_limits.py": {
       "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
@@ -49,8 +49,8 @@
       "bytes": 29594
     },
     "src/trader/risk/memory_store.py": {
-      "sha256": "5e4913a826765000510d12e9e718f00abbec0522c25a8a17721e4f8422a31ecd",
-      "bytes": 30704
+      "sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "bytes": 41357
     },
     "src/trader/risk/reservations.py": {
       "sha256": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
@@ -82,42 +82,10 @@
     }
   },
   "current_facts": [
-    {
-      "ref": "src/trader_domain/risk_ports.py:96",
-      "fact": "CeilingSource and GuardFactsSource expose original read-only values, not atomic versioned publication or per-order coverage"
-    },
-    {
-      "ref": "src/trader_domain/risk_ports.py:122",
-      "fact": "Account/instrument/bracket/fee/candle/session/outcome/integrity readers have no shared revision, atomic snapshot or change notification contract; depth is awaited at192"
-    },
-    {
-      "ref": "src/trader_domain/market_ports.py:639",
-      "fact": "MarketView promises cheap immutable snapshots and entry-only quality gates, but no joint source generation or governing publisher hook"
-    },
-    {
-      "ref": "src/trader_domain/clock.py:60",
-      "fact": "Clock supplies readings only. OffsetEstimator.record/invalidate at457/462 change authority state without an admission generation interface"
-    },
-    {
-      "ref": "src/trader_domain/risk_inputs.py:1002",
-      "fact": "AccountState carries actual book-selected account contents, durable/reconciled/modes and as_of, but as_of is not a governing revision"
-    },
-    {
-      "ref": "src/trader_domain/risk_inputs.py:1748",
-      "fact": "RiskInputs has explicit authorizations/activations/mappings/quality/accounts/reservations; canonical_snapshot is a value normal form, not evidence of an atomic producer snapshot"
-    },
-    {
-      "ref": "src/trader_domain/risk_inputs.py:268",
-      "fact": "GuardOrigin is an explicit book/producer/virtual-account binding, not cryptographic authentication"
-    },
-    {
-      "ref": "src/trader_domain/guard_wire.py:537",
-      "fact": "GuardFacts has full values, mappings, facts_seq/as_of/consent/ceiling hash. Sequence alone cannot bind different content"
-    },
-    {
-      "ref": "src/trader/risk/memory_store.py:682",
-      "fact": "Current reserve-only repository CAS protects its own book/head/root and exact retries. It does not atomically protect external source changes"
-    }
+    "Memory repository has atomic captured-root/book/head and full captured native opening cash; no actual governing producer hooks or final temporal authority.",
+    "Clock snapshot/bracket exports selected originals and exact arithmetic. d08f/4f3c passed first Windows183 and ONLY Linux319; this does not authenticate actual reads or producers.",
+    "V2 retains full stored derived outputs, not original StageA bars/BarClock derivation lineage; additive owner-held originals/full comparison remain required.",
+    "Existing interfaces and historical v1/v2 bytes stay unchanged. Actual entry clock_usable producer rule, complete compiler, application owner and durable dispatch are not implemented."
   ],
   "chosen_minimal_design": {
     "owner": "One injected R11 admission/publication coordinator per live memory world, shared by every engine facade, venue and configured book; it is also the sole owner of the repository publication lock/root",
@@ -152,8 +120,33 @@
     },
     {
       "operation": "publish_decision(prepared_owned_decision)",
-      "outside_lock": "All existing memory validation and root/receipt construction completed; all value binding done",
-      "under_lock": "Exact original-request duplicate first; compare captured governing/root identity, book revision, shared audit head and prepared ownership. On equality sample the one explicitly trusted cheap local synchronous monotonic primitive; apply bounded integer mapping/complete prepared temporal validity checks, then install one prebuilt root. No external provider, arbitrary callback, evaluator, codec, domain graph allocation or await. Every public root capture shares this lock"
+      "outside_lock": "Actual predecessor governing/repository references, book revision/shared audit head, complete original request bytes, prepared heavy private root/maps/receipt and distinct public return copies, complete certificate, owned clock guard and previous PublicationLink reference. No caller-mintable admission token or late source reread",
+      "under_lock": [
+        {
+          "step": 1,
+          "inside_same_lock": "Resolve exact original-request duplicate/content conflict first. An existing exact commitment returns its original historical association, without a new clock read, expiry/hold renewal or new publication"
+        },
+        {
+          "step": 2,
+          "inside_same_lock": "For a novel candidate compare actual owner/predecessor governing and repository root identity, book revision, shared audit head and private preparation/value association. No external port reads or independent outer mutex"
+        },
+        {
+          "step": 3,
+          "inside_same_lock": "Use exactly the composition-root owned cheap synchronous clock-module primitive to read monotonic M0, host UTC U, monotonic M1 in that order. Capture all actual scalars; reject wrong primitive/invalid scalar/backwards M1<M0 without a swap. Do not call estimator, public project/project_bracket, injected structural plugin or host fallback"
+        },
+        {
+          "step": 4,
+          "inside_same_lock": "Run the fixed owned integer checks below against precompiled scalar rows/clauses. No graph validation, Decimal/Fraction economic work, evaluator, serializer, domain constructor traversal, arbitrary callback or await"
+        },
+        {
+          "step": 5,
+          "inside_same_lock": "After all checks, bind the ACTUAL observed scalars and original references into distinct small immutable private/public evidence leaves. Build one constant-size private PublicationLink and root/result shells referencing already prebuilt private/public payloads. Any exception happens before the swap; no mutable timestamp placeholder or post-publication corrective log"
+        },
+        {
+          "step": 6,
+          "inside_same_lock": "Install exactly one private root pointer containing the entire heavy candidate plus new evidence link head, then release lock. The complete detached outward result is already bound; a later response loss does not revoke the commitment"
+        }
+      ]
     }
   ],
   "governing_fields": [
@@ -204,31 +197,289 @@
     "volatile": "Ordinary mark/top/depth/funding/bar snapshots can update independently while collecting. Retain exact selected values, listing keys and original observation/judgment times in the context; do not increment the coarse governing generation for every price tick or pretend the exchange was frozen. Existing freshness/future/gap/price/session policies and actual dispatch recheck remain mandatory",
     "discrete_stop": "A producer's admission stop, disconnect/resume invalidation, listing exclusion or governing quality-state change must publish through the governing owner; otherwise this producer is not safe for real admitted entries",
     "time_after_await": "After every awaited read that can cross a decision boundary, a stale governing mapping discards the attempt. Pin a fresh final reading of the injected usable corrected clock after awaited collection, before pure derivation/evaluation. Preserve market/Phase3 timestamps; never restamp them to this reading",
-    "exact_time_limit": "Generation CAS alone is insufficient. Root-requested amendment permits exactly one trusted implementation's cheap sync/noIO/noawait local monotonic observation under the shared publication lock, after governing checks and before prebuilt installation. Pure bounded mapping/window comparisons also occur there. Commit linearizes at that final observation, and all public root captures/writers share the lock. No arbitrary structural Clock/plugin/provider callback or host-time fallback is allowed",
-    "root_decision_needed": "Approve exact corrected-map producer/export and complete temporal validity certificate. OffsetEstimate lacks selected anchors and current corrected_utc_ns uses hostUTC+offset with skew checks, so anchored monotonic UTC is not silently substituted. Mapping and all consumed temporal boundaries must be actually implemented/proven before real governed admission, not deferred behind TTL-only acceptance"
+    "exact_time_limit": "Final composition-owned mono/UTC/mono; use actual middle U+selected offset with exact whole-bracket selection/health and complete temporal/joint BarClock checks before same-root swap.",
+    "root_decision_needed": "Concrete actual producer hooks, complete typed frame/compiler/entry-health mapping and mandatory owner integration still require implementation; no partial profile is accepted."
   },
   "clock_amendment": {
-    "requested_by_root": true,
-    "soundness": "A final clock observation can be the successful commit linearization point when all source/repository root captures and writers use the same lock and the prebuilt install follows before unlock. A later natural-time advance may make the receipt expired by response; no renewal or dispatch authority is implied",
-    "trusted_implementation": "Explicit composition-root owned concrete primitive, cheap synchronous local monotonic read, noIO/noawait/no plugin/provider lookup/lock reentry/runtime replacement. Structural Clock conformance and a caller-provided callable are insufficient. Risk imports no host time",
-    "actual_sample": "Clock OffsetSample at296 carries offset_ns/rtt_ns/uncertainty_ns/anchor_utc_ns/anchor_mono_ns/server_time_ms. OffsetEstimate at343 lacks selected sample identity/anchors; estimate chooses usable sample by (rtt_ns,-anchor_mono_ns) at583",
-    "candidate_mapping": "For an explicitly authorized genuinely selected immutable mapping: U(m)=anchor_utc_ns+offset_ns+(m-anchor_mono_ns); age=m-anchor_mono_ns; uncertainty=original_uncertainty+floor(age*drift_bound_ppm/1000000). Negative age fails; existing sample age/alarm/uncertainty equality semantics must be preserved",
-    "no_silent_clock_fork": "Existing corrected_utc_ns at658 reads CURRENT hostUTC+selected offset; estimate checks wall/mono skew at589. Anchor+mono formula differs by that skew. Real owner must explicitly provide/validate the engine's corrected mapping and current health; do not infer an anchor from sample_age_ns, pick an arbitrary sample or call estimator internals under lock",
-    "signing_is_not_entry_health": "OffsetEstimate.usable_for_signing can be true while state=NO_TRADE/OFFSET_ALARM; entry must retain the actual existing full entry-health rules, not substitute this property",
-    "producer_gap": "Actual atomic selected-sample/mapping export and same-owner hooks for sample replacement/invalidation/resume/source switching are missing. No claim to detect an unobserved external step/event instantaneously",
-    "prepared_temporal_certificate": "Owned acceptance interval derived outside lock from every actual consumed time predicate/branch and original values/current policies; next semantic boundary ends it even if crossing loosens a constraint. Includes all freshness/future checks, authority margin, intent/verdict/reservation expiry, sessions/delivery, state/day/cooldown/history changes and mapping/sample/uncertainty validity. No evaluator/codec/provider under lock and no new threshold",
-    "exact_edges": "fresh 0<=U-asof<=age => exclusive integer-ns end asof+age+1; strict U<valid_until or authority_until-margin stays exclusive; delivery-U>minimum => U<delivery-minimum; sessions retain exact ms conversion and endpoint semantics. No approximate common TTL",
-    "failure_rules": "Primitive error/backwards value/invalid mapping/expired window before install changes no root. All return copies prebuilt. No post-commit rollback or pretending an already committed lost/late response was uncommitted",
-    "independent_publication_association": "Existing stored v2 binds its evaluation time only. A future audited late-publication claim requires actual owned mapping/certificate identity and final observation associated independently with original context/final-record references in the SAME root installation. A later log is not atomic association. No existing check-record/seal/new record kind/durable codec is changed; until retained, late-publication audit/replay is unclaimed",
-    "required_additional_controls": [
-      "Injected clock crosses exact inclusive freshness end and strict authority/verdict/delivery/session end before final read: no publication",
-      "Clock mapping producer changes after prepare: root mismatch before observation",
-      "Pause after final accepted observation before install, with competing locked reader/writer: both wait and observe a linearizable order",
-      "Mutation or request-selected arbitrary Clock implementation is rejected by composition ownership; no runtime caller-selected primitive",
-      "Primitive raises or returns backwards reading: no audit/index/state/hold partial publication",
-      "A later expired response still recovers the original receipt without TTL renewal and cannot be used as fresh dispatch permission"
+    "adopted_proposal_sha256": "393af978728ce4946bc498887c367fc2a4cfd6e5d6442fa5094010edc486b725",
+    "independent_design_review_sha256": "431200c4c475488ad0a23f883dea249edf5d6eae3f5efe4e6c3e2e1d7251f12f",
+    "preserved_rules": [
+      "One composition owner and SAME source/repository publication root and lock for every book/venue/facade; every governed writer and every public pointer capture uses it",
+      "Actual producer values are owned, completely validated and detached before publication; replace frames rather than mutate nested frozen objects",
+      "Private owner-issued predecessor/reference association and complete value binding, not caller generation/hash/facts_seq/asof authority; ABA A->B->A remains stale",
+      "Coarse governing epoch initially spans global permission effects and relevant accounts/limits/reconciliation/working/consent/activation/guard/ceiling/reference changes, with no unproved symbol/venue exclusions",
+      "All awaits, derivation/evaluator/verifier/V2/factory/cash/audit/codec work and large outward copies occur outside the publication lock; no wrap-check-then-call of current commit through a second mutex",
+      "Exact original committed retry wins before fresh source/CAS checks and returns original receipt/evidence/TTL without a second reserve; it is historical recovery, not dispatch permission",
+      "Missing required source or unsupported producer/certificate closes increases; no restamped quality/account values, synthetic fresh clock, favorable empty account or restored history",
+      "Genuine valid minimal reducing/tightening/close/cancel paths bypass long entry collection/entry certificate/entry lease. This does not fabricate durable emergency journaling or per-order guard ACK",
+      "Nondurable memory/UNRESTORED reality, conservative native H1 holds, unsupported recheck replacement/lifecycle and real dispatch/durability remain explicit",
+      "Current original decision/audit now and expiry remain unchanged. No new record kind, public V1/V2 bytes, monetary normalization, threshold, retry count or elapsed-TTL rule"
     ],
-    "implementation_gate": "This is a bounded proposed integration, not implemented acceptance. The real producer mapping and complete temporal predicate inventory/proof must be assigned and finished before admitting real entries"
+    "governing_vs_ordinary_volatile": {
+      "governing_publication": [
+        "actual full accounts, recon/connection/positive permission/position-working evidence and their owner publications",
+        "risk limits/policies/effective or pending working limits/state/H1/cash commitments",
+        "consent, authorizations, venue activation, key/permission controls and global P5 veto",
+        "guard/ceiling complete values and matching source origin",
+        "instrument/unit/filter/bracket/fee/mapping/session or discrete listing/admission-stop control publications",
+        "actual consumed outcomes/flows/lifecycle publications and clock source/selected snapshot/invalidation/resume/mapping/entry-health producer publications"
+      ],
+      "ordinary_observations": "Normal mark/top/depth/funding/bar observations retain their selected original values and original observation/judgment times. A tick need not increment the coarse governing epoch, and no simultaneous-exchange/current-price guarantee is inferred. All actual consumed freshness/future/gap/closure predicates and actual dispatch recheck remain required",
+      "control_edge": "A real producer's disconnect/resume, admission stop, global quality NO_TRADE/UNKNOWN, exclusion or permission revocation must be published through the governing owner. Calling such a control a normal price update must not bypass invalidation",
+      "missing_hooks": "Existing independent reader protocols are unchanged and provide no coupled writer mechanism. An unregistered independently mutable producer cannot be made safe by double-reading a public sequence or attaching a copied hash; real entry remains closed for that integration"
+    },
+    "preparation": {
+      "PreparedClockGuard": {
+        "owned_originals": "An exact validated/detached ClockOffsetSnapshot, actual original selected sample slot and actual original entry-clock producer association; its private ownership is not reconstructed from a public ID",
+        "scalar_rows": "At most the existing64 ordered sample rows: original UTC/mono anchors, RTT/rank/slot, offset, original uncertainty; policy Q,p,W,maxAge,resync and actual precomputed integer alarm/cap/degraded thresholds. Preserve original tuple ties and exact float-derived thresholds by calculating them outside lock with current semantics",
+        "selected_component": "Precomputed exact age component for the actual consumed selected-sample state AND ordered-reason/entry-health branch, plus any actually consumed usable-membership requirement and BarClock unit association. The collector's actual clock_usable producer rule is still missing; usable_for_signing is never a substitute",
+        "no_interpreter": "Owned concrete scalar rows and known typed clauses, not a callable/expression DSL supplied by a request. Public project_bracket is an independent preparation/test oracle; it is not invoked during final publication"
+      },
+      "CompleteOwnedTemporalCertificate": {
+        "complete_by_actual_construction": "Owner-held actual original source/derivation/prelude arguments and bound V2/record/spec/cash/prestate are required. A caller bool/list of inventory IDs cannot declare completeness",
+        "compiled_clauses": "Every actually consumed time predicate, selector membership and original truth component is compiled outside lock into finite exact integer guards; ordinary UTC clauses may intersect into [first,until). Clock/bar mixed clauses remain explicit. Original intent/verdict/spec expiry stays strict; time regression against the original evaluation is refused",
+        "unsupported": "A path requiring a changing operand, missing producer provenance, unsupported component or reevaluation rather than a proven component is rejected outside lock. No fresh ENTRY is published using a StageB-only profile",
+        "StageA_required": "Outside unchanged V2 retain exact original CoinSeries/decision bars/timeframe/actual BarClock/RiskMethod, detach all nested values, and bind full actual derive_inputs output to stored complete DerivedInputs. V2 quantized outputs alone do not establish this lineage",
+        "conditional_required": "Retain actual invocation/noninvocation and arguments/results of relevant P01-P18 operations. They are not all automatically run by StageB. A restore/expiry/funding/working transition cannot be fabricated from elapsed time",
+        "existing_bridge_choice": "Future actual BarClock X=correctedT//1000000, uncertainty_ms=(nonnegative uncertainty_ns+999999)//1000000. With selected sample fixed and U observed, u(m) is monotone; a known bar clause in X-ceil(u(m)/M) can be checked at both endpoints only after full selection is proved. This observation does not prove all StageA predicates are of that form; actual complete compilation is still absent"
+      },
+      "PreparedOwnedCommit": "Actual predecessor governing/repository references, book revision/shared audit head, complete original request bytes, prepared heavy private root/maps/receipt and distinct public return copies, complete certificate, owned clock guard and previous PublicationLink reference. No caller-mintable admission token or late source reread"
+    },
+    "final_sequence": [
+      {
+        "step": 1,
+        "inside_same_lock": "Resolve exact original-request duplicate/content conflict first. An existing exact commitment returns its original historical association, without a new clock read, expiry/hold renewal or new publication"
+      },
+      {
+        "step": 2,
+        "inside_same_lock": "For a novel candidate compare actual owner/predecessor governing and repository root identity, book revision, shared audit head and private preparation/value association. No external port reads or independent outer mutex"
+      },
+      {
+        "step": 3,
+        "inside_same_lock": "Use exactly the composition-root owned cheap synchronous clock-module primitive to read monotonic M0, host UTC U, monotonic M1 in that order. Capture all actual scalars; reject wrong primitive/invalid scalar/backwards M1<M0 without a swap. Do not call estimator, public project/project_bracket, injected structural plugin or host fallback"
+      },
+      {
+        "step": 4,
+        "inside_same_lock": "Run the fixed owned integer checks below against precompiled scalar rows/clauses. No graph validation, Decimal/Fraction economic work, evaluator, serializer, domain constructor traversal, arbitrary callback or await"
+      },
+      {
+        "step": 5,
+        "inside_same_lock": "After all checks, bind the ACTUAL observed scalars and original references into distinct small immutable private/public evidence leaves. Build one constant-size private PublicationLink and root/result shells referencing already prebuilt private/public payloads. Any exception happens before the swap; no mutable timestamp placeholder or post-publication corrective log"
+      },
+      {
+        "step": 6,
+        "inside_same_lock": "Install exactly one private root pointer containing the entire heavy candidate plus new evidence link head, then release lock. The complete detached outward result is already bound; a later response loss does not revoke the commitment"
+      }
+    ],
+    "integer_checks": {
+      "candidate_cover": "For the preselected actual sample j, a0=M0-anchorM[j], a1=M1-anchorM[j]. Require a0>=0, a1<=maxAge; (Q+p)*a0>=Q*(U-anchorU[j]-W); and (Q-p)*(a1 if p<=Q else a0)<=Q*(U-anchorU[j]+W). These exactly cover its closed age/skew bracket, not just two arbitrary point selections",
+      "better_sample_disjointness": "For every strictly better rank row derive its exact integer usable age interval with the adopted p<Q, p=Q and p>Q signed-division cases, intersect with [M0,M1]; require empty. Precomputed rank includes original tuple index. This detects an interior-only better sample even when endpoints agree",
+      "membership": "If actually consumed, require every remaining sample usable interval covers the whole bracket or is disjoint; otherwise do not falsely claim samples_usable was constant",
+      "uncertainty_health": "Compute actual u0+floor(a0*p/Q), u0+floor(a1*p/Q); require the whole actual age range in the precompiled consumed state/ordered-reason/entry-health component. Existing >=alarm/cap/resync edges and int(integer*float_fraction) thresholds are unchanged; no signing=>entry mapping",
+      "corrected_point": "T=U+original_selected.offset. Require original UTC component and strict expiry constraints at T, plus all actual mixed clauses at their proved endpoint extrema. No anchored formula, T0+elapsed monotonic substitution, shifted expiry or new safety widening",
+      "arity_bound": "At most current64 sample rows plus the actual finite precompiled clauses. This bounds operation/row count, not a hard wall-time latency: current policy integers have no invented bit-width/drift cap. Actual lock-latency budget/proof is a later owner implementation obligation"
+    },
+    "actual_evidence": {
+      "immutable_leaf": "Original record/context references and prepared certificate association, U/M0/M1, original selected slot, actual corrected T, actual uncertainty endpoints and the validated precomputed state/reasons branch. All actual values are unavailable until the final read; never pre-stamp them",
+      "private_link": "Reuse inventory PublicationLink(previous,record_hash,certificate,evidence): one constant-size append-only private node. Put its head in the SAME new root as ledger/cash/state/audit/context/receipt publication, avoiding a growing map rebuild under lock",
+      "read_and_retry": "Capture root/link head under the same short lock; traverse/validate/copy association outside lock. The receipt/record key resolves the original evidence; exact retry returns original commitment/association. Public evidence is a distinct primitive-only object, never a reference into private nodes/snapshot graphs",
+      "linearization": "The accepted successful install can linearize at the trusted middle host-UTC observation after CAS because all governed writers and public root captures are excluded until checks/binding/swap finish. A pre-swap exception is not committed. Preemption after the accepted read can make response/dispatch late; preserve original time/commitment and require separate actual dispatch recheck",
+      "limits": "No claim of instantaneous knowledge of an unobserved external clock step/source event. Governing producer changes known to the process must use the owner lock/hooks. This is nondurable application evidence, not a new RiskRecord kind, seal rewrite or durable codec",
+      "api_choice_remaining": "Later owner assignment must settle the concrete companion result/read accessor carrying original receipt plus detached publication evidence while preserving existing domain port signatures. No new optional commit escape; all real novel increases must cross the same mandatory boundary"
+    },
+    "conditional_operations": [
+      {
+        "id": "P01",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:824-827"
+        ],
+        "expr": "if not observation.clock_usable: return unchanged state"
+      },
+      {
+        "id": "P02",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:724",
+          "R:905",
+          "R:1054",
+          "R:1211",
+          "R:1272"
+        ],
+        "expr": "new corrected observation/resume/guard/refusal time must not precede state.last_observed_ns"
+      },
+      {
+        "id": "P03",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:261-264",
+          "R:830",
+          "R:904-929"
+        ],
+        "expr": "day_key(T)=T//DAY_NS; release_daily_latch only if day_key(T)>stored day; resets day/working and possibly resume brake"
+      },
+      {
+        "id": "P04",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:613-621"
+        ],
+        "expr": "unseen relevant outcome.closed_utc_ns<=updated state.last_observed_ns; chronological (closed,trade_ref) not before previous watermark"
+      },
+      {
+        "id": "P05",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:654",
+          "R:666-669"
+        ],
+        "expr": "fault report.at_ns<=observation.now_ns; retain report if report.at_ns>=T-DAY_NS"
+      },
+      {
+        "id": "P06",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:675",
+          "R:685-698",
+          "R:882"
+        ],
+        "expr": "_fault_count uses at>=T-W; invalid-intent W=HOUR_S*N, engine-fault W=policy.engine_fault_window_s*N, outage-episodes W=DAY_NS"
+      },
+      {
+        "id": "P07",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:738-741",
+          "R:703-720"
+        ],
+        "expr": "equity point retained if point.at_ns>=T-loss_velocity_window_s*N; peak/trip depends on retained points"
+      },
+      {
+        "id": "P08",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:743-748",
+          "R:882-887"
+        ],
+        "expr": "outage start set at observation time if first data_bad; duration triggers with positions_open AND T-outage_started>=data_outage_trip_s*N"
+      },
+      {
+        "id": "P09",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:841-848",
+          "R:995-1036"
+        ],
+        "expr": "SYSTEM resume requires T>=trip.started, actual clean/recon conditions and T-since>=wait*N; drawdown/loss use started, transient uses clean_since"
+      },
+      {
+        "id": "P10",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:965",
+          "R:982"
+        ],
+        "expr": "human resume evidence accepted only trip.started_ns<=record.at_ns<=facts.now_ns, correct scope/kind/unconsumed authorization"
+      },
+      {
+        "id": "P11",
+        "phase": "CONDITIONAL_RESTORE_NOT_ENTRY_AUTHORITY",
+        "refs": [
+          "R:1129",
+          "R:1148"
+        ],
+        "expr": "establish_restored requires now>=last_observed and day.day_key==floor(now/DAY_NS); restore rejects future last_observed"
+      },
+      {
+        "id": "P12",
+        "phase": "CONDITIONAL_STATE_PRELUDE",
+        "refs": [
+          "R:1231-1238",
+          "R:1272-1287"
+        ],
+        "expr": "guard disagreement retained at>=T-DAY; mirror_guard requires guard.as_of<=T and monotonic original seq/asof/content"
+      },
+      {
+        "id": "P13",
+        "phase": "CONDITIONAL_KELLY_PRELUDE",
+        "refs": [
+          "S:363-375",
+          "S:437-453",
+          "E:1853-1864"
+        ],
+        "expr": "kelly_update requires now>=last_step; larger cap can step only when now-last_step>=step_up_period_s*N plus equity-high/last-win predicates. Current StageB reads stored bucket, or starts a fallback bucket at T0; it does not call kelly_update"
+      },
+      {
+        "id": "P14",
+        "phase": "CONDITIONAL_H1_LIFECYCLE_NOT_CURRENT_RESERVE_ONLY",
+        "refs": [
+          "H:704-714",
+          "H:481-487",
+          "H:676"
+        ],
+        "expr": "expire never-dispatched item when now>=spec.original.valid_until; dispatched/UNKNOWN possible commitments remain held"
+      },
+      {
+        "id": "P15",
+        "phase": "SOURCE_PRODUCER",
+        "refs": [
+          "G:938-948",
+          "G:1091"
+        ],
+        "expr": "paper_guard_snapshot uses actual virtual_account.as_of_ns: if rest_until<=asof, reset virtual HWM/rest; exhausted drawdown may set rest_until=asof+configured cool seconds"
+      },
+      {
+        "id": "P16",
+        "phase": "CONDITIONAL_FUNDING_COUNT_PRODUCER",
+        "refs": [
+          "M:979-1001",
+          "E:1649"
+        ],
+        "expr": "funding_times_within uses actual next/interval/start/end ms: require next>=start; count0 if end<next else (end-next)//interval+1, inclusive ends"
+      },
+      {
+        "id": "P17",
+        "phase": "CONDITIONAL_FUNDING_HORIZON_PRODUCER",
+        "refs": [
+          "M:979-1001",
+          "I:1148-1156"
+        ],
+        "expr": "IF a future real producer defines start=floor(T/M) and end=start+Hms for explicit integer Hms>=0, with fixed actual next Fms and actual cadence Cms>0: require start<=F; n=0 for start+H<F, else n=floor((start+H-F)/C)+1"
+      },
+      {
+        "id": "P18",
+        "phase": "WORKING_STATE_NOT_AUTOMATIC_EXPIRY",
+        "refs": [
+          "I:917-928",
+          "I:936-958",
+          "B:64-69",
+          "B:874-902",
+          "R:759-782",
+          "R:904-929"
+        ],
+        "expr": "WorkingEntry has no expiry/TTL field; WORKING and UNKNOWN remain counted. WorkingLimits daily/drawdown pending/reset change through actual state operations/day release; they have no standalone age timer. ReservationView carries TTL but book exposure is removed only by actual ledger/lifecycle publication"
+      }
+    ],
+    "future_controls_NOT_RUN": [
+      "After preparation, actual governing writer wins before final lock; reject old candidate with no root/audit/hold/evidence node publication. Same-value ABA also rejects",
+      "Schema-valid favorable copied source with legitimate public sequence/hash but wrong owner-bound originals rejects; normal mark tick alone is not permission-generation churn",
+      "Interior-only better clock sample defeats endpoint equality; p=Q and p>Q retain exact signed bounds; no public projector/estimator/provider/codec is callable under lock",
+      "Current U+offset differs from anchored projection at allowed skew and drives exact inclusive/exclusive freshness/expiry boundaries; no implicit elapsed-TTL extension",
+      "Clock remains signing-usable but NO_TRADE; actual entry clock producer rule and full certificate must reject rather than infer permission",
+      "BarClock uncertainty ceiling or actual conditional-prelude boundary crossed inside bracket is not hidden by matching endpoint state; missing StageA association closes increases",
+      "Pause after accepted U read before install: all governed readers/writers wait, then observe the one linearizable root. A failed final check/allocation leaves no evidence node or partial publication",
+      "Actual response loss after swap then source/time change recovers original receipt/evidence before fresh CAS, without renewal or a second reserve; historical receipt does not authorize dispatch",
+      "Unavailable entry source/collector cannot block a genuine valid minimal reduction through a long entry lease; no fabricated durable emergency success"
+    ],
+    "unimplemented": [
+      "Concrete same-owner governing producer adapters/hooks and port-visible value publication; registered producer/source authenticity is not supplied by these DTOs",
+      "Composition-root trusted final paired primitive and current entry clock_usable/selected-source mapping publication",
+      "Complete actual temporal compiler, additive StageA originals/BarClock/full-derivation association and relevant P01-P18 operation association",
+      "Mandatory future owner prepare/install seam and constant-size actual evidence/root binding with race/failure proofs",
+      "Real application budget/dispatch recheck/recheck replacement/lifecycle/P5 durable storage and guard settlement remain separate"
+    ],
+    "root_bar_clock_choice": "For the future actual same-evaluation owner capture, correctedT=actualU+the proved original selected offset; X=correctedT//1000000; uncertainty_ms=(u_at_monotonic_after+999999)//1000000. Consume that conservative upper bound FROM THE START. Preserve actual originals; no retrospective rewrite or lower-end uncertainty-as-exact claim. Identical endpoint ceilings naturally produce the same upper-bound value, not a separate fallback authority.",
+    "arithmetic_limits": "64 sample rows bounds arity only; no hard latency or bit-width guarantee, no guessed upper drift/uncertainty/age cap. Actual entry health is not signing usability."
   },
   "missing_source_and_safety": {
     "entries": "Any required missing/unknown source, unsupported governing publication path, invalid corrected clock, unavailable guard/ceiling or producer value mismatch closes an increase; no synthetic zero account, empty-history restoration, active mapping, favorable consent or stamped GateReport",
@@ -237,11 +488,11 @@
     "duplicates": "An already committed exact original request still returns its original receipt before source/root CAS with no TTL renewal. That is historical result recovery, not current dispatch authority; fresh recheck/replacement remains separately unimplemented"
   },
   "root_decisions_before_code": [
-    "Adopt one coarse governing publication root and the SAME repository publication owner/lock; approve exact future internal prepare/install seam rather than callback-under-lock or an outer mutex around expensive commit",
-    "Assign actual producer publication hooks for account/recon, limits/working, consent/activation, corrected-clock authority, guard/ceiling and metadata; unsupported producers keep the real entry path closed",
-    "Approve the exact typed complete governing frame and its existing encoders; no durable codec, monetary normalization, new audit record kind or source-auth authority",
-    "Approve the constrained final trusted-clock observation and actual corrected-map producer/export plus complete temporal-window proof; set explicit engine budget behavior without assumed retry count, wall-clock fallback or notification-only expiry guarantee",
-    "Keep reserve-only H1 semantics and unsupported recheck replacement/lifecycle/P5 durability/emergency integration explicit"
+    "Design adoption settles SAME owner/root/lock and final trusted mono/UTC/mono/current U+offset; assign the concrete mandatory implementation seam only after exact claim/sync.",
+    "Implement actual registered governing producer publication/value hooks, including global permission and clock invalidations; independent mutable providers keep real increases closed.",
+    "Retain and verify StageA actual originals/full derived/method/BarClock and every actually consumed P01-P18 prelude/noninvocation, then implement COMPLETE exact temporal/joint clauses. No partial StageB certificate.",
+    "Settle concrete entry-clock producer mapping, primitive ownership and companion receipt/evidence API plus explicit engine retry/budget behavior; no request-chosen callback/default retry count.",
+    "Preserve safety bypass, original duplicate semantics, full captured cash/H1 conservatism, unsupported lifecycle/recheck/durable/P5 obligations and all old record bytes."
   ],
   "proof_plan_only": [
     {
@@ -307,13 +558,20 @@
     {
       "id": "SR13",
       "case": "Instrument all external producer/estimator/codec/arbitrary callback/evaluator methods to fail if called under publication lock; permit only the explicitly owned trusted primitive",
-      "oracle": "Only owned reference comparisons, the single trusted monotonic observation, bounded prepared mapping/window integer checks and prebuilt root install occur inside lock; preparation failure leaves root unchanged"
+      "oracle": "Only owned comparisons, trusted compound mono/UTC/mono, bounded precompiled integer checks, actual small immutable evidence/PublicationLink/root shells and ONE swap; heavy callbacks/graphs/codec/math remain outside. Exceptions before swap publish nothing."
     },
     {
       "id": "SR14",
-      "case": "Advance injected time exactly across validity boundary between final reading and publish",
-      "oracle": "Final trusted observation rejects exact expired inclusive/exclusive boundary through the complete owned validity interval; no TTL-only surrogate. Source changes before the read invalidate; preemption after accepted read blocks later captures/writers until install, so linearization order remains valid. Producer mapping/window support remains to implement, no executed PASS"
+      "case": "Exact temporal/mixed-clock boundary across final bracket; pause after accepted middle UTC while another writer/reader waits",
+      "oracle": "Full actual certificate/selection/health checks refuse crossed components without a swap. Successful operation linearizes at accepted middle U under SAME owner lock; later expiry changes dispatch eligibility, never original TTL/commitment. No executed owner proof."
     }
   ],
-  "limitations": "Preparation only. Existing protocol signatures and frozen memory_store/test files are unchanged. No tests, runtime bench, installation, Git/sync/router/doc/memory actions or source authentication/Phase4 completion claimed. Historical application-design/API prose describes its earlier read; current actual source facts above supersede claims that already implemented H1/guard ports/v2/factory are absent."
+  "limitations": "Design-only. Actual producer coupling, full compiler/StageA/prelude/entry clock proof and mandatory owner integration remain unimplemented; no source authentication, fullR11gate/mutations/durability/lifecycle/dispatch/router acceptance.",
+  "source_pin_note": "Current exact bytes; historical line/range findings remain in byte-preserved v3. Updated kernels have their separate accepted focused evidence, not new full-source claims here.",
+  "root_adoption": {
+    "utc": "2026-10-19T22:05:31.527113+00:00",
+    "same_task": true,
+    "original_v3_preserved": true,
+    "source_or_test_edits": 0
+  }
 }

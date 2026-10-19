@@ -1,0 +1,102 @@
+{
+  "status": "CLOSED_FINITE_DESIGN_ONLY_NO_REMAINING_BLOCKER",
+  "reviewer": "same-claim /root/recorder_review",
+  "scope": "Complete original 6ce proposal and revised 95bb proposal read; focused actual source read and all ten proposed source hashes independently checked. Cache-only review, no product/model/test calls, source edits, tests, benchmarks, Git, sync, router or memory actions.",
+  "reviewed_proposal": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\stage-a-originals-api.json",
+    "sha256": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e"
+  },
+  "earlier_proposal": {
+    "path": "stage-a-originals-history/proposal-6ce4f2cf/stage-a-originals-api.json",
+    "sha256": "6ce4f2cfe899bd31ab072dcb16d5012c6772d3eb01a93fb8d7c934f30db4f75b",
+    "status": "Historical proposal; root/author resolved explicit source-association gaps in revised proposal, not a runtime failure."
+  },
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103"
+  },
+  "concrete_resolutions": [
+    {
+      "issue": "Uniform wrong-symbol decision bars are not rejected by wilder_atr identity alone.",
+      "references": [
+        "risk_evaluate.py:400-434",
+        "risk_stats.py:388-408",
+        "risk_stats.py:673-691"
+      ],
+      "resolution": "Every supplied decision mapping row, including unused rows, checks Candle.symbol against its InstrumentKey.symbol and Candle.timeframe against the actual supplied decision timeframe. No sort, repair, omitted entry or silent default."
+    },
+    {
+      "issue": "Equal DerivedInputs cannot alone bind supplied timeframe or exact within-bar clock input.",
+      "references": [
+        "risk_intent.py:702",
+        "risk_evaluate.py:400-434",
+        "risk_stats.py:309-318"
+      ],
+      "resolution": "Supplied timeframe equals the existing parsed context intent timeframe; None/unsupported timeframe refuses. Supplied exchange_now_ms equals validated context inputs.now_utc_ns // 1000000. Actual uncertainty is retained; no implied clock authentication."
+    },
+    {
+      "issue": "DerivedInputs.derived_hash omits stored fields.",
+      "references": [
+        "risk_evaluate.py:195-225",
+        "risk_replay.py:271-425"
+      ],
+      "resolution": "Full typed actual derivation comparison includes volatility coin/floored/readings, ATR bars, scenario data, matrix data, stress data and full method. Hash-only or expected-answer-only comparison is insufficient."
+    },
+    {
+      "issue": "Input reconstruction can hide malformed original types, extras, missing fields or substituted method float.",
+      "references": [
+        "risk_limits.py:195-196",
+        "risk_limits.py:682-689",
+        "risk_limits.py:698-780",
+        "risk_inputs.py:1251-1285",
+        "candles.py:186-228",
+        "risk_stats.py:331-365"
+      ],
+      "resolution": "Strict raw graph/declared-field checks precede constructors/serializers and detachment. Preserve validated native EWMA float and require its existing derived-factor check, rather than recomputing it over a forged original. Do not require all model_fields_set entries: original declared __dict__ completeness is the relevant shape boundary."
+    },
+    {
+      "issue": "Canonical Decimal encoding and mapping semantics must not invent financial differences.",
+      "references": [
+        "risk_replay.py:78-97",
+        "risk_evaluate.py:400-434",
+        "risk_records.py"
+      ],
+      "resolution": "After exact typed validation compare Decimal numeric values, not exponent/as_tuple text; retain actual mapping iteration order as data without treating it as an input to keyed lookup. Missing versus empty and unused entries remain retained; each bar tuple order remains unchanged."
+    },
+    {
+      "issue": "A bare frozen DTO or valid arithmetic association is not producer/clock authority.",
+      "references": [
+        "risk_replay.py:645-650",
+        "risk_replay.py:780-803",
+        "clock.py:452",
+        "clock.py:583"
+      ],
+      "resolution": "Direct DTO construction remains untrusted. Future owner must use the strict producer/association boundary and actual governing generation. No optional validity flag or standalone self-hash authorizes ENTRY."
+    }
+  ],
+  "clock_bridge": {
+    "first_api_scope": "No bracket argument. Supplied original BarClock is checked for structural/context association only. The source/time observation did not thereby occur.",
+    "root_selected_future_rule": "Actual owner consumes floor((U+offset)/NS_PER_MS) and ceil(upper_uncertainty_ns/NS_PER_MS) from the start, under the actual captured bracket with required fixed selection and entry-health/reasons proof. Signing usability alone is insufficient.",
+    "no_fallback": "No lower-end uncertainty relabel, constant-ceiling alternative authority, later BarClock rewrite or context-now replacement. Unsupported original capture must be recollected/rederived.",
+    "remaining": "Actual trusted reads/producer association, final same-owner temporal compiler, all mixed-clock/Stage A predicates and atomic publication remain unimplemented by this proposal."
+  },
+  "implementation_watchpoints": [
+    "Fresh source graph, returned source graph and context-restored expected graph must be detached; reflected mutation of any caller Pydantic/frozen nested object cannot change another checked graph.",
+    "Use actual public derive_inputs exactly once outside publication lock, with all originals and full supplied method. Do not import private replay model classes, duplicate codecs or compute substituted statistics.",
+    "Structurally valid negative-quality originals remain unchanged and follow real kernel behavior. Some kernels return typed negative quality while others raise StatsError; do not add a blanket quality gate or fake economic reason.",
+    "Genuine positive tests need actual derive_inputs then actual evaluate/independent verification/V2, not a manually assembled positive DerivedInputs. Hash-omitted-field negatives must reach full comparison after genuine baseline anchors, not fail earlier for unrelated setup.",
+    "Association result equality cannot authenticate unconsumed Candle metadata or reference-instrument source selection; the actual producer/source owner still has to retain and bind those originals.",
+    "No new v1/v2 payload, serializer, stored statistics kernel, economic threshold, source schema or clock algorithm is authorized by this design review."
+  ],
+  "remaining_blockers_to_this_finite_design": [],
+  "runtime_acceptance": "NOT_RUN_NOT_CREDITED",
+  "r11_or_source_certificate_acceptance": false
+}

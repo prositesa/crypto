@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.737" timestamp="2026-10-19T17:56:17.612000+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[accounts]" time="0.050"><failure message="AssertionError: (&lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt;,)">permutation = 'accounts'
+
+    @pytest.mark.parametrize(
+        "permutation",
+        [
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+            "pools",
+            "positions",
+            "cluster_members",
+            "clusters",
+            "combined",
+        ],
+    )
+    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(
+        permutation: str,
+    ) -&gt; None:
+&gt;       case = _multi_account_case()
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_r10_gate_contracts.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_r10_gate_contracts.py:326: in _multi_account_case
+    prior = approved_case((earlier, prior_inputs, limits, state, derived, prior_policy))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...59858ca227447a10f233dcb071811f33', canary_source=&lt;CanarySource.UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None)))
+
+    def approved_case(case: FamilyCase) -&gt; GateAnswer:
+        """Prove every gate and the full verifier-backed positive control are open."""
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+        assert report.open, report.codes
+        assert report.codes == ()
+        answer = evaluate(*case)
+&gt;       assert answer.verdict.decision in {
+            VerdictDecision.APPROVED,
+            VerdictDecision.APPROVED_CLIPPED,
+        }, answer.verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'&gt;,)
+
+tests\unit\risk\gate_support.py:54: AssertionError</failure></testcase></testsuite></testsuites>

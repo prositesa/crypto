@@ -106,11 +106,34 @@ def build(snapshot: Path) -> dict:
         "if impact > 0:", "if False:", requirement="M01")
     add("R9-M01-collateral", "Drop the separate A9 collateral allowance", ENGINE,
         "if not self.management and collateral * delta > 0:", "if False:", requirement="M01/A9")
+    for label, old, new in (
+        ("hard-risk", "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade)",
+         "per_trade_cap=state.working.risk_per_trade"),
+        ("working-risk", "per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade)",
+         "per_trade_cap=limits.max_risk_per_trade_fraction"),
+        ("kelly", "kelly_cap=kelly", "kelly_cap=_ONE"),
+        ("reentry-risk", "reentry_cap=None if reentry is None else reentry.risk_fraction", "reentry_cap=None"),
+    ):
+        add(f"R9-M01-{label}", f"Drop the {label} sizing budget", ENGINE,
+            old, new, requirement="M01", scope="_risk_fraction")
+    add("R9-M01-reentry-quantity", "Drop the previous-loss quantity ceiling", ENGINE,
+        "if self.reentry is not None and self.reentry.quantity < quantity:", "if False:", requirement="M01")
+    for label, term in (("daily", "case.daily_usd"), ("drawdown", "case.drawdown_usd"),
+                        ("total", "case.total_usd"), ("fast-venue", "case.fast_venue_usd"),
+                        ("fast-total", "case.fast_total_usd")):
+        add(f"R9-M01-guard-{label}", f"Drop the {label} guard monetary headroom", FENCES,
+            f"Fraction({term})", "Fraction(10**80)", FENCE_TESTS, requirement="M01/A8", scope="fence_headroom")
+    add("R9-M01-guard-count", "Drop the global guard open-position ceiling", FENCES,
+        "and count <= remaining", "and True", FENCE_TESTS, requirement="M01/A8", scope="fence_headroom")
+    add("R9-M01-canary-count", "Drop the canary open-position ceiling", FENCES,
+        "and (not case.canary_active or count <= canary)", "and True", FENCE_TESTS,
+        requirement="M01/A8", scope="fence_headroom")
 
     # Every applicable inequality below gets its own concrete comparison mutant. Whole-function
     # anchors avoid accidentally changing an identical expression in a different decision step.
     boundary_scopes = {
-        ENGINE: {"_state_codes", "_geometry_codes", "_caps", "_liquidity_quantity", "_liquidation",
+        ENGINE: {"_state_codes", "_geometry_codes", "_instrument_context", "_guard_inputs",
+                 "_add_risk_quantity", "_cost_context", "_caps", "_liquidity_quantity", "_liquidation",
                  "_fences", "_fence_leverage", "search", "_check_minimum", "_management_size",
                  "check_setting_change"},
         FENCES: {"fence_risk", "fence_headroom", "fence_leverage", "fence_gap"},
@@ -128,8 +151,6 @@ def build(snapshot: Path) -> dict:
                 if not isinstance(compare, ast.Compare):
                     continue
                 expression = ast.get_source_segment(source, compare) or ""
-                if not re.search(r"quantity|notional|limit|budget|risk|count|leverage|margin|stop|headroom|distance|cap|collateral|minimum|tier_size", expression):
-                    continue
                 tokens = [token for token in tokenize.generate_tokens(io.StringIO(expression).readline)
                           if token.type == tokenize.OP and token.string in {"<", "<=", ">", ">="}]
                 if len(tokens) != sum(type(op) in op_names for op in compare.ops):
@@ -227,7 +248,14 @@ def build(snapshot: Path) -> dict:
     add("R9-A9-zero-sign", "Apply the collateral cap when measured collateral delta is zero", ENGINE,
         "collateral * delta > 0", "collateral * delta >= 0", scope="_caps")
     add("R9-A9-hedge-delta", "Lose the held inverse hedge delta when removing COLLATERAL rows", ENGINE,
-        "row = replace(row, delta=_exact(delta * value))", "row = row", scope="_book_context")
+        "row = replace(row, delta=_away(delta * value))", "row = row", scope="_book_context")
+    add("R9-ADD-whole-risk", "Budget only new quantity instead of the weighted whole ADD trade", ENGINE,
+        "self.risk_quantity = self._add_risk_quantity()", "self.risk_quantity = self.risk_quantity")
+    add("R9-G9-positive-X-credit", "Subtract a signed positive X from the post-change loss", ENGINE,
+        "old_loss = max(Fraction(0), -Fraction(old.x_pos_usd))", "old_loss = Fraction(old.x_pos_usd)")
+    add("R9-Q24-reserve-in-G6", "Charge coin-wallet K in G6 and fast as if it were own trade loss", ENGINE,
+        "return _up(risk), _up(gap), frozenset(keys)",
+        "return _up(risk + Fraction(self.reserved_collateral)), _up(gap), frozenset(keys)")
     add("R9-management-raw-stop", "Replace the raw management declaration with the rounded attachment", ENGINE,
         "self.stop = stop_toward_entry(self.raw_stop, side=self.side, tick=spec.tick)",
         "self.stop = stop_toward_entry(self.raw_stop, side=self.side, tick=spec.tick)\n        if self.management:\n            self.raw_stop = self.stop", scope="_instrument_context")

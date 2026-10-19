@@ -32,6 +32,15 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- CURRENT RUN 2026-10-19: checkpoint0e51dc8c (reviewed lint/enum fixes plus126 new cases)
+  is confirmed on GitHub main. Original push raced the background synchronizer and
+  returned a ref-lock rejection because that SAME commit was already remote; ls-remote
+  verified0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a. Full Docker P4-R9/run-0002 is now
+  RUNNING, shell2051, tools/pytest-A/pytest-B. Source/tests FROZEN again. New mutation
+  snapshot/updated selectors and survivor/equivalence matrix are being prepared in cache.
+  Wait for this existing gate, do not duplicate it. Read latest verification.json for
+  mutation run selection and receipts; do not mark R9 complete from focused passes.
+
 - LATEST VERIFIED 09:48 UTC, same session/claim: frozen checkpoint c997e462 completed
   BOTH existing runs. Docker P4-R9/run-0001 is RED: each leg21509 passed/6 failed/
   3 collection errors/115 skipped; the extra failure is venue_static VEN-1 in four

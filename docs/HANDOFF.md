@@ -23,6 +23,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Laptop comparison ZIP 20261019-082613 VERIFIED: 30 selected files present, 0 missing,
+  all 30 SHA256 values match supplied inventory. Normalize CRLF for Git comparison.
+  All 8 CRYPTO files match origin/sync-wip/win-naji/main 6a676d79; no newly divergent
+  laptop work in this subset. risk_records.py and state_support.py already equal main;
+  main has later changes to 3 handoff/decision files plus risk_state.py and its 2 tests
+  (the reviewed R8 fixes). All 18 lane files match WIP 7e9df54b; 12 are absent from main,
+  6 existing paths need a three-way merge rather than replacement. MV2 remains partial,
+  not reviewed/complete; keep its work preserved in the existing WIP until reconciled.
+  All 4 uploaded existing memory notes match remote sync-state at audit time. The cloud
+  MEMORY.md has newer pause/audit notes awaiting state sync; preserve both, no new memory.
+  The source has NOT been merged or overwritten from this ZIP. Partial R9 edits remain
+  intact and paused. This is a SELECTED FILE comparison, not a full laptop reconciliation.
+  Next inventory required: ignored .cache/_wf/.claude of the 3 linked worktrees, contents
+  of review/Projects, review/.cache and review/resolve_test, plus any extra memory notes.
+  Do not delete worktrees or declare laptop fully current until these are inspected.
+  Audit details and hashes: .git/reconciliation/upload-082613-results.json (local).
+
+
 - Laptop folder-report audit (2026-10-19): CRYPTO is main at f5e474cf with the 5 local
   R8 paths dirty/untracked; origin/main in laptop report is 511c9a78. Report says behind
   117 COMMITS, not 117 unfinished tasks. sync-state machine report explicitly says

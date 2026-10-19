@@ -1069,9 +1069,9 @@ class _GateRun:
                 guard.live_on and facts.venue_switch.state.value == "STARTED",
                 RiskCode.GUARD_BLOCKED,
             )
-            self.withdrawal(guard)
+            self.permission_states(guard)
 
-    def withdrawal(self, guard: GuardFacts) -> None:
+    def permission_states(self, guard: GuardFacts) -> None:
         own = guard.venues[self.venue]
         self.require(own.withdrawal_permission.value == "OFF", RiskCode.GUARD_BLOCKED)
         on_venues = {

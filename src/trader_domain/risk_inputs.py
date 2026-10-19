@@ -1768,9 +1768,9 @@ class RiskInputs(_Input):
     reservations: tuple[ReservationView, ...]
     outcomes: tuple[TradeOutcome, ...]
     live_authorization: LiveAuthorization | None
-    # Compatibility with pre-R10 snapshots: empty projections mean UNKNOWN, never ACTIVE/MATCHED.
-    venue_activations: tuple[VenueActivationFacts, ...] = ()
-    coin_mappings: tuple[CoinMappingFacts, ...] = ()
+    # Every input is explicit: an empty projection means UNKNOWN, never ACTIVE/MATCHED.
+    venue_activations: tuple[VenueActivationFacts, ...]
+    coin_mappings: tuple[CoinMappingFacts, ...]
 
     @field_serializer(
         "accounts",

@@ -1,7 +1,7 @@
 {
   "schema": "r11-memory-store-independent-review-v1",
   "owner": "/root/venues_review",
-  "status": "INITIAL_SOURCE_READ_AWAITING_REPAIRED_CANDIDATE_AND_TESTS",
+  "status": "REPAIRED_SOURCE_AND_INITIAL_TESTS_READ_AWAITING_FINAL_FACTORY_BINDING_AND_RUNS",
   "r11_accepted": false,
   "source_review_closed": false,
   "source_edits": 0,
@@ -182,31 +182,37 @@
     "initial_source_reviewed": "2de00a131a8afd224dfb0b3263085bca299c4bccd2e38b8a05c7fcac96c3eeb8",
     "initial_source_lines": 664,
     "test": null,
-    "final_source": null
+    "final_source": null,
+    "repaired_source_reviewed": "cf97129785cf9b8ece73eabb2e6e3bfaa107a6f183e11b93962cb0eafa4fe30a",
+    "initial_test_reviewed": "387aa2f01b426bad1bd3c285eac2c3ac9f1ee47b57c365c58218f52e1a744f99"
   },
-  "blocking_findings": [
+  "blocking_findings": [],
+  "closed_findings": [
     {
       "id": "MS01_ORDINARY_ANSWER_IDENTITY",
-      "status": "SENT_AUTHOR_AND_ROOT_AWAITING_REPAIR",
+      "status": "CLOSED_BY_SOURCE_READ_PENDING_EXECUTED_CONTROL",
       "initial_source_lines": "380-397",
       "finding": "A sealed final check naming validated request A can contain a fully valid minimal/no-context answer for B because final verdict is compared only to answer, never answer verdict identity to request.",
       "required": "Bind existing verdict intent_id/book/venue to owned validated request. Do not invent action-only effect inference for ambiguous MOVE_PROTECTION; use established semantics only. Add a direct valid foreign-answer ordinary-path control.",
-      "execution": "SOURCE_READ_ONLY_NO_REPRO_RUN"
+      "execution": "SOURCE_READ_ONLY_NO_REPRO_RUN",
+      "repair": "Repaired `_audit` reconstructs the complete final record through existing check_record with owned validated request/stamp and original citations. Existing helper enforces verdict intent_id/book/venue and actual management-action rules; complete exact record bytes are compared.",
+      "test": "test_ordinary_minimal_answer_cannot_belong_to_another_intent uses valid separate reducing answers and a resealed mixed final record; no reviewer run."
     }
   ],
-  "closed_findings": [],
   "actual_verification": {
     "reviewer_runs": 0,
     "author_tests_received": false,
-    "source_read": "Initial complete source and relevant GateAnswer/audit/spec/domain models only",
-    "helper": "Complete read of root helper 9beab8dd; no run; root owns actual JUnit node-set reconciliation"
+    "source_read": "Initial2de complete; repairedcf971 changes plus all initial387aa tests completely read; no source blocker found beyond pending factory integration.",
+    "helper": "Complete read of root helper 9beab8dd; no run; root owns actual JUnit node-set reconciliation",
+    "helper_updated": "926d1d7eb429db2f3a8562fb5c941917b92079df18d81624a708bad8f20d9f65 exact delta from preserved9be inspected; only4prod+2tests/6pins/904inventory/scope metadata changed, Docker/cleanup/failure logic unchanged."
   },
   "limitations": [
-    "Initial complete 664-line candidate read; author is repairing identified issues and writing tests. No clearance on evolving source bytes.",
+    "Repaired source and initial tests reviewed; author owns final factory integration/controls/statics/runs. No final closure yet.",
     "No financial-cap/source-auth/durable-storage/settlement/recheck/lifecycle/phase-acceptance claim",
-    "Safety-reduction application failure channel is not implemented by memory store merely because ordinary commit supports a minimal record"
+    "Safety-reduction application failure channel is not implemented by memory store merely because ordinary commit supports a minimal record",
+    "Local prestate equality and atomic typed state-update storage do not establish governing state-transition authorization or source-value authenticity; actual application still owns these boundaries."
   ],
-  "markdown_sha256": "25d8f4e52b61bd952665c095519e9d90bdfeb968a7041e353ea8f828ae8a5ddb",
+  "markdown_sha256": "93fc908fff9f05a036f7361e225a1f938793d13a1bacc05e8b78341a3ef97d79",
   "known_root_findings": [
     {
       "id": "ROOT01_CANONICAL_MODEL",
@@ -215,24 +221,35 @@
     },
     {
       "id": "ROOT02_AUDIT_PREFIX",
-      "finding": "Reject intermediate checks/orphan state records and bind batch book/scope/update bijection."
+      "finding": "Reject intermediate checks/orphan state records and bind batch book/scope/update bijection.",
+      "status": "REPAIRED_SOURCE_READ_PENDING_AUTHOR_VERIFICATION"
     },
     {
       "id": "ROOT03_SPEC_PRICES",
-      "finding": "Bind existing entry price and provenance declared stop; margin-factory production remains separate."
+      "finding": "Bind existing entry price and provenance declared stop; margin-factory production remains separate.",
+      "status": "REPAIRED_SOURCE_READ_PENDING_AUTHOR_VERIFICATION"
     },
     {
       "id": "ROOT04_OWNED_COORDS",
-      "finding": "Use copied request/stamp throughout preparation; never reread raw unit request/head after validation."
+      "finding": "Use copied request/stamp throughout preparation; never reread raw unit request/head after validation.",
+      "status": "REPAIRED_SOURCE_READ_PENDING_AUTHOR_VERIFICATION"
     },
     {
       "id": "ROOT05_READ_BOOK",
-      "finding": "Strict RiskBook validation before StrEnum-key dictionary read."
+      "finding": "Strict RiskBook validation before StrEnum-key dictionary read.",
+      "status": "REPAIRED_SOURCE_READ_PENDING_AUTHOR_VERIFICATION"
     },
     {
       "id": "ROOT06_SIDE_NAMESPACE",
-      "finding": "Map ReservationView PositionDirection LONG/SHORT explicitly to ApprovedOrderIntent order Side BUY/SELL; identity comparison across enum classes rejects genuine entries."
+      "finding": "Map ReservationView PositionDirection LONG/SHORT explicitly to ApprovedOrderIntent order Side BUY/SELL; identity comparison across enum classes rejects genuine entries.",
+      "status": "REPAIRED_SOURCE_READ_PENDING_AUTHOR_VERIFICATION"
     }
   ],
-  "provenance_correction": "Reviewed frozen 2de00 already contains plain_object wrapping at lines500-501. Root prior unfrozen read is separate; other enumerated initial-source issues remain applicable."
+  "provenance_correction": "Reviewed frozen 2de00 already contains plain_object wrapping at lines500-501. Root prior unfrozen read is separate; other enumerated initial-source issues remain applicable.",
+  "pending_final_review": [
+    "Actual anchored factory full-spec equality including margin before publication; no ID-only economics claim.",
+    "Final source/test pins after author formatting/static checks.",
+    "Meaningful executable pending/conflict/projection and protection/spec-none branch controls; no reviewer runs.",
+    "Author Windows and root Linux actual receipts; no phase acceptance inference."
+  ]
 }

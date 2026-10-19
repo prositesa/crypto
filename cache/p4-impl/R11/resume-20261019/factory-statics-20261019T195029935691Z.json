@@ -1,0 +1,58 @@
+{
+  "time": "20261019T195029935691Z",
+  "pins": {
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/risk/test_reservation_factory.py": "be19c1aa8d897745bde56df3112369f1e34a49fe3213b0e66722cf6833c2f5fa"
+  },
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "runs": [
+    {
+      "label": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/reservations.py",
+        "tests/unit/risk/test_reservation_factory.py"
+      ],
+      "exit_code": 1,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\factory-statics-20261019T195029935691Z-ruff.log",
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\risk\\test_reservation_factory.py:3:1\n   |\n 1 |   \"\"\"Genuine entry evidence, native quantity/margin oracles and no invented cash hold.\"\"\"\n 2 |\n 3 | / import hashlib\n 4 | | import json\n 5 | | from dataclasses import replace\n 6 | | from decimal import Context, Decimal, localcontext\n 7 | | from fractions import Fraction\n 8 | | from typing import Any, Final\n 9 | |\n10 | | import pytest\n11 | |\n12 | | from tests.unit.risk.engine_support import management_case, mapped_inputs\n13 | | from tests.unit.risk.family_support import FamilyCase, family_case, family_spec, flat_table\n14 | | from tests.unit.risk.input_support import (\n15 | |     make_account,\n16 | |     make_fees,\n17 | |     make_liquidity,\n18 | |     make_mark,\n19 | |     make_market,\n20 | |     make_okx_spec,\n21 | |     make_pool,\n22 | |     make_position,\n23 | |     make_venue_operating,\n24 | | )\n25 | | from tests.unit.risk.support import TRADE_ID\n26 | | from trader.risk.reservations import reservation_spec_from_context\n27 | | from trader_domain.canonical_json import canonical_bytes, canonical_sha256\n28 | | from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit\n29 | | from trader_domain.exchange_models import PositionDirection\n30 | | from trader_domain.guard_wire import GlobalSteps, VenueSteps, decode, GuardFacts, encode\n31 | | from trader_domain.risk_book import RiskScope\n32 | | from trader_domain.risk_ceilings import (\n33 | |     PaperAccount,\n34 | |     PaperPool,\n35 | |     PaperSteps,\n36 | |     PaperVenueAccount,\n37 | |     paper_guard_snapshot,\n38 | | )\n39 | | from trader_domain.risk_evaluate import evaluate\n40 | | from trader_domain.risk_inputs import BracketBasis, CanarySource, GuardLeverageBound\n41 | | from trader_domain.risk_intent import RiskBook, TradeIntent\n42 | | from trader_domain.risk_money import MONEY_QUANTUM, cost_to_open\n43 | | from trader_domain.risk_ports import GateAnswer\n44 | | from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, content_hash\n45 | | from trader_domain.risk_replay import DecisionContextV2\n46 | | from trader_domain.risk_reservations import ReservationInputError, ReservationSpec\n47 | | from trader_domain.risk_state import RiskState\n48 | | from trader_domain.risk_verdict import VerdictDecision\n49 | | from trader_domain.risk_verify import verify_approval\n50 | | from trader_domain.venue_liquidation import VenueMarginTerms\n51 | | from trader_domain.venues import venue_of, VenueId\n   | |__________________________________________________^\n52 |\n53 |   D = Decimal\n   |\nhelp: Organize imports\n   |\n29 | from trader_domain.exchange_models import PositionDirection\n   - from trader_domain.guard_wire import GlobalSteps, VenueSteps, decode, GuardFacts, encode\n30 + from trader_domain.guard_wire import GlobalSteps, GuardFacts, VenueSteps, decode, encode\n31 | from trader_domain.risk_book import RiskScope\n--------------------------------------------------------------------------------\n50 | from trader_domain.venue_liquidation import VenueMarginTerms\n   - from trader_domain.venues import venue_of, VenueId\n51 + from trader_domain.venues import VenueId, venue_of\n52 |\n   |\n\nunused-import: [*] `trader_domain.contract_family.ContractVenue` imported but unused\n  --> tests\\unit\\risk\\test_reservation_factory.py:28:59\n   |\n26 | from trader.risk.reservations import reservation_spec_from_context\n27 | from trader_domain.canonical_json import canonical_bytes, canonical_sha256\n28 | from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit\n   |                                                           ^^^^^^^^^^^^^\n29 | from trader_domain.exchange_models import PositionDirection\n30 | from trader_domain.guard_wire import GlobalSteps, VenueSteps, decode, GuardFacts, encode\n   |\nhelp: Remove unused import: `trader_domain.contract_family.ContractVenue`\n   |\n27 | from trader_domain.canonical_json import canonical_bytes, canonical_sha256\n   - from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit\n28 + from trader_domain.contract_family import ContractFamily, QuantityUnit\n29 | from trader_domain.exchange_models import PositionDirection\n   |\n\nfunction-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable\n  --> tests\\unit\\risk\\test_reservation_factory.py:63:25\n   |\n61 |     unit: str = \"base\",\n62 |     direction: PositionDirection = PositionDirection.LONG,\n63 |     notional: Decimal = D(100),\n   |                         ^^^^^^\n64 | ) -> FamilyCase:\n65 |     if unit == \"linear-contract\":\n   |\n\nFound 3 errors.\n[*] 2 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/reservations.py",
+        "tests/unit/risk/test_reservation_factory.py"
+      ],
+      "exit_code": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\factory-statics-20261019T195029935691Z-format.log",
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/reservations.py"
+      ],
+      "exit_code": 0,
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\factory-statics-20261019T195029935691Z-mypy.log",
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ]
+}

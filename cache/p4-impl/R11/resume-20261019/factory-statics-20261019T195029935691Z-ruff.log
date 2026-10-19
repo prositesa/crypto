@@ -1,0 +1,102 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\risk\test_reservation_factory.py:3:1
+   |
+ 1 |   """Genuine entry evidence, native quantity/margin oracles and no invented cash hold."""
+ 2 |
+ 3 | / import hashlib
+ 4 | | import json
+ 5 | | from dataclasses import replace
+ 6 | | from decimal import Context, Decimal, localcontext
+ 7 | | from fractions import Fraction
+ 8 | | from typing import Any, Final
+ 9 | |
+10 | | import pytest
+11 | |
+12 | | from tests.unit.risk.engine_support import management_case, mapped_inputs
+13 | | from tests.unit.risk.family_support import FamilyCase, family_case, family_spec, flat_table
+14 | | from tests.unit.risk.input_support import (
+15 | |     make_account,
+16 | |     make_fees,
+17 | |     make_liquidity,
+18 | |     make_mark,
+19 | |     make_market,
+20 | |     make_okx_spec,
+21 | |     make_pool,
+22 | |     make_position,
+23 | |     make_venue_operating,
+24 | | )
+25 | | from tests.unit.risk.support import TRADE_ID
+26 | | from trader.risk.reservations import reservation_spec_from_context
+27 | | from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+28 | | from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+29 | | from trader_domain.exchange_models import PositionDirection
+30 | | from trader_domain.guard_wire import GlobalSteps, VenueSteps, decode, GuardFacts, encode
+31 | | from trader_domain.risk_book import RiskScope
+32 | | from trader_domain.risk_ceilings import (
+33 | |     PaperAccount,
+34 | |     PaperPool,
+35 | |     PaperSteps,
+36 | |     PaperVenueAccount,
+37 | |     paper_guard_snapshot,
+38 | | )
+39 | | from trader_domain.risk_evaluate import evaluate
+40 | | from trader_domain.risk_inputs import BracketBasis, CanarySource, GuardLeverageBound
+41 | | from trader_domain.risk_intent import RiskBook, TradeIntent
+42 | | from trader_domain.risk_money import MONEY_QUANTUM, cost_to_open
+43 | | from trader_domain.risk_ports import GateAnswer
+44 | | from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, content_hash
+45 | | from trader_domain.risk_replay import DecisionContextV2
+46 | | from trader_domain.risk_reservations import ReservationInputError, ReservationSpec
+47 | | from trader_domain.risk_state import RiskState
+48 | | from trader_domain.risk_verdict import VerdictDecision
+49 | | from trader_domain.risk_verify import verify_approval
+50 | | from trader_domain.venue_liquidation import VenueMarginTerms
+51 | | from trader_domain.venues import venue_of, VenueId
+   | |__________________________________________________^
+52 |
+53 |   D = Decimal
+   |
+help: Organize imports
+   |
+29 | from trader_domain.exchange_models import PositionDirection
+   - from trader_domain.guard_wire import GlobalSteps, VenueSteps, decode, GuardFacts, encode
+30 + from trader_domain.guard_wire import GlobalSteps, GuardFacts, VenueSteps, decode, encode
+31 | from trader_domain.risk_book import RiskScope
+--------------------------------------------------------------------------------
+50 | from trader_domain.venue_liquidation import VenueMarginTerms
+   - from trader_domain.venues import venue_of, VenueId
+51 + from trader_domain.venues import VenueId, venue_of
+52 |
+   |
+
+unused-import: [*] `trader_domain.contract_family.ContractVenue` imported but unused
+  --> tests\unit\risk\test_reservation_factory.py:28:59
+   |
+26 | from trader.risk.reservations import reservation_spec_from_context
+27 | from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+28 | from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+   |                                                           ^^^^^^^^^^^^^
+29 | from trader_domain.exchange_models import PositionDirection
+30 | from trader_domain.guard_wire import GlobalSteps, VenueSteps, decode, GuardFacts, encode
+   |
+help: Remove unused import: `trader_domain.contract_family.ContractVenue`
+   |
+27 | from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+   - from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
+28 + from trader_domain.contract_family import ContractFamily, QuantityUnit
+29 | from trader_domain.exchange_models import PositionDirection
+   |
+
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> tests\unit\risk\test_reservation_factory.py:63:25
+   |
+61 |     unit: str = "base",
+62 |     direction: PositionDirection = PositionDirection.LONG,
+63 |     notional: Decimal = D(100),
+   |                         ^^^^^^
+64 | ) -> FamilyCase:
+65 |     if unit == "linear-contract":
+   |
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option.

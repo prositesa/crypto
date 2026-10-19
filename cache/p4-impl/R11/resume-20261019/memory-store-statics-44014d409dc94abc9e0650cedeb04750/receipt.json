@@ -1,0 +1,67 @@
+{
+  "mode": "statics",
+  "sources_before": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "8963170786179a7adc9033b2027b6ff8b70e6084e9c1f9e232eaad6766c01368",
+      "bytes": 29676
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "bbb60b1c90d9ac93daae3fcb3ef2e2a8913727442842c971d2f5810bd8f87fb2",
+      "bytes": 28273
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file reformatted, 1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/memory_store.py",
+        "tests/unit/risk/test_memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "author focused only",
+  "sources_after": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "8963170786179a7adc9033b2027b6ff8b70e6084e9c1f9e232eaad6766c01368",
+      "bytes": 29676
+    },
+    "tests/unit/risk/test_memory_store.py": {
+      "sha256": "e73be51f8f099d889765a4357f6bf10d04c7f30b24e7153a7389e451c82d63da",
+      "bytes": 28354
+    }
+  }
+}

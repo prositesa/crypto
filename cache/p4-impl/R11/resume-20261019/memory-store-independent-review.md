@@ -13,3 +13,11 @@ The initial structure uses one private publication root, compares captured gener
 The root Linux helper `9beab8ddbb161be312a942f62dc620de49c0010e67ab00c3c52889f6e572eec6` was also read without execution. Its narrow pinned image/network-none/RO source/owned cleanup and exact inventory checks have no read blocker; actual JUnit identity sets must be reconciled at root readback.
 
 This slice grants no producer authentication, durable recovery, current dispatch authority from a historical retry, settlement, recheck replacement, financial-cap proof or application safety-failure channel.
+
+## Repaired candidate read checkpoint
+
+Repaired source `cf97129785cf9b8ece73eabb2e6e3bfaa107a6f183e11b93962cb0eafa4fe30a` and complete initial tests `387aa2f01b426bad1bd3c285eac2c3ac9f1ee47b57c365c58218f52e1a744f99` were read. The foreign ordinary-answer issue is closed by source review: `_audit` rebuilds through the existing `check_record` identity/management checks and compares the full final record. The direct valid mixed-answer test exists. Root's other applicable issues are repaired in source. No tests were executed by this reviewer and no author results have yet been accepted here.
+
+Final factory regeneration/equality including margin and final branch controls/pins/results remain pending. Local prestate equality and typed state updates do not establish governing transition authorization.
+
+Helper delta `9beab8dd` -> `926d1d7eb429db2f3a8562fb5c941917b92079df18d81624a708bad8f20d9f65` was read in full: only four production/two new test lists, six pins, 904 inventory and scope labels change; Docker/isolation/timeout/owner cleanup/failure logic remain exact. No helper run occurred.

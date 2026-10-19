@@ -3,7 +3,14 @@
 - [Isolate secret output](feedback_secret-output-isolation.md) — he pastes whole terminal sessions; secret-printing commands go in their own window/step
 
 Shared by Claude, Codex and Gemini at the user's request (2026-10-18): use this existing
-index and linked notes, never a separate provider memory. Read CRYPTO/AGENTS.md and
+index and linked notes, never a separate provider memory.
+
+User 2026-10-19: BIDIRECTIONAL, same files and same names. My updates are Claude's
+reference and Claude's updates are mine; all assistants read/update THIS existing index
+and its existing linked notes IN PLACE. Same original C:/Users/NSDAA/CRYPTO and same
+prositesa/crypto GitHub; no new provider memory or replacement files. Existing sync
+carries these notes under sync-state:claude-memory; do not assume access to chat internals.
+ Read CRYPTO/AGENTS.md and
 docs/HANDOFF.md first for current work; dated status below is historical if newer evidence
 supersedes it. Record handoffs in the existing HANDOFF and decisions in readme-answers.
 

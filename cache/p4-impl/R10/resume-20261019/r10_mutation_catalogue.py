@@ -410,7 +410,7 @@ def build() -> dict[str, object]:
         [selector(NUMERIC, "test_exact_tp_fraction_overclose_is_rejected_even_when_ambient_rounding_hides_it")],
         oracle="Literal Fraction sum is 1+1/10**28. Under ROUND_DOWN the Decimal-sum revert silently admits it; the direct constructor must still raise ValidationError. Full hostile-context approved positives are separately pinned by the current six-case numeric control.")
     add("R10-D4-TP-QUANTITY-SUM", "D4: exact approved TP quantities cannot overclose",
-        "Revert ApprovedOrderIntent's exact Fraction quantity sum", VERDICT, "ApprovedOrderIntent._problems",
+        "Revert ApprovedOrderIntent's exact Fraction quantity sum", VERDICT, "ApprovedOrderIntent._alignment_problems",
         "sum((Fraction(level.quantity) for level in self.take_profits), Fraction(0)) > Fraction(\n            self.quantity\n        )",
         "sum((level.quantity for level in self.take_profits), Decimal(0)) > self.quantity",
         [selector(NUMERIC, "test_exact_approved_tp_quantities_cannot_overclose_by_one_tiny_grid_step")],

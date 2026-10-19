@@ -32,11 +32,28 @@ commit. History stays in git; this file says only what is true now.
   SAME Codex win-naji session 01a152f4-fc87-7002-8889-bb65035d810f takes the existing
   chunk-B claim forward to R9; no new branch, checkout, memory or independent task lane.
   Initial sync is clean at cdd51a09, conflicts0. R8 native GREEN is accepted and reused.
-  Exact current step: review the preserved 13-file R9.patch (892 insertions, partial and
-  unverified) against main and amendments 8/9 before integrating it; then complete R9
-  entry evaluation, independent verification, coverage/mutations and native Docker gate.
+  The preserved 13-file R9.patch has now been reviewed and recovered in place as PARTIAL.
+  Contracts/config/codes/collateral key recovered; fixed signed funding, positive guard
+  maintenance, provenance consistency, optional reduction metadata and legacy R2 hashes.
+  Regenerated defaults export. Native focused coverage: 1,199 passed, the lone stale-export
+  failure fixed and its test rerun PASS (1,200 covered); 29 new contract tests included;
+  targeted ruff/mypy pass. Native test_inputs run was deliberately stopped after a Windows
+  asyncio.socketpair.accept hang at line1060; NOT a GREEN suite. Docker validation pending.
+  Root reduction tests: 13 passed, including missing limits/state/market/guard and a spy
+  that forbids reading entry-only fields. Fixed recovered wrong limits.limit_set_hash to
+  actual limits.content_hash, full derived hashing and missing FHS sigma input.
+  Fence work has 37 native passes so far and remains under review; verifier/entry work is
+  still being completed. No R9 full gate or mutation acceptance yet; R9 is NOT complete.
+  Exact current step: finish risk_evaluate entry/check_setting_change and independent
+  risk_verify, integrate virtual-account paper facts, then build entry/property/family
+  cases, kill required mutations and run the original R9 Docker gate. Do not redo R8.
   Continue subsequent existing plan tasks after their gates, with small commits and sync.
   No autonomous real-money activation or secrets in chat; router changes use sync deploy.
+
+- ROUTER DEFERRED by user 2026-10-19: he will explicitly say when he is home and connected
+  to the router. Prepare/review payloads here, but do not deploy router files until that
+  notification. No router payload has been changed in this R9 continuation. Ordinary
+  source/cache/memory publication to GitHub continues; a GitHub push is not a router deploy.
 
 - DOCKER FOLLOW-UP COMPLETE, 2026-10-19: native authoritative gate P4-R8/run-0003 is GREEN
   on commit 0399298c39fab6ea7a95ad9a362d5878db4897ab. EACH leg: 21,172 passed, 5 failed,

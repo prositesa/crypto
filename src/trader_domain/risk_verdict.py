@@ -30,6 +30,7 @@ name. No I/O, no clock.
 from collections.abc import Mapping
 from decimal import Context, Decimal
 from enum import StrEnum
+from fractions import Fraction
 from typing import Annotated, Final, Literal, Self
 
 from pydantic import (
@@ -44,17 +45,22 @@ from pydantic import (
 )
 
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, Asset, Side, Symbol
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, Asset, MarginType, Side, Symbol
+from trader_domain.risk_book import ScopeKind
 from trader_domain.risk_codes import CodeKind, RiskCode, code_kind
 from trader_domain.risk_intent import (
     MAX_TAKE_PROFITS,
+    AuthorityKind,
     IntentEffect,
+    IntentOrigin,
     MarginPreference,
     OrderKind,
+    ReferenceSymbol,
     RiskBook,
     TimeInForce,
     TradeIntent,
     WorkingType,
+    authority_ref_valid,
 )
 from trader_domain.risk_limits import LeverageCap, LimitSetStatus
 from trader_domain.risk_records import (
@@ -118,12 +124,16 @@ class _Answer(BaseModel):
 
 class LimitUse(_Answer):
     """How much of one limit is used after the intent, in the limit's own unit (a fraction of
-    equity for the money limits, a count for ``LIMIT_OPEN_POSITIONS``)."""
+    equity for the money limits, a count for ``LIMIT_OPEN_POSITIONS``).
+
+    ``binding_scope`` identifies the venue or aggregate cap; None reads older R2 records.
+    """
 
     code: RiskCode
     used: NotNegative
     limit: NotNegative
     headroom_after: ExactDecimal
+    binding_scope: ScopeKind | None = None
 
 
 _SIZE_FIELDS: Final = (
@@ -144,7 +154,8 @@ class RiskVerdict(_Answer):
 
     Fractions are of the base equity; ``worst_case_loss_r`` is in R; ``approved_notional_usd`` and
     ``liq_price_estimate`` are amounts and never reach the AI (``AiRiskView``). ``venue`` is the
-    listing segment of the judged intent (multi-venue task MV1).
+    listing segment of the judged intent (multi-venue task MV1). A missing limit set is recorded
+    as null metadata for a reduction or rejection; an approved entry always names its set.
     """
 
     intent_id: _IntentId
@@ -168,18 +179,27 @@ class RiskVerdict(_Answer):
     liq_required_fraction: ExactDecimal | None
     cvar_contribution_fraction: ExactDecimal | None
     utilization: tuple[LimitUse, ...]
-    limit_set_hash: Sha256Hex
-    limit_set_status: LimitSetStatus
+    limit_set_hash: Sha256Hex | None
+    limit_set_status: LimitSetStatus | None
     valid_until_utc_ns: _Time | None
     inputs_hash: Sha256Hex
     derived_hash: Sha256Hex | None
     engine_version: _EngineVersion
     dry_run: StrictBool
     reservation_id: _Reference | None
+    binding_scope: ScopeKind | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         problems = [*self._code_problems(), *self._size_problems()]
+        if (self.limit_set_hash is None) != (self.limit_set_status is None):
+            problems.append("the limit-set hash and status are present or absent together")
+        if (
+            self.effect is IntentEffect.RISK_INCREASING
+            and self.decision is not VerdictDecision.REJECTED
+            and self.limit_set_hash is None
+        ):
+            problems.append("an approved risk-increasing verdict requires its limit set")
         if problems:
             raise ValueError("; ".join(problems))
         return self
@@ -229,11 +249,17 @@ class RiskVerdict(_Answer):
     @property
     def verdict_hash(self) -> str:
         """The SHA-256 of the canonical verdict: the verdict's id in records and approvals."""
-        return content_hash(self)
+        return content_hash(self.to_record())
 
     def to_record(self) -> JsonObject:
-        """The canonical JSON object of the verdict."""
-        return plain_object(self)
+        """The canonical JSON object, preserving R2 hashes when no new scope is recorded."""
+        fields = self.model_dump()
+        if self.binding_scope is None:
+            del fields["binding_scope"]
+        for use in fields["utilization"]:
+            if use["binding_scope"] is None:
+                del use["binding_scope"]
+        return plain_object(fields)
 
     @classmethod
     def from_record(cls, record: Mapping[str, object]) -> Self:
@@ -277,6 +303,31 @@ def _aligned(value: Decimal, step: Decimal) -> bool:
 _ORDER_SIDES: Final = frozenset({Side.BUY, Side.SELL})
 
 
+class ApprovalProvenance(_Answer):
+    """Sealed Amendment 8 facts binding a dispatch to its independently checked snapshot."""
+
+    origin: IntentOrigin
+    reference_symbol: ReferenceSymbol
+    authority_ref: _Reference | None
+    authority_kind: AuthorityKind | None
+    declared_stop: Positive
+    worst_entry_price: Positive
+    ceiling_set_sha256: Sha256Hex
+    guard_snapshot_sha256: Sha256Hex
+    guard_facts_seq: Annotated[StrictInt, Field(ge=0)]
+    mark_event_ms: Annotated[StrictInt, Field(ge=0)]
+    bracket_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _authority_matches_origin(self) -> Self:
+        if self.origin is IntentOrigin.AI:
+            if not authority_ref_valid(self.authority_ref, self.authority_kind):
+                raise ValueError("AI approval provenance needs a matching brain authority")
+        elif self.authority_ref is not None or self.authority_kind is not None:
+            raise ValueError("manual approval provenance carries no brain authority")
+        return self
+
+
 class ApprovedOrderIntent(_Answer):
     """An approved entry, ready for Phase 5 (plan task R2, hand-off H5-01): frozen and sealed.
 
@@ -308,11 +359,16 @@ class ApprovedOrderIntent(_Answer):
     inputs_hash: Sha256Hex
     reservation_id: _Reference | None
     valid_until_utc_ns: _Time
+    provenance: ApprovalProvenance | None = None
     approval_hash: Annotated[StrictStr, Field(pattern=r"^(?:[0-9a-f]{64})?$")] = UNSEALED
 
     @model_validator(mode="after")
     def _well_formed(self) -> Self:
-        problems = [*self._identity_problems(), *self._alignment_problems()]
+        problems = [
+            *self._identity_problems(),
+            *self._alignment_problems(),
+            *self._provenance_problems(),
+        ]
         if problems:
             raise ValueError("; ".join(problems))
         return self
@@ -328,6 +384,26 @@ class ApprovedOrderIntent(_Answer):
             problems.append("a LIMIT entry has a price and a time in force, a MARKET one neither")
         if len(set(self.preconditions)) != len(self.preconditions):
             problems.append("a precondition is listed once")
+        return problems
+
+    def _provenance_problems(self) -> list[str]:
+        provenance = self.provenance
+        if provenance is None:
+            # R2 records predate the ceiling guard; R9's independent verifier requires it.
+            return []
+        problems = []
+        if self.order_kind is not OrderKind.LIMIT:
+            problems.append("an approval with guard provenance is a priced LIMIT")
+        if self.target_margin_type is not MarginType.ISOLATED:
+            problems.append("an approval with guard provenance uses isolated margin")
+        if self.entry_price != provenance.worst_entry_price:
+            problems.append("the approved entry price matches its provenance")
+        sign = 1 if self.side is Side.BUY else -1
+        declared = Fraction(provenance.declared_stop)
+        if sign * (Fraction(provenance.worst_entry_price) - declared) <= 0:
+            problems.append("the declared stop is on the loss side of the entry")
+        if sign * (Fraction(self.stop.trigger_price) - declared) < 0:
+            problems.append("the attached stop is at least as tight as the declared stop")
         return problems
 
     def _alignment_problems(self) -> list[str]:
@@ -358,7 +434,10 @@ class ApprovedOrderIntent(_Answer):
 
     def computed_hash(self) -> str:
         """The hash of every field but ``approval_hash``."""
-        return content_hash(plain_object(self.model_dump(exclude={"approval_hash"})))
+        fields = self.model_dump(exclude={"approval_hash"})
+        if self.provenance is None:
+            del fields["provenance"]
+        return content_hash(plain_object(fields))
 
     def sealed(self) -> Self:
         """This approval with ``approval_hash`` set to the hash of its content."""

@@ -271,3 +271,35 @@ def test_unlatched_learned_daily_step_survives_midnight() -> None:
     )
     current = evaluate_trips(previous, observation(now_ns=DAY_NS), POLICY).state
     assert current.working.daily_loss == D(".20")
+
+
+@pytest.mark.parametrize("withdrawal", [D(-200), D(-250)])
+def test_withdrawn_profits_may_make_reference_capital_nonpositive(withdrawal: Decimal) -> None:
+    ledger = NavLedger.start(D(200)).mark(D(300))
+    flowed = ledger.flow(withdrawal)
+    assert flowed.nav == ledger.nav
+    assert flowed.drawdown == ledger.drawdown
+    assert flowed.reference_capital == D(200) + withdrawal
+    assert flowed.equity == D(300) + withdrawal
+    assert flowed.reference_capital - flowed.equity == D(-100)
+    assert NavLedger.model_validate(flowed.model_dump()) == flowed
+
+
+def test_zero_equity_at_midnight_remains_blocked_without_dividing_by_zero() -> None:
+    exhausted = evaluate_trips(state(), observation(now_ns=DAY_NS - 1, equity=D(0)), POLICY).state
+    midnight = evaluate_trips(exhausted, observation(now_ns=DAY_NS, equity=D(0)), POLICY)
+    assert midnight.state.day.day_key == 1
+    assert midnight.state.day.latched
+    assert midnight.state.blocks(IntentEffect.RISK_INCREASING)
+    assert not midnight.state.blocks(IntentEffect.RISK_REDUCING)
+
+
+def test_late_earlier_win_cannot_erase_a_more_recent_loss() -> None:
+    loss = outcome(2, "-1")
+    earlier_win = outcome(1, "1")
+    current = evaluate_trips(state(), observation(now_ns=NOW + 2, outcomes=(loss,)), POLICY).state
+    assert current.consecutive_losses == 1
+    with pytest.raises(StateError, match="chronological"):
+        evaluate_trips(current, observation(now_ns=NOW + 3, outcomes=(earlier_win,)), POLICY)
+    assert current.consecutive_losses == 1
+    assert len(current.last_losses) == 1

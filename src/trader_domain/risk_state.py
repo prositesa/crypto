@@ -155,7 +155,8 @@ class NavLedger(_Model):
     """Marked-equity NAV, closed-equity HWM and reference capital R (A4/A5)."""
 
     equity: Annotated[ExactDecimal, Field(ge=0)]
-    reference_capital: Annotated[ExactDecimal, Field(gt=0)]
+    # R is initial capital plus net flows; withdrawing realised profits may make it <= 0.
+    reference_capital: ExactDecimal
     units: Rational
     nav: Rational
     hwm_nav: Rational
@@ -249,6 +250,9 @@ class DayLedger(_Model):
         return cls(day_key=_day_key(now_ns), start_nav=nav)
 
     def loss(self, nav: Rational) -> Fraction:
+        if self.start_nav.fraction == 0:
+            # An exhausted book stays blocked across midnight; 0/0 cannot release its latch.
+            return Fraction(1)
         if self.start_nav.fraction <= 0:
             raise StateError("day-start NAV is positive")
         return max(Fraction(0), 1 - nav.fraction / self.start_nav.fraction)
@@ -365,6 +369,7 @@ class RiskState(_Model):
     consecutive_losses: NonnegativeInt = 0
     malformed_streak: NonnegativeInt = 0
     outcomes_seen: tuple[StrictStr, ...] = ()
+    last_outcome_key: tuple[NonnegativeInt, StrictStr] | None = None
     last_losses: tuple[LastLoss, ...] = ()
     kelly: tuple[KellyBucket, ...] = ()
     served_intent_ids: tuple[StrictStr, ...] = ()
@@ -469,6 +474,7 @@ class StateTransition(_Model):
     events: tuple[RiskEvent, ...] = ()
     commands: tuple[ScopedCommand, ...] = ()
     step_resets: tuple[RiskScope, ...] = ()
+    fast_step_reset: StrictBool = False
     notices: tuple[StrictStr, ...] = ()
 
 
@@ -561,7 +567,7 @@ def _engage(
         scope=_scope_text(scope),
         source=source.value,
     )
-    reset_fast = scope.kind is ScopeKind.AGGREGATE
+    reset_fast = scope.kind is ScopeKind.AGGREGATE or kind is TripKind.FAST_LOSS
     if state.equity_estimated:
         working = state.working.model_copy(
             update={
@@ -582,6 +588,7 @@ def _engage(
         events=(event,),
         commands=tuple(commands),
         step_resets=(scope,),
+        fast_step_reset=reset_fast,
         notices=(f"{kind.value}: {_scope_text(scope)}",),
     )
 
@@ -592,6 +599,7 @@ def _combine(first: StateTransition, second: StateTransition) -> StateTransition
         events=(*first.events, *second.events),
         commands=(*first.commands, *second.commands),
         step_resets=tuple(dict.fromkeys((*first.step_resets, *second.step_resets))),
+        fast_step_reset=first.fast_step_reset or second.fast_step_reset,
         notices=(*first.notices, *second.notices),
     )
 
@@ -601,6 +609,7 @@ def _consume_outcomes(state: RiskState, outcomes: tuple[TradeOutcome, ...]) -> R
     remaining = state.resume_remaining
     seen = set(state.outcomes_seen)
     losses = {loss.key: loss for loss in state.last_losses}
+    last_key = state.last_outcome_key
     for outcome in sorted(outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref)):
         if outcome.book is not state.book or venue_of(outcome.venue) not in state.scope.venues:
             continue
@@ -608,6 +617,10 @@ def _consume_outcomes(state: RiskState, outcomes: tuple[TradeOutcome, ...]) -> R
             continue
         if outcome.closed_utc_ns > state.last_observed_ns:
             raise StateError("a closed trade cannot come from the future")
+        key = (outcome.closed_utc_ns, outcome.trade_ref)
+        if last_key is not None and key < last_key:
+            raise StateError("closed outcomes must arrive in chronological order")
+        last_key = key
         seen.add(outcome.trade_ref)
         remaining = max(0, remaining - 1)
         if outcome.r_net < 0:
@@ -628,6 +641,7 @@ def _consume_outcomes(state: RiskState, outcomes: tuple[TradeOutcome, ...]) -> R
         consecutive_losses=count,
         resume_remaining=remaining,
         outcomes_seen=tuple(sorted(seen)),
+        last_outcome_key=last_key,
         last_losses=tuple(losses.values()),
     )
 
@@ -888,6 +902,8 @@ def release_daily_latch(
 ) -> StateTransition:
     """Only a strictly later corrected-clock UTC day clears the engine's daily latch."""
     key = _day_key(now_ns)
+    if now_ns < state.last_observed_ns:
+        raise StateError("daily release cannot precede the latest corrected observation")
     if key <= state.day.day_key:
         return StateTransition(state=state)
     daily = state.trip(TripKind.DAILY_LOSS)
@@ -896,7 +912,12 @@ def release_daily_latch(
     working = state.working
     if daily is not None or working.daily_pending is not None:
         working = working.model_copy(update={"daily_loss": DAILY_STEPS[0], "daily_pending": None})
-    changes: dict[str, object] = {"day": day, "working": working, "trips": trips}
+    changes: dict[str, object] = {
+        "day": day,
+        "working": working,
+        "trips": trips,
+        "last_observed_ns": now_ns,
+    }
     events: tuple[RiskEvent, ...] = ()
     if daily is not None:
         changes.update(
@@ -1034,6 +1055,8 @@ def resume(
         raise ResumeRefusedError("resume cannot precede the latest corrected observation")
     policy = policy or RiskPolicy()
     _check_resume(trip, actor, facts, policy)
+    if trip.kind is TripKind.DRAWDOWN and (state.equity_estimated or state.ledger.estimated):
+        raise ResumeRefusedError("drawdown rebase needs fresh marked equity")
     if trip.kind in _HUMAN_ONLY:
         state = _authorize_resume(state, _human_evidence(state, trip, facts), facts)
     ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger
@@ -1239,10 +1262,13 @@ def _guard_latches(state: RiskState, facts: GuardFacts) -> dict[TripKind, RiskSc
     return active
 
 
-def mirror_guard(state: RiskState, facts: GuardFacts, *, now_ns: int) -> StateTransition:
+def mirror_guard(
+    state: RiskState, facts: GuardFacts, *, now_ns: int, policy: RiskPolicy | None = None
+) -> StateTransition:
     """Mirror LIVE guard latches. PAPER and twins must not consume LIVE latches (A8 R10)."""
     if state.book is not RiskBook.LIVE:
         raise StateError("LIVE guard latches cannot be mirrored into another book")
+    policy = policy or RiskPolicy()
     if facts.as_of_ns > now_ns or now_ns < state.last_observed_ns:
         raise StateError("guard facts and corrected observation time must not be from the future")
     fingerprint = content_hash({"guard_wire": encode(facts).decode("ascii")})
@@ -1279,11 +1305,13 @@ def mirror_guard(state: RiskState, facts: GuardFacts, *, now_ns: int) -> StateTr
     for trip in result.state.trips:
         if trip.source is not TripSource.GUARD or trip.kind in active:
             continue
-        result = _combine(result, _clear_guard(result.state, trip, facts, now_ns))
+        result = _combine(result, _clear_guard(result.state, trip, facts, now_ns, policy))
     return result
 
 
-def _clear_guard(state: RiskState, trip: Trip, facts: GuardFacts, now_ns: int) -> StateTransition:
+def _clear_guard(
+    state: RiskState, trip: Trip, facts: GuardFacts, now_ns: int, policy: RiskPolicy
+) -> StateTransition:
     if trip.kind is TripKind.TOTAL_LOSS:
         evidence = ResumeFacts(
             now_ns=now_ns,
@@ -1300,6 +1328,8 @@ def _clear_guard(state: RiskState, trip: Trip, facts: GuardFacts, now_ns: int) -
         state=_updated(
             state,
             trips=tuple(item for item in state.trips if item.trip_id != trip.trip_id),
+            resume_remaining=policy.resume_trades,
+            resume_multiplier=policy.resume_multiplier,
         ),
         events=(
             _release_event(

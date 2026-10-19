@@ -5,6 +5,10 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-19، Codex في السحابة: استعادة ملفات المشروع والخطط على `main` بالمزامنة
+  القائمة. المستخدم أكد نفس الملفات والذاكرة المشتركة وتسجيل نقطة التسليم دائمًا.
+  اكتُشف تنفيذ R8 الجزئي في لقطة اللابتوب `6a676d7` (خمسة ملفات)؛ يُستكمل دون إعادة بنائه.
+
 - 2026-10-18، Codex: بطلب المستخدم، Claude وCodex وGemini يستخدمون ذاكرة المشروع
   الموجودة نفسها، بلا ملف ذاكرة جديد. المسار وطريقة التسليم في AGENTS.md؛ أُضيف التذكير
   إلى فهرس MEMORY.md الحالي وسُجّل القرار في readme-answers.md. لا تغيير لمهام البرمجة
@@ -17,7 +21,225 @@ commit. History stays in git; this file says only what is true now.
 - مجلد `.cache` (الخطط وسكربتات الراوتر) يُحفظ في فرع خاص اسمه `sync-state` ولا يدخل الكود.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
-## Now (2026-10-18 early morning; laptop `win-naji`, Agent SDK session on the API credit)
+## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
+
+- Canonical-folder consolidation tool READY, NOT YET RUN ON LAPTOP:
+  scripts/consolidate_laptop.py --apply, Windows/Python3.14 only, original ~/CRYPTO only.
+  Holds the EXISTING synchronizer lock throughout; publishes worktree WIP first, uses
+  audited main checkpoint + saved-WIP-first merge, then archives every secondary worktree
+  file including ignored/private data. Full SHA256 archive readback and unchanged-source
+  verification precede git worktree remove --force for ONLY the 2 known linked worktrees.
+  Recovery ZIPs stay locally INSIDE canonical .cache/reconciliation/secret/<timestamp>/;
+  both secret folder and ZIP suffix are excluded from publication. Never upload them.
+  Shared artifacts copied with the existing secret/name filters; differing bytes kept as
+  conflict copies. Unique unfinished source stays in canonical pending patches/private
+  archives and retained Git refs, not silently promoted as completed code. Shared pending
+  artifacts now include R9.patch (13 files, reverse-apply check succeeds), lane-newfiles.patch
+  (18 files) and status.json under .cache/reconciliation/pending/. R9 source is still paused.
+  Review cleanup removes ONLY files matching an existing original under the user's home
+  byte-for-byte. It keeps unique/unproven files, linked paths and unrelated projects.
+  Verification: 14 focused tests PASS (including real temporary Git worktree retirement,
+  recovery, post-backup change refusal and pending-patch preservation); ruff/format and
+  targeted mypy PASS. Windows execution not tested in cloud; actual laptop deletion and
+  final receipt remain pending. Run the tool from GitHub bootstrap instructions, then
+  inspect .cache/reconciliation/consolidation-<timestamp>.json before claiming cleanup done.
+  All assistants must use original CRYPTO + existing Claude memory + same GitHub. Do not
+  create new working trees for pending MV2/R9 or provider-specific memory.
+
+
+- LATEST USER DIRECTION: consolidate into original C:/Users/NSDAA/CRYPTO, SAME existing
+  Claude memory and SAME GitHub; remove redundant known project folders after preserving
+  unique work. Same reconciliation claim, not resumed R9/MV2 development. Preparing a
+  laptop-only consolidation tool using the synchronizer lock, verified private recovery
+  archives, pending-code patches and shared cache. Cleanup restricted to registered
+  CRYPTO-brain/CRYPTO-lane and byte-proven duplicates inside the known review folder.
+  No direct laptop access in this cloud: actual execution/deletion receipt remains pending.
+
+
+- Uploaded evidence ZIP 083321 verified and PRESERVED: 588/588 inventory SHA256 matches,
+  0 secret/name-policy hits using the existing synchronizer's assignment-enabled scanner.
+  None of these exact blobs previously existed anywhere in remote sync-state. Imported
+  584 at existing logical .cache/{brain-impl,review-brain,linux-gate,mv-impl}/ paths.
+  Four adhoc/run-0001 and run-0002 log/summary collisions retain both versions using
+  .sync-conflict-<sha256prefix> suffixes; no canonical file was overwritten. Manifest:
+  .cache/reconciliation/evidence-20261019-083321.json. All copies rehashed after writing.
+  This is preservation of historical evidence, not execution of uploaded scripts or a
+  new product acceptance claim. Brain BR-final/run-0002 records GREEN, 17,594 passed per
+  leg with ledger-owned failures/collect entries; summary head is unknown. MV2 run-0005
+  is a focused 867-test pass, followed by lint/format/mypy RED and failed helper runs;
+  MV2 remains partial/unreviewed. R8 full gate remains INCOMPLETE, R9 paused/unverified.
+  Laptop main still needs the reviewed R8 fixes/docs: prepared copy-backup + strict hash/
+  status-checked updater, using normal checkpoint commit, merge saved WIP 6a676d79 FIRST,
+  then merge origin/main, then existing sync_state.py sync (no deploy). Git object-only
+  simulation reconstructs saved WIP from the 5 uploaded edits and proves both merges
+  conflict-free, resulting tree exactly main. No checkout/ref/worktree altered by simulation.
+  Windows PowerShell wrapper has NOT been executed here. User must run it on laptop;
+  it stops if HEAD/branch/staging/changed paths/file hashes differ from audited state.
+  Script delivered as Update-CRYPTO-After-Comparison.ps1; local copy outside source under
+  /workspace/attachments/reconciliation-tools/. Never reset, stash, force, or delete
+  worktrees. After laptop sync, verify main/memory receipt and preserve MV2 in its existing
+  WIP/worktree until explicitly resumed/reviewed. No new development during reconciliation.
+
+
+- Remaining laptop inventory inspected: 111,454 file entries, names/sizes/timestamps ONLY.
+  Main .cache has 98,456 entries; _wf 22; .claude 2. Brain .cache has 4,543, lane .cache
+  25, review folder 8,402, existing shared memory 4. Main _wf's 22 paths and memory paths
+  all exist remotely; this inventory does NOT prove content equality. About 72,522 main
+  cache paths exist in sync-state; absent paths include policy-skipped fixtures, runtime
+  artifacts and candidates needing examination, so do not call all absent files lost.
+  Review/Projects has 657 entries (Django/manage.py, accounts, employees, attendance,
+  payroll, bayan_erp): appears a separate business application, KEEP SEPARATELY, never
+  import or delete as disposable CRYPTO content. Review/resolve_test contains v1 virtual
+  environment and wheels (~361 MB); review/.cache contains Codex runtime (~802 MB).
+  These are tool/dependency artifacts, not CRYPTO progress; avoid restoring copied runtime
+  caches into source. Main .cache includes real plans/reports/router build assets alongside
+  disposable caches; do not delete wholesale.
+  IMPORTANT: cache/brain-impl, cache/review-brain, cache/mv-impl/MV2 and brain gate labels
+  are absent at their expected sync-state paths. The current synchronizer mirrors the
+  enrolled checkout's cache, not ignored caches of all linked worktrees. Need evidence
+  content before concluding whether equivalent copies exist elsewhere. Selected 588
+  evidence/script/report files (~7.83 MB raw) from brain/lane caches, omitting nested
+  working copies and tool caches. Await copy-only evidence ZIP for content/secret checks
+  and preservation into existing shared cache paths. Do not remove either worktree.
+  Full reconciliation and laptop update remain INCOMPLETE; R9 implementation stays paused.
+
+
+- Laptop comparison ZIP 20261019-082613 VERIFIED: 30 selected files present, 0 missing,
+  all 30 SHA256 values match supplied inventory. Normalize CRLF for Git comparison.
+  All 8 CRYPTO files match origin/sync-wip/win-naji/main 6a676d79; no newly divergent
+  laptop work in this subset. risk_records.py and state_support.py already equal main;
+  main has later changes to 3 handoff/decision files plus risk_state.py and its 2 tests
+  (the reviewed R8 fixes). All 18 lane files match WIP 7e9df54b; 12 are absent from main,
+  6 existing paths need a three-way merge rather than replacement. MV2 remains partial,
+  not reviewed/complete; keep its work preserved in the existing WIP until reconciled.
+  All 4 uploaded existing memory notes match remote sync-state at audit time. The cloud
+  MEMORY.md has newer pause/audit notes awaiting state sync; preserve both, no new memory.
+  The source has NOT been merged or overwritten from this ZIP. Partial R9 edits remain
+  intact and paused. This is a SELECTED FILE comparison, not a full laptop reconciliation.
+  Next inventory required: ignored .cache/_wf/.claude of the 3 linked worktrees, contents
+  of review/Projects, review/.cache and review/resolve_test, plus any extra memory notes.
+  Do not delete worktrees or declare laptop fully current until these are inspected.
+  Audit details and hashes: .git/reconciliation/upload-082613-results.json (local).
+
+
+- Laptop folder-report audit (2026-10-19): CRYPTO is main at f5e474cf with the 5 local
+  R8 paths dirty/untracked; origin/main in laptop report is 511c9a78. Report says behind
+  117 COMMITS, not 117 unfinished tasks. sync-state machine report explicitly says
+  busy_reason="modified tracked files": fetch/publish occurs, automatic integration waits.
+  CRYPTO-brain and CRYPTO-lane are LINKED WORKTREES using CRYPTO/.git; do not manually
+  delete/move their .git files, copy old trees over main, or remove the main .git folder.
+  brain-stage-a at 9956bf27 is clean for nonignored files, and its commit is an ancestor
+  of current main. lane-newfiles at 7422441c has local MV2 additions: published WIP
+  7e9df54b contains 18 changed/new files (+4,393/-1), including coin_map.py, venue_keys.py,
+  binance_keys.py and tests/data. Those 3 source files are ABSENT from main; WIP is NOT
+  an ancestor. Preserve and reconcile separately; do not call lane disposable or merge
+  the old config wholesale. Lane is backed up remotely but actual current bytes still
+  need confirmation. CRYPTO-REVIEW is a non-Git staging folder; its Projects, .cache and
+  resolve_test contents remain UNINSPECTED. Ignored worktree plans/cache and actual shared
+  memory also remain to be inventoried. Prepared explicit-copy-only comparison collector
+  for the user's laptop (8 main files, 18 lane files, 4 existing memory notes); no .env,
+  global Claude config, transcript, Git database or router content is selected.
+  Next: inspect collector ZIP against published WIP/main and existing memory, then inspect
+  ignored/staging-folder inventories before any consolidation/removal. Development PAUSED.
+
+
+- Laptop reconciliation, uploaded batch 1 inspected (25 files): 16 package JSON files
+  are PyPI metadata (info/releases/urls), not source, installed libraries or progress
+  evidence. Several names match declared dependencies; do not import them into project
+  source or change locked versions from their latest-version fields. Five .claude.json*
+  files are global Claude settings; only current .claude.json includes a CRYPTO project
+  entry, not the shared project memory. Keep originals outside the repo. .gitconfig is
+  global Git/LFS identity configuration; updater settings and last-session marker are
+  tool state. Uploaded .env has populated credential fields plus database/mail settings
+  with no matching variable names in current src/config/docs; provenance is unresolved.
+  No credential values printed, copied into repo/memory, or committed. No uploaded file
+  executed, merged or deleted. Keep development paused. Next: get original folder paths
+  or laptop file inventory, then actual project source/docs and existing memory files.
+
+
+- LATEST USER DIRECTION: PAUSE R9 and all implementation. User reports possibly newer
+  laptop work and will provide files. First reconcile actual laptop files AND existing
+  shared project memory bidirectionally against GitHub, preserving both sides and merging
+  complementary edits in the SAME files. Do not choose by timestamps alone or assume an
+  old published laptop snapshot proves the laptop is current. Await the actual export.
+  Read-only fetch confirmed main at 023817fc, and published win-naji WIP 6a676d79 is an
+  ancestor (main has 3 later commits, 6 changed paths). All 4 existing memory files are in
+  sync-state. R9 has 12 modified tracked files and an untracked risk_evaluate.py; these
+  are PARTIAL, NOT verified or complete, and must not be discarded or promoted as done.
+  A local pre-comparison archive, patch and SHA256 inventory are preserved under
+  .git/reconciliation/ (timestamped directory). No automatic sync/merge/deploy was run
+  during this audit, to avoid changing either side before comparison. No laptop filesystem
+  is directly accessible here. Exact next step: inspect user-supplied project export plus
+  existing Claude project memory; inventory content, compare with all relevant GitHub
+  main/WIP/backup/sync-state refs, then reconcile without losing conflicting versions.
+  R8 disk-dependent full acceptance remains INCOMPLETE. Earlier continue-R9 instructions
+  below are historical and superseded by this pause.
+
+
+- LATEST USER DIRECTION, 2026-10-19 (same Codex session): leave disk provisioning alone;
+  laptop/router already have the real disk; RECORD R8 INCOMPLETE and CONTINUE R9.
+  This explicitly supersedes the per-task requirement to stop cloud work before R9 for a
+  missing GREEN R8 gate. Do not label R8 GREEN or relax product/store/ledger rules.
+  R8 source/review fixes are pushed in ccaa7fad: 72 focused tests pass, 27/27 mutants killed.
+  Full cloud run P4-R8-cloud/run-0003 is RED: EACH leg 20,981 passed, 124 failed, 48 setup
+  errors, 3 collection errors, 115 skipped; 334 new findings vs unchanged ledger. Store
+  failures refuse /scratch overlay as VOLUME_NOT_LOCAL_DISK; seed wrappers show the same
+  store issue. Final classification is saved under R8/review/ if available. Keep full
+  filesystem-dependent acceptance INCOMPLETE for the existing laptop disk; do not rerun
+  this known bad cloud mount or provision another disk. Executor briefly disconnected,
+  then recovered; all source is intact. The unpublished GitHub tree created during the
+  outage never moved main; local main remains ccaa7fad plus these handoff updates.
+  SAME chunk-B claim now proceeds to R9. Read .cache/p4-impl/R9/continuation-notes.md,
+  whose older GREEN precondition is superseded by this user instruction. Begin with the
+  reduction branch, then explicit A8/A9 contracts/fences, sizing/caps and independent verifier.
+  Run meaningful cloud unit/type/scope checks; record full-gate debt accurately.
+  Current exact next step: update/sync this claim and decision, implement the reduction path
+  without market/stats/guard dependencies, and coordinate the new entry input/verifier API.
+
+
+
+- Cloud continuation, 2026-10-19, Codex session `linux-5ea07c8892b3`, SAME chunk-B task:
+  user confirms cloud/GitHub/laptop continuation, SAME shared memory/files/task, no new branch,
+  exact handoffs before every stop, and no repeated permission questions for authorized work.
+  Claim/decisions committed and pushed as `fd5d3608`. Existing laptop WIP `6a676d7` recovered
+  by a normal noncommitting merge into main (five R8 files, 2,206 lines; not rebuilt).
+  Shared memory restored through the synchronizer's existing Host.home parameter:
+  `/workspace/shared/.claude/projects/-workspace-crypto/memory/`; `/home/agent` is read-only.
+  Standard sync in this cloud: `python -I .cache/p4-impl/R8/cloud-sync.py`.
+  It calls the existing sync_state.main with Host.home above; it never changes HOME.
+  Last successful sync: 4 memory files
+  restored, 0 conflicts, main pushed. Laptop receipt has not been independently verified.
+  R8 independent review found 7 reproduced defects; all fixed with regressions:
+  GUARD release resume brake; fast-only ladder reset; no estimated-equity HWM rebase;
+  zero-equity midnight; signed reference capital after profit withdrawals; chronological
+  outcome watermark; no backwards-time daily release. R11 must consume the new
+  StateTransition.fast_step_reset separately from step_resets (do not reset other venues).
+  Source review: `.cache/p4-impl/R8/review/findings.md`. Original mutations: 18/18 killed
+  (`mutation-review/results.json`); final strengthened review GREEN: 27/27 killed
+  (`.cache/p4-impl/R8/mutation-final/results.json`, 18 catalogue + 9 regressions).
+  Independent closure confirms no remaining review finding: `review/closure.md`.
+  Per-file hashes and all evidence links: `.cache/p4-impl/R8/verification.json`.
+  R11 must map late unseen outcome StateError to a refusal/engine fault and obtain ordered
+  authoritative replay; it must not silently accept a delayed win over a later loss.
+  Focused final suite: 72 passed. ruff and targeted mypy pass. No separate SI0 acceptance/mutation run repeated; the required R8 full gate includes
+  the existing baseline tests.
+  Rebuild cloud image if absent: `python -I .cache/p4-impl/R8/cloud-runner/build.py`.
+  Use a writable cache outside mirrored .cache for future uv commands: uv made a regular
+  sdists-v9/.git sentinel there, which the synchronizer correctly refused as unsafe. That
+  generated sentinel was preserved at `/workspace/shared/uv-sdists-v9-marker.git`; no
+  project source was lost and the sync safety filter was not relaxed.
+  Earlier full gate attempt (now RED; latest user direction above governs): `.cache/linux-gate/P4-R8-cloud/run-0003/` using
+  `.cache/p4-impl/R8/cloud-runner/gate.py`. Original runner build failed on the cloud proxy CA;
+  cloud runner uses the exact pinned base and locks, with the CA mounted as a BuildKit secret
+  only for downloads. The wrapper only replaces image acquisition; every inner command,
+  environment leg, report and ledger comparison is the original gate. No tracked runner edit.
+  Runs 0001/0002 were deliberately interrupted before final regression-test changes; their
+  exit137 is NOT product evidence. Laptop's original gate remains authoritative.
+  R9 preparation (read-only, no implementation): `.cache/p4-impl/R9/continuation-notes.md`.
+  It maps missing guard/fence/provenance producers and the unlanded Kraken handoffs; use
+  explicit fixtures and fail closed, never fabricate producer data.
+  R8 full acceptance remains INCOMPLETE; user explicitly directs R9 continuation above.
+  No router/account accessed and no trading enabled.
 
 - Codex takeover, 2026-10-18 (user reports Claude stopped at its usage limit): SAME checkout
   and SAME unfinished task, no new lane/worktree. Actual uncommitted work is SI0, the R8
@@ -90,8 +312,8 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | laptop `win-naji`, Codex takes over Claude's stopped session (user, 2026-10-18); SAME checkout; router NOT touched | IN PROGRESS: SI0 complete (saved GREEN gate + 10/10 mutations killed + L-1 handoffs); R8 implementation next in the same tree. |
-| MV lane (MV2...MV16) | - | NEXT, free: a worktree from `main`, merge `sync-wip/win-naji/lane-newfiles` (the partial MV2 of 2026-10-16; 6 of its 18 files also changed on `main`: config keys, registry, defaults export, GLOSSARY, two config tests), finish MV2, then MV3..MV16 per `.cache/mv-design/PLAN.md` |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex cloud `linux-5ea07c8892b3`, successor to stopped `win-naji` session (user 2026-10-19); SAME task, shared memory and main; router NOT touched | IN PROGRESS: SI0 complete (saved GREEN gate + 10/10 mutations killed + L-1 handoffs); R8 WIP `6a676d7` recovered; 7 review defects fixed, focused 72 passed; R8 full cloud gate RED/incomplete on overlay; user explicitly directs R9 next (Now). |
+| MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji` | REVIEW DONE, CODE REBUILT, DEPLOY APPROVED BY THE USER 2026-10-18 (readme-answers "Kraken scripts deploy approved"): COMPARED 2026-10-18 by the cloud session (router copies in `.cache/kr-design/harden-scripts/router-copy/`: nothing on the router is missing from the new copies; the router's own recorder edits, gap rows and max_size, are carried in the new `record_stream`). The venues group is in the manifest (auto-deploy); the recorder group goes in after the venues group deployed cleanly. The RC-KR2 review passed its build-time spec (38 of 38 mutants killed), but RC-KR2..4 did not meet the revised Kraken plan, so all three were rebuilt offline on 2026-10-17: venues.py 138 tests green in Linux, 77 of 77 mutants killed; tape_recorder.py + xv_tops.py + start-recorder.sh 184 tests green on Windows and Linux, 214 of 217 mutants killed (2 retired, 1 argued equivalent); each script has `--selftest` (14 checks, offline). Artifacts `.cache/kr-design/harden-scripts/RC-KR{2,3,4}/` (`rev/`, `results-rev.json`); deploy proposal `.cache/kr-design/harden-scripts/deploy-proposal.json` (update its `after` fields to the `--selftest` argv). NOT in the manifest (auto-deploy). Before a deploy: copy the router's running `tape_recorder.py`/`start-recorder.sh` (their hashes match no local copy) read-only and compare; build `restart-venues.sh`/`restart-recorder.sh` (LA-KR6/7); the user's yes for the overwrite, the restarts and switching Kraken on (`venues.enabled`, about 365k public calls at 1 req/s) |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |
 | RC-KR1 rebuild (change list 1-10, PASTE-BACK block), venues.py daily reserve line, `restart-venues.sh`/`restart-recorder.sh` | laptop `win-naji` | DONE 2026-10-17. RC-KR1: 149 tests (Windows and Linux), 98 of 98 mutants killed, `--selftest` 22 of 22; auto-deployed to the router at about 22:37 (hash `6d089bc5...` matched). Then its fake test keys were split (`"SelfTest" + "..."`) because the sync's secret screen had kept `kraken_key_check.py` and `tests/fakes.py` out of `sync-state` since 2026-10-16 (now mirrored); that copy (same behaviour) is drift 1 until the background loop deploys it (an explicit `deploy --yes` from the agent session was refused by the permission check). The draft `.cache/kr-design/integration/kraken_key_check.py` is now a byte copy with its tests (149 OK). venues.py: daily reserve ERROR added, 153 tests, 82 of 82 mutants. `restart-venues.sh` (13 tests) and `restart-recorder.sh` (11 tests): find holders through `/proc/*/fd`, refuse on a wrong pid, SIGTERM only, roll back to `.sync-prev` on a failed start. Deploy proposal updated (two groups, `restart` on the last entry only, which differs from LA-KR6/7 "every entry": the plan text needs that change, see its notes); `tape_recorder.py` now opens its lock with "a" and writes the pid after the flock (recorder suite 199 OK on Windows, Linux, and Linux with START_SCRIPT_TEST) |

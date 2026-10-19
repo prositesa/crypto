@@ -29,6 +29,7 @@ from trader_domain.risk_state import (
     evaluate_trips,
     mirror_guard,
     record_guard_refusal,
+    release_daily_latch,
     resume,
     transition_records,
 )
@@ -528,3 +529,70 @@ def test_automatic_resume_with_estimated_equity_defers_the_reset_floor_until_fre
     assert not fresh.state.working_reset_pending
     assert fresh.state.trip(TripKind.DRAWDOWN) is None
     assert not any(command.kind is KillCommand.FLATTEN for command in fresh.commands)
+
+
+@pytest.mark.parametrize(
+    "policy", [POLICY, RiskPolicy(resume_multiplier=D(".25"), resume_trades=7)]
+)
+def test_guard_release_applies_the_configured_resume_brake(policy: RiskPolicy) -> None:
+    live = state(book=RiskBook.LIVE)
+    facts = guard()
+    active = replace(
+        facts,
+        venues={
+            **facts.venues,
+            VenueId.BINANCE: replace(facts.venues[VenueId.BINANCE], daily_latch=True),
+        },
+    )
+    stopped = mirror_guard(live, active, now_ns=NOW).state
+    released = mirror_guard(
+        stopped, replace(facts, facts_seq=2, as_of_ns=NOW + 1), now_ns=NOW + 1, policy=policy
+    )
+    assert released.state.resume_remaining == policy.resume_trades
+    assert released.state.resume_multiplier == policy.resume_multiplier
+    assert released.events
+
+
+def test_fast_guard_latch_resets_fast_working_limit() -> None:
+    live = state(book=RiskBook.LIVE).model_copy(update={"working": WorkingLimits(fast=D(".10"))})
+    facts = guard()
+    active = replace(
+        facts,
+        venues={
+            **facts.venues,
+            VenueId.BINANCE: replace(facts.venues[VenueId.BINANCE], fast_latch=True),
+        },
+    )
+    stopped = mirror_guard(live, active, now_ns=NOW)
+    assert stopped.state.working.fast == D(".02")
+    assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)
+    assert stopped.fast_step_reset
+
+
+def test_drawdown_resume_waits_for_fresh_equity_before_rebasing() -> None:
+    stopped = evaluate_trips(state(), observation(equity=D(169)), POLICY).state
+    assert stopped.trip(TripKind.DRAWDOWN) is not None
+    after_cooldown = NOW + (POLICY.drawdown_cool_s + 1) * NS_PER_S
+    stale = evaluate_trips(
+        stopped,
+        observation(now_ns=after_cooldown, equity=D(400), estimated=True),
+        POLICY,
+    ).state
+    assert stale.trip(TripKind.DRAWDOWN) is not None
+    assert stale.ledger.hwm_nav.fraction == 1
+    fresh = evaluate_trips(stale, observation(now_ns=after_cooldown + 1, equity=D(169)), POLICY)
+    assert fresh.state.trip(TripKind.DRAWDOWN) is None
+    unchanged = evaluate_trips(
+        fresh.state, observation(now_ns=after_cooldown + 2, equity=D(169)), POLICY
+    )
+    assert unchanged.state.trip(TripKind.DRAWDOWN) is None
+    assert not any(command.kind is KillCommand.FLATTEN for command in unchanged.commands)
+
+
+def test_daily_release_refuses_time_before_the_latest_guard_observation() -> None:
+    live = evaluate_trips(state(book=RiskBook.LIVE), observation(equity=D(179)), POLICY).state
+    later = 2 * DAY_NS + 1
+    current = mirror_guard(live, guard(), now_ns=later).state
+    with pytest.raises(StateError, match="latest corrected observation"):
+        release_daily_latch(current, now_ns=DAY_NS, nav=current.ledger.nav, policy=POLICY)
+    assert current.day.latched

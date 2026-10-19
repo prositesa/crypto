@@ -7,6 +7,17 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+NEW user asks integrate supplied1–180 improvements if absent, deduplicate and check
+conflicts.179numbered groups (originalskips36; first1–9 multicomponent;10priority).
+Normalized .cache/p4-impl/user-improvements-20261019/requested.tsv66391530 mirrored
+into tracked docs/spec/decision-quality-requirements-2026-10-19.md; readme-answers
+records authorization.908bb728 preserves request+boundaries+formatfix, not a claim
+that179features are coded. SAMEclaim read-onlyauditowners router_tests001–060,
+recorder_review061–120, venues_review121–180; eachowns auditrange.json/.md there.
+Root integrates duplicate mechanisms/exactrefs/conflicts/missingphaseacceptance.
+HardRiskveto/limits/sourcecriticalfailclosed/explicitLIVE andphasegates remain.
+Do not invent production constants from examples, fakecalibratedconfidence or a
+newexecutionbook forshadow/research postures; no real-moneyexperiment authorization.
 User REAFFIRMED Linux/router-only runtime: services/state/web portal on CCR2116,
 laptop canonical source/tests/sync are development/preservation only. Phase20 Linux
 service deployment/updates/ten-step web wizard; NO Windows installer/runtime/tray.
@@ -70,11 +81,16 @@ inverse abs(Decimal) traps. Fixed exactFraction sums in intente68b736e/verdict9d
 and delta.copy_abs in evaluatorbac6; ceilingsccbf797a importorderonly. Six fulltyped
 construction/approval/overclose tests reviewed;197numeric+schemas+protectionPASS,
 rootstaticsPASS. P7display-only78e6b06012PASS; actualeconomics stay fixed+hashed.
-Directcontrols659142e725LinuxPASS. All now included final141. Next selectivecommit,
-authoritative fullDocker R10gate then mutationexecution, NOT accepted before both.
-Cataloguev456f1b80158compiled=56runnable+2provenequivalents/no killcredit; no mutants
-run. Fourfileignored runner read review found timeout-descendant and partialreceipt
-gaps, repairs pending before root freezes bundle/actualgateimage. Do not edit ANY
+Directcontrols659142e725LinuxPASS. All now included final141. Checkpoint423c88f0
+published,20payload/memoryobjects exact atsync-state1418e2e. FullP4-R10/run0001
+started15:24UTC, pytestA/B stillrunning. Tools2newRufferrors102charengine_support
+import, fixed formatting7ec74c2d with EXACTsameAST; sixvaultmypy existingledgerdebt
+preserved. Follow-up wholegate required beforeacceptance. Catalogv579734df4 has
+same58compiled=56runnable+2provenequivalents/no killcredit and279pins; onlyformatted
+helperpin refreshed, oldv1–v4kept. NOprepare/mutantsrun. Fourfileignored runner
+1854c7c7/ce6680a6/e0be445d/cb6bc21a independentlyreviewedCLOSED after processgroup
+kill/drain, atomicreceipts, privatepyc andstrictwalkSTOP repairs. Root readsource;
+freezecanonical/fullgateactualimage/bundle before execution. Do not edit ANY
 tracked files/HANDOFF during mutationrun; ignored router evidence may grow.
 Native readonly real17.2 callbackmodel aarch64 PASS13781messages x3 each4/16/64/256KiB,
 p99 .356/1.291/5.085/19.979ms,256KiB due-task20.073ms/queue1270. Only model, not real
@@ -83,8 +99,12 @@ Firstnative pinrefusal kept;52modules canonicalLF proved, only2 exact observed r
 variants accepted, onebytealtered refuses. BN-only bounded callback/flush/13receivedtop
 observer candidate1879524f SHADOW ONLY:10real17.2 tests+18selftestsPASS; localpaired
 AB/BA parser model exactmessages, measured ratios1.0355/1.0196/1.0101/.9922 are noisy
-scopeonly, excludeTOP/flush/fullJSON. Independentreview pending; no nativeobserver
-run orstaging/deploy. AutoTRUE/canonical11f frozen; hold sharedlock+auto beforestage.
+scopeonly, excludeTOP/flush/fullJSON. Independentsource/testreview CLOSED noblocker.
+AuthorizedreadonlyARM model16runs220496exactmessages allvalid;15:25:48.481–54.998UTC,
+CPUmeanoverhead .94/1.25/1.06/.21percent (two pairs, notguarantee).256KiB callback
+baseline/observedp99~20.1–20.4ms; integrityONLY/no20msacceptance/livecause. Receipt
+ea0c3a8a; fullpath designbd353220 NOTIMPLEMENTED/NOTRUN, deferrednewaudit/R10.
+No staging/deploy. AutoTRUE/canonical11f frozen; hold sharedlock+auto beforestage.
 EVIDENCE .cache/kr-design/harden-scripts/router-resume-20261019/, R10/resume-20261019/
 and docs/HANDOFF.md. /data ext4 NVMe755GB available; on-disk reserve count unverified.
 Same existing memory/sync-state mapping only; preserve all earlier RED/INFRA/history.

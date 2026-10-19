@@ -1,0 +1,90 @@
+{
+  "disk": {
+    "available": 755792453632,
+    "total": 983351140352
+  },
+  "files": {
+    "/data/archive/restart-venues.sh": {
+      "exists": true,
+      "sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "size": 8551
+    },
+    "/data/archive/start-venues.sh": {
+      "exists": true,
+      "sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "size": 2622
+    },
+    "/data/archive/venues.enabled": {
+      "exists": true,
+      "sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+      "size": 17
+    },
+    "/data/archive/venues.py": {
+      "exists": true,
+      "sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+      "size": 127374
+    },
+    "/data/recorder/restart-recorder.sh": {
+      "exists": false
+    },
+    "/data/recorder/setup.sh": {
+      "exists": true,
+      "sha256": "b2f44149bc2033e68d9820aead9691b3caf23e0e6393c97b8832ff2cc3d4b28d",
+      "size": 387
+    },
+    "/data/recorder/start-recorder.sh": {
+      "exists": true,
+      "sha256": "9252ead716db5d4128ca5c5fd76b6949037fcae5b403c616605bc6eddb9f9077",
+      "size": 1996
+    },
+    "/data/recorder/tape_recorder.py": {
+      "exists": true,
+      "sha256": "01bee85aa8dc467cb0d2c2942d70046a1934acda8d70a817e034a9ef80a5c2b8",
+      "size": 23666
+    },
+    "/data/recorder/xv_tops.py": {
+      "exists": false
+    },
+    "/home/trader/kraken_key_check.py": {
+      "exists": true,
+      "sha256": "05bfc3b87fbc4b17fc61724e0b08215ef7f34f01a93da1d3d58c030a2c9b5b59",
+      "size": 67144
+    }
+  },
+  "locks": {
+    "/data/archive/.venues-loop.lock": {
+      "exists": true,
+      "holders": [
+        6180
+      ],
+      "pid": 6180
+    },
+    "/data/archive/.venues.lock": {
+      "exists": true,
+      "holders": [
+        6178,
+        6180
+      ],
+      "pid": 6178
+    },
+    "/data/tape/.lock": {
+      "exists": true,
+      "holders": [],
+      "pid": 6194
+    },
+    "/data/tape/.xv-binance.lock": {
+      "exists": false
+    },
+    "/data/tape/.xv-bybit.lock": {
+      "exists": false
+    },
+    "/data/tape/.xv-kraken.lock": {
+      "exists": false
+    },
+    "/data/tape/.xv-okx.lock": {
+      "exists": false
+    }
+  },
+  "python": "3.14.8 (main, Oct  6 2026, 02:02:59) [GCC 14.2.0]",
+  "websockets": "17.2"
+}

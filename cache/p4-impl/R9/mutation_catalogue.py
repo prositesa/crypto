@@ -233,11 +233,21 @@ def build(snapshot: Path) -> dict:
         "self.stop = stop_toward_entry(self.raw_stop, side=self.side, tick=spec.tick)\n        if self.management:\n            self.raw_stop = self.stop", scope="_instrument_context")
 
     ids = [item["id"] for item in mutants]
-    hashes = [item["mutant_bundle_sha256"] for item in mutants]
-    if len(ids) != len(set(ids)) or len(hashes) != len(set(hashes)):
-        raise ValueError("Duplicate mutant IDs or duplicate mutated source bundles")
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate mutant IDs")
+    unique, seen, aliases = [], {}, []
+    for item in mutants:
+        digest = item["mutant_bundle_sha256"]
+        if digest in seen:
+            aliases.append({"id": item["id"], "same_source_as": seen[digest],
+                            "requirement": item["requirement"],
+                            "description": item["description"]})
+        else:
+            seen[digest] = item["id"]
+            unique.append(item)
+    mutants = unique
     return {"schema": 1, "status": "prepared_not_run", "source_sha256": original_hashes,
-        "mutants": mutants, "planning_gaps": gaps,
+        "mutants": mutants, "planning_gaps": gaps, "source_aliases": aliases,
         "required_coverage_notes": [
             "No mutant is accepted as killed until a pinned baseline passes and its own unchanged test set fails with zero errors.",
             "Mutation acceptance remains incomplete while any survivor, target mismatch, missing test, runtime error or infrastructure error remains.",

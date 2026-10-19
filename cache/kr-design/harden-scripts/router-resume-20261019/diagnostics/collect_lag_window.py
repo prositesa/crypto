@@ -21,10 +21,11 @@ ANCHOR = BASE / "split-work/runtime/after-split.json"
 SCAN = r'''
 import json,re
 RT=re.compile(rb'"rt_ns"\s*:\s*(\d+)')
-def scan(handle,start,end,since,required,index_required,anchor_start,anchor_end):
+def scan(handle,start,end,since,required,index_required,anchor_start,anchor_end,owner=None):
     handle.seek(start)
     result={'range_start':start,'range_end':end,'bytes_read':0,'lines':0,'lag_rows':[],
-      'anchored_lag_rows':[],'anchored_gap_rows':[],'symbols':{},'index':None,
+      'anchored_lag_rows':[],'anchored_gap_rows':[],'symbols':{},'index':None,'index_symbols':{},
+      'wrong_worker_rows':[],'unexpected_index_rows':[],
       'parse_errors':[],'missing_rt_rows':0,'partial_final_row':False,'read_complete':False}
     offset=start
     if start:
@@ -51,25 +52,36 @@ def scan(handle,start,end,since,required,index_required,anchor_start,anchor_end)
         is_lag=b'"lag"' in raw
         is_gap=b'"gap"' in raw
         need_top=new and len(result['symbols'])<len(required) and b'"bid"' in raw
-        need_index=new and index_required and result['index'] is None and b'"index"' in raw
+        # FX ownership must also detect an unexpected index in any non-owner file.
+        need_index=new and b'"index"' in raw
         anchored=begin>=anchor_start and offset<=anchor_end
         if not (is_lag or (is_gap and anchored) or need_top or need_index):continue
         try:row=json.loads(raw)
         except (ValueError,UnicodeError):
             result['parse_errors'].append({'byte_start':begin,'error':'selected JSON row invalid'})
             continue
+        if not isinstance(row,dict) or row.get('rt_ns')!=stamp:
+            result['parse_errors'].append({'byte_start':begin,'error':'selected row is not an object with matching rt_ns'})
+            continue
         wrapped={'byte_start':begin,'byte_end':offset,'row':row}
+        if new and owner is not None:
+            expected_worker=owner if owner.startswith('kraken-') else None
+            if row.get('worker')!=expected_worker:
+                result['wrong_worker_rows'].append(wrapped)
         if is_lag and 'lag' in row:
             if new:result['lag_rows'].append(wrapped)
             if anchored:result['anchored_lag_rows'].append(wrapped)
         if is_gap and 'gap' in row and anchored:result['anchored_gap_rows'].append(wrapped)
         if need_top and 'bid' in row and row.get('symbol') in required:
             result['symbols'].setdefault(row['symbol'],{'rt_ns':stamp,'worker':row.get('worker')})
-        if need_index and row.get('symbol')=='PF_USDTUSD' and 'index' in row:
-            result['index']={'rt_ns':stamp,'worker':row.get('worker')}
+        if need_index and 'index' in row:
+            result['index_symbols'].setdefault(row.get('symbol'),{'rt_ns':stamp,'worker':row.get('worker')})
+            if index_required and row.get('symbol')=='PF_USDTUSD':
+                if result['index'] is None:result['index']={'rt_ns':stamp,'worker':row.get('worker')}
+            else:result['unexpected_index_rows'].append(wrapped)
     result['last_read_offset']=offset
     result['read_complete']=offset==end and not result['partial_final_row'] and not result['parse_errors'] and not result['missing_rt_rows']
-    result['json_validation_scope']='Every candidate lag and anchored gap row; current-PID book/index rows only until coverage. Other rows receive timestamp/syntax-marker checks only.'
+    result['json_validation_scope']='Every candidate lag, anchored gap and current-PID index row; current-PID book rows only until coverage. Other rows receive timestamp checks only.'
     return result
 '''
 
@@ -104,7 +116,7 @@ for owner in OWNERS:
     start=0 if request['full'] else saved_start
     with path.open('rb') as handle:
         opened=os.fstat(handle.fileno())
-        row=scan(handle,start,end,since,products(owner),owner=='kraken-btc-eth',saved_start,old_end)
+        row=scan(handle,start,end,since,products(owner),owner=='kraken-btc-eth',saved_start,old_end,owner)
         # Exact anchored byte fingerprint preserves what was actually inspected.
         handle.seek(saved_start); anchored=handle.read(old_end-saved_start)
         row['saved_range_sha256']=hashlib.sha256(anchored).hexdigest()
@@ -121,16 +133,18 @@ for owner in OWNERS:
     except (FileNotFoundError,ProcessLookupError):row['same_pid_still_live']=False
     row['complete']=row['read_complete'] and row['inode_unchanged'] and row['not_truncated_during_read']
     row['coverage_complete']=set(row['symbols'])==products(owner) and (owner!='kraken-btc-eth' or row['index'] is not None)
+    row['ownership_checks_pass']=not row['wrong_worker_rows'] and not row['unexpected_index_rows']
     result['workers'][owner]=row
     result['complete']&=row['complete']
     log=P('/data/tape/xv')/(owner+'.log')
     if log.is_file():
         size=log.stat().st_size
-        saved=min(config['saved_log_end'],size)
+        requested_saved=config['saved_log_end']; saved=min(requested_saved,size)
         with log.open('rb') as f:
             f.seek(max(0,saved-65536)); old=f.read(min(65536,saved))
             f.seek(max(0,size-65536)); current=f.read(min(65536,size))
-        result['logs'][owner]={'path':str(log),'saved_end':saved,'saved_lines':old.decode('utf-8','replace').splitlines(),
+        result['logs'][owner]={'path':str(log),'requested_saved_end':requested_saved,'saved_end':saved,
+                              'saved_range_complete':size>=requested_saved,'saved_lines':old.decode('utf-8','replace').splitlines(),
                               'current_end':size,'current_lines':current.decode('utf-8','replace').splitlines()}
 for name in ('xv_tops.py','start-recorder.sh','restart-recorder.sh'):
     p=P('/data/recorder')/name

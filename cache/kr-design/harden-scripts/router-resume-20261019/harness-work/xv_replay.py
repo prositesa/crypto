@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import contextlib
 import hashlib
 import importlib.util
 import json
@@ -152,12 +151,14 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
     xv.log.disabled = True
     with tempfile.TemporaryDirectory(prefix=f"xv-offline-replay-{venue}-") as scratch:
         xv.ROOT = Path(scratch)
-        guard = xv.ReserveGuard()
+        # The reserve guard observes the actual recording filesystem read-only, even though
+        # benchmark output lives on /tmp. A small /tmp filesystem must not fake a tape pause.
+        guard = xv.ReserveGuard(path_of=lambda: old_root)
         files = xv.DayFile(xv.venue_folder(venue), guard)
         sink = xv.Sink(files, guard=guard)
         symbols = [names[venue] for names in xv.NAME_TABLE.values()]
         tasks = []
-        cpu_start, begin = xv.cpu_seconds(), time.perf_counter()
+        cpu_start = xv.cpu_seconds()
         try:
             # Initialize lag accounting before run_venue can deliver its first frame.
             tasks.append(asyncio.create_task(xv.lag_reporter(sink, venue, stop,
@@ -193,6 +194,7 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
                   "task_errors": errors, "resubscribe_messages": max(0, wire.sent - len(xv.FEEDS[venue](symbols).subscribe_messages())),
                   "production_sha256": SOURCE_SHA256, "bundle_sha256": BUNDLE_SHA256,
                   "scope": "captured_subset_pipeline; in-memory receive transport",
+                  "reserve_guard_reads": str(old_root),
                   "host": {"system": platform.system(), "machine": platform.machine()},
                   "limits": bundle["limitations"], "rc_kr4_acceptance": "INCOMPLETE: transport/full-depth coverage and first-day live acceptance remain"}
         # Application keepalives are expected for >20-second Bybit/OKX runs, not resubscriptions.
@@ -205,13 +207,11 @@ async def replay(xv, bundle: dict, venue: str, duration: float) -> dict:
 
 
 def selftest(xv, bundle):
-    async def checks():
-        for venue in RATES:
-            result = await replay(xv, bundle, venue, 0.12)
-            assert result["frames_processed"] == result["frames_required"], result
-            assert result["top_rows"] > 0 and not result["task_errors"], result
-            assert result["resubscribe_messages"] == 0, result
-    asyncio.run(checks())
+    for venue in RATES:
+        result = asyncio.run(replay(xv, bundle, venue, 0.12))
+        assert result["frames_processed"] == result["frames_required"], result
+        assert result["top_rows"] > 0 and not result["task_errors"], result
+        assert result["resubscribe_messages"] == 0, result
     failing = {"frames_processed": 2, "frames_required": 3, "elapsed_s": 130, "duration_s": 120,
                "cpu_cores": 0.8, "loop_windows": 1, "loop_p99_ms": 21, "top_rows": 1,
                "task_errors": [], "resubscribe_messages": 0}

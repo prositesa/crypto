@@ -1,0 +1,156 @@
+{
+  "status": "ACTUAL_FINAL_SOURCE_READ_CLOSED_NO_BLOCKER_TEST_AND_RUNTIME_PENDING",
+  "scope": "Same R11 claim. Independent source/algebra/cache review only; no product calls/tests/runtime/Git/sync/HANDOFF/memory/source edits.",
+  "read_source_pins": {
+    "src/trader_domain/clock.py": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "src/trader/marketdata/clock_sync.py": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+    "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+    ".cache/p4-impl/R11/resume-20261019/stage-a-originals-api.json": "95bbdd6624bde35163013f22c7f30c1de1d1fbca277753fa53a76c64970fa47e"
+  },
+  "recommendation": "A named pure clock precompiler/final scalar checker is the smallest honest prerequisite. It remains arithmetic only; actual owner/producer hooks, complete consumed temporal compiler and entry-health mapping are absent, so no governed ENTRY method can be granted by this slice.",
+  "actual_owner_gaps": [
+    {
+      "path": "src/trader/risk/memory_store.py:919",
+      "gap": "read root capture unlocked; lookup933/load_context942/initial commit970 also capture without publication lock. Existing final CAS alone is not the adopted all-reader/writer source-owner boundary."
+    },
+    {
+      "path": "src/trader/marketdata/clock_sync.py:151",
+      "gap": "Actual invalidation mutates estimator directly; estimator clock.py824/829 record/invalidate have no sourceowner publisher association."
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py:368",
+      "gap": "RiskGate remains interface, not actual collector/owner. Pure snapshot or caller generation/hash/sequence does not supply missing producer authority."
+    }
+  ],
+  "arithmetic_review": {
+    "candidate_cover": "For fixed chosen original slot, a0>=0,a1<=A; (Q+p)a0>=Q(U-anchorUTC-W); (Q-p)*(a1 if p<=Q else a0)<=Q(U-anchorUTC+W). This exactly covers closed bracket; no endpoint-only selection assumption.",
+    "all_samples_rank": "Every strictly better (RTT,-anchorMono,originalIndex) sample interval must be disjoint from final closed bracket, including interior-only competitors. Preserve p<Q/p=Q/p>Q signed divisions and tuple ties.",
+    "health_component": "Intersect all exact reference-selected age and uncertainty branch inequalities. u(a)=initial_unc+floor(ap/Q) monotone. OFFSET_ALARM short-circuits UNRESOLVED/NEAR; UNRESOLVED replaces NEAR; UNCERTAINTY_TOO_LARGE replaces ELEVATED; RESYNC_OVERDUE is age>=R. Match complete ordered reasons/state, not state alone.",
+    "threshold_crossing": "For u(a)>=c with p>0, first age=max(0,ceil((c-initial_unc)*Q/p)); p0 is always when initial_unc>=c, otherwise never. Intersect complements with exclusive integer upper bounds. Original selected-usable age domain and full closed reference bracket remain required.",
+    "conditional_float_compatibility": "Do NOT eagerly evaluate every float-derived threshold. Alarm degraded Da is unnecessary: original actual reference reasons fix near/not label for constant offset; only alarm-absOffset crossing matters. Dc=int(cap*actual_float_fraction) is computed only when reference_unc<cap, where public estimate actually evaluated it. With alarm/cap short-circuit, huge integer policy can yield valid public projection; compiler must not introduce a new OverflowError. Preserve existing actually-evaluated overflow and .29 float semantics, no Fraction reinterpretation.",
+    "membership": "Final membership_stable alone does not prove reference consumption equality. Required semantic dependency SELECTED_BRANCH_AND_USABLE_SET must bind the exact reference usable mask and require same set throughout final bracket; conservatively preserves actual consumed count. SELECTED_BRANCH grants no count/mask equality if worse rows switch. No optional caller authority/completeness flag.",
+    "projection": "Exact T=actual U+original selected offset, not anchorUTC+elapsed. Return uncertainty endpoints plus floor(T/1e6) and ceil(u_after/1e6) as explicit arithmetic projections. Stable reasons do not fix uncertainty ceiling. No retroactive original BarClock rewrite; actual future owner consumes upperceil from start.",
+    "trust": "A public frozen plan can be forged via reflected mutation. Future owner must privately retain actual compiled result/source association or recompile outside lock; no typecheck/hash/compiled flag is authority. Final check assumes owned validated plan, no fullgraph traversal underlock.",
+    "arity_not_latency": "Current sample_count<=64 bounds row/operation arity only; existing unrestricted integer sizes/drift mean no hard walltime/bit-width bound or invented caps. No trusted paired read/source event is proved by supplied scalar readings."
+  },
+  "pending": [
+    "Newtests coherent/final source read and actual source/test focused runtime proof.",
+    "Actual consuming sourceowner/trusted clockproducer/completetemporal ENTRY boundary remains separate."
+  ],
+  "blocking_findings_in_implemented_source": [],
+  "actual_stage_a_clock_cash_proofs_not_repeated": true,
+  "entry_or_r11_clearance": false,
+  "reviewed_api": {
+    "json_sha256": "6579c393e225d29ebfb944d04c667439b340d691fe7cb9a9b1d461cd585bfe43",
+    "md_sha256": "762ada0f4c4e2dd5a2d5be702f9410c6f4a8b00232a82b167b20e88c3877d872",
+    "full_initial_pair_and_complete_final_deltas_read": true,
+    "initial_pair_actual_history_verified": [
+      "895f5000b4ea48017218e4b4ba477b3dad8b045843dc823c3ef500d59f4f1670",
+      "d3783a45b56cd3979da788cc3ace7486dcca8c436c6f886033388671ad94723b"
+    ],
+    "reviewed_intermediate_pair_actual_history_verified": [
+      "9b04c10c71a28528c5b85fb75cd9435bad1613518d35c10adc40cf97d8761687",
+      "bf116c6c6ff08a875d6f685d0f9f03a776de2c6eb033154f26a383b27c39f93b"
+    ],
+    "all_current_pins_independently_bytes_and_sizes_verified": {
+      "source": 11,
+      "design": 8,
+      "producer_and_oldtest": 5
+    }
+  },
+  "final_required_boundaries": {
+    "exact_fields": {
+      "source_snapshot": "ClockOffsetSnapshot",
+      "reference": "ClockBracketRead",
+      "dependency": "ClockDependency",
+      "selected_sample_index": "int",
+      "reference_usable_mask": "int",
+      "reference_state": "ClockOffsetState",
+      "reference_reasons": "tuple[OffsetReason,...]",
+      "health_age_interval_ns": "tuple[int,int]",
+      "_operands": "_ClockPlanOperands: private frozen flat scalar layout; separately owns all policy/sample/rank/dependency/slot/mask/component operands. No nested model/sample alias/callback. Internal exact layout remains author choice"
+    },
+    "final_only_flat": "Checker consumes ONLY private copied immutable _operands and3read scalars, never mutable outward source_snapshot/reference metadata. Directconstructed/reflected plan remains untrusted; futureowner privately retains actual source-associated compile or recompiles outside lock. No type/hash/flag authority.",
+    "strict_original_boundary": "Exact ClockOffsetSnapshot type precedes dynamic oracle dispatch. Complete original policy/native field validation reused. Exact required reading/dependency; missing read attrs ValueError, wrong native classes/types TypeError; no constructor/default repair.",
+    "selected_branch": "No sample/invalidation/unstable reference yields no plan. Stable selected NO_TRADE may be arithmetic-compatible; never ENTRYhealth. Exact selected original/ranks/all64 intervals detect interiorbetter across all signed drift regimes.",
+    "health": "Full ordered reasons/state connected agecomponent preserves replacement/strict/inclusive edges, p0 and conditional lazyfloat products. Never eagerly add overflow on public short-circuit validhugeints.",
+    "membership": "Required selectedbranch vs selectedbranch+same-reference-usable-set dependency. Setmode preserves exact reference mask throughout, conservatively count. Selectedmode reports only final membershipstable bool, no count/refmask equality.",
+    "projection": "Primitive6tuple returns actualU+offset,endpointuncertainty,floorT/ceilupperunc andmembershipflag. No final>=reference condition/newrange/elapsedTTL/sourcehealth rule. Negative/oversized projectedscalars are not claimed validBarClock.",
+    "native_read": "SystemClock directnative mono/UTC/mono; own badscalarTypeError/reverseValueError BEFORE DTO, nativeexception no successfulpartialresult. Manually constructedreverseDTO remains representable and finalcheck READ_ORDER_CHANGED. OldClock interface/ManualClock/oldmethodbehavior unchanged.",
+    "mismatch_names": {
+      "READ_ORDER_CHANGED": "final M1<M0",
+      "SELECTED_SAMPLE_CHANGED": "original sample does not cover entire bracket or a better sample can intervene",
+      "HEALTH_COMPONENT_CHANGED": "selected age bracket is outside original full ordered-reason component",
+      "USABLE_SET_CHANGED": "required actual reference usable set is not preserved",
+      "values": "StrEnum strings equal member names; no RiskCode/approval/verdict"
+    },
+    "remaining": "69IDs includeP01-P18/categories not constantclauses;64bounds arity not bigint walltime. Actual ownerhooks, clockproducer rule, completeconsumed temporal compiler, governed rootpublication and fullR11 remain unfinished."
+  },
+  "helpers_read": {
+    "windows": {
+      "sha256": "0c65d61c4ddebbc70f276658a25452c33606dfd6644e6df56dccaa7f8a4464ee",
+      "baseline_sha256": "72fc4fb917eb2aaae9cbd49a1b8ca8387268cb5256d27f19a838a2a6af491562",
+      "finite_delta_read": true,
+      "actual_AST_decoded_child_exact_unchanged": true,
+      "scope": "2production+2testpins/UUIDstructuredpaths/-I-B/privatefreshprefix/gate500/actualorigins/exactcollection-finalidentity-XML/errorreceipt retained. No async exclusion.",
+      "node_mapper": "Existing domain_clock4a345 has9top-level syncfunctions/no classes; verify upcomingnewtest shape before execution."
+    },
+    "linux": {
+      "sha256": "fd7f5e90ccf8ed727bc98cacb8637e46469dc0aa9a85e1c99ab24b47b471f5f0",
+      "baseline_sha256": "1325a35301ef6c50279837fb23d4eddb01386a3a4d2315612fb02a14b7fc6062",
+      "finite_delta_read": true,
+      "scope": "2production+3testmodule=5pins;whole newclockplan+old9coreclock+4exactarchitecture controls;913base+2new=915. Generic ownedDocker/cleanup/errorreceipt unchanged;onlyscope/labels/tmp/actualchildoriginlist/pin-count transformations."
+    },
+    "generator_sha256": "229760c913726819bb2b9e4e13748098879ed519535b88525abfc5842c50d5d6",
+    "no_helper_execution": true
+  },
+  "blocking_findings_in_this_finite_design": [],
+  "prior_review_preserved": {
+    "folder": "clock-plan-review-history/design-prepared-51f25ed1",
+    "json_sha256": "51f25ed1d1369eb289a34749530d967c7d2d6ed9751c1459d63325112bfec99e",
+    "md_sha256": "33fe93f3d83fd6eae7d8fc941665bf3657f7f108a5896d8744a98adba8328f97"
+  },
+  "design_review_preserved": {
+    "folder": "clock-plan-review-history/design-4b98efd2",
+    "json_sha256": "4b98efd2aa767d305c20b943519362840b496a3c0af1d16ab330a9aae960312a",
+    "md_sha256": "badccb735f8abcedaa5d74c22876b18aaa947022eb451bce705ad053d939d0b0"
+  },
+  "actual_source_read": {
+    "clock_sha256": "40f7e34583aa26996bc0d9900d867115e211482b2ff0449b3be68872335f51bd",
+    "plan_sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e",
+    "first_announced_plan_sha256": "126f6087ba28b4124b3526deaafd8d0645b4f565b4b378e0021621925d70b5c2",
+    "full_read_observed_during_statics_sha256": "8bf7e5ebac4fe2153e40ae9d1aa26909b30206504afcd2b651ae4ae538f5a31f",
+    "complete_actual_first_plan_and_clock_diff_read": true,
+    "complete_first_to_final_diff_sha256": "2527efe7ada53f282d121190edc6a8e06501c03402bcc3b1cd754da6f988e42b",
+    "first_to_final_scope": "Private truth kw-only plus corrected calls, narrow same-module operands noqa and Ruff formatting; no mathematical/economic change.",
+    "source_freeze_sha256": "dfc910840c60be65c97776acbcc6f0e751ad995eee5f2c0b0154c7cbf950eee3",
+    "statics_sha256": "b326736dd0046d494c4cbd06fd88cc16aded1ed86874ebad151accd391e423f7",
+    "actual_ruff_format_strict_mypy_all3_exit0_read": true,
+    "old_clock_baseline_sha256": "d08f4f541cc59dd2812d230ed92651a068f72406e24b9e793a40a1fc2883aa73",
+    "all65_qualified_old_function_source_segments_independently_byte_identical": true,
+    "full_old_module_AST_independently_exact_after_only_two_additions_removed": true,
+    "function_count_note": "Currentd08 baseline has65functions:57older plus8existingbracket functions. An initial reviewer metadata assertion assumed57 and was corrected before proof; no product defect/testfailure was claimed.",
+    "all23_other_current_adopted_pins_verified_exact": true,
+    "exact_preserved_final_source_bytes_verified": true,
+    "finding": "No concrete blocker: exact original boundary/actual public oracle, branch-lazy full health component, p0 and signed p>Q sampleintervals, original rank and same-refmask, flat-only finalcallgraph, exact native directread, required fields/error/result semantics align adopted6579 API.",
+    "final_callgraph": "check_clock_plan -> _reading, _usable_interval/_ceil_div, _covers/_disjoint, _membership. Only private native scalar rows/tuples and supplied readings; no source_snapshot/reference/Pydantic/codec/oracle/hostclock access.",
+    "runtime_credit": "NONE; source statics only, actual test module and root focused runtime pending."
+  },
+  "proof_reader_read": {
+    "sha256": "146e42b2680549e7cf6c415ceaf6c7a90e497f6f7554493e1dec7e4035bf0b4b",
+    "baseline_sha256": "428f20ce69287157232133013aa9752ca532be891b23243495cd96aff3529368",
+    "generator_sha256": "5e2bbc04b4e991206721737f0e51c2ed720d8303ea4e19cf79c4b87e5412def8",
+    "finite_delta_read_clear": true,
+    "scope": "2prod/5pins,915inputs,2Winmodules/4origins, exactWindows+4architecture, actual rawownerinspect/cleanup/IDs proof retained. No readerexecution by reviewer."
+  },
+  "related_temporal_map_read": {
+    "json_sha256": "6f27c974a21b6ef63e388296d24405f291af02e1955e15c0aaaee7ef6e79c2c1",
+    "md_sha256": "d8d2997d1e02902556406bc9d4fc29a195952cb177e18d7cb4bfbf8a1751e86d",
+    "full69_rows_top_metadata_and_MD_read": true,
+    "new_approval_or_sourceowner_blocker": false,
+    "nonblocking_precision": "T13 lower-index tie means lower indexPRICE at equal timestamp (risk_book295-310), not original tupleposition. Code/refs verified; no map edit or runtime.",
+    "P03_DAY_NS_K06_actual_lazy_branch_corrections_supported": true
+  }
+}

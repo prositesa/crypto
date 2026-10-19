@@ -251,3 +251,247 @@ item180. A requirements registry or documentation change is not executable behav
 | 178 | Stress stop-distance realism under sharp moves and gaps before accepting a policy. |
 | 179 | Rare opportunities with insufficient samples receive conservative confidence/size; rarity is not quality evidence. |
 | 180 | Fix the actual data/execution/concentration/funding bottleneck before increasing signals or activity. |
+
+## Implementation audit and acceptance map
+
+اكتمل فحص179مجموعة مرقمة:113جزئية،57في الخطط فقط،9فجوات محددة، ولا مجموعة
+مقبولة بالكامل من طرف إلى طرف. الجزئي يعني وجود مكونات عاملة، ولا يعني اكتمال
+التحكم والتكامل والقياس والنشر. لا تُعاد كتابة المكونات الصحيحة لمجرد تكرار الطلب.
+
+Three immutable read audits cover every supplied number exactly once. Full component
+findings, explicit test scope, snapshot hashes and every reference remain in the SAME
+project at `.cache/p4-impl/user-improvements-20261019/integration-audit.json` and its
+three source audits (mirrored by `sync-state:cache/`). Related numbers below include
+overlapping subrequirements; they are not permission to discard distinct obligations.
+References name the original hashed audit snapshot. Existing tests were read, not
+rerun for this audit; R10 repair receipts are separate. No new feature acceptance or
+runtime deployment is claimed by this table.
+
+Independent review found28 irrelevant Kelly citations in14 learning rows of the
+original121–180 audit. Explicit `merged-reference-corrections.json` excludes those
+from accepted evidence; the canonical integration audit applies this errata and
+preserves raw snapshot references/original rows. Initial bytes remain in `history/`.
+No requirement, status, phase or acceptance condition changed. Source existence and
+valid line numbers alone never establish that a reference implements a feature.
+
+
+### Concrete reconciliation and missing contracts
+
+| Items | Finding and required integration |
+| --- | --- |
+|1,15,75|Old pure quorum permits FINAL+RISK+only one BULL/BEAR, and DiscussionOutcome omits PORTFOLIO votes. Required critique fields alone do not enforce semantic sufficiency/bias review or retain an alternative. Amend the brain/decision pipeline explicitly: independent opposition, all material dissent and the alternative must be bound to the actual decision/evidence. Missing required review prevents new risk; deterministic Risk veto remains final.|
+|66|The new aggregate OPEN unrealized-loss reduction ceiling conflicts with the earlier cancellation of aggregate market-loss trips (Amendment7). Design a separately governed open-loss policy with an explicit configurable activation value and safety/reconciliation path. Do not silently resurrect cancelled daily/drawdown/consecutive/velocity trips or invent the value. The new requested behavior remains unfinished.|
+|86|Global position count and cluster exposure/open-risk caps exist; a separate correlated-cluster POSITION COUNT policy does not. Specify its grouping/count/limit and test it independently of notional caps.|
+|95,147|The existing planned m_symbol is execution-only. Skill ranking and drawdown-contributor review need explicit separate attribution/validated allocation contracts, rather than changing that metric's meaning or feeding raw recent PnL directly into live sizing.|
+|67,94,97,113|Specific absent contracts: luck/windfall discount; win-sequence caution; simultaneous rolling temporal budgets; per-symbol exposure-growth speed. Select and validate the policy/units/thresholds in the owning phase. Existing loss/daily caps are not proof of these features.|
+|162,170,174|Specific absent contracts: narrow-hour edge versus operational availability bias; capital-time efficiency accounting; evidence-based cooling after clustered correlated decisions. Define causal samples/units and release conditions; protection continues during entry cooling.|
+|21,55,59,79|Use Lab/PAPER/no-money comparison first and preserve existing staged LIVE qualification. Research-only is an outer no-order posture; shadow policy is a comparison, not a new execution book or a waiver to gamble.|
+|71,128,54|Test gaps, optional omissions and delay realistically; critical insufficiency still refuses risk increases. Passing degraded-data research never authorizes invented current facts.|
+|27,84,94,97,166|Example counts,24–72h windows and observation timing are not selected global constants. Define evidence-driven/versioned strategy policies within hard limits; never delay urgent reduction/protection or revive a stale signal.|
+|98,132,172|Stricter ADD admission preserves existing no-martingale and price-loss-side ADD constraints: the mark cannot be strictly on the loss side of combined or held entry, and the ADD price cannot be strictly on the loss side of held entry; equality is allowed. This describes price geometry, not every possible fee-inclusive negative PnL. Independent new-risk checks remain; the request does not permit averaging down.|
+|60,68,80,180|One shared change-control rule: added complexity needs demonstrable net-cost performance, resilience or stability benefit. Trading-policy promotion also retains the stricter return AND drawdown requirement. Fix observed bottlenecks before increasing activity.|
+
+### Shared mechanisms, preserving distinct scenarios
+
+| Mechanism | Closely related requested items |
+| --- | --- |
+|Full cost/funding and continued-hold viability|3,11,14,30–32,44,50,83,92,101–102,109,116,118,122–123,139,143,145–146,153,176|
+|Hourly liquidity, execution context and symbol profiles|2,11,44,70,76,81–82,85,103–106,111,115,124–125,138,158,162,168|
+|Thesis, holding, time and partial-exit review|18,31,46,52,58,72,78,83,87,91,99,109,116,127,131,145,152–153,155–156,167,171,176,178|
+|Correlation/factor concentration and constrained size|4,12,19,26–27,39–40,53,57,63,66,77,86,94,97–98,108,110,113,126,129,133,138,140,142,147,149,151,159–160,163,172,174,177|
+|Lessons, alternative actions, attribution and validation|5–6,8,13,21–22,34,37–38,42,47–49,54–55,59–60,65,67–68,73–75,80,88,93,95,100,112,114,118–119,128,134,136,139,149,154,158,165,170,173,175,179|
+|Regimes, structural changes and false-recovery evidence|2,17,28,35,45,48,76,102,105,107,114,121,125,135,150,154,157,161,164|
+|Safety, health, provider drift and disciplined resource use|7,20,23–25,41,45,51,56,58,61–62,69,79,96,108,117,120,127,140,144,146,150,160,171,174,180|
+
+The suggested priorities from item10 apply within dependencies and existing phase
+gates. Implement one shared mechanism with tests for every distinct scenario rather
+than180 disconnected rules. Phase4 supplies numeric limits and admission; Phase5
+execution/reconciliation; Phase9 decision/evidence; Phase10 market intelligence;
+Phase11 holding; Phases12–13 realistic Lab/Paper; Phases14–16 learning/attribution/
+validation/promotion; Phase17 honest presentation; Phase19 operational recovery.
+Existing approved early brain/learning kernels remain foundations, not completed
+runtime integration. Current R10 acceptance and router performance debt stay open.
+
+### Every original item: current state and missing acceptance
+
+| Item | State | Owning phases | Related items | Acceptance still required |
+| --- | --- | --- | --- | --- |
+| 1 | جزئي | 4; 9; 10; 14; 17 | 14; 15; 16; 29; 46; 56; 75; 137; 166; 179 | Real pipeline must reject unsupported required evidence, retain an alternative and all material Bull/Bear/Risk/Portfolio dissent (including Portfolio currently omitted), use calibrated versus raw confidence honestly, and keep urgent protection available. |
+| 2 | جزئي | 3; 4; 10; 14 | 28; 44; 76; 82; 103; 104; 105; 115; 137; 141; 164 | Fault/capture replays must prove causal fake/gap detection, full regimes and independent-factor weighting, honest source reliability and a map affecting entry/size without stale-data credit. |
+| 3 | جزئي | 4; 5; 12; 13; 14 | 69; 85; 88; 89; 90; 111; 123; 144 | Bind planned reference, arrival and fills; reconcile partial/rejects and demonstrate wait/cancel behavior plus emergency exits. Paper-vs-wire differential must use realistic costs/funding/latency. |
+| 4 | جزئي | 4; 14; 16; 17 | 12; 19; 27; 53; 57; 61; 63; 66; 97; 108; 110; 126; 147; 177 | Portfolio integration must preserve correlation stress budgets, reduce after deterioration and show net risk-adjusted/drawdown-duration/funding metrics; posture never raises hard ceilings. |
+| 5 | مخطط فقط | 12; 14; 15; 16 | 22; 34; 38; 49; 55; 60; 65; 67; 68; 112; 119; 165; 173 | Retrieve causal comparable lessons before decisions, retain failed hypotheses and held-out net walk-forward evidence. Paired promotion must improve return AND drawdown; retain lucky-window refusals. |
+| 6 | جزئي | 4; 12; 13; 14; 16; 17 | 30; 47; 55; 67; 88; 114; 139; 154; 158; 165 | Never mix book results; signed fee/funding/slippage goldens must produce correct net metrics and reject low-edge/single-lucky-regime promotion. |
+| 7 | جزئي | 3; 4; 5; 19; 17 | 24; 41; 58; 91; 96; 120; 134; 171 | Real-kill/outage/router-restart tests must reconcile exchange truth, avoid duplicate orders, detect unprotected partial fills and retain exchange stops while refusing new risk. |
+| 8 | مخطط فقط | 10; 12; 14; 15; 16 | 17; 21; 37; 55; 59; 68; 102; 118 | Versioned liquidation/funding/thin-liquidity hypotheses need reproducible Lab and paired no-money/Paper holdout tests with costs and retained failures before promotion. |
+| 9 | جزئي | 4; 5; 11; 14; 17 | 22; 34; 41; 58; 90; 100; 119 | Fill-linked entry/size/exit reasons and policy outcomes must roundtrip. Manual operations under partials/restart must preserve ownership/protection and never corrupt state. |
+| 10 | مخطط فقط | 4; 5; 10; 14; 16 | 180 | Track cost, execution, regime, lessons, resilience, correlation and promotion with owning gates, while first resolving actual current bottlenecks. |
+| 11 | جزئي | 10; 11; 14 | 44; 52; 81; 85; 103; 130; 162; 166 | Causal event/liquidity replay must choose a still-valid window and disclose unavailable event evidence; held-out after-cost benefit required, no hindsight. |
+| 12 | جزئي | 4; 10 | 4; 53; 63; 86; 110; 133; 159; 177 | Current-input portfolio integration must clip/reject correlated entries, resist hedge/alias/missing-rho credit and surface common-factor concentration before dispatch. |
+| 13 | مخطط فقط | 14 | 48; 65; 70; 76 | Fixed fixtures must retrieve causal comparable short/long lessons with age/validation/provenance; no future outcome leakage. |
+| 14 | جزئي | 3; 4; 9; 10; 14 | 1; 16; 29; 32; 92; 123; 179 | High raw confidence with bad required data or negative net edge must reject with stable reasons; refusal outcomes feed labeled learning without hypothetical-profit credit. |
+| 15 | جزئي | 9; 10 | 1; 46; 75; 164 | Applicable risk-increasing entry requires real Bear attack or explicit NO_TRADE/validated clip; retain dissent and preserve emergency protection when analytics are absent. |
+| 16 | جزئي | 4; 9; 10 | 1; 14; 29; 179 | Same thesis with poorer evidence must wait/refuse or only reduce size. Missing uncertainty must remain unavailable, never a fabricated confidence. |
+| 17 | مخطط فقط | 10; 12; 14; 15 | 8; 35; 53; 107 | Versioned class registry needs distinct causal rules/costs/horizons and separated net attribution; reject invalid cross-class reuse. |
+| 18 | جزئي | 4; 5; 11; 14 | 31; 39; 46; 50; 52; 72; 78; 83; 87; 99; 131; 155; 167 | Actual partial/TP replay must conserve quantity, never widen stops, preserve urgent exits and compare causal net hold-vs-exit outcomes. |
+| 19 | جزئي | 4; 14; 16 | 4; 21; 27; 40; 74; 94; 113; 140; 160 | Runtime sequence must prove evidence-only bounded increases, immediate deterioration decreases and no capacity/hard-limit breach across restart/concurrency. |
+| 20 | جزئي | 4; 14 | 24; 27; 40; 51; 56; 75; 94; 117; 136; 150 | Causal excessive-trading/size/new-loss traces must trigger validated auditable downshift, without treating ordinary recent profit as evidence of edge. |
+| 21 | جزئي | 4; 12; 13; 15; 16 | 8; 19; 55; 59; 74 | Separate no-money experiments; later explicitly authorized tiny LIVE sleeves must preserve aggregate limits. Stage kill criteria and observed success precede expansion. |
+| 22 | مخطط فقط | 5; 14 | 5; 9; 34; 65; 100; 112; 119 | Partial/close/funding fixtures must emit linked immediate review then grouped evidence; distinguish signal/execution/data causes and retrieve only validated causal lessons. |
+| 23 | جزئي | 6; 7; 8; 9; 14 | 56; 75 | Official integrations must fail over honestly with required-role/quota/health evidence; planted provider deterioration reduces dependence without invented answers or consensus. |
+| 24 | جزئي | 3; 4; 5; 19 | 7; 20; 41; 58; 69; 91; 96; 120; 144; 146 | Fault sequences must show early partial/full stops, protection/reduction availability, actual reconciliation and evidence-gated resume; retain bad outcomes. |
+| 25 | جزئي | 4; 5; 14; 16 | 60; 68; 80; 180 | All future allocation/learning/execution changes preserve hard limits and honest unavailable evidence; reject profitable-looking changes that weaken survival or measurement. |
+| 26 | جزئي | 4; 10 | 16; 29; 44; 57; 92; 138; 151; 168 | Worse executable depth/impact/evidence must never raise size; current hard ceilings and source-freshness gates bound every approved quantity. |
+| 27 | جزئي | 4; 14 | 4; 19; 20; 33; 40; 51; 94 | Loss/win sequences tighten under documented policy, including net funding loss/breakeven/book isolation and restart. No guessed three-loss constant. |
+| 28 | جزئي | 9; 10; 14 | 2; 35; 42; 117; 140; 160 | Out-of-sample noisy versus useful-volatility histories must drive lower activity causally; do not equate volatility with randomness. |
+| 29 | جزئي | 4; 9; 10 | 1; 14; 16; 26; 92; 179 | Holding market/cost fixed, worse uncertainty support must lower size or raise edge requirement/wait/refuse; disclose horizon/sample support and never size raw confidence. |
+| 30 | جزئي | 4; 14; 16 | 6; 45; 136; 139; 147; 150 | Realized net outcome stream must lower allocation on decaying edge, survive restart and require independent validation to restore. |
+| 31 | جزئي | 4; 11 | 18; 46; 50; 78; 83; 99; 101; 131; 145 | Open-position replay must reevaluate hold viability independently of entry and produce bounded exits while preserving exchange-side protection. |
+| 32 | جزئي | 4; 5; 10; 12 | 3; 14; 29; 50; 101; 116; 123; 143; 153; 176 | Signed fee/funding/slippage goldens must reject gross-positive/net-negative entries, avoid double-counted spread/cost and disclose opportunity-cost horizon/assumptions. |
+| 33 | جزئي | 4; 10 | 27; 51; 84; 150 | Unchanged post-loss thesis/context must wait/refuse under versioned policy; genuinely changed context qualifies only within freshness/no-martingale limits. |
+| 34 | جزئي | 4; 5; 14 | 5; 9; 22; 90; 119 | Equal-PnL counterexamples with different causes must receive different evidenced remedies; unknown causality remains unknown. |
+| 35 | جزئي | 9; 10; 15 | 17; 28; 45; 76; 114; 154 | Trend/range strategies run only in validated regimes; UNKNOWN/unsupported regimes refuse new risk unless a versioned evidence-backed exception qualifies. |
+| 37 | جزئي | 4; 12; 15; 16 | 8; 54; 55; 96; 118; 128; 134; 149; 178 | Retain held-out net candidate results across gap/depth/funding/loss-run/liquidation stresses and reject fragility; never change limits to turn RED into GREEN. |
+| 38 | جزئي | 9; 14 | 5; 49; 73; 93; 173 | Record causal foregone actions with stated costs/fills/unknown or void history; simulations never count as real PnL or certain historical fills. |
+| 39 | جزئي | 4; 10; 11 | 18; 43; 98; 113; 155; 172 | ADD requires fresh independent rationale, current budget/authority; duplicate evidence cannot increase conviction; preserve quantity and no-averaging-down through partials. |
+| 40 | جزئي | 4; 14 | 19; 20; 27; 51; 74; 94; 113 | Lucky windfalls/win streaks cannot rapidly scale size; documented evidence selects caution without guessed win counts or delaying safety exits. |
+| 41 | جزئي | 3; 4; 5; 14; 17 | 7; 20; 24; 57; 100; 120 | Composite health must expose age/unknowns, prevent healthy averages masking critical failures and prove defensive activity under bad health. |
+| 42 | جزئي | 3; 9; 12; 14 | 28; 37; 54; 67; 114; 128; 158 | Training/promotion must separately flag/evaluate noisy/nonrepresentative windows; exclusions cannot cherry-pick losses or erase unfavorable regimes. |
+| 43 | جزئي | 3; 9; 10 | 11; 39; 64; 137; 141; 161; 164; 166 | Duplicate/out-of-order/forming-bar replay must enforce causal independent configured confirmations, signal expiry and no guessed global delay. |
+| 44 | جزئي | 3; 4; 10; 14 | 2; 11; 26; 81; 103; 138; 168 | Current depth plus causal per-symbol hour map must affect refusal/size; missing/stale maps explicit, old liquid hours cannot authorize current thin conditions. |
+| 45 | جزئي | 9; 10; 14 | 20; 30; 35; 56; 125; 136; 150 | Planted structural break must causally suspend/downweight old policy, retain history and require independent reassessment/Paper evidence to reactivate. |
+| 46 | جزئي | 9; 11 | 1; 15; 18; 31; 78; 99 | Update opposing scenario with current sourced evidence and prepare safe exit when dominant; absent analysis never blocks mandatory protection/reduction. |
+| 47 | جزئي | 4; 12; 14; 16 | 6; 53; 67; 114; 139; 165; 173 | Benchmark-matched net returns must distinguish rising-market luck from alpha and reduce dependent allocation without removing real economic provenance from hashes. |
+| 48 | مخطط فقط | 14 | 13; 65; 70; 76 | Fixed contexts retrieve distinct relevant age/validation/source-linked lessons; future/irrelevant/unvalidated memory cannot qualify as entry evidence. |
+| 49 | جزئي | 9; 14 | 38; 73; 93; 173 | Refusal corpus must show both missed wins and avoided losses with uncertain execution/cost assumptions and held-out bias-aware updates; no simulated real-profit credit. |
+| 50 | جزئي | 4; 11 | 18; 31; 32; 83; 101; 109; 116; 122; 143; 145; 146; 153; 176 | Signed upcoming/accrued funding across horizon must trigger validated reduce/exit on gross-positive net-costly holds while protective orders remain. |
+| 51 | جزئي | 4; 10; 14 | 20; 27; 33; 40; 94; 174 | Unjustified size/frequency escalation after wins/losses triggers documented cooling/downshift with honest cause and no guessed constant; safety reductions remain available. |
+| 52 | مخطط فقط | 11; 14 | 11; 18; 22; 72; 87; 131; 156; 162; 167; 170 | Compare causal timing alternatives under identical fees/funding/fill assumptions, separate lucky execution windows and require held-out net improvement with safe stop/exit invariants. |
+| 53 | جزئي | 4; 10; 15; 16 | 4; 12; 17; 63; 110; 133; 149; 154; 177 | Independence evidence survives stress/crowding and symbol-alias traps; all sleeves stay within CVaR/capacity/hard limits. |
+| 54 | جزئي | 3; 4; 9; 12; 16 | 37; 42; 64; 71; 96; 128 | Time-shift real availability by realistic seconds/minutes without future leakage; reject fragile policies rather than fake-freshen timestamps. |
+| 55 | جزئي | 4; 12; 13; 15; 16 | 5; 6; 8; 21; 37; 59; 74; 88; 96 | Durably bind stages to current validated net evidence and kill criteria; expansion requires observed success and existing LIVE authorization; failed stages never self-promote. |
+| 56 | جزئي | 9; 14 | 1; 20; 23; 45; 75 | Controlled provider behavior shift causes evidence-based downweight/tighter admission, preserving mandatory roles and deterministic Risk veto. |
+| 57 | جزئي | 4; 5; 10; 11 | 4; 12; 26; 41; 50; 126; 142; 151; 163; 177 | Single current pipeline snapshot combines all risks without stale/mismatched producer credit; adverse change cannot raise allowed exposure and dispatch is independently verified. |
+| 58 | جزئي | 4; 5; 11; 19 | 7; 9; 24; 96; 134 | Adverse portfolio/partials/rejects/restart must withdraw in execution-safe risk-reducing order, retain/verify protection and never double-close/flip. Weakest-first is conditional on actual safety. |
+| 59 | مخطط فقط | 13; 14; 16 | 8; 21; 55; 68; 88 | Same-time current/challenger traces share availability/cost/fill assumptions, submit no real orders and require robust net/drawdown evidence before versioned replacement. |
+| 60 | مخطط فقط | 12; 14; 15; 16 | 25; 68; 80; 180 | Paired held-out tests must attribute net improvement or measured resilience/stability benefit, retain negatives and safely retire ineffective additions without removing protection. |
+| 61 | جزئي | 4; 10; 11; 14 | 4; 19; 41; 57; 108 | Version posture inputs, cadence, transitions and hysteresis; replay simultaneous liquidity/event/funding deterioration and recovery without raising any hard cap. |
+| 62 | جزئي | 6; 7; 8; 9; 10 | 28; 117; 180 | Measure model/data/CPU budgets and quality depletion end to end; prove exhausted budgets cause bounded scheduling without disabling data, protection, reconciliation or emergency work. |
+| 63 | جزئي | 4; 10; 14 | 12; 53; 86; 133; 137; 159; 177 | Add factor/source lineage and time-coincident signal grouping; test many symbols repeating one cause versus independently sourced edges, including cross-venue same-coin cases. |
+| 64 | جزئي | 5; 10 | 43; 89; 124; 166 | Prove expiry at exact boundary, changed context before send, delayed execution, restart and backward time; invalidation must cancel pending entry without removing protection. |
+| 65 | مخطط فقط | 11; 14; 17 | 22; 100; 112 | Record event IDs/time, decision/execution evidence and causal uncertainty; test event-triggered review, restart idempotency and lesson retrieval rather than only scheduled reports. |
+| 66 | فجوة محددة | 4; 5; 11 | 4; 58; 97; 108; 142 | Resolve explicit policy authority, scope, loss base, valuation/freshness, activation threshold and release rules; implement durable ordered reduce-only commands, preserving stops, with mixed-venue/stale-mark/partial-failure tests. |
+| 67 | فجوة محددة | 14; 15; 16 | 42; 47; 119; 165; 173 | Define pre-event thesis versus ex-post windfall evidence without lookahead; demonstrate that favorable shock-only profits cannot satisfy promotion, while valid event strategies retain honest attribution. |
+| 68 | مخطط فقط | 14; 15; 16 | 5; 55; 60; 80 | Execute independent after-cost paired out-of-sample and forward tests; reject cosmetic complexity and improved return accompanied by unacceptable drawdown/stability. |
+| 69 | مخطط فقط | 5; 13; 14 | 3; 24; 88; 90; 144; 175; 180 | Compare expected versus actual fills with fees, reject/latency conditions and minimum evidence; show persistent deterioration reduces admission/size or changes a validated style and recovers only through evidence. |
+| 70 | مخطط فقط | 10; 14 | 2; 13; 48; 95; 103; 125 | Persist source-labelled/time-valid symbol features and outcomes; distinguish insufficient samples and structural/listing changes; prove relevant profiles are retrieved before a decision. |
+| 71 | جزئي | 3; 4; 12; 13; 15 | 54; 128 | Test genuine missing/delayed histories and execution facts through Lab/Paper, with positive controls for optional degradation and negative controls proving critical-source absence never approves. |
+| 72 | مخطط فقط | 11; 14 | 18; 131; 145; 156; 170 | Implement strategy-bound fill-time deadlines/progress criteria; test restart/outage/partial fills/exact deadline and safe close without widening a stop or extending a locked horizon. |
+| 73 | مخطط فقط | 14; 15 | 49; 52; 93; 173 | Record decision-time candidate and refusal reason before future outcomes; compare avoided losses/missed gains and weak early entries under identical costs, without survivorship or lookahead bias. |
+| 74 | جزئي | 4; 14; 16 | 19; 21; 40; 55; 94; 140; 160; 179 | Connect qualified strategy/version evidence to durable probation/rate-limited sizing; prove a short lucky run cannot accelerate promotion and losses reset permitted expansion as policy requires. |
+| 75 | جزئي | 7; 8; 9; 14 | 1; 15; 23; 56 | Retain dissent and final rationale, compare repeated outcomes with calibrated evidence and adjust only advisory weights/approved consensus parameters; test unchanged authoritative RiskEngine veto. |
+| 76 | جزئي | 4; 10; 14 | 35; 48; 114; 154 | Build causal context cells with minimum evidence, missing-state handling and downside validation; demonstrate timely tightening across regime change without favorable-window promotion. |
+| 77 | جزئي | 4; 11 | 4; 86; 108; 110; 159; 177 | Detect mark/correlation drift and test stable prioritized reductions, partial fills and restart; demonstrate no rebalance adds unapproved exposure or loses protection. |
+| 78 | مخطط فقط | 11; 14 | 31; 46; 99; 136 | Bind thesis/evidence/predicates at entry; replay falsification before price stop, missing evidence, repeated events and restart; test safe review/close without rewriting history. |
+| 79 | جزئي | 4; 10; 12; 13; 14 | 8; 24; 45; 59; 84; 96 | Implement an audited entry-pause/research workflow using permitted books/modes; test no order dispatch or fake PnL, continued live protection/reconciliation and policy-controlled recovery. |
+| 80 | مخطط فقط | 14; 15; 16 | 5; 55; 60; 68; 180 | Compare simpler versus enhanced policies on identical after-cost evidence; reject unsupported complexity, adverse failure probability or stability regressions even with higher headline return. |
+| 81 | جزئي | 4; 10; 14 | 11; 44; 70; 103; 138; 162 | Construct causal hourly/day-of-week liquidity/fill profiles with sufficient samples; test thin-hour tightening and restrained recovery without confusing a 24h volume total with executable current depth. |
+| 82 | جزئي | 3; 4; 10 | 2; 115; 141 | Measure quote persistence/cancellation versus trades from genuine synchronized observations; stress rapidly canceled depth and distinguish true shortage, censored coverage, missing data and uncertain manipulation. |
+| 83 | جزئي | 4; 11 | 31; 50; 101; 109; 116; 122; 145; 153; 176 | Compare causal next-event/funding costs and current thesis separately for HOLD versus entry; test imminent event, changed horizon, missed review, stale inputs and safe reduction. |
+| 84 | مخطط فقط | 10; 14 | 27; 30; 45; 79; 136; 150 | Version scenario identity, dependence-adjusted evidence, freeze trigger/release/cooldown; replay repeat losses versus a single isolated loss and prove recovery cannot be forced by the model. |
+| 85 | جزئي | 4; 5; 10 | 3; 11; 111; 168 | Test urgency/window versus fresh spread/depth, bounded IOC/FOK/GTX behavior, partial fills/rejects and actual slippage; ensure dispatch never increases approved quantity. |
+| 86 | جزئي | 4; 11 | 12; 53; 63; 77; 133; 159; 177 | Define user-governed correlated count scope, pending/reserved position counting, cross-venue identity and exact equality; test several individually small correlated positions that pass exposure caps but exceed the new count. |
+| 87 | جزئي | 4; 11; 14 | 18; 155; 167 | Compare causal, paired full-trade after-fee/funding outcomes for alternative scale-outs, including all legs, remaining protection and opportunity cost; validate before changing strategy policy. |
+| 88 | مخطط فقط | 5; 13; 14 | 3; 55; 69; 90; 144; 175 | Pair comparable books under a versioned realistic fill model; measure funding, rejects, delays and slip differences; test detection/reduction/recalibration with genuine live fills and no pooled balances. |
+| 89 | جزئي | 4; 5; 10 | 64; 124; 148 | Test stale context/expiry while resting, cancel-fill races, partial fill plus cancellation, reconnect/restart and duplicate requests; preserve reservations/reconciliation and protect any filled portion. |
+| 90 | مخطط فقط | 5; 13; 14 | 3; 34; 69; 88; 119; 144; 175 | Specify score units, causal reference price, delay/slip decomposition, plan compliance and missing fills; validate repeated deterioration reduces only the relevant symbol/style without conflating bad alpha with bad execution. |
+| 91 | جزئي | 3; 4; 5; 11 | 7; 24; 37; 96; 178 | Replay gapped prices, vanished depth, liquidation proximity and unavailable network into actual protective order/reconciliation paths; measure survival behavior and post-event thesis invalidation, including failed/partial exits. |
+| 92 | جزئي | 4; 10; 14 | 14; 16; 26; 29; 32; 57; 117; 123; 143; 151 | Combine causal fill/funding/liquidation uncertainty with a validated net-edge gate; test higher costs cannot enlarge size or improve admission and noisy high-volatility states reduce activity. |
+| 93 | مخطط فقط | 14; 15 | 38; 49; 73; 173 | Record the candidate and single blocking condition before outcome; use matched causal alternative fills/costs and report avoided losses versus missed wins without selecting only attractive near-misses. |
+| 94 | فجوة محددة | 4; 10; 14 | 27; 40; 51; 74 | Define sequence identity across partial exits/strategies and a user-governed review trigger/release; test many lucky wins cannot increase risk or induce a profit target chase, with legitimate stable success as a control. |
+| 95 | مخطط فقط | 10; 14 | 70; 81; 147; 175 | Define minimum independent after-cost symbol evidence, shrinkage and cold-start handling; validate ranking/downweights without overfitting rare lucky symbols or silently allowing weak-symbol live exploration. |
+| 96 | جزئي | 3; 4; 5; 12; 13; 19 | 7; 24; 37; 91; 128; 134; 178 | Run versioned deterministic delay/reject/outage/gap/funding shocks plus recovery; measure no duplicates/unprotected positions, bounded reductions and exact ledger/restart consistency. |
+| 97 | فجوة محددة | 4; 11 | 4; 27; 66; 108 | Specify what is consumed (realized loss/open risk/reservations), rolling windows, release/clock rules, scope and user-owned ceilings; test all simultaneous limits bind independently at boundaries and survive restart. |
+| 98 | جزئي | 4; 5; 10; 11 | 26; 39; 51; 132; 172 | Integrate fresh independent ADD rationale and stricter strategy guards with actual held fills/protection; test winners, losers, inverse families, pending/reserved ADDs and no double spend through execution. |
+| 99 | مخطط فقط | 11; 14 | 31; 46; 78; 136 | Bind original causal rationale at entry and specify fresh contradiction/missing-evidence handling; validate prompt review/exit before stop with stale/unknown facts, restart and no hindsight rewriting. |
+| 100 | مخطط فقط | 14; 17 | 9; 22; 65; 120; 180 | Generate replayable audit-linked reports with data coverage, failures, drift, exact deployed versions, approved changes and unaccepted debt; prove no success claim conceals failed gates or unsupported evidence. |
+| 101 | جزئي | 4; 11 | 31; 50; 83; 109; 116; 122; 143; 145; 153; 176 | Integrate actual next funding schedule, expected adverse cost and still-valid hold edge; test both sides/signs, just-before/equal funding time, stale schedule and valid reduce/close handling. |
+| 102 | مخطط فقط | 10; 12; 14; 15 | 2; 8; 70; 104; 118; 129; 143; 146 | Replay genuine extreme positive/negative funding with price/OI/flow context, distinguish persistent trend from crowding and prove no lookahead or automatic reversal assumption. |
+| 103 | جزئي | 3; 4; 10; 14 | 2; 11; 44; 70; 81; 138; 162 | Measure executable depth/slip by symbol/hour with incomplete-data confidence, regime and venue/family identity; prove only historical observations available at decision time affect size/admission. |
+| 104 | مخطط فقط | 10; 12; 14 | 2; 57; 70; 102 | Validate fresh source-labelled OI change against price/volume, both confirming and contradicting cases, missing/stale polls and clock/interval mismatches; demonstrate causal decisions under honest uncertainty. |
+| 105 | مخطط فقط | 10; 11; 12 | 2; 7; 24; 91; 92; 112; 121; 129; 161 | Use genuine time-bounded sampled events with gap/source coverage; test accelerating versus stable flow, stale/censored samples, safe de-risk actions and false recovery bounces. |
+| 106 | جزئي | 4; 10; 14 | 125; 179 | Add exact new-listing age boundary controls at Risk gate and versioned maturity/size policy; test missing onboard time, tiny samples, stable mature positives and no age-based bypass of poor liquidity. |
+| 107 | مخطط فقط | 10; 12; 14; 15 | 17; 118; 139 | Separate strategy IDs/rules/horizons, net fees/funding outcomes and correlated risk; test that funding receipts cannot conceal directional loss and directional evidence does not qualify a funding strategy. |
+| 108 | جزئي | 4; 11 | 4; 19; 57; 61; 77; 97; 126 | Define causal volatility shock policy, aggregate working-budget reduction and ordered open-position reduction; prove high volatility never increases quantity and protective/recovery paths remain safe. |
+| 109 | جزئي | 4; 11; 14 | 31; 50; 83; 101; 122; 139; 145; 176 | Reconcile actual paid/received funding and fees across partials, inverse/linear families and holding duration; flag price-positive/net-negative holds and demonstrate safe evidence-based review/reduction. |
+| 110 | جزئي | 4; 12; 15 | 12; 53; 63; 149; 177 | Add regime-conditioned/joint adverse correlation stress or explicit near-one scenarios; test a calm-diversified basket whose assets fall together, missing histories and no hedge-credit escape. |
+| 111 | جزئي | 4; 5; 10 | 3; 24; 69; 85; 168; 171 | Test abrupt spread widening before send and while pending, stale signal after waiting, partial cancel/fill races and bounded IOC execution, with separate emergency-exit behavior. |
+| 112 | مخطط فقط | 11; 14 | 22; 65; 91; 105; 121; 161 | Join wave/source coverage with affected trades/decisions and actual fills, preserve unknown causes, and test immediate review plus deduplicated restart-safe lessons. |
+| 113 | فجوة محددة | 4; 10; 14 | 19; 39; 40; 51; 74; 140; 160 | Define user-governed growth-rate units/window, count pending/reserved/newly filled exposure and cross-venue same-coin identity; test rapid small ADDs cannot evade the rate bound and valid reductions never consume an entry allowance. |
+| 114 | مخطط فقط | 10; 12; 14; 16 | 6; 35; 48; 76; 154; 158 | Report net outcomes/drawdown/tails and effective sample counts per causal regime; deny narrow favorable-window promotion and test regime transition/UNKNOWN evidence conservatively. |
+| 115 | جزئي | 3; 4; 5; 10 | 2; 82; 141; 168 | Replay depth that disappears before arrival, partial fills and censored snapshots; calibrate executable-size bounds with causal real fills and reject unavailable/deceptive-depth certainty. |
+| 116 | جزئي | 4; 11 | 50; 83; 101; 109; 153; 176 | Bind hold horizon to genuine current venue schedules and test several rates/events, schedule changes, adverse-rate uncertainty and stale next funding; require sufficient net edge throughout the horizon. |
+| 117 | جزئي | 7; 8; 9; 10; 14 | 28; 62; 92; 150 | Define quality/noise denominator and independent signal episodes; prove many repeated weak signals trigger less decision work/exposure while safety/data tasks and rare genuine opportunities remain bounded and available. |
+| 118 | مخطط فقط | 12; 14; 15; 16 | 37; 102; 107; 139; 146 | Replay genuine stress periods with both rate signs, venue schedules, price/flow shocks, costs and position-side asymmetry; require out-of-sample survival/net robustness before promotion. |
+| 119 | مخطط فقط | 5; 13; 14 | 34; 67; 90; 165; 173; 180 | Prove a quantity-weighted exact net-return decomposition across partial/multi-TP/inverse legs, reliable timestamps and missing execution facts; use controls where good signals have bad fills and bad signals receive lucky fills. |
+| 120 | جزئي | 3; 5; 11; 14; 17; 19 | 7; 100 | Run integrated Linux service outage/restart/reconcile/protection/review tests and meaningful continuous acceptance; keep actual instrument sessions separate from crypto24/7 and make daily reports independent of active safety loops. |
+| 121 | مخطط فقط | 10; 11; 12; 13; 15 | 65; 91; 105; 112; 161 | Replay first-bounce failures versus sustained independent flow/volume/structure recovery, with no look-ahead and no forced reversal trade. |
+| 122 | جزئي | 4; 10; 11; 12 | 50; 101; 109; 143; 176 | Both funding signs and sides; duration changes adverse carry monotonically; stale/missing schedule refuses; HOLD/REDUCE/NO_TRADE reasons audited. |
+| 123 | جزئي | 4; 5; 10; 12; 13 | 1; 3; 14; 32; 92 | A positive gross opportunity with negative all-in net edge is refused before submission; positive control survives; no fee/rebate or favorable funding invented. |
+| 124 | جزئي | 5; 10; 11 | 64; 89 | Expired context cancels unfilled quantity once; fill-before-cancel is reconciled/protected; restart retains expiry; signal/liquidity invalidation checked before dispatch. |
+| 125 | جزئي | 3; 4; 10; 14; 15 | 45; 106 | A listing/index/spec-change fixture invalidates stale context and enters review; new listing is not assigned an invented mature history or automatically resumed. |
+| 126 | جزئي | 4; 10; 11; 17 | 57; 108; 152 | Same directional notional at different volatility yields different risk exposure/caps; no hedged-delta cancellation of volatility risk; runtime aggregation verified. |
+| 127 | جزئي | 4; 5; 10; 11 | 65; 91; 98 | Repricing fixtures deny unsafe ADD while timely protection and valid reductions still pass; recovery depends on fresh qualified context, not elapsed delay alone. |
+| 128 | جزئي | 3; 5; 12; 13; 19 | 37; 54; 71; 96 | Run identical strategy histories with dropped data, disconnections, delayed orders and partial history; no trades on critical gaps, no invented fills, recovery outcome measured. |
+| 129 | جزئي | 4; 10; 12; 15 | 12; 63; 102; 110; 159; 177 | Different symbols driven by one crowded factor consume one aggregate budget; crowd signal is source-labelled and cannot be inferred from unavailable liquidation data. |
+| 130 | مخطط فقط | 10; 11; 12; 13; 15 | 11; 76; 83 | Verified scheduled/unscheduled event, timestamp/freshness and post-news transition controls; rumor-only evidence never triggers entry; event-edge OOS after costs. |
+| 131 | مخطط فقط | 11; 14; 15 | 31; 72; 145; 156 | Without stop/target crossing, an aged stagnant thesis is reviewed using holding costs and remaining edge; productive long trend positive retained. |
+| 132 | جزئي | 4; 5; 11; 14 | 69; 90; 144; 175 | Poor first-fill price/latency/reject outcome tightens ADD for that exposure; healthy control remains permitted under caps; reduction/protection cannot be blocked. |
+| 133 | جزئي | 4; 10; 14; 16; 17 | 12; 47; 53; 63; 159; 177 | A multi-symbol book with one/two leader-driven returns is identified despite nominal variety; genuinely independent control remains distinct; causal attribution uncertainty visible. |
+| 134 | جزئي | 4; 5; 12; 13; 19 | 37; 58; 96; 178 | Adverse correlated shock plus vanishing depth, rejects and disconnect/restart measures time/cost/residual exposure and protected orderly recovery; no fabricated fills. |
+| 135 | مخطط فقط | 10; 11; 12; 14; 15 | 17; 35; 72; 154 | Same strategy across persistent and burst regimes validates distinct holding policy OOS; insufficient regime evidence refuses expansion rather than guessing a timer. |
+| 136 | مخطط فقط | 10; 14; 15; 16 | 30; 45; 84; 150 | Independent thesis-failure observations lower/freeze only the responsible lineage after sufficient evidence; one normal loss cannot rewrite policy; release uses fresh evidence. |
+| 137 | جزئي | 9; 10; 14 | 2; 43; 53; 63; 166 | Duplicate syndicated/source-derived evidence cannot raise effective evidence count or conviction; distinct source/factor control can; Risk veto unchanged. |
+| 138 | جزئي | 4; 5; 10 | 26; 44; 81; 103; 168 | Same signal with lower executable relative liquidity cannot receive greater size/aggression; test missing/stale samples, venue-specific depth and safe reduction exemption. |
+| 139 | مخطط فقط | 12; 13; 14; 15; 16; 17 | 5; 6; 30; 109; 170 | Two equal gross-return strategies reverse ranking under actual fees/funding; partial fills/time boundaries aggregate exactly; Backtest/Paper/Live remain separate. |
+| 140 | جزئي | 4; 14; 16 | 19; 25; 55; 74; 160 | Noise, unexplained drawdown or unstable fills cannot increase any allocation dimension; stable validated control may advance only through promotion gates. |
+| 141 | مخطط فقط | 10; 12; 13; 15 | 2; 82; 104; 115; 164 | Strong unsupported price move yields lower/refused conviction; same move with persistent reliable independent volume/flow/depth is a control; spoof SAMPLE remains labelled. |
+| 142 | جزئي | 4; 10; 11; 12 | 105; 163 | Several positions near liquidation cause portfolio-level defer/reduce even without individual stop breaches; cross-pool/venue/inverse obligations counted once. |
+| 143 | جزئي | 4; 10; 11; 12 | 32; 50; 92; 101; 122; 176 | Mirror long/short and positive/negative funding cases; adverse funding raises required net edge monotonically; favorable funding never removes hard risk or cash reserves. |
+| 144 | مخطط فقط | 5; 13; 14 | 24; 69; 85; 90; 119; 132; 175 | Same valid signal stream with worsening execution shifts size/style/activity downward; signal count held constant; favorable execution does not loosen user slippage ceiling. |
+| 145 | مخطط فقط | 11; 14; 15 | 31; 72; 109; 131; 156 | A previously winning position now flat after funding/time costs receives a new thesis review; past profits cannot finance wider risk or indefinite time extension. |
+| 146 | جزئي | 4; 10; 11; 12 | 65; 96; 101; 118 | Jump across a true venue schedule recomputes costs, invalidates stale entry context and reviews hold; repeated event is idempotent, recovery source fresh. |
+| 147 | فجوة محددة | 14; 16; 17 | 4; 95; 133 | Known synthetic multi-symbol equity path reconciles symbol contributions to total drawdown; correlated effects/interaction assigned explicitly; no PnL-target leakage or automatic risk increase. |
+| 148 | مخطط فقط | 5; 11 | 89; 169 | Fill/cancel/amend races, unknown outcome and restart preserve one intended exposure; never place a second leg/order before resolving existing state; protection survives. |
+| 149 | جزئي | 4; 12; 15; 16 | 37; 53; 110 | Force market/strategy correlations near one, require all-gross adverse budget and promotion failure for fragile diversification; independent control still evaluated OOS. |
+| 150 | مخطط فقط | 10; 14; 15; 16 | 30; 45; 84; 136 | Repeated information is not counted as independent observations; exhausted lineage is downweighted; restoration uses fresh post-freeze evidence, not a timer alone. |
+| 151 | جزئي | 4; 9; 10; 11 | 16; 26; 29; 57 | One unchanged direction/thesis produces smaller/refused quantity under worse funding/liquidity/correlation; no candidate bypass of Risk or submission without a fresh approval. |
+| 152 | جزئي | 4; 10; 11; 14 | 57; 108; 126 | Injected volatility residuals trigger only after defined persistent evidence; separate model-error/regime cases; stop changes require Risk and cannot widen hard risk. |
+| 153 | جزئي | 4; 10; 11; 12 | 101; 116; 176 | Uneven venue funding schedules/rate changes and exact endpoint boundaries aggregate without double count; unknown later rates explicitly uncertain, never assumed constant with false certainty. |
+| 154 | مخطط فقط | 12; 14; 15; 16 | 6; 35; 47; 114 | Strategy strong only in one narrow regime is flagged and allocation constrained; chronological disjoint regime holdouts and sufficient effective samples prevent lucky promotion. |
+| 155 | جزئي | 4; 5; 11; 14; 15 | 18; 87 | After-cost matched policy trials compare full/partial hold, remaining thesis and exact quantity coverage under partial fills; no partial can open/increase risk. |
+| 156 | مخطط فقط | 11; 14; 15 | 31; 72; 131; 145; 170 | Holding review compares remaining net edge/capital-time against qualified alternative after switching costs; no churn based on hypothetical future returns. |
+| 157 | مخطط فقط | 10; 14; 15 | 45; 84; 136; 150 | Repeated independent failed break/reclaim events reduce affected setup conviction; pivot confirmation is causal; normal-loss cases do not ban a sound structure automatically. |
+| 158 | مخطط فقط | 12; 14; 15; 16 | 6; 35; 114; 162 | Pre-registered disjoint weekday/weekend and multiple-regime validation uses effective samples, cost differences and multiplicity control; no favorable subset cherry-picking. |
+| 159 | جزئي | 4; 10; 11; 17 | 12; 63; 86; 129; 133; 177 | Rising same-factor exposure triggers alert/defer before PnL loss, counts pending reservations and cross-venue same coin once, and never grants hedge credit merely from opposite side. |
+| 160 | جزئي | 4; 14; 16 | 19; 25; 55; 74; 140 | Noise, unexplained drawdown and poor execution each independently veto expansion; evidence-based release preserves every user risk limit and phase lock. |
+| 161 | مخطط فقط | 10; 11; 12; 13; 15 | 65; 91; 105; 112; 121 | No entry on first dead-cat bounce; persistent causal confirmation positive, renewed-low negative, source/timestamp integrity and after-cost OOS validation. |
+| 162 | فجوة محددة | 12; 14; 15; 16 | 11; 52; 81; 103; 158; 165 | Compare trading and nontrading exposure opportunity sets by UTC/session with latency/availability matched; chronological holdout and multiple-hours selection correction; no hindsight hour mining. |
+| 163 | جزئي | 4; 10; 11; 12 | 105; 142 | Several similarly small liquidation buffers plus correlated gap/depth shock cause aggregate defer/reduce; all collateral/venue obligations reconciled; no invented liquidation samples. |
+| 164 | مخطط فقط | 10; 12; 13; 15 | 2; 104; 115; 137; 141 | Technical trigger held fixed while independently observed taker/OFI changes side; conviction cannot increase under opposing flow; SAMPLE/proxy/unavailable facts labelled. |
+| 165 | مخطط فقط | 12; 13; 14; 15; 16 | 52; 67; 119; 139; 162 | Same thesis outcomes under matched realistic fill windows/costs separate alpha from shortfall luck; net return plus downside robustness must improve out of sample. |
+| 166 | مخطط فقط | 10; 12; 13; 15 | 2; 39; 43; 137 | Repeated same event/candle/source does not mature a signal; genuinely distinct causal observations do; signal expires when context changes before maturity. |
+| 167 | مخطط فقط | 11; 14; 15; 16 | 18; 52; 87; 155 | Compare realized net exit to causally attainable alternatives with cost/stop survival, separate luck, keep hypothetical PnL separate, require fresh OOS/forward evidence before policy change. |
+| 168 | جزئي | 4; 5; 10; 11 | 3; 26; 44; 81; 111; 138; 171 | Identical current spread but unstable recent path cannot be treated as equally executable; size lowers or entry waits; emergency/protective exits cannot be indefinitely blocked by spread limits. |
+| 169 | مخطط فقط | 5; 9; 10; 11 | 17; 46; 148 | Opposing plans on one underlying resolve identity/horizon/authority/pending state before order; no accidental hedge or duplicated entry; no relaxation of existing one-coin/aggregate caps. |
+| 170 | فجوة محددة | 14; 16; 17 | 4; 72; 139; 156 | Golden partially filled/overlapping exposures integrate capital-time exactly, attribute all funding/fees, compare net result without treating idle time as exposure or rewarding leverage. |
+| 171 | جزئي | 3; 4; 10; 11 | 7; 24; 83; 111; 168 | Held depth deteriorates without stop touch: management/protection is prioritized independently of entry scanner; stale data denies ADD, not valid safe reduction. |
+| 172 | جزئي | 4; 10; 11; 14 | 33; 39; 51; 98 | An otherwise admissible profitable ADD outside original region is denied without fresh separate rationale; validated new thesis positive; no stale authority reuse or changed-risk bypass. |
+| 173 | مخطط فقط | 12; 14; 15; 16 | 38; 49; 73; 93 | NO_TRADE outcomes include both avoided losses and forgone net winners using predeclared windows; never count hypothetical PnL as realized and never promote on selected survivors. |
+| 174 | فجوة محددة | 9; 10; 14 | 20; 24; 51; 62; 75; 117 | Correlated decisions in a short causal window trigger a measured temporary new-risk pause; unrelated/protective decisions remain available; calibrated release and audit trail required. |
+| 175 | مخطط فقط | 5; 13; 14; 16 | 69; 88; 90; 95; 132; 144 | Comparable own Paper/Live fills with different cost/reject/funding outcomes reduce the responsible symbol/style confidence; never infer live quality from Paper alone or mix book PnL. |
+| 176 | جزئي | 4; 10; 11; 12 | 50; 101; 109; 116; 122; 143; 153 | Same path/thesis with longer horizon and more adverse settlements cannot become cheaper or require less edge; actual schedules and uncertain future rates explicit. |
+| 177 | جزئي | 4; 10; 14; 16 | 12; 47; 53; 63; 110; 129; 133; 159 | Synthetic same-factor different-symbol portfolios reveal concentration; missing/unreliable macro facts labelled unavailable, no fabricated dollar-liquidity series; allocations retain all gross limits. |
+| 178 | جزئي | 4; 5; 12; 13; 15 | 37; 91; 96; 134 | Gap through stop fills at first genuinely executable price with latency/depth/cost/partial/reject assumptions; tests preserve liquidation/protection safety and no ideal stop-price guarantee. |
+| 179 | جزئي | 4; 10; 14; 15; 16 | 16; 21; 29; 55; 74 | Few correlated observations give insufficient data/conservative size, not high quality; independent effective sample and validated uncertainty needed before expansion. |
+| 180 | مخطط فقط | 5; 10; 14; 15; 16 | 10; 25; 34; 60; 80; 119 | Inject one bottleneck at a time with signal quality constant; identify the actual cause and verify targeted remedy, no extra signals or expanded risk as a substitute; revalidate net benefit. |

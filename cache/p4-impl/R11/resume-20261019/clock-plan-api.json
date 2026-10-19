@@ -11,12 +11,18 @@
   },
   "api": {
     "ClockBracketRead": "frozen/slots/kw_only required monotonic_before_ns:int,host_utc_ns:int,monotonic_after_ns:int; exact nonbool scalars only; raw reversed order is refused by compile/check",
-    "SystemClock.read_bracket": "Direct native clock-module monotonic_ns,time_ns,monotonic_ns in that order; then three-scalar DTO. No provider/estimator/caller callback/overridden self.now dispatch; native exception propagates with no successful partial result",
+    "SystemClock.read_bracket": "Direct native clock-module monotonic_ns,time_ns,monotonic_ns in that order; validate exact native types and M1>=M0, then three-scalar DTO. No provider/estimator/caller callback/overridden self.now dispatch; native exception or reversed bracket fails with no successful partial result. No ManualClock/Clock interface change",
     "ClockDependency": ["SELECTED_BRANCH", "SELECTED_BRANCH_AND_USABLE_SET"],
     "compile_clock_plan": "compile_clock_plan(snapshot:ClockOffsetSnapshot,*,reference:ClockBracketRead,dependency:ClockDependency)->CompiledClockPlan",
     "check_clock_plan": "check_clock_plan(plan:CompiledClockPlan,*,reading:ClockBracketRead)->ClockMatch|ClockMismatch",
     "ClockMatch": "fixed primitive tuple(corrected_utc_ns,uncertainty_at_M0_ns,uncertainty_at_M1_ns,exchange_now_ms,upper_uncertainty_ms,final_usable_membership_stable)",
-    "ClockMismatch": "domain-local enum: reversed read, unstable original selected sample, changed health component, changed required reference usable set. Not RiskCode/approval/verdict",
+    "ClockMismatch": {
+      "READ_ORDER_CHANGED": "final M1<M0",
+      "SELECTED_SAMPLE_CHANGED": "original sample does not cover entire bracket or a better sample can intervene",
+      "HEALTH_COMPONENT_CHANGED": "selected age bracket is outside original full ordered-reason component",
+      "USABLE_SET_CHANGED": "required actual reference usable set is not preserved",
+      "values": "StrEnum strings equal member names; no RiskCode/approval/verdict"
+    },
     "all_required": true,
     "no_default_dependency": true,
     "permission": "No ENTRY/valid-clock/source-auth or complete-certificate flag; stable selected NO_TRADE may mathematically match"
@@ -31,13 +37,25 @@
     "reference_state_reasons": "Actual public reference result, including stable selected NO_TRADE/signing distinction",
     "reference_usable_mask": "Actual original usable-set bitmask; required constant over reference bracket in set mode. Selected-only mode claims no reference count/membership preservation"
   },
+  "CompiledClockPlan_exact_fields": {
+    "source_snapshot": "ClockOffsetSnapshot",
+    "reference": "ClockBracketRead",
+    "dependency": "ClockDependency",
+    "selected_sample_index": "int",
+    "reference_usable_mask": "int",
+    "reference_state": "ClockOffsetState",
+    "reference_reasons": "tuple[OffsetReason,...]",
+    "health_age_interval_ns": "tuple[int,int]",
+    "_operands": "_ClockPlanOperands: private frozen flat scalar layout; separately owns all policy/sample/rank/dependency/slot/mask/component operands. No nested model/sample alias/callback. Internal exact layout remains author choice"
+  },
   "compile_boundary": [
-    "Outside any publication lock validate exact read/dependency types and ordered reference bracket",
+    "Outside any publication lock check type(snapshot)isClockOffsetSnapshot BEFORE dynamic project_bracket dispatch, then exact read/dependency types and ordered reference bracket",
     "Use current public project_bracket for strict ORIGINAL complete declared policy/native-type validation and detachment BEFORE defaults can repair a graph",
     "Require stable actual selected sample plus stable complete ordered state/reasons over whole reference bracket; no sample/invalidation produces no plan",
     "Derive all flat operands from retained owned originals, not supplied precomputed values/hashes/generation",
     "Compute exact selected health component respecting actual branch short-circuit. Require full reference age bracket inside it",
-    "Set mode requires exact reference usable mask throughout. Direct constructed/reflectively modified plan is untrusted; future owner recompiles its own retained original source/reference outside lock"
+    "Set mode requires exact reference usable mask throughout. Direct constructed/reflectively modified plan is untrusted; future owner recompiles its own retained original source/reference outside lock",
+    "Wrong class/scalar types raise TypeError; missing read attrs and unsupported/unstable reference selection/health/requiredmask or reversed reference raise ValueError, not AttributeError or repaired reference. Existing strict snapshot projection validation failures propagate"
   ],
   "exact_health_component": {
     "notation": "a=mono-anchorM;u=b+floor(a*p/Q);c=abs(offset);A=alarm_ns;C=cap_ns;R=resync_ns;H=maxAge_ns;Q=1000000",
@@ -50,7 +68,7 @@
     "overflow": "Do not eagerly evaluate unconsumed alarm-near/elevated float products. Preserve actual reference projection success/failure. No new bitwidth/drift caps, clipping or Fraction reinterpretation of float policy"
   },
   "final_scalar_checker": {
-    "allowed": "Known owned flat integer comparisons/multiplication/floor/ceil division over <=64 scalar sample rows and fixed health checks; small primitive result tuple",
+    "allowed": "Known owned flat integer comparisons/multiplication/floor/ceil division over <=64 scalar sample rows and fixed health checks; small primitive result tuple. Check reads ONLY plan._operands plus supplied three scalars, NEVER source_snapshot/reference/estimate/model fields",
     "prohibited": "project/project_bracket/estimator/provider/codec/Pydantic/full model reconstruction/arbitrary callbacks/await/float threshold conversion",
     "selected": "Original selected sample interval covers full closed final [M0,M1]; every better-ranked exact usable interval is disjoint. Use p<Q/=Q/>Q signed inversion and original tuple slot tie rank",
     "health": "Both final selected endpoint ages in exact compiled connected component; uncertainty extrema are u(M0),u(M1)",
@@ -59,7 +77,13 @@
     "current_time": "T=actual supplied U+original selected offset, never anchorUTC+elapsedMono+offset",
     "projections": "exchange_now_ms=T//1000000; upper_uncertainty_ms=(u(M1)+999999)//1000000. These are arithmetic scalars, not guaranteed native-valid BarClock values",
     "native_domain": "Negative/oversized corrected projection must be checked by actual future BarClock/candle consumer domain outside lock or compiled existing bounds. No new range here",
-    "runtime_bound": "Existing64-row operation bound is not hard wall-time bound on unrestricted big integers; no new numeric/latency/retry budget"
+    "runtime_bound": "Existing64-row operation bound is not hard wall-time bound on unrestricted big integers; no new numeric/latency/retry budget",
+    "cheap_shape_errors": "Exact plan/read classes and three native scalar checks only; wrong class/type TypeError, missing reading attr ValueError; no full plan graph validation under lock"
+  },
+  "chronology": {
+    "within_read": "M1>=M0 required; concrete native method refuses reversed own bracket",
+    "versus_reference": "NO final>=reference guard. An earlier supplied reading can match the same arithmetic component",
+    "future_owner": "Actual execution order, source chronology and consumed T>=evaluation condition belong to actual source owner/complete temporal compiler; mathematical match is not publication freshness or an elapsed-TTL rule"
   },
   "actual_stage_a_join_later": [
     "Composition owner captures actual governing/repository/clock source and trusted initial mono/UTC/mono",
@@ -78,6 +102,7 @@
     {"ref": ".cache/p4-impl/R11/resume-20261019/source-temporal-inventory.json", "gap": "69 historical source-read rows INCLUDE P01-P18. Full actual consumed compiler and applicability/arguments/results of conditional operations are not implemented by this clock plan"}
   ],
   "owner_boundary_retained": "All actual producer hooks/port-visible owned values and public captures share SAME repository/governing root lock; duplicate-first/source-root/book/head CAS, trusted FINAL read, complete69 proof, small actual immutable evidence+PublicationLink/root shells BEFORE one swap. No generic capability/sequence/token owner or partial ENTRY method in this slice",
+  "inventory_arity": "69 IDs are categories INCLUDING P01-P18, not69constant runtime clauses. Actual account/key/bar/sample collections can expand them. Only clock samples have existing64bound; no data omitted to force fixed temporal count",
   "tests_proposed_not_run": [
     "Exact independent health inversions plus public projection parity below/equality/above every ordered-reason boundary, replacement, same-state/different-reasons, p0/<Q/=Q/>Q and original tie ranks",
     "Interior-only better sample fails; required reference mask differs from stable finalmask fails; selected-only mode can match changing worse membership without count guarantee",

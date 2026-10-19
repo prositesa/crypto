@@ -7,9 +7,21 @@ Guard/ceiling snapshots retain their existing canonical wire bytes. EWMA's
 derived float is reconstructed by RiskMethod's factory and is never serialized.
 """
 
-from typing import Annotated, Final, Self
+from dataclasses import replace
+from hashlib import sha256
+from typing import Annotated, Final, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    TypeAdapter,
+    ValidationError,
+    model_validator,
+)
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import PositionDirection
@@ -50,6 +62,7 @@ from trader_domain.risk_stats import (
     VolQuality,
 )
 from trader_domain.risk_verdict import check_record
+from trader_domain.risk_verify import verify_approval
 from trader_domain.venue_liquidation import VenueMarginTerms
 from trader_domain.venues import InstrumentKey
 
@@ -511,4 +524,279 @@ class DecisionContext(_Stored):
             prev_hash=data.record_prev_hash,
             at_utc_ns=data.record_at_utc_ns,
         )
+        return ReplayedDecision(context_hash=context.context_hash, answer=answer, record=record)
+
+
+CONTEXT_V2_VERSION: Final = 2
+_V2_HASH: Final[TypeAdapter[str]] = TypeAdapter(Sha256Hex)
+type _PayloadKindV2 = Literal["NONE", "ENTRY", "PROTECTION"]
+
+
+def _v2_wire[WireT](record_type: type[WireT], wire: str | None) -> WireT | None:
+    if wire is None:
+        return None
+    restored = decode(record_type, wire.encode("ascii"))
+    if encode(restored).decode("ascii") != wire:
+        raise ValueError("v2 supplier wire is not canonical")
+    return restored
+
+
+def _v2_answer_kind(answer: GateAnswer) -> tuple[_PayloadKindV2, str | None]:
+    if answer.approval is not None:
+        answer.approval.verify()
+        return "ENTRY", answer.approval.approval_hash
+    if answer.protection_approval is not None:
+        answer.protection_approval.verify()
+        return "PROTECTION", answer.protection_approval.approval_hash
+    return "NONE", None
+
+
+class _PayloadV2(_Stored):
+    """Exact v1 decision originals composed with separately supplied v2 evidence."""
+
+    version: Annotated[StrictInt, Field(ge=CONTEXT_V2_VERSION, le=CONTEXT_V2_VERSION)]
+    decision: _Payload
+    original_ceiling_wire: StrictStr | None
+    original_guard_wire: StrictStr | None
+    expected_answer: GateAnswer
+    expected_answer_sha256: Sha256Hex
+    expected_payload_kind: _PayloadKindV2
+    expected_payload_sha256: Sha256Hex | None
+    release_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _v2_metadata_matches(self) -> Self:
+        _v2_wire(CeilingView, self.original_ceiling_wire)
+        _v2_wire(GuardFacts, self.original_guard_wire)
+        _v2_wire(CeilingView, self.decision.policy.ceiling_wire)
+        _v2_wire(GuardFacts, self.decision.policy.guard_wire)
+        kind, digest = _v2_answer_kind(self.expected_answer)
+        if (
+            self.expected_answer_sha256 != content_hash(self.expected_answer)
+            or self.expected_payload_kind != kind
+            or self.expected_payload_sha256 != digest
+        ):
+            raise ValueError("v2 expected answer metadata does not match its complete answer")
+        return self
+
+
+def _v2_references(data: _PayloadV2) -> tuple[str | None, str | None, int | None]:
+    ceiling = _v2_wire(CeilingView, data.original_ceiling_wire)
+    guard = _v2_wire(GuardFacts, data.original_guard_wire)
+    ceiling_hash = None
+    if ceiling is not None:
+        try:
+            ceiling_hash = _V2_HASH.validate_python(ceiling.sha256, strict=True)
+        except ValidationError:
+            pass  # Preserve an actual malformed claim; it cannot become a typed citation.
+    guard_hash = (
+        None
+        if data.original_guard_wire is None
+        else sha256(data.original_guard_wire.encode("ascii")).hexdigest()
+    )
+    sequence = None if guard is None or guard.facts_seq < 0 else guard.facts_seq
+    return ceiling_hash, guard_hash, sequence
+
+
+def _v2_check_bindings(
+    data: _PayloadV2, answer: GateAnswer, derived: DerivedInputs, policy: EvaluationPolicy
+) -> None:
+    approval = answer.approval or answer.protection_approval
+    if approval is None:
+        return
+    ceiling_hash, guard_hash, sequence = _v2_references(data)
+    guard = _v2_wire(GuardFacts, data.original_guard_wire)
+    provenance = approval.provenance
+    if (
+        policy.dry_run
+        or data.original_ceiling_wire is None
+        or data.original_guard_wire is None
+        or data.original_ceiling_wire != data.decision.policy.ceiling_wire
+        or data.original_guard_wire != data.decision.policy.guard_wire
+        or ceiling_hash is None
+        or guard_hash is None
+        or sequence is None
+        or guard is None
+        or guard.ceiling_set_sha256 != ceiling_hash
+        or provenance is None
+        or provenance.ceiling_set_sha256 != ceiling_hash
+        or provenance.guard_snapshot_sha256 != guard_hash
+        or provenance.guard_facts_seq != sequence
+    ):
+        raise ValueError("v2 executable evidence binding is incomplete or mismatched")
+    verification_policy = (
+        policy
+        if answer.protection_approval is None
+        else replace(policy, dry_run=False, reservation_id=None)
+    )
+    originals = data.decision
+    if not verify_approval(
+        originals.intent,
+        originals.inputs,
+        originals.limits,
+        originals.pre_state,
+        derived,
+        verification_policy,
+        answer,
+    ):
+        raise ValueError("v2 independent approval verification failed")
+
+
+class DecisionContextV2(_Stored):
+    """Pure stored originals and complete expected answer, with external replay anchors.
+
+    The release hash is an opaque supplied reference, not measured artifact or
+    producer authority. Context/record construction grants no persistence or
+    dispatch authority. Minimal exits and collection faults need no full context.
+    """
+
+    payload: _PayloadV2
+    context_hash: Sha256Hex
+
+    @model_validator(mode="after")
+    def _v2_hash_matches(self) -> Self:
+        if self.context_hash != content_hash(self.payload):
+            raise ValueError("v2 decision context hash does not match its payload")
+        return self
+
+    @classmethod
+    def capture(  # noqa: PLR0913 - every original and external audit/release input is explicit
+        cls,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        pre_state: RiskState,
+        derived: DerivedInputs,
+        policy: EvaluationPolicy,
+        *,
+        original_ceiling: CeilingView | None,
+        original_guard: GuardFacts | None,
+        expected_answer: GateAnswer,
+        release_sha256: str,
+        record_prev_hash: str,
+        record_at_utc_ns: int,
+    ) -> Self:
+        """Capture/re-evaluate supplied originals; refuse a fabricated expected answer."""
+        original = DecisionContext.capture(
+            intent,
+            inputs,
+            limits,
+            pre_state,
+            derived,
+            policy,
+            record_prev_hash=record_prev_hash,
+            record_at_utc_ns=record_at_utc_ns,
+        )
+        expected = GateAnswer.model_validate(plain_object(expected_answer))
+        kind, digest = _v2_answer_kind(expected)
+        payload = _PayloadV2.model_validate(
+            plain_object(
+                {
+                    "version": CONTEXT_V2_VERSION,
+                    "decision": original.payload,
+                    "original_ceiling_wire": None
+                    if original_ceiling is None
+                    else encode(original_ceiling).decode("ascii"),
+                    "original_guard_wire": None
+                    if original_guard is None
+                    else encode(original_guard).decode("ascii"),
+                    "expected_answer": expected,
+                    "expected_answer_sha256": content_hash(expected),
+                    "expected_payload_kind": kind,
+                    "expected_payload_sha256": digest,
+                    "release_sha256": release_sha256,
+                }
+            )
+        )
+        context = cls(payload=payload, context_hash=content_hash(payload))
+        context._checked_answer()
+        return context
+
+    def to_bytes(self) -> bytes:
+        """Revalidate all nested plain values and emit exact canonical context bytes."""
+        validated = type(self).model_validate(plain_object(self))
+        return canonical_bytes(plain_object(validated))
+
+    @classmethod
+    def from_bytes(cls, data: bytes, *, expected_context_hash: str) -> Self:
+        """Require independently retained H2 and canonical bytes; perform no evaluation."""
+        expected = _V2_HASH.validate_python(expected_context_hash, strict=True)
+        context = cls.model_validate(loads_strict(data))
+        if context.context_hash != expected:
+            raise ValueError("v2 context differs from the external context reference")
+        if context.to_bytes() != data:
+            raise ValueError("v2 context bytes are not canonical")
+        return context
+
+    def _checked_answer(self) -> GateAnswer:
+        data = self.payload
+        originals = data.decision
+        derived, policy = originals.derived.restore(), originals.policy.restore()
+        answer = GateAnswer.model_validate(
+            plain_object(
+                evaluate_stored(
+                    originals.intent,
+                    originals.inputs,
+                    originals.limits,
+                    originals.pre_state,
+                    derived,
+                    policy,
+                )
+            )
+        )
+        if canonical_bytes(plain_object(answer)) != canonical_bytes(
+            plain_object(data.expected_answer)
+        ):
+            raise ValueError("v2 actual complete answer differs from its expected answer")
+        if (
+            content_hash(answer) != data.expected_answer_sha256
+            or _v2_answer_kind(answer)
+            != (data.expected_payload_kind, data.expected_payload_sha256)
+        ):
+            raise ValueError("v2 actual answer metadata differs from its expected metadata")
+        _v2_check_bindings(data, answer, derived, policy)
+        return answer
+
+    def _record(self, answer: GateAnswer) -> RiskCheckRecord:
+        ceiling_hash, guard_hash, sequence = _v2_references(self.payload)
+        data = self.payload.decision
+        return check_record(
+            data.intent,
+            answer.verdict,
+            prev_hash=data.record_prev_hash,
+            at_utc_ns=data.record_at_utc_ns,
+            ceiling_set_sha256=ceiling_hash,
+            guard_facts_sha256=guard_hash,
+            facts_seq=sequence,
+            decision_context_sha256=self.context_hash,
+        )
+
+    def cited_record(self) -> RiskCheckRecord:
+        """Revalidate/re-evaluate before pure record creation; never commit or dispatch."""
+        context = type(self).model_validate(plain_object(self))
+        return context._record(context._checked_answer())
+
+    def replay(
+        self,
+        *,
+        expected_context_hash: str,
+        expected_release_sha256: str,
+        expected_record_bytes: bytes,
+    ) -> ReplayedDecision:
+        """Match independent context/release/record anchors and re-evaluate all originals."""
+        context = type(self).from_bytes(
+            self.to_bytes(), expected_context_hash=expected_context_hash
+        )
+        release = _V2_HASH.validate_python(expected_release_sha256, strict=True)
+        if release != context.payload.release_sha256:
+            raise ValueError("v2 context differs from the external release reference")
+        if type(expected_record_bytes) is not bytes:
+            raise ValueError("v2 external record must be canonical bytes")
+        external = RiskCheckRecord.from_json(expected_record_bytes)
+        if external.to_json().encode("ascii") != expected_record_bytes:
+            raise ValueError("v2 external record bytes are not canonical")
+        answer = context._checked_answer()
+        record = context._record(answer)
+        if record.to_json().encode("ascii") != expected_record_bytes:
+            raise ValueError("v2 reconstructed record differs from the external record")
         return ReplayedDecision(context_hash=context.context_hash, answer=answer, record=record)

@@ -1,0 +1,242 @@
+{
+  "status": "CONTRACT_SOURCE_TEST_AND_WINDOWS_PER_NODE_READ_CLOSED_NO_BLOCKER_LINUX_PENDING",
+  "scope": "Same R11 claim; cache-only independent finite API review. No product imports, executions, tests, Git, sync, network or router actions.",
+  "pins": {
+    "cash-memory-integration-api.json": "09418d1ec6027fdb56fe32958154d46b38733974a1561467b55129ff3229d774",
+    "cash-memory-integration-api.md": "f8d98f3847cc3e8073882165f489d95996baa2149784db12c99baeef6931f8cf",
+    "cash-memory-fixture-plan.json": "ee58b22db423579a34ec0c4cab773c86b450e8d794ee8dae389f6e756db9189f",
+    "cash-memory-fixture-plan.md": "aa70b21775bd9d3e63481f9bc09d5674561271f19627fe91ae6d34d9c1850ae4",
+    "cash-memory-root-adoption.json": "859d7bf6024b075842444d7701490b90d25622225556ca22dcb3c9bd0c6c7c50"
+  },
+  "adopted_claim": "e08da800 as reported by root; no reviewer Git operation",
+  "blockers": [],
+  "contract_findings": [
+    {
+      "id": "C1",
+      "finding": "Mandatory existing commit path derives every actual entry/ADD after detached context/spec validation; PreparedDecision stays unchanged and no caller optional cash flag/DTO can bypass it."
+    },
+    {
+      "id": "C2",
+      "finding": "Every positive base H1 item requires independent private committed receipt/context/record/spec binding and public producer rederivation. All positive financial epochs are compared before same-pool filtering, including timestamps and release."
+    },
+    {
+      "id": "C3",
+      "finding": "Exact native raw A is charged full original H once per positive same-pool hold plus new H. No IM double debit, synthetic balance overlay, partial-fill proration or label-only authority."
+    },
+    {
+      "id": "C4",
+      "finding": "Both prepared refusal and success pass the original duplicate/root/book/head final CAS. Exact duplicate returns original cash/TTL; refusal changes no root component or ID and has no executable answer/spec or fabricated v2 rejection."
+    },
+    {
+      "id": "C5",
+      "finding": "Required detached snapshot/receipt cash fields and private-only owner holds are coherent. Empty public views for positive seed mean unproven, never zero liability."
+    },
+    {
+      "id": "C6",
+      "finding": "Protection-only/minimal reductions remain outside new entry cash creation. Existing unresolved H1 gate behavior and strict wire/alias checks remain intact."
+    }
+  ],
+  "fixture_findings": [
+    "Genuine first BTC publication then complete ETH full retained projection tests owner proof; injected positive seed success must become closed unsupported-proof control.",
+    "Asymmetric original BTC fee0/ETH fee0.0005 in BOTH contexts gives real monetary zero/tiny codec controls without endorsing known OPEN_POSITIONS display bug.",
+    "Keep former both-fee tiny/750 admissible-baseline counterexamples as cash refusals, and equality1000.5 as genuine exact success.",
+    "Test duplicate-before-validation and committed-identical winner over prepared refusal, exact epoch timestamps even favorable changes, same/cross-book shared-head race, no partial root/audit/cash, and outward graph detachment."
+  ],
+  "adversarial_source_checklist": [
+    "All prior owner data must come from root indexes and original successful receipts, not three copied hashes or supplied DTO.",
+    "New requirement must bind exact detached installed spec and final record; no rereading raw caller mutable objects.",
+    "FullH remains for every positive retained item; read summaries must not invoke unsafe/nonterminating projection.",
+    "Build and detach all graphs outside lock; final failure/duplicate/CAS branches must not call producer or publish partial roots.",
+    "Returned cash requirement, Fraction, PayingPool and nested spec graphs must not alias private state.",
+    "Malformed unit/context/audit exceptions must remain distinct from valid unsupported-epoch/shortfall result."
+  ],
+  "limits": [
+    "Captured-original-facts budget only; current governing source freshness, publication clock evidence and real-runtime source ownership are not provided.",
+    "Cash refusal has no stored audit/receipt; future engine honest nonexecutable refusal record/association remains required.",
+    "No lifecycle publisher/repricing/initial proof import/durable repository/per-order exchange coverage or full R11 acceptance.",
+    "Repeated replays/copies are correctness work outside lock; no performance acceptance."
+  ],
+  "source_review_pending": {
+    "source_actual_sha256": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "source_lines": 1057,
+    "complete_source_and_unified_delta_read": true,
+    "tests": "Complete coherent test source read closed/no blocker; actual runtime pending",
+    "runtime": "Actual Windows77 per-node PASS verified despite post-test wrapper EXIT1; full Linux including excluded1 still pending."
+  },
+  "source_read": {
+    "baseline_sha256": "b477a586a7d4f130de9a655bf9519028edb1a24495feed752c934a874c708afd",
+    "ast_unchanged": [
+      "InvalidCommit",
+      "RequestConflict",
+      "EvaluationRequest",
+      "AdmissionStamp",
+      "ContextBinding",
+      "PreparedDecision",
+      "Committed",
+      "Stale",
+      "AnchoredDecision",
+      "_Root",
+      "_same_shape",
+      "_model",
+      "_tuple",
+      "_scope",
+      "_state",
+      "_fraction",
+      "_spec",
+      "_binding",
+      "_event",
+      "_conflict",
+      "_ledger",
+      "_stamp",
+      "_request",
+      "_context",
+      "_record",
+      "_audit",
+      "_states",
+      "_reserve_for",
+      "_check_context",
+      "MemoryRiskRepository.is_durable",
+      "MemoryRiskRepository.admission",
+      "MemoryRiskRepository.lookup",
+      "MemoryRiskRepository.load_context",
+      "MemoryRiskRepository._find",
+      "MemoryRiskRepository._current"
+    ],
+    "ast_changed": [
+      "BookSnapshot",
+      "DecisionReceipt",
+      "_Book",
+      "_receipt",
+      "MemoryRiskRepository.__init__",
+      "MemoryRiskRepository.read",
+      "MemoryRiskRepository.commit",
+      "MemoryRiskRepository._prepare"
+    ],
+    "ast_added": [
+      "CashHoldView",
+      "CashPublication",
+      "CashBudgetRejected",
+      "_CashHold",
+      "_pool",
+      "_hold_view",
+      "_cash_views",
+      "_cash_copy",
+      "_owned_requirement",
+      "_available_native",
+      "_cash_for"
+    ],
+    "checks": [
+      {
+        "path": "src/trader/risk/memory_store.py:730",
+        "finding": "Actual owner receipt, final record bytes, root context index, root record history and original afterstamp are required before independent cash rederivation. Exact producer result matches both private hold and original receipt plus current full reservation spec."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:785",
+        "finding": "Derives from owned binding and exact final record after context validation; exact installed complete spec; every positive ledger item checked for one actual hold and full epoch before same-pool summation. Uses full native H and Fraction raw A; equality passes."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:457",
+        "finding": "Public receipt cash reconstructs validated detached requirement and fresh pool/Fraction wrappers; snapshots expose fresh owned positive summary views without reservation projection."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:965",
+        "finding": "Original duplicate precedes candidate validation. Success and nonpublication refusal both run exact final root/book/sharedhead CAS. A concurrent identical commit returns original result; tiny lock has no producer/evaluator/copy callback."
+      },
+      {
+        "path": "src/trader/risk/memory_store.py:1005",
+        "finding": "New requirement is mandatory for actual entry/ADD. No alternate caller flag/path; PreparedDecision and existing strict audit/context/reserve checks AST unchanged. No cash graph for minimal/nonentry path."
+      }
+    ]
+  },
+  "statics_read": {
+    "final_receipt": "cash-memory-source-statics-20261019T211548751060Z.json",
+    "sha256": "a019acc22a4cddc46beb183bc62c2bce94a10b0a7d8889711903abde8b443e9e",
+    "source": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+    "reported_and_read_checks": "Ruff check, format check and strict no-incremental mypy source: three exit0, unchanged source",
+    "historical": "Earlier actual Ruff complexity/unused-noqa static failure preserved; no runtime RED invented."
+  },
+  "test_read": {
+    "existing_module_sha256": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+    "new_module_sha256": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+    "new_module_lines": 586,
+    "scope": "Complete new test module plus complete existing f352→4fab migration delta read; no test import or execution.",
+    "findings": [
+      "Genuine baseline approved/verified750 and both-fee tiny are now nonpublication cash refusals, equality1000.5 remains actual full owner success.",
+      "Monetary zero/tiny codec fixture uses BTCfee0/ETHfee.0005 in BOTH financial graphs, without asserting known bad count metadata.",
+      "Genuine timestamp-only/favorable available/release changes, unknown seed, original duplicate before malformed candidate, source bytes/three anchors, and detached receipt/snapshot graphs are meaningful controls.",
+      "Actual two-thread prepared SOURCE_CHANGED loses to identical committed request; early shared-head cross-book stale is separately labeled.",
+      "Coin native pool and modeled OKX CV plus mixed other-pool full-epoch controls still require runtime proof; no LIVE adapter/cost-row claim.",
+      "Five lifecycle phases are explicitly helper-only shadow arguments, never public lifecycle ingestion or skipped public unresolved gates."
+    ],
+    "statics": {
+      "receipt": "cash-memory-statics-20261019T212008573534Z.json",
+      "sha256": "98e46b54cfff5510a84222c7597b1ee10ee9e1a5beb5c4a058da0d98ef912151",
+      "actual": "Format/check-format/Ruff and two-test local strict mypy all exit0. Test mypy uses --follow-imports=silent; no full graph static acceptance.",
+      "history": "Earlier actual test static RED928ed preserved; no pytest acceptance yet."
+    }
+  },
+  "helper_read": {
+    "path": "check_cash_memory_linux.py",
+    "sha256": "786b65fa47da73867278267855c9f5ddf95620116acc161af7aec24d37f3a897",
+    "reference_sha256": "d0cbabe255fb7f8b2a71c23db84ec79336d0679ccb2a9d16fabd651899fea012",
+    "scope": "Full finite diff read; only scope/constants/paths:8prod+4test pins,909base+new1=910, both affected modules+3selected architecture controls. Generic previously accepted body unchanged.",
+    "preserved_safety": "Pinned b04/no-pull/Linux3.14.8 UID1000/networknone/ROrepo/freshprivatecache/gate500/exactownerrawcleanup/failure receipts. No Docker execution by reviewer."
+  },
+  "windows_actual_read": {
+    "pins": {
+      "src/trader/risk/memory_store.py": "500414a2f40db6256345f3eaa67d3ca25550ad6f662160496f576de85c3fc103",
+      "tests/unit/risk/test_memory_store.py": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+      "tests/unit/risk/test_cash_memory.py": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c"
+    },
+    "files_sha256": {
+      "cash-memory-windows4-20261019T213054332171Z.json": "8b4bddad329fd82d70e5e834b6f8867bf6cd876fa8b2bf548f81aeb20fb01ead",
+      "cash-memory-windows4-20261019T213054332171Z.child.py": "fe26d7236b9b7ee44cd4473dd8c8744424254bd90ff3a6c0a181984c1fb281e3",
+      "cash-memory-windows4-20261019T213054332171Z.stdout.log": "56d7c16d46686b17f2508799448518f11cfa13c8bcc386a044a0a2c0b3eed5ac",
+      "cash-memory-windows4-20261019T213054332171Z.stderr.log": "b5c5c0433e45c67b2c5d3231b7c3061926fd07bb20f639bc9ebb25345116f778",
+      "cash-memory-windows4-20261019T213054332171Z.completed.xml": "5540df0d2d7528b6ef91d59cebee7c3fac83741763e3e00e34abcddc6a31efd6",
+      "cash-memory-windows4-20261019T213054332171Z.measured-collection.json": "a072699207b58a8adcecf426a7fe075f82fc6a0ed1511c21e8343af2dd9bf667",
+      "cash-memory-windows-evidence-readback.json": "6d223ba31c31a652efa5c89f52bd4cbbce00bd3e24937e0d691f64bfe5b8221e",
+      "cash-memory-final-freeze.json": "9a3a38796b8b6721f53df505df1b2533111b098f9b3d953993970d3d9b1d67cb",
+      "cash-memory-final-freeze.md": "951ade10811a13ca9964583e9ab8209310b4f1e72c1d177100b4904cd5954678",
+      "cash-memory-attempt3-xml-recovery.json": "b5a207ca8009a47e06cc15711140bee102f08703e15576056353a5615d053e03",
+      "cash-memory-history/attempt3-original-xml-from-sync-state.xml": "a088eb69bc9a868eb8f4239bf7227db4bd8477d1485745c2bdb222395d403dfe",
+      "cash-memory-history/run4-immutable-20261019T213406673511Z/manifest.json": "f5d113ecaff988a0df2aa965f0b56cd1b2aa43ecdda71331f051423180f23379"
+    },
+    "actual_xml": {
+      "tests": 77,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "unique": 77,
+      "selected_collection_exact_equal": true,
+      "module_counts": {
+        "test_memory_store": 54,
+        "test_cash_memory": 23
+      },
+      "sorted_nodeids_sha256": "dce53d22fb4a13186d5c8d00483a0af3544f69c7ba1920d4629157a69931af10"
+    },
+    "pytest_stdout": "77 passed,1 deselected in62.47s",
+    "exact_deselected": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "wrapper_status": "EXIT1 POSTTEST INFRA: actual child finally writes exclusive old3identity and raises FileExistsError after completed tests. Not a command GREEN or final runtime identity proof.",
+    "measured_at_collection": {
+      "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "win32",
+      "profile": "gate",
+      "max_examples": 500,
+      "dont_write_bytecode": true,
+      "private_prefix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\cash-memory-pycache-20261019T213054332171Z",
+      "module_origins_count": 9,
+      "all_origin_paths_and_private_prefixes_match": true,
+      "all9_before_after_current_sha256_exact": true
+    },
+    "limits": [
+      "No final post-pytest identity4 file: collision explicitly retained.",
+      "Actual pytest basetemp3 was reused; no fresh-basetemp4 claim. Private pycache4 was absent before wrapper/-B and measured at collection; actual cache_exists=false for all9 modules.",
+      "Attempts1 precollection,2 OS Proactor timeout and3 collection proof INTERNALERROR get zero per-node PASS credit. No77 rerun.",
+      "Actual successful XML/collection initially used escaped old3paths. Exclusive12-file preservation manifest independently checked all12 byte/hash matches.",
+      "Original3 overwritten XML genuinely recovered by root from previously published sync-state40b75cb3; reviewer read actual4040B/a088 XML and recovery receiptb5a207, not Git. Original XML has onlyinternalerror, zero PASS. Author earlier readback preservation warning predates this genuine recovery; final freeze9a3a records resolution without modifying immutable earlier bytes."
+    ]
+  }
+}

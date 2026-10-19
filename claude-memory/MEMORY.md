@@ -5,6 +5,58 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT21:40UTC supersedes older status below. SAME canonicalproject/claim/actualmemory.
+Checkpointf7f03ab4 implements mandatory captured-cash budget in SAME memorycommit,
+source500414a2/test4fab804f/newtesta4d5e84a. EVERYnovelENTRY/ADD internally derives
+fullactualv2+3anchor requirement after fullcontextvalidation; PreparedDecision
+unchanged/no optionalcallerDTO/flag/legacycommitescape. Privatefullproof/H1/cash/
+audit/context/request indexesinstallONEroot. ALLpositivebookholds proveactual
+ownerreceipt/context/record/afterstamp andexactfullfinancialepoch beforepoolfilter;
+fullHonce+newH<=rawnativeA,equalityallowed,nativeIMunchanged,noaccountoverlay.
+Unknownseed/changedepochcloses. NonexecCashBudgetRejectedpassesSAMEfinalduplicate/
+root/book/headCAS; publishesNOTHING,no fakev2rejection/cachedrefusal/auditpartial.
+Futureactualenginehonestrefusal/NIFaudit stillmissing. Safeexit/nondurableclaims
+unchanged. Actual750/oldbothfeetinyrefuse,1000.5equalitypass,nativeBTC/CV/mixedpool/
+realconcurrentduplicaterace/aliasesproven. Codecfixturesgenuinemonetaryzero/tiny/
+negativezero withSAME BTCfee0/ETH.0005 graphs no longerendorsebadcountmetadata.
+ONE actual Linux81PASS80.23s=55memory+23cash+3architecture,0fail/error/skip,
+all910canonicalbeforeafterCURRENTexact,12pins+8prod4testactualorigins,3.14.8/b04/
+UID1000/networknone/ROrepo/freshcache/gate500/ownedcleanup0+rawinspect. Folder
+cash-memory-linux-7b62f31f89b34a4c8606670e6c7cdead/receiptdc9ec6d0. Root-evidence
+8a5fbe50 proves81exactcollection/XML=77WinIDs+1knownasync+3arch;peeractualreadclosed.
+Windowsactual77PASS62.47s/exact1asyncdeselect,collection9origins/gate500/-B and9
+beforeafterCURRENTpins. WrapperEXIT1POSTTESTINFRA: clonedembeddedescapedpaths sent
+successXML/collectionto3 thenexclusiveold3identitycollided. NO final4identity or
+freshactualbasetemp3/commandGREENclaim. Completed77NOTrepeated. Attempts1warning/
+2knownProactor240shang/3precasecacheproof allNO pernodePASScredit. Original3XML
+overwrittenbutGENUINELYrecoveredfromprior sync-state40b75cb3,4040B SHAa088eb69;
+recoveryb5a207ca,no reconstruction. Immutable12filerun4manifestf5d113ec retained.
+Linuxincludesactualasyncsafetycase. SourceRuff/format/strictmypyPASS,earlier2static
+issuesretained+fixed; testlocalstrictfollowimportssilent/importedfactory6annotation
+debt explicit. No fullR11gate/mutations/realruntime/deployacceptance.
+RootFULLREAD countauditcb17/a0d07; rootsequencingb1ddf1c4 DEFERSunversionedfix,
+countdefectUNFIXED. Actualq5/fractionalreportwrongthoughgatecountskeysright. Frozen
+R10literal34ed528f containswrong.001count; correctionchangesseals/v1input-only
+replay/v2oldexpected/priorreuse. Keepalloldbytes/fullreadback/hashassertions;honest
+versionedcalculation+retainedoriginalrelease/externalassociationneeded. No renderer
+lie/repin/callerlegacytoggle/fakehistoricalreplay. Cashproofdoesnotdependonfix.
+NEXT CLAIMf7f03ab4 includespure clockbracket API88e3cc75/790a181a/rootadoption2aacedea:
+router_tests ONLYclock.py; recorder_review ONLYNEWtest_offset_bracket.py AFTERsync.
+All9cash/memorypathsFROZEN. Rootdocs/SAME2memory/verificationcompose/sync;venuespeer.
+RequiredsuppliedU/M0/M1, exactsampleintervals p0/Q/>Q/signedceil,fixedslotrank and
+ALLbetterintervaldisjointnessoverclosedbracket. Separatemembership/state+ordered
+reasonsproof/uncertaintybounds. Strictcompleteoriginalpolicy/typesbeforereconstruct,
+no defaultsrepair,freshmutuallydetachedgraphs. PreservecurrentU+offset/pointsemantics/
+oldestimate/signing/readorder/defaults/thresholds. No clockreads/anchoredsubstitute/
+authoritytoken. Newmethodonly,alloldclockbehavioursunchanged. Windowsnew+synchronous
+snapshot; ONELinuxafterfinalfreeze. USEprovenuniqueUUIDevidencefolder/structuredpaths,
+NOclonedembeddedescapedWindowsliteralpaths;allINFRAhonest,neverrepeatcompletedcases.
+PartialStageBprofile308dc isNOTadopted/cannotgrantENTRY. V2lacksoriginalStageAbars/
+actualBarClock/fullDerivationassociation; retaintheseoutsideunchangedV2inactualfuture
+owner. Actualsourceproducerhooks/sharedgoverningroot/clockhealth/trustedfinalread/
+fulltemporalcertificate/engine/recheck/lifecycle/dispatch/durability/fullR11NOTDONE.
+Usercontinuousuntilcapactive;sameClaude2memoryINPLACE,no newlane/providerstore.
+No newR11routerdeploy;recorderlastknownnormal,known5drift,no refreshedhealthclaim.
 CURRENT21:10UTC supersedes older status below. SAME original project/claim/memory.
 Checkpoint75bc26c1 pure cash requirements added, NOT actual cash admission fence.
 E b4491f11/7f98cbf9 exposes original per-unit leverage1 cost byexact2name rename.

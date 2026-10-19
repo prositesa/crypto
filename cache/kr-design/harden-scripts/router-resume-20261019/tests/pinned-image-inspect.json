@@ -1,0 +1,51 @@
+[
+    {
+        "Id": "sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+        "RepoTags": [
+            "python:3.14-slim-trixie",
+            "python@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170"
+        ],
+        "RepoDigests": [
+            "python@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-10-06T02:00:28.449654111Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "PYTHON_VERSION=3.14.8",
+                "PYTHON_SHA256=c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73"
+            ],
+            "Cmd": [
+                "python3"
+            ]
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 178175783,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:15f1c8eb1ab18eae260c7fb6296434cbe1ff0e1e30fd814ae92a80dd54005e62",
+                "sha256:056f347e757e8c8674eded7c59fda4cb4fccf302b5931a8c7f9d34cc69f568a2",
+                "sha256:2eb24f345599672dd6b9beddb4c58b8672dd4e74fed554990dc4ba27569a5dec",
+                "sha256:22a6d2b1cc03cee20656d6a029967ed687bd7f9c328d4461ffa3725d5679fc6c"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-10-15T05:22:02.487965858Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170",
+            "size": 10365
+        },
+        "Identity": {
+            "Pull": [
+                {
+                    "Repository": "docker.io/library/python"
+                }
+            ]
+        }
+    }
+]

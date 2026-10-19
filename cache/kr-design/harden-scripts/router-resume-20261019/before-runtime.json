@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "/data/archive/venues.py": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "PASS  constants: VENUES, KRAKEN_API, KRAKEN_SYMBOL_RE, one Kraken worker, stop after 2 refusals, SYNC_BUDGET_S 20 h, reserve 10 % + 20/30/60 GB\nPASS  safe_path takes kraken keys and refuses keys that leave ROOT\nPASS  command line: list, fetch, sync and loop take kraken; other words are refused\nPASS  the three Kraken answer shapes and the four error shapes\nPASS  analytics SECONDS and candle ms are written as ms; pages follow more and more_candles, an empty window steps 2000 buckets\nPASS  funding_1h: one call per symbol per run, ISO times to ms, Kraken's number text kept\nPASS  a 429 with Cloudflare's 1015 page pauses Kraken 600 s with no backoff; a second refusal in a row stops Kraken\nPASS  a refusal writes kraken_rps_cap = 1 (and the refused path) into the archive state, keeping its other keys\nPASS  a later run paces Kraken at 1 request/s after a refusal, even with VENUES_KRAKEN_RPS 2\nPASS  pid line: a lock file holds the pid of its holder alone\nPASS  SYNC_BUDGET_S: a sync pass takes no new file after its budget; a fetch has none\nPASS  reserve guard: no data file below 10 % + 20 GB free, one disk_reserve gap row, resumes above 10 % + 30 GB, daily ERROR below 10 % + 60 GB\nPASS  a unit file is written whole, read back and recorded in the ledger\nPASS  no network request was attempted (an in-memory futures.kraken.com answered)\nSELFTEST: PASS (14 of 14 checks passed; no network was used)\n"
+    },
+    "/home/trader/kraken_key_check.py": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "PASS  WebSocket challenge vector (DOC)\nPASS  Authent = the challenge chain over postData + nonce + endpointPath\nPASS  private key with its padding removed decodes the same\nPASS  a fitting Full Access key and account give READY; the PASTE-BACK block holds no amount\nPASS  a READ_ONLY check key passes\nPASS  General API NO_ACCESS fails\nPASS  [FIXED/32, HOME/32] is NOT READY\nPASS  [FIXED/32, ::/0] is NOT READY\nPASS  an empty IP list is NOT READY even with the legacy field\nPASS  a PnL currency other than USD is a note, still READY\nPASS  wrong permissions, no IP binding and BTC collateral give NOT READY\nPASS  the short signed path form is found and printed\nPASS  the history SHORT form is found and printed\nPASS  every v3/check form refused with accounts 200 is the U-KR-2 line\nPASS  a refused key stops with the fix\nPASS  one nonce refusal is signed again\nPASS  two nonce refusals: NOT READY\nPASS  accepted from another line while bound to the fixed IP only\nPASS  an IPv6 line is NOT READY\nPASS  Unified Wallet on is NOT READY\nPASS  Unified Wallet not shown keeps the confirm line, still READY\nPASS  HTTP 403 is the network edge\nSELFTEST: PASS (22 of 22 checks passed; no network was used)\n"
+    }
+  },
+  "logs": {
+    "/data/archive/venues.out": [],
+    "/data/tape/recorder.log": [
+      "2026-10-16 23:56:51,809 WARNING depth \u725b\u6765USDT: UnicodeEncodeError: 'ascii' codec can't encode characters in position 26-27: ordinal not in range(128)",
+      "2026-10-16 23:56:54,077 WARNING depth \u9f99\u867eUSDT: UnicodeEncodeError: 'ascii' codec can't encode characters in position 26-27: ordinal not in range(128)",
+      "2026-10-16 23:56:56,349 INFO depth pass: 788 of 793 symbols, 1800 s",
+      "2026-10-17 00:26:45,001 WARNING depth \u54c8\u57fa\u7c73USDT: UnicodeEncodeError: 'ascii' codec can't encode characters in position 26-28: ordinal not in range(128)",
+      "2026-10-17 00:26:47,271 WARNING depth \u5e01\u5b89\u4eba\u751fUSDT: UnicodeEncodeError: 'ascii' codec can't encode characters in position 26-29: ordinal not in range(128)",
+      "2026-10-17 00:26:49,541 WARNING depth \u6211\u8e0f\u9a6c\u6765\u4e86USDT: UnicodeEncodeError: 'ascii' codec can't encode characters in position 26-30: ordinal not in range(128)",
+      "2026-10-17 00:26:51,810 WARNING depth \u725b\u6765USDT: UnicodeEncodeError: 'ascii' codec can't encode characters in position 26-27: ordinal not in range(128)",
+      "2026-10-17 00:26:54,080 WARNING depth \u9f99\u867eUSDT: UnicodeEncodeError: 'ascii' codec can't encode characters in position 26-27: ordinal not in range(128)",
+      "2026-10-17 00:26:56,350 INFO depth pass: 788 of 793 symbols, 1800 s",
+      "2026-10-17 00:46:00,114 WARNING cm: ConnectionClosedError: no close frame received or sent",
+      "2026-10-17 00:46:03,020 INFO cm: connected (30 streams)",
+      "2026-10-17 00:47:06,868 INFO statistics pass: 568 symbols, 20410 new rows, 1590 s"
+    ]
+  },
+  "mounts": [
+    "/dev/nvme0n1 /data ext4 rw,nosuid,nodev,relatime 0 0"
+  ]
+}

@@ -128,6 +128,25 @@ commit. History stays in git; this file says only what is true now.
   allow1.000. Full new execution file has24 covered cases including .005 joint LOT grid;
   Ruff/mypy pass. Prior258 source receipt predates this narrow source change.
   Source/tests now frozen for final mutation and full Docker snapshots; no full gate yet.
+  RUNNING NOW on source/test checkpoint c997e462: authoritative Docker
+  P4-R9/run-0001, command C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R9,
+  tools + pytest-A + pytest-B started (desktop shell session16727). Concurrent isolated
+  mutation review is .cache/p4-impl/R9/mutations/run-0002 (session94721),142 unique bundles;
+  command .venv/Scripts/python.exe -I .cache/p4-impl/R9/run_mutations.py run --run-dir
+  C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R9/mutations/run-0002. No production/test edits while
+  either snapshot runs; fixes may be drafted in cache, applied only after preserving results.
+  Binding-caps combined receipt:67 passed, binding-caps.xml, after pool fix. Both long
+  verifications are IN PROGRESS, no GREEN/killed-count completion claimed.
+  Running Docker tools already found2 new lint issues: decimal_key8 parameters after lt
+  was added, and test_limit_set line216 formatting. Proposed .cache/p4-impl/R9/gate-fixes.patch
+  passes git apply --check only; restores7-arg generic API and keeps strict fence-margin
+  bounds via direct Key[Decimal]. DO NOT apply until running frozen snapshots finish.
+  Mutation run first20 cap drops killed, but hard/working and several reentry/guard/boundary
+  mutants survive; no acceptance. Unapplied strengthening drafts in existing R9 cache:
+  mutation-strengthening.patch (new budget_controls43 cases, syntax/lint only so far),
+  guard-strengthening.patch and boundary-strengthening.patch being prepared in separate
+  new test files. After jobs finish preserve results, review/apply drafts, run affected
+  tests, update catalogue selectors and rerun residual mutants before accepting R9.
   Paper producer debt: SI1's coin golden A=21.80/X=19.80/K=2.00 does not match the published
   inverse formula and rounding (W=19.95151516, K=2.004 for the cited figures). Current paper
   facts require explicit virtual settlement x_pos_usd without inventing that producer. Resolve

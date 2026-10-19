@@ -5,7 +5,8 @@ It publishes one private root after all validation and copying. It does not
 implement recheck replacement, lifecycle ingestion, settlement or source authority.
 Every novel ENTRY also needs its full opening cash at captured original financial
 facts, held atomically with H1. This is no proof those facts remain fresh at final
-publication: governing producers, clock and temporal evidence are still missing.
+publication: the internal owned clock is a prerequisite; governing producer
+composition and final temporal evidence are still missing.
 It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
@@ -27,8 +28,19 @@ from trader.risk.cash import (
     PayingPool,
     opening_cash_requirement_from_context,
 )
+from trader.risk.clock_source import (
+    ClockInstallStale,
+    ClockProbeInstalled,
+    ClockSourceView,
+    OwnedClockConfig,
+    _copy_clock_config,
+    _copy_clock_policy,
+    _copy_clock_sample,
+    _new_clock_snapshot,
+)
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, OffsetEstimate
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.risk_book import RiskScope
@@ -61,7 +73,7 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import check_record
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import InstrumentKey, VenueId
 
 type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
 type RequestKey = tuple[RiskBook, str]
@@ -229,12 +241,19 @@ class _Book:
 
 
 @dataclass(frozen=True, slots=True)
+class _OwnedClock:
+    source: VenueId
+    snapshot: ClockOffsetSnapshot
+
+
+@dataclass(frozen=True, slots=True)
 class _Root:
     head: str
     books: Mapping[RiskBook, _Book]
     receipts: Mapping[RequestKey, DecisionReceipt]
     contexts: Mapping[str, AnchoredDecision]
     records: tuple[bytes, ...]
+    clock: _OwnedClock
 
 
 def _same_shape(left: object, right: object) -> bool:
@@ -877,9 +896,14 @@ class MemoryRiskRepository:
     """Phase 4 memory sink, not durable RiskStore recovery or a complete engine."""
 
     def __init__(
-        self, *, states: tuple[RiskState, ...], ledgers: tuple[ReservationLedger, ...]
+        self,
+        *,
+        states: tuple[RiskState, ...],
+        ledgers: tuple[ReservationLedger, ...],
+        clock_config: OwnedClockConfig,
     ) -> None:
         """Configure explicit scopes and one ledger per book; never invent history."""
+        configured = _copy_clock_config(clock_config)
         _tuple(states)
         _tuple(ledgers)
         copied = tuple(_state(state) for state in states)
@@ -897,10 +921,23 @@ class MemoryRiskRepository:
         if {state.book for state in copied} != set(books):
             raise InvalidCommit("every state needs its explicit book ledger")
         self._root = _Root(
-            GENESIS_HASH, MappingProxyType(books), MappingProxyType({}), MappingProxyType({}), ()
+            GENESIS_HASH,
+            MappingProxyType(books),
+            MappingProxyType({}),
+            MappingProxyType({}),
+            (),
+            _OwnedClock(
+                configured.source,
+                _new_clock_snapshot(policy=configured.policy, samples=(), invalidated=False),
+            ),
         )
         self._publication = Lock()
         self._admissions = {book: AdmissionLock() for book in books}
+        self._clock_controller = OwnedClockController(self, configured)
+
+    def clock_source(self) -> "OwnedClockController":
+        """Return this repository's one fixed internal clock controller."""
+        return self._clock_controller
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""
@@ -1060,5 +1097,75 @@ class MemoryRiskRepository:
             MappingProxyType(receipts),
             MappingProxyType(contexts),
             (*base.records, *(record.to_json().encode("ascii") for record in records)),
+            base.clock,
         )
         return candidate, returned
+
+
+class OwnedClockController:
+    """Private-root clock producer, not runtime source or ENTRY composition.
+
+    Obtain the fixed controller from the repository. There is no supported
+    standalone construction, imported sample/history or source replacement API.
+    """
+
+    def __init__(self, repository: MemoryRiskRepository, config: OwnedClockConfig) -> None:
+        if type(repository) is not MemoryRiskRepository or hasattr(repository, "_clock_controller"):
+            raise TypeError("the repository constructs its one fixed clock controller")
+        configured = _copy_clock_config(config)
+        self._repository = repository
+        self._source = configured.source
+        self._clock = configured.clock
+        self._time_source = configured.time_source
+        self._policy = _copy_clock_policy(configured.policy)
+        self._prober = ClockOffsetEstimator(self._clock, _copy_clock_policy(self._policy))
+
+    def capture(self) -> ClockSourceView:
+        """Copy a past root capture outside the publication lock, without time reads."""
+        owned = self._repository._capture_root().clock  # noqa: SLF001 - same-root controller
+        return ClockSourceView(owned.source, owned.snapshot)
+
+    def estimate(self) -> OffsetEstimate:
+        """Project captured history using the existing mono-then-UTC read order."""
+        owned = self._repository._capture_root().clock  # noqa: SLF001 - same-root controller
+        mono_now = self._clock.monotonic_ns()
+        utc_now = self._clock.now_utc_ns()
+        return owned.snapshot.project(host_utc_ns=utc_now, monotonic_ns=mono_now).estimate
+
+    async def probe_once(self) -> ClockProbeInstalled | ClockInstallStale:
+        """Measure off-lock and install only against the actual whole predecessor."""
+        repository = self._repository
+        base = repository._capture_root()  # noqa: SLF001 - same-root controller
+        sample = _copy_clock_sample(await self._prober.probe_once_async(self._time_source))
+        retained = (*base.clock.snapshot.samples, sample)[-self._policy.sample_count :]
+        owned = _OwnedClock(
+            self._source,
+            _new_clock_snapshot(policy=self._policy, samples=retained, invalidated=False),
+        )
+        candidate = _Root(base.head, base.books, base.receipts, base.contexts, base.records, owned)
+        installed = ClockProbeInstalled(sample, ClockSourceView(owned.source, owned.snapshot))
+        stale = ClockInstallStale(sample)
+        with repository._publication:  # noqa: SLF001 - same-root controller
+            if repository._root is base:  # noqa: SLF001 - same-root controller
+                repository._root = candidate  # noqa: SLF001 - same-root controller
+                published = True
+            else:
+                published = False
+        return installed if published else stale
+
+    def invalidate(self) -> ClockSourceView:
+        """Publish invalidation over latest financial references; never drop control."""
+        repository = self._repository
+        owned = _OwnedClock(
+            self._source,
+            _new_clock_snapshot(policy=self._policy, samples=(), invalidated=True),
+        )
+        returned = ClockSourceView(owned.source, owned.snapshot)
+        with repository._publication:  # noqa: SLF001 - same-root controller
+            latest = repository._root  # noqa: SLF001 - same-root controller
+            # The only new work here is a fixed-field native root shell. All
+            # graph validation, copying and return construction happened above.
+            repository._root = _Root(  # noqa: SLF001 - same-root controller
+                latest.head, latest.books, latest.receipts, latest.contexts, latest.records, owned
+            )
+        return returned

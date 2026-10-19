@@ -468,7 +468,9 @@ class ApprovedOrderIntent(_Answer):
             problems.append("a price is not on the tick")
         if not all(_aligned(amount, self.quantity_step) for amount in quantities):
             problems.append("a quantity is not on the step")
-        if sum((level.quantity for level in self.take_profits), Decimal(0)) > self.quantity:
+        if sum((Fraction(level.quantity) for level in self.take_profits), Fraction(0)) > Fraction(
+            self.quantity
+        ):
             problems.append("the take-profit levels close more than the entry")
         return problems
 

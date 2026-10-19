@@ -48,6 +48,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from fractions import Fraction
 from types import MappingProxyType
 from typing import Annotated, Final, Literal, Self
 
@@ -455,7 +456,7 @@ class ProtectionSpec(_Spec):
 
     @model_validator(mode="after")
     def _within_the_position(self) -> Self:
-        if sum((level.fraction_of_position for level in self.take_profits), Decimal(0)) > 1:
+        if sum((Fraction(level.fraction_of_position) for level in self.take_profits), Fraction(0)) > 1:
             raise ValueError("the take-profit levels together close more than the position")
         return self
 

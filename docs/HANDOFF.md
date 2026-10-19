@@ -32,6 +32,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
 
+- ROUTER STAGED, SAME session/claim 2026-10-19: fresh fixed-allowlist read-only copies
+  saved at .cache/kr-design/harden-scripts/router-resume-20261019/before/files. The running
+  recorder/start scripts are byte-identical to the previously compared router-copy;
+  no new router-only change to reconcile. RC-KR1 and all4 RC-KR2 files already match
+  accepted local hashes, selftests22/22 and14/14 PASS. RC-KR2 processes loaded after
+  payload installation, Kraken klines advancing (12:22UTC), public log0ERROR/0traceback;
+  keep them running, initial bulk download not complete. Old tape recorder has NO lock
+  holder and no log since Oct17. /data is NVMe ext4, available755GB. Recorder4 group
+  staged in manifest with auto_deploy=false, exact accepted hashes unchanged; independent
+  source review READY. Venues Linux behavior153 PASS; recorder behavior suite RUNNING.
+  Next: finish that suite then deploy via synchronizer, selftests/hash/dry-run and live
+  growth checks. Replay harness/captured-frame bundle being prepared separately; RC-KR4
+  performance/first-day/24h acceptance is NOT complete. Evidence in router-resume folder.
+
 - ROUTER FIRST, user steering 2026-10-19: "ابدا بالراوتر". Same Codex successor session
   01a15413-2b0a-7552-9ff4-1858db01f3cc on win-naji claims the previously approved
   RC-KR2..4 deployment below. Initial sync completed, conflicts0, router REACHABLE/drift4;

@@ -10,6 +10,15 @@ metadata:
 
 ## Latest verified state: transcript reconciliation, 2026-10-19
 
+- VERIFIED consolidation-20261019-092354.json received through native sync: both Copilot
+  copies retired with verified private recovery inside canonical CRYPTO (prewarm 863 files,
+  umbrella 44,491). Final laptop main 128f890b, conflicts0. Older Copilot cleanup-pending
+  notes below are historical. Recovery ZIPs remain LOCAL in .cache/reconciliation/secret/
+  20261019-092354/; never publish wholesale. Router timed out, not verified synchronized.
+  R9/MV2 remain unreviewed/paused; R8 full disk gate INCOMPLETE. Loose home-file cleanup
+  unconfirmed. Same original folder/memory; pass --repo explicitly for sync outside repo.
+
+
 - Loose-file follow-up: 16 unchanged PyPI metadata JSON files now collected INSIDE canonical
   .cache/linux-lock/pypi-metadata/ under original filenames (research only, locks unchanged).
   aup.txt is Anthropic Usage Policy text, retained at .cache/ai-tools/aup.txt. Global Claude/

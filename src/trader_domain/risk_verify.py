@@ -15,18 +15,30 @@ from math import ceil, floor
 from typing import TYPE_CHECKING
 
 from trader_domain.canonical_json import canonical_sha256
-from trader_domain.contract_family import ContractFamily, QuantityUnit
-from trader_domain.exchange_models import MarginType, PositionDirection
+from trader_domain.contract_family import ContractFamily, QuantityUnit, SessionGroup
+from trader_domain.exchange_models import MarginType, PositionDirection, SymbolStatus
 from trader_domain.exchange_models import Side as OrderSide
-from trader_domain.guard_wire import CeilingKey, encode
+from trader_domain.guard_wire import (
+    CeilingKey,
+    HumanResumeKind,
+    PermissionState,
+    VenueSwitchState,
+    encode,
+)
+from trader_domain.market_models import SessionType
+from trader_domain.market_quality import DataState, GlobalState
 from trader_domain.risk_inputs import (
     AccountState,
     BracketBasis,
     BracketSource,
     BracketTable,
     BracketTier,
+    CanaryOtherVenues,
+    CanarySource,
+    GuardSource,
     InstrumentRiskSpec,
     PoolBalance,
+    ReconciliationStatus,
     RiskInputs,
     TradeOutcome,
 )
@@ -41,7 +53,7 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_sizing import KellyPhase
 from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import VerdictDecision
-from trader_domain.venues import MarginModel
+from trader_domain.venues import MarginModel, venue_of
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -91,6 +103,175 @@ def _ratio_down(value: Fraction) -> Fraction:
 def _sign(value: PositionDirection) -> int:
     _require(value in {PositionDirection.LONG, PositionDirection.SHORT})
     return 1 if value is PositionDirection.LONG else -1
+
+
+class _RawGates:
+    """A second implementation of entry gates, using only the recorded raw facts."""
+
+    def __init__(
+        self,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        limits: RiskLimitSet,
+        policy: EvaluationPolicy,
+    ) -> None:
+        self.intent, self.inputs, self.limits, self.policy = intent, inputs, limits, policy
+        self.gates = _known(policy.gate_policy)
+        self.venue = venue_of(intent.venue)
+
+    def _fresh(self, at: int, age: int | None) -> bool:
+        return age is not None and age >= 0 and 0 <= self.inputs.now_utc_ns - at <= age
+
+    def _operating(self) -> None:
+        global_facts = self.inputs.operating
+        _require(self._fresh(global_facts.as_of_utc_ns, self.gates.operating_max_age_ns))
+        _require(
+            global_facts.ai_available is True
+            and global_facts.db_ok is True
+            and global_facts.audit_ok is True
+            and global_facts.malformed_ai_response is False
+        )
+        facts = _known(self.inputs.operating_of(self.venue))
+        _require(self._fresh(facts.as_of_utc_ns, self.gates.operating_max_age_ns))
+        _require(
+            facts.network_down is False
+            and facts.exchange_degraded is False
+            and facts.exchange_inconsistent is False
+            and facts.reconciliation is ReconciliationStatus.RECONCILED
+            and facts.clock_usable is True
+            and facts.withdrawal_permission_detected is False
+            and not facts.position_unknown(self.intent.instrument_key)
+        )
+        account = _known(self.inputs.account(self.venue))
+        _require(self._fresh(account.as_of_utc_ns, self.policy.book_terms.max_account_age_ns))
+        _require(account.reconciled is True)
+        _require(
+            account.modes.one_way is True
+            and account.modes.single_asset_ok is True
+            and account.modes.trading_locked is False
+        )
+
+    def _quality(self) -> None:
+        global_quality = self.inputs.global_quality
+        maximum = self.policy.method.verdict_max_age_ms * 1_000_000
+        _require(self._fresh(global_quality.as_of_utc_ns, maximum))
+        _require(global_quality.state in {GlobalState.OK, GlobalState.DEGRADED})
+        _require(not global_quality.ntc_codes)
+        required = {self.intent.instrument_key}
+        for account in self.inputs.accounts:
+            required.update(position.key for position in account.positions)
+        for key in sorted(required, key=lambda item: (item.segment.value, item.symbol)):
+            market = _known(self.inputs.market(key))
+            quality = market.quality
+            _require(quality.key == key and self._fresh(quality.as_of_utc_ns, maximum))
+            _require(
+                quality.state in {DataState.FRESH, DataState.QUIET, DataState.LAGGING}
+                and quality.excluded is False
+                and quality.provisional is False
+                and not quality.ntc_codes
+            )
+            # gate_open is evidence, never an authorization. A fresh independent book
+            # sample is still necessary when the aggregate did not judge a local book.
+            if quality.book_judged is not True:
+                depth = _known(market.liquidity.depth)
+                _require(self._fresh(depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns))
+                _require(
+                    depth.symbol == key.symbol
+                    and _f(depth.best_bid) > 0
+                    and _f(depth.best_ask) > _f(depth.best_bid)
+                )
+
+    def _instrument(self) -> None:
+        spec = _known(self.inputs.instrument(self.intent.instrument_key))
+        _require(self._fresh(spec.as_of_utc_ns, self.gates.instrument_max_age_ns))
+        _require(spec.family is not ContractFamily.UNKNOWN and spec.family in self.limits.allowed_families)
+        _require(spec.status is SymbolStatus.TRADING and spec.position_control_side is None)
+        if spec.family.is_delivery:
+            delivery = _known(spec.delivery_ms)
+            _require(delivery * 1_000_000 - self.inputs.now_utc_ns > self.limits.min_time_to_delivery_s * 1_000_000_000)
+        rates = _known(self.inputs.fee_rates(spec.key))
+        _require(self._fresh(rates.as_of_utc_ns, self.gates.fee_max_age_ns))
+        _f(rates.maker_rate)
+        _f(rates.taker_rate)
+        tables = [
+            table
+            for table in self.inputs.brackets
+            if table.key == spec.key
+            and (
+                table.source is BracketSource.SYNTHETIC_PAPER
+                and self.intent.book is not RiskBook.LIVE
+                or table.as_of_utc_ns is not None
+                and self._fresh(table.as_of_utc_ns, self.gates.bracket_max_age_ns)
+            )
+        ]
+        _require(bool(tables))
+        market = _known(self.inputs.market(spec.key))
+        mark = _known(market.mark)
+        _require(self._fresh(mark.as_of_utc_ns, self.policy.book_terms.max_price_age_ns))
+        _require(_f(mark.mark_price) > 0 and _f(mark.index_price) > 0)
+        if not spec.family.is_delivery:
+            _f(mark.funding_rate)
+            funding = next((row for row in self.policy.funding if row.key == spec.key), None)
+            observed = _known(funding)
+            _require(self._fresh(observed.as_of_utc_ns, self.policy.book_terms.max_price_age_ns))
+            _f(observed.predicted_rate)
+            _f(observed.last_rate)
+        if spec.family is ContractFamily.TRADIFI_PERPETUAL:
+            self._session(spec, market)
+        if self.gates.integrity_enabled and self.intent.action is not IntentAction.MOVE_PROTECTION:
+            integrity = _known(market.integrity)
+            _require(self._fresh(integrity.as_of_utc_ns, self.gates.integrity_max_age_ns))
+            _require(integrity.flagged is False)
+
+    def _session(self, spec: InstrumentRiskSpec, market: MarketFacts) -> None:
+        _require(spec.session_group is not SessionGroup.NONE)
+        _require(self._fresh(_known(market.sessions_as_of_utc_ns), self.gates.schedule_max_age_ns))
+        moment = self.inputs.now_utc_ns // 1_000_000
+        segments = [row for row in _known(market.sessions) if row.start_ms <= moment < row.end_ms]
+        _require(len(segments) == 1 and segments[0].group is spec.session_group)
+        if not self.limits.tradfi_closed_session_entries:
+            _require(segments[0].session_type is not SessionType.NO_TRADING)
+
+    def _guard(self) -> None:
+        origin, guard = _known(self.policy.guard_origin), _known(self.policy.guard)
+        _require(origin.book is self.intent.book)
+        facts = guard.venues[self.venue]
+        if self.intent.book is RiskBook.LIVE:
+            _require(origin.source is GuardSource.SBOX_CLIENT and origin.virtual_account_hash is None)
+            _require(self._fresh(guard.as_of_ns, self.policy.max_guard_age_ns))
+            _require(guard.live_on is True and facts.venue_switch.state is VenueSwitchState.STARTED)
+            own_permission = facts.withdrawal_permission
+            _require(own_permission is PermissionState.OFF)
+            other_on = any(v.withdrawal_permission is PermissionState.ON for v in guard.venues.values())
+            if other_on:
+                _require(any(row.kind is HumanResumeKind.WITHDRAW_PERMISSION_OTHERS and self.venue in row.scope and row.at_ns <= self.inputs.now_utc_ns for row in guard.human_resumes))
+        else:
+            _require(origin.source is GuardSource.VIRTUAL_ACCOUNT and origin.virtual_account_hash is not None)
+        # Virtual-account latches belong to that book and are mandatory too. Only
+        # LIVE's switch, permission and live_on controls are irrelevant virtually.
+        _require(
+            not guard.halt
+            and not guard.total_latch
+            and not guard.sbox_unstable
+            and not facts.entry_blocked
+            and not facts.unrestored
+            and not facts.stale
+            and not facts.daily_latch
+            and (facts.drawdown_rest_until_ns is None or facts.drawdown_rest_until_ns <= self.inputs.now_utc_ns)
+        )
+        if self.policy.fast:
+            _require(not guard.fast_latch_total and not facts.fast_latch)
+        canaries = [row.canary for row in guard.venues.values()]
+        if origin.canary_source is CanarySource.UNAVAILABLE:
+            _require(self.intent.book is not RiskBook.LIVE and all(not row.active for row in canaries))
+        if origin.canary_other_venues is CanaryOtherVenues.PAUSE:
+            _require(all(not row.active or row.evidence_venue is self.venue for row in canaries))
+
+    def run(self) -> None:
+        self._operating()
+        self._quality()
+        self._instrument()
+        self._guard()
 
 
 @dataclass(frozen=True, slots=True)

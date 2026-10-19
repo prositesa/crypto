@@ -1,0 +1,57 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 20
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order[75-.750]",
+   "kind": "failed",
+   "fingerprint": "c5b58363d21ac17479474ee44da64c04ccb77c4c3629fee40bce98ea17c6eb54",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_an_empty_paying_pool_rejects_despite_other_available_equity",
+   "kind": "failed",
+   "fingerprint": "199891e1cc20c717f0b1e718298da7823cca4c5d67729ada9e29a3bf53395c20",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_pool_room_subtracts_only_own_undispatched_margin_in_that_pool[undispatched]",
+   "kind": "failed",
+   "fingerprint": "04a47f4ee18924e8d5044cc7ad9934018bbc5f9d3b09617c1e2b399e0e7a96bb",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision[True]",
+   "kind": "failed",
+   "fingerprint": "cd413f6fe96f87ff4ce7d3851b31c3d21a2a1aeb0dc33de6d1af38033bc416c4",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,51 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 20
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[LIMIT-.750-.500-.001-.001-.750]",
+   "kind": "failed",
+   "fingerprint": "895141218f46e8ffc515a7cb5f5665d0b30fa6e5e91cfc533de57a57c4b4e5a7",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.750-.600-.001-.001-.600]",
+   "kind": "failed",
+   "fingerprint": "4deb69e66d4338e5664fa1c70b61105fc5df0b1bd4d99cbb587bfcdd5e2ccf0a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.600-.750-.001-.001-.600]",
+   "kind": "failed",
+   "fingerprint": "cbffaf372acccd397059e14e4bf6543081e4f4f23e440911c571a6bd78cbd727",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed[MARKET-.753-.752-.003-.002-.750]",
+   "kind": "failed",
+   "fingerprint": "81a4c8322cab10dae18f4983caae0049a4ca7f81bcd7dbea83b5046fa7718921",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional"
+   ]
+  }
+ ],
+ "skips": {}
+}

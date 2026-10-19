@@ -1,0 +1,13 @@
+..............F.........                                                 [100%]
+=================================== FAILURES ===================================
+___________ test_volume_cap_clips_at_the_exact_measured_quote_share ____________
+tests/unit/risk/test_engine_execution_caps.py:311: in test_volume_cap_clips_at_the_exact_measured_quote_share
+    _assert_quantity(
+tests/unit/risk/test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='355842fb9531729786d0d391001d9ccefdd999e359c7d353c07d08cdc8648e7c', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='bc5bf011e4f7b4dc6233067e3c06e1e1a49e099d2d135a668938b699d7126eda', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='7e140338514fa13b0f5a1798f826e28022fc63ab858e531ea7212ae231f47041'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_volume_cap_clips_at_the_exact_measured_quote_share
+1 failed, 23 passed in 0.88s

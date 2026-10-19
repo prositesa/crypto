@@ -1,0 +1,22 @@
+..........FF............                                                 [100%]
+=================================== FAILURES ===================================
+_ test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1] _
+tests/unit/risk/test_engine_execution_caps.py:286: in test_controlled_live_uses_the_smaller_capital_base_for_the_request
+    _assert_quantity(case, expected, None)
+tests/unit/risk/test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'>, valid_until_utc_ns=None, inputs_hash='dcab73a4d5bf0ca373706d68c1966e5d0656a7419bf9b055dac402eb8b87294a', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='f06bd77920cf64a57f2a64a1f463eed2f52483015bdb028674184002771aaad9'), approval=None, protection_approval=None).approval
+_ test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5] _
+tests/unit/risk/test_engine_execution_caps.py:286: in test_controlled_live_uses_the_smaller_capital_base_for_the_request
+    _assert_quantity(case, expected, None)
+tests/unit/risk/test_engine_execution_caps.py:45: in _assert_quantity
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'>, valid_until_utc_ns=None, inputs_hash='dcab73a4d5bf0ca373706d68c1966e5d0656a7419bf9b055dac402eb8b87294a', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='89451defc1b63dbd5be4c3ac8b5e3c003c364855cd0ac91c4ff39f2af7660a06'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-10000-1]
+FAILED tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request[CONTROLLED-25000-2.5]
+2 failed, 22 passed in 0.90s

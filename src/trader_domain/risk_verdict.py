@@ -54,7 +54,7 @@ from trader_domain.exchange_models import (
     Symbol,
 )
 from trader_domain.risk_book import ScopeKind
-from trader_domain.risk_codes import CodeKind, RiskCode, code_kind
+from trader_domain.risk_codes import CodeKind, RiskCode, catalogue_order, code_kind
 from trader_domain.risk_intent import (
     MAX_TAKE_PROFITS,
     AuthorityKind,
@@ -131,6 +131,25 @@ class _Answer(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
 
+class GateReport(_Answer):
+    """Recomputed raw-gate evidence; its presence never substitutes for verification."""
+
+    codes: tuple[RiskCode, ...]
+    notes: tuple[StrictStr, ...]
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.codes != catalogue_order(self.codes):
+            raise ValueError("gate codes are distinct and in catalogue order")
+        if len(set(self.notes)) != len(self.notes):
+            raise ValueError("a gate audit note repeats")
+        return self
+
+    @property
+    def open(self) -> bool:
+        return not self.codes
+
+
 class LimitUse(_Answer):
     """How much of one limit is used after the intent, in the limit's own unit (a fraction of
     equity for the money limits, a count for ``LIMIT_OPEN_POSITIONS``).
@@ -205,10 +224,16 @@ class RiskVerdict(_Answer):
         default=None, exclude_if=lambda value: value is None
     )
     policy_hash: Sha256Hex | None = Field(default=None, exclude_if=lambda value: value is None)
+    gates: GateReport | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         problems = [*self._code_problems(), *self._size_problems()]
+        if self.gates is not None:
+            if not set(self.gates.codes) <= set(self.reason_codes):
+                problems.append("the verdict retains every raw gate refusal")
+            if self.decision is not VerdictDecision.REJECTED and not self.gates.open:
+                problems.append("an approval requires open raw gates")
         if (self.limit_set_hash is None) != (self.limit_set_status is None):
             problems.append("the limit-set hash and status are present or absent together")
         if (

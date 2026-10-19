@@ -58,3 +58,11 @@ Brain historical final GREEN 17594/leg; MV2 focused867 pass followed by tool fai
 partial. Prepared strict hash/status-checked laptop updater: backup, checkpoint 5 known R8
 files, merge saved WIP FIRST, merge origin/main, existing sync. Object-only simulation passes;
 Windows execution and actual laptop receipt pending. No deletion or new development.
+
+LATEST user consolidation: one original laptop checkout C:/Users/NSDAA/CRYPTO, SAME existing
+Claude memory and prositesa/crypto GitHub. Retire scattered worktrees only after preservation.
+Tool scripts/consolidate_laptop.py --apply is ready: 14 tests + lint/format/types pass;
+actual Windows run/deletion pending. Uses existing sync lock; verified local private recovery
+archives, shared evidence, pending MV2/R9 patches, and only byte-proven review-copy deletion.
+No unrelated project deletion, new worktree or provider memory. All recovery is inside the
+canonical folder. Read HANDOFF and the resulting consolidation manifest before resuming work.

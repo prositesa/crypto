@@ -113,6 +113,28 @@ class SplitChecks(unittest.TestCase):
                 "full_duration_arm64": True, "index_rows": 1 if worker == h.MAJORS else 0,
                 "problems": [], "pipeline_pass": True}
 
+    def test_selftest_selects_real10s60000_aggregate_with_explicit_scope(self):
+        with mock.patch.object(h, "run_group", return_value={"pipeline_pass": True}) as group, \
+             mock.patch.object(h.sys, "addaudithook"), mock.patch("builtins.print") as output:
+            code = h.main(["--selftest", "--seconds", ".12", "--production", str(PRODUCTION), "--frames", str(FRAMES)])
+        self.assertEqual(code, 0)
+        self.assertEqual(group.call_args.args[2], 10)
+        route = h.plan(self.bundle, self.groups, group.call_args.args[2])
+        self.assertEqual(route["target"], 60000)
+        self.assertEqual(sum(map(len, route["indices"].values())), 60000)
+        self.assertIn("10-second pipeline smoke", output.call_args_list[-1].args[0])
+        self.assertIn("native120s acceptance not established", output.call_args_list[-1].args[0])
+
+    def test_real10s_smoke_requires_actual_production_lag_without_120_waiver(self):
+        route = h.plan(self.bundle, self.groups, 120)
+        record = self.good_record(h.MAJORS, route)
+        record.update(seconds=10, full_duration_arm64=False, lag_rows=[{"loop_p99_ms": 20}])
+        self.assertEqual(h.assess_worker(record), [])
+        record["lag_rows"] = []
+        self.assertIn("actual production10s lag window missing", h.assess_worker(record))
+        record.update(seconds=120, lag_rows=[{"loop_p99_ms": 20}] * 10)
+        self.assertIn("native arm64 production lag evidence missing", h.assess_worker(record))
+
     def test_parent_recomputes_guards_and_rejects_child_forged_pass(self):
         route = h.plan(self.bundle, self.groups, 120)
         result = {"epoch_ns": 1000000000, "deadline_ns": 121000000000, "errors": [], "child_exit_codes": dict.fromkeys(h.WORKERS, 0),

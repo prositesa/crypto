@@ -33,8 +33,8 @@ for mode in ('tests', 'smoke'):
         code,output=r.returncode,r.stdout+r.stderr
     except subprocess.TimeoutExpired as exc:
         code,output=124,str(exc)
-    (HERE/f'docker-{mode}.txt').write_text(output,encoding='utf-8')
-    records.append({'mode':mode,'exit_code':code,'command':args,'output_file':str(HERE/f'docker-{mode}.txt')})
+    (HERE/f'docker-{mode}-10s.txt').write_text(output,encoding='utf-8')
+    records.append({'mode':mode,'exit_code':code,'command':args,'output_file':str(HERE/f'docker-{mode}-10s.txt')})
     print(mode,code,output[-1800:])
     if code:
         break
@@ -42,5 +42,5 @@ receipt={'image':IMAGE,'network':'none','mounts':'recorder/resume read-only; scr
          'scope':'behavior evidence with existing websocket API stub explicitly versioned17.2; installed runtime/native arm64 performance not established',
          'hashes':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (HERE/'xv_split_replay.py',HERE/'test_xv_split_replay.py',RESUME/'split-work/xv_tops.py')},
          'checks':records}
-(HERE/'docker-local-checks.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+(HERE/'docker-local-checks-10s.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
 raise SystemExit(0 if len(records)==2 and all(r['exit_code']==0 for r in records) else 1)

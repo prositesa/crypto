@@ -1,0 +1,47 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 37
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+   "kind": "failed",
+   "fingerprint": "943114f9e4b7f0b64002c0ab39082a522d941623042e5831ec8cdec2fd9aeb3e",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,",
+    "E     +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]",
+   "kind": "failed",
+   "fingerprint": "0f502ce43856b95c3de716ef0ff596fa2691bd3b01a11ee3749edc17b999070c",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notion"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]",
+   "kind": "failed",
+   "fingerprint": "cba68a71872d3de8120909d62881f166cd1cb8cafe4d7666139ff7431e264491",
+   "lines": [
+    "E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notion"
+   ]
+  }
+ ],
+ "skips": {}
+}

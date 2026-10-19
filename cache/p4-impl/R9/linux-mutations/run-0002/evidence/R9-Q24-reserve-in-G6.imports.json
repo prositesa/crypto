@@ -1,0 +1,33 @@
+{
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "executable": "/opt/venv/bin/python",
+  "platform": "linux",
+  "machine": "x86_64",
+  "ignore_environment": 0,
+  "utf8_mode": 1,
+  "filesystem_encoding": "utf-8",
+  "environment": {
+    "PYTHONUTF8": "1",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C",
+    "TZ": "UTC",
+    "PYTHONHASHSEED": "1",
+    "HYPOTHESIS_PROFILE": "gate"
+  },
+  "modules": {
+    "src/trader_domain/risk_book.py": "/work/.cache/p4-impl/R9/mutations/linux-private/snapshot/src/trader_domain/risk_book.py",
+    "src/trader_domain/risk_ceilings.py": "/work/.cache/p4-impl/R9/mutations/linux-private/snapshot/src/trader_domain/risk_ceilings.py",
+    "src/trader_domain/risk_evaluate.py": "/work/.cache/p4-impl/R9/mutations/linux-private/snapshot/src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_money.py": "/work/.cache/p4-impl/R9/mutations/linux-private/snapshot/src/trader_domain/risk_money.py",
+    "src/trader_domain/risk_sizing.py": "/work/.cache/p4-impl/R9/mutations/linux-private/snapshot/src/trader_domain/risk_sizing.py",
+    "src/trader_domain/risk_verdict.py": "/work/.cache/p4-impl/R9/mutations/linux-private/snapshot/src/trader_domain/risk_verdict.py",
+    "src/trader_domain/risk_verify.py": "/work/.cache/p4-impl/R9/mutations/linux-private/snapshot/src/trader_domain/risk_verify.py"
+  },
+  "hypothesis": {
+    "name": "gate",
+    "max_examples": 500,
+    "derandomize": true,
+    "database_is_none": true,
+    "deadline_is_none": true
+  }
+}

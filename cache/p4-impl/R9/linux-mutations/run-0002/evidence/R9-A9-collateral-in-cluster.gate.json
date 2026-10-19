@@ -1,0 +1,263 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 22,
+  "passed": 18
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "bc61bae177f83bdcfb92be1697ade6aa2b318709bae61c62c2d8f25cb685b033",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "042afdc5522d0e9463ab23f572368f1dd4932d97d63077f8eb96aec81fcc45b2",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_6V4MFGE738M3NTB74SXHV1TW5X', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "d5dcbc6614397a67cc26344f87cb3948f66020359f8ef1bae54abb81bdeaa371",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_9T5ES3YBS57DJQACS7KE5J5WAX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-ETH-2500-10-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "5e8a1b70a2b4a2fbe79e45835e9bc122c4562e024aef1893244a7a87aee48aa5",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_KZPXPN7CDZWJB3201KZTFVSZAN', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "89f83246d804244789e50989df965f685b97d6fa7cf306facd55638e9acc78ed",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-BTC-100000-100-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "9beb3b1129147aa8095c1738fa866cd3523975d0030b76c23258a59078c0320e",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_5YZ9HDX3X06NXXWCG49PZZMRSB', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "78bacc254379161de846f5d03d67565342037c8d4815028298b7688df693c16f",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[SHORT-ETH-2500-10-COIN_M_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "60cbd09d34eed2d7bb022072aefb414bfb8f86dd8586917e7c5aedbee01fee8a",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_ZH93J3HHGX9QCBQVAA67DMVMR3', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[BTC-100000]",
+   "kind": "failed",
+   "fingerprint": "a01821e9e5c7ea2e8cbc00f8a3aee88c888893f69b56f2fc81c74cbc78a3da65",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_09NE21RQB21HZC2AETV0WNGJ87', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_short_inverse_funding_uses_larger_adverse_rate_in_usd[ETH-2500]",
+   "kind": "failed",
+   "fingerprint": "b104c1a4fda3742fb44d46e5087b9654195624d4651f544247dafa855b4a4ef7",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quant",
+    "E    +    where RiskVerdict(intent_id='ti_4NJ9HAGGMBVQRN52S9C5YZATPM', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, a",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price0]",
+   "kind": "failed",
+   "fingerprint": "5c34733e37850e33ae3d40fdcf0ab561b3335823e6bd3f53f0a3b639cd4439a3",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_usd_loss_is_not_converted_again_at_the_coin_index[price1]",
+   "kind": "failed",
+   "fingerprint": "9dfbb40611d53ed59ac8dfd7271241b7587366791797ecf3cfa1c313d328e74d",
+   "lines": [
+    "E   AssertionError: assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1000-.010-False]",
+   "kind": "failed",
+   "fingerprint": "d61c4337b1531bf6027e0cb0caae4147ca464c0fbd88170049f342f64f0eed51",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,), binding_constraint=None, approved_quantity=None, approved_"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]",
+   "kind": "failed",
+   "fingerprint": "d61c4337b1531bf6027e0cb0caae4147ca464c0fbd88170049f342f64f0eed51",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,), binding_constraint=None, approved_quantity=None, approved_"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge",
+   "kind": "failed",
+   "fingerprint": "850f47cbb16bed3c67b1a307fd4f48a44726548a66bb70e6fa08847ca78c62f3",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,) == (<RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'> != <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.LIMIT_COIN_COLLATERAL: 'RISK.LIMIT_COIN_COLLATERAL'>,",
+    "E     +     <RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_coin_wallet_does_not_consume_unrelated_eth_cluster_or_stress_caps",
+   "kind": "failed",
+   "fingerprint": "e1e2afbde7c90a2af337cd00dd6785e3cf871d80b1c53a8be290255415cb1eae",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,)",
+    "E   assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,), binding_constraint=None, approved_quantit",
+    "E    +    where RiskVerdict(intent_id='ti_1CKF8R7SHA5ZJMTW1F22D4Z6DE', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, app",
+    "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity0]",
+   "kind": "failed",
+   "fingerprint": "405b719f070ba16d35a8a41a30a43c2ce608816e615308f03e3f6cebbbede28d",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_non_round_held_delta_per_unit_allows_whole_position_management[quantity1]",
+   "kind": "failed",
+   "fingerprint": "a215e79792f241173ee925e4acb5e601629912cd7a2bd3215125675f848fb62c",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_2F12GD1XVMBHBF5AGCP8WEMTRC', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[none]",
+   "kind": "failed",
+   "fingerprint": "58e189746cdad0f822efc927daf4e1ab595f76af817205499a94b63cba803be1",
+   "lines": [
+    "E   AssertionError: assert (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E     At index 0 diff: <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E     Full diff:",
+    "E       (",
+    "E     -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E     +     <RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,",
+    "E       )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[working]",
+   "kind": "failed",
+   "fingerprint": "faffa2d00e715857661f61c0c3aece5951f21fa1ba0717dfa25c465046ec82e8",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[dispatched]",
+   "kind": "failed",
+   "fingerprint": "cdd7cccd5e2f068c7934bc795496d4d29f47128f975b278f02a1cb9288f46d45",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_families.py::test_inverse_collateral_delta_uses_every_published_low_stop_once[uncovered]",
+   "kind": "failed",
+   "fingerprint": "b6dfe5975aec7496b5317399222d1d7c0d705d1f0e073980a48a98304bc74f22",
+   "lines": [
+    "E   AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)",
+    "E   assert None is not None",
+    "E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, appro"
+   ]
+  }
+ ],
+ "skips": {}
+}

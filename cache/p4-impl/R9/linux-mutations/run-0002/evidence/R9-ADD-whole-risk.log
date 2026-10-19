@@ -1,0 +1,11 @@
+............................F...........                                 [100%]
+=================================== FAILURES ===================================
+___ test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1] ___
+tests/unit/risk/test_families.py:401: in test_add_whole_trade_stop_risk_consumes_the_same_effective_budget
+    assert answer.approval is not None, answer.verdict.reason_codes
+E   AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E   assert None is not None
+E    +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='852bc436715e3eff535c80957a68237a03bd235d44211a2d322edb61473ff7af', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='6ba121864c29f0be9233a01fecb0feac2ba515b46fcfed97ec4a06713695e100'), approval=None, protection_approval=None).approval
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_families.py::test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1]
+1 failed, 39 passed in 1.05s

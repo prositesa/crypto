@@ -1,0 +1,3645 @@
+{
+  "schema": 1,
+  "task": "P4-R9",
+  "source_checkpoint": "0e51dc8c976cf2bd6ea911e446dd69eb8f831f0a",
+  "status": "INCOMPLETE",
+  "native_mutation_summary": {
+    "killed": 129,
+    "survived": 13
+  },
+  "mutation_summary": {
+    "killed": 130,
+    "survived": 12
+  },
+  "linux_review_sha256": "10e3c77ddf98b77aea9d6d443d23bc17f5e6c985e98194d6d77e5523fd8aa078",
+  "native_m035_gap": "Preserved as survivor in native run0003; final acceptance requires the corrected existing impact counterexample to kill identical M035 under Linux.",
+  "equivalent_ids": [
+    "R9-M02-014",
+    "R9-M02-020",
+    "R9-M02-027",
+    "R9-M02-042",
+    "R9-M02-044",
+    "R9-M02-063",
+    "R9-M02-071",
+    "R9-M02-072",
+    "R9-M02-073",
+    "R9-M02-074",
+    "R9-M02-075",
+    "R9-M02-076"
+  ],
+  "equivalents_credited_as_kills": 0,
+  "proof_review": "Root reviewed sign partition, unreachable positive movement, dominated liquidation predicate, zero-room floors, zero-net symmetry, preflight deadline implication and buffered=1 algebra. Proofs are manual mathematical reviews; this script checks their pinned receipt identities.",
+  "proof_file_sha256": {
+    "mutation-equivalences.json": "2306ce1281b02941c02d514d647be4ba1d41f871d289d6a535c8963b9464908c",
+    "guard-mutation-equivalences.json": "5922986e25e61b0a925aa7b3fd9ec65565453b146f9c67a68afc167dc0ed219a"
+  },
+  "catalogue_sha256": "b3a366c1e1a3ece0c56543d14cd72d5ad853bc2887c411749f0225d7a63e98c5",
+  "results_sha256": "ec0ecf6af716b6c60a818ac56413515f2e804318a62b98c9b485f5dbe7baabc8",
+  "gate_summary_sha256": "774281ddb01d0715e3f47a46dfee9bf0efa11f373aa738b70a75a4c7f056e39e",
+  "planning_gaps": [
+    {
+      "description": "The original cross-wallet estimate is void: all books now require ISOLATED.",
+      "id": "R9-M19",
+      "replacement_coverage": "R9-M101 separately attempts the forbidden CROSSED choice.",
+      "status": "superseded_by_amendment_8"
+    }
+  ],
+  "source_aliases": [
+    {
+      "description": "Apply the collateral cap when measured collateral delta is zero",
+      "id": "R9-A9-zero-sign",
+      "requirement": "R9-A9-zero-sign",
+      "same_source_as": "R9-M02-032"
+    }
+  ],
+  "checks": [
+    {
+      "check": "unique proof R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "unique proof R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "equivalence is never a kill R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "exact142 original mutant identities",
+      "passed": true
+    },
+    {
+      "check": "same literal edit for every identity",
+      "passed": false
+    },
+    {
+      "check": "fixed catalogue matches manifest",
+      "passed": true
+    },
+    {
+      "check": "twelve explicitly reviewed equivalents",
+      "passed": true
+    },
+    {
+      "check": "only superseded cross-wallet planning item",
+      "passed": true
+    },
+    {
+      "check": "every pinned source/test/config byte still current",
+      "passed": true
+    },
+    {
+      "check": "run finished for review",
+      "passed": true
+    },
+    {
+      "check": "source restoration",
+      "passed": true
+    },
+    {
+      "check": "canonical never changed during mutation run",
+      "passed": true
+    },
+    {
+      "check": "current source matches mutation snapshot",
+      "passed": true
+    },
+    {
+      "check": "no canonical write operations",
+      "passed": true
+    },
+    {
+      "check": "all142 executed once",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-position",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-position",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-position",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-position",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-position",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-position",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-underlying",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-underlying",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-underlying",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-underlying",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-underlying",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-underlying",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-gross",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-gross",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-gross",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-gross",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-gross",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-gross",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-net",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-net",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-net",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-net",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-net",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-net",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-open-risk",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-open-risk",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-open-risk",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-open-risk",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-open-risk",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-open-risk",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-cluster",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-cluster",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-cluster",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-cluster",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-cluster",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-cluster",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-position-stress",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-position-stress",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-position-stress",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-position-stress",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-position-stress",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-position-stress",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-total-stress",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-total-stress",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-total-stress",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-total-stress",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-total-stress",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-total-stress",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-margin",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-margin",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-margin",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-margin",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-margin",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-margin",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-positions",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-positions",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-positions",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-positions",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-positions",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-positions",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-family",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-family",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-family",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-family",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-family",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-family",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-sector",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-sector",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-sector",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-sector",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-sector",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-sector",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-pool",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-pool",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-pool",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-pool",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-pool",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-pool",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-cvar",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-cvar",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-cvar",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-cvar",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-cvar",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-cvar",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-exchange-quantity",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-exchange-quantity",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-exchange-quantity",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-exchange-quantity",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-exchange-quantity",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-exchange-quantity",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-stage",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-stage",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-stage",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-stage",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-stage",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-stage",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-volume",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-volume",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-volume",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-volume",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-volume",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-volume",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-depth",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-depth",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-depth",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-depth",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-depth",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-depth",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-impact",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-impact",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-impact",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-impact",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-impact",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-impact",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-collateral",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-collateral",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-collateral",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-collateral",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-collateral",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-collateral",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-hard-risk",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-hard-risk",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-hard-risk",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-hard-risk",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-hard-risk",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-hard-risk",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-working-risk",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-working-risk",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-working-risk",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-working-risk",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-working-risk",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-working-risk",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-kelly",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-kelly",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-kelly",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-kelly",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-kelly",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-kelly",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-reentry-risk",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-reentry-risk",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-reentry-risk",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-reentry-risk",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-reentry-risk",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-reentry-risk",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-reentry-quantity",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-reentry-quantity",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-reentry-quantity",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-reentry-quantity",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-reentry-quantity",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-reentry-quantity",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-guard-daily",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-guard-daily",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-guard-daily",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-guard-daily",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-guard-daily",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-guard-daily",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-guard-drawdown",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-guard-drawdown",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-guard-drawdown",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-guard-drawdown",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-guard-drawdown",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-guard-drawdown",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-guard-total",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-guard-total",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-guard-total",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-guard-total",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-guard-total",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-guard-total",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-guard-fast-venue",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-guard-fast-venue",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-guard-fast-venue",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-guard-fast-venue",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-guard-fast-venue",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-guard-fast-venue",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-guard-fast-total",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-guard-fast-total",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-guard-fast-total",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-guard-fast-total",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-guard-fast-total",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-guard-fast-total",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-guard-count",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-guard-count",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-guard-count",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-guard-count",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-guard-count",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-guard-count",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M01-canary-count",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M01-canary-count",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M01-canary-count",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M01-canary-count",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M01-canary-count",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M01-canary-count",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-001",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-001",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-001",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-001",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-001",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-001",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-002",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-002",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-002",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-002",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-002",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-002",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-003",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-003",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-003",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-003",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-003",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-003",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-004",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-004",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-004",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-004",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-004",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-004",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-005",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-005",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-005",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-005",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-005",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-005",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-006",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-006",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-006",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-006",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-006",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-006",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-007",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-007",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-007",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-007",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-007",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-007",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-008",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-008",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-008",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-008",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-008",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-008",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-009",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-009",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-009",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-009",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-009",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-009",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-010",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-010",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-010",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-010",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-010",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-010",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-011",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-011",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-011",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-011",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-011",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-011",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-012",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-012",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-012",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-012",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-012",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-012",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-013",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-013",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-013",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-013",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-013",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-013",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-014",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-015",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-015",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-015",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-015",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-015",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-015",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-016",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-016",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-016",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-016",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-016",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-016",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-017",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-017",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-017",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-017",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-017",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-017",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-018",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-018",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-018",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-018",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-018",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-018",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-019",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-019",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-019",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-019",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-019",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-019",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-020",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-021",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-021",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-021",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-021",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-021",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-021",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-022",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-022",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-022",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-022",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-022",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-022",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-023",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-023",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-023",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-023",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-023",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-023",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-024",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-024",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-024",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-024",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-024",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-024",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-025",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-025",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-025",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-025",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-025",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-025",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-026",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-026",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-026",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-026",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-026",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-026",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-027",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-028",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-028",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-028",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-028",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-028",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-028",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-029",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-029",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-029",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-029",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-029",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-029",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-030",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-030",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-030",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-030",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-030",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-030",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-031",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-031",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-031",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-031",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-031",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-031",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-032",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-032",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-032",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-032",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-032",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-032",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-033",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-033",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-033",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-033",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-033",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-033",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-034",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-034",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-034",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-034",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-034",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-034",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-035",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-035",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-035",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-035",
+      "passed": true
+    },
+    {
+      "check": "native M035 selector gap preserved honestly",
+      "passed": true
+    },
+    {
+      "check": "native M035 gap closed by corrected Linux counterexample",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-035",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-036",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-036",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-036",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-036",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-036",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-036",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-037",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-037",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-037",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-037",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-037",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-037",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-038",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-038",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-038",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-038",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-038",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-038",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-039",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-039",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-039",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-039",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-039",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-039",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-040",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-040",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-040",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-040",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-040",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-040",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-041",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-041",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-041",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-041",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-041",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-041",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-042",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-043",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-043",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-043",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-043",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-043",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-043",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-044",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-045",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-045",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-045",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-045",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-045",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-045",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-046",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-046",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-046",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-046",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-046",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-046",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-047",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-047",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-047",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-047",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-047",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-047",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-048",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-048",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-048",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-048",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-048",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-048",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-049",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-049",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-049",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-049",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-049",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-049",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-050",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-050",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-050",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-050",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-050",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-050",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-051",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-051",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-051",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-051",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-051",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-051",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-052",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-052",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-052",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-052",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-052",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-052",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-053",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-053",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-053",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-053",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-053",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-053",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-054",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-054",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-054",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-054",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-054",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-054",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-055",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-055",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-055",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-055",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-055",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-055",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-056",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-056",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-056",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-056",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-056",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-056",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-057",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-057",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-057",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-057",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-057",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-057",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-058",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-058",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-058",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-058",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-058",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-058",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-059",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-059",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-059",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-059",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-059",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-059",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-060",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-060",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-060",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-060",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-060",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-060",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-061",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-061",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-061",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-061",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-061",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-061",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-062",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-062",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-062",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-062",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-062",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-062",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-063",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-064",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-064",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-064",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-064",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-064",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-064",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-065",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-065",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-065",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-065",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-065",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-065",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-066",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-066",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-066",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-066",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-066",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-066",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-067",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-067",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-067",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-067",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-067",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-067",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-068",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-068",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-068",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-068",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-068",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-068",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-069",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-069",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-069",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-069",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-069",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-069",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-070",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-070",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-070",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-070",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-070",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-070",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-071",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-072",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-073",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-074",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-075",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "equivalent survived without errors R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-076",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M02-077",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M02-077",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M02-077",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M02-077",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M02-077",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M02-077",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M03-entry",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M03-entry",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M03-entry",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M03-entry",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M03-entry",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M03-entry",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M03-management",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M03-management",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M03-management",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M03-management",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M03-management",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M03-management",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M04",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M04",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M04",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M04",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M04",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M04",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M05",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M05",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M05",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M05",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M05",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M05",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M08",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M08",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M08",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M08",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M08",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M08",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M14",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M14",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M14",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M14",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M14",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M14",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M15",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M15",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M15",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M15",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M15",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M15",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M16",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M16",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M16",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M16",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M16",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M16",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M44",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M44",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M44",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M44",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M44",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M44",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M96-reduce-only",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M96-reduce-only",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M96-reduce-only",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M96-reduce-only",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M96-reduce-only",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M96-reduce-only",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M96-stop",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M96-stop",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M96-stop",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M96-stop",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M96-stop",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M96-stop",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-reduction-market-read",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-reduction-market-read",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-reduction-market-read",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-reduction-market-read",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-reduction-market-read",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-reduction-market-read",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-first-code-only",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-first-code-only",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-first-code-only",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-first-code-only",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-first-code-only",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-first-code-only",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M97",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M97",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M97",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M97",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M97",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M97",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M98",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M98",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M98",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M98",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M98",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M98",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M99",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M99",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M99",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M99",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M99",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M99",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M100-fence_risk",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M100-fence_risk",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M100-fence_risk",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M100-fence_risk",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M100-fence_risk",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M100-fence_risk",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M100-fence_headroom",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M100-fence_headroom",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M100-fence_headroom",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M100-fence_headroom",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M100-fence_headroom",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M100-fence_headroom",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M100-fence_gap",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M100-fence_gap",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M100-fence_gap",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M100-fence_gap",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M100-fence_gap",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M100-fence_gap",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M101",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M101",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M101",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M101",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M101",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M101",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M102",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M102",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M102",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M102",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M102",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M102",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M103",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M103",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M103",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M103",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M103",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M103",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M104",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M104",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M104",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M104",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M104",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M104",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M105",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M105",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M105",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M105",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M105",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M105",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M106",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M106",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M106",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M106",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M106",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M106",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-M107",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-M107",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-M107",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-M107",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-M107",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-M107",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-A9-collateral-in-cluster",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-A9-collateral-in-cluster",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-A9-collateral-in-cluster",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-A9-collateral-in-cluster",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-A9-collateral-in-cluster",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-A9-collateral-in-cluster",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-A9-sign",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-A9-sign",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-A9-sign",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-A9-sign",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-A9-sign",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-A9-sign",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-A9-hedge-delta",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-A9-hedge-delta",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-A9-hedge-delta",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-A9-hedge-delta",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-A9-hedge-delta",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-A9-hedge-delta",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-ADD-whole-risk",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-ADD-whole-risk",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-ADD-whole-risk",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-ADD-whole-risk",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-ADD-whole-risk",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-ADD-whole-risk",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-G9-positive-X-credit",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-G9-positive-X-credit",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-G9-positive-X-credit",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-G9-positive-X-credit",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-G9-positive-X-credit",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-G9-positive-X-credit",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-Q24-reserve-in-G6",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-Q24-reserve-in-G6",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-Q24-reserve-in-G6",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-Q24-reserve-in-G6",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-Q24-reserve-in-G6",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-Q24-reserve-in-G6",
+      "passed": true
+    },
+    {
+      "check": "green baseline R9-management-raw-stop",
+      "passed": true
+    },
+    {
+      "check": "same test and skip inventory R9-management-raw-stop",
+      "passed": true
+    },
+    {
+      "check": "correct fixed mutant hashes R9-management-raw-stop",
+      "passed": true
+    },
+    {
+      "check": "disposable target restored R9-management-raw-stop",
+      "passed": true
+    },
+    {
+      "check": "genuine assertion kill R9-management-raw-stop",
+      "passed": true
+    },
+    {
+      "check": "mutated imports stay in isolated snapshot R9-management-raw-stop",
+      "passed": true
+    },
+    {
+      "check": "Linux-native leg B mutation review (PLAN340) exists",
+      "passed": true
+    },
+    {
+      "check": "Linux-native mutation review accepted",
+      "passed": true
+    },
+    {
+      "check": "Linux review uses the exact tested checkpoint",
+      "passed": true
+    },
+    {
+      "check": "Linux review has130 genuine kills and12 explicit equivalents",
+      "passed": true
+    },
+    {
+      "check": "all reviewed Linux evidence bytes still unchanged",
+      "passed": true
+    },
+    {
+      "check": "authoritative full Docker receipt exists",
+      "passed": true
+    },
+    {
+      "check": "full Docker GREEN with no new findings",
+      "passed": true
+    },
+    {
+      "check": "full gate pins current tested checkpoint",
+      "passed": true
+    }
+  ]
+}

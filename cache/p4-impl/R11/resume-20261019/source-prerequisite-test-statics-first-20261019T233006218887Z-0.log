@@ -1,0 +1,74 @@
+missing-return-type-special-method: Missing return type annotation for special method `__init__`
+  --> tests\unit\clock\test_probe_candidates.py:63:9
+   |
+61 |     """An explicit source answer or the original source failure object."""
+62 |
+63 |     def __init__(self, clock: ScriptedClock, answer: object, error: BaseException | None = None):
+   |         ^^^^^^^^
+64 |         self.clock = clock
+65 |         self.answer = answer
+   |
+help: Add return type annotation: `None`
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+  --> tests\unit\clock\test_probe_candidates.py:72:21
+   |
+70 |         if self.error is not None:
+71 |             raise self.error
+72 |         return cast(int, self.answer)
+   |                     ^^^
+help: Add quotes
+   |
+71 |             raise self.error
+   -         return cast(int, self.answer)
+72 +         return cast("int", self.answer)
+73 |
+   |
+
+non-self-return-type: `__enter__` methods in classes like `ObservedPublication` usually return `self` at runtime
+  --> tests\unit\risk\test_memory_publication_capture.py:42:9
+   |
+40 |         self.before_acquire = before_acquire
+41 |
+42 |     def __enter__(self) -> ObservedPublication:
+   |         ^^^^^^^^^
+43 |         if get_ident() != self.main:
+44 |             self.attempted.set()
+   |
+help: Use `Self` as return type
+
+undefined-name: Undefined name `ObservedPublication`
+  --> tests\unit\risk\test_memory_publication_capture.py:42:28
+   |
+40 |         self.before_acquire = before_acquire
+41 |
+42 |     def __enter__(self) -> ObservedPublication:
+   |                            ^^^^^^^^^^^^^^^^^^^
+43 |         if get_ident() != self.main:
+44 |             self.attempted.set()
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\risk\test_memory_publication_capture.py:70:101
+   |
+70 | def _operation(repo: MemoryRiskRepository, unit: PreparedDecision, operation: str) -> Callable[[], object]:
+   |                                                                                                     ^^^^^^^
+71 |     if operation == "read":
+72 |         return lambda: repo.read(unit.request.intent.book)
+   |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\risk\test_memory_publication_capture.py:238:101
+    |
+236 |         return original(*args, **kwargs)
+237 |
+238 |     monkeypatch.setattr(owner, hook, staticmethod(delegated) if owner is MemoryRiskRepository else delegated)
+    |                                                                                                     ^^^^^^^^^
+239 |     result = _operation(repo, unit, operation)()
+240 |     assert calls > 0
+    |
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).
+
+--- STDERR ---

@@ -1,0 +1,21 @@
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_memory_publication_capture.py:70:16
+    |
+69  |
+    - def _operation(repo: MemoryRiskRepository, unit: PreparedDecision, operation: str) -> Callable[[], object]:
+70  + def _operation(
+71  +     repo: MemoryRiskRepository, unit: PreparedDecision, operation: str
+72  + ) -> Callable[[], object]:
+73  |     if operation == "read":
+--------------------------------------------------------------------------------
+239 |
+    -     monkeypatch.setattr(owner, hook, staticmethod(delegated) if owner is MemoryRiskRepository else delegated)
+240 +     monkeypatch.setattr(
+241 +         owner, hook, staticmethod(delegated) if owner is MemoryRiskRepository else delegated
+242 +     )
+243 |     result = _operation(repo, unit, operation)()
+    |
+
+1 file would be reformatted, 1 file already formatted
+
+--- STDERR ---

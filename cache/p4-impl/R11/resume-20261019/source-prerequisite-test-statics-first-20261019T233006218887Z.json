@@ -1,0 +1,60 @@
+{
+  "before": {
+    "tests/unit/clock/test_probe_candidates.py": "5a1171475c4f70f29bca0c87ab6dd41479a0db27cfc1f7aa8648a2712f4994e7",
+    "tests/unit/risk/test_memory_publication_capture.py": "be4abfd7a6ad36fc8160d7595a8d801b832c9dfe18c19cdbec3a1980c4cafc65"
+  },
+  "after": {
+    "tests/unit/clock/test_probe_candidates.py": "5a1171475c4f70f29bca0c87ab6dd41479a0db27cfc1f7aa8648a2712f4994e7",
+    "tests/unit/risk/test_memory_publication_capture.py": "be4abfd7a6ad36fc8160d7595a8d801b832c9dfe18c19cdbec3a1980c4cafc65"
+  },
+  "runs": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/clock/test_probe_candidates.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 1,
+      "stdout": "missing-return-type-special-method: Missing return type annotation for special method `__init__`\n  --> tests\\unit\\clock\\test_probe_candidates.py:63:9\n   |\n61 |     \"\"\"An explicit source answer or the original source failure object.\"\"\"\n62 |\n63 |     def __init__(self, clock: ScriptedClock, answer: object, error: BaseException | None = None):\n   |         ^^^^^^^^\n64 |         self.clock = clock\n65 |         self.answer = answer\n   |\nhelp: Add return type annotation: `None`\n\nruntime-cast-value: [*] Add quotes to type expression in `typing.cast()`\n  --> tests\\unit\\clock\\test_probe_candidates.py:72:21\n   |\n70 |         if self.error is not None:\n71 |             raise self.error\n72 |         return cast(int, self.answer)\n   |                     ^^^\nhelp: Add quotes\n   |\n71 |             raise self.error\n   -         return cast(int, self.answer)\n72 +         return cast(\"int\", self.answer)\n73 |\n   |\n\nnon-self-return-type: `__enter__` methods in classes like `ObservedPublication` usually return `self` at runtime\n  --> tests\\unit\\risk\\test_memory_publication_capture.py:42:9\n   |\n40 |         self.before_acquire = before_acquire\n41 |\n42 |     def __enter__(self) -> ObservedPublication:\n   |         ^^^^^^^^^\n43 |         if get_ident() != self.main:\n44 |             self.attempted.set()\n   |\nhelp: Use `Self` as return type\n\nundefined-name: Undefined name `ObservedPublication`\n  --> tests\\unit\\risk\\test_memory_publication_capture.py:42:28\n   |\n40 |         self.before_acquire = before_acquire\n41 |\n42 |     def __enter__(self) -> ObservedPublication:\n   |                            ^^^^^^^^^^^^^^^^^^^\n43 |         if get_ident() != self.main:\n44 |             self.attempted.set()\n   |\n\nline-too-long: Line too long (107 > 100)\n  --> tests\\unit\\risk\\test_memory_publication_capture.py:70:101\n   |\n70 | def _operation(repo: MemoryRiskRepository, unit: PreparedDecision, operation: str) -> Callable[[], object]:\n   |                                                                                                     ^^^^^^^\n71 |     if operation == \"read\":\n72 |         return lambda: repo.read(unit.request.intent.book)\n   |\n\nline-too-long: Line too long (109 > 100)\n   --> tests\\unit\\risk\\test_memory_publication_capture.py:238:101\n    |\n236 |         return original(*args, **kwargs)\n237 |\n238 |     monkeypatch.setattr(owner, hook, staticmethod(delegated) if owner is MemoryRiskRepository else delegated)\n    |                                                                                                     ^^^^^^^^^\n239 |     result = _operation(repo, unit, operation)()\n240 |     assert calls > 0\n    |\n\nFound 6 errors.\n[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": "",
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-test-statics-first-20261019T233006218887Z-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/clock/test_probe_candidates.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\risk\\test_memory_publication_capture.py:70:16\n    |\n69  |\n    - def _operation(repo: MemoryRiskRepository, unit: PreparedDecision, operation: str) -> Callable[[], object]:\n70  + def _operation(\n71  +     repo: MemoryRiskRepository, unit: PreparedDecision, operation: str\n72  + ) -> Callable[[], object]:\n73  |     if operation == \"read\":\n--------------------------------------------------------------------------------\n239 |\n    -     monkeypatch.setattr(owner, hook, staticmethod(delegated) if owner is MemoryRiskRepository else delegated)\n240 +     monkeypatch.setattr(\n241 +         owner, hook, staticmethod(delegated) if owner is MemoryRiskRepository else delegated\n242 +     )\n243 |     result = _operation(repo, unit, operation)()\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "stderr": "",
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-test-statics-first-20261019T233006218887Z-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/clock/test_probe_candidates.py",
+        "tests/unit/risk/test_memory_publication_capture.py"
+      ],
+      "exit": 1,
+      "stdout": "tests\\unit\\risk\\test_memory_publication_capture.py:176: error: Argument 1 has incompatible type \"object\"; expected \"RiskState\"  [arg-type]\r\nFound 1 error in 1 file (checked 2 source files)\r\n",
+      "stderr": "",
+      "log": ".cache\\p4-impl\\R11\\resume-20261019\\source-prerequisite-test-statics-first-20261019T233006218887Z-2.log"
+    }
+  ],
+  "product_calls": 0,
+  "runtime_tests": 0
+}

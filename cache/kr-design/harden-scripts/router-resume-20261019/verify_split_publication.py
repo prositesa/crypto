@@ -21,7 +21,8 @@ def main():
     paths = {}
     for name in ("xv_tops.py", "start-recorder.sh", "restart-recorder.sh", "tape_recorder.py", "xv_replay.py",
                  "xv_replay_frames.json", "xv_split_replay.py", "tests/test_ready_queue.py", "tests/test_split_workers.py",
-                 "tests/test_restart_recorder.py", "tests/test_start_recorder.py", "tests/test_xv_tops_rev.py", "test-inputs/ready-burst-frames.json"):
+                 "tests/test_restart_recorder.py", "tests/test_start_recorder.py", "tests/test_xv_tops_rev.py", "test-inputs/ready-burst-frames.json",
+                 "tests/test_report_counter.py"):
         paths["cache/recorder/" + name] = REPO / ".cache/recorder" / name
     for name in ("manifest.json", "docker_unittest.py", "docker_replay_unittest.py", "docker_split_replay_unittest.py"):
         paths["router/" + name] = REPO / ".cache/sync-router" / name

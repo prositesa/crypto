@@ -35,9 +35,27 @@ All arguments/DTO fields are required, with no default dependency. `ClockBracket
 
 ## Plan data and validation
 
-`CompiledClockPlan` is a frozen/slots value with required fields: detached original `ClockOffsetSnapshot`; detached reference read; exact dependency enum; original selected slot; flat integer policy operands; separately copied scalar sample/rank rows; the exact selected-sample health age interval; actual reference state/ordered reasons; and reference usable-set bitmask. A private flat policy/sample record or fixed tuple can represent the operands; they contain native immutable scalars only. Do not alias sample/model originals into those flat operands.
+The public required fields are exact:
 
-Compilation happens outside any publication lock. Validate the raw read/dependency types, then use current public `snapshot.project_bracket` as the strict original-validation/detachment and real reference oracle. This rejects missing/default-repaired/extra policy fields and forged native scalar types before reconstructing. Require a stable actual selected sample and stable complete ordered state/reasons over the reference bracket. A no-sample/invalidated reference yields no plan; do not manufacture a positive no-sample certificate. A stable selected `NO_TRADE` branch may compile as arithmetic only. Derive every flat operand from that owned original, never from caller-provided precomputed thresholds or a claimed generation/hash.
+```python
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CompiledClockPlan:
+    source_snapshot: ClockOffsetSnapshot
+    reference: ClockBracketRead
+    dependency: ClockDependency
+    selected_sample_index: int
+    reference_usable_mask: int
+    reference_state: ClockOffsetState
+    reference_reasons: tuple[OffsetReason, ...]
+    health_age_interval_ns: tuple[int, int]
+    _operands: _ClockPlanOperands
+```
+
+`_ClockPlanOperands` is a private frozen/slots flat value. Its exact internal layout is implementation choice, but it must separately own every native integer sample/rank/policy operand, the required dependency, selected slot, original mask and health interval used by the checker. It has no nested Pydantic model, callback or borrowed sample object. The final checker reads ONLY `_operands` and its three supplied scalar readings; it never consults `source_snapshot`, `reference`, estimates or mutable original/model metadata. Do not alias sample/model originals into these flat operands.
+
+Compilation happens outside any publication lock. Check `type(snapshot) is ClockOffsetSnapshot` BEFORE dynamic `project_bracket` dispatch, so a subclass cannot execute a callback before strict validation. Validate exact read/dependency classes and native scalar types, convert missing original read attributes into explicit validation failure, then use current public `snapshot.project_bracket` as the strict original-validation/detachment and real reference oracle. This rejects missing/default-repaired/extra policy fields and forged native scalar types before reconstructing. Require a stable actual selected sample and stable complete ordered state/reasons over the reference bracket. A no-sample/invalidated reference yields no plan; do not manufacture a positive no-sample certificate. A stable selected `NO_TRADE` branch may compile as arithmetic only. Derive every flat operand from that owned original, never from caller-provided precomputed thresholds or a claimed generation/hash.
+
+Wrong original class/scalar types raise `TypeError`; missing original read fields and unsupported/unstable reference selection, health or required mask raise `ValueError` (existing strict snapshot projection validation failures also propagate). Reversed reference order raises `ValueError`. These are preparation failures, never `ClockMismatch` or a repaired reference.
 
 The selected-branch mode supplies no reference count/set equality guarantee. Set mode requires a stable exact reference usable-set mask over the whole reference bracket. The final check must preserve that SAME mask, not merely prove some final set was constant. This conservatively preserves an actually consumed count as well; exact count-only acceptance through simultaneous membership swaps is not claimed. The actual future consumer/compiler chooses this required dependency from its real consumed fields. Unknown dependency is unavailable; a request flag does not declare completeness or permission.
 
@@ -61,7 +79,7 @@ The checker reads only the owned plan's flat immutable operands plus the three s
 
 For the original selected sample require its full `[M0,M1]` age/skew usability. For every strictly better original rank `(rtt,-anchorM,slot)`, its exact usable interval must be disjoint from the closed final bracket. Use all three existing drift regimes `p<Q`, `p=Q`, `p>Q` and signed division as already proved; identical endpoint selection is insufficient. Require both selected endpoint ages inside the compiled health component. In set mode, each reference-present sample must cover the final bracket and each reference-absent sample must be disjoint. In selected-only mode compute/report membership stability separately; do not manufacture an invariant count/mask.
 
-`ClockMismatch` is a small domain-local enum for reversed read, no stable original selected sample, health-component change or required reference-set change. It is not a RiskCode or fabricated verdict. Invalid scalar types/shape raise validation errors. An actual matching branch returns the fixed primitive tuple:
+`ClockMismatch(StrEnum)` has exactly `READ_ORDER_CHANGED`, `SELECTED_SAMPLE_CHANGED`, `HEALTH_COMPONENT_CHANGED`, `USABLE_SET_CHANGED`, with each string value equal to its member name. They mean reversed final bracket, no stable original selected sample, changed health component and changed required reference set respectively. It is not a RiskCode or fabricated verdict. Final checker performs only cheap exact plan/read class and three native scalar/missing-field checks: wrong class/scalar type raises `TypeError`, missing read fields raises `ValueError`, never leaked `AttributeError`. It does not revalidate the full plan graph under lock. An actual matching branch returns the fixed primitive tuple:
 
 ```python
 type ClockMatch = tuple[

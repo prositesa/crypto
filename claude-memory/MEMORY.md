@@ -5,6 +5,29 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-19T22:32:22.573492+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Clockplan exactownershipCLAIM5acaa30f committed+normalSYNC COMPLETE beforecode.
+RouterONLY clock.py(addClockBracketRead+SystemClock.read_bracket,allolddefsunchanged)
+andNEWclock_plan.py; recorderONLYNEWtest_clock_plan.py; venuespeer; rootHF/memory/
+Git/sync/checks. SourceeditingstillWAITINGfiniteAPIroot+peeradoption; draftwritten
+clock-plan-api.json/.md. Actualscalarprecompileronly, directplanDTOuntrusted; no
+ENTRY/actualsourcehealth/fulltemporalpermission. Preserve fullselectedorderedreason
+component; requireddependencySELECTED_BRANCH orSELECTED_BRANCH_AND_USABLE_SET;
+setmodepreservesREFERENCEexactmask too, notjustfinalstability. Finalcheckeronly
+flatintegerrows; actualU+offset/upperceiluncertainty; lazyactualfloatbranches preserve
+unconsumedhugeintsuccess; no newrange/drift/bigint/latencycap orreferencechronology.
+ProposedfocusedWindowsnewtest+9oldcoreclockfunctions/Linuxsame+4tripwire;915inputs,
+no repeat319clock/60StageA/81cash absentconcretereason. Source/testnotexecutedyet.
+StageAe2bde7df selective58/58EXACT atmain e2bde7df/sync-stateb51e22a7 includesactual
+SAME2notes+finalpeer2c54fdc0/eb354586 andactual57Win/60Linux rootde97b404 proofs.
+No wholecachemirrorclaim; stateexclusions3949unchanged. Latestnormal5acsyncup5,
+conflicts0; routerSSH172.31.0.2:22 TIMEDOUT afterpriorreachable/known5drift. No new
+routerdeployment orfreshhealthclaim; codeworkcontinues andnextsyncwillchecklink.
+Actualgoverningroot/hooks/publiclockedcaptures/entryclockmapping/complete69rows
+INCLUDING18Ppreludes/StageAupperclockjoin/engine/recheck/lifecycle/durability/
+fullR11gate+mutations stillunfinished. Countversion/routerpriorREDdebtsunchanged.
+UsercontinuousuntilactualcapACTIVE; samecanonicalcheckout/main/no newmemory/lane.
+
 CURRENT22:23UTC supersedes olderstatus. SAME R11/claim/checkout/Claude memory.
 StageA originals source74292709/testfc75d2c9 implemented AFTER9223claim+sync.
 Strict complete ORIGINAL types before defaults/nativeEWMA preserved; deepdetachall

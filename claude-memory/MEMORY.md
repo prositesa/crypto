@@ -79,3 +79,7 @@ actual Windows run/deletion pending. Uses existing sync lock; verified local pri
 archives, shared evidence, pending MV2/R9 patches, and only byte-proven review-copy deletion.
 No unrelated project deletion, new worktree or provider memory. All recovery is inside the
 canonical folder. Read HANDOFF and the resulting consolidation manifest before resuming work.
+
+Latest Copilot follow-up: old path absent; current sync shows two replacement worktrees.
+Use dynamic git worktree listing, not old names. Laptop main received c45f75e1. See latest
+HANDOFF/project note; physical one-folder consolidation is still not fully confirmed.

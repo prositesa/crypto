@@ -10,6 +10,14 @@ metadata:
 
 ## Latest verified state: transcript reconciliation, 2026-10-19
 
+- LATEST Copilot receipt: old crispy-system path no longer exists (uploaded check failed
+  throughout). Git sync now lists replacement copilot-prewarm-animated-barnacle and
+  prositesa-redesigned-umbrella; canonical laptop main c45f75e1 is clean and received our
+  notes. Discover paths dynamically, inspect ignored/unique work, and address automatic
+  worktree creation before promising one physical folder. No blind deletion of an active
+  session. Temporary review folder deleted by user; its final unique file wasn't audited.
+
+
 - Supplied 11-session text export audited (2,014 blocks; repeated history). Main decisions
   already recorded in readme-answers/RULES-PRECEDENCE. No new amendment from old messages.
   Historical Windows, earlier ceilings, obsolete portal style and manual approvals are

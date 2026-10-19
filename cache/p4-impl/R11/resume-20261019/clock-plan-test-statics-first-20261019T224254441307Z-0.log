@@ -1,0 +1,196 @@
+unused-import: [*] `dataclasses.replace` imported but unused
+  --> tests\unit\clock\test_clock_plan.py:10:25
+   |
+ 8 | import math
+ 9 | import time
+10 | from dataclasses import replace
+   |                         ^^^^^^^
+11 | from fractions import Fraction
+12 | from typing import Any
+   |
+help: Remove unused import: `dataclasses.replace`
+   |
+9  | import time
+   - from dataclasses import replace
+10 | from fractions import Fraction
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\clock\test_clock_plan.py:164:101
+    |
+162 |     assert before.reference_state is after.estimate.state is ClockOffsetState.NO_TRADE
+163 |     assert before.reference_reasons != after.estimate.reasons
+164 |     assert check_clock_plan(before, reading=_read(2_500_000)) is ClockMismatch.HEALTH_COMPONENT_CHANGED
+    |                                                                                                     ^^^
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\clock\test_clock_plan.py:174:101
+    |
+172 |     assert view.project(host_utc_ns=UTC, monotonic_ns=MONO).estimate.usable_for_signing
+173 |     assert check_clock_plan(plan, reading=_read(1)) == (UTC + 1 + 500 * NS_PER_MS, 0, 0,
+174 |                                                      (UTC + 1 + 500 * NS_PER_MS) // NS_PER_MS, 0, True)
+    |                                                                                                     ^^^
+
+unnecessary-from-float: [*] Verbose method `from_float` in `Fraction` construction
+   --> tests\unit\clock\test_clock_plan.py:179:23
+    |
+177 | def test_actual_float_threshold_semantics_are_not_reinterpreted_as_fraction() -> None:
+178 |     assert int(1_000_000 * 0.29) == 290_000
+179 |     assert math.floor(Fraction.from_float(0.29) * 1_000_000) == 289_999
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+180 |     for offset, expected in [(289_999, ()), (290_000, (OffsetReason.OFFSET_NEAR_ALARM,))]:
+181 |         view = _view(_sample(offset=offset), offset_alarm_ms=1, degraded_fraction=0.29)
+    |
+help: Replace with `Fraction` constructor
+    |
+178 |     assert int(1_000_000 * 0.29) == 290_000
+    -     assert math.floor(Fraction.from_float(0.29) * 1_000_000) == 289_999
+179 +     assert math.floor(Fraction(0.29) * 1_000_000) == 289_999
+180 |     for offset, expected in [(289_999, ()), (290_000, (OffsetReason.OFFSET_NEAR_ALARM,))]:
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\clock\test_clock_plan.py:187:26
+    |
+187 | @pytest.mark.parametrize("age,drift", [(27_027, 0), (27_028, 1), (27_029, 1)])
+    |                          ^^^^^^^^^^^
+188 | def test_nondividing_drift_floor_has_exact_first_nanosecond(age: int, drift: int) -> None:
+189 |     view = _view(_sample(uncertainty=999_999), drift_bound_ppm=37)
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\clock\test_clock_plan.py:222:101
+    |
+220 |                                    monotonic_after_ns=MONO + 25 * NS_PER_MS)
+221 |     assert bracket.before.selected_sample == bracket.after.selected_sample == view.samples[0]
+222 |     assert view.project(host_utc_ns=UTC, monotonic_ns=MONO + 12 * NS_PER_MS).selected_sample == view.samples[1]
+    |                                                                                                     ^^^^^^^^^^^
+223 |     assert check_clock_plan(plan, reading=_fixed_read(5, 25)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\clock\test_clock_plan.py:223:101
+    |
+221 |     assert bracket.before.selected_sample == bracket.after.selected_sample == view.samples[0]
+222 |     assert view.project(host_utc_ns=UTC, monotonic_ns=MONO + 12 * NS_PER_MS).selected_sample == view.samples[1]
+223 |     assert check_clock_plan(plan, reading=_fixed_read(5, 25)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+    |                                                                                                     ^^
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\clock\test_clock_plan.py:238:9
+    |
+236 |         assert moving is different_but_stable is ClockMismatch.USABLE_SET_CHANGED
+237 |     else:
+238 |         assert isinstance(moving, tuple) and moving[-1] is False
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+239 |         assert isinstance(different_but_stable, tuple) and different_but_stable[-1] is True
+    |
+help: Break down assertion into multiple parts
+    |
+237 |     else:
+    -         assert isinstance(moving, tuple) and moving[-1] is False
+238 +         assert isinstance(moving, tuple)
+239 +         assert moving[-1] is False
+240 |         assert isinstance(different_but_stable, tuple) and different_but_stable[-1] is True
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\clock\test_clock_plan.py:239:9
+    |
+237 |     else:
+238 |         assert isinstance(moving, tuple) and moving[-1] is False
+239 |         assert isinstance(different_but_stable, tuple) and different_but_stable[-1] is True
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+238 |         assert isinstance(moving, tuple) and moving[-1] is False
+    -         assert isinstance(different_but_stable, tuple) and different_but_stable[-1] is True
+239 +         assert isinstance(different_but_stable, tuple)
+240 +         assert different_but_stable[-1] is True
+241 |
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\clock\test_clock_plan.py:242:101
+    |
+242 | def test_unstable_required_reference_mask_refuses_but_selected_mode_retains_no_count_claim() -> None:
+    |                                                                                                     ^
+243 |     view = _interior(rtt=20)
+244 |     reference = _fixed_read(5, 25)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\clock\test_clock_plan.py:258:5
+    |
+256 |     assert plan.reference_usable_mask == 3
+257 |     result = check_clock_plan(plan, reading=_read(1))
+258 |     assert isinstance(result, tuple) and result[0] == UTC + 1 + offsets[0]
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+257 |     result = check_clock_plan(plan, reading=_read(1))
+    -     assert isinstance(result, tuple) and result[0] == UTC + 1 + offsets[0]
+258 +     assert isinstance(result, tuple)
+259 +     assert result[0] == UTC + 1 + offsets[0]
+260 |
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\clock\test_clock_plan.py:296:101
+    |
+294 |     maximum = 2 * NS_PER_S
+295 |     assert isinstance(check_clock_plan(plan, reading=_read(maximum)), tuple)
+296 |     assert check_clock_plan(plan, reading=_read(maximum + 1)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+    |                                                                                                     ^^
+297 |     assert check_clock_plan(plan, reading=_read(-1)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\clock\test_clock_plan.py:376:5
+    |
+374 |       error = ValueError if fault == "missing" else TypeError
+375 |       view = _view(_sample())
+376 | /     with pytest.raises(error):
+377 | |         if which == "compile":
+378 | |             compile_clock_plan(view, reference=reading, dependency=SELECTED)
+379 | |         else:
+380 | |             check_clock_plan(_plan(view), reading=reading)
+    | |__________________________________________________________^
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\clock\test_clock_plan.py:392:101
+    |
+391 | def test_unavailable_reference_or_unstable_health_never_manufactures_a_plan() -> None:
+392 |     for view in (_view(), ClockOffsetSnapshot(policy=ClockOffsetPolicy(), samples=(), invalidated=True)):
+    |                                                                                                     ^^^^^
+393 |         with pytest.raises(ValueError, match=r"."):
+394 |             _plan(view)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\clock\test_clock_plan.py:425:101
+    |
+423 |     view.policy.__dict__["drift_bound_ppm"] = 9999
+424 |     object.__setattr__(reading, "host_utc_ns", UTC + 999)
+425 |     assert first.source_snapshot.samples[0].offset_ns == second.source_snapshot.samples[0].offset_ns == 7
+    |                                                                                                     ^^^^^
+426 |     assert first.source_snapshot.policy.drift_bound_ppm == second.source_snapshot.policy.drift_bound_ppm == 0
+427 |     assert first.reference.host_utc_ns == second.reference.host_utc_ns == UTC
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\clock\test_clock_plan.py:426:101
+    |
+424 |     object.__setattr__(reading, "host_utc_ns", UTC + 999)
+425 |     assert first.source_snapshot.samples[0].offset_ns == second.source_snapshot.samples[0].offset_ns == 7
+426 |     assert first.source_snapshot.policy.drift_bound_ppm == second.source_snapshot.policy.drift_bound_ppm == 0
+    |                                                                                                     ^^^^^^^^^
+427 |     assert first.reference.host_utc_ns == second.reference.host_utc_ns == UTC
+428 |     object.__setattr__(first.source_snapshot.samples[0], "offset_ns", 123)
+    |
+
+Found 16 errors.
+[*] 5 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+
+STDERR

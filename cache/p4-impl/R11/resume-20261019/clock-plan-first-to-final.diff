@@ -1,0 +1,88 @@
+--- clock-plan-first-to-final:before
++++ clock-plan-first-to-final:after
+@@ -108,7 +108,7 @@
+ 
+ 
+ def _keep_uncertainty(
+-    interval: tuple[int, int], initial: int, drift: int, threshold: int, truth: bool
++    interval: tuple[int, int], initial: int, drift: int, threshold: int, *, truth: bool
+ ) -> tuple[int, int]:
+     """Intersect one actually consumed uncertainty branch, including zero drift."""
+     if threshold <= initial:
+@@ -133,13 +133,17 @@
+     if offset < alarm:
+         threshold = alarm - offset
+         interval = _keep_uncertainty(
+-            interval, sample.uncertainty_ns, policy.drift_bound_ppm, threshold, uncertainty >= threshold
++            interval,
++            sample.uncertainty_ns,
++            policy.drift_bound_ppm,
++            threshold,
++            truth=uncertainty >= threshold,
+         )
+     # No alarm-near float product is needed: its fixed label already came from
+     # the actual reference projection, and only UNRESOLVED can replace it.
+     too_large = uncertainty >= cap
+     interval = _keep_uncertainty(
+-        interval, sample.uncertainty_ns, policy.drift_bound_ppm, cap, too_large
++        interval, sample.uncertainty_ns, policy.drift_bound_ppm, cap, truth=too_large
+     )
+     elevated = None
+     if not too_large:
+@@ -147,7 +151,11 @@
+         # TOO_LARGE: unbounded integer inputs can overflow an unconsumed float.
+         elevated = int(cap * policy.degraded_fraction)
+         interval = _keep_uncertainty(
+-            interval, sample.uncertainty_ns, policy.drift_bound_ppm, elevated, uncertainty >= elevated
++            interval,
++            sample.uncertainty_ns,
++            policy.drift_bound_ppm,
++            elevated,
++            truth=uncertainty >= elevated,
+         )
+     resync = policy.resync_interval_s * NS_PER_S
+     lower, until = interval
+@@ -266,9 +274,7 @@
+     return row.anchor_mono_ns + lower, row.anchor_mono_ns + upper + 1
+ 
+ 
+-def _membership(
+-    values: _ClockPlanOperands, utc: int, first: int, last: int
+-) -> tuple[bool, bool]:
++def _membership(values: _ClockPlanOperands, utc: int, first: int, last: int) -> tuple[bool, bool]:
+     """Only scalar membership arithmetic; no projection or model access."""
+     stable, original = True, True
+     for index, row in enumerate(values.samples):
+@@ -293,7 +299,7 @@
+     first, utc, last = _reading(reading)
+     if last < first:
+         return ClockMismatch.READ_ORDER_CHANGED
+-    values = plan._operands
++    values = plan._operands  # noqa: SLF001 - same-module owned flat operands
+     chosen = values.samples[values.selected]
+     if not _covers(_usable_interval(chosen, values, utc), first, last):
+         return ClockMismatch.SELECTED_SAMPLE_CHANGED
+@@ -303,9 +309,7 @@
+     ):
+         return ClockMismatch.SELECTED_SAMPLE_CHANGED
+     age_first, age_last = first - chosen.anchor_mono_ns, last - chosen.anchor_mono_ns
+-    if not (
+-        values.health_age_interval[0] <= age_first <= age_last < values.health_age_interval[1]
+-    ):
++    if not (values.health_age_interval[0] <= age_first <= age_last < values.health_age_interval[1]):
+         return ClockMismatch.HEALTH_COMPONENT_CHANGED
+     stable, original = _membership(values, utc, first, last)
+     if values.dependency is ClockDependency.SELECTED_BRANCH_AND_USABLE_SET and not original:
+@@ -313,4 +317,11 @@
+     minimum = chosen.uncertainty_ns + age_first * values.drift_ppm // values.ppm_divisor
+     maximum = chosen.uncertainty_ns + age_last * values.drift_ppm // values.ppm_divisor
+     corrected = utc + chosen.offset_ns
+-    return corrected, minimum, maximum, corrected // NS_PER_MS, _ceil_div(maximum, NS_PER_MS), stable
++    return (
++        corrected,
++        minimum,
++        maximum,
++        corrected // NS_PER_MS,
++        _ceil_div(maximum, NS_PER_MS),
++        stable,
++    )

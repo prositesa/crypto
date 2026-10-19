@@ -1,0 +1,199 @@
+unformatted: File would be reformatted
+   --> tests\unit\clock\test_clock_plan.py:137:18
+    |
+136 |     sample = _sample(offset=2 * NS_PER_MS, uncertainty=NS_PER_MS)
+    -     view = _view(sample, drift_bound_ppm=ppm, offset_alarm_ms=15, max_uncertainty_ms=10,
+    -                  degraded_fraction=0.5)
+137 +     view = _view(
+138 +         sample,
+139 +         drift_bound_ppm=ppm,
+140 +         offset_alarm_ms=15,
+141 +         max_uncertainty_ms=10,
+142 +         degraded_fraction=0.5,
+143 +     )
+144 |     plan = _plan(view, age=reference_age)
+--------------------------------------------------------------------------------
+154 |             assert isinstance(result, tuple)
+    -             assert result[:3] == (UTC + age + sample.offset_ns,
+    -                                   point.estimate.uncertainty_ns, point.estimate.uncertainty_ns)
+155 +             assert result[:3] == (
+156 +                 UTC + age + sample.offset_ns,
+157 +                 point.estimate.uncertainty_ns,
+158 +                 point.estimate.uncertainty_ns,
+159 +             )
+160 |         else:
+--------------------------------------------------------------------------------
+165 |     sample = _sample(offset=7_500_000, uncertainty=0)
+    -     view = _view(sample, drift_bound_ppm=Q, offset_alarm_ms=10, max_uncertainty_ms=1,
+    -                  degraded_fraction=0.5)
+166 +     view = _view(
+167 +         sample, drift_bound_ppm=Q, offset_alarm_ms=10, max_uncertainty_ms=1, degraded_fraction=0.5
+168 +     )
+169 |     before = _plan(view, age=2_499_999)
+170 |     after = view.project(host_utc_ns=UTC + 2_500_000, monotonic_ns=MONO + 2_500_000)
+171 |     assert before.reference_state is after.estimate.state is ClockOffsetState.NO_TRADE
+172 |     assert before.reference_reasons != after.estimate.reasons
+    -     assert check_clock_plan(before, reading=_read(2_500_000)) is ClockMismatch.HEALTH_COMPONENT_CHANGED
+173 +     assert (
+174 +         check_clock_plan(before, reading=_read(2_500_000)) is ClockMismatch.HEALTH_COMPONENT_CHANGED
+175 +     )
+176 |
+--------------------------------------------------------------------------------
+183 |     assert view.project(host_utc_ns=UTC, monotonic_ns=MONO).estimate.usable_for_signing
+    -     assert check_clock_plan(plan, reading=_read(1)) == (UTC + 1 + 500 * NS_PER_MS, 0, 0,
+    -                                                      (UTC + 1 + 500 * NS_PER_MS) // NS_PER_MS, 0, True)
+184 +     assert check_clock_plan(plan, reading=_read(1)) == (
+185 +         UTC + 1 + 500 * NS_PER_MS,
+186 +         0,
+187 +         0,
+188 +         (UTC + 1 + 500 * NS_PER_MS) // NS_PER_MS,
+189 +         0,
+190 +         True,
+191 +     )
+192 |
+--------------------------------------------------------------------------------
+221 |     wide = _sample(rtt=10, uncertainty=NS_PER_MS, utc=UTC - 10 * NS_PER_MS)
+    -     narrow = _sample(rtt=rtt, uncertainty=NS_PER_MS,
+    -                      utc=UTC - NS_PER_S - 15 * NS_PER_MS,
+    -                      mono=MONO - NS_PER_S + 15 * NS_PER_MS)
+222 +     narrow = _sample(
+223 +         rtt=rtt,
+224 +         uncertainty=NS_PER_MS,
+225 +         utc=UTC - NS_PER_S - 15 * NS_PER_MS,
+226 +         mono=MONO - NS_PER_S + 15 * NS_PER_MS,
+227 +     )
+228 |     return _view(wide, narrow, max_sample_age_s=1)
+229 |
+230 |
+231 | def _fixed_read(first_ms: int, last_ms: int) -> ClockBracketRead:
+    -     return ClockBracketRead(monotonic_before_ns=MONO + first_ms * NS_PER_MS,
+    -                             host_utc_ns=UTC, monotonic_after_ns=MONO + last_ms * NS_PER_MS)
+232 +     return ClockBracketRead(
+233 +         monotonic_before_ns=MONO + first_ms * NS_PER_MS,
+234 +         host_utc_ns=UTC,
+235 +         monotonic_after_ns=MONO + last_ms * NS_PER_MS,
+236 +     )
+237 |
+--------------------------------------------------------------------------------
+241 |     plan = compile_clock_plan(view, reference=_fixed_read(5, 5), dependency=SELECTED)
+    -     bracket = view.project_bracket(host_utc_ns=UTC, monotonic_before_ns=MONO + 5 * NS_PER_MS,
+    -                                    monotonic_after_ns=MONO + 25 * NS_PER_MS)
+242 +     bracket = view.project_bracket(
+243 +         host_utc_ns=UTC,
+244 +         monotonic_before_ns=MONO + 5 * NS_PER_MS,
+245 +         monotonic_after_ns=MONO + 25 * NS_PER_MS,
+246 +     )
+247 |     assert bracket.before.selected_sample == bracket.after.selected_sample == view.samples[0]
+    -     assert view.project(host_utc_ns=UTC, monotonic_ns=MONO + 12 * NS_PER_MS).selected_sample == view.samples[1]
+    -     assert check_clock_plan(plan, reading=_fixed_read(5, 25)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+248 +     assert (
+249 +         view.project(host_utc_ns=UTC, monotonic_ns=MONO + 12 * NS_PER_MS).selected_sample
+250 +         == view.samples[1]
+251 +     )
+252 +     assert (
+253 +         check_clock_plan(plan, reading=_fixed_read(5, 25)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+254 +     )
+255 |
+--------------------------------------------------------------------------------
+272 |
+    - def test_unstable_required_reference_mask_refuses_but_selected_mode_retains_no_count_claim() -> None:
+273 + def test_unstable_required_reference_mask_refuses_but_selected_mode_retains_no_count_claim() -> (
+274 +     None
+275 + ):
+276 |     view = _interior(rtt=20)
+--------------------------------------------------------------------------------
+322 | def test_exact_maximum_age_and_negative_age_do_not_hide_behind_health(ppm: int) -> None:
+    -     view = _view(_sample(), drift_bound_ppm=ppm, offset_alarm_ms=10_000,
+    -                  max_uncertainty_ms=10_000, degraded_fraction=0.5)
+323 +     view = _view(
+324 +         _sample(),
+325 +         drift_bound_ppm=ppm,
+326 +         offset_alarm_ms=10_000,
+327 +         max_uncertainty_ms=10_000,
+328 +         degraded_fraction=0.5,
+329 +     )
+330 |     assert isinstance(check_clock_plan(_plan(view), reading=_read()), tuple)
+331 |     plan = _plan(view, age=NS_PER_S)
+332 |     maximum = 2 * NS_PER_S
+333 |     assert isinstance(check_clock_plan(plan, reading=_read(maximum)), tuple)
+    -     assert check_clock_plan(plan, reading=_read(maximum + 1)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+334 +     assert (
+335 +         check_clock_plan(plan, reading=_read(maximum + 1)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+336 +     )
+337 |     assert check_clock_plan(plan, reading=_read(-1)) is ClockMismatch.SELECTED_SAMPLE_CHANGED
+--------------------------------------------------------------------------------
+349 | def test_unconsumed_huge_float_branches_do_not_create_new_overflow(kind: str) -> None:
+    -     huge = 10 ** 400
+350 +     huge = 10**400
+351 |     offset = huge * NS_PER_MS if kind == "alarm" else 0
+    -     view = _view(_sample(offset=offset, uncertainty=huge * NS_PER_MS),
+    -                  offset_alarm_ms=huge, max_uncertainty_ms=huge)
+352 +     view = _view(
+353 +         _sample(offset=offset, uncertainty=huge * NS_PER_MS),
+354 +         offset_alarm_ms=huge,
+355 +         max_uncertainty_ms=huge,
+356 +     )
+357 |     reference = view.project(host_utc_ns=UTC, monotonic_ns=MONO)
+--------------------------------------------------------------------------------
+366 | def test_actually_consumed_huge_float_overflow_is_not_hidden(kind: str) -> None:
+    -     huge = 10 ** 400
+367 +     huge = 10**400
+368 |     values = {"offset_alarm_ms": huge} if kind == "near" else {"max_uncertainty_ms": huge}
+--------------------------------------------------------------------------------
+434 | def test_unavailable_reference_or_unstable_health_never_manufactures_a_plan() -> None:
+    -     for view in (_view(), ClockOffsetSnapshot(policy=ClockOffsetPolicy(), samples=(), invalidated=True)):
+435 +     for view in (
+436 +         _view(),
+437 +         ClockOffsetSnapshot(policy=ClockOffsetPolicy(), samples=(), invalidated=True),
+438 +     ):
+439 |         with pytest.raises(ValueError, match=r"."):
+--------------------------------------------------------------------------------
+470 |     object.__setattr__(reading, "host_utc_ns", UTC + 999)
+    -     assert first.source_snapshot.samples[0].offset_ns == second.source_snapshot.samples[0].offset_ns == 7
+    -     assert first.source_snapshot.policy.drift_bound_ppm == second.source_snapshot.policy.drift_bound_ppm == 0
+471 +     assert (
+472 +         first.source_snapshot.samples[0].offset_ns
+473 +         == second.source_snapshot.samples[0].offset_ns
+474 +         == 7
+475 +     )
+476 +     assert (
+477 +         first.source_snapshot.policy.drift_bound_ppm
+478 +         == second.source_snapshot.policy.drift_bound_ppm
+479 +         == 0
+480 +     )
+481 |     assert first.reference.host_utc_ns == second.reference.host_utc_ns == UTC
+--------------------------------------------------------------------------------
+496 |         patch.setattr(time, "monotonic_ns", bomb)
+    -         for name in ("source_snapshot", "reference", "dependency", "selected_sample_index",
+    -                      "reference_state", "reference_reasons", "reference_usable_mask",
+    -                      "health_age_interval_ns"):
+497 +         for name in (
+498 +             "source_snapshot",
+499 +             "reference",
+500 +             "dependency",
+501 +             "selected_sample_index",
+502 +             "reference_state",
+503 +             "reference_reasons",
+504 +             "reference_usable_mask",
+505 +             "health_age_interval_ns",
+506 +         ):
+507 |             object.__setattr__(first, name, object())
+--------------------------------------------------------------------------------
+557 |             result = SystemClock().read_bracket()
+    -             assert result == ClockBracketRead(monotonic_before_ns=MONO, host_utc_ns=UTC,
+    -                                               monotonic_after_ns=MONO + 2)
+558 +             assert result == ClockBracketRead(
+559 +                 monotonic_before_ns=MONO, host_utc_ns=UTC, monotonic_after_ns=MONO + 2
+560 +             )
+561 |         else:
+562 |             with pytest.raises(RuntimeError) as caught:
+563 |                 SystemClock().read_bracket()
+564 |             assert caught.value is error
+    -     assert events == ["mono", "utc", "mono"][:3 if failure is None else failure + 1]
+565 +     assert events == ["mono", "utc", "mono"][: 3 if failure is None else failure + 1]
+566 |
+    |
+
+1 file would be reformatted
+
+STDERR

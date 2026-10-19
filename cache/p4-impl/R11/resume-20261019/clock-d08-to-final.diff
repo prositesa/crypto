@@ -1,0 +1,49 @@
+--- clock-d08-to-final:before
++++ clock-d08-to-final:after
+@@ -73,6 +73,26 @@
+         ...
+ 
+ 
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ClockBracketRead:
++    """Three supplied native readings, not trusted source or publication authority.
++
++    A manually constructed record can retain reversed order for a checker to
++    refuse. The concrete SystemClock method refuses its own reversed bracket.
++    """
++
++    monotonic_before_ns: int
++    host_utc_ns: int
++    monotonic_after_ns: int
++
++    def __post_init__(self) -> None:
++        if any(
++            type(value) is not int
++            for value in (self.monotonic_before_ns, self.host_utc_ns, self.monotonic_after_ns)
++        ):
++            raise TypeError("clock bracket readings must be native integer nanoseconds")
++
++
+ class SystemClock:
+     """The host clock. Constructed once by the composition root, never at import time."""
+ 
+@@ -87,6 +107,19 @@
+     def monotonic_ns(self) -> int:
+         """The host monotonic clock in nanoseconds."""
+         return time.monotonic_ns()
++
++    def read_bracket(self) -> ClockBracketRead:
++        """Read native mono/UTC/mono directly, with no overridable method dispatch."""
++        before = time.monotonic_ns()
++        utc = time.time_ns()
++        after = time.monotonic_ns()
++        if any(type(value) is not int for value in (before, utc, after)):
++            raise TypeError("native clock readings must be integer nanoseconds")
++        if after < before:
++            raise ValueError("native monotonic clock moved backwards within its bracket")
++        return ClockBracketRead(
++            monotonic_before_ns=before, host_utc_ns=utc, monotonic_after_ns=after
++        )
+ 
+ 
+ class ManualClock:

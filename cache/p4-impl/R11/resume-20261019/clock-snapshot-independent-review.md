@@ -1,0 +1,13 @@
+# Clock snapshot independent review
+
+Closed with no blocking finding for the bounded pure prerequisite at source `46565821` and new tests `ab4808e6`, compared with the exact preserved `c0fc1e34` baseline. This review does not approve a governing-source owner, temporal certificate, LIVE entry, durable storage or full R11.
+
+The extracted projection preserves min-RTT/newest tie selection, sample-age/skew equality rules, drift uncertainty, reason order/counts and all existing alarm/degraded thresholds. Estimator selection still occurs after monotonic then UTC reads. Corrected/signing retain their later extra UTC read; current hostUTC+offset is preserved. Existing policy, sample, estimate, fake clocks and thirteen unaffected estimator methods have identical ASTs. No new host-time/network/default/codec lookup was introduced.
+
+Snapshot construction revalidates the exact strict policy, rejects unknown fields, non-tuple/over-bound samples and invalidated-with-samples, and reconstructs every exact OffsetSample. It detaches caller policy/sample graphs; selected output is copied again. Empty/invalidated/all-unusable cases preserve the actual reason/counts. The object explicitly supplies arithmetic evidence only; signing usability can coexist with entry NO_TRADE.
+
+The new tests meaningfully cover no-clock-read export, original and selected-output mutation isolation, tie selection with unusable samples, nanosecond age/skew boundaries, mixed reasons, alarm/uncertainty equality, hostUTC-versus-anchored behavior, original read order/extra UTC, property agreement and forged constructor inputs. The property agreement shares production projection logic, so independent literal boundary/read-order assertions and baseline source comparison provide the separate semantic evidence.
+
+Actual Windows proof was read without rerun: CPython3.14.6, fresh absent private bytecode prefix, canonical source/test origins and exact pins;149 unique collected IDs equal149 XML cases, all PASS with zero failure/error/skip. Two existing async cases were explicitly deselected, with no Windows pass credit. Before/after pins match. Root's Linux full-clock/architecture proof is still pending in this review.
+
+Scope limits: this public snapshot is not producer authentication or atomic cross-thread export. Direct reflection mutation of the snapshot itself is outside its immutable-use contract and is not revalidated by project; a future owner must reconstruct/validate originals on ingestion and retain its own detached graph. The final paired read/corrected mapping/publication evidence and complete temporal certificate remain separate integration. No reviewer product execution or source/test/Git/sync/router edit occurred.

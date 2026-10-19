@@ -1,0 +1,133 @@
+{
+  "schema": "r11-clock-snapshot-independent-review-v1",
+  "owner": "/root/venues_review",
+  "status": "CLOSED_NO_BLOCKER_FOR_PURE_CLOCK_SNAPSHOT_PREREQUISITE",
+  "r11_accepted": false,
+  "activity": {
+    "source_test_edits": 0,
+    "product_imports_or_tests": 0,
+    "git_sync_docker_router_calls": 0,
+    "review_cache_pair_only": true
+  },
+  "pins": {
+    "source": {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+      "bytes": 38338
+    },
+    "new_tests": {
+      "path": "tests/unit/clock/test_offset_snapshot.py",
+      "sha256": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c",
+      "bytes": 10224
+    },
+    "preserved_baseline": {
+      "path": ".cache/p4-impl/R11/resume-20261019/clock-snapshot-history/clock-c0fc1e34.py",
+      "sha256": "c0fc1e34215effaad3c28deb5d4c74ad58c84f1adb618ded2d994ce83450d200",
+      "bytes": 34123
+    }
+  },
+  "scope": "Additive detached single-owner export and pure explicit-pair projection; no source authentication, authority, publication lock/certificate or dispatch integration.",
+  "blocking_findings": [],
+  "source_findings": [
+    {
+      "refs": "clock.py:389-450",
+      "fact": "Constructor strict revalidation and fresh nested originals; selected output is separately copied. No clocks read during export/project."
+    },
+    {
+      "refs": "clock.py:453-556",
+      "fact": "Single extracted projection retains original age/skew/minRTT/newest selection and uncertainty/reason/state arithmetic without a new anchored UTC formula."
+    },
+    {
+      "refs": "clock.py:634-647,751-807",
+      "fact": "Single-owner snapshot only; estimator retains mono then UTC then held-sample selection and corrected/signing extra later UTC read."
+    }
+  ],
+  "ast_unchanged_estimator_methods": {
+    "__init__": true,
+    "policy": true,
+    "samples": true,
+    "record": true,
+    "invalidate": true,
+    "measure_once": true,
+    "measure_once_async": true,
+    "measure_round": true,
+    "measure_round_async": true,
+    "_probe_start": true,
+    "_probe_finish": true,
+    "corrected_utc_ns": true,
+    "signing_timestamp_ms": true
+  },
+  "other_original_top_level_nodes_unchanged": true,
+  "tests_reviewed": {
+    "new_file_lines": 241,
+    "new_collected_cases": 19,
+    "meaningful_controls": [
+      "no clock reads",
+      "detached caller policy/sample and detached selected output under explicit frozen-object bypass",
+      "exact tie/selected original/counts with unusable sample",
+      "empty/invalidated/stale/stepped reasons",
+      "inclusive age/skew equality plus1ns",
+      "alarm/uncertainty equality and signing vs entry",
+      "hostUTC skew differs from anchored mono",
+      "mono->UTC then updated held samples and later extra UTC",
+      "strict bypassed policy/sample/shape inputs"
+    ],
+    "limitation": "Property agreement uses the shared production helper; literal boundary/source/read-order controls provide independent semantics."
+  },
+  "windows": {
+    "path": ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142",
+    "evidence": {
+      "receipt.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/receipt.json",
+        "sha256": "734193069c360c922253297936bd3007e357b36e48aba62e1deceec7a781c453",
+        "bytes": 4427
+      },
+      "imports-collection.json": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/imports-collection.json",
+        "sha256": "ae3241603f07fd7840d8abb7e611d29d1048a1b248ee0392df2ecb7ef7e23b88",
+        "bytes": 19135
+      },
+      "tests.xml": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/tests.xml",
+        "sha256": "e1f210623ac88661bc3c7a6cfc6fd748be34046521f252e279d1d72ab229c945",
+        "bytes": 26254
+      },
+      "stdout.txt": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/stdout.txt",
+        "sha256": "00cc50a9cfccca7bccf716c16fbc145af084153246273f038feafb41adc0c289",
+        "bytes": 278
+      },
+      "stderr.txt": {
+        "path": ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "actual_python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "actual_executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "private_cache_prefix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\clock-windows-6903c51dabf2469992f16715e8b39142\\fresh-cache",
+    "actual_source_origin": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\clock.py",
+    "counts": {
+      "tests": 149,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "unique_collection_XML_exact": true,
+    "before_after_pins_exact": true,
+    "explicitly_deselected_no_pass_credit": [
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_gives_the_same_answer_as_the_sync_round",
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_counts_failures_like_the_sync_round"
+    ]
+  },
+  "linux": {
+    "status": "PENDING_ROOT_OWNED_ONE_FOCUSED_RUN_NOT_RERUN_BY_REVIEWER"
+  },
+  "limits": [
+    "No producer authentication/atomic cross-thread export/current admission authority.",
+    "Direct self reflection mutation is not revalidated by project; future owner ingestion must reconstruct/validate and retain detached originals.",
+    "Complete temporal certificate, actual owned paired read and immutable final-observation publication binding remain separate integration.",
+    "No fullR11/runtime/durable/settlement/LIVE acceptance."
+  ],
+  "markdown_sha256": "9833be949b945a0677f63e0e2e7fc028f4384067fba0976cfd32965d2bcf5825"
+}

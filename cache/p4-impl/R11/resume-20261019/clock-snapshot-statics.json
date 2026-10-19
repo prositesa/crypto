@@ -1,0 +1,59 @@
+{
+  "utc": "2026-10-19T20:36:39.647398+00:00",
+  "before": {
+    "src/trader_domain/clock.py": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+    "tests/unit/clock/test_offset_snapshot.py": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c"
+  },
+  "after": {
+    "src/trader_domain/clock.py": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+    "tests/unit/clock/test_offset_snapshot.py": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/clock.py",
+        "tests/unit/clock/test_offset_snapshot.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/clock.py",
+        "tests/unit/clock/test_offset_snapshot.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src/trader_domain/clock.py",
+        "tests/unit/clock/test_offset_snapshot.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "passed": true,
+  "scope": "Finaltwofilesonly; priorRuff16findings and strictmypy1redundant-expr repaired before runtime; no phase acceptance"
+}

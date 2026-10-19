@@ -1,0 +1,91 @@
+{
+  "schema": "r11-clock-snapshot-focused-root-evidence-v1",
+  "utc": "2026-10-19T20:37:15.286169+00:00",
+  "source_pins": {
+    "src/trader_domain/clock.py": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+    "tests/unit/clock/test_offset_snapshot.py": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c"
+  },
+  "windows": {
+    "folder": ".cache\\p4-impl\\R11\\resume-20261019\\clock-windows-6903c51dabf2469992f16715e8b39142",
+    "passed": 149,
+    "explicit_async_excluded": [
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_gives_the_same_answer_as_the_sync_round",
+      "tests/unit/clock/test_offset_estimator.py::test_the_async_round_counts_failures_like_the_sync_round"
+    ]
+  },
+  "linux": {
+    "folder": ".cache\\p4-impl\\R11\\resume-20261019\\clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c",
+    "passed": 155,
+    "clock": 151,
+    "architecture": 4,
+    "canonical_inputs": 905,
+    "all_unchanged": true,
+    "image": "b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "test_s": 27.25,
+    "gate_hypothesis": {
+      "max_examples": 500,
+      "derandomize": true,
+      "database_none": true,
+      "deadline_none": true
+    }
+  },
+  "nodeid_agreement": true,
+  "statics": ".cache\\p4-impl\\R11\\resume-20261019\\clock-snapshot-statics.json",
+  "limits": [
+    "detached singleowner arithmetic snapshot only, no source authority or actual atomic producer hooks",
+    "no final admission-clock or complete temporal certificate",
+    "existing clock semantics/readorder/signing extraUTC preserved; signing usability is not entry health",
+    "no wholeR11 gate/mutations/runtime deployment/durability accepted"
+  ],
+  "raw": {
+    ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/receipt.json": {
+      "sha256": "734193069c360c922253297936bd3007e357b36e48aba62e1deceec7a781c453",
+      "bytes": 4427
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/imports-collection.json": {
+      "sha256": "ae3241603f07fd7840d8abb7e611d29d1048a1b248ee0392df2ecb7ef7e23b88",
+      "bytes": 19135
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/tests.xml": {
+      "sha256": "e1f210623ac88661bc3c7a6cfc6fd748be34046521f252e279d1d72ab229c945",
+      "bytes": 26254
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/stdout.txt": {
+      "sha256": "00cc50a9cfccca7bccf716c16fbc145af084153246273f038feafb41adc0c289",
+      "bytes": 278
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-windows-6903c51dabf2469992f16715e8b39142/stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/receipt.json": {
+      "sha256": "bcb617ee499f9838068e29090e0b3a0e6fea05b702d9c0fc252a93a83a14baeb",
+      "bytes": 227211
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/imports.json": {
+      "sha256": "6dd0da24e2565cc189db8a2b5d08ad4e00b86d18763676445c1ec3df76ea8a5b",
+      "bytes": 20131
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/tests.xml": {
+      "sha256": "54adbb2fe2dc6ef9c24d82dbc8462f5bc68fdc068230f354982eb767086fb73f",
+      "bytes": 27055
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/run.log": {
+      "sha256": "265f8481c647da455bdc0b766d41002f67e8f60c8906cc328a8752090bed41cf",
+      "bytes": 261
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/container.json": {
+      "sha256": "970a8f9bf766b6f8c5621e5dd52c6bec8b24b4648bc77d05db259d5c35fd0fd1",
+      "bytes": 375
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-snapshot-linux-394aff3847c1444b843109fc3f0a0e9c/cleanup-inspect-7fb02d27f58b.json": {
+      "sha256": "2273994873fa248e88cf6371bab7e274ab0e19d3b7c79284402427e4f93b1ae1",
+      "bytes": 17073
+    },
+    ".cache/p4-impl/R11/resume-20261019/clock-snapshot-statics.json": {
+      "sha256": "ca15bd3bebc09c19a7fab3a7bea143a1c220ef13b400a677361f360d44a540fd",
+      "bytes": 1817
+    }
+  }
+}

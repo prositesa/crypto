@@ -1,0 +1,311 @@
+src/trader_domain/risk_book.py:73:  ``recon.account_max_age_ms``), else ``CALC_FAILURE``; over AGGREGATE a stale or missing venue
+src/trader_domain/risk_book.py:292:    as_of_utc_ns: int
+src/trader_domain/risk_book.py:304:        price = CoinPrice(spec.base_asset, market.mark.index_price, market.mark.as_of_utc_ns)
+src/trader_domain/risk_book.py:308:            or price.as_of_utc_ns > held.as_of_utc_ns
+src/trader_domain/risk_book.py:309:            or (price.as_of_utc_ns == held.as_of_utc_ns and price.index_price < held.index_price)
+src/trader_domain/risk_book.py:319:    ``max_account_age_ns`` is ``recon.account_max_age_ms`` and ``max_price_age_ns`` the age a mark
+src/trader_domain/risk_book.py:329:    max_account_age_ns: int
+src/trader_domain/risk_book.py:330:    max_price_age_ns: int
+src/trader_domain/risk_book.py:336:        _whole(self.max_account_age_ns, 0, "the account age")
+src/trader_domain/risk_book.py:337:        _whole(self.max_price_age_ns, 0, "the price age")
+src/trader_domain/risk_book.py:369:def _fresh_account(account: AccountState, now_utc_ns: int, max_age_ns: int) -> bool:
+src/trader_domain/risk_book.py:370:    """Reconciled and no older than ``max_age_ns`` (a snapshot from the future is not fresh)."""
+src/trader_domain/risk_book.py:371:    return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns
+src/trader_domain/risk_book.py:383:    age = inputs.now_utc_ns - price.as_of_utc_ns
+src/trader_domain/risk_book.py:384:    if not 0 <= age <= terms.max_price_age_ns:
+src/trader_domain/risk_book.py:410:            account, inputs.now_utc_ns, terms.max_account_age_ns
+src/trader_domain/risk_book.py:742:    if not 0 <= inputs.now_utc_ns - market.mark.as_of_utc_ns <= terms.max_price_age_ns:
+src/trader_domain/risk_book.py:974:    if account is None or not _fresh_account(account, inputs.now_utc_ns, terms.max_account_age_ns):
+src/trader_domain/risk_book.py:1236:    if market is None or market.last_price is None or market.last_price_as_of_utc_ns is None:
+src/trader_domain/risk_book.py:1238:    if not 0 <= inputs.now_utc_ns - market.last_price_as_of_utc_ns <= terms.max_price_age_ns:
+src/trader_domain/risk_state.py:69:    """The actor, evidence, cooldown or continuing condition prevents release."""
+src/trader_domain/risk_state.py:244:    day_key: NonnegativeInt
+src/trader_domain/risk_state.py:249:    def start(cls, *, now_ns: int, nav: Rational) -> Self:
+src/trader_domain/risk_state.py:250:        return cls(day_key=_day_key(now_ns), start_nav=nav)
+src/trader_domain/risk_state.py:261:def _day_key(now_ns: int) -> int:
+src/trader_domain/risk_state.py:262:    if type(now_ns) is not int or now_ns < 0:
+src/trader_domain/risk_state.py:264:    return now_ns // DAY_NS
+src/trader_domain/risk_state.py:390:    last_guard_as_of_ns: NonnegativeInt | None = None
+src/trader_domain/risk_state.py:397:        cls, *, book: RiskBook, scope: RiskScope, equity: Decimal, durable: bool, now_ns: int
+src/trader_domain/risk_state.py:406:            day=DayLedger.start(now_ns=now_ns, nav=ledger.nav),
+src/trader_domain/risk_state.py:407:            last_observed_ns=now_ns,
+src/trader_domain/risk_state.py:408:            equity_points=(EquityPoint(at_ns=now_ns, nav=ledger.nav),),
+src/trader_domain/risk_state.py:436:    now_ns: NonnegativeInt
+src/trader_domain/risk_state.py:455:    now_ns: NonnegativeInt
+src/trader_domain/risk_state.py:536:    now_ns: int,
+src/trader_domain/risk_state.py:549:            "at_ns": now_ns,
+src/trader_domain/risk_state.py:554:        trip_id=trip_id, kind=kind, source=source, scope=scope, started_ns=now_ns, flatten=flatten
+src/trader_domain/risk_state.py:613:    for outcome in sorted(outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref)):
+src/trader_domain/risk_state.py:618:        if outcome.closed_utc_ns > state.last_observed_ns:
+src/trader_domain/risk_state.py:620:        key = (outcome.closed_utc_ns, outcome.trade_ref)
+src/trader_domain/risk_state.py:630:                at_ns=outcome.closed_utc_ns,
+src/trader_domain/risk_state.py:654:        if report.at_ns > observation.now_ns:
+src/trader_domain/risk_state.py:666:    cutoff = observation.now_ns - DAY_NS
+src/trader_domain/risk_state.py:685:    hour_cutoff = obs.now_ns - HOUR_S * NS_PER_S
+src/trader_domain/risk_state.py:695:        obs.now_ns - policy.engine_fault_window_s * NS_PER_S,
+src/trader_domain/risk_state.py:724:    if obs.now_ns < state.last_observed_ns:
+src/trader_domain/risk_state.py:738:        if point.at_ns >= obs.now_ns - policy.loss_velocity_window_s * NS_PER_S
+src/trader_domain/risk_state.py:741:        points = (*points, EquityPoint(at_ns=obs.now_ns, nav=ledger.nav))
+src/trader_domain/risk_state.py:746:        outage = obs.now_ns
+src/trader_domain/risk_state.py:753:        last_observed_ns=obs.now_ns,
+src/trader_domain/risk_state.py:796:            now_ns=obs.now_ns,
+src/trader_domain/risk_state.py:807:                "Automatic cooldown completed",
+src/trader_domain/risk_state.py:824:    cannot release a latch or progress a cooldown here.
+src/trader_domain/risk_state.py:830:    if _day_key(observation.now_ns) > state.day.day_key:
+src/trader_domain/risk_state.py:832:            state, now_ns=observation.now_ns, nav=state.ledger.nav, policy=policy
+src/trader_domain/risk_state.py:847:                    trip.clean_since_ns if trip.clean_since_ns is not None else observation.now_ns
+src/trader_domain/risk_state.py:869:                now_ns=observation.now_ns,
+src/trader_domain/risk_state.py:877:        result = _combine(result, _latch_daily(state, observation.now_ns))
+src/trader_domain/risk_state.py:882:    episodes = _fault_count(state, frozenset({FaultKind.OUTAGE_EPISODE}), obs.now_ns - DAY_NS)
+src/trader_domain/risk_state.py:886:        and obs.now_ns - state.outage_started_ns >= policy.data_outage_trip_s * NS_PER_S
+src/trader_domain/risk_state.py:891:def _latch_daily(state: RiskState, now_ns: int) -> StateTransition:
+src/trader_domain/risk_state.py:894:    result = _engage(state, kind=TripKind.DAILY_LOSS, source=TripSource.ENGINE, now_ns=now_ns)
+src/trader_domain/risk_state.py:901:    state: RiskState, *, now_ns: int, nav: Rational, policy: RiskPolicy
+src/trader_domain/risk_state.py:904:    key = _day_key(now_ns)
+src/trader_domain/risk_state.py:905:    if now_ns < state.last_observed_ns:
+src/trader_domain/risk_state.py:907:    if key <= state.day.day_key:
+src/trader_domain/risk_state.py:911:    day = DayLedger(day_key=key, start_nav=nav)
+src/trader_domain/risk_state.py:919:        "last_observed_ns": now_ns,
+src/trader_domain/risk_state.py:965:        if not trip.started_ns <= record.at_ns <= facts.now_ns:
+src/trader_domain/risk_state.py:999:        facts.now_ns < trip.started_ns
+src/trader_domain/risk_state.py:1016:    if actor is ResumeActor.SYSTEM and facts.now_ns - since < wait * NS_PER_S:
+src/trader_domain/risk_state.py:1017:        raise ResumeRefusedError("the full cooldown has not elapsed")
+src/trader_domain/risk_state.py:1054:    if facts.now_ns < state.last_observed_ns:
+src/trader_domain/risk_state.py:1085:        last_observed_ns=facts.now_ns,
+src/trader_domain/risk_state.py:1124:    state: RiskState, *, ledger: NavLedger, day: DayLedger, now_ns: int, reconciled: bool
+src/trader_domain/risk_state.py:1129:    if not reconciled or now_ns < state.last_observed_ns or day.day_key != _day_key(now_ns):
+src/trader_domain/risk_state.py:1137:            last_observed_ns=now_ns,
+src/trader_domain/risk_state.py:1142:def restore_state(record: RiskStateRecord, *, fallback: RiskState, now_ns: int) -> StateTransition:
+src/trader_domain/risk_state.py:1148:        if restored.last_observed_ns > now_ns:
+src/trader_domain/risk_state.py:1152:            fallback, kind=TripKind.ENGINE_FAULT, source=TripSource.ENGINE, now_ns=now_ns
+src/trader_domain/risk_state.py:1202:    now_ns: int,
+src/trader_domain/risk_state.py:1211:    if state.scope.kind is not ScopeKind.VENUE or now_ns < state.last_observed_ns or not event_id:
+src/trader_domain/risk_state.py:1215:    state = _updated(state, incident_ids=(*state.incident_ids, event_id), last_observed_ns=now_ns)
+src/trader_domain/risk_state.py:1218:            state=_updated(state, headroom_refusals=(*state.headroom_refusals, now_ns))
+src/trader_domain/risk_state.py:1231:    times = tuple(at for at in state.guard_disagreements if at >= now_ns - DAY_NS)
+src/trader_domain/risk_state.py:1232:    state = _updated(state, guard_disagreements=(*times, now_ns))
+src/trader_domain/risk_state.py:1233:    result = _engage(state, kind=TripKind.GUARD_DISAGREE, source=TripSource.ENGINE, now_ns=now_ns)
+src/trader_domain/risk_state.py:1238:                result.state, kind=TripKind.ENGINE_FAULT, source=TripSource.ENGINE, now_ns=now_ns
+src/trader_domain/risk_state.py:1252:        if venue.drawdown_rest_until_ns is not None:
+src/trader_domain/risk_state.py:1266:    state: RiskState, facts: GuardFacts, *, now_ns: int, policy: RiskPolicy | None = None
+src/trader_domain/risk_state.py:1272:    if facts.as_of_ns > now_ns or now_ns < state.last_observed_ns:
+src/trader_domain/risk_state.py:1277:            state.last_guard_as_of_ns is not None and facts.as_of_ns < state.last_guard_as_of_ns
+src/trader_domain/risk_state.py:1287:        last_guard_as_of_ns=facts.as_of_ns,
+src/trader_domain/risk_state.py:1289:        last_observed_ns=now_ns,
+src/trader_domain/risk_state.py:1300:                now_ns=now_ns,
+src/trader_domain/risk_state.py:1308:        result = _combine(result, _clear_guard(result.state, trip, facts, now_ns, policy))
+src/trader_domain/risk_state.py:1313:    state: RiskState, trip: Trip, facts: GuardFacts, now_ns: int, policy: RiskPolicy
+src/trader_domain/risk_state.py:1317:            now_ns=now_ns,
+src/trader_domain/risk_stats.py:313:    exchange_now_ms: int
+src/trader_domain/risk_stats.py:318:        return last_closed_open_ms(self.exchange_now_ms, timeframe, self.uncertainty_ms)
+src/trader_domain/risk_inputs.py:27:exchange-corrected clock (``as_of_utc_ns``): the engine measures every age against
+src/trader_domain/risk_inputs.py:28:``RiskInputs.now_utc_ns`` and never reads a clock (D-24). Something that is not known is ``None``,
+src/trader_domain/risk_inputs.py:320:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:339:    as_of_ms: TimeMs
+src/trader_domain/risk_inputs.py:473:    as sent; ``as_of_utc_ns`` is when the listing was read.
+src/trader_domain/risk_inputs.py:504:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:619:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:682:    such moment (``as_of_utc_ns`` None) because it never ages. Whether ``cum`` continues across
+src/trader_domain/risk_inputs.py:693:    as_of_utc_ns: TimeNs | None
+src/trader_domain/risk_inputs.py:697:        if (self.as_of_utc_ns is None) != (self.source is BracketSource.SYNTHETIC_PAPER):
+src/trader_domain/risk_inputs.py:789:        as_of_utc_ns=None,
+src/trader_domain/risk_inputs.py:821:    real = [table for table in admissible if table.as_of_utc_ns is not None]
+src/trader_domain/risk_inputs.py:826:        key=lambda table: (-(table.as_of_utc_ns or 0), _SOURCE_RANK[table.source]),
+src/trader_domain/risk_inputs.py:843:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:957:    valid_until_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1014:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1095:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1113:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1156:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1170:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1188:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1200:    pass through verbatim, ``as_of_utc_ns`` is when the verdict was made (its age is checked
+src/trader_domain/risk_inputs.py:1201:    against ``risk.inv.verdict_max_age_ms``). ``venue`` is the listing segment of the hub that
+src/trader_domain/risk_inputs.py:1213:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1216:    def of(cls, verdict: SymbolVerdict, *, venue: ContractVenue, as_of_utc_ns: int) -> Self:
+src/trader_domain/risk_inputs.py:1218:        ``as_of_utc_ns`` (the caller converts the verdict's monotonic reading with its clock
+src/trader_domain/risk_inputs.py:1229:            as_of_utc_ns=as_of_utc_ns,
+src/trader_domain/risk_inputs.py:1243:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1246:    def of(cls, verdict: GlobalVerdict, *, as_of_utc_ns: int) -> Self:
+src/trader_domain/risk_inputs.py:1247:        """The projection of ``verdict``, made at ``as_of_utc_ns``."""
+src/trader_domain/risk_inputs.py:1248:        return cls(state=verdict.state, ntc_codes=verdict.ntc_codes, as_of_utc_ns=as_of_utc_ns)
+src/trader_domain/risk_inputs.py:1266:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1293:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1352:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1419:    as_of_utc_ns: int,
+src/trader_domain/risk_inputs.py:1480:        as_of_utc_ns=as_of_utc_ns,
+src/trader_domain/risk_inputs.py:1488:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1501:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1532:    (``RISK.LIQUIDITY_UNKNOWN``). The listing cooldown reads ``InstrumentRiskSpec.onboard_ms``
+src/trader_domain/risk_inputs.py:1552:    ``start_ms`` <= moment < ``end_ms``."""
+src/trader_domain/risk_inputs.py:1556:    start_ms: TimeMs
+src/trader_domain/risk_inputs.py:1557:    end_ms: TimeMs
+src/trader_domain/risk_inputs.py:1563:        if not self.start_ms < self.end_ms:
+src/trader_domain/risk_inputs.py:1573:        """True when ``start_ms <= moment_ms < end_ms``."""
+src/trader_domain/risk_inputs.py:1574:        return self.start_ms <= moment_ms < self.end_ms
+src/trader_domain/risk_inputs.py:1593:    as_of_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1611:    last_price_as_of_utc_ns: TimeNs | None
+src/trader_domain/risk_inputs.py:1616:    sessions_as_of_utc_ns: TimeNs | None
+src/trader_domain/risk_inputs.py:1621:        _paired(self.last_price, self.last_price_as_of_utc_ns, "last_price and its moment")
+src/trader_domain/risk_inputs.py:1622:        _paired(self.sessions, self.sessions_as_of_utc_ns, "sessions and their moment")
+src/trader_domain/risk_inputs.py:1630:            starts = [(segment.start_ms, segment.end_ms) for segment in self.sessions]
+src/trader_domain/risk_inputs.py:1666:    opened_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1667:    closed_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1671:        if self.closed_utc_ns < self.opened_utc_ns:
+src/trader_domain/risk_inputs.py:1751:    ``now_utc_ns`` is the evaluation moment of the exchange-corrected clock (the only time the
+src/trader_domain/risk_inputs.py:1763:    now_utc_ns: TimeNs
+src/trader_domain/risk_inputs.py:1843:            handler(tuple(sorted(outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref)))),
+src/trader_domain/risk_verify.py:126:        return age is not None and age >= 0 and 0 <= self.inputs.now_utc_ns - at <= age
+src/trader_domain/risk_verify.py:130:        _require(self._fresh(global_facts.as_of_utc_ns, self.gates.operating_max_age_ns))
+src/trader_domain/risk_verify.py:143:        _require(self._fresh(facts.as_of_utc_ns, self.gates.operating_max_age_ns))
+src/trader_domain/risk_verify.py:154:        _require(self._fresh(account.as_of_utc_ns, self.policy.book_terms.max_account_age_ns))
+src/trader_domain/risk_verify.py:163:            _require(self._fresh(activation.as_of_utc_ns, self.gates.operating_max_age_ns))
+src/trader_domain/risk_verify.py:169:        _require(self._fresh(mapping.as_of_ms * 1_000_000, self.gates.instrument_max_age_ns))
+src/trader_domain/risk_verify.py:177:        maximum = self.policy.method.verdict_max_age_ms * 1_000_000
+src/trader_domain/risk_verify.py:178:        _require(self._fresh(global_quality.as_of_utc_ns, maximum))
+src/trader_domain/risk_verify.py:188:            _require(quality.key == key and self._fresh(quality.as_of_utc_ns, maximum))
+src/trader_domain/risk_verify.py:199:                _require(self._fresh(depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns))
+src/trader_domain/risk_verify.py:208:        _require(self._fresh(spec.as_of_utc_ns, self.gates.instrument_max_age_ns))
+src/trader_domain/risk_verify.py:239:                delivery * 1_000_000 - self.inputs.now_utc_ns
+src/trader_domain/risk_verify.py:243:        _require(self._fresh(rates.as_of_utc_ns, self.gates.fee_max_age_ns))
+src/trader_domain/risk_verify.py:256:                    table.as_of_utc_ns is not None
+src/trader_domain/risk_verify.py:257:                    and self._fresh(table.as_of_utc_ns, self.gates.bracket_max_age_ns)
+src/trader_domain/risk_verify.py:264:        _require(self._fresh(mark.as_of_utc_ns, self.policy.book_terms.max_price_age_ns))
+src/trader_domain/risk_verify.py:270:            _require(self._fresh(observed.as_of_utc_ns, self.policy.book_terms.max_price_age_ns))
+src/trader_domain/risk_verify.py:277:            _require(self._fresh(integrity.as_of_utc_ns, self.gates.integrity_max_age_ns))
+src/trader_domain/risk_verify.py:282:        _require(self._fresh(_known(market.sessions_as_of_utc_ns), self.gates.schedule_max_age_ns))
+src/trader_domain/risk_verify.py:283:        moment = Fraction(self.inputs.now_utc_ns, 1_000_000)
+src/trader_domain/risk_verify.py:288:            if row.end_ms > moment and row.start_ms <= horizon
+src/trader_domain/risk_verify.py:293:            _require(segment.start_ms <= covered if index == 0 else segment.start_ms == covered)
+src/trader_domain/risk_verify.py:304:            covered = Fraction(segment.end_ms)
+src/trader_domain/risk_verify.py:318:            _require(self._fresh(guard.as_of_ns, self.policy.max_guard_age_ns))
+src/trader_domain/risk_verify.py:349:                facts.drawdown_rest_until_ns is None
+src/trader_domain/risk_verify.py:350:                or facts.drawdown_rest_until_ns <= self.inputs.now_utc_ns
+src/trader_domain/risk_verify.py:461:                and self._fresh(own.as_of_utc_ns, policy.book_terms.max_account_age_ns)
+src/trader_domain/risk_verify.py:550:            at = market.mark.as_of_utc_ns
+src/trader_domain/risk_verify.py:575:        return age is not None and age >= 0 and 0 <= self.inputs.now_utc_ns - at <= age
+src/trader_domain/risk_verify.py:582:        _require(self._fresh(market.mark.as_of_utc_ns, self.policy.book_terms.max_price_age_ns))
+src/trader_domain/risk_verify.py:589:        _require(self._fresh(at, self.policy.book_terms.max_price_age_ns))
+src/trader_domain/risk_verify.py:776:                    t.as_of_utc_ns is not None
+src/trader_domain/risk_verify.py:778:                        t.as_of_utc_ns, _known(self.policy.gate_policy).bracket_max_age_ns
+src/trader_domain/risk_verify.py:786:            key=lambda t: (t.as_of_utc_ns is None, -(t.as_of_utc_ns or 0), rank[t.source]),
+src/trader_domain/risk_verify.py:809:            _require(self._fresh(funding.as_of_utc_ns, self.policy.max_guard_age_ns))
+src/trader_domain/risk_verify.py:905:            now_ms = self.inputs.now_utc_ns // 1_000_000
+src/trader_domain/risk_verify.py:907:                before.end_ms
+src/trader_domain/risk_verify.py:912:                abs(now_ms - edge) <= method.brake_session_window_s * 1000 for edge in transitions
+src/trader_domain/risk_verify.py:978:            key=lambda o: (o.closed_utc_ns, o.trade_ref),
+src/trader_domain/risk_verify.py:984:                <= self.inputs.now_utc_ns - item.closed_utc_ns
+src/trader_domain/risk_verify.py:1003:            self._fresh(facts.volume.as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
+src/trader_domain/risk_verify.py:1004:            and self._fresh(facts.depth.as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
+src/trader_domain/risk_verify.py:1005:            and self._fresh(facts.top.as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
+src/trader_domain/risk_verify.py:1018:            facts.impact.as_of_utc_ns, self.policy.book_terms.max_price_age_ns
+src/trader_domain/risk_verify.py:1205:            _require(market.last_price is not None and market.last_price_as_of_utc_ns is not None)
+src/trader_domain/risk_verify.py:1208:            if not (market.last_price_as_of_utc_ns is not None):
+src/trader_domain/risk_verify.py:1211:                self._fresh(market.last_price_as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
+src/trader_domain/risk_verify.py:1408:        _require(0 <= self.inputs.now_utc_ns - intent.created_utc_ns <= self.policy.intent_ttl_ns)
+src/trader_domain/risk_verify.py:1410:            approval.valid_until_utc_ns == self.inputs.now_utc_ns + self.policy.verdict_max_age_ns
+src/trader_domain/risk_verify.py:1614:        _require(self._fresh(guard.as_of_ns, policy.max_guard_age_ns))
+src/trader_domain/risk_verify.py:1616:            self._fresh(bound.as_of_utc_ns, policy.max_guard_age_ns) and bound.key == self.spec.key
+src/trader_domain/risk_verify.py:1643:        _require(provenance.mark_event_ms == market.mark.as_of_utc_ns // 1_000_000)
+src/trader_domain/risk_verify.py:1667:            _require(self.intent.authority_valid_until_utc_ns == authority.valid_until_utc_ns)
+src/trader_domain/risk_verify.py:1670:                < authority.valid_until_utc_ns - policy.authority_margin_ns
+src/trader_domain/risk_verify.py:1673:                self.inputs.now_utc_ns < authority.valid_until_utc_ns - policy.authority_margin_ns
+src/trader_domain/risk_verify.py:1773:                _require(self._fresh(funding.as_of_utc_ns, policy.max_guard_age_ns))
+src/trader_domain/risk_verify.py:1982:            protection.valid_until_utc_ns == self.inputs.now_utc_ns + self.policy.verdict_max_age_ns
+src/trader_domain/risk_verify.py:1984:        _require(0 <= self.inputs.now_utc_ns - intent.created_utc_ns <= self.policy.intent_ttl_ns)
+src/trader_domain/risk_verify.py:2004:            _require(self._fresh(funding.as_of_utc_ns, self.policy.max_guard_age_ns))
+src/trader_domain/risk_evaluate.py:232:    instrument_max_age_ns: int
+src/trader_domain/risk_evaluate.py:233:    depth_snapshot_max_age_ns: int
+src/trader_domain/risk_evaluate.py:234:    operating_max_age_ns: int | None
+src/trader_domain/risk_evaluate.py:235:    fee_max_age_ns: int | None
+src/trader_domain/risk_evaluate.py:236:    bracket_max_age_ns: int | None
+src/trader_domain/risk_evaluate.py:237:    schedule_max_age_ns: int | None
+src/trader_domain/risk_evaluate.py:239:    integrity_max_age_ns: int | None
+src/trader_domain/risk_evaluate.py:243:            "instrument_max_age_ns",
+src/trader_domain/risk_evaluate.py:244:            "depth_snapshot_max_age_ns",
+src/trader_domain/risk_evaluate.py:245:            "operating_max_age_ns",
+src/trader_domain/risk_evaluate.py:246:            "fee_max_age_ns",
+src/trader_domain/risk_evaluate.py:247:            "bracket_max_age_ns",
+src/trader_domain/risk_evaluate.py:248:            "schedule_max_age_ns",
+src/trader_domain/risk_evaluate.py:249:            "integrity_max_age_ns",
+src/trader_domain/risk_evaluate.py:258:            for name in ("instrument_max_age_ns", "depth_snapshot_max_age_ns")
+src/trader_domain/risk_evaluate.py:266:            "instrument_max_age_ns": self.instrument_max_age_ns,
+src/trader_domain/risk_evaluate.py:267:            "depth_snapshot_max_age_ns": self.depth_snapshot_max_age_ns,
+src/trader_domain/risk_evaluate.py:268:            "operating_max_age_ns": self.operating_max_age_ns,
+src/trader_domain/risk_evaluate.py:269:            "fee_max_age_ns": self.fee_max_age_ns,
+src/trader_domain/risk_evaluate.py:270:            "bracket_max_age_ns": self.bracket_max_age_ns,
+src/trader_domain/risk_evaluate.py:271:            "schedule_max_age_ns": self.schedule_max_age_ns,
+src/trader_domain/risk_evaluate.py:273:            "integrity_max_age_ns": self.integrity_max_age_ns,
+src/trader_domain/risk_evaluate.py:288:    verdict_max_age_ns: int
+src/trader_domain/risk_evaluate.py:289:    max_guard_age_ns: int
+src/trader_domain/risk_evaluate.py:320:                    "max_account_age_ns": self.book_terms.max_account_age_ns,
+src/trader_domain/risk_evaluate.py:321:                    "max_price_age_ns": self.book_terms.max_price_age_ns,
+src/trader_domain/risk_evaluate.py:329:                "verdict_max_age_ns": self.verdict_max_age_ns,
+src/trader_domain/risk_evaluate.py:330:                "max_guard_age_ns": self.max_guard_age_ns,
+src/trader_domain/risk_evaluate.py:363:            "verdict_max_age_ns",
+src/trader_domain/risk_evaluate.py:364:            "max_guard_age_ns",
+src/trader_domain/risk_evaluate.py:530:        "valid_until_utc_ns": None,
+src/trader_domain/risk_evaluate.py:635:        and prior.verdict.valid_until_utc_ns is not None
+src/trader_domain/risk_evaluate.py:636:        and inputs.now_utc_ns < prior.verdict.valid_until_utc_ns
+src/trader_domain/risk_evaluate.py:665:    now: object = inputs.now_utc_ns
+src/trader_domain/risk_evaluate.py:723:            at is not None and maximum is not None and 0 <= self.inputs.now_utc_ns - at <= maximum
+src/trader_domain/risk_evaluate.py:729:            self.fresh(facts.as_of_utc_ns, self.settings.operating_max_age_ns),
+src/trader_domain/risk_evaluate.py:758:            self.fresh(account.as_of_utc_ns, self.policy.book_terms.max_account_age_ns),
+src/trader_domain/risk_evaluate.py:766:            self.fresh(facts.as_of_utc_ns, self.settings.operating_max_age_ns),
+src/trader_domain/risk_evaluate.py:798:            or not self.fresh(facts.as_of_utc_ns, self.settings.operating_max_age_ns)
+src/trader_domain/risk_evaluate.py:816:                and self.fresh(mapping.as_of_ms * 1_000_000, self.settings.instrument_max_age_ns)
+src/trader_domain/risk_evaluate.py:834:            self.fresh(spec.as_of_utc_ns, self.settings.instrument_max_age_ns),
+src/trader_domain/risk_evaluate.py:860:            fees is not None and self.fresh(fees.as_of_utc_ns, self.settings.fee_max_age_ns),
+src/trader_domain/risk_evaluate.py:866:            and self.fresh(mark.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+src/trader_domain/risk_evaluate.py:880:                or self.fresh(table.as_of_utc_ns, self.settings.bracket_max_age_ns)
+src/trader_domain/risk_evaluate.py:887:                and spec.delivery_ms * 1_000_000 - self.inputs.now_utc_ns
+src/trader_domain/risk_evaluate.py:894:        maximum = self.policy.method.verdict_max_age_ms * 1_000_000
+src/trader_domain/risk_evaluate.py:896:        self.require(self.fresh(global_facts.as_of_utc_ns, maximum), RiskCode.STALE_MARKET_DATA)
+src/trader_domain/risk_evaluate.py:904:            self.require(self.fresh(facts.as_of_utc_ns, maximum), RiskCode.STALE_MARKET_DATA)
+src/trader_domain/risk_evaluate.py:921:                    and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns),
+src/trader_domain/risk_evaluate.py:932:            or not self.fresh(market.sessions_as_of_utc_ns, self.settings.schedule_max_age_ns)
+src/trader_domain/risk_evaluate.py:936:        now = Fraction(self.inputs.now_utc_ns, 1_000_000)
+src/trader_domain/risk_evaluate.py:941:            if segment.end_ms <= now or segment.start_ms > horizon:
+src/trader_domain/risk_evaluate.py:943:            connected = segment.start_ms == covered_until if seen else segment.start_ms <= now
+src/trader_domain/risk_evaluate.py:958:            covered_until = Fraction(segment.end_ms)
+src/trader_domain/risk_evaluate.py:974:            and self.fresh(volume.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+src/trader_domain/risk_evaluate.py:983:            and self.fresh(top.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+src/trader_domain/risk_evaluate.py:993:            and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns)
+src/trader_domain/risk_evaluate.py:1000:                self.inputs.now_utc_ns - spec.onboard_ms * 1_000_000
+src/trader_domain/risk_evaluate.py:1001:                >= self.limits.new_listing_cooldown_hours * 3_600_000_000_000,
+src/trader_domain/risk_evaluate.py:1014:            and self.fresh(fact.as_of_utc_ns, self.settings.integrity_max_age_ns)
+src/trader_domain/risk_evaluate.py:1029:        self.require(self.fresh(guard.as_of_ns, self.policy.max_guard_age_ns), unavailable)
+src/trader_domain/risk_evaluate.py:1051:                facts.drawdown_rest_until_ns is None
+src/trader_domain/risk_evaluate.py:1052:                or facts.drawdown_rest_until_ns <= self.inputs.now_utc_ns
+src/trader_domain/risk_evaluate.py:1214:    if not 0 <= inputs.now_utc_ns - intent.created_utc_ns <= policy.intent_ttl_ns:
+src/trader_domain/risk_evaluate.py:1411:            tuple(sorted(inputs.outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref))),
+src/trader_domain/risk_evaluate.py:1413:            now_utc_ns=inputs.now_utc_ns,
+src/trader_domain/risk_evaluate.py:1445:        _require(0 <= inputs.now_utc_ns - mark.as_of_utc_ns <= policy.book_terms.max_price_age_ns)
+src/trader_domain/risk_evaluate.py:1634:            _require(0 <= inputs.now_utc_ns - self.funding.as_of_utc_ns <= policy.max_guard_age_ns)
+src/trader_domain/risk_evaluate.py:1681:        materialising a potentially repeating Decimal average. A profitable old leg offsets
+src/trader_domain/risk_evaluate.py:1751:            0 <= self.inputs.now_utc_ns - guard.as_of_ns <= self.policy.max_guard_age_ns,
+src/trader_domain/risk_evaluate.py:1758:            and 0 <= self.inputs.now_utc_ns - bound.as_of_utc_ns <= self.policy.max_guard_age_ns
+src/trader_domain/risk_evaluate.py:1806:                and authority.valid_until_utc_ns == intent.authority_valid_until_utc_ns
+src/trader_domain/risk_evaluate.py:1808:                < authority.valid_until_utc_ns - self.policy.authority_margin_ns
+src/trader_domain/risk_evaluate.py:1809:                and self.inputs.now_utc_ns
+src/trader_domain/risk_evaluate.py:1810:                < authority.valid_until_utc_ns - self.policy.authority_margin_ns
+src/trader_domain/risk_evaluate.py:1862:            bucket = kelly_start(terms, at_utc_ns=self.inputs.now_utc_ns, pooled_cap=None)
+src/trader_domain/risk_evaluate.py:1866:            tuple(sorted(self.inputs.outcomes, key=lambda row: (row.closed_utc_ns, row.trade_ref))),
+src/trader_domain/risk_evaluate.py:1868:            now_utc_ns=self.inputs.now_utc_ns,
+src/trader_domain/risk_evaluate.py:1897:                    now_ms=self.inputs.now_utc_ns // 1_000_000,
+src/trader_domain/risk_evaluate.py:1920:            (row.mark.as_of_utc_ns, row.mark.index_price)
+src/trader_domain/risk_evaluate.py:1928:        _require(0 <= self.inputs.now_utc_ns - at <= self.policy.book_terms.max_price_age_ns)
+src/trader_domain/risk_evaluate.py:1973:                    <= self.inputs.now_utc_ns - observed.as_of_utc_ns
+src/trader_domain/risk_evaluate.py:1974:                    <= self.policy.max_guard_age_ns
+src/trader_domain/risk_evaluate.py:2171:            <= self.inputs.now_utc_ns - liquidity.volume.as_of_utc_ns
+src/trader_domain/risk_evaluate.py:2172:            <= self.policy.book_terms.max_price_age_ns
+src/trader_domain/risk_evaluate.py:2174:            <= self.inputs.now_utc_ns - liquidity.depth.as_of_utc_ns
+src/trader_domain/risk_evaluate.py:2175:            <= self.policy.book_terms.max_price_age_ns,
+src/trader_domain/risk_evaluate.py:2191:            <= self.inputs.now_utc_ns - liquidity.impact.as_of_utc_ns
+src/trader_domain/risk_evaluate.py:2192:            <= self.policy.book_terms.max_price_age_ns
+src/trader_domain/risk_evaluate.py:2680:            valid_until_utc_ns=self.inputs.now_utc_ns + policy.verdict_max_age_ns,
+src/trader_domain/risk_evaluate.py:2733:            valid_until_utc_ns=self.inputs.now_utc_ns + policy.verdict_max_age_ns,
+src/trader_domain/risk_evaluate.py:2744:                mark_event_ms=self.market.mark.as_of_utc_ns // 1_000_000,
+src/trader_domain/risk_evaluate.py:2789:            valid_until_utc_ns=self.inputs.now_utc_ns + self.policy.verdict_max_age_ns,
+src/trader_domain/risk_evaluate.py:2820:            mark_event_ms=mark.as_of_utc_ns // 1_000_000,
+src/trader_domain/risk_evaluate.py:2848:            valid_until_utc_ns=self.inputs.now_utc_ns + self.policy.verdict_max_age_ns,

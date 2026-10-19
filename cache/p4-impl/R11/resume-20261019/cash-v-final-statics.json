@@ -1,0 +1,63 @@
+{
+  "utc": "2026-10-19T20:55:58.440860+00:00",
+  "before": {
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "tests/unit/risk/test_cash_verifier_cost.py": "d611754bc11a26015436a6ef35c4ee2cc90f9cc5154997a7959530cde088e5e9"
+  },
+  "after": {
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "tests/unit/risk/test_cash_verifier_cost.py": "d611754bc11a26015436a6ef35c4ee2cc90f9cc5154997a7959530cde088e5e9"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/risk_verify.py",
+        "tests/unit/risk/test_cash_verifier_cost.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/risk_verify.py",
+        "tests/unit/risk/test_cash_verifier_cost.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src/trader_domain/risk_verify.py",
+        "tests/unit/risk/test_cash_verifier_cost.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "passed": true,
+  "prior_static_repairs": [
+    "SLF001 directprivateclassmethod changed to unchangedbody singleprivatefunction extraction+staticmethoddelegation",
+    "testregex2rawstringprefix before runtime"
+  ],
+  "scope": "newpublicindependentVonly; no riskformula/sourceauthority/phaseacceptancechange"
+}

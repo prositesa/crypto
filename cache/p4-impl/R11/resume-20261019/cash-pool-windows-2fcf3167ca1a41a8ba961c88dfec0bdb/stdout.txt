@@ -1,0 +1,285 @@
+...........................................................FFFF......... [ 98%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_binance_actual_price_sources_are_required_and_fresh[last-usdm] _____
+
+row = 'usdm', missing = 'last'
+
+    @pytest.mark.parametrize("row", ["usdm", "coinm"])
+    @pytest.mark.parametrize(
+        "missing",
+        [
+            "market",
+            "mark",
+            "last",
+            "last_asof",
+            "stale_mark",
+            "future_mark",
+            "stale_last",
+            "future_last",
+        ],
+    )
+    def test_binance_actual_price_sources_are_required_and_fresh(row: str, missing: str) -> None:
+        spec = _spec(row)
+        base, terms = book_inputs((spec,)), make_terms()
+        assert (
+            pool_cost_per_unit_usd(
+                base,
+                spec,
+                terms,
+                side=PositionDirection.LONG,
+                order_kind=OrderKind.LIMIT,
+                entry_price=Decimal(100),
+            )
+            > 0
+        )
+        market = base.markets[0]
+        markets: tuple[MarketFacts, ...]
+        if missing == "market":
+            markets = ()
+        else:
+            if missing == "mark":
+                market = market.model_copy(update={"mark": None})
+            elif missing == "last":
+                market = market.model_copy(update={"last_price": None})
+            elif missing == "last_asof":
+                market = market.model_copy(update={"last_price_as_of_utc_ns": None})
+            elif missing.endswith("mark"):
+                assert market.mark is not None
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_mark"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(
+                    update={"mark": market.mark.model_copy(update={"as_of_utc_ns": at})}
+                )
+            else:
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_last"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(update={"last_price_as_of_utc_ns": at})
+            markets = (market,)
+>       inputs = RiskInputs.model_validate({**base.model_dump(), "markets": markets})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs
+E       markets.0
+E         Value error, last_price and its moment come together [type=value_error, input_value=MarketFacts(symbol='BTCUS...ns=None, integrity=None), input_type=MarketFacts]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_cash_pool_cost.py:310: ValidationError
+____ test_binance_actual_price_sources_are_required_and_fresh[last-coinm] _____
+
+row = 'coinm', missing = 'last'
+
+    @pytest.mark.parametrize("row", ["usdm", "coinm"])
+    @pytest.mark.parametrize(
+        "missing",
+        [
+            "market",
+            "mark",
+            "last",
+            "last_asof",
+            "stale_mark",
+            "future_mark",
+            "stale_last",
+            "future_last",
+        ],
+    )
+    def test_binance_actual_price_sources_are_required_and_fresh(row: str, missing: str) -> None:
+        spec = _spec(row)
+        base, terms = book_inputs((spec,)), make_terms()
+        assert (
+            pool_cost_per_unit_usd(
+                base,
+                spec,
+                terms,
+                side=PositionDirection.LONG,
+                order_kind=OrderKind.LIMIT,
+                entry_price=Decimal(100),
+            )
+            > 0
+        )
+        market = base.markets[0]
+        markets: tuple[MarketFacts, ...]
+        if missing == "market":
+            markets = ()
+        else:
+            if missing == "mark":
+                market = market.model_copy(update={"mark": None})
+            elif missing == "last":
+                market = market.model_copy(update={"last_price": None})
+            elif missing == "last_asof":
+                market = market.model_copy(update={"last_price_as_of_utc_ns": None})
+            elif missing.endswith("mark"):
+                assert market.mark is not None
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_mark"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(
+                    update={"mark": market.mark.model_copy(update={"as_of_utc_ns": at})}
+                )
+            else:
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_last"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(update={"last_price_as_of_utc_ns": at})
+            markets = (market,)
+>       inputs = RiskInputs.model_validate({**base.model_dump(), "markets": markets})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs
+E       markets.0
+E         Value error, last_price and its moment come together [type=value_error, input_value=MarketFacts(symbol='BTCUS...ns=None, integrity=None), input_type=MarketFacts]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_cash_pool_cost.py:310: ValidationError
+__ test_binance_actual_price_sources_are_required_and_fresh[last_asof-usdm] ___
+
+row = 'usdm', missing = 'last_asof'
+
+    @pytest.mark.parametrize("row", ["usdm", "coinm"])
+    @pytest.mark.parametrize(
+        "missing",
+        [
+            "market",
+            "mark",
+            "last",
+            "last_asof",
+            "stale_mark",
+            "future_mark",
+            "stale_last",
+            "future_last",
+        ],
+    )
+    def test_binance_actual_price_sources_are_required_and_fresh(row: str, missing: str) -> None:
+        spec = _spec(row)
+        base, terms = book_inputs((spec,)), make_terms()
+        assert (
+            pool_cost_per_unit_usd(
+                base,
+                spec,
+                terms,
+                side=PositionDirection.LONG,
+                order_kind=OrderKind.LIMIT,
+                entry_price=Decimal(100),
+            )
+            > 0
+        )
+        market = base.markets[0]
+        markets: tuple[MarketFacts, ...]
+        if missing == "market":
+            markets = ()
+        else:
+            if missing == "mark":
+                market = market.model_copy(update={"mark": None})
+            elif missing == "last":
+                market = market.model_copy(update={"last_price": None})
+            elif missing == "last_asof":
+                market = market.model_copy(update={"last_price_as_of_utc_ns": None})
+            elif missing.endswith("mark"):
+                assert market.mark is not None
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_mark"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(
+                    update={"mark": market.mark.model_copy(update={"as_of_utc_ns": at})}
+                )
+            else:
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_last"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(update={"last_price_as_of_utc_ns": at})
+            markets = (market,)
+>       inputs = RiskInputs.model_validate({**base.model_dump(), "markets": markets})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs
+E       markets.0
+E         Value error, last_price and its moment come together [type=value_error, input_value=MarketFacts(symbol='BTCUS...ns=None, integrity=None), input_type=MarketFacts]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_cash_pool_cost.py:310: ValidationError
+__ test_binance_actual_price_sources_are_required_and_fresh[last_asof-coinm] __
+
+row = 'coinm', missing = 'last_asof'
+
+    @pytest.mark.parametrize("row", ["usdm", "coinm"])
+    @pytest.mark.parametrize(
+        "missing",
+        [
+            "market",
+            "mark",
+            "last",
+            "last_asof",
+            "stale_mark",
+            "future_mark",
+            "stale_last",
+            "future_last",
+        ],
+    )
+    def test_binance_actual_price_sources_are_required_and_fresh(row: str, missing: str) -> None:
+        spec = _spec(row)
+        base, terms = book_inputs((spec,)), make_terms()
+        assert (
+            pool_cost_per_unit_usd(
+                base,
+                spec,
+                terms,
+                side=PositionDirection.LONG,
+                order_kind=OrderKind.LIMIT,
+                entry_price=Decimal(100),
+            )
+            > 0
+        )
+        market = base.markets[0]
+        markets: tuple[MarketFacts, ...]
+        if missing == "market":
+            markets = ()
+        else:
+            if missing == "mark":
+                market = market.model_copy(update={"mark": None})
+            elif missing == "last":
+                market = market.model_copy(update={"last_price": None})
+            elif missing == "last_asof":
+                market = market.model_copy(update={"last_price_as_of_utc_ns": None})
+            elif missing.endswith("mark"):
+                assert market.mark is not None
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_mark"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(
+                    update={"mark": market.mark.model_copy(update={"as_of_utc_ns": at})}
+                )
+            else:
+                at = (
+                    NOW_UTC_NS + 1
+                    if missing == "future_last"
+                    else NOW_UTC_NS - terms.max_price_age_ns - 1
+                )
+                market = market.model_copy(update={"last_price_as_of_utc_ns": at})
+            markets = (market,)
+>       inputs = RiskInputs.model_validate({**base.model_dump(), "markets": markets})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RiskInputs
+E       markets.0
+E         Value error, last_price and its moment come together [type=value_error, input_value=MarketFacts(symbol='BTCUS...ns=None, integrity=None), input_type=MarketFacts]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests\unit\risk\test_cash_pool_cost.py:310: ValidationError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-usdm]
+FAILED tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last-coinm]
+FAILED tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last_asof-usdm]
+FAILED tests/unit/risk/test_cash_pool_cost.py::test_binance_actual_price_sources_are_required_and_fresh[last_asof-coinm]
+4 failed, 69 passed in 0.64s

@@ -556,6 +556,7 @@ class Supervisor:
             self.receipt["status"] = "EXECUTING_LOCAL_AB"
             self.persist()
             self.local_socket()
+            self.receipt["identity_preflight_plan"] = self.container_argv("identity") + ["-c", RUNTIME_IDENTITY_PROGRAM]
             self.receipt["plan"] = [{"arm": arm, "argv": self.argv(arm)} for arm in ("baseline", "observed")]
             image = self.command(["docker", "image", "inspect", IMAGE, "--format",
                 '{"id":{{json .Id}},"os":{{json .Os}},"architecture":{{json .Architecture}}}'],

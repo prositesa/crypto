@@ -1,0 +1,17 @@
+{
+  "schema": "paced-supervisor-pure-controls-v1",
+  "started_utc": "2026-10-19T17:05:15.404132+00:00",
+  "finished_utc": "2026-10-19T17:05:15.406502+00:00",
+  "host_python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "supervisor_sha256_before": "e2bc58631aefa020650beac70d13ae19bbb475278a60afc9f0c6f84b7e3156c9",
+  "supervisor_sha256_after": "e2bc58631aefa020650beac70d13ae19bbb475278a60afc9f0c6f84b7e3156c9",
+  "control_sha256": "c3537aa27b4064d587bf35c1d1a398b322695f33a6142d392628b0cb85610427",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "process_calls": 0,
+  "output": "test_identity_argv_keeps_same_pinned_isolation_and_no_pipeline_command (__main__.ProtocolControls.test_identity_argv_keeps_same_pinned_isolation_and_no_pipeline_command) ... ok\ntest_literal_local_endpoints_are_preserved_without_normalization (__main__.ProtocolControls.test_literal_local_endpoints_are_preserved_without_normalization) ... ok\ntest_remote_and_ambiguous_endpoints_are_refused (__main__.ProtocolControls.test_remote_and_ambiguous_endpoints_are_refused) ... ok\ntest_runtime_identity_protocol_has_positive_and_wrong_identity_controls (__main__.ProtocolControls.test_runtime_identity_protocol_has_positive_and_wrong_identity_controls) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n",
+  "scope": "Pure source protocol controls only; synthetic identity JSON is not an actual runtime identity. No daemon/container/benchmark/router executed.",
+  "passed": true
+}

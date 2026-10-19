@@ -813,6 +813,7 @@ print(json.dumps(dict(seed=os.environ['PYTHONHASHSEED'],module=risk_evaluate.__f
             env={**os.environ, "PYTHONHASHSEED": seed},
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=False,
             timeout=60,
         )

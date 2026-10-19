@@ -26,6 +26,7 @@ commit. History stays in git; this file says only what is true now.
   على Windows و319 على Linux نجحت. ربط صحة المصادر والساعة عند النشر ما زال غير مكتمل.
   أُضيف ربط المدخلات الأصلية بنتيجة التحليل؛57 اختبارًا على Windows و60 على Linux نجحت.
   أُضيف فحص الساعة المجهّز مسبقًا والقراءة المباشرة؛94 اختبارًا على Windows و98 على Linux نجحت.
+  أُضيف حفظ حزمة تقييم الجودة كاملة بمصادرها الأصلية؛271 اختبارًا على Windows و274 على Linux نجحت.
   ربط التنفيذ والتخزين الدائم وبقية R11 والمشروع ما زال غير مكتمل.
 
 - 2026-10-19، Codex في السحابة: استعادة ملفات المشروع والخطط على `main` بالمزامنة
@@ -46,6 +47,74 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-19; Codex laptop sequential continuation; earlier context preserved below)
+
+- LATEST 2026-10-19T23:16:27.350535+00:00, SAME win-naji/main/Codex session01a15413.
+  SAME R11 ACTIVE. Claim4ac102e6 committed+normalSYNC BEFORE code; adopted
+  finite legacy quality API21388cc3/bd2b6d1a, rootb67512d3/all14pins exact.
+  Root compatibility supplement70bcfe47 preserves baseAPI and OLD7tests:
+  STOREonlycapture (MarketViewImpl remains exact5reads), original stored IS
+  PassResult symbol/global identities, native original ContractRecord20fields
+  BEFORE strict model_validate/no serialization/default repair. No new UTC
+  convention or clock call. Codequality1626e31e/publishereb5575f1/stateadb14e67
+  +NEWtest9de54b91 implemented. Root462cbc95 independently proves31publisher+
+  40state old qualified function BYTE+AST exact and WHOLEMarketViewImpl AST
+  unchanged; only2publisher/9state original functions change.
+
+  Actual producer now retains complete original work universe INCLUDING
+  EXCLUDED/LISTING_UNKNOWN, snapshot/record/admission/requirements/SHOWN
+  inputs/provisional/final/global and distinct original M0/laterhostU/estimate.
+  Exact legacy splitfloor/timecallorder preserved. judgment_utc_ns ALWAYSNone;
+  InputVerdict.since and nullable receipts remain original/older, only verdict
+  as_of=M0. Full pure aggregate/time/global-clock binding, strict complete
+  originals before reconstruction, separate private/legacy/outward graphs.
+  One immutable publication pointer/private control predecessor beforeM0;
+  all copies+both shells before final identity check/one swap. Reentrant
+  disconnect/invalidation/listing ABA/direct/nestedpass cannot resurrect
+  provenance: compatible legacy result publishes with provenanceNone. Any
+  valid disconnect incl empty/unrelated clears; actual listing changes clear;
+  equalrecordrefresh/ordinaryticks never renew original judgment time. Direct
+  legacypartial/unknownpublish remains legal and never creates full provenance.
+
+  FIRST/ONLY Windows271PASS2.79s=76new+195old across8unitmodules; command0,
+  noerror/fail/skip/deselection. FIRST/ONLY Linux274PASS35.28s=same271+3exact
+  architecture. Windows0e8de92a receipt7357fa24/XML751348b1/identityed15c700;
+  Linux038ee620 receipt1d9a4f70/importsd2b1f7a8/XML7bff5d1f. Actual3.14.6/
+  3.14.8/gate500/-B/freshprivatepaths,11Win/12Linux actualorigins/externalpins.
+  ALL917 canonical BEFORE/AFTER/CURRENT EXACT at root23:14:48.984794UTC and
+  independent23:15:15.075134UTC BEFORE THIS HANDOFF edit. Root5463fb8e reads
+  exact XML/collection sets and raw owned717e423e92d3 exited0/noOOM/inspect+
+  exactIDrm0, b04/UID1000/networknone/ROrepo/privatecache. No repeatclock/
+  StageA/cash/memory tests. Source/test3statics eachPASS; source strictmypy
+  explicitly no-incremental, test strictmypy normalcache (no false flag claim).
+  Initialsource3Ruff+2mypy/formatRED and initialtest16style+4typing/formatRED,
+  intermediate1regexstyleRED, genuine drafts preserved. No runtimeRED/rerun.
+
+  Pre-runtime source-read corrections: first misplaced disconnect-clear moved
+  off ordinary tick; native originaltypes before model repair; five-read facade
+  and stored-result identity preserved; Pydantic Listing fixtures replace no
+  dataclass; actual stale SETTLING is LISTING_UNKNOWN; actual model_validate
+  reentrant hooks and genuine Decimal encoding/oldsince tests. No economic,
+  quality, clock, money limit or historical replay change. Peer currentfile
+  27f824388fc92624 retained for final read; raw review can update separately.
+
+  Allcurrent3source+NEWtest FROZEN. This is actual structural quality provenance,
+  not frozenrawfacts/history/proof rollback/thread safety/currentness/source
+  authentication/ENTRY. Before-store exception installs no candidate; real
+  reentrant control remains applied. Legacy after-store memo failure can follow
+  successful publication, no all-pass transaction claim.
+
+  NEXT SAME R11 read/cache actual SAMErepository root/mutex/public captures,
+  concrete privately owned clock probe/install/invalidation and ALL actual
+  writer hooks. estimate() is pure; async measure_once records before return,
+  so a later notification is insufficient. External adapter/ctl estimator
+  aliases must not grant owner authority. Actual common private virtual ledger,
+  corrected original qualityUTC producer, full69categories INCLUDING18P actual
+  operations/compiler, initialUPPER BarClock+StageA, engine/recheck/lifecycle/
+  durability/fullR11gate+mutations still unfinished. Stateproducer map6b09c0be/
+  07365616 supersedes prior8820/ebd after exact loopmon reference correction;
+  oldpair preserved. Countmetadata UNFIXED/versioned debt. Clockplaneab63569
+  publication64/64EXACT retained. Latest normal4ac sync routerreachable5drift;
+  no fresh router health/deploy. UseruntilactualcapACTIVE; no pause/newlane.
 
 - CLAIM 2026-10-19T22:55:57.837178+00:00, SAME win-naji/main/Codex session01a15413.
   SAME R11 ACTIVE. Clockplan checkpoint eab63569 selective64/64 EXACT at main
@@ -2059,7 +2128,7 @@ also answers U-KR-4 and half of U-KR-1).
 | three-way sync, handoff docs, merge check | cloud `cloud-funny-noether` | DONE (laptop enrolled as `win-naji`) |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |
-| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R11: first atomic memory5e4913/test93039 +factoryf5e121/testd08e97 +spread0b5e28/test53fdfd implemented/tested; Linux74PASS18.53s/904unchanged/8pins, Windows73uniquePASS+1startupINFRA; peerCLOSED no bounded blocker. Purecash e328/79da +Eb449/7f98 +Vb0fd/d611 implemented: ONE Linux130PASS23.13s/909unchanged/12pins, Windowslatest126unique; source/test reviewsCLOSED. Cashmemory500/4fab/newa4d5 implemented ONE Linux81PASS80.23s/910unchanged/12pins; Windows77actualPASS+posttestwrapperINFRA/exact1asyncdebt Linuxcovered. Clockbracketd08f/newtest4f3c implemented, FIRST183WindowsPASS0.70s/ONLY319LinuxPASS33.48s,911unchanged/6pins,57oldfunctionbytes+fullASTunchanged, root6070/peerrawreadCLOSED. StageA74292709/testfc75d2c9 implemented, FIRST57WindowsPASS12.91s/ONLY60LinuxPASS32.99s,913unchanged/12pins, rootde97b404 exactrawproof. StageA/9cash/oldclockdefs FROZEN; Clockplan40f7/684c/newtest6c92 implemented FIRST94WindowsPASS0.20s/ONLY98LinuxPASS23.35s,915unchanged/5pins,65oldfunctionbytes+fullASTexact/rootb38actualproof. CLAIMnext actualqualitypublication: routerONLY NEWquality_publication.py+publisher.py+state.py; recorderONLY NEWtest_quality_publication.py AFTERclaimsync+finiteAPIadoption. Oldtests/clockplan/StageA/cash FROZEN. LegacycorrectedUTC UNAVAILABLE; no ENTRYauthority. Actualowner/complete69INCLUDING18P stillunfinished. Sourceownerdesignv4 adoptedonly/notimplemented. All9cashpaths frozen; countmetadata UNFIXED/versionedcompatdebtcb17; memorycopyb477/f352focused16Linux11WindowsPASS; clock155Linux149Windows retained; independent integration review(venues_review); SAME root claim/user continuous resume. pureContextV2 fb496bfb/testb18d94cb added, v1AST20/literalunchanged, Windows103uniquePASS after4justifiedrepairs/originalREDkept, Linux181focusedPASS23.43s/900unchanged; nofullR11acceptance. Optionalrecordcites2eb44a64/16f377f4/testc9280248 Windows152/Linux217focusedPASS retained. First pureH-1 kernel5b07b332/tests811adddc+readonlyportsfd4fa644, Windows53/Linux53focusedPASS/statics3PASS retained. First reserve-only atomic memory+fullspec factory wired; actualengine/collector/admission integration/recheck/coverage/source-tokens/cashholds/durability and fullH1/R11gate NOTdone. R10 ACCEPTED665bbc6e gate3GREEN21955/leg knownledgeronly;56acceptedmutations(55behavioral/audit+1normalform),2eq0credit;53inherited+3freshdirect. R8/R9 unchanged.179audit113PARTIAL/57planned/9missing/0wholeaccepted originalsnapshot; advice source audits/factcheck done, no newvenue/libs/constants/LIVEpermission. Samecheckout/claim/Claude memory; chunkB/projectunfinished. |
+| P4 chunk B (R8-R14, H1-H4, then the Phase 4 verifier; COIN-M collateral allowance in R8/R9) | Codex desktop `win-naji`, successor session `01a15413-2b0a-7552-9ff4-1858db01f3cc` to `01a152f4-fc87-7002-8889-bb65035d810f`; SAME claim resumed at home 2026-10-19 | ACTIVE R11: first atomic memory5e4913/test93039 +factoryf5e121/testd08e97 +spread0b5e28/test53fdfd implemented/tested; Linux74PASS18.53s/904unchanged/8pins, Windows73uniquePASS+1startupINFRA; peerCLOSED no bounded blocker. Purecash e328/79da +Eb449/7f98 +Vb0fd/d611 implemented: ONE Linux130PASS23.13s/909unchanged/12pins, Windowslatest126unique; source/test reviewsCLOSED. Cashmemory500/4fab/newa4d5 implemented ONE Linux81PASS80.23s/910unchanged/12pins; Windows77actualPASS+posttestwrapperINFRA/exact1asyncdebt Linuxcovered. Clockbracketd08f/newtest4f3c implemented, FIRST183WindowsPASS0.70s/ONLY319LinuxPASS33.48s,911unchanged/6pins,57oldfunctionbytes+fullASTunchanged, root6070/peerrawreadCLOSED. StageA74292709/testfc75d2c9 implemented, FIRST57WindowsPASS12.91s/ONLY60LinuxPASS32.99s,913unchanged/12pins, rootde97b404 exactrawproof. StageA/9cash/oldclockdefs FROZEN; Clockplan40f7/684c/newtest6c92 implemented FIRST94WindowsPASS0.20s/ONLY98LinuxPASS23.35s,915unchanged/5pins,65oldfunctionbytes+fullASTexact/rootb38actualproof. Qualitybatch1626/eb557/adb14+newtest9de54 implemented FIRST271WindowsPASS2.79s/ONLY274LinuxPASS35.28s,917unchanged/12pins/root5463 actualproof,31+40oldfuncs exact+wholeMarketViewASTunchanged. Allsource/testsFROZEN; NEXT actualSAMErootowner/capturedsources/clockprobeinstall/complete69INCLUDING18P; legacycorrectedUTC UNAVAILABLE/no ENTRYauthority. Sourceownerdesignv4 adoptedonly/notimplemented. All9cashpaths frozen; countmetadata UNFIXED/versionedcompatdebtcb17; memorycopyb477/f352focused16Linux11WindowsPASS; clock155Linux149Windows retained; independent integration review(venues_review); SAME root claim/user continuous resume. pureContextV2 fb496bfb/testb18d94cb added, v1AST20/literalunchanged, Windows103uniquePASS after4justifiedrepairs/originalREDkept, Linux181focusedPASS23.43s/900unchanged; nofullR11acceptance. Optionalrecordcites2eb44a64/16f377f4/testc9280248 Windows152/Linux217focusedPASS retained. First pureH-1 kernel5b07b332/tests811adddc+readonlyportsfd4fa644, Windows53/Linux53focusedPASS/statics3PASS retained. First reserve-only atomic memory+fullspec factory wired; actualengine/collector/admission integration/recheck/coverage/source-tokens/cashholds/durability and fullH1/R11gate NOTdone. R10 ACCEPTED665bbc6e gate3GREEN21955/leg knownledgeronly;56acceptedmutations(55behavioral/audit+1normalform),2eq0credit;53inherited+3freshdirect. R8/R9 unchanged.179audit113PARTIAL/57planned/9missing/0wholeaccepted originalsnapshot; advice source audits/factcheck done, no newvenue/libs/constants/LIVEpermission. Samecheckout/claim/Claude memory; chunkB/projectunfinished. |
 | MV continuation (MV2...MV16) | Same canonical CRYPTO after consolidation | PAUSED: partial MV2 preserved in existing WIP and `.cache/reconciliation/pending/lane-newfiles.patch`; six paths also changed on main. Resume in the SAME checkout after consolidation; no new worktree. Review/merge before calling complete. |
 | RC-KR2 review, router deploy of RC-KR2..4 | laptop `win-naji`, Codex session `01a15413-2b0a-7552-9ff4-1858db01f3cc`, same router-first claim | Counter-only source11fcb86e DEPLOYED14:42UTC, six processes recording. All12 installed hashes match; dry-run empty; normal restart metadata and auto_deploy=true restored. Actual1607s same-PID health interval and TWO600s nonzero reports per worker PASS. LIVE still RED:4BN22.609–24.292ms on newPID fullledger; priorRED and first native split-toolFAIL retained, no24h/60dayclock. ARM callback model plausible mechanism only; BN callback/flush/per-symbol observer SHADOW under review, not deployed. Canonical frozen; privateKraken NOT_CONNECTED. Evidence `.cache/kr-design/harden-scripts/router-resume-20261019/`. |
 | Kraken hardening round 2 | laptop `win-naji` | DONE 2026-10-17 (completed after the cloud's reviser was cut off before 6.4 and the log): all 53 findings applied (25 by the cut-off reviser, 28 now), log "DESIGN HARDENING LOG (round 2, 2026-10-17)" at the end of `.cache/kr-design/PLAN.md`; si 6.D G7 L_max edit applied; new questions Q-KR18, Q-KR19; Q-KR12: Kraken stays NOT_CONNECTED until the key is bound to 84.8.101.215 alone. RC-KR1 has a new change list (1-10): the `kraken_key_check.py` on the router is OUTDATED, do not send the user its key-check steps until it is rebuilt |

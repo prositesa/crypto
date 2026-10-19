@@ -1,6 +1,6 @@
 # Independent replay harness audit — 2026-10-19
 
-Publication update: the gzip candidate below is historical because the existing sync suffix filter excludes .gz. Root requested a plain JSON bundle within the existing 25 MiB limit. Plain-format candidate review is cleared in the superseding section below; actual sync-state byte verification is pending; the historical hashes below are not the current deployment receipt.
+Publication update: the gzip candidate below is historical because the existing sync suffix filter excludes .gz. Root requested a plain JSON bundle within the existing 25 MiB limit. Plain-format candidate review is cleared in the superseding section below; actual sync-state byte verification is cleared in the final receipt; the historical hashes below are not the current deployment receipt.
 
 Decision: CLEARED for the scoped offline router capacity measurement. No outstanding code-review blocker or failed focused check remains in the frozen candidate below. This clearance is not RC-KR4 acceptance. No original recorder/venues source was changed or existing broad suite rerun by this audit.
 
@@ -57,4 +57,17 @@ Local plain-format delta is CLEARED. The synchronizer suffix/secret filters rema
 
 Independent disk verification in plain-format-audit.json shows the 11,712,436 plain bytes equal EXACTLY the decompression of the reviewed prior gzip. Every original payload, receive timestamp, sequence, coverage check and scope limit is therefore unchanged. A direct diff against the staged historical script shows only the gzip import removal, pinned bundle SHA update, direct json.loads(data) and .json default filename. No pacing, CPU/lag threshold or production path changed. Helper's new seven focused Linux checks PASS in 3.316 s; no existing broad suite rerun was requested or performed.
 
-Root must align the wrapper checked filename and frame manifest destination/after-check with plain JSON, then sync before deployment. Actual published raw sync-state byte verification is pending the root's sync completion; this is publication verification debt, not a reason to relax the suffix filter.
+Root aligned the wrapper checked filename and frame manifest destination/after-check with plain JSON and synced. The final receipt below closes actual published raw sync-state byte verification without relaxing the suffix filter.
+
+### Published source byte proof — CLEARED
+
+Independent git object reads pinned refs/remotes/origin/sync-state to immutable commit 39eee73efa905839d6a7408f3b111623f005dfe4. All four objects below exactly equal their canonical local files; expected hashes and frame size match. No fetch/sync was run by this audit.
+
+| Object in that sync-state commit | Bytes | SHA256 |
+|---|---:|---|
+| cache/recorder/xv_replay_frames.json | 11712436 | 00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f |
+| cache/recorder/xv_replay.py | 18704 | 508c58794418961e39394e914835e3a056d2166cb012db4258b79065a0c366a2 |
+| router/docker_replay_unittest.py | 2104 | 9c2b9a1d685dcd91b40d59169a4544d3024de98cd800d47b4cf3b7f9969c0b70 |
+| claude-memory/MEMORY.md | 10269 | ec23689a4e9879205c8f97dd0fc9866bb599288df8be10e3adb02a459ac1ae77 |
+
+Evidence: sync-state-publication-audit.json (pass=true). Plain-staging-audit.json additionally verifies staged script/frame equal reviewed candidates and the updated wrapper checks the plain pair, with no obsolete .gz filename. Root can deploy the cleared pair through the ordinary synchronizer, then retain the native arm64 measurement results. Publication verification debt is closed; runtime and first-day RC-KR4 acceptance remain separate open checks.

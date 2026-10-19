@@ -23,6 +23,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-19; Codex cloud continuation, earlier laptop context preserved below)
 
+- Current SAME consolidation claim: new Copilot report shows both replacement worktrees
+  clean, no commits outside canonical main. Prewarm has no ignored files; umbrella lists
+  43,623 .cache paths, plus Windows Filename too long warnings (listing INCOMPLETE).
+  Do not delete based on this report alone. Fixing consolidation's os.walk error handling
+  and Windows extended paths, and adding current registered Copilot worktrees/detached
+  copies to verified retirement. Also fixing sync_context selection: linked worktree hooks
+  currently restore shared .cache/memory into the secondary checkout; route them to the
+  original common Git checkout instead. Retain WIP collection of all worktrees and private
+  full recovery. Application-side Copilot worktree creation is separate and not disabled
+  by this fix. No R9/MV2 feature work resumed. Focused regression verification follows.
+
+
 - Copilot follow-up: uploaded CRYPTO-Copilot-check.txt contains ONLY path-not-found Git
   errors for the old prositesa-crispy-system path; it is NOT a clean-content audit.
   Latest win-naji machine receipt confirms canonical main c45f75e1 clean (latest notes

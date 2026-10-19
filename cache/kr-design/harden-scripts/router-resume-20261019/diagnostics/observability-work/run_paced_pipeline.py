@@ -16,6 +16,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import secrets
 import subprocess
 import sys
@@ -54,6 +55,30 @@ CANONICAL = (
     ".cache/recorder/xv_split_replay.py", ".cache/sync-router/manifest.json",
 )
 OWNER_LABEL = "crypto.xv.obspaced.owner"
+IDENTITY_FILES = ("__init__.py", "version.py", "asyncio/client.py")
+RUNTIME_IDENTITY_PROGRAM = r'''import hashlib,json,os,platform,sys
+from pathlib import Path
+sys.path.insert(0,"/vendor")
+import websockets
+import websockets.asyncio.client
+root=Path("/vendor/websockets")
+files={}
+for relative in ("__init__.py","version.py","asyncio/client.py"):
+    path=root/relative
+    with path.open("rb") as handle:
+        raw=handle.read(1024*1024+1)
+    if len(raw)>1024*1024:
+        raise ValueError("bounded identity source exceeds1MiB")
+    files[relative]={"path":str(path.resolve()),"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw)}
+print(json.dumps({"schema":"paced-runtime-identity-v1","version":sys.version,
+    "version_info":list(sys.version_info),"executable":sys.executable,
+    "implementation":{"name":sys.implementation.name,"version":list(sys.implementation.version),"cache_tag":sys.implementation.cache_tag},
+    "python_implementation":platform.python_implementation(),"os_name":os.name,
+    "sys_platform":sys.platform,"system":platform.system(),"machine":platform.machine(),
+    "websockets":{"version":websockets.__version__,"file":str(Path(websockets.__file__).resolve()),
+        "client_file":str(Path(websockets.asyncio.client.__file__).resolve()),"source_files":files},
+    "scope":"identity only; no pipeline, socket or benchmark executed"},sort_keys=True))
+'''
 
 
 def utc():
@@ -139,6 +164,74 @@ def validate_snapshot(value):
         raise ValueError("; ".join(problems))
 
 
+def validate_local_endpoint(endpoint):
+    """Return only a literal narrow LOCAL socket syntax; never normalize aliases.
+
+    Named pipes require the literal local server '.', one safe pipe name, and
+    forward slashes. Unix sockets require one absolute path with empty authority.
+    Escaping, backslashes, userinfo, dot segments, query and fragment are refused.
+    This validates endpoint syntax, not the trust or physical location of a daemon.
+    """
+    if not isinstance(endpoint, str) or len(endpoint) > 4096:
+        raise ValueError("Docker endpoint is not a bounded local socket string")
+    if re.fullmatch(r"npipe:////\./pipe/[A-Za-z0-9][A-Za-z0-9_.-]*", endpoint, re.ASCII):
+        return endpoint
+    if re.fullmatch(r"unix://(?:/[A-Za-z0-9_.-]+)+", endpoint, re.ASCII):
+        if all(part not in {".", ".."} for part in endpoint[len("unix:///"):].split("/")):
+            return endpoint
+    raise ValueError("Docker endpoint is outside the reviewed literal local socket syntax")
+
+
+def runtime_identity_errors(value, image, vendor):
+    """Pure protocol checks; actual values come from the bounded preflight process."""
+    if not isinstance(value, dict):
+        return ["identity is not an object"]
+    problems = []
+    expected_version = [3, 14, 8, "final", 0]
+    implementation = value.get("implementation")
+    if not isinstance(implementation, dict):
+        implementation = {}
+    if (value.get("schema") != "paced-runtime-identity-v1"
+            or value.get("version_info") != expected_version
+            or not isinstance(value.get("version"), str)
+            or not value["version"].startswith("3.14.8 ")
+            or value.get("python_implementation") != "CPython"
+            or implementation.get("name") != "cpython"
+            or implementation.get("version") != expected_version
+            or implementation.get("cache_tag") != "cpython-314"):
+        problems.append("runtime is not the reviewed final CPython3.14.8 identity")
+    executable = value.get("executable")
+    if not isinstance(executable, str) or not executable.startswith("/"):
+        problems.append("runtime executable is not an explicit absolute Linux path")
+    machines = {"amd64": "x86_64", "arm64": "aarch64"}
+    if (not isinstance(image, dict) or image.get("os") != "linux"
+            or image.get("architecture") not in machines
+            or value.get("os_name") != "posix" or value.get("sys_platform") != "linux"
+            or value.get("system") != "Linux"
+            or value.get("machine") != machines.get(image.get("architecture"))):
+        problems.append("runtime Linux/machine differs from the inspected supported image platform")
+    package = value.get("websockets")
+    if not isinstance(package, dict):
+        package = {}
+    if (package.get("version") != "17.2" or package.get("file") != "/vendor/websockets/__init__.py"
+            or package.get("client_file") != "/vendor/websockets/asyncio/client.py"):
+        problems.append("actual websockets17.2 module origins differ from the reviewed vendor mount")
+    files = package.get("source_files")
+    if not isinstance(files, dict) or set(files) != set(IDENTITY_FILES):
+        problems.append("identity source-file inventory is incomplete")
+        files = {} if not isinstance(files, dict) else files
+    for relative in IDENTITY_FILES:
+        fact = files.get(relative)
+        expected = vendor.get(relative) if isinstance(vendor, dict) else None
+        if (not isinstance(fact, dict) or not isinstance(expected, dict)
+                or fact.get("path") != "/vendor/websockets/" + relative
+                or fact.get("sha256") != expected.get("sha256")
+                or fact.get("bytes") != expected.get("bytes")
+                or not expected.get("literal_variant_matches")):
+            problems.append("runtime identity vendor source differs: " + relative)
+    return problems
+
+
 class Capture:
     def __init__(self, stream, overflow):
         self.stream, self.overflow = stream, overflow
@@ -192,7 +285,8 @@ class Capture:
 class Supervisor:
     def __init__(self, execute):
         self.nonce = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + secrets.token_hex(6)
-        self.names = {arm: "crypto-xv-obspaced-" + self.nonce.lower() + "-" + arm for arm in ("baseline", "observed")}
+        self.names = {arm: "crypto-xv-obspaced-" + self.nonce.lower() + "-" + arm
+                      for arm in ("identity", "baseline", "observed")}
         self.docker_prefix = ["docker"]
         self.output = HERE / ("paced-pipeline-" + self.nonce + ".json")
         # Exclusive reservation prevents replacing another receipt; future updates use only this path.
@@ -208,7 +302,7 @@ class Supervisor:
                         "performance_limits": {"rate_raw_s": 3000, "duration_s": 120, "frames": 360000,
                             "elapsed_max_s": 120.05, "cpu_cores_max": .7, "loop_p99_ms_max": 20},
                         "scope": "LOCAL sequential AB only; two measurements are not a statistical guarantee. No native/router, real transport/TLS, NVMe/history/live proof or deployment authorization.",
-                        "cpu_scope": "Harness outer runtime CPU includes force-sync/join/readback/temp cleanup. Input/package/context preparation and result receipt serialization are excluded.",
+                        "cpu_scope": "Harness outer runtime CPU includes force-sync/join/readback/temp cleanup. Identity-only preflight, input/package/context preparation and result receipt serialization are excluded.",
                         "output_policy": "Normal stdout/stderr retained in full. Overflow is an explicit failure, bounded capture/truncation is labelled, and the owned container is stopped; no success from truncated output."}
         self.persist()
 
@@ -312,8 +406,7 @@ class Supervisor:
             if not self.command_complete(inspected) or inspected["exit_code"] != 0:
                 raise RuntimeError("cannot read selected Docker endpoint")
             endpoint = json.loads(inspected["stdout"]["text"])
-        if not isinstance(endpoint, str) or not endpoint.startswith(("npipe://", "unix://")):
-            raise RuntimeError("only a local Docker named pipe/unix socket is permitted; remote endpoint refused")
+        endpoint = validate_local_endpoint(endpoint)
         self.docker_prefix = ["docker", "--host", endpoint]
         self.receipt["docker_local_socket"] = endpoint
 
@@ -353,9 +446,7 @@ class Supervisor:
                                       and not final["stdout"]["text"].strip())
         return result
 
-    def argv(self, arm):
-        relative = HERE.relative_to(ROOT).as_posix()
-        source = "baseline-xv_tops.py" if arm == "baseline" else "xv_tops.py"
+    def container_argv(self, arm):
         return self.docker_prefix + ["run", "--rm", "--name", self.names[arm],
             "--label", OWNER_LABEL + "=" + self.nonce, "--label", "crypto.xv.obspaced.arm=" + arm,
             "--pull=never", "--network=none", "--read-only",
@@ -363,11 +454,47 @@ class Supervisor:
             "--mount", f"type=bind,src={DIAGNOSTICS},dst=/repo/{DIAGNOSTICS.relative_to(ROOT).as_posix()},readonly",
             "--mount", f"type=bind,src={PACKAGE},dst=/vendor/websockets,readonly",
             "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "--workdir", "/repo",
-            "--env", "PYTHONDONTWRITEBYTECODE=1", IMAGE, "python", "-I", "-B",
+            "--env", "PYTHONDONTWRITEBYTECODE=1", IMAGE, "python", "-I", "-B"]
+
+    def argv(self, arm):
+        relative = HERE.relative_to(ROOT).as_posix()
+        source = "baseline-xv_tops.py" if arm == "baseline" else "xv_tops.py"
+        return self.container_argv(arm) + [
             "/repo/" + relative + "/xv_observed_replay.py", "--arm", arm,
             "--source", "/repo/" + relative + "/" + source,
             "--frames", "/repo/.cache/recorder/xv_replay_frames.json", "--seconds", "120",
             "--guard-root", "/repo/.cache/recorder"]
+
+    def identity_preflight(self, vendor):
+        arm = "identity"
+        collision = self.command(["docker", "container", "ls", "-a", "--filter", "name=" + self.names[arm],
+                                  "--format", "{{.ID}}"], COMMAND_TIMEOUT_S, "preflight-name-identity")
+        if (not self.command_complete(collision) or collision["exit_code"] != 0
+                or collision["stdout"]["text"].strip()):
+            raise RuntimeError("cannot reserve a unique absent identity container name")
+        row = {"argv": self.container_argv(arm) + ["-c", RUNTIME_IDENTITY_PROGRAM],
+               "cleanup": None, "protocol_errors": [], "scope": "identity only, outside measured CPU"}
+        self.receipt["runtime_identity"] = row
+        try:
+            action = self.command(row["argv"], COMMAND_TIMEOUT_S, "runtime-identity-only",
+                                  on_abort=lambda: self.cleanup(arm))
+            row["action_index"] = self.receipt["actions"].index(action)
+            if not self.command_complete(action) or action["exit_code"] != 0:
+                raise RuntimeError("runtime identity preflight failed, timed out or did not drain")
+            value = json.loads(action["stdout"]["text"])
+            row["result"] = value
+            row["protocol_errors"] = runtime_identity_errors(value, self.receipt["image_inspection"], vendor)
+            if row["protocol_errors"]:
+                raise ValueError("; ".join(row["protocol_errors"]))
+            row["validated"] = True
+        finally:
+            try:
+                row["cleanup"] = self.cleanup(arm)
+            except BaseException as exc:
+                row["cleanup"] = {"confirmed_absent": False, "unknown": type(exc).__name__ + ": " + str(exc)}
+            self.persist()
+        if not row["cleanup"]["confirmed_absent"]:
+            raise RuntimeError("identity preflight cleanup is unproven; no measurement permitted")
 
     def measurement(self, arm):
         # Empty presence query before creation; never delete a pre-existing collision.
@@ -421,6 +548,7 @@ class Supervisor:
             baseline = snapshot()
             self.receipt["before"] = baseline
             validate_snapshot(baseline)
+            self.receipt["identity_preflight_plan"] = self.container_argv("identity") + ["-c", RUNTIME_IDENTITY_PROGRAM]
             self.receipt["plan"] = [{"arm": arm, "argv": self.argv(arm)} for arm in ("baseline", "observed")]
             if not execute:
                 self.receipt["status"] = "PREPARED_NOT_EXECUTED"
@@ -429,11 +557,20 @@ class Supervisor:
             self.persist()
             self.local_socket()
             self.receipt["plan"] = [{"arm": arm, "argv": self.argv(arm)} for arm in ("baseline", "observed")]
-            image = self.command(["docker", "image", "inspect", IMAGE, "--format", "{{.Id}}"],
+            image = self.command(["docker", "image", "inspect", IMAGE, "--format",
+                '{"id":{{json .Id}},"os":{{json .Os}},"architecture":{{json .Architecture}}}'],
                                   COMMAND_TIMEOUT_S, "local-pinned-image-inspect")
             if not self.command_complete(image) or image["exit_code"] != 0:
                 raise RuntimeError("pinned local image unavailable; no pull/install attempted")
-            self.receipt["local_image_id"] = image["stdout"]["text"].strip()
+            image_fact = json.loads(image["stdout"]["text"])
+            if (not isinstance(image_fact, dict) or image_fact.get("os") != "linux"
+                    or image_fact.get("architecture") not in {"amd64", "arm64"}
+                    or not isinstance(image_fact.get("id"), str)
+                    or not re.fullmatch(r"sha256:[0-9a-f]{64}", image_fact["id"])):
+                raise ValueError("pinned image inspect identity/platform is unsupported or incomplete")
+            self.receipt["image_inspection"] = image_fact
+            self.receipt["local_image_id"] = image_fact["id"]
+            self.identity_preflight(baseline["vendor52"])
             for arm in ("baseline", "observed"):
                 current = snapshot()
                 validate_snapshot(current)

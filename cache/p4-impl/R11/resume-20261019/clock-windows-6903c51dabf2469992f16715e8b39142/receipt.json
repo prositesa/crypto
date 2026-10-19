@@ -1,0 +1,43 @@
+{
+  "utc": "2026-10-19T20:33:03.718746+00:00",
+  "helper_sha256": "c4d44a7cca86f830e6c9a25380e383be9271e720620d7feed8241adbab3ea5f2",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "pycache_prefix=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\clock-windows-6903c51dabf2469992f16715e8b39142\\fresh-cache",
+    "-c",
+    "\nimport hashlib, importlib, json, platform, sys\nfrom pathlib import Path\nassert platform.python_version()=='3.14.6' and sys.platform=='win32'\nroot=Path.cwd();folder=Path(sys.argv[1]);expected=json.loads(sys.argv[2]);nodes=json.loads(sys.argv[3])\nassert not Path(sys.pycache_prefix).exists() and sys.dont_write_bytecode\nsys.path[:0]=[str(root/'src'),str(root)]\nimport trader_domain.clock as clock\nassert Path(clock.__file__).resolve()==root/'src/trader_domain/clock.py'\nassert hashlib.sha256(Path(clock.__file__).read_bytes()).hexdigest()==expected['src/trader_domain/clock.py']\nproof={'python':sys.version,'executable':sys.executable,'pycache_prefix':sys.pycache_prefix,\n       'clock_origin':clock.__file__,'clock_sha256':expected['src/trader_domain/clock.py']}\nimport pytest\nclass Proof:\n    def pytest_deselected(self,items):\n        proof['deselected']=[item.nodeid for item in items]\n    def pytest_collection_finish(self,session):\n        proof['collected']=[item.nodeid for item in session.items]\n        proof['test_origins']={}\n        for item in session.items:\n            module=importlib.import_module(item.module.__name__)\n            path=Path(module.__file__).resolve();name=path.relative_to(root).as_posix()\n            digest=hashlib.sha256(path.read_bytes()).hexdigest()\n            assert digest==expected[name]\n            proof['test_origins'][name]={'path':str(path),'sha256':digest}\n        (folder/'imports-collection.json').write_text(json.dumps(proof,indent=2),encoding='utf-8')\nraise SystemExit(pytest.main(['-q','-p','no:cacheprovider','--basetemp='+str(folder/'tmp'),\n    '--junitxml='+str(folder/'tests.xml'),'-o','faulthandler_timeout=20','-k','not async',*nodes],plugins=[Proof()]))\n",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\clock-windows-6903c51dabf2469992f16715e8b39142",
+    "{\"src/trader_domain/clock.py\": \"46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82\", \"tests/unit/clock/test_offset_snapshot.py\": \"ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c\", \"tests/unit/clock/test_offset_estimator.py\": \"1dccd7e9caf3a7575b03e74659666f736f8ad32d92ba26b4350249c66cda0407\", \"tests/unit/clock/test_offset_alarm_default.py\": \"be6bb18d675623c2a982cd649cd3f5da82b68fff4ece00184545f27b50a6db5d\"}",
+    "[\"tests/unit/clock/test_offset_snapshot.py\", \"tests/unit/clock/test_offset_estimator.py\", \"tests/unit/clock/test_offset_alarm_default.py\"]"
+  ],
+  "before": {
+    "src/trader_domain/clock.py": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+    "tests/unit/clock/test_offset_snapshot.py": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c",
+    "tests/unit/clock/test_offset_estimator.py": "1dccd7e9caf3a7575b03e74659666f736f8ad32d92ba26b4350249c66cda0407",
+    "tests/unit/clock/test_offset_alarm_default.py": "be6bb18d675623c2a982cd649cd3f5da82b68fff4ece00184545f27b50a6db5d"
+  },
+  "scope": "Focused new snapshot and existing clock math; two existing async Windows cases excluded explicitly; no phase acceptance",
+  "exit": 0,
+  "after": {
+    "src/trader_domain/clock.py": "46565821284ea46e7c1120cb992e7a67c23de1698442c8115a1a8210fe818e82",
+    "tests/unit/clock/test_offset_snapshot.py": "ab4808e680556ee06693ab680290df5c01d992e33860b77fbc5211650d51733c",
+    "tests/unit/clock/test_offset_estimator.py": "1dccd7e9caf3a7575b03e74659666f736f8ad32d92ba26b4350249c66cda0407",
+    "tests/unit/clock/test_offset_alarm_default.py": "be6bb18d675623c2a982cd649cd3f5da82b68fff4ece00184545f27b50a6db5d"
+  },
+  "unchanged": true,
+  "counts": {
+    "tests": 149,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "collected_count_matches": true,
+  "deselected": [
+    "tests/unit/clock/test_offset_estimator.py::test_the_async_round_gives_the_same_answer_as_the_sync_round",
+    "tests/unit/clock/test_offset_estimator.py::test_the_async_round_counts_failures_like_the_sync_round"
+  ],
+  "passed": true
+}

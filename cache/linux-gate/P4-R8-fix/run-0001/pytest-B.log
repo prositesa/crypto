@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py tests/unit/test_laptop_consolidation.py tests/unit/scaffold/test_sync_state.py::test_linked_checkout_sync_restores_only_original_cache_and_memory
+.......................................................                  [100%]
+55 passed in 25.46s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-19T07:24:46.784412+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83640, "steps": {"snapshot": {"exit": 0, "seconds": 12.8, "tail": "{\"files\": 864, \"directories\": 112, \"skipped\": 0}", "files": 864, "directories": 112, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 26.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 55}, "deselected": 0, "failures": [], "skips": {}}}}}

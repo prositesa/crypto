@@ -1,0 +1,39 @@
+{
+ "label": "P4-R8-fix",
+ "head": "b826abd7543e321d2dc680ee3673774dbc12e9b7",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-19T07:24:46.784412+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83640,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.8,
+   "tail": "{\"files\": 864, \"directories\": 112, \"skipped\": 0}",
+   "files": 864,
+   "directories": 112,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 26.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 55
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

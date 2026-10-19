@@ -11,6 +11,25 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-19T22:55:57.841030+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
+Clockplan eab63569 publication64/64EXACT main eab/sync-stateed2ac323 incl SAME2notes,
+source/tests/genuinefirstdrafts/rootb38 FIRST94Win/98Linux/finalpeer05dc+9e73.
+Latestnormalsync routerREACHABLE5drift (prior5acSSHtimeoutresolved), nohealth/deploy.
+NEWqualitypublication CLAIM in existingHF; sourceWAITclaimcommit+sync+finiteAPIadoption.
+RouterONLY NEWquality_publication.py+publisher.py+state.py; recorderONLY
+NEWtest_quality_publication.py; venuespeer; rootHF/SAME memory/Git/sync/checks.
+Oldtests/clockplan/StageA/cashFROZEN; no repeated completedtests. Actuallegacy
+wholepass+global+originalcontractrecords/timeobservations, immediate invalidation
+of completecapture ondisconnect/invalidation/listingchanges. Preserve legacy
+M0 andlaterU/estimate asdistinctobservations; correctedjudgmentUTCUNAVAILABLE.
+No new U/M1 convention: RiskInputs requires EXCHANGE-CORRECTED UTC, rawUisnotit.
+Preserve actualoldclockcallorder/splitfloor/model/hysteresis/gates; directlegacy
+publish/syntheticfreshUNKNOWN cannotrenew actualproducer evidence. No ENTRY
+authority/wholeR11acceptance. ActualSAMErootowner/hooks/ownedclockinstall/common
+virtualledger/collector/69categoriesINCLUDING18P/initialUPPERBarClock+StageA/
+engine/recheck/lifecycle/durability/fullgate unfinished; countversiondebtunchanged.
+UseruntilactualcapACTIVE, samecheckout/claim/memory/no newlane.
+
 CURRENT 2026-10-19T22:48:38.821164+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
 Clockplan source40f7e345/684ceb15/test6c929d03 implemented AFTER5acclaim+sync and
 rootAPIadopt7453ed2c (6579/762 fullrootpeerread/all24pins). ALL65oldclockfunctions

@@ -1,0 +1,40 @@
+{
+  "status": "FINAL_HANDOVER_SOURCE_DELTA_READ_CLOSED_TEST_FIXTURE_ORDER_WATCH_PENDING",
+  "observed_utc": "2026-10-20T03:06:33.278873+00:00",
+  "source_pins": {
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/publisher.py": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/universe.py": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/supervisor.py": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf",
+    "src/trader/marketdata/book_sync.py": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+    "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/marketdata/candle_keeper.py": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+    "src/trader/admin/ctl/market_source.py": "c72a1bbb47f04e6679e01145dbfd2501c06f428f7538c3eb870ece3f18b1d61c",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+  },
+  "receipt_sha256": "96ac16c5cd6f0817f89104dfe59be774197a16da8e62c204f9d5150c8a115a30",
+  "prior_source_review_sha256": "5cacd2ed076f6f4adebf06c828565dcb45a9435f7f63a3574c9a5804332d0933",
+  "read_delta": [
+    "Actual synchronous _hand_over CONNECTION begin after await/readiness and before generations.commit/adopt/current replacement",
+    "Current new connection completion after handover_ready and before await-retire, preserving invocation predecessor; finally ends before cleanup await",
+    "Actual BookSynchroniser.commit_generation closes BOOK wildcard before active generation change and never emits a broad positive repair",
+    "Exact2 fixed registry rows; unchanged raw financial/clock/current producer fields preserved",
+    "Source statics3PASS and comment-only executable AST preservation evidence read, with first raw static/encoding repair history retained"
+  ],
+  "conclusions": [
+    "Nested actual BOOK publication may stale the CONNECTION handover candidate; no rebase or hidden retry.",
+    "Latest BOOK wildcard closure persists until actual later per-symbol native work repairs only its own scope.",
+    "Retiring old transport can fail after actual new-world terminal without rolling back native new current state."
+  ],
+  "test_delta_read": {
+    "readiness_sha256": "b1d91f866998a72398caf3e9949c00451d1ce55983c85ee82a57025105b2959f",
+    "full_added_helper_and_values_delta_read": true,
+    "remaining_watch": "Current/standby test first native row assertion precedes its first genuine canary; initial listed book child may stale connection candidate. Sent author/root before runtime, no executed RED."
+  },
+  "source_blocking_findings": [],
+  "runtime_tests_by_reviewer": 0,
+  "product_imports_by_reviewer": 0
+}

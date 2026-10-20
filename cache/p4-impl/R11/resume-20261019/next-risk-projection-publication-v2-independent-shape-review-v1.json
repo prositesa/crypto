@@ -1,0 +1,101 @@
+{
+  "schema": "same-r11-publication-v2-bounded-manifest-shape-review-v1",
+  "at": "2026-10-20T21:53:31.019132+00:00",
+  "status": "CLEAR_SHAPE_ONLY",
+  "preparation": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-preparation-v2.json",
+    "bytes": 137664,
+    "sha256": "1f2660d2a99ddd7b4547cf099f475bf251c01e355b3d476c3399e8a05a21629b"
+  },
+  "artifacts": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-A-input-v2.json",
+      "bytes": 17535,
+      "sha256": "b1fb8b31785c8b59b504bf4f1bf2d29e08cd8a565f594d8b8aff5610829dcca3"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-B-input-v2.json",
+      "bytes": 19757,
+      "sha256": "f8ba7b75f7a34df310a96759367a34e14e3580c07014146d4f5b9dfec71cb14f"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-C-input-v2.json",
+      "bytes": 19009,
+      "sha256": "b67af751077bc4a3bdef6b3ffbaa13199dce77ff2520d30cf53701ff277311f3"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-D-input-v2.json",
+      "bytes": 18353,
+      "sha256": "8003ecc284ef0463d1a7f2ba62e97adbe723bbc11e26d2113534c816c9cf39b9"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-part-E-input-v2.json",
+      "bytes": 8119,
+      "sha256": "655f7129356dfe16e6ff23393da64476ebe4bdaa4975d0b150785d978f294efc"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-template-v2.json",
+      "bytes": 13450,
+      "sha256": "42aca42b3ae5f972017e4220178d36be69aab265037c11bbf955d1ba2240dd5a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-final-small-template-v2.json",
+      "bytes": 10920,
+      "sha256": "f058775be9ada95c43c77f559b66b743eeb9eee4f21e6b8eada184d33acd6e6d"
+    }
+  ],
+  "counts": [
+    64,
+    64,
+    64,
+    64,
+    27
+  ],
+  "totalExistingRows": 283,
+  "checks": {
+    "exactThreeKeysEveryExecutableRow": true,
+    "allFiveAtMost64": true,
+    "all283LocalPathsExistRegularCanonicalNonlinked": true,
+    "noDuplicateWindowsLocalPathOrGitIdentity": true,
+    "exactMainCacheAndExistingSame2Mapping": true,
+    "matchesAllPreparedObservations": true,
+    "futureBulk15AndFinalSmall15RemainTemplatesOnly": true,
+    "noPredictedOutcomeOrRefClaim": true
+  },
+  "templateTopKeys": {
+    "bulk": [
+      "schema",
+      "status",
+      "mainHead",
+      "stage",
+      "maxPathsEach",
+      "maxPackets",
+      "existingUniquePaths",
+      "existingOnlyInputs",
+      "futureBulkSlots",
+      "reservedIncludingFuture",
+      "futurePacking",
+      "currentContentRoles",
+      "notes",
+      "finalSmallTemplate",
+      "executed"
+    ],
+    "finalSmall": [
+      "schema",
+      "status",
+      "maxPaths",
+      "totalReservedPaths",
+      "stage",
+      "pendingSlots",
+      "rules",
+      "executed"
+    ]
+  },
+  "limitations": [
+    "Shape/existence/mapping review only; no source/runtime correctness audit or current content/hash reproduction across all283 evidence files.",
+    "Future completed gate/reader/checkpoint/publication evidence must be finalized into new explicit lists only after actual results, never count the15 reserved slots as files.",
+    "No verifier/helper/Git/SYNC/test/import/network execution and no publication success assertion."
+  ],
+  "featureAccepted": false,
+  "publicationAccepted": false
+}

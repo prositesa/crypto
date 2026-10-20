@@ -9,7 +9,14 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
-from types import FunctionType, GetSetDescriptorType, MappingProxyType, MethodType, ModuleType
+from types import (
+    FunctionType,
+    GetSetDescriptorType,
+    MappingProxyType,
+    MemberDescriptorType,
+    MethodType,
+    ModuleType,
+)
 from typing import Literal, cast
 
 from pydantic import BaseModel
@@ -20,6 +27,8 @@ import trader.config.settings as _settings_module
 import trader.risk.paper_config as _paper_config_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
+import trader_domain.paper_config as _paper_domain_module
+import trader_domain.risk_limits as _risk_limits_module
 from trader.adapters.base.transport import HttpTransport
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.client import ReadClient
@@ -35,7 +44,19 @@ from trader.config.bootstrap import (
     ReleaseSection,
     parse_bootstrap,
 )
-from trader.config.keys import PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, PAPER_STARTING_EQUITY_USD
+from trader.config.keys import (
+    DATA_MAX_AGE_DEPTH_SNAPSHOT_MS,
+    DATA_MAX_AGE_INSTRUMENT_SPEC_MS,
+    EXEC_INTENT_TTL_S,
+    EXEC_RISK_MAX_VERDICT_AGE_MS,
+    PAPER_FEE_MAKER_RATE,
+    PAPER_FEE_TAKER_RATE,
+    PAPER_STARTING_EQUITY_USD,
+    RECON_ACCOUNT_MAX_AGE_MS,
+    RISK_GUARD_AUTHORITY_MARGIN_MS,
+    RISK_GUARD_FACTS_MAX_AGE_MS,
+    RISK_GUARD_FENCE_MARGIN,
+)
 from trader.config.registry import DefaultKind, DefaultSpec, Key
 from trader.config.rows import ActorRef, ConfigRow
 from trader.config.settings import Settings, build_settings
@@ -54,6 +75,7 @@ from trader.risk.paper_config import (
     _NativePaperConfigLoad,
     _NativeStorage,
     _OwnerDispatch,
+    _RiskSlotSnapshot,
 )
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -64,14 +86,33 @@ from trader.risk.virtual_account import (
 )
 from trader_domain.clock import Clock, ClockOffsetEstimator, SystemClock
 from trader_domain.clock_service import ClockRefreshResult
+from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import (
+    PAPER_RISK_CONTROL_KEYS,
+    PAPER_RISK_KEYS,
     PaperConfigKeyOrigin,
     PaperConfigRowOrigin,
     PaperConfigView,
     PaperFeeSelection,
+    PaperRiskControls,
+    PaperRiskKeyOrigin,
+    PaperRiskRowOrigin,
+    PaperRiskSelection,
+    PaperRiskValue,
     copy_paper_fee_selection,
+    copy_paper_risk_key_origin,
+    copy_paper_risk_selection,
+    same_paper_risk_selection,
 )
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_limits import (
+    FamilyLimits,
+    LimitOrdering,
+    LimitSetStatus,
+    RiskLimitSet,
+    RiskMethod,
+    _Limits,
+)
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import (
@@ -226,6 +267,44 @@ def _seed_config(
     )
 
 
+_RISK_CONTROL_KEYS_NATIVE = (
+    RISK_GUARD_FACTS_MAX_AGE_MS,
+    RISK_GUARD_AUTHORITY_MARGIN_MS,
+    RISK_GUARD_FENCE_MARGIN,
+    DATA_MAX_AGE_DEPTH_SNAPSHOT_MS,
+    DATA_MAX_AGE_INSTRUMENT_SPEC_MS,
+    RECON_ACCOUNT_MAX_AGE_MS,
+    EXEC_RISK_MAX_VERDICT_AGE_MS,
+    EXEC_INTENT_TTL_S,
+)
+
+
+def _risk_keys_native() -> tuple[Key[object], ...]:
+    supplied = (
+        *_keys_module.RISK_LIMIT_KEYS,
+        *_keys_module.RISK_INV_KEYS,
+        *_RISK_CONTROL_KEYS_NATIVE,
+    )
+    names = tuple(key.name for key in supplied)
+    if len(set(names)) != len(names) or set(names) != set(PAPER_RISK_KEYS):
+        raise TypeError("native risk projection requires its exact declared key set")
+    if tuple(key.name for key in _RISK_CONTROL_KEYS_NATIVE) != PAPER_RISK_CONTROL_KEYS:
+        raise TypeError("native risk control key order differs from its domain contract")
+    by_name = {key.name: key for key in supplied}
+    return tuple(by_name[name] for name in PAPER_RISK_KEYS)
+
+
+_RISK_KEYS_NATIVE = _risk_keys_native()
+_BASE_MODEL_DICT_NATIVE = BaseModel.__dict__["__dict__"]
+_RISK_MODEL_FIELDS_NATIVE: MappingProxyType[type[BaseModel], tuple[str, ...]] = MappingProxyType(
+    {kind: tuple(kind.model_fields) for kind in (RiskLimitSet, RiskMethod, FamilyLimits)}
+)
+_LIMITS_FROM_VALUES_NATIVE = RiskLimitSet.from_values
+_METHOD_FROM_VALUES_NATIVE = RiskMethod.from_values
+_COPY_RISK_SELECTION_NATIVE = copy_paper_risk_selection
+_SAME_RISK_SELECTION_NATIVE = same_paper_risk_selection
+
+
 # Fixed native implementation identities are retained before any supplied callback.
 # These are local-custody associations, never human/store-history authentication.
 _NATIVE_KEY_FIELDS = tuple(
@@ -247,9 +326,140 @@ _NATIVE_KEY_FIELDS = tuple(
         ),
         tuple((name, object.__getattribute__(key.default, name)) for name in ("kind", "value")),
     )
-    for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE)
+    for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, *_RISK_KEYS_NATIVE)
+)
+_NATIVE_ORDERING_FIELDS = tuple(
+    (
+        ordering,
+        tuple(
+            (LimitOrdering.__dict__[name], object.__getattribute__(ordering, name))
+            for name in ("rule", "smaller", "larger")
+        ),
+    )
+    for ordering in _risk_limits_module.HARD_LIMIT_ORDERINGS
 )
 _NATIVE_METHOD_NAMES = (
+    (LimitOrdering, ("__init__", "__slots__", "rule", "smaller", "larger")),
+    (ContractFamily, ("is_known",)),
+    (_Limits, ("model_config",)),
+    (
+        _RiskSlotSnapshot,
+        ("__init__", "__slots__", "owner", "kind", "name", "descriptor", "expected"),
+    ),
+    (
+        PaperRiskRowOrigin,
+        (
+            "__init__",
+            "__slots__",
+            "key",
+            "key_class",
+            "type_name",
+            "value_json",
+            "version",
+            "ts_utc_ns",
+            "actor_kind",
+            "actor_role",
+            "actor_episode_id",
+            "rationale",
+            "evidence_refs",
+        ),
+    ),
+    (
+        PaperRiskKeyOrigin,
+        (
+            "__init__",
+            "__slots__",
+            "key",
+            "key_class",
+            "type_name",
+            "default_kind",
+            "default_value",
+            "registry_source",
+            "selected_version",
+            "source",
+            "history",
+            "selected_history_index",
+        ),
+    ),
+    (
+        PaperRiskControls,
+        (
+            "__init__",
+            "__slots__",
+            "facts_max_age_ns",
+            "authority_margin_ns",
+            "fence_margin",
+            "depth_snapshot_max_age_ns",
+            "instrument_max_age_ns",
+            "account_max_age_ns",
+            "execution_verdict_max_age_ns",
+            "intent_ttl_ns",
+        ),
+    ),
+    (
+        PaperRiskSelection,
+        (
+            "__init__",
+            "__slots__",
+            "book",
+            "source_kind",
+            "configured_limits",
+            "method",
+            "controls",
+            "origins",
+        ),
+    ),
+    (
+        BaseModel,
+        (
+            "__init__",
+            "__dict__",
+            "model_validate",
+            "__getattr__",
+            "__setattr__",
+            "__delattr__",
+            "__pydantic_fields_set__",
+            "__pydantic_extra__",
+            "__pydantic_private__",
+        ),
+    ),
+    (
+        RiskLimitSet,
+        (
+            "from_values",
+            "to_values",
+            "_one_entry_per_family",
+            "_no_contradiction",
+            "model_config",
+            "__pydantic_fields__",
+            "__pydantic_validator__",
+            "__pydantic_core_schema__",
+            "__pydantic_decorators__",
+        ),
+    ),
+    (
+        RiskMethod,
+        (
+            "from_values",
+            "_lambda_of_the_half_life",
+            "model_config",
+            "__pydantic_fields__",
+            "__pydantic_validator__",
+            "__pydantic_core_schema__",
+            "__pydantic_decorators__",
+        ),
+    ),
+    (
+        FamilyLimits,
+        (
+            "_known_family",
+            "model_config",
+            "__pydantic_fields__",
+            "__pydantic_validator__",
+            "__pydantic_core_schema__",
+            "__pydantic_decorators__",
+        ),
+    ),
     (
         Key,
         (
@@ -330,13 +540,185 @@ _NATIVE_METHOD_NAMES = (
 _NATIVE_METHODS = tuple(
     (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
 )
-_NATIVE_DISPATCH = tuple(
-    (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-    for kind, _ in _NATIVE_METHOD_NAMES
-    for name in ("__getattribute__", "__getattr__", "__setattr__", "__delattr__", "__new__")
-)
+_NATIVE_DISPATCH = (
+    tuple(
+        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
+        for kind, _ in _NATIVE_METHOD_NAMES
+        for name in (
+            "__getattribute__",
+            "__getattr__",
+            "__setattr__",
+            "__delattr__",
+            "__new__",
+            "__post_init__",
+        )
+    )
+    + tuple(
+        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
+        for kind, names in _RISK_MODEL_FIELDS_NATIVE.items()
+        for name in ("model_validate", "__init__", *names)
+    )
+    + tuple(
+        (_Limits, name, _Limits.__dict__.get(name, _NATIVE_ABSENT))
+        for name in (
+            "model_validate",
+            "__init__",
+            *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
+        )
+    )
+) + ((ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),)
 _NATIVE_GLOBAL_NAMES = (
-    (_paper_config_module.__dict__, ("_OWNER_DISPATCH_NATIVE", "_OwnerDispatch")),
+    (
+        _risk_limits_module.__dict__,
+        (
+            "RiskLimitSet",
+            "RiskMethod",
+            "FamilyLimits",
+            "_Limits",
+            "LimitSetStatus",
+            "LimitOrdering",
+            "LIMIT_KEYS",
+            "METHOD_KEYS",
+            "LIMIT_FAMILIES",
+            "SCALAR_LIMIT_FIELDS",
+            "FAMILY_LIMIT_NAMES",
+            "LIMIT_PREFIX",
+            "METHOD_PREFIX",
+            "FAMILY_PREFIX",
+            "_KNOWN_KEYS",
+            "family_key",
+            "limit_contradictions",
+            "ewma_lambda_for",
+            "_hourly",
+            "Timeframe",
+            "Decimal",
+            "Fraction",
+            "ContractFamily",
+            "_LAMBDA_CONTEXT",
+            "_ONE",
+            "_HALF",
+            "_exact",
+            "ordering_contradictions",
+            "HARD_LIMIT_ORDERINGS",
+            "LimitContradiction",
+            "MARGIN_RULE",
+            "_GROSS",
+            "_LEVERAGE",
+            "_MARGIN",
+        ),
+    ),
+    (
+        _paper_domain_module.__dict__,
+        (
+            "_storage",
+            "_text",
+            "_integer",
+            "_tuple",
+            "_book",
+            "_actor_kind",
+            "_none",
+            "_origin_source",
+            "_default_kind",
+            "_risk_decimal",
+            "_risk_enum_tuple",
+            "_risk_field_kind",
+            "_risk_key_shape",
+            "_risk_value",
+            "_risk_model_storage",
+            "_risk_limit_values",
+            "_risk_method_values",
+            "_same_risk_scalar",
+            "_same_risk_objects",
+            "_same_risk_native",
+            "_risk_control_values",
+            "_risk_controls_from_values",
+            "_risk_default_matches",
+            "copy_paper_risk_row",
+            "copy_paper_risk_key_origin",
+            "copy_paper_risk_controls",
+            "copy_paper_risk_selection",
+            "same_paper_risk_selection",
+            "_make_retained_enum_copier",
+            "_make_retained_family_copier",
+            "_make_retained_leaf_copier",
+            "_make_retained_model_cloner",
+            "_make_retained_paper_risk_copier",
+            "_clone_retained_risk_model",
+            "_copy_retained_paper_risk_selection",
+            "_BASE_MODEL_DICT_DESCRIPTOR",
+            "_LIMIT_FROM_VALUES",
+            "_METHOD_FROM_VALUES",
+            "_LIMIT_MODEL_FIELDS",
+            "_METHOD_MODEL_FIELDS",
+            "_FAMILY_MODEL_FIELDS",
+            "_LIMIT_INTEGER_FIELDS",
+            "_METHOD_INTEGER_FIELDS",
+            "_RISK_DURATION_FIELDS",
+            "_MAX_JSON_INTEGER",
+            "PAPER_RISK_CONTROL_KEYS",
+            "PAPER_RISK_KEYS",
+            "LIMIT_KEYS",
+            "METHOD_KEYS",
+            "SCALAR_LIMIT_FIELDS",
+            "LIMIT_PREFIX",
+            "FAMILY_LIMIT_NAMES",
+            "LIMIT_FAMILIES",
+            "NS_PER_MS",
+            "NS_PER_S",
+            "Decimal",
+            "isfinite",
+            "cast",
+            "fields",
+            "is_dataclass",
+            "family_key",
+            "GetSetDescriptorType",
+            "BaseModel",
+            "Timeframe",
+            "ContractFamily",
+            "MarginType",
+            "DrawdownAction",
+            "FamilyLimits",
+            "LimitSetStatus",
+            "RiskLimitSet",
+            "RiskMethod",
+            "RiskBook",
+            "PaperRiskSelection",
+            "PaperRiskControls",
+            "PaperRiskKeyOrigin",
+            "PaperRiskRowOrigin",
+            "MemberDescriptorType",
+            "_MODEL_ALLOCATOR",
+            "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+            "_BASE_MODEL_EXTRA_DESCRIPTOR",
+            "_BASE_MODEL_PRIVATE_DESCRIPTOR",
+        ),
+    ),
+    (
+        _paper_config_module.__dict__,
+        (
+            "_OWNER_DISPATCH_NATIVE",
+            "_OwnerDispatch",
+            "PaperRiskSelection",
+            "PaperRiskControls",
+            "PaperRiskKeyOrigin",
+            "PaperRiskRowOrigin",
+            "PAPER_RISK_KEYS",
+            "copy_paper_risk_selection",
+            "same_paper_risk_selection",
+            "_RiskSlotSnapshot",
+            "_risk_slot_rows",
+            "_capture_risk_slots",
+            "_risk_slots_current",
+            "_RISK_SELECTION_FIELDS",
+            "_RISK_CONTROL_FIELDS",
+            "_RISK_ORIGIN_FIELDS",
+            "MemberDescriptorType",
+            "_copy_retained_paper_risk_selection",
+            "_copy_payload",
+            "_make_activation_copier",
+            "_make_payload_copier",
+        ),
+    ),
     (
         _settings_module.__dict__,
         (
@@ -350,7 +732,25 @@ _NATIVE_GLOBAL_NAMES = (
             "directories_within",
         ),
     ),
-    (_keys_module.__dict__, ("PAPER_FEE_MAKER_RATE", "PAPER_FEE_TAKER_RATE")),
+    (
+        _keys_module.__dict__,
+        (
+            "PAPER_FEE_MAKER_RATE",
+            "PAPER_FEE_TAKER_RATE",
+            "RISK_LIMIT_KEYS",
+            "RISK_INV_KEYS",
+            "RISK_GUARD_KEYS",
+            "PHASE_4_KEYS",
+            "RISK_GUARD_FACTS_MAX_AGE_MS",
+            "RISK_GUARD_AUTHORITY_MARGIN_MS",
+            "RISK_GUARD_FENCE_MARGIN",
+            "DATA_MAX_AGE_DEPTH_SNAPSHOT_MS",
+            "DATA_MAX_AGE_INSTRUMENT_SPEC_MS",
+            "RECON_ACCOUNT_MAX_AGE_MS",
+            "EXEC_RISK_MAX_VERDICT_AGE_MS",
+            "EXEC_INTENT_TTL_S",
+        ),
+    ),
     (
         _clock_module.__dict__,
         ("SystemClock", "ClockBracketRead", "time", "_offset_allowance_ns", "OffsetSample"),
@@ -385,6 +785,19 @@ _NATIVE_GLOBALS = tuple(
 )
 
 
+def _original_ordering_fields() -> None:
+    """Only original finite ordering records and held builtin slot reads."""
+    for ordering, fields in _NATIVE_ORDERING_FIELDS:
+        if type(ordering) is not LimitOrdering:
+            raise PaperConfigurationUnavailable("native ordering record class changed")
+        for descriptor, expected in fields:
+            if (
+                type(descriptor) is not MemberDescriptorType
+                or descriptor.__get__(ordering, LimitOrdering) is not expected
+            ):
+                raise PaperConfigurationUnavailable("native ordering record field changed")
+
+
 def _original_native_functions() -> None:
     for kind, name, expected in (*_NATIVE_METHODS, *_NATIVE_DISPATCH):
         if kind.__dict__.get(name, _NATIVE_ABSENT) is not expected:
@@ -406,6 +819,184 @@ def _original_native_functions() -> None:
     for name, expected in _LOCAL_FUNCTIONS:
         if globals().get(name, _NATIVE_ABSENT) is not expected:
             raise PaperConfigurationUnavailable("native configuration invocation changed")
+    _original_ordering_fields()
+
+
+def _risk_row_origin(row: ConfigRow, key: Key[object]) -> PaperRiskRowOrigin:
+    human_only = key.name.startswith(("risk.limits.", "risk.guard."))
+    if (
+        row.key_class is not KeyClass.H
+        or row.type_name != key.type_name
+        or row.actor.kind not in (ActorKind.HUMAN, ActorKind.SYSTEM)
+        or (human_only and row.actor.kind is not ActorKind.HUMAN)
+        or row.actor.role is not None
+        or row.actor.episode_id is not None
+    ):
+        raise PaperConfigurationUnavailable("native risk row metadata changed")
+    return PaperRiskRowOrigin(
+        key=row.key,
+        key_class="H",
+        type_name=row.type_name,
+        value_json=row.value_json,
+        version=row.version,
+        ts_utc_ns=row.ts_utc_ns,
+        actor_kind=cast("Literal['HUMAN', 'SYSTEM']", row.actor.kind.value),
+        actor_role=None,
+        actor_episode_id=None,
+        rationale=row.rationale,
+        evidence_refs=tuple(item for item in row.evidence_refs),
+    )
+
+
+def _risk_origin(
+    key: Key[object], settings: Settings, rows: tuple[ConfigRow, ...]
+) -> PaperRiskKeyOrigin:
+    if not any(key is original for original in _RISK_KEYS_NATIVE):
+        raise PaperConfigurationUnavailable("native risk origin has no original key")
+    if key.default.kind is not DefaultKind.VALUE or key.cls not in (KeyClass.H, KeyClass.C):
+        raise PaperConfigurationUnavailable("native risk key descriptor changed")
+    version = settings.versions[key.name]
+    if type(version) is not int or version < 0:
+        raise PaperConfigurationUnavailable("native risk version is incomplete")
+    matching = tuple(row for row in rows if row.key == key.name)
+    if key.cls is KeyClass.C and (version != 0 or matching):
+        raise PaperConfigurationUnavailable("method constants have no row provenance")
+    if len(matching) != version:
+        raise PaperConfigurationUnavailable("native risk history does not match its version")
+    if tuple(sorted(row.version for row in matching)) != tuple(range(1, version + 1)):
+        raise PaperConfigurationUnavailable("native risk history lost contiguous versions")
+    row_origin = _RISK_ROW_ORIGIN_NATIVE
+    history = tuple(row_origin(row, key) for row in matching)
+    selected = next((i for i, row in enumerate(history) if row.version == version), None)
+    return _COPY_RISK_ORIGIN_NATIVE(
+        PaperRiskKeyOrigin(
+            key=key.name,
+            key_class=cast("Literal['H', 'C']", key.cls.value),
+            type_name=key.type_name,
+            default_kind="VALUE",
+            default_value=cast("PaperRiskValue", key.default.value),
+            registry_source=key.source,
+            selected_version=version,
+            source="REGISTRY_DEFAULT" if version == 0 else "CONFIG_ROW",
+            history=history,
+            selected_history_index=selected,
+        )
+    )
+
+
+def _risk_integer(settings: Settings, name: str) -> int:
+    value = settings.values[name]
+    if type(value) is not int:
+        raise PaperConfigurationUnavailable("native risk control requires an original integer")
+    return value
+
+
+def _risk_controls(settings: Settings) -> PaperRiskControls:
+    fence = settings.values[RISK_GUARD_FENCE_MARGIN.name]
+    if type(fence) is not Decimal:
+        raise PaperConfigurationUnavailable("native risk fence requires an original Decimal")
+    integer = _RISK_INTEGER_NATIVE
+    return PaperRiskControls(
+        facts_max_age_ns=integer(settings, RISK_GUARD_FACTS_MAX_AGE_MS.name) * 1_000_000,
+        authority_margin_ns=integer(settings, RISK_GUARD_AUTHORITY_MARGIN_MS.name) * 1_000_000,
+        fence_margin=fence,
+        depth_snapshot_max_age_ns=integer(settings, DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name)
+        * 1_000_000,
+        instrument_max_age_ns=integer(settings, DATA_MAX_AGE_INSTRUMENT_SPEC_MS.name) * 1_000_000,
+        account_max_age_ns=integer(settings, RECON_ACCOUNT_MAX_AGE_MS.name) * 1_000_000,
+        execution_verdict_max_age_ns=integer(settings, EXEC_RISK_MAX_VERDICT_AGE_MS.name)
+        * 1_000_000,
+        intent_ttl_ns=integer(settings, EXEC_INTENT_TTL_S.name) * 1_000_000_000,
+    )
+
+
+def _risk_selection(
+    settings: Settings, rows: tuple[ConfigRow, ...], book: RiskBook
+) -> PaperRiskSelection:
+    _original_native_functions()
+    origin = _RISK_ORIGIN_NATIVE
+    controls = _RISK_CONTROLS_NATIVE
+    limits_factory, method_factory = _LIMITS_FROM_VALUES_NATIVE, _METHOD_FROM_VALUES_NATIVE
+    copy_selection = _COPY_RISK_SELECTION_NATIVE
+    if any(
+        name not in settings.values or name not in settings.versions for name in PAPER_RISK_KEYS
+    ):
+        raise PaperConfigurationUnavailable("native risk projection requires every original key")
+    origins = tuple(origin(key, settings, rows) for key in _RISK_KEYS_NATIVE)
+    selected_limits = origins[: len(_risk_limits_module.LIMIT_KEYS)]
+    status = (
+        LimitSetStatus.USER_SET
+        if any(item.selected_version != 0 for item in selected_limits)
+        else LimitSetStatus.REGISTRY_DEFAULT
+    )
+    configured = limits_factory(settings.values, status=status)
+    method = method_factory(settings.values)
+    return copy_selection(
+        PaperRiskSelection(
+            book=book,
+            source_kind="PAPER_CONFIGURED_MODEL",
+            configured_limits=configured,
+            method=method,
+            controls=controls(settings),
+            origins=origins,
+        )
+    )
+
+
+def _risk_model_storage(original: object, kind: type[BaseModel]) -> _NativeStorage:
+    if (
+        not any(kind is allowed for allowed in (RiskLimitSet, RiskMethod, FamilyLimits))
+        or type(original) is not kind
+    ):
+        raise PaperConfigurationUnavailable("native risk model class changed")
+    descriptor = _BASE_MODEL_DICT_NATIVE
+    if type(descriptor) is not GetSetDescriptorType:
+        raise PaperConfigurationUnavailable("native risk model storage primitive changed")
+    raw: object = descriptor.__get__(original, kind)
+    if type(raw) is not dict or any(type(name) is not str for name in raw):
+        raise PaperConfigurationUnavailable("native risk model storage is not original")
+    names = _RISK_MODEL_FIELDS_NATIVE[kind]
+    if set(raw) != set(names):
+        raise PaperConfigurationUnavailable("native risk model fields are incomplete")
+    return _NativeStorage(owner=original, kind=kind, descriptor=descriptor, storage=raw)
+
+
+def _risk_model_guards(
+    selection: PaperRiskSelection,
+) -> tuple[tuple[_NativeStorage, ...], tuple[_NativeIdentityLink, ...]]:
+    copy_selection = _COPY_RISK_SELECTION_NATIVE
+    storage_for = _RISK_MODEL_STORAGE_NATIVE
+    copy_selection(selection)
+    models = (selection.configured_limits, selection.method, *selection.configured_limits.families)
+    if len(selection.configured_limits.families) != len(_risk_limits_module.LIMIT_FAMILIES):
+        raise PaperConfigurationUnavailable("native risk family model set changed")
+    storages = []
+    links = []
+    for model in models:
+        guard = storage_for(model, type(model))
+        storages.append(guard)
+        for name in _RISK_MODEL_FIELDS_NATIVE[type(model)]:
+            links.append(
+                _NativeIdentityLink(storage=guard.storage, name=name, expected=guard.storage[name])
+            )
+            links.append(
+                _NativeIdentityLink(
+                    storage=guard.kind.__dict__,
+                    name=name,
+                    expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
+                )
+            )
+    return tuple(storages), tuple(links)
+
+
+_RISK_ROW_ORIGIN_NATIVE = _risk_row_origin
+_RISK_ORIGIN_NATIVE = _risk_origin
+_COPY_RISK_ORIGIN_NATIVE = copy_paper_risk_key_origin
+_RISK_INTEGER_NATIVE = _risk_integer
+_RISK_CONTROLS_NATIVE = _risk_controls
+_RISK_SELECTION_NATIVE = _risk_selection
+_RISK_MODEL_STORAGE_NATIVE = _risk_model_storage
+_RISK_MODEL_GUARDS_NATIVE = _risk_model_guards
 
 
 def _fee_origin(
@@ -522,7 +1113,13 @@ def _fixed_configuration_owner(
 class _NativeClockGraph:
     """Finite held identities; no public DTO creates this native call-chain."""
 
-    def __init__(self, bundle: BinanceClockBundle, clock: Clock, book: RiskBook) -> None:
+    def __init__(
+        self,
+        bundle: BinanceClockBundle,
+        clock: Clock,
+        book: RiskBook,
+        risk_selection: PaperRiskSelection,
+    ) -> None:
         if type(self) is not _NativeClockGraph or hasattr(self, "_started"):
             raise RuntimeError("native clock graph cannot be reinitialized")
         self._started = True
@@ -660,9 +1257,10 @@ class _NativeClockGraph:
                             storage=storage, name=method_name, expected=_NATIVE_ABSENT
                         )
                     )
+        risk_storages, risk_links = _RISK_MODEL_GUARDS_NATIVE(risk_selection)
         self.owner = owner
-        self.links = tuple(links)
-        self.storages = tuple(storages)
+        self.links = (*links, *risk_links)
+        self.storages = (*storages, *risk_storages)
         _VALIDATE_GRAPH_NATIVE(self)
 
     def validate(self) -> None:
@@ -779,6 +1377,7 @@ class _NativePaperConfiguration:
         self.invocation = object()
         self.alive = True
         self.stage = "LOADING"
+        project_risk = _RISK_SELECTION_NATIVE
         copy_bootstrap, copy_row, actual_load = (
             _COPY_BOOTSTRAP_NATIVE,
             _COPY_ROW_NATIVE,
@@ -786,10 +1385,13 @@ class _NativePaperConfiguration:
         )
         copied_bootstrap = copy_bootstrap(bootstrap)
         copied_rows = tuple(copy_row(row) for row in rows)
-        self.settings = actual_load(copied_bootstrap, copied_rows)
+        loaded = actual_load(copied_bootstrap, copied_rows)
+        _original_native_functions()
+        self.settings = loaded
         self.rows = copied_rows
         self.book = book
         self.selection = _fee_selection(self.settings, copied_rows, book)
+        self.risk_selection = project_risk(self.settings, copied_rows, book)
         self.bundle: BinanceClockBundle | None = None
         self.graph: _NativeClockGraph | None = None
         self.account: VirtualAccount | None = None
@@ -817,7 +1419,7 @@ class _NativePaperConfiguration:
             pending_virtual=(config,),
         )
         self.bundle = bundle
-        self.graph = _NativeClockGraph(bundle, clock, self.book)
+        self.graph = _NativeClockGraph(bundle, clock, self.book, self.risk_selection)
         self.stage = "BUNDLED"
         return bundle
 
@@ -864,6 +1466,7 @@ class _NativePaperConfiguration:
             "rows",
             "book",
             "selection",
+            "risk_selection",
             "graph",
             "bundle",
             "account",
@@ -916,6 +1519,7 @@ class _NativePaperConfiguration:
             loader_result=self.settings,
             genesis=self.genesis,
             selection=self.selection,
+            risk_selection=self.risk_selection,
             clock=bundle._clock,  # noqa: SLF001 - actual held native clock
             validate=self.validate,
             identity_links=graph.links,
@@ -956,6 +1560,7 @@ class _NativePaperConfiguration:
                 or binding.loader_result is not self.settings
                 or binding.genesis is not self.genesis
                 or binding.selection is not self.selection
+                or binding.risk_selection is not self.risk_selection
                 or binding.clock is not self.bundle._clock  # noqa: SLF001 - same invocation
                 or binding.identity_links is not self.graph.links
                 or binding.identity_storages is not self.graph.storages
@@ -963,6 +1568,9 @@ class _NativePaperConfiguration:
                 or validator.__func__ is not _NativePaperConfiguration.__dict__["validate"]
             ):
                 raise PaperConfigurationUnavailable("native configuration binding fields changed")
+        risk = _RISK_SELECTION_NATIVE(self.settings, self.rows, self.book)
+        if not _SAME_RISK_SELECTION_NATIVE(risk, self.risk_selection):
+            raise PaperConfigurationUnavailable("native selected risk model changed")
         selected = _fee_selection(self.settings, self.rows, self.book)
         pairs = (
             (selected.maker_rate, self.selection.maker_rate),
@@ -1043,10 +1651,67 @@ _LOCAL_DISPATCH = tuple(
         "__setattr__",
         "__delattr__",
         "__new__",
-        *(("configuration_owner", "__dict__") if kind is _NativeClockGraph else ("alive", "stage")),
+        *(
+            ("configuration_owner", "__dict__")
+            if kind is _NativeClockGraph
+            else ("alive", "stage", "risk_selection")
+        ),
     )
 )
 _LOCAL_FUNCTIONS = (
+    ("_original_ordering_fields", _original_ordering_fields),
+    ("_NATIVE_ORDERING_FIELDS", _NATIVE_ORDERING_FIELDS),
+    ("LimitOrdering", LimitOrdering),
+    ("MemberDescriptorType", MemberDescriptorType),
+    ("_risk_keys_native", _risk_keys_native),
+    ("_RISK_CONTROL_KEYS_NATIVE", _RISK_CONTROL_KEYS_NATIVE),
+    ("_RISK_KEYS_NATIVE", _RISK_KEYS_NATIVE),
+    ("_BASE_MODEL_DICT_NATIVE", _BASE_MODEL_DICT_NATIVE),
+    ("_RISK_MODEL_FIELDS_NATIVE", _RISK_MODEL_FIELDS_NATIVE),
+    ("_LIMITS_FROM_VALUES_NATIVE", _LIMITS_FROM_VALUES_NATIVE),
+    ("_METHOD_FROM_VALUES_NATIVE", _METHOD_FROM_VALUES_NATIVE),
+    ("_COPY_RISK_SELECTION_NATIVE", _COPY_RISK_SELECTION_NATIVE),
+    ("_SAME_RISK_SELECTION_NATIVE", _SAME_RISK_SELECTION_NATIVE),
+    ("_RISK_ROW_ORIGIN_NATIVE", _RISK_ROW_ORIGIN_NATIVE),
+    ("_RISK_ORIGIN_NATIVE", _RISK_ORIGIN_NATIVE),
+    ("_COPY_RISK_ORIGIN_NATIVE", _COPY_RISK_ORIGIN_NATIVE),
+    ("_RISK_INTEGER_NATIVE", _RISK_INTEGER_NATIVE),
+    ("_RISK_CONTROLS_NATIVE", _RISK_CONTROLS_NATIVE),
+    ("_RISK_SELECTION_NATIVE", _RISK_SELECTION_NATIVE),
+    ("_RISK_MODEL_STORAGE_NATIVE", _RISK_MODEL_STORAGE_NATIVE),
+    ("_RISK_MODEL_GUARDS_NATIVE", _RISK_MODEL_GUARDS_NATIVE),
+    ("_risk_row_origin", _risk_row_origin),
+    ("_risk_origin", _risk_origin),
+    ("_risk_integer", _risk_integer),
+    ("_risk_controls", _risk_controls),
+    ("_risk_selection", _risk_selection),
+    ("_risk_model_storage", _risk_model_storage),
+    ("_risk_model_guards", _risk_model_guards),
+    ("_paper_domain_module", _paper_domain_module),
+    ("_risk_limits_module", _risk_limits_module),
+    ("RiskLimitSet", RiskLimitSet),
+    ("RiskMethod", RiskMethod),
+    ("FamilyLimits", FamilyLimits),
+    ("_Limits", _Limits),
+    ("ContractFamily", ContractFamily),
+    ("LimitSetStatus", LimitSetStatus),
+    ("PAPER_RISK_CONTROL_KEYS", PAPER_RISK_CONTROL_KEYS),
+    ("PAPER_RISK_KEYS", PAPER_RISK_KEYS),
+    ("PaperRiskSelection", PaperRiskSelection),
+    ("PaperRiskControls", PaperRiskControls),
+    ("PaperRiskKeyOrigin", PaperRiskKeyOrigin),
+    ("PaperRiskRowOrigin", PaperRiskRowOrigin),
+    ("copy_paper_risk_key_origin", copy_paper_risk_key_origin),
+    ("copy_paper_risk_selection", copy_paper_risk_selection),
+    ("same_paper_risk_selection", same_paper_risk_selection),
+    ("RISK_GUARD_FACTS_MAX_AGE_MS", RISK_GUARD_FACTS_MAX_AGE_MS),
+    ("RISK_GUARD_AUTHORITY_MARGIN_MS", RISK_GUARD_AUTHORITY_MARGIN_MS),
+    ("RISK_GUARD_FENCE_MARGIN", RISK_GUARD_FENCE_MARGIN),
+    ("DATA_MAX_AGE_DEPTH_SNAPSHOT_MS", DATA_MAX_AGE_DEPTH_SNAPSHOT_MS),
+    ("DATA_MAX_AGE_INSTRUMENT_SPEC_MS", DATA_MAX_AGE_INSTRUMENT_SPEC_MS),
+    ("RECON_ACCOUNT_MAX_AGE_MS", RECON_ACCOUNT_MAX_AGE_MS),
+    ("EXEC_RISK_MAX_VERDICT_AGE_MS", EXEC_RISK_MAX_VERDICT_AGE_MS),
+    ("EXEC_INTENT_TTL_S", EXEC_INTENT_TTL_S),
     ("_fixed_configuration_owner", _fixed_configuration_owner),
     ("_make_native_finalizer", _make_native_finalizer),
     ("_FINISH_PAPER_NATIVE", _FINISH_PAPER_NATIVE),

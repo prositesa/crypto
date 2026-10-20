@@ -1,0 +1,9 @@
+Source-read runner proposal at 2026-10-20T05:05:27.888750+00:00; no runner code, imports, pytest or Docker executed. Actual future case counts are unknown.
+
+Both OS select the new risk instrument native module plus five whole existing modules: test_parse_instrument_risk, binance_market/test_market_client, risk/test_market_source, marketdata/test_owned_source_values, and ctl/test_market_source_wiring. They cover actual unbound read/parser/goldens and public constructor surface, strict domain copy/aliases, native registry/lifecycle, every old family row carry and genuine finance/clock/source CAS races. Linux adds only the five existing architecture controls listed in JSON.
+
+No OS deselection is proposed. NativeWorld uses safe clock_service/market_source; no fcntl/pywintypes admin entry, WindowsVault, TLS or loopback test is selected. The known old Proactor node is merely in an imported helper module, not selected. Eight concrete directly imported AUX modules are listed with definition/line witnesses. Hubrig is genuinely imported by selected OwnedSourceValues22 here; neither virtual_account_support nor test_reservation_factory should be copied into required AUX.
+
+Start from reviewed finite market repair parents and corrected virtual-account identity/freeze safeguards. Preserve940 baseline plus one new test=941, only four declared existing sources and rootHF may change, all9 genesis pins remain exact. Build actual origin/pin unions only after claimed/adopted source/test freeze. Retain fixed image/PTH/ROrepo/freshcache/owned cleanup, actual gate500 and unique XML/collection/final identity proof even on RED.
+
+No full old clock/genesis/cash/transport gate reruns are needed. Historical zero-case infrastructure failures and actual342/379 evidence remain unchanged. The result will concern historical risk custody only, not current InstrumentSource or fullR11/ENTRY authority.

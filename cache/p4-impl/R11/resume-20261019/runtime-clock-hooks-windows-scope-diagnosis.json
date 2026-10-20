@@ -1,0 +1,1190 @@
+{
+  "schema": "r11-runtime-hooks-windows-fcntl-scope-read-v1",
+  "observed_utc": "2026-10-20T01:16:30.678824+00:00",
+  "status": "BOUNDED_WINDOWS_SUBSET_RECOMMENDATION_NO_RUNTIME",
+  "initial_actual_failure": {
+    "folder": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-windows-f45167b8114c41ed8c9edf4cf9024922",
+    "raw_sha256": {
+      "receipt.json": "5a043a74cd37f5d1f0514dc43d108734879dfd600ff5493527380fd5d18a37b9",
+      "stderr.txt": "c82ca2d14dc72a8688ba29921b97ce6b320a17dd4b524239dad9f5cb1ffada69",
+      "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "child.py": "172e70c3ee89ee9bdb217c17fd101f207f9eb4457e42af0172d0482ca115ec7d"
+    },
+    "exit": 1,
+    "pytest_collected": 0,
+    "xml_present": false,
+    "per_node_pass_credit": 0,
+    "failure": "Forced pre-pytest import market_real_wiring -> real_wiring -> wiring -> store initializer/connection -> unchanged writer_lock.py68 imports POSIX-only fcntl.",
+    "unchanged_watched_inputs": true,
+    "original_scope_passed": false
+  },
+  "method": "AST literal Import/ImportFrom graph of current src/tests, including package __init__ import execution and relative modules. All AST import positions included conservatively; each blocked shortest witness separately verified as unconditional MODULE-LEVEL imports, not TYPE_CHECKING-only. No product import or dynamic execution. Absence of literal reach is not general dynamic/runtime/OS completeness.",
+  "recommended_windows": {
+    "test_module_count": 48,
+    "test_modules": [
+      "tests/contract/transport/test_session_clock.py",
+      "tests/integration/marketdata/test_recordings.py",
+      "tests/integration/marketdata/test_replay_faults.py",
+      "tests/integration/marketdata/test_replay_no_flap.py",
+      "tests/integration/marketdata/test_replay_resume.py",
+      "tests/integration/marketdata/test_replay_spot_rule.py",
+      "tests/integration/marketdata/test_replay_throttled.py",
+      "tests/integration/risk/test_replay_gates.py",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py",
+      "tests/unit/binance_market/test_book_ticker_last_update_id.py",
+      "tests/unit/binance_market/test_exchange_now.py",
+      "tests/unit/binance_market/test_market_client.py",
+      "tests/unit/binance_market/test_market_client_failures.py",
+      "tests/unit/binance_market/test_market_client_loopback.py",
+      "tests/unit/binance_market/test_parse_market_rest.py",
+      "tests/unit/binance_market/test_parse_market_rest_rejections.py",
+      "tests/unit/binance_market/test_shared_budgets.py",
+      "tests/unit/binance_read/test_adapter_behaviour.py",
+      "tests/unit/binance_read/test_book_tickers.py",
+      "tests/unit/binance_read/test_clock_offset.py",
+      "tests/unit/binance_read/test_coin_m_read.py",
+      "tests/unit/binance_read/test_loopback_faults.py",
+      "tests/unit/binance_read/test_loopback_reads.py",
+      "tests/unit/binance_read/test_outcome_classes.py",
+      "tests/unit/binance_read/test_scope_law.py",
+      "tests/unit/binance_read/test_secret_hygiene.py",
+      "tests/unit/binance_read/test_trading_status.py",
+      "tests/unit/binance_read/test_warm_clock_probes.py",
+      "tests/unit/ctl/test_clock_hooks.py",
+      "tests/unit/ctl/test_clock_service.py",
+      "tests/unit/marketdata/test_clock_sync.py",
+      "tests/unit/marketdata/test_hub_api.py",
+      "tests/unit/marketdata/test_hub_candles.py",
+      "tests/unit/marketdata/test_hub_day.py",
+      "tests/unit/marketdata/test_hub_pool_reserve.py",
+      "tests/unit/marketdata/test_hub_scale.py",
+      "tests/unit/marketdata/test_hub_startup.py",
+      "tests/unit/marketdata/test_hub_throttled_grace.py",
+      "tests/unit/marketdata/test_hub_verdicts.py",
+      "tests/unit/marketdata/test_publisher.py",
+      "tests/unit/marketdata/test_quality_publication.py",
+      "tests/unit/marketdata/test_reconcile.py",
+      "tests/unit/marketdata/test_refresh.py",
+      "tests/unit/marketdata/test_restmeter.py",
+      "tests/unit/risk/test_engine_family_gates.py",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/transport/test_signing.py",
+      "tests/unit/transport/test_signing_rsa.py"
+    ],
+    "production_origin_count": 15,
+    "production": {
+      "trader_domain.clock_service": "src/trader_domain/clock_service.py",
+      "trader.admin.ctl.clock_service": "src/trader/admin/ctl/clock_service.py",
+      "trader.risk.memory_store": "src/trader/risk/memory_store.py",
+      "trader.risk.clock_source": "src/trader/risk/clock_source.py",
+      "trader_domain.clock": "src/trader_domain/clock.py",
+      "trader.adapters.binance.adapter": "src/trader/adapters/binance/adapter.py",
+      "trader.adapters.binance.client": "src/trader/adapters/binance/client.py",
+      "trader.adapters.binance.market_client": "src/trader/adapters/binance/market_client.py",
+      "trader.adapters.binance.endpoints": "src/trader/adapters/binance/endpoints.py",
+      "trader.adapters.base.transport.signing": "src/trader/adapters/base/transport/signing.py",
+      "trader.marketdata.clock_sync": "src/trader/marketdata/clock_sync.py",
+      "trader.marketdata.restmeter": "src/trader/marketdata/restmeter.py",
+      "trader.marketdata.session": "src/trader/marketdata/session.py",
+      "trader_domain.market_ports": "src/trader_domain/market_ports.py",
+      "trader.adapters.binance.settings": "src/trader/adapters/binance/settings.py"
+    },
+    "auxiliary_origin_count": 5,
+    "auxiliary": {
+      "tests.unit.binance_read.rig": "tests/unit/binance_read/rig.py",
+      "tests.unit.binance_market.rest_support": "tests/unit/binance_market/rest_support.py",
+      "tests.unit.marketdata.hubrig": "tests/unit/marketdata/hubrig.py",
+      "tests.integration.marketdata.replay": "tests/integration/marketdata/replay.py",
+      "tests.unit.marketdata.owned_clock_support": "tests/unit/marketdata/owned_clock_support.py"
+    },
+    "external_pin_count": 68,
+    "expected_deselected": [],
+    "expected_skips": 0,
+    "actual_case_count": "UNKNOWN until first supported subset collection/runtime; no result inferred."
+  },
+  "linux_only_unconditional_fcntl_modules": {
+    "tests/unit/ctl/test_market_book.py": [
+      {
+        "from": "tests/unit/ctl/test_market_book.py",
+        "line": 17,
+        "to_module": "tests.unit.ctl.market_support",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0c2ed8c907480004438d3166a935e819f91f39a3e744a9874c785f6607146dee",
+        "statement": "from tests.unit.ctl.market_support import (\n    MarketResult,\n    ScenarioMarketWiring,\n    make_wiring,\n    run_market_ctl,\n)"
+      },
+      {
+        "from": "tests/unit/ctl/market_support.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.app",
+        "unconditional_module_level_import": true,
+        "source_sha256": "3afdf48fde3597e97e86615afd26aa665bc9dc60c33e0a65151c1bca9e262fe7",
+        "statement": "from trader.admin.ctl import app"
+      },
+      {
+        "from": "src/trader/admin/ctl/app.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "bc9019c2f0a9860eae9cd9feb3ca96ec1a1ed6e46f5a5f4c3dde81bcb6e7933e",
+        "statement": "from trader.admin.ctl.wiring import ExchangeWiring"
+      },
+      {
+        "from": "src/trader/admin/ctl/wiring.py",
+        "line": 22,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "88dfba9cd541b21dae2b64849bb58852978fb14ff921279f27e432c08534c146",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_bootstrap.py": [
+      {
+        "from": "tests/unit/ctl/test_market_bootstrap.py",
+        "line": 18,
+        "to_module": "tests.unit.ctl.market_support",
+        "unconditional_module_level_import": true,
+        "source_sha256": "851ebf5030913262947b8643a5b7faa79787d49ea8a300a67c4de4a1dfafccbc",
+        "statement": "from tests.unit.ctl.market_support import (\n    MarketResult,\n    ScenarioMarketWiring,\n    make_wiring,\n    run_market_ctl,\n)"
+      },
+      {
+        "from": "tests/unit/ctl/market_support.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.app",
+        "unconditional_module_level_import": true,
+        "source_sha256": "3afdf48fde3597e97e86615afd26aa665bc9dc60c33e0a65151c1bca9e262fe7",
+        "statement": "from trader.admin.ctl import app"
+      },
+      {
+        "from": "src/trader/admin/ctl/app.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "bc9019c2f0a9860eae9cd9feb3ca96ec1a1ed6e46f5a5f4c3dde81bcb6e7933e",
+        "statement": "from trader.admin.ctl.wiring import ExchangeWiring"
+      },
+      {
+        "from": "src/trader/admin/ctl/wiring.py",
+        "line": 22,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "88dfba9cd541b21dae2b64849bb58852978fb14ff921279f27e432c08534c146",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_candles.py": [
+      {
+        "from": "tests/unit/ctl/test_market_candles.py",
+        "line": 36,
+        "to_module": "trader.sys.preflight",
+        "unconditional_module_level_import": true,
+        "source_sha256": "7792259600c468d7c1ac5139d0b72db4693321ce309a1253111ffe94abd20a8a",
+        "statement": "from trader.sys.preflight.model import CheckResult, CheckStatus, PreflightReport"
+      },
+      {
+        "from": "src/trader/sys/preflight/__init__.py",
+        "line": 39,
+        "to_module": "trader.sys.preflight.runner",
+        "unconditional_module_level_import": true,
+        "source_sha256": "cb4a97108a05d61b25e548bfcfe76376156cf6a3ec6332733057230b33323fb6",
+        "statement": "from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe"
+      },
+      {
+        "from": "src/trader/sys/preflight/runner.py",
+        "line": 16,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "43401ba18a5178cd40eb88dc02e3c2adf597e35fbb7c0488c6d6f4433a57c0a7",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_commands.py": [
+      {
+        "from": "tests/unit/ctl/test_market_commands.py",
+        "line": 21,
+        "to_module": "tests.unit.ctl.support",
+        "unconditional_module_level_import": true,
+        "source_sha256": "bf19dc1fd60bdcd191b8b551426acd9a032088895e10b84445910a3eacaa3735",
+        "statement": "from tests.unit.ctl.support import clean_wiring, run_ctl"
+      },
+      {
+        "from": "tests/unit/ctl/support.py",
+        "line": 34,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "a7d107c4eefe1cd4c148acaf489e7be6d6c6298cf6e25bef3c545d9fad566e0f",
+        "statement": "from trader.store.grade import SqliteGrade, SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_diagnostics_common.py": [
+      {
+        "from": "tests/unit/ctl/test_market_diagnostics_common.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.render",
+        "unconditional_module_level_import": true,
+        "source_sha256": "d7aa6f94c176613c4c220d007b8b4f57d998fedae4ea4da73c8b5e56589bd695",
+        "statement": "from trader.admin.ctl.render import MAX_ROWS"
+      },
+      {
+        "from": "src/trader/admin/ctl/render.py",
+        "line": 31,
+        "to_module": "trader.admin.ctl.wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "26fdc66fb849448483987ecdcbd84f643d7c9a0ef795a1fc8781c353b118c5a1",
+        "statement": "from trader.admin.ctl.wiring import ReadKeyInfo"
+      },
+      {
+        "from": "src/trader/admin/ctl/wiring.py",
+        "line": 22,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "88dfba9cd541b21dae2b64849bb58852978fb14ff921279f27e432c08534c146",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_entry.py": [
+      {
+        "from": "tests/unit/ctl/test_market_entry.py",
+        "line": 18,
+        "to_module": "trader.admin.ctl.entry",
+        "unconditional_module_level_import": true,
+        "source_sha256": "a0dda4a9ed20bfd7ad4c2ce59ea4b799cf3eb9526ef2d36f93e48e02d4978002",
+        "statement": "from trader.admin.ctl import entry"
+      },
+      {
+        "from": "src/trader/admin/ctl/entry.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.real_wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "32993c1b6f3887ae3860022c6456c484526eee906b3dff173ff935b7ecd3f54a",
+        "statement": "from trader.admin.ctl.real_wiring import BinanceWiring, production_key_model, production_settings"
+      },
+      {
+        "from": "src/trader/admin/ctl/real_wiring.py",
+        "line": 71,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+        "statement": "from trader.store import Store"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_listing_unread.py": [
+      {
+        "from": "tests/unit/ctl/test_market_listing_unread.py",
+        "line": 20,
+        "to_module": "trader.sys.marketcheck.checks_hub",
+        "unconditional_module_level_import": true,
+        "source_sha256": "bc726ac282a57d4ae66f6e8c42b554f0db470e814313c55f65ae889c842bd359",
+        "statement": "from trader.sys.marketcheck.checks_hub import check_watch"
+      },
+      {
+        "from": "src/trader/sys/marketcheck/checks_hub.py",
+        "line": 42,
+        "to_module": "trader.sys.preflight.checks",
+        "unconditional_module_level_import": true,
+        "source_sha256": "64885896b634910ab26b7e697e2912d1391b2ce895a59b41415586300355d458",
+        "statement": "from trader.sys.preflight import checks as preflight_checks"
+      },
+      {
+        "from": "src/trader/sys/preflight/checks.py",
+        "line": 66,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "da02dd2a33647e951d7cc582ce9e8892097dc7064071e799a63ba5839fb0728f",
+        "statement": "from trader.store.grade import SqliteGrade, SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_loopback_hub.py": [
+      {
+        "from": "tests/unit/ctl/test_market_loopback_hub.py",
+        "line": 30,
+        "to_module": "trader.admin.ctl.app",
+        "unconditional_module_level_import": true,
+        "source_sha256": "9b8dcf46727f3eff2d563b736ab05ae115867fb20eaf0df90b6aa84e83cb6f7c",
+        "statement": "from trader.admin.ctl import app"
+      },
+      {
+        "from": "src/trader/admin/ctl/app.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "bc9019c2f0a9860eae9cd9feb3ca96ec1a1ed6e46f5a5f4c3dde81bcb6e7933e",
+        "statement": "from trader.admin.ctl.wiring import ExchangeWiring"
+      },
+      {
+        "from": "src/trader/admin/ctl/wiring.py",
+        "line": 22,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "88dfba9cd541b21dae2b64849bb58852978fb14ff921279f27e432c08534c146",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_plan.py": [
+      {
+        "from": "tests/unit/ctl/test_market_plan.py",
+        "line": 12,
+        "to_module": "tests.unit.ctl.market_support",
+        "unconditional_module_level_import": true,
+        "source_sha256": "2ea230cf505786178b62ea705a5f6055c1ee5b8357c11935627d2dc3d2b798e3",
+        "statement": "from tests.unit.ctl.market_support import make_wiring, run_market_ctl"
+      },
+      {
+        "from": "tests/unit/ctl/market_support.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.app",
+        "unconditional_module_level_import": true,
+        "source_sha256": "3afdf48fde3597e97e86615afd26aa665bc9dc60c33e0a65151c1bca9e262fe7",
+        "statement": "from trader.admin.ctl import app"
+      },
+      {
+        "from": "src/trader/admin/ctl/app.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "bc9019c2f0a9860eae9cd9feb3ca96ec1a1ed6e46f5a5f4c3dde81bcb6e7933e",
+        "statement": "from trader.admin.ctl.wiring import ExchangeWiring"
+      },
+      {
+        "from": "src/trader/admin/ctl/wiring.py",
+        "line": 22,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "88dfba9cd541b21dae2b64849bb58852978fb14ff921279f27e432c08534c146",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_plan_diagnostics.py": [
+      {
+        "from": "tests/unit/ctl/test_market_plan_diagnostics.py",
+        "line": 11,
+        "to_module": "tests.unit.ctl.market_support",
+        "unconditional_module_level_import": true,
+        "source_sha256": "e2961736a61a1d0940ce772b4b4f6e992c6378b3880834641c3dad039c2b1b58",
+        "statement": "from tests.unit.ctl.market_support import make_wiring, run_market_ctl"
+      },
+      {
+        "from": "tests/unit/ctl/market_support.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.app",
+        "unconditional_module_level_import": true,
+        "source_sha256": "3afdf48fde3597e97e86615afd26aa665bc9dc60c33e0a65151c1bca9e262fe7",
+        "statement": "from trader.admin.ctl import app"
+      },
+      {
+        "from": "src/trader/admin/ctl/app.py",
+        "line": 25,
+        "to_module": "trader.admin.ctl.wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "bc9019c2f0a9860eae9cd9feb3ca96ec1a1ed6e46f5a5f4c3dde81bcb6e7933e",
+        "statement": "from trader.admin.ctl.wiring import ExchangeWiring"
+      },
+      {
+        "from": "src/trader/admin/ctl/wiring.py",
+        "line": 22,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "88dfba9cd541b21dae2b64849bb58852978fb14ff921279f27e432c08534c146",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_real_wiring.py": [
+      {
+        "from": "tests/unit/ctl/test_market_real_wiring.py",
+        "line": 52,
+        "to_module": "trader.admin.ctl.real_wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "d1d0bbee2a10b6331d0a2102cf1e46d9ce27e1472d4a6051d6b76a49bffc85ff",
+        "statement": "from trader.admin.ctl.real_wiring import (\n    PRODUCTION_COIN_M_ORIGIN,\n    PRODUCTION_FUTURES_ORIGIN,\n    PRODUCTION_SPOT_ORIGIN,\n    RegistryDefaults,\n)"
+      },
+      {
+        "from": "src/trader/admin/ctl/real_wiring.py",
+        "line": 71,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+        "statement": "from trader.store import Store"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_market_watch.py": [
+      {
+        "from": "tests/unit/ctl/test_market_watch.py",
+        "line": 43,
+        "to_module": "trader.sys.preflight",
+        "unconditional_module_level_import": true,
+        "source_sha256": "6d8c145b2c8231e9bcea9e1b766b07bae258aa770128cff45f3ceec67831d1dc",
+        "statement": "from trader.sys.preflight.model import CheckResult, CheckStatus, PreflightReport"
+      },
+      {
+        "from": "src/trader/sys/preflight/__init__.py",
+        "line": 39,
+        "to_module": "trader.sys.preflight.runner",
+        "unconditional_module_level_import": true,
+        "source_sha256": "cb4a97108a05d61b25e548bfcfe76376156cf6a3ec6332733057230b33323fb6",
+        "statement": "from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe"
+      },
+      {
+        "from": "src/trader/sys/preflight/runner.py",
+        "line": 16,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "43401ba18a5178cd40eb88dc02e3c2adf597e35fbb7c0488c6d6f4433a57c0a7",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_read_notes.py": [
+      {
+        "from": "tests/unit/ctl/test_read_notes.py",
+        "line": 20,
+        "to_module": "tests.unit.ctl.support",
+        "unconditional_module_level_import": true,
+        "source_sha256": "f1b654740c34110eced14d2e7b866f564493aebac320fd6fe1c64ff7463c404f",
+        "statement": "from tests.unit.ctl.support import ScenarioAdapter, key_info, new_clock, sqlite_record"
+      },
+      {
+        "from": "tests/unit/ctl/support.py",
+        "line": 34,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "a7d107c4eefe1cd4c148acaf489e7be6d6c6298cf6e25bef3c545d9fad566e0f",
+        "statement": "from trader.store.grade import SqliteGrade, SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_real_wiring.py": [
+      {
+        "from": "tests/unit/ctl/test_real_wiring.py",
+        "line": 52,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+        "statement": "from trader.store.grade import SqliteGrade"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/ctl/test_verdict_and_wait.py": [
+      {
+        "from": "tests/unit/ctl/test_verdict_and_wait.py",
+        "line": 19,
+        "to_module": "trader.admin.ctl.render",
+        "unconditional_module_level_import": true,
+        "source_sha256": "c997131d5604423771b918aa7e3eb04cb7b3dbdab07e61feb5ea45ba30c4521b",
+        "statement": "from trader.admin.ctl import render"
+      },
+      {
+        "from": "src/trader/admin/ctl/render.py",
+        "line": 31,
+        "to_module": "trader.admin.ctl.wiring",
+        "unconditional_module_level_import": true,
+        "source_sha256": "26fdc66fb849448483987ecdcbd84f643d7c9a0ef795a1fc8781c353b118c5a1",
+        "statement": "from trader.admin.ctl.wiring import ReadKeyInfo"
+      },
+      {
+        "from": "src/trader/admin/ctl/wiring.py",
+        "line": 22,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "88dfba9cd541b21dae2b64849bb58852978fb14ff921279f27e432c08534c146",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/marketcheck/test_checks_hub.py": [
+      {
+        "from": "tests/unit/marketcheck/test_checks_hub.py",
+        "line": 29,
+        "to_module": "trader.sys.marketcheck.checks_hub",
+        "unconditional_module_level_import": true,
+        "source_sha256": "c046e3c9ea13daa43bcfd17c0ed10da5c28f273e3cdba96e57a60da06cce9555",
+        "statement": "from trader.sys.marketcheck.checks_hub import (\n    CHECK_CLOCK,\n    CHECK_COUNTERS,\n    CHECK_LATENCY,\n    CHECK_LOOP_LAG,\n    CHECK_READY,\n    CHECK_RECONCILE,\n    CHECK_RECONNECTS,\n    CHECK_REST_RTT,\n    CHECK_RESUME,\n    CHECK_WATCH,\n    PARSE_ERROR_FAIL_PERCENT,\n    check_clock,\n    check_counters,\n    check_latency,\n    check_loop_lag,\n    check_ready,\n    check_reconcile,\n    check_reconnects,\n    check_rest_rtt,\n    check_resume,\n    check_watch,\n)"
+      },
+      {
+        "from": "src/trader/sys/marketcheck/checks_hub.py",
+        "line": 42,
+        "to_module": "trader.sys.preflight.checks",
+        "unconditional_module_level_import": true,
+        "source_sha256": "64885896b634910ab26b7e697e2912d1391b2ce895a59b41415586300355d458",
+        "statement": "from trader.sys.preflight import checks as preflight_checks"
+      },
+      {
+        "from": "src/trader/sys/preflight/checks.py",
+        "line": 66,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "da02dd2a33647e951d7cc582ce9e8892097dc7064071e799a63ba5839fb0728f",
+        "statement": "from trader.store.grade import SqliteGrade, SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/marketcheck/test_checks_listing.py": [
+      {
+        "from": "tests/unit/marketcheck/test_checks_listing.py",
+        "line": 40,
+        "to_module": "trader.sys.preflight.checks",
+        "unconditional_module_level_import": true,
+        "source_sha256": "da1e7833395576bf2126bff477afe20e200cff101c19f814f2632de53d510550",
+        "statement": "from trader.sys.preflight.checks import cross_check_listing"
+      },
+      {
+        "from": "src/trader/sys/preflight/checks.py",
+        "line": 66,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "da02dd2a33647e951d7cc582ce9e8892097dc7064071e799a63ba5839fb0728f",
+        "statement": "from trader.store.grade import SqliteGrade, SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/marketcheck/test_runner.py": [
+      {
+        "from": "tests/unit/marketcheck/test_runner.py",
+        "line": 35,
+        "to_module": "trader.sys.preflight",
+        "unconditional_module_level_import": true,
+        "source_sha256": "b4ef45371ceda170aa2425e0dcc7097fca92d0a4b7814a7ae0c2ca39ce92ed25",
+        "statement": "from trader.sys.preflight.model import CheckStatus, PreflightReport"
+      },
+      {
+        "from": "src/trader/sys/preflight/__init__.py",
+        "line": 39,
+        "to_module": "trader.sys.preflight.runner",
+        "unconditional_module_level_import": true,
+        "source_sha256": "cb4a97108a05d61b25e548bfcfe76376156cf6a3ec6332733057230b33323fb6",
+        "statement": "from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe"
+      },
+      {
+        "from": "src/trader/sys/preflight/runner.py",
+        "line": 16,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "43401ba18a5178cd40eb88dc02e3c2adf597e35fbb7c0488c6d6f4433a57c0a7",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/marketcheck/test_runner_observation.py": [
+      {
+        "from": "tests/unit/marketcheck/test_runner_observation.py",
+        "line": 16,
+        "to_module": "tests.unit.marketcheck.test_runner",
+        "unconditional_module_level_import": true,
+        "source_sha256": "7df3896a7ba32cacc444488897ad0dcae24d807b0a2e084746a3d7773b174908",
+        "statement": "from tests.unit.marketcheck.test_runner import Runtime, drive, push_session, runtime_of"
+      },
+      {
+        "from": "tests/unit/marketcheck/test_runner.py",
+        "line": 35,
+        "to_module": "trader.sys.preflight",
+        "unconditional_module_level_import": true,
+        "source_sha256": "b4ef45371ceda170aa2425e0dcc7097fca92d0a4b7814a7ae0c2ca39ce92ed25",
+        "statement": "from trader.sys.preflight.model import CheckStatus, PreflightReport"
+      },
+      {
+        "from": "src/trader/sys/preflight/__init__.py",
+        "line": 39,
+        "to_module": "trader.sys.preflight.runner",
+        "unconditional_module_level_import": true,
+        "source_sha256": "cb4a97108a05d61b25e548bfcfe76376156cf6a3ec6332733057230b33323fb6",
+        "statement": "from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe"
+      },
+      {
+        "from": "src/trader/sys/preflight/runner.py",
+        "line": 16,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "43401ba18a5178cd40eb88dc02e3c2adf597e35fbb7c0488c6d6f4433a57c0a7",
+        "statement": "from trader.store.grade import SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ],
+    "tests/unit/venues/test_segment_guards.py": [
+      {
+        "from": "tests/unit/venues/test_segment_guards.py",
+        "line": 30,
+        "to_module": "trader.sys.marketcheck.checks_listing",
+        "unconditional_module_level_import": true,
+        "source_sha256": "73bdab03d1a4a512c882cc5ce2c0f13133077eb3cb72e0106cda9b462644586f",
+        "statement": "from trader.sys.marketcheck.checks_listing import check_listing_cross"
+      },
+      {
+        "from": "src/trader/sys/marketcheck/checks_listing.py",
+        "line": 39,
+        "to_module": "trader.sys.preflight.checks",
+        "unconditional_module_level_import": true,
+        "source_sha256": "624a3299d190469ec9ee3d649f236212b6e9785e69a1e57d2dd061671e0722af",
+        "statement": "from trader.sys.preflight import checks as preflight_checks"
+      },
+      {
+        "from": "src/trader/sys/preflight/checks.py",
+        "line": 66,
+        "to_module": "trader.store",
+        "unconditional_module_level_import": true,
+        "source_sha256": "da02dd2a33647e951d7cc582ce9e8892097dc7064071e799a63ba5839fb0728f",
+        "statement": "from trader.store.grade import SqliteGrade, SqliteGradeRecord"
+      },
+      {
+        "from": "src/trader/store/__init__.py",
+        "line": 50,
+        "to_module": "trader.store.writer_lock",
+        "unconditional_module_level_import": true,
+        "source_sha256": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+        "statement": "from trader.store.writer_lock import (\n    EventLockWaiter,\n    HolderInfo,\n    LockAcquisition,\n    LockWaiter,\n    WriterLock,\n    lock_path_for,\n)"
+      },
+      {
+        "from": "src/trader/store/writer_lock.py",
+        "line": 68,
+        "to_module": "fcntl",
+        "unconditional_module_level_import": true,
+        "source_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+        "statement": "import fcntl"
+      }
+    ]
+  },
+  "drop_only_forced_windows_production_origins": {
+    "trader.admin.ctl.market_real_wiring": "src/trader/admin/ctl/market_real_wiring.py",
+    "trader.admin.ctl.real_wiring": "src/trader/admin/ctl/real_wiring.py"
+  },
+  "conftest_literal_closure": {
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/contract/transport/conftest.py": "5ba45fe8f5a73d6ac7a6f262c2eb4b232315c4f022ba428ad4cae0a01fb6ddd1",
+    "tests/unit/marketdata/conftest.py": "714d5828bb3ac1b67e858d982d555a5d3978d1a6a55161d56063204056518dc4"
+  },
+  "retained_literal_windows_closure_hashes": {
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "src/trader/adapters/base/transport/constants.py": "d5523fc3bb4f924f7aead84462d78b2e260f8d8af463e22e049cb896aa0530c2",
+    "src/trader/adapters/base/transport/ws_logger.py": "1d9b587cf12b185ddd014a4e727751920bbbe3fdf6ca152dbb36336231203b07",
+    "src/trader_domain/risk_state.py": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/unit/marketdata/test_hub_scale.py": "844f8dee3fef646b466d28299ab5769be965fdf51de6557c96acb8fdd6cdaa01",
+    "src/trader/config/__init__.py": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187",
+    "tests/unit/transport/test_signing_rsa.py": "efb24590455a7b721bb14bb41300105a96759b50c44597a555e1c2a30c7d7083",
+    "src/trader/adapters/base/transport/tls.py": "1db8c9f6dd0081a38df207001dc4ef4d0a4c4d48611eea928d20579a2aeaf599",
+    "src/trader_domain/risk_limits.py": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+    "tests/integration/marketdata/__init__.py": "ea7db547b48c59b7014942c1af5c24b673094b561d94a6eb41fd2a91f4c6fcb5",
+    "tests/unit/binance_read/test_clock_offset.py": "0f5c75758fe84f02df42a6cd9e7239b908a9bac61850ac4261c06719845cf483",
+    "tests/contract/transport/test_session_clock.py": "c64d7948f35965d88c2a76c5a7a0593a634ad179a1f331b737bc5175a4c1ff13",
+    "tests/unit/ctl/test_clock_hooks.py": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36",
+    "src/trader/marketdata/reconcile.py": "b2535aada5415911df4da6cb285a18387cdf7a7292c4014e024fdff53f3c85a2",
+    "src/trader/config/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "tests/integration/marketdata/test_replay_resume.py": "df648eacfd9b6e964d2f2419c9fd810b9e6e6058109246eaf3c173f2d445139d",
+    "src/trader/marketdata/settings.py": "fb49b006b73a701dd267bd7a1b9d81bbe525f83f5cab0e0529b2ee03d340d9f0",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "src/trader_domain/order_book.py": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+    "src/trader/adapters/binance/parse_account.py": "432f65a953703c3a99840de09cc9aec3e6f6cbda23a3a2d84cee8fd54611a7fd",
+    "src/trader/__init__.py": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+    "src/trader/marketdata/feeds.py": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+    "tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+    "tests/unit/ctl/test_clock_service.py": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+    "src/trader/adapters/binance/market_client.py": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+    "tests/unit/binance_read/__init__.py": "ae81936e33b92c9d6ffaa9d4c5d5aa6661c69ebeb9c0ac70efe35860c5276bf8",
+    "tests/unit/__init__.py": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a",
+    "tests/contract/stream/__init__.py": "740b4d3dc6637bbca47a41f49e604e312f6f346d587a6c3d4a2e06555dbb9922",
+    "src/trader/config/vocab.py": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "tests/unit/marketdata/test_quality_publication.py": "9de54b910552df673c6b64165b47e0081a86269e28e3b2438d2634ebcce39d84",
+    "tests/contract/__init__.py": "624407ea812b02526a368ec7680f00652bf569e4d50c0a6be8c6555850b8b259",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "tests/unit/risk/test_engine_family_gates.py": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader/adapters/base/transport/protocol.py": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293",
+    "src/trader/adapters/base/transport/scrub.py": "b4e9653a5c9561b8c12ef29c32d8ebeb26a0138961f0b69c492412494146de13",
+    "src/trader/adapters/base/interface.py": "8fffc66438f1c6684c66499536e5cd9896c7c0a03f62017ba6a9deebff996c5f",
+    "src/trader/marketdata/loopmon.py": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20",
+    "tests/unit/binance_read/test_warm_clock_probes.py": "5d176fc04830fe6f55b774a37741dca738277e7742b8180cf7a073e2163998ca",
+    "tests/unit/binance_market/__init__.py": "d5290ef1ea3149a944b0cee87ba927dcd0c6cc28ee1e3fb24ce5c412ed876717",
+    "tests/integration/marketdata/test_replay_spot_rule.py": "53d1e8a91502401f1c1a9a6aabaeede20ce1a0c270e2418e3632c7b27af81fa3",
+    "tests/unit/binance_read/test_adapter_behaviour.py": "dca6842b342c10c32375d58fb9497fa673b2c1596617c42f8cff540bb1cf2d25",
+    "tests/integration/marketdata/cases.py": "2224ee9f8b0df802ffc4ec0bab592318f11232543ddedad60e3720efc19d4b5f",
+    "src/trader/adapters/binance/settings.py": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432",
+    "src/trader/adapters/base/readonly.py": "e077c6b0eda4f46d959cfbdae7139b2cf3903fae1c94fe622503749021866c6a",
+    "tests/unit/marketdata/candlekit.py": "a6a75b4b4001d146312d43afb1c1788b36be194ecfd08fa86a190c2eddd155f6",
+    "tests/unit/marketdata/test_hub_startup.py": "07da8c2d39fa077fcc296568c5adb48f4c85f4f69ab591cf29237c4af6a48817",
+    "src/trader/adapters/base/transport/common.py": "4ac96c4baa15a21648b01f39e568ee07a82e36df4e617235d93128b311688b1f",
+    "tests/unit/marketdata/support.py": "a8750264c6844e2d8ef7627b1d9c1b61e36249ba94fa9dc353c1c84e10ec37ba",
+    "tests/unit/domain/order_book_support.py": "5367f072c0eb33c8f8dcae41584c5deecc1787aab774cc1c64217a915be033b8",
+    "src/trader_domain/venues.py": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader_domain/risk_money.py": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832",
+    "src/trader/marketdata/state.py": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+    "src/trader/adapters/base/transport/__init__.py": "8b616baaf9d88cd089e9e1793cc7becd40fc39a219a39bf23081eb781d0c28b4",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/marketdata/refresh.py": "60d6edbae7cfa31d4771a23c5cd6ed4b824b2360ac48c424a17bb2eb4c9319c7",
+    "src/trader/adapters/base/transport/ratelimit.py": "9a2ca3f4142e0a05e559ad6dbf5a0f4f98ac28e9fbf2571f5fcceb8e27893731",
+    "src/trader/config/posture.py": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader/config/bootstrap.py": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea",
+    "src/trader_domain/key_model.py": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454",
+    "src/trader/config/registry.py": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238",
+    "src/trader_safebox/wire.py": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195",
+    "tests/unit/marketdata/hubkit.py": "b16263b4c739c329f4b24f5e5c01e74c1fb8717e51a0abcf65bae6fa7e7ef6e8",
+    "src/trader/adapters/binance/parse_instrument_risk.py": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6",
+    "tests/unit/binance_read/test_scope_law.py": "6315e99b25813403280db91e9614e618fc5e036721d85eec2f979bc1d562acc4",
+    "src/trader/marketdata/clock_sync.py": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+    "tests/unit/marketdata/test_hub_throttled_grace.py": "f0c78b9317fe7255e22aa2567c516d9cff50a807a2e72b3cf7ac420f5b86b15f",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader/admin/ctl/__init__.py": "1419716ee776356c724dcee0e03ecb76ca1499aaff119a4a496771b8ddfdd714",
+    "src/trader/marketdata/publisher.py": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/config/consistency.py": "7baf78c3164da21097fd3b8d5704d3f632e1b57e17635e83b527601b303053ef",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/unit/binance_market/test_parse_market_rest.py": "b9a5c958eb1304f9e14f281e2e51b7bd71463969b8e09f121e2018c921edbcbf",
+    "tests/integration/marketdata/test_replay_no_flap.py": "5c31d04928c3dede53801146450b9f653def7d0b3f612962806e3a6d842ea25d",
+    "src/trader/marketdata/link.py": "26fd4d655da17cbebebc4afba1fb9d52b5c73f53b4c89dcc326f0954e666cb77",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader/adapters/base/transport/secret.py": "7fdf43a58764e627967616d82b0dc0243dac97e5ca3a34712e0e1e0abf991570",
+    "src/trader/marketdata/health.py": "b7863521111454bcd406b0c510df0f8b21cb8228363144a9a3beaafa49c4f983",
+    "tests/unit/domain/quality_support.py": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8",
+    "tests/unit/binance_read/test_coin_m_read.py": "e2978d0e09e4f72e0b09449744a78ace078da0835a6f18f1ad79df9ab248dc7a",
+    "tests/unit/risk/fakes.py": "847cea8df6a551575cab92f79b93e4e94f3da00b98b022cfee5bad596aae9945",
+    "tests/integration/marketdata/recording.py": "23756ce90d64928105841dee63b80b3506ca9cf285c10dcafdb580d02335ed80",
+    "src/trader/marketdata/candle_series.py": "9c8c1e6b9ba528ab736c406fc14ec4915d3406c917aba6332f94d6525683eed7",
+    "tests/unit/marketdata/test_hub_candles.py": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader/marketdata/rotation.py": "a511e3e4bad43d17fe759dfec0844f32d9a50725fb2a595c9a0b08a83a513eca",
+    "tests/unit/binance_read/fixtures.py": "e814fd4a90e20c0daacada555146b25492f5264c8fbfd9f3f8a64527f97eeb15",
+    "src/trader/marketdata/ingest.py": "6ba69e7c208b1338f6dacfca40b4bb964469e1abbb36ebcc5a0c515b5d7b80ec",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "tests/integration/risk/test_replay_gates.py": "4edf7fd646069e07498d9541173aea357f3dca29f8e730d200fee0c4fe6c7708",
+    "src/trader/adapters/binance/budget.py": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b",
+    "src/trader/marketdata/candle_keeper.py": "f38cb23a6cee2862d6589211d6f666f4cdfce4147331b807ef7c9336ec91091c",
+    "src/trader/adapters/binance/endpoints.py": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+    "tests/unit/marketdata/test_restmeter.py": "8935aa471f5c0e58a898d2b68ce0ab1f0b579599c0d0c29a099035fa49971827",
+    "src/trader/adapters/base/transport/ws_transport.py": "b46f23680f5a28e06677f23112639f9465dd063d1ef98f6e2a79e20bc40c92cc",
+    "src/trader/adapters/base/transport/stream_policy.py": "552619c1384e17fb3f0ad3c006930438d8d0526e0903e72a272d74f72e5316d3",
+    "src/trader_domain/risk_reservations.py": "5b07b3329da386d06b1b67a28ef7899b40067561cb725de66c5acd24241bcc6f",
+    "src/trader/config/keys.py": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+    "src/trader_domain/venue_liquidation.py": "8716fcb0b9384a834d19384393bf00492a50c20e31627c5453b9f11bd6fb090b",
+    "src/trader/adapters/base/transport/stream_model.py": "eafd041e917b0b668614b49aa97d15a4a8750aedce76eadb6613ecfe82568bf8",
+    "tests/contract/transport/tls_material.py": "1bc3512e7731ad6fe05f4b162ffe3233c4acef6dc49a12932a260e008156acfb",
+    "src/trader_domain/risk_codes.py": "91dc0a6ba7b930a4439284601d765784c129d77bd43561fa43f066115f7ead9f",
+    "src/trader/adapters/base/transport/factory.py": "992bb721fcdf22994cd3769fd18e96cde8e430d3de99fe2423a0ccd89ca019a7",
+    "tests/unit/binance_market/test_book_ticker_last_update_id.py": "fc0dfe4b350a199e5f156df032d8bb70161ae958c9a8e70a821e75bc54831221",
+    "src/trader/marketdata/resync.py": "439395056102feb359ad0456149cf9a24c4df92455f674f2c7f32bae22cee318",
+    "src/trader_domain/risk_evaluate.py": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152",
+    "tests/integration/marketdata/throttled.py": "aeeac02497f0e53638c146a61706350b72578d4da7f93b7c7ff54591ce632da6",
+    "src/trader_domain/brain_catalog.py": "273b91b394ffa7c51a1e20dba53894f9287736d727092e170ff2058a8522c33b",
+    "tests/unit/marketdata/test_hub_verdicts.py": "54f310fb24bd1cb77fe3464de970567eb8da8746a39083647dfeebf27d369cc8",
+    "src/trader/adapters/binance/parse_market.py": "6ed7259e9867388e5b9172c83ca533b1e8527622519ce144e4bc05513272a987",
+    "tests/unit/binance_market/test_market_client_loopback.py": "f7a1a63505778ace0f9534f1f99b4d33c90bac0b1714186d6865a910df1e036a",
+    "src/trader/adapters/binance/parse_stream.py": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+    "src/trader_domain/risk_inputs.py": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+    "src/trader/adapters/binance/parse_coin_m.py": "7bef9d52fe1a74b369c8eef7adae7e78f89f81f14261622db74f7937d26d1557",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+    "src/trader_domain/outcomes.py": "bf6c073d636ae9f22a601ec15b794cd34bb0496bf3019ac573fc1515e466ab57",
+    "tests/unit/marketdata/test_hub_api.py": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+    "src/trader_domain/risk_sizing.py": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91",
+    "src/trader/risk/reservations.py": "f5e121d46441c366fc2c3e0e623f6af8e1270588a670e1a3ef931e6452e67f9a",
+    "tests/unit/marketdata/hubrig.py": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+    "src/trader/marketdata/supervisor.py": "1513510df467a6c81da7a5a89fd5b48b8c6a459e0a0c574adf16ec8bccdedd5e",
+    "src/trader/risk/cash.py": "e328b38c35b8f06e55fb3353dcbf07e11b874ff75d1c7e680442c441ae47d568",
+    "src/trader/adapters/binance/models.py": "245b7a269816420eea76576a019f81619f99349cfb02cc5a26afa254240310be",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "tests/unit/marketdata/test_reconcile.py": "2bba82f59c42d2c657394d35e6eef8b0fe5ce35b8b35e5fc3eb30f725a9aded6",
+    "src/trader_domain/contract_family.py": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+    "src/trader/marketdata/subscriptions.py": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+    "src/trader/admin/__init__.py": "1f3fb8464f71d2c18956f54cbd808388fc7e7ebde74ef39e3d4386b2c3234f5a",
+    "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+    "tests/contract/transport/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/unit/risk/engine_support.py": "7ec74c2d41043a2b087283c1bd57c86dec88bce07d8d2914bbdadf10fc2b2ef7",
+    "tests/integration/marketdata/test_recordings.py": "cb3fd5c6d231bab0fed501e8bb4addb5893d2a138176b1e91e6fcc1bf1211846",
+    "src/trader/adapters/binance/parse_market_rest.py": "7f21fe09ff8c7d7ec54a549b8aff03294bc20665dee3d27be595b2b3a752957a",
+    "src/trader/adapters/binance/stream_names.py": "9d14ef1ad85be6ef293e4f5443a44c3e194f3edd86a439339992e32590a9b10d",
+    "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+    "tests/unit/marketdata/bookkit.py": "42c621dc6fbf053d871337476c9da94a81ea4c738e4e6f85b8fac22921711736",
+    "tests/unit/marketdata/test_hub_day.py": "c2fdc02ec7ab6f5392d880d87a8e5d71d058e82b499dae76bfd5e5d9102117ed",
+    "tests/contract/transport/conftest.py": "5ba45fe8f5a73d6ac7a6f262c2eb4b232315c4f022ba428ad4cae0a01fb6ddd1",
+    "tests/unit/marketdata/test_hub_pool_reserve.py": "e14fc911e1c8c173b3ba8dfbe6da2a3d66ab7be13fca03cb5f72d8f3d0594b2f",
+    "src/trader/adapters/base/__init__.py": "19390ac6658b5a3ea0fd74ec781a98a65cc39b01bbf49570d471d6d78c29e088",
+    "src/trader/adapters/__init__.py": "3535701bcf0d0e9391ce4128c4c64daeeb08742ec255dc4bc9588d9a89eea477",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "tests/integration/marketdata/test_replay_faults.py": "362cc80fc5c49434232157b6f616754bcca6cd4d4dfcab6fe6cee084b8403abe",
+    "tests/unit/binance_read/fake_exchange.py": "97f61ebf3aff11b9e582c69151ece5ab9f8dc9f0b80b6001e028aa5d765fa62d",
+    "tests/integration/marketdata/faults.py": "54e13f24cb7c128ef5ba28a40aaf8edbd5ee5170af39d59438770f84aa331569",
+    "tests/unit/risk/gate_support.py": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c",
+    "tests/unit/marketdata/test_publisher.py": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+    "src/trader/adapters/base/transport/httpx2_transport.py": "0e184a41a2aff5a2ef4060ce27d1ce8e859e71af67e88b24f18c8b80af2ea3b7",
+    "src/trader/marketdata/session.py": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+    "src/trader/adapters/base/capabilities.py": "153ad9d1e154711d030d9b3b7a18a126b70ab45603331147e2b00ce046586755",
+    "tests/unit/binance_read/test_loopback_faults.py": "43301704af2972f760efa1cece0d726493d72711ec81011b85d0b6410b594b5d",
+    "tests/unit/binance_market/test_shared_budgets.py": "4038cf2f9f3a997af815a09d7e81d88539e817858f1e225e04736b26c3905fc7",
+    "src/trader_domain/risk_verify.py": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/marketdata/bookrig.py": "20a4f56b643ac559b7269a7622140cbe087e4640c648002436e16579ba5ef795",
+    "src/trader/adapters/binance/market_endpoints.py": "64adc4cea6aa3e4bb279ed4ac4ff11447635b415a9b0d34685f0c8f4b55b56fa",
+    "tests/unit/binance_read/test_secret_hygiene.py": "bdd5ec21f0db953034d92a6cc67698d06074776f8fc484543c8db78e17a5b008",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader/adapters/base/transport/faults.py": "eb2b76dc465e81a0281913d704ca236e1f384da85454599851b28211a44242b9",
+    "tests/unit/binance_read/test_outcome_classes.py": "20b2a67dd7c0deadc36332fa4b3c72b90ba93f2a664144d1a0b3ecb35c5002a1",
+    "tests/unit/marketdata/test_refresh.py": "0d8d229caff609e4a3bdf2a402919d1b86f02308ce207fdc0d84a2be3d0f3806",
+    "src/trader/adapters/base/transport/stdlib_transport.py": "57fbd85bd4d9a00d804840e23e27a68e157742c2112f459858bded2582c8136d",
+    "tests/unit/binance_market/test_market_client.py": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+    "tests/unit/domain/market_support.py": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894",
+    "src/trader/adapters/base/transport/encoding.py": "02875f920be767ab1dd6a3134b0ce5c46471217f68da2e78feacfd32dc8edfe6",
+    "src/trader/marketdata/candle_store.py": "19704c8ed24e97e4d00a75cac93e87614e262039c24908e2b6119ce07836ea0b",
+    "src/trader_domain/risk_replay.py": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04",
+    "src/trader/marketdata/events.py": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+    "src/trader_domain/__init__.py": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+    "tests/unit/binance_market/test_parse_market_rest_rejections.py": "441e5abb2521b983ab9bfba5ac35d88c223ecdc86898f01b0f727711d50a6b6d",
+    "tests/unit/marketdata/test_clock_sync.py": "7386ab20b7a081f58fa35edfe2837e1abc2637d6ffd1471d641c9dd4b1f629c5",
+    "src/trader_domain/risk_book.py": "b4491f117b53b0ea19cc1331c521201262464348a99305adb7540208ed5aaa2c",
+    "tests/unit/binance_read/scripted_session.py": "71d9b71cecaca981c3040b3e57d0dedf7f6d4aaf261ef1578c638fd19ca79d6b",
+    "src/trader/marketdata/book_sync.py": "6c7f1e53f4eb96c843186b3b411d4be55aad5a7853aed59094fe5096c73251f8",
+    "src/trader/config/settings.py": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0",
+    "tests/contract/transport/fake_server.py": "fbbea6cb047ee156c77b4f7a624b2eb861871524c8558ecb4e0bdcf943511123",
+    "tests/unit/binance_read/test_loopback_reads.py": "01b0a8be4abd8db143ec697c95444eac0ecf4e1000f15cad374f7fb2932ec992",
+    "tests/unit/binance_market/test_exchange_now.py": "21e3d5e6a1864b92f8ac87ccfca1d2f27877a8ab3b3e31a973f4d612b846132f",
+    "tests/unit/binance_read/test_trading_status.py": "e62aa221649a9ca145d48714a8d04ec4a9a2f5993f348728ac8a69621f2fbe63",
+    "src/trader/marketdata/__init__.py": "8c792b4cb4c56718e1850178f72497dfb36454b0788f5e8885ac6d7da4254077",
+    "tests/integration/__init__.py": "f581fdc3951685331add689808544a102ab449a0fdb4d3fbe9dea006ad6127ff",
+    "src/trader/config/rows.py": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+    "tests/integration/marketdata/matrix.py": "27806b9e7a97bd487c7c33abb695403968dcd48757d44097f664d56f04ea3c73",
+    "tests/contract/stream/fakes.py": "3d8f2213c2c488caa08a26ef5e7455d0b53ed8c797c12d9eb836687ae854deb3",
+    "tests/unit/transport/test_signing.py": "645ec2f1be59bb547ad2867fec5b384c726e26eebde8c34ca9af1eb53cad199b",
+    "src/trader/marketdata/topcheck.py": "be57366dda23a97dbd05e0abd57ce63aa5b1cce9b6d3e79443ca07d9c3c64b58",
+    "tests/unit/risk/test_inputs.py": "53fdfdda2feeac6de1e1a303d1da6e7a7e91ea810acf30a877437603839d1a48",
+    "tests/integration/marketdata/truth.py": "37ca5032ebc3bbcc47f05022e0904d893691439086bc2e22ba43820383a6ae18",
+    "tests/integration/marketdata/test_replay_throttled.py": "22294b8b06bc6f7475866f81427e1a897562b0ef803a8006caecfd4210f9464d",
+    "src/trader/marketdata/snapshots.py": "1155c721a6701d9c76a783845880d779c396f377b43438db3c535878dc3f91fc",
+    "src/trader/adapters/binance/__init__.py": "8c2164a471cbf0c655c4bae4d334b8929312871430845fb07da54bfc72165251",
+    "src/trader/adapters/base/transport/wire.py": "00a27ec4c806c95eb8d15dd864778f68f45e93576265f465c5140750499461f6",
+    "tests/integration/marketdata/replay.py": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+    "tests/unit/binance_read/scripted.py": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8",
+    "tests/safebox/samples.py": "0083abc5339872d4d913238510f0b70353a2166bf9e7c8aca13ac42ecdeb2639",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "tests/unit/marketdata/owned_clock_support.py": "5021c61d730bb883c0967f435a875fe3fd604f62eadc1cf767a25fc83c5dabd2",
+    "tests/unit/marketdata/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/unit/binance_read/test_book_tickers.py": "95440d7a13b9a0961489d97d315cc863fcfc9164f299635c0027f4482674b761",
+    "src/trader_domain/stream_seam.py": "57efe19f005cf772ed1b9d4abc0ae6c16102be7bba55992db28b8f5ad7526cbd",
+    "src/trader/risk/__init__.py": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1",
+    "src/trader/marketdata/history.py": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+    "src/trader/marketdata/universe.py": "6113a4b08077cd6b4afa4912b7708ced8a53faa814a13298168b2aa9ae682b2f",
+    "src/trader_domain/risk_stats.py": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6",
+    "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+    "src/trader_domain/quality_publication.py": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+    "tests/unit/risk/__init__.py": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d",
+    "src/trader/config/errors.py": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4",
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader/adapters/binance/parse_orders.py": "23d9141b3570e52f8d47ec9d4e11f07030349f471d52661e20ec94b4b46db52f",
+    "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+    "tests/unit/domain/__init__.py": "8dd40069e07d295bf582cea02ca9de997953c55b6e7c44d338da8689985dbfbc",
+    "src/trader/adapters/base/transport/model.py": "5f4aa885ae9dafea04d5a84a56c268d0543776a5d1aa315902072e77617ebc34",
+    "src/trader_domain/guard_wire.py": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44",
+    "src/trader/admin/ctl/clock_service.py": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+    "src/trader_domain/risk_intent.py": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7",
+    "tests/integration/marketdata/replay_rest.py": "e37383e32c4772d43316fd78c3c5404f34c450e2971aee98f8afbcc5ffb1a624",
+    "tests/unit/binance_market/test_market_client_failures.py": "a4032a9ac0b704b46786690780fe3e2de0bc3e3b01474b696d7f8174110423f9",
+    "src/trader/adapters/binance/parsing.py": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1"
+  },
+  "required_reader_relationship": "For each Linux-only module retain all Linux XML IDs as Linux-only evidence. Windows IDs equal only Linux IDs from supported48 modules; Linux additionally has20 fcntl modules plus5 architecture controls, less its one explicitly predeclared nt-only node. Do not claim original Win-minus1+5 relation.",
+  "nt_only_debt": "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault cannot currently be collected on native Windows due preexisting store fcntl dependency, and is explicitly deselected on Linux. Thus it remains actual unexecuted OS debt, not covered on either leg.",
+  "decisions_required": [
+    "Root preserves failed original Windows helper, raw logs/receipt, original92 pins and926 freeze before cache-only subset runner/read scope amendment.",
+    "Linux original68-module+5-architecture scope remains unchanged; no source/test/store platform workaround or fcntl stub.",
+    "Keep all926 canonical before/after proof; Windows consumes only actual15+5+48=68 external pins while Linux retains92.",
+    "First supported Windows subset must run unchanged actual bindings and all5 postcollection auxiliary origin proofs; no native admin wiring claim from that leg."
+  ],
+  "limits": [
+    "This is source-read OS scope only; unsupported module exclusion is explicit, not a skip/pass or test change.",
+    "No original hook source/test, clock, store, platform behavior, financial limit, pytest assertion or fixture change.",
+    "No full R11/runtime ENTRY/all-source authority claim; new Windows execution requires root direction."
+  ]
+}

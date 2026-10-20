@@ -1,0 +1,62 @@
+{
+  "schema": "same-r11-risk-projection-full-gate-input-v1",
+  "status": "TEMPLATE_ONLY_NOT_READY_NO_EXECUTION_ARGUMENTS_FINALIZED",
+  "fullFreeze": {
+    "path": "<actual new full-gate checkpoint945 freeze path>",
+    "sha256": "<actual pinned SHA256>"
+  },
+  "fullCanonical": {
+    "path": "<actual matching flat945 map path>",
+    "sha256": "<actual pinned SHA256>"
+  },
+  "windows": {
+    "proof": {
+      "path": "<actual completed fresh Windows readback proof>",
+      "sha256": "<actual proof SHA256>"
+    },
+    "runFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    "canonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v2.json",
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    "inputs": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-runtime-inputs-v1/windows-inputs.json",
+      "sha256": "<actual generated input SHA256>"
+    }
+  },
+  "linux": {
+    "proof": {
+      "path": "<actual completed fresh Linux readback proof>",
+      "sha256": "<actual proof SHA256>"
+    },
+    "runFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    "canonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v2.json",
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    "inputs": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-runtime-inputs-v1/linux-inputs.json",
+      "sha256": "<actual generated input SHA256>"
+    }
+  },
+  "bookkeeping": {
+    "path": "<new explicit finite-to-full HF-only bookkeeping JSON>",
+    "sha256": "<actual pinned SHA256>"
+  },
+  "diagnostic": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fresh-diagnostic-root-evidence.json",
+    "bytes": 2687,
+    "sha256": "f2d9859e671f643448251021007f53672a554203bec7b7b7bc17db8c5ec6ddf2"
+  },
+  "gateDirectory": "<actual .cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-NNNN>",
+  "gateOuter": {
+    "path": "<actual authoritative gate outer0 result JSON>",
+    "sha256": "<actual pinned SHA256>"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "same-r11-actual-risk-projection-direct-validator-source-gap-review-v1",
+  "scope": "READ_ONLY_SOURCE_DIAGNOSIS_NO_CODE_EDIT_NO_COUNTEREXAMPLE_EXECUTION",
+  "native": {
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282"
+  },
+  "risk_limits": {
+    "path": "src/trader_domain/risk_limits.py",
+    "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+  },
+  "status": "CONCRETE_SUPPORTED_NAMED_DISPATCH_GAPS_SOURCE_CONFIRMED_CURRENT_FEATURE_ACCEPTANCE_BLOCKED",
+  "findings": [
+    {
+      "field": "ContractFamily.value",
+      "existing_guard": "Only ContractFamily.is_known and six generic dispatch attrs are pinned; no native table value absence link.",
+      "actual_callsite": "RiskLimitSet.from_values -> family_key(family,name) -> family.value.lower()",
+      "callback_path": "At genuine original build_settings return, assign property donor to exact actual ContractFamily.value. Donor records call, deletes its own class shadow and returns member._value_. It can execute before a later identity recheck while final class namespace and model remain original.",
+      "boundary": "Ordinary supported exact class field shadow; no enum function-code/hierarchy/library internals rewritten."
+    },
+    {
+      "fields": [
+        "LimitOrdering.smaller",
+        "LimitOrdering.larger"
+      ],
+      "existing_guard": "HARD_LIMIT_ORDERINGS tuple and ordering_contradictions/_exact helpers pinned, but actual LimitOrdering class/slot descriptors not included in native guards.",
+      "actual_callsite": "RiskLimitSet._no_contradiction -> limit_contradictions -> ordering_contradictions -> ordering.smaller/larger",
+      "callback_path": "Hold original builtin MemberDescriptorType; property donor on actual smaller/larger restores original slot before returning original_slot.__get__(ordering,LimitOrdering). Nominal default calculation reaches both fields.",
+      "boundary": "Ordinary known frozen-record class descriptor shadow; no private guard record rewrite."
+    },
+    {
+      "field": "LimitOrdering.rule",
+      "reachability": "Only contradiction branch reads rule; no independent positive nominal-default repro is claimed. It is part of the same finite original record shape for any explicit hardening decision."
+    }
+  ],
+  "reader_impact": "Fresh finite controls may all pass but omit these no-donor branches. New full-gate reader source remains a draft; no acceptance arguments finalized. Any repair must have its own exact source/test/adoption/fresh945 proofs; do not label b783 as repaired.",
+  "actual_source_edited": false,
+  "tests_or_helpers_executed": false
+}

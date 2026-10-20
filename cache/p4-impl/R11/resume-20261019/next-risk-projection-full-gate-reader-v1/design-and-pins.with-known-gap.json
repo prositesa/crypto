@@ -1,0 +1,58 @@
+{
+  "schema": "same-r11-next-risk-projection-full-gate-reader-design-v1",
+  "status": "CACHE_ONLY_SOURCE_DRAFT_REVIEW_PENDING_ACTUAL_FINITE_FULL_GATE_AND_KNOWN_DIRECT_DISPATCH_GAP_RESOLUTION",
+  "reader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v1/read_full_gate.py",
+    "bytes": 26948,
+    "sha256": "c4706e07fc7acd07b72dea8e59fc6a50a9d89f3bf430b69dd2adc14c26b3ce3a"
+  },
+  "baseline": {
+    "path": "baseline-pins.json",
+    "sha256": "97892bdd1fad8b59507240a39a029cbe50bb10f69ff972419a7a4833ff7ab0c2"
+  },
+  "unchanged_old_reader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-full-gate-reader-v4/read_full_gate_final.py",
+    "sha256": "e269f8200e868dc79548dd1efbe552c16121e5c78445c48c6301e4ab16d8269b"
+  },
+  "historical_accepted_baseline": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-fullgate-acceptance-v4.json",
+    "bytes": 17330,
+    "sha256": "761f5be1d7632881a52c27417ad4f76760737afda96b86d91473107882cb52ec"
+  },
+  "principles": [
+    "Derive additions solely from actual new finite collected ID sets minus actual prior accepted finite ID sets; no predicted/new pass count constants. Require every old ID still present; added finite IDs may only be the common/native owned modules.",
+    "Compare common actual collections across both OS legs. XML unique identities exactly match collection; exactly one passed setup/call/teardown each, no xfail/skip/error; actual945 source/runtime run maps and imported bytes match each ORIGINAL run freeze and pinned flatcanonical/input/plugin.",
+    "Only explicit HANDOFF differences permitted between actualadoption/originalfinite/fullcheckpoint945 maps. Each original proof remains linked to its own immutable freeze/canonical. No Windows native body amendment in this new slice; any such new change requires a versioned reviewed contract.",
+    "Original f954 diagnostic remains bound to original fullmetadata canonical8b47; finite b783 canonicalc1aa is a representation correction only, with exact full945 source-map equality and pinned191b amendment. No artifact byte/hash or original epoch relabeling.",
+    "Fresh root f2d diagnostic is verified against actual raw summary/log/marker/outer0, actual newnative pins and original945. Old known RED91cd and accepted761/23358 raw gate evidence remain pinned and untouched.",
+    "Full gate current945 before/after/current HEAD clean; new authoritative outer0, actual raw6 gate artifacts, exact prior ledger/image/locks/baseline, unchanged known mypy6/failure signatures/skips, and per-leg pass increments derived only from actual added collected IDs.",
+    "Acceptance reports configuredRiskModelProjectionAccepted only; wholeR11/ENTRY/current18P/FeeSource remain false. No full sys.modules/import-history claim; observed maps only.",
+    "All writes limited to an exclusive NEW receipt under canonical .cache; input/source bytes checked again; no helpers/tests/network/router/product imports executed by reader."
+  ],
+  "required_bookkeeping_schema": {
+    "schema": "same-r11-risk-projection-finite-handoff-bookkeeping-v1",
+    "path": "docs/HANDOFF.md",
+    "fields": [
+      "full_freeze_sha256",
+      "windows_proof_sha256",
+      "linux_proof_sha256",
+      "windows_run_freeze_sha256",
+      "linux_run_freeze_sha256",
+      "windows_before_sha256",
+      "linux_before_sha256",
+      "after_sha256"
+    ]
+  },
+  "pending": [
+    "Actual fresh W/L proof paths/SHA256/collected IDs and raw outer readback facts",
+    "Actual final full gate945 checkpoint/canonical/HF bookkeeping, outer result and raw gate directory",
+    "Final evidence JSON, acceptance arguments and independent helper source review",
+    "Root resolution of actual ContractFamily.value and LimitOrdering.smaller/larger ordinary class dispatch gaps; any repaired source epoch requires explicit new pins/adoption/fresh proofs."
+  ],
+  "not_run": true,
+  "syntax_static_only": "Python3.14 ast.parse and Ruffformat only, never imported/executed helper or product",
+  "new_blocker": {
+    "path": "direct-validator-gap-source-read.json",
+    "sha256": "2471908a0a6f1fe429ddef519f969fde22e0390542dad5fc42aa656aaa98ac0a"
+  }
+}

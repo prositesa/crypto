@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
-BASELINE_PINS_SHA = "9c3bc858c0ffbb284a207707bdd3a9c1200309cb16a6293153c0020090d5b4e7"
+BASELINE_PINS_SHA = "97892bdd1fad8b59507240a39a029cbe50bb10f69ff972419a7a4833ff7ab0c2"
 RAW_NAMES = (
     "summary.json",
     "observed-ledger.json",
@@ -242,7 +242,23 @@ def adoption_context(baseline, current):
     original_canonical = referenced(baseline["diagnosticOriginalCanonical"])
     assert original["files"] == actual["files"] == original_canonical
     assert original["head"] == actual["head"]
-    referenced(baseline["canonicalAmendment"])
+    amendment = referenced(baseline["canonicalAmendment"])
+    assert amendment["old"] == {
+        "freeze": baseline["diagnosticOriginalFreeze"]["sha256"],
+        "canonical": baseline["diagnosticOriginalCanonical"]["sha256"],
+        "application": baseline["originalApplication"]["sha256"],
+    }
+    assert amendment["current"] == {
+        "freeze": baseline["actualFreeze"]["sha256"],
+        "canonical": baseline["actualCanonical"]["sha256"],
+        "application": baseline["application"]["sha256"],
+    }
+    assert (
+        amendment["canonicalRepresentationOnlyCorrected"] is True
+        and amendment["productSourceChanged"] is False
+    )
+    assert amendment["all945FilesSameExactMap"] is True
+    referenced(baseline["originalApplication"])
     adoption = referenced(baseline["adoption"])
     application = referenced(baseline["application"])
     assert actual["adoption_sha256"] == baseline["adoption"]["sha256"]
@@ -338,12 +354,28 @@ def bookkeeping(row, evidence, windows_run, linux_run, current):
 
 
 def diagnostic(row, baseline, original, actual, current):
+    assert row == baseline["freshDiagnostic"]
     doc = referenced(row)
-    assert doc["outerExit"] == 0
+    assert doc["schema"] == "same-r11-next-risk-fresh-dispatch-root-evidence-v1"
+    assert doc["wholeR11Accepted"] is False and doc["entryAccepted"] is False
     assert doc["knownRedSha256"] == baseline["knownRed"]["sha256"]
-    assert doc["freeze_sha256"] == baseline["diagnosticOriginalFreeze"]["sha256"]
-    measured = doc["actualDiagnostic"]
-    assert measured["freeze_sha256"] == doc["freeze_sha256"]
+    assert doc["freeze"] == {
+        "path": baseline["diagnosticOriginalFreeze"]["path"],
+        "sha256": baseline["diagnosticOriginalFreeze"]["sha256"],
+    }
+    assert doc["helper"] == {
+        "path": baseline["freshDiagnosticHelper"]["path"],
+        "sha256": baseline["freshDiagnosticHelper"]["sha256"],
+    }
+    saved(doc["helper"]["path"], doc["helper"]["sha256"])
+    assert doc["finiteMetadataAmendment"]["path"] == baseline["canonicalAmendment"]["path"]
+    assert doc["finiteMetadataAmendment"]["sha256"] == baseline["canonicalAmendment"]["sha256"]
+    outer = referenced(doc["outerExecution"])
+    assert outer["exit_code"] == doc["outerExecution"]["exit_code"] == 0
+    assert outer["all945BeforeAfterExact"] is True
+    assert outer["freeze_sha256"] == doc["freeze"]["sha256"]
+    measured = doc["diagnostic"]
+    assert measured["freeze_sha256"] == doc["freeze"]["sha256"]
     assert measured["all945SourceAndRuntimeBeforeAfterExact"] is True
     assert measured["control_availability"] == "ACTIVE"
     assert measured["attack_outcome"] == "REJECTED" and measured["fake_activation_calls"] == 0
@@ -353,11 +385,11 @@ def diagnostic(row, baseline, original, actual, current):
     assert measured["native_sha256"] == actual["files"][OWNED[2]]["sha256"]
     assert original["files"] == actual["files"]
     only_handoff(original, current)
-    directory = Path(doc["gate"]["directory"])
-    summary = document(directory / "summary.json", doc["gate"]["summary_sha256"])
-    log = saved(directory / "run.log", doc["gate"]["runLog_sha256"])
-    assert summary["verdict"] == "GREEN" and not summary["findings"]
-    assert summary["head"] == doc["gate"]["head"] == original["head"]
+    summary = referenced(doc["gate"]["summary"])
+    log = saved(doc["gate"]["runLog"]["path"], doc["gate"]["runLog"]["sha256"])
+    assert summary["verdict"] == doc["gate"]["verdict"] == "GREEN" and not summary["findings"]
+    assert summary["head"] == doc["head"] == original["head"]
+    assert summary["label"] == doc["gate"]["label"] == "R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH"
     assert all(summary["steps"][name]["exit"] == 0 for name in ("snapshot", "install", "run"))
     prefix = "OWNER-DISPATCH-DIAGNOSTIC "
     markers = [
@@ -373,7 +405,7 @@ def diagnostic(row, baseline, original, actual, current):
     }
 
 
-def gate_evidence(directory, freeze, prior, old_raw, additions):
+def gate_evidence(directory, outer_ref, freeze, prior, old_raw, additions):
     directory = Path(directory)
     if not directory.is_absolute():
         directory = ROOT / directory
@@ -385,6 +417,11 @@ def gate_evidence(directory, freeze, prior, old_raw, additions):
     assert gate["head"] == freeze["head"]
     assert gate["label"] == directory.parent.name == "R11-PAPER-RISK-PROJECTION"
     assert gate["run"] == directory.name
+    outer = referenced(outer_ref)
+    assert outer["schema"] == "actual-authoritative-gate-outer-result-v1"
+    assert outer["exit_code"] == 0
+    assert "GREEN " + gate["label"] in outer["output"]
+    assert directory.relative_to(ROOT).as_posix() in outer["output"].replace("\\", "/")
     assert (
         gate["ledger_sha256"]
         == prior["ledger_sha256"]
@@ -454,7 +491,9 @@ def main():
     bookkeeping(evidence["bookkeeping"], evidence, wf, lf, freeze)
     diagnosis = diagnostic(evidence["diagnostic"], baseline, diagnostic_original, actual, freeze)
     additional = len(fresh_common) + len(fresh_native)
-    gate = gate_evidence(evidence["gateDirectory"], freeze, prior, old_raw, additional)
+    gate = gate_evidence(
+        evidence["gateDirectory"], evidence["gateOuter"], freeze, prior, old_raw, additional
+    )
     after = inventory(freeze)
     assert before == after
     for path, raw in SAVED.items():

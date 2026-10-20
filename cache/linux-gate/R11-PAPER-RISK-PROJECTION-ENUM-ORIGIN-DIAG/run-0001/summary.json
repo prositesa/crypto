@@ -1,0 +1,32 @@
+{
+ "label": "R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG",
+ "head": "586659c266d63133ecf1373b62e784654d696980",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-20T22:01:48.461888+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 102728,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.1,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 64.0,
+   "tail": ""
+  }
+ }
+}

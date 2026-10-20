@@ -1395,7 +1395,15 @@ def test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_project
 
 @pytest.mark.parametrize(
     "target",
-    ["limits-factory", "method-factory", "model-validate", "ewma-helper", "domain-copier-helper"],
+    [
+        "limits-factory",
+        "method-factory",
+        "model-validate",
+        "ewma-helper",
+        "domain-copier-helper",
+        "intermediate-model-validate",
+        "intermediate-field-shadow",
+    ],
 )
 def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
     target: str,
@@ -1422,6 +1430,20 @@ def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
                     mutation.setattr(RiskMethod, "from_values", classmethod(donated))
                 elif target == "model-validate":
                     mutation.setattr(BaseModel, "model_validate", classmethod(donated))
+                elif target == "intermediate-model-validate":
+                    mutation.setattr(
+                        risk_limits_module._Limits,
+                        "model_validate",
+                        classmethod(donated),
+                        raising=False,
+                    )
+                elif target == "intermediate-field-shadow":
+                    mutation.setattr(
+                        risk_limits_module._Limits,
+                        "max_open_positions",
+                        property(donated),
+                        raising=False,
+                    )
                 elif target == "ewma-helper":
                     mutation.setattr(risk_limits_module, "ewma_lambda_for", donated)
                 else:
@@ -1627,3 +1649,56 @@ def test_historical_risk_capture_close_duplicate_do_not_call_current_source_fact
     assert duplicate_after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
     assert duplicate_after_close.activation == original
     assert owner.capture().availability is PaperConfigAvailability.CLOSED
+
+
+def test_actual_native_risk_history_keeps_original_order_and_only_parses_latest_json() -> None:
+    key = config_keys.RISK_MAX_OPEN_POSITIONS
+    rows = (
+        row(key, str(key.default.value), version=2, actor=HUMAN),
+        row(key, "not-json-historical-value", actor=HUMAN),
+    )
+    args, transport = _args(rows=rows)
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    activation = _configuration(runtime).capture().activation
+    assert activation is not None
+    risk = activation.payload.risk_selection
+    origin = next(item for item in risk.origins if item.key == key.name)
+    assert risk.configured_limits.status is LimitSetStatus.USER_SET
+    assert risk.configured_limits.max_open_positions == key.default.value
+    assert origin.selected_version == 2
+    assert origin.selected_history_index == 0
+    assert tuple(item.version for item in origin.history) == (2, 1)
+    assert tuple(item.value_json for item in origin.history) == (
+        str(key.default.value),
+        "not-json-historical-value",
+    )
+    assert len(transport.requests) == 1
+
+
+def test_actual_native_eight_control_overrides_keep_units_and_zero_authority_margin() -> None:
+    rows = (
+        row(config_keys.RISK_GUARD_FACTS_MAX_AGE_MS, "4001", actor=HUMAN),
+        row(config_keys.RISK_GUARD_AUTHORITY_MARGIN_MS, "0", actor=HUMAN),
+        row(config_keys.RISK_GUARD_FENCE_MARGIN, '"0.030"', actor=HUMAN),
+        row(config_keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS, "5002", actor=SYSTEM),
+        row(config_keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS, "3600003", actor=SYSTEM),
+        row(config_keys.RECON_ACCOUNT_MAX_AGE_MS, "10004", actor=SYSTEM),
+        row(config_keys.EXEC_RISK_MAX_VERDICT_AGE_MS, "5005", actor=SYSTEM),
+        row(config_keys.EXEC_INTENT_TTL_S, "61", actor=SYSTEM),
+    )
+    args, _transport = _args(rows=rows)
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    activation = _configuration(runtime).capture().activation
+    assert activation is not None
+    risk = activation.payload.risk_selection
+    controls = risk.controls
+    assert controls.facts_max_age_ns == 4001 * NS_PER_MS
+    assert controls.authority_margin_ns == 0
+    assert controls.fence_margin.as_tuple() == D("0.030").as_tuple()
+    assert controls.depth_snapshot_max_age_ns == 5002 * NS_PER_MS
+    assert controls.instrument_max_age_ns == 3_600_003 * NS_PER_MS
+    assert controls.account_max_age_ns == 10_004 * NS_PER_MS
+    assert controls.execution_verdict_max_age_ns == 5005 * NS_PER_MS
+    assert controls.intent_ttl_ns == 61 * NS_PER_S
+    assert risk.method.verdict_max_age_ms == 3000
+    assert risk.configured_limits.status is LimitSetStatus.REGISTRY_DEFAULT

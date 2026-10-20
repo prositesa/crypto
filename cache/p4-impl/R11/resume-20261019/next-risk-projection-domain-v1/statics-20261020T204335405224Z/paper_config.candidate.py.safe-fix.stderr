@@ -1,0 +1,12 @@
+line-too-long: Line too long (104 > 100)
+   --> src\trader_domain\paper_config.py:990:101
+    |
+988 |             raise TypeError("retained risk model has an unsupported field shape")
+989 |         tuple_kind, tuple_allowed = shape
+990 |         if type(value) is not tuple or not value or any(type(item) is not tuple_kind for item in value):
+    |                                                                                                     ^^^^
+991 |             raise TypeError("retained risk enum lists require native tuples")
+992 |         if len(set(value)) != len(value) or any(item not in tuple_allowed for item in value):
+    |
+
+Found 1 error.

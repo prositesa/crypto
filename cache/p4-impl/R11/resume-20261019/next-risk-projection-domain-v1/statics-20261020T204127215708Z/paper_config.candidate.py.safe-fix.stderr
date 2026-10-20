@@ -1,0 +1,128 @@
+complex-structure: `_make_retained_model_cloner` is too complex (29 > 12)
+   --> src\trader_domain\paper_config.py:962:5
+    |
+962 | def _make_retained_model_cloner() -> Callable[[object], BaseModel]:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+963 |     """Bind literal native model types/storage/allocator before any supplied callback."""
+964 |     allocate = _MODEL_ALLOCATOR
+    |
+
+too-many-statements: Too many statements (81 > 50)
+   --> src\trader_domain\paper_config.py:962:5
+    |
+962 | def _make_retained_model_cloner() -> Callable[[object], BaseModel]:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+963 |     """Bind literal native model types/storage/allocator before any supplied callback."""
+964 |     allocate = _MODEL_ALLOCATOR
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\paper_config.py:975:101
+    |
+973 |     enum_shapes = (
+974 |         ("status", LimitSetStatus, (LimitSetStatus.REGISTRY_DEFAULT, LimitSetStatus.USER_SET)),
+975 |         ("enum:DrawdownAction", DrawdownAction, (DrawdownAction.FLATTEN, DrawdownAction.BLOCK_ONLY)),
+    |                                                                                                     ^
+976 |         ("family", ContractFamily, families),
+977 |         ("timeframe", Timeframe, (Timeframe.H1,)),
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> src\trader_domain\paper_config.py:980:101
+    |
+978 | …
+979 | …
+980 | …, _risk_field_kind(name)) for name in SCALAR_LIMIT_FIELDS), ("families", "families"))),
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+981 | …== "stats_timeframe" else _risk_field_kind(name, method=True)) for name in METHOD_KEYS.values()), ("ewma_lambda", "float"))),
+982 | …, _risk_field_kind(name)) for name in FAMILY_LIMIT_NAMES))),
+    |
+
+line-too-long: Line too long (180 > 100)
+   --> src\trader_domain\paper_config.py:981:101
+    |
+979 | …
+980 | …name)) for name in SCALAR_LIMIT_FIELDS), ("families", "families"))),
+981 | …" else _risk_field_kind(name, method=True)) for name in METHOD_KEYS.values()), ("ewma_lambda", "float"))),
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+982 | …name)) for name in FAMILY_LIMIT_NAMES))),
+983 | …
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> src\trader_domain\paper_config.py:982:101
+    |
+980 |         (model_types[0], (("status", "status"), *((name, _risk_field_kind(name)) for name in SCALAR_LIMIT_FIELDS), ("families", "fami…
+981 |         (model_types[1], (*((name, "timeframe" if name == "stats_timeframe" else _risk_field_kind(name, method=True)) for name in MET…
+982 |         (model_types[2], (("family", "family"), *((name, _risk_field_kind(name)) for name in FAMILY_LIMIT_NAMES))),
+    |                                                                                                     ^^^^^^^^^^^^^^^
+983 |     )
+    |
+
+complex-structure: `copy_leaf` is too complex (13 > 12)
+    --> src\trader_domain\paper_config.py:1005:9
+     |
+1003 |         return tuple(item for item in value)
+1004 |
+1005 |     def copy_leaf(value: object, label: str) -> object:
+     |         ^^^^^^^^^
+1006 |         if label in ("int", "bool"):
+1007 |             expected = int if label == "int" else bool
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader_domain\paper_config.py:1005:9
+     |
+1003 |         return tuple(item for item in value)
+1004 |
+1005 |     def copy_leaf(value: object, label: str) -> object:
+     |         ^^^^^^^^^
+1006 |         if label in ("int", "bool"):
+1007 |             expected = int if label == "int" else bool
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> src\trader_domain\paper_config.py:1050:101
+     |
+1048 |             raise ValueError("retained risk model fields must remain complete without extras")
+1049 |         field_set: object = fields_slot.__get__(original, kind)
+1050 |         if type(field_set) is not set or any(type(name) is not str for name in field_set) or field_set != set(names):
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+1051 |             raise ValueError("retained risk native field-set metadata must remain complete")
+1052 |         if extra_slot.__get__(original, kind) is not None or private_slot.__get__(original, kind) is not None:
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> src\trader_domain\paper_config.py:1052:101
+     |
+1050 |         if type(field_set) is not set or any(type(name) is not str for name in field_set) or field_set != set(names):
+1051 |             raise ValueError("retained risk native field-set metadata must remain complete")
+1052 |         if extra_slot.__get__(original, kind) is not None or private_slot.__get__(original, kind) is not None:
+     |                                                                                                     ^^^^^^^^^^
+1053 |             raise ValueError("retained risk models have no extra/private data")
+1054 |         storage = cast_native("dict[str, object]", raw)
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader_domain\paper_config.py:1089:101
+     |
+1087 |         if text(raw["source_kind"]) != "PAPER_CONFIGURED_MODEL":
+1088 |             raise ValueError("retained risk selection keeps configured-model basis")
+1089 |         if type(raw["configured_limits"]) is not limit_kind or type(raw["method"]) is not method_kind:
+     |                                                                                                     ^^
+1090 |             raise TypeError("retained risk selection requires its exact model roles")
+1091 |         controls = copy_controls(cast_native("PaperRiskControls", raw["controls"]))
+     |
+
+line-too-long: Line too long (118 > 100)
+    --> src\trader_domain\paper_config.py:1092:101
+     |
+1090 |             raise TypeError("retained risk selection requires its exact model roles")
+1091 |         controls = copy_controls(cast_native("PaperRiskControls", raw["controls"]))
+1092 |         origins = tuple(copy_origin(cast_native("PaperRiskKeyOrigin", item)) for item in native_tuple(raw["origins"]))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^
+1093 |         if tuple(origin.key for origin in origins) != keys:
+1094 |             raise ValueError("retained risk selection keeps complete original key order")
+     |
+
+Found 12 errors.

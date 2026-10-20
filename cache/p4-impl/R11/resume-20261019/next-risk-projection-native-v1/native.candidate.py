@@ -97,7 +97,13 @@ from trader_domain.paper_config import (
     same_paper_risk_selection,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_limits import FamilyLimits, LimitSetStatus, RiskLimitSet, RiskMethod
+from trader_domain.risk_limits import (
+    FamilyLimits,
+    LimitSetStatus,
+    RiskLimitSet,
+    RiskMethod,
+    _Limits,
+)
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import (
@@ -314,6 +320,7 @@ _NATIVE_KEY_FIELDS = tuple(
     for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, *_RISK_KEYS_NATIVE)
 )
 _NATIVE_METHOD_NAMES = (
+    (_Limits, ("model_config",)),
     (
         _RiskSlotSnapshot,
         ("__init__", "__slots__", "owner", "kind", "name", "descriptor", "expected"),
@@ -512,21 +519,32 @@ _NATIVE_METHOD_NAMES = (
 _NATIVE_METHODS = tuple(
     (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
 )
-_NATIVE_DISPATCH = tuple(
-    (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-    for kind, _ in _NATIVE_METHOD_NAMES
-    for name in (
-        "__getattribute__",
-        "__getattr__",
-        "__setattr__",
-        "__delattr__",
-        "__new__",
-        "__post_init__",
+_NATIVE_DISPATCH = (
+    tuple(
+        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
+        for kind, _ in _NATIVE_METHOD_NAMES
+        for name in (
+            "__getattribute__",
+            "__getattr__",
+            "__setattr__",
+            "__delattr__",
+            "__new__",
+            "__post_init__",
+        )
     )
-) + tuple(
-    (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-    for kind, names in _RISK_MODEL_FIELDS_NATIVE.items()
-    for name in ("model_validate", "__init__", *names)
+    + tuple(
+        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
+        for kind, names in _RISK_MODEL_FIELDS_NATIVE.items()
+        for name in ("model_validate", "__init__", *names)
+    )
+    + tuple(
+        (_Limits, name, _Limits.__dict__.get(name, _NATIVE_ABSENT))
+        for name in (
+            "model_validate",
+            "__init__",
+            *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
+        )
+    )
 )
 _NATIVE_GLOBAL_NAMES = (
     (
@@ -535,6 +553,7 @@ _NATIVE_GLOBAL_NAMES = (
             "RiskLimitSet",
             "RiskMethod",
             "FamilyLimits",
+            "_Limits",
             "LimitSetStatus",
             "LIMIT_KEYS",
             "METHOD_KEYS",
@@ -595,8 +614,8 @@ _NATIVE_GLOBAL_NAMES = (
             "copy_paper_risk_controls",
             "copy_paper_risk_selection",
             "same_paper_risk_selection",
-            "_retained_risk_metadata",
-            "_copy_retained_risk_leaf",
+            "_make_retained_model_cloner",
+            "_make_retained_paper_risk_copier",
             "_clone_retained_risk_model",
             "_copy_retained_paper_risk_selection",
             "_BASE_MODEL_DICT_DESCRIPTOR",
@@ -1628,6 +1647,7 @@ _LOCAL_FUNCTIONS = (
     ("RiskLimitSet", RiskLimitSet),
     ("RiskMethod", RiskMethod),
     ("FamilyLimits", FamilyLimits),
+    ("_Limits", _Limits),
     ("LimitSetStatus", LimitSetStatus),
     ("PAPER_RISK_CONTROL_KEYS", PAPER_RISK_CONTROL_KEYS),
     ("PAPER_RISK_KEYS", PAPER_RISK_KEYS),

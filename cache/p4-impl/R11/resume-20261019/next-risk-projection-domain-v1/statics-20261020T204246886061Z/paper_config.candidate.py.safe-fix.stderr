@@ -1,0 +1,88 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\paper_config.py:965:101
+    |
+963 |     enum_shapes = (
+964 |         ("status", LimitSetStatus, (LimitSetStatus.REGISTRY_DEFAULT, LimitSetStatus.USER_SET)),
+965 |         ("enum:DrawdownAction", DrawdownAction, (DrawdownAction.FLATTEN, DrawdownAction.BLOCK_ONLY)),
+    |                                                                                                     ^
+966 |         ("family", ContractFamily, LIMIT_FAMILIES),
+967 |         ("timeframe", Timeframe, (Timeframe.H1,)),
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\paper_config.py:980:101
+    |
+978 |                     raise TypeError("retained risk model enum must keep exact native kind")
+979 |                 return value
+980 |         shape = next(((kind, allowed) for name, kind, allowed in tuple_shapes if name == label), None)
+    |                                                                                                     ^^
+981 |         if shape is None:
+982 |             raise TypeError("retained risk model has an unsupported field shape")
+    |
+
+line-too-long: Line too long (142 > 100)
+    --> src\trader_domain\paper_config.py:1061:101
+     |
+1059 | …berDescriptorType
+1060 | …
+1061 | … _risk_field_kind(name)) for name in SCALAR_LIMIT_FIELDS), ("families", "families"))),
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1062 | …= "stats_timeframe" else _risk_field_kind(name, method=True)) for name in METHOD_KEYS.values()), ("ewma_lambda", "float"))),
+1063 | … _risk_field_kind(name)) for name in FAMILY_LIMIT_NAMES))),
+     |
+
+line-too-long: Line too long (180 > 100)
+    --> src\trader_domain\paper_config.py:1062:101
+     |
+1060 | …
+1061 | …ame)) for name in SCALAR_LIMIT_FIELDS), ("families", "families"))),
+1062 | … else _risk_field_kind(name, method=True)) for name in METHOD_KEYS.values()), ("ewma_lambda", "float"))),
+     |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1063 | …ame)) for name in FAMILY_LIMIT_NAMES))),
+1064 | …
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> src\trader_domain\paper_config.py:1063:101
+     |
+1061 |         (model_types[0], (("status", "status"), *((name, _risk_field_kind(name)) for name in SCALAR_LIMIT_FIELDS), ("families", "fam…
+1062 |         (model_types[1], (*((name, "timeframe" if name == "stats_timeframe" else _risk_field_kind(name, method=True)) for name in ME…
+1063 |         (model_types[2], (("family", "family"), *((name, _risk_field_kind(name)) for name in FAMILY_LIMIT_NAMES))),
+     |                                                                                                     ^^^^^^^^^^^^^^^
+1064 |     )
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> src\trader_domain\paper_config.py:1078:101
+     |
+1076 |             raise ValueError("retained risk model fields must remain complete without extras")
+1077 |         field_set: object = fields_slot.__get__(original, kind)
+1078 |         if type(field_set) is not set or any(type(name) is not str for name in field_set) or field_set != set(names):
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+1079 |             raise ValueError("retained risk native field-set metadata must remain complete")
+1080 |         if extra_slot.__get__(original, kind) is not None or private_slot.__get__(original, kind) is not None:
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> src\trader_domain\paper_config.py:1080:101
+     |
+1078 |         if type(field_set) is not set or any(type(name) is not str for name in field_set) or field_set != set(names):
+1079 |             raise ValueError("retained risk native field-set metadata must remain complete")
+1080 |         if extra_slot.__get__(original, kind) is not None or private_slot.__get__(original, kind) is not None:
+     |                                                                                                     ^^^^^^^^^^
+1081 |             raise ValueError("retained risk models have no extra/private data")
+1082 |         storage = cast_native("dict[str, object]", raw)
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader_domain\paper_config.py:1091:101
+     |
+1089 |         return detached
+1090 |
+1091 |     family_copier = _make_retained_family_copier(clone_model, dict_slot, model_types[2], LIMIT_FAMILIES)
+     |                                                                                                     ^^^^
+1092 |     copy_leaf = _make_retained_leaf_copier(family_copier)
+1093 |     return clone_model
+     |
+
+Found 8 errors.

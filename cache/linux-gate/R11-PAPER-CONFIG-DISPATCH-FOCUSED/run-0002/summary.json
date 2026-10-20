@@ -1,0 +1,39 @@
+{
+ "label": "R11-PAPER-CONFIG-DISPATCH-FOCUSED",
+ "head": "1a8ae57229c5145354f02402f30d34432a328f3b",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-20T20:11:12.412130+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142052,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.3,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 151.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 472
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

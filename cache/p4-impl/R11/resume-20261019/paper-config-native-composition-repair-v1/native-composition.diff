@@ -1,0 +1,58 @@
+diff --git "a/.cache\\p4-impl\\R11\\resume-20261019\\paper-config-native-composition-repair-v1\\before.py" "b/src\\trader\\admin\\ctl\\virtual_account.py"
+index 7c527eb6..faef7b18 100644
+--- "a/.cache\\p4-impl\\R11\\resume-20261019\\paper-config-native-composition-repair-v1\\before.py"
++++ "b/src\\trader\\admin\\ctl\\virtual_account.py"
+@@ -50,7 +50,7 @@ from trader.risk.paper_config import (
+     _NativeIdentityLink,
+     _NativePaperConfigLoad,
+     _NativeStorage,
+-    _seal_native_composition,
++    _make_native_composition,
+ )
+ from trader.risk.virtual_account import (
+     VirtualAccount,
+@@ -845,6 +845,7 @@ class _NativePaperConfiguration:
+         if bundle is None or graph is None:
+             raise PaperConfigurationUnavailable("native configuration graph is incomplete")
+         binding = _NativePaperConfigLoad(
++            composition=_NATIVE_COMPOSITION,
+             producer=self,
+             invocation=self.invocation,
+             terminal=self.terminal,
+@@ -882,6 +883,7 @@ class _NativePaperConfiguration:
+             validator = binding.validate
+             if (
+                 type(validator) is not MethodType
++                or binding.composition is not _NATIVE_COMPOSITION
+                 or binding.producer is not self
+                 or binding.invocation is not self.invocation
+                 or binding.terminal is not self.terminal
+@@ -910,6 +912,12 @@ class _NativePaperConfiguration:
+         self.stage = "ENDED"
+ 
+ 
++# Immutable trusted composition metadata; its identity belongs to this module.
++_NATIVE_COMPOSITION = _make_native_composition(
++    _NativePaperConfiguration, _NativePaperConfiguration.__dict__["validate"]
++)
++
++
+ _LOCAL_METHODS = tuple(
+     (kind, name, kind.__dict__[name])
+     for kind, names in (
+@@ -935,6 +943,7 @@ _LOCAL_DISPATCH = tuple(
+     for name in ("__getattribute__", "__getattr__", "__setattr__", "__delattr__", "__new__")
+ )
+ _LOCAL_FUNCTIONS = (
++    ("_NATIVE_COMPOSITION", _NATIVE_COMPOSITION),
+     ("_COPY_BOOTSTRAP_NATIVE", _COPY_BOOTSTRAP_NATIVE),
+     ("_COPY_ROW_NATIVE", _COPY_ROW_NATIVE),
+     ("_BUILD_SETTINGS_NATIVE", _BUILD_SETTINGS_NATIVE),
+@@ -1007,7 +1016,3 @@ async def build_virtual_account_runtime(
+         return VirtualAccountRuntime(clock_bundle=bundle, account=account, genesis=result.receipt)
+     finally:
+         source.finish()
+-
+-
+-# One trusted dependency-inverted composition seal; no public DTO registration.
+-_seal_native_composition(_NativePaperConfiguration, _NativePaperConfiguration.__dict__["validate"])

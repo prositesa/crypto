@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.092" timestamp="2026-10-20T21:22:33.737879+03:00" hostname="NAJI"><testcase classname="tests.architecture.test_tripwires" name="test_no_import_time_side_effect_and_no_mutable_global_in_src" time="3.386"><failure message="AssertionError: assert ['src/trader/..._NATIVE_SEAL'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'src/trader/admin/ctl/virtual_account.py:1013 [HYG-1] statement runs at import'&#10;  Use -v to get more diff">def test_no_import_time_side_effect_and_no_mutable_global_in_src() -&gt; None:
+&gt;       assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/..._NATIVE_SEAL'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader/admin/ctl/virtual_account.py:1013 [HYG-1] statement runs at import'
+E         Use -v to get more diff
+
+tests\architecture\test_tripwires.py:396: AssertionError</failure></testcase></testsuite></testsuites>

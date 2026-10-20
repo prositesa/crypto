@@ -1,0 +1,27 @@
+{
+  "schema": "paper-config-actual-root-seams-preservation-v2",
+  "status": "ACTUAL_NORMALIZED_AST_AND_OLD_FUNCTION_BYTES_EXACT_ONLY",
+  "records": [
+    {
+      "module": "memory_store",
+      "before_sha256": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+      "candidate_sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf",
+      "wholeOldNormalizedASTExact": true,
+      "oldFunctionsByteExactExceptDeclared": 46,
+      "declaredChanged": [
+        "MemoryRiskRepository.__init__"
+      ]
+    },
+    {
+      "module": "virtual_account",
+      "before_sha256": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+      "candidate_sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f",
+      "wholeOldNormalizedASTExact": true,
+      "oldFunctionsByteExactExceptDeclared": 8,
+      "declaredChanged": [
+        "VirtualAccount._prepare"
+      ]
+    }
+  ],
+  "scope": "Only declared import/mapinit/newlookup, required _OwnedVirtual.config field and explicit unregistered child at sole old genesis constructor; all old financial/clock/market behavior otherwise exact."
+}

@@ -1,0 +1,57 @@
+{
+  "utc": "2026-10-20T00:55:32.985627+00:00",
+  "scope": "OWNED11_IMPORT_FORMAT_REPAIR_ONLY",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--fix",
+        "--select",
+        "I,F401",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Found 4 errors (4 fixed, 0 remaining).\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 0,
+      "stdout": "11 files left unchanged\n",
+      "stderr": ""
+    }
+  ]
+}

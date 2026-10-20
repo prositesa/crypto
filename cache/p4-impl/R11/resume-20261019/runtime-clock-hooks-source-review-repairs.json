@@ -1,0 +1,9 @@
+{
+  "utc": "2026-10-20T00:55:06.351148+00:00",
+  "kind": "PRE_RUNTIME_SOURCE_REVIEW_FINDING",
+  "history": "runtime-clock-hooks-source-history/first-syntax-valid",
+  "finding": "First native market wiring yielded MeteredRest as MarketRuntime.rest, changing the old BinanceMarketClient diagnostics facade contract. No product runtime/test RED was observed.",
+  "repair": "Yield actual bundle.market and separately pass SAME bundle.metered_rest to HubParts. No second meter/window.",
+  "first_statics": "runtime-clock-hooks-statics-first.json",
+  "non_change": "ReadClient guard remains exact native classes + actual stored settings/transport/handler/signer-source identities; no duplicate validator/framework."
+}

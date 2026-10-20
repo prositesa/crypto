@@ -10,6 +10,7 @@ from tests.unit.domain.market_support import kline_bar, make_record
 from tests.unit.marketdata.support import (
     EVENT_MS,
     MS,
+    RecordingMarketSourceWriter,
     World,
     full_universe,
     listing_of,
@@ -186,7 +187,7 @@ def captured_store() -> tuple[MarketStateStore, LagMonitor]:
     clock = make_clock()
     policy = make_policy()
     lag = LagMonitor(policy)
-    store = MarketStateStore(clock, policy, lag)
+    store = MarketStateStore(clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     for listing in full_universe():
         store.set_listing(listing)
     return store, lag

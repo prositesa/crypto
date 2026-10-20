@@ -1,0 +1,6 @@
+tests\unit\ctl\test_clock_service.py:194: error: Accessing "__init__" on an instance is unsound, since instance.__init__ could be from an incompatible subclass  [misc]
+tests\unit\ctl\test_clock_service.py:759: error: "ScriptedTransport" has no attribute "sessions"  [attr-defined]
+tests\unit\ctl\test_clock_service.py:875: error: Argument 1 to "OwnedClockRound" has incompatible type "**dict[str, object]"; expected "int"  [arg-type]
+tests\unit\ctl\test_clock_service.py:875: error: Argument 1 to "OwnedClockRound" has incompatible type "**dict[str, object]"; expected "OwnedRoundStop"  [arg-type]
+tests\unit\ctl\test_clock_service.py:875: error: Argument 1 to "OwnedClockRound" has incompatible type "**dict[str, object]"; expected "OffsetEstimate"  [arg-type]
+Found 5 errors in 1 file (checked 1 source file)

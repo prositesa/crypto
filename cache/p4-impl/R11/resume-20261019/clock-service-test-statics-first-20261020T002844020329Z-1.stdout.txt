@@ -1,0 +1,213 @@
+unformatted: File would be reformatted
+   --> tests\unit\ctl\test_clock_service.py:141:13
+    |
+140 |
+    - def _script(parts: Parts, outcomes: list[str], bundle: BinanceClockBundle | None = None) -> list[str]:
+141 + def _script(
+142 +     parts: Parts, outcomes: list[str], bundle: BinanceClockBundle | None = None
+143 + ) -> list[str]:
+144 |     seen: list[str] = []
+--------------------------------------------------------------------------------
+176 | @pytest.mark.parametrize("factory", [False, True])
+    - def test_complete_native_construction_reads_nothing_and_creates_no_resources(*, factory: bool) -> None:
+177 + def test_complete_native_construction_reads_nothing_and_creates_no_resources(
+178 +     *, factory: bool
+179 + ) -> None:
+180 |     parts = _parts(sessions=True)
+--------------------------------------------------------------------------------
+202 |
+    - @pytest.mark.parametrize("missing", ["settings", "transport", "clock", "budgets", "states", "ledgers"])
+203 + @pytest.mark.parametrize(
+204 +     "missing", ["settings", "transport", "clock", "budgets", "states", "ledgers"]
+205 + )
+206 | def test_every_factory_dependency_is_required(missing: str) -> None:
+--------------------------------------------------------------------------------
+214 |
+    - @pytest.mark.parametrize("donation", ["repository", "controller", "estimator", "metered_rest", "source"])
+215 + @pytest.mark.parametrize(
+216 +     "donation", ["repository", "controller", "estimator", "metered_rest", "source"]
+217 + )
+218 | def test_no_external_owner_history_or_meter_can_be_donated(donation: str) -> None:
+--------------------------------------------------------------------------------
+226 | @pytest.mark.parametrize(
+    -     "forgery", ["settings-missing", "settings-paired", "settings-extra", "settings-bool",
+    -                 "origin-normalized", "policy-missing", "policy-paired", "policy-fraction"]
+227 +     "forgery",
+228 +     [
+229 +         "settings-missing",
+230 +         "settings-paired",
+231 +         "settings-extra",
+232 +         "settings-bool",
+233 +         "origin-normalized",
+234 +         "policy-missing",
+235 +         "policy-paired",
+236 +         "policy-fraction",
+237 +     ],
+238 | )
+--------------------------------------------------------------------------------
+311 | @pytest.mark.parametrize("outcome", ["stale", "reject", "failure"])
+    - def test_physical_success_is_metered_once_even_when_candidate_does_not_install(outcome: str) -> None:
+312 + def test_physical_success_is_metered_once_even_when_candidate_does_not_install(
+313 +     outcome: str,
+314 + ) -> None:
+315 |     parts = _parts(count=1)
+--------------------------------------------------------------------------------
+342 | @pytest.mark.parametrize("sessions", [False, True])
+    - def test_calibration_preserves_optional_warmup_and_never_adds_quality_rtt(*, sessions: bool) -> None:
+343 + def test_calibration_preserves_optional_warmup_and_never_adds_quality_rtt(
+344 +     *, sessions: bool
+345 + ) -> None:
+346 |     parts = _parts(sessions=sessions)
+--------------------------------------------------------------------------------
+376 |     [
+    -         (["failure", "reject", "failure", "reject", "failure"], 8, (5, 0, 0, 3, 2), OwnedRoundStop.FAILURE_LIMIT),
+377 +         (
+378 +             ["failure", "reject", "failure", "reject", "failure"],
+379 +             8,
+380 +             (5, 0, 0, 3, 2),
+381 +             OwnedRoundStop.FAILURE_LIMIT,
+382 +         ),
+383 |         (["failure", "good", "failure", "failure"], 4, (4, 1, 0, 3, 0), OwnedRoundStop.COMPLETE),
+--------------------------------------------------------------------------------
+397 |     report = _run(bundle.service.refresh_round())
+    -     assert (report.attempted, report.installed, report.stale_candidates, report.failed, report.rejected) == expected
+398 +     assert (
+399 +         report.attempted,
+400 +         report.installed,
+401 +         report.stale_candidates,
+402 +         report.failed,
+403 +         report.rejected,
+404 +     ) == expected
+405 |     assert report.stop is stop
+406 |     assert seen == outcomes
+407 |     assert not hasattr(report, "accepted")
+    -     assert report.attempted == report.installed + report.stale_candidates + report.failed + report.rejected
+408 +     assert (
+409 +         report.attempted
+410 +         == report.installed + report.stale_candidates + report.failed + report.rejected
+411 +     )
+412 |     assert report.estimate == bundle.service.estimate()
+--------------------------------------------------------------------------------
+424 |         if calls == 1:
+    -             return response(fixtures.error_body(-1003), status=429) if mode == "rate" else response(b"warmup-error", status=503)
+425 +             return (
+426 +                 response(fixtures.error_body(-1003), status=429)
+427 +                 if mode == "rate"
+428 +                 else response(b"warmup-error", status=503)
+429 +             )
+430 |         if mode == "all-failed":
+--------------------------------------------------------------------------------
+497 |     assert estimate.offset_ns is not None and estimate.uncertainty_ns is not None
+    -     expected_timestamp = (parts.clock.now_utc_ns() + estimate.offset_ns - estimate.uncertainty_ns) // MS
+498 +     expected_timestamp = (
+499 +         parts.clock.now_utc_ns() + estimate.offset_ns - estimate.uncertainty_ns
+500 +     ) // MS
+501 |     _run(signed.get(ACCOUNT_CONFIG))
+--------------------------------------------------------------------------------
+547 |     partial._ready = False
+    -     for attribute in ("repository", "service", "exchange_time", "market", "metered_rest", "rtt_window"):
+548 +     for attribute in (
+549 +         "repository",
+550 +         "service",
+551 +         "exchange_time",
+552 +         "market",
+553 +         "metered_rest",
+554 +         "rtt_window",
+555 +     ):
+556 |         with pytest.raises(RuntimeError):
+--------------------------------------------------------------------------------
+760 |     original_open = parts.transport.open_session
+    -     error = asyncio.CancelledError("synthetic close cancellation") if cancel else RuntimeError("synthetic close failure")
+761 +     error = (
+762 +         asyncio.CancelledError("synthetic close cancellation")
+763 +         if cancel
+764 +         else RuntimeError("synthetic close failure")
+765 +     )
+766 |
+--------------------------------------------------------------------------------
+784 |         assert bundle.repository.clock_source().capture().snapshot.samples
+    -         assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+785 +         assert (
+786 +             await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+787 +             is ClockRefreshResult.INSTALLED
+788 +         )
+789 |
+--------------------------------------------------------------------------------
+814 |         assert not parts.transport.sessions
+    -         assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+815 +         assert (
+816 +             await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+817 +             is ClockRefreshResult.INSTALLED
+818 +         )
+819 |
+--------------------------------------------------------------------------------
+855 |             assert (await asyncio.wait_for(parent, BOUND)).usable_for_signing
+    -             assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+856 +             assert (
+857 +                 await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+858 +                 is ClockRefreshResult.INSTALLED
+859 +             )
+860 |         finally:
+861 |             for task in (parent, waiter):
+862 |                 if task is not None and not task.done():
+863 |                     task.cancel()
+    -             await asyncio.gather(*(task for task in (parent, waiter) if task is not None), return_exceptions=True)
+864 +             await asyncio.gather(
+865 +                 *(task for task in (parent, waiter) if task is not None), return_exceptions=True
+866 +             )
+867 |
+--------------------------------------------------------------------------------
+899 |
+    - def test_cancellation_during_actual_provider_await_closes_session_without_install_then_recovers() -> None:
+900 + def test_cancellation_during_actual_provider_await_closes_session_without_install_then_recovers() -> (
+901 +     None
+902 + ):
+903 |     parts = _parts(sessions=True, count=1)
+--------------------------------------------------------------------------------
+918 |             parts.transport.hold = None
+    -             assert await asyncio.wait_for(bundle.service.refresh_once(), BOUND) is ClockRefreshResult.INSTALLED
+919 +             assert (
+920 +                 await asyncio.wait_for(bundle.service.refresh_once(), BOUND)
+921 +                 is ClockRefreshResult.INSTALLED
+922 +             )
+923 |         finally:
+--------------------------------------------------------------------------------
+936 |
+    - @pytest.mark.parametrize("missing", ["attempted", "installed", "stale_candidates", "failed", "rejected", "stop", "estimate"])
+937 + @pytest.mark.parametrize(
+938 +     "missing",
+939 +     ["attempted", "installed", "stale_candidates", "failed", "rejected", "stop", "estimate"],
+940 + )
+941 | def test_neutral_report_has_no_implicit_fields(missing: str) -> None:
+    -     values = dict(attempted=1, installed=1, stale_candidates=0, failed=0, rejected=0,
+    -                   stop=OwnedRoundStop.COMPLETE, estimate=_estimate())
+942 +     values = dict(
+943 +         attempted=1,
+944 +         installed=1,
+945 +         stale_candidates=0,
+946 +         failed=0,
+947 +         rejected=0,
+948 +         stop=OwnedRoundStop.COMPLETE,
+949 +         estimate=_estimate(),
+950 +     )
+951 |     values.pop(missing)
+--------------------------------------------------------------------------------
+965 |
+    - @pytest.mark.parametrize("forgery", ["missing", "state", "reasons-list", "reason-string", "offset-bool", "width-negative", "age-float", "held-bool"])
+966 + @pytest.mark.parametrize(
+967 +     "forgery",
+968 +     [
+969 +         "missing",
+970 +         "state",
+971 +         "reasons-list",
+972 +         "reason-string",
+973 +         "offset-bool",
+974 +         "width-negative",
+975 +         "age-float",
+976 +         "held-bool",
+977 +     ],
+978 + )
+979 | def test_neutral_report_revalidates_original_complete_estimate_before_copy(forgery: str) -> None:
+    |
+
+1 file would be reformatted

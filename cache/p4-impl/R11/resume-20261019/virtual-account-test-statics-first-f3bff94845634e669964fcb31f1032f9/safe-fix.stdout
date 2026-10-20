@@ -1,0 +1,199 @@
+complex-structure: `test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe` is too complex (13 > 12)
+   --> tests\unit\ctl\test_virtual_account_wiring.py:115:5
+    |
+113 |     "row-extra", "actor-string", "missing-actor-default", "actor-extra", "rows-list",
+114 | ])
+115 | def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |     attack: str, monkeypatch: pytest.MonkeyPatch,
+117 | ) -> None:
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> tests\unit\ctl\test_virtual_account_wiring.py:115:5
+    |
+113 |     "row-extra", "actor-string", "missing-actor-default", "actor-extra", "rows-list",
+114 | ])
+115 | def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |     attack: str, monkeypatch: pytest.MonkeyPatch,
+117 | ) -> None:
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\ctl\test_virtual_account_wiring.py:160:26
+    |
+160 | @pytest.mark.parametrize("value,actor,version", [
+    |                          ^^^^^^^^^^^^^^^^^^^^^
+161 |     ('"0"', HUMAN, 1), ('"-1"', HUMAN, 1), ("true", HUMAN, 1),
+162 |     ('"25000"', GOVERNOR, 1), ('"25000"', HUMAN, 2),
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\test_virtual_account_wiring.py:192:101
+    |
+190 |     assert set(parameters) == {"bootstrap", "rows", "transport", "clock", "budgets", "book"}
+191 |     assert all(parameter.default is inspect.Parameter.empty for parameter in parameters.values())
+192 |     assert all(parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values())
+    |                                                                                                     ^
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\ctl\virtual_account_support.py:197:101
+    |
+195 |         rate_sink=RecordingSink(), candles=None, source_writer=source.writer,
+196 |     )
+197 |     hub = MarketHub(parts, HubConfig(settings=make_settings(), policy=make_policy(), origins=ORIGINS))
+    |                                                                                                     ^^
+198 |     source.bind(hub)
+199 |     return hub
+    |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\risk\test_owned_account_source.py:56:101
+   |
+54 |     assert account is not None
+55 |     state = next(row for row in snapshot.states if row.scope == case[3].scope)
+56 |     return case[0], case[1].model_copy(update={"accounts": (account,)}), case[2], state, case[4], case[5]
+   |                                                                                                     ^^^^^
+
+line-too-long: Line too long (115 > 100)
+  --> tests\unit\risk\test_owned_account_source.py:78:101
+   |
+78 | @pytest.mark.parametrize("attack", ["undeclared", "duplicate", "nonempty", "revision", "states", "missing-ledger"])
+   |                                                                                                     ^^^^^^^^^^^^^^^
+79 | def test_pending_constructor_is_narrow_not_a_generic_empty_state_bypass(attack: str) -> None:
+80 |     declarations = (config(),)
+   |
+
+line-too-long: Line too long (120 > 100)
+  --> tests\unit\risk\test_owned_account_source.py:96:101
+   |
+94 |         ledgers = ()
+95 |     with pytest.raises(InvalidCommit):
+96 |         MemoryRiskRepository(states=states, ledgers=ledgers, clock_config=_clock_config(), pending_virtual=declarations)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\risk\test_owned_account_source.py:148:101
+    |
+146 |     index = receipt.clock_projection.selected_sample_index
+147 |     assert index is not None
+148 |     assert receipt.genesis.as_of_utc_ns == receipt.clock_read.host_utc_ns + receipt.clock_snapshot.samples[index].offset_ns
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+149 |     assert receipt.clock_projection == receipt.clock_snapshot.project_bracket(
+150 |         host_utc_ns=receipt.clock_read.host_utc_ns,
+    |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\risk\test_virtual_account.py:77:101
+   |
+75 |         assert state.status is StateStatus.FRESH
+76 |         assert state.last_observed_ns == DAY
+77 |         assert Fraction(state.ledger.equity) == Fraction(state.ledger.reference_capital) == Fraction(capital)
+   |                                                                                                     ^^^^^^^^^
+78 |         assert state.ledger.units.fraction == Fraction(capital)
+79 |         assert state.ledger.nav.fraction == state.ledger.hwm_nav.fraction == Fraction(1)
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\risk\test_virtual_account.py:99:26
+    |
+ 99 | @pytest.mark.parametrize("now, day", [(DAY - 1, 0), (DAY, 1), (DAY + 1, 1)])
+    |                          ^^^^^^^^^^
+100 | def test_original_corrected_point_controls_day_without_an_uncertainty_day_rule(
+101 |     now: int, day: int
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\risk\test_virtual_account.py:125:101
+    |
+123 | def test_original_time_is_a_required_nonnegative_native_integer(now: Any) -> None:
+124 |     with pytest.raises((TypeError, ValueError)):
+125 |         build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=now)
+    |                                                                                                     ^^^^
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\risk\test_virtual_account.py:128:101
+    |
+128 | @pytest.mark.parametrize("name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+129 | def test_every_genesis_field_is_required(name: str) -> None:
+130 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\risk\test_virtual_account.py:130:101
+    |
+128 | @pytest.mark.parametrize("name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"])
+129 | def test_every_genesis_field_is_required(name: str) -> None:
+130 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |                                                                                                     ^^^^^^^
+131 |     supplied = {field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name}
+132 |     with pytest.raises(TypeError):
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\risk\test_virtual_account.py:131:101
+    |
+129 | def test_every_genesis_field_is_required(name: str) -> None:
+130 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+131 |     supplied = {field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name}
+    |                                                                                                     ^^^^^^
+132 |     with pytest.raises(TypeError):
+133 |         VirtualGenesis(**supplied)
+    |
+
+line-too-long: Line too long (147 > 100)
+   --> tests\unit\risk\test_virtual_account.py:136:101
+    |
+136 | …ing", "missing-mode", "states-list", "missing-state", "foreign-paper", "paper-seq-bool"])
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+137 | …efore_reconstruction(attack: str) -> None:
+138 | …R, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\risk\test_virtual_account.py:138:101
+    |
+136 | @pytest.mark.parametrize("attack", ["pool-bool", "pool-string", "missing-mode", "states-list", "missing-state", "foreign-paper", "pap…
+137 | def test_copy_revalidates_complete_original_nested_graph_before_reconstruction(attack: str) -> None:
+138 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |                                                                                                     ^^^^^^^
+139 |     if attack == "pool-bool":
+140 |         actual.account.pools[0].__dict__["wallet_balance"] = True
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\risk\test_virtual_account.py:159:101
+    |
+159 | @pytest.mark.parametrize("attack", ["book", "capital", "version", "missing-origin", "default-row", "key-whitespace"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+160 | def test_original_pending_config_and_origin_cannot_be_silently_repaired(attack: str) -> None:
+161 |     actual = config()
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\risk\test_virtual_account.py:179:101
+    |
+178 | def test_copies_detach_both_bases_and_config_without_claiming_dto_authority() -> None:
+179 |     source = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |                                                                                                     ^^^^^^^
+180 |     first, second = copy_virtual_genesis(source), copy_virtual_genesis(source)
+181 |     first.account.pools[0].__dict__["wallet_balance"] = D(3)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\risk\test_virtual_account.py:194:101
+    |
+192 |     assert copied is not original
+193 |     assert copied.origin is not original.origin
+194 |     assert {field.name for field in fields(VirtualAccountConfig)} == {"book", "starting_equity_usd", "origin"}
+    |                                                                                                     ^^^^^^^^^^
+195 |     assert {field.name for field in fields(VirtualSeedOrigin)} == {
+196 |         "key", "version", "source", "row_timestamp_utc_ns", "actor_kind"
+    |
+
+Found 74 errors (54 fixed, 20 remaining).
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,15 +1,15 @@
 {
   "schema": "virtual-account-runners-independent-review-v1",
-  "utc": "2026-10-20T04:45:35.668137+00:00",
-  "status": "FINAL_WRAPPER_AMENDMENT_CHILD_AND_FREEZER_READ_CLOSED_NO_CONCRETE_BLOCKER_NOT_EXECUTED",
+  "utc": "2026-10-20T04:49:02.982299+00:00",
+  "status": "UNUSED_AUX_REPAIR_AFTER_ZERO_FUNCTIONAL_INFRA_READ_CLOSED_NO_BLOCKER_RETRY_NOT_EXECUTED_BY_REVIEWER",
   "references": {
     "windows": {
       "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_windows.py",
-      "sha256": "68124f0acbf29cb2015f07ea5d047213a86013f92e911841817c20f325da8c76"
+      "sha256": "66e4effe437855a5ae2ba1b92547718f05d8361ce059c2564a314d74306da138"
     },
     "linux": {
       "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_linux.py",
-      "sha256": "5e0cf52bdd053c2297f82d66fe32e15bfdeacaa0858acc32a3837ffbe931a642"
+      "sha256": "0c7e1d0b02986aebcd14c12b4a7ddde7819aaea00ddcf5497a7e7e70903f03d6"
     },
     "freezer": {
       "path": ".cache\\p4-impl\\R11\\resume-20261019\\freeze_virtual_account_runtime.py",
@@ -21,7 +21,7 @@
     },
     "final_preparation": {
       "path": "virtual-account-runner-preparation/final-receipt.json",
-      "sha256": "42ea69769e0707e003c036a0362f5bb1b3090ca5b1c3a186f59c070a2afca435"
+      "sha256": "3099e8c133deb867d545a58ca3617b91bf5baa131298f1e0b221410a5b800b3a"
     },
     "preparation_generator": {
       "path": "prepare_virtual_account_runners.py",
@@ -34,6 +34,10 @@
     "refinement_receipt": {
       "path": "virtual-account-runner-preparation/refinement.json",
       "sha256": "380ced9c6b9c7c6c77ba7acb0377149d208b67d3d1db1d8b236f6d3bcb0e7f26"
+    },
+    "unused_auxiliary_repair": {
+      "path": ".cache/p4-impl/R11/resume-20261019/virtual-account-runner-preparation/pre-unused-aux-repair/repair-receipt.json",
+      "sha256": "70844b66da516875ba47f6d22286bb224978058bc7fc51f7b8386c55d2ff746b"
     }
   },
   "source_and_test_review": {
@@ -42,9 +46,9 @@
   },
   "verified_scopes": {
     "windows": {
-      "external_pins": 49,
+      "external_pins": 48,
       "production_origins": 35,
-      "loaded_auxiliary_origins": 6,
+      "loaded_auxiliary_origins": 5,
       "test_module_origins": 8,
       "exact_selectors": [
         "tests/unit/risk/test_virtual_account.py",
@@ -66,9 +70,9 @@
       "selected_modules_no_Test_classes_AST_verified": true
     },
     "linux": {
-      "external_pins": 60,
+      "external_pins": 59,
       "production_origins": 43,
-      "loaded_auxiliary_origins": 6,
+      "loaded_auxiliary_origins": 5,
       "test_module_origins": 11,
       "exact_selectors": [
         "tests/unit/risk/test_virtual_account.py",
@@ -96,7 +100,7 @@
   },
   "shared_decoded_child_exact_on_both_OS": true,
   "wrapper_checks": [
-    "Both parents and actual decoded child fully read; source imports map to exact frozen relative origins, no test preimport; six auxiliary modules must already exist in sys.modules after actual collection.",
+    "Both parents and actual decoded child fully read; source imports map to exact frozen relative origins, no test preimport; five auxiliary modules must already exist in sys.modules after actual collection.",
     "Only supported two new Windows modules; native new wiring Linux-only via actual fcntl debt; exactly one known Proactor deselection Windows and none Linux. No blanket skips or fake platform coverage.",
     "Both legs require exact external canonical940 JSON before execution and before/after identity; pinfile/helper/source/input payload stability and root-owned final actual readback required.",
     "Structured Windows argv contains file paths only, with checked UTF16 CreateProcess limit; actual inputs.json writtenexclusive and comparedafter. Same semantic child uses native3.14.6/3.14.8, -I-B/privateabsentcache and gate500.",
@@ -113,7 +117,7 @@
     "At least two explicit pinned source/helper review artifacts; no helper execution or product imports by reviewer."
   ],
   "limitations": [
-    "Pre-runtime helper read clearance only; root alone runs freezer and first actual legs. Case counts unknown until actual collection/execution.",
+    "Read clearance for cache-only unused-AUX repair; original first attempts executed zero functional cases and receive zero pass credit. Root owns retry on unchanged finite selectors.",
     "No guard/lifecycle/source-time completion/69+prelude/certified admission, durable recovery, ENTRY or fullR11 acceptance."
   ],
   "prior_living_review_preserved": {
@@ -153,5 +157,77 @@
     "runtime_executed_by_reviewer": false,
     "runtime_counts_claimed": false,
     "unresolved_concrete_blockers": []
+  },
+  "history": [
+    {
+      "directory": ".cache/p4-impl/R11/resume-20261019/virtual-account-review-history/helpers-preruntime-0eeca179",
+      "json_sha256": "0eeca1791d635437e801bfc27984fe240016ac2bb9e2d67cc3ada69b9d726b6c",
+      "md_sha256": "6641f6e0bb69c93186034c18d880a20b001484fc2ee4d24add8a41bc9b243421"
+    }
+  ],
+  "actual_first_infrastructure": {
+    "windows": {
+      "folder": "virtual-account-windows-41e655848ef34dc0bbb6f684d7148d40",
+      "receipt_sha256": "d62170d175de5798ba140e0e52ef8e120ca815972189b04f4eed5ca71a464735",
+      "xml_sha256": "4c97fe9bf75293411c224d90c7bc1a4df18c9db29ef8a9ce6e145510e15e543a",
+      "identity_sha256": "bc95f488ac265278f566aba4583f3098d0af55fe81b71692f568e810c5923c34",
+      "log_sha256": "fed07e602e9258a271e8b3d9c9f30ec1cc10f02d7dedc37313272bcc6a279b83",
+      "collected_only": 342,
+      "functional_cases_executed": 0,
+      "pass_credit": 0,
+      "synthetic_internal_errors": 1,
+      "pytest_exit": 3,
+      "collection_json_absent": true,
+      "canonical940_before_after_equal": true,
+      "final_source_pins_unchanged": true
+    },
+    "linux": {
+      "folder": "virtual-account-import-recheck-linux-50a80502f5594291abff6aa4d3cb0898",
+      "receipt_sha256": "1e4853cd0eb30c560b12a1adf6a812085101410481a93e3f397c1e28ef9a3dd6",
+      "xml_sha256": "e5e324633d870b8677208efdc6d34369ce1dd05ea10be6d8a1dd22d2e0f23e2b",
+      "identity_sha256": "c392b9278e05414025353f2bd40f77f9ee1e3cea89211b0434d51e7690f5aad4",
+      "log_sha256": "bcd1206bdd713a26d43405c317a1c4cb52e95477890bd0327f1ab5241b2aef58",
+      "collected_only": 379,
+      "functional_cases_executed": 0,
+      "pass_credit": 0,
+      "synthetic_internal_errors": 1,
+      "pytest_exit": 3,
+      "collection_json_absent": true,
+      "canonical940_before_after_equal": true,
+      "final_source_pins_unchanged": true,
+      "actual_owned_container_cleanup": {
+        "id": "ab662029a741fd96fea30ba0ac708845f8ef0ae4c7421f4dbe621139e3d48df1",
+        "container_sha256": "b4aad98d4a17d9987854aff7d854e0b45ae834fab2addacbb550ddb51f3c0659",
+        "inspect_sha256": "f6d96d4e11577e6035122c07fcd347b316f5281f517bbfaf5a435cb58a61fd8d",
+        "rm_sha256": "d7bc453a5425f1ce058a38675bdb7710139a1ae7d61e7aeab3a4e16dd15ad073",
+        "exit3_stopped_noOOM_PID0_cleanup0": true
+      }
+    },
+    "classification": "Collection-finish proof incorrectly required unused hubrig, abort before pytest runtest loop. Both original legs remain INFRA/RED; collected identities are not executed passes.",
+    "current940_observation_utc": "2026-10-20T04:49:02.982299+00:00",
+    "all940_current_equal_both_first_before_after": true
+  },
+  "unused_auxiliary_repair_review": {
+    "only_changes": [
+      "Remove tests.unit.marketdata.hubrig from AUXILIARY",
+      "Remove tests/unit/marketdata/hubrig.py from selected external pin tuple"
+    ],
+    "independent_other_parent_AST_exact_after_only_two_constant_reversals": true,
+    "unchanged": [
+      "decoded child",
+      "all selectors and test modules",
+      "production maps",
+      "expected deselections",
+      "whole940 canonical inventory",
+      "freezerb450",
+      "all9 source/test files"
+    ],
+    "static_source_witnesses": [
+      "tests/unit/ctl/market_source_support.py imports hubkit18 and support27",
+      "tests/unit/ctl/virtual_account_support.py imports hubkit178/support185",
+      "tests/unit/risk/test_cash_memory.py imports test_reservation_factory32"
+    ],
+    "no_test_or_product_changes": true,
+    "unresolved_blockers": []
   }
 }

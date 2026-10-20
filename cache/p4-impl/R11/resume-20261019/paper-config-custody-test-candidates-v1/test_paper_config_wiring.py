@@ -601,3 +601,46 @@ def test_class_field_descriptor_injection_after_preparation_is_rejected_without_
     with pytest.raises(PaperConfigurationUnavailable):
         asyncio.run(native.build_virtual_account_runtime(**args))
     assert invoked == []
+
+
+@pytest.mark.parametrize("donation", ["fake-producer", "lambda-validator"])
+def test_actual_load_registration_rejects_fake_native_producer_or_lambda_validator(
+    donation: str, observed_bundles: list[Any],
+) -> None:
+    """Corrupt only a genuine completed load record; never fabricate positive custody."""
+    args, _transport = _args()
+    original_load_kind = custody._NativePaperConfigLoad
+    original_code = original_load_kind.__init__.__code__
+    previous = sys.getprofile()
+    changed = []
+    callback_calls = []
+
+    def donated_validation() -> None:
+        callback_calls.append(True)
+        raise AssertionError("unsealed validation callback must not execute")
+
+    def observe(frame: Any, event: str, argument: Any) -> None:
+        if event == "return" and frame.f_code is original_code:
+            load = frame.f_locals["self"]
+            assert type(load) is original_load_kind
+            if donation == "fake-producer":
+                object.__setattr__(load, "producer", object())
+            else:
+                # This callback replaces actual bound validation as a negative
+                # donor attack. Every other value came from genuine factory work.
+                object.__setattr__(load, "validate", lambda: donated_validation())
+            changed.append(load)
+        if previous is not None:
+            previous(frame, event, argument)
+
+    sys.setprofile(observe)
+    try:
+        with pytest.raises(PaperConfigurationUnavailable):
+            asyncio.run(native.build_virtual_account_runtime(**args))
+    finally:
+        sys.setprofile(previous)
+    assert changed
+    assert callback_calls == []
+    repository = observed_bundles[0].repository
+    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+    assert repository.paper_configuration(RiskBook.PAPER) is None

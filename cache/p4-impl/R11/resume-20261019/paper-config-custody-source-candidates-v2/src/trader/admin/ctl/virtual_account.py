@@ -9,7 +9,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
-from types import GetSetDescriptorType, MappingProxyType
+from types import GetSetDescriptorType, MappingProxyType, MethodType
 from typing import Literal, cast
 
 from pydantic import BaseModel
@@ -711,6 +711,7 @@ class _NativePaperConfiguration:
         self.result: VirtualGenesisCommitted | None = None
         self.genesis: VirtualGenesisReceipt | None = None
         self.terminal: object | None = None
+        self._binding: _NativePaperConfigLoad | None = None
         self.stage = "LOADED"
 
     def _build_bundle(
@@ -785,7 +786,14 @@ class _NativePaperConfiguration:
             "alive",
             "stage",
         )
-        methods = ("_build_bundle", "_materialize", "_bind_terminal", "validate", "finish")
+        methods = (
+            "_build_bundle",
+            "_materialize",
+            "_bind_terminal",
+            "_binding_record",
+            "validate",
+            "finish",
+        )
         if any(name in guard.storage for name in methods):
             raise PaperConfigurationUnavailable("native source method shadowed")
         source_links = tuple(
@@ -807,7 +815,30 @@ class _NativePaperConfiguration:
         graph.storages = (*graph.storages, guard)
         graph.links = (*graph.links, *source_links, *shadows, *class_fields)
 
-    def validate(self) -> None:
+    def _binding_record(self) -> _NativePaperConfigLoad:
+        if self._binding is not None:
+            raise PaperConfigurationUnavailable("native configuration binding is one-shot")
+        self.validate()
+        bundle, graph = self.bundle, self.graph
+        if bundle is None or graph is None:
+            raise PaperConfigurationUnavailable("native configuration graph is incomplete")
+        binding = _NativePaperConfigLoad(
+            producer=self,
+            invocation=self.invocation,
+            terminal=self.terminal,
+            loader_result=self.settings,
+            genesis=self.genesis,
+            selection=self.selection,
+            clock=bundle._clock,
+            validate=self.validate,  # noqa: SLF001 - actual held native clock
+            identity_links=graph.links,
+            identity_storages=graph.storages,
+        )
+        self._binding = binding
+        self.validate(binding)
+        return binding
+
+    def validate(self, binding: _NativePaperConfigLoad | None = None) -> None:
         _original_native_functions()
         if (
             not self.alive
@@ -823,6 +854,25 @@ class _NativePaperConfiguration:
                 "native configuration invocation incomplete or ended"
             )
         self.graph.validate()
+        if binding is not None:
+            if type(binding) is not _NativePaperConfigLoad or binding is not self._binding:
+                raise PaperConfigurationUnavailable("native configuration binding is not original")
+            validator = binding.validate
+            if (
+                type(validator) is not MethodType
+                or binding.producer is not self
+                or binding.invocation is not self.invocation
+                or binding.terminal is not self.terminal
+                or binding.loader_result is not self.settings
+                or binding.genesis is not self.genesis
+                or binding.selection is not self.selection
+                or binding.clock is not self.bundle._clock  # noqa: SLF001 - same invocation
+                or binding.identity_links is not self.graph.links
+                or binding.identity_storages is not self.graph.storages
+                or validator.__self__ is not self
+                or validator.__func__ is not _NativePaperConfiguration.__dict__["validate"]
+            ):
+                raise PaperConfigurationUnavailable("native configuration binding fields changed")
         selected = _fee_selection(self.settings, self.rows, self.book)
         if selected != self.selection:
             raise PaperConfigurationUnavailable("native selected configured model changed")
@@ -838,7 +888,15 @@ _LOCAL_METHODS = tuple(
         (_NativeClockGraph, ("__init__", "validate")),
         (
             _NativePaperConfiguration,
-            ("__init__", "_build_bundle", "_materialize", "_bind_terminal", "validate", "finish"),
+            (
+                "__init__",
+                "_build_bundle",
+                "_materialize",
+                "_bind_terminal",
+                "_binding_record",
+                "validate",
+                "finish",
+            ),
         ),
     )
     for name in names
@@ -897,7 +955,7 @@ async def build_virtual_account_runtime(
         raise TypeError("original configuration rows must be a native tuple")
     source = _NativePaperConfiguration(bootstrap, rows, book)
     try:
-        await source._materialize(transport, clock, budgets)
+        await source._materialize(transport, clock, budgets)  # noqa: SLF001 - fixed native custody operation
         bundle, account, result, graph = source.bundle, source.account, source.result, source.graph
         if (
             bundle is None
@@ -910,20 +968,7 @@ async def build_virtual_account_runtime(
                 "actual native configuration composition is incomplete"
             )
         owner = bundle.repository._paper_configurations[book]  # noqa: SLF001 - fixed owner registry
-        owner._register_native(
-            _NativePaperConfigLoad(  # noqa: SLF001 - actual native source binding
-                producer=source,
-                invocation=source.invocation,
-                terminal=source.terminal,
-                loader_result=source.settings,
-                genesis=source.genesis,
-                selection=source.selection,
-                clock=clock,
-                validate=source.validate,
-                identity_links=graph.links,
-                identity_storages=graph.storages,
-            )
-        )
+        owner._register_native(source._binding_record())  # noqa: SLF001 - actual native binding
         activated = owner._activate_initial_native()  # noqa: SLF001 - original fixed owner
         if type(clock) is SystemClock and activated.status not in (
             PaperConfigInitialStatus.INSTALLED,

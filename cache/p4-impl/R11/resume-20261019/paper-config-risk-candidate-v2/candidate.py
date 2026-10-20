@@ -72,6 +72,12 @@ _BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER, RiskBook.LIVE)
 _NATIVE_SEAL: tuple[type[object], FunctionType] | None = None
 
 
+def _native_function(value: object) -> FunctionType:
+    if type(value) is not FunctionType:
+        raise TypeError("native composition requires an original Python function")
+    return value
+
+
 def _seal_native_composition(producer_type: type[object], validate: FunctionType) -> None:
     """One trusted native module bootstrap; no public reset or replacement path."""
     global _NATIVE_SEAL  # noqa: PLW0603 - one-shot trusted native module bootstrap
@@ -79,9 +85,9 @@ def _seal_native_composition(producer_type: type[object], validate: FunctionType
         raise RuntimeError("native paper configuration composition is already sealed")
     module_name = "trader.admin.ctl.virtual_account"
     module = sys.modules.get(module_name)
+    validate = _native_function(validate)
     if (
         type(producer_type) is not type
-        or type(validate) is not FunctionType
         or type(module) is not ModuleType
         or producer_type.__module__ != module_name
         or validate.__module__ != module_name
@@ -103,7 +109,7 @@ def _native_validate(load: _NativePaperConfigLoad) -> None:
         or load.validate.__func__ is not seal[1]
     ):
         raise TypeError("native configuration requires its sealed original producer validator")
-    cast("Callable[[object], None]", seal[1])(load.producer)
+    cast("Callable[[object, _NativePaperConfigLoad], None]", seal[1])(load.producer, load)
 
 
 class PaperConfigurationUnavailable(RiskStoreError):  # noqa: N818 - adopted API name
@@ -282,7 +288,7 @@ def _capture_core_guards(shells: _Shells) -> _CoreGuards:
                 "close",
             )
         guards.extend((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in names)
-    namespace = globals()
+    module_namespace = globals()
     helper_names = (
         "_NATIVE_ABSENT",
         "_NATIVE_SEAL",
@@ -313,10 +319,10 @@ def _capture_core_guards(shells: _Shells) -> _CoreGuards:
         "_ConfigActive",
         "_ConfigClosed",
     )
-    guards.extend((namespace, name, namespace[name]) for name in helper_names)
+    guards.extend((module_namespace, name, module_namespace[name]) for name in helper_names)
     for kind in (shells.root, shells.book, shells.virtual_class):
-        namespace = vars(sys.modules[kind.__module__])
-        guards.append((namespace, kind.__name__, kind))
+        owner_namespace = vars(sys.modules[kind.__module__])
+        guards.append((owner_namespace, kind.__name__, kind))
     return tuple(guards)
 
 
@@ -388,8 +394,8 @@ def _checked_load(load: _NativePaperConfigLoad) -> None:
         raise TypeError("native configuration requires its fixed original identity links")
     if type(raw["identity_storages"]) is not tuple or not load.identity_storages:
         raise TypeError("native configuration requires its fixed original storage guards")
-    if type(load.validate) is not MethodType or load.validate.__self__ is not load.producer:
-        raise TypeError("native configuration validation must be its actual held producer method")
+    if sum(row.owner is load.producer for row in load.identity_storages) != 1:
+        raise TypeError("native configuration requires its one actual producer storage guard")
     for row in load.identity_storages:
         storage_raw = _record(row, _NativeStorage)
         if (
@@ -409,6 +415,7 @@ def _checked_load(load: _NativePaperConfigLoad) -> None:
 
 def _native_current(load: _NativePaperConfigLoad) -> bool:
     """Only the validated fixed native cutset; no collaborator method dispatch."""
+    producer_bound = False
     for row in load.identity_storages:
         descriptor = cast("GetSetDescriptorType", row.descriptor)
         if (
@@ -416,7 +423,11 @@ def _native_current(load: _NativePaperConfigLoad) -> bool:
             or descriptor.__get__(row.owner, row.kind) is not row.storage
         ):
             return False
-    return all(
+        if row.owner is load.producer:
+            if producer_bound or row.storage.get("_binding", _NATIVE_ABSENT) is not load:
+                return False
+            producer_bound = True
+    return producer_bound and all(
         link.storage.get(link.name, _NATIVE_ABSENT) is link.expected for link in load.identity_links
     )
 

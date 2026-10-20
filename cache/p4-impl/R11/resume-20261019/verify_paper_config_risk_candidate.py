@@ -11,7 +11,7 @@ import sys
 
 root = Path(r"C:\Users\NSDAA\CRYPTO")
 here = root / ".cache/p4-impl/R11/resume-20261019"
-folder = here / "paper-config-risk-candidate-v1"
+folder = here / (sys.argv[1] if len(sys.argv) == 2 else "paper-config-risk-candidate-v1")
 source = folder / "candidate.py"
 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 run = folder / f"statics-{stamp}"

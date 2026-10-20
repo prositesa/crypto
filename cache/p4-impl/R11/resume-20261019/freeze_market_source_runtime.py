@@ -14,7 +14,7 @@ import uuid
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 ROOT_STATIC = HERE / "market-source-root-statics-6b037a2debdf43f5a39d94fbf0f033da/result.json"
-ROOT_STATIC_SHA = ""
+ROOT_STATIC_SHA = "72a13079ac94f885891e26eb5415ebc9c350be0898296ba0d0a6eab62a2d822a"
 BASELINE_SHA = "04a13c68fa4c9a44bba343024ba47cad5f7e92bf3a1b055b8773043dd495d265"
 
 

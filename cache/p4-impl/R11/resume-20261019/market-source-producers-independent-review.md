@@ -1,0 +1,5 @@
+Final producer/bridge source read closed on callback receipt `b49e7f90`: state `79660798`, supervisor `ef99c98e`, book `b7ec25f6`, bridge `5100db5e`; all12 current hashes verified. The fixed registry, actual native graph, pre-callback invocation predecessor, current terminal identities, original times, changed aggregate rows, removal patches and local/native quality separation were read. First-source findings and source-only repairs are distinguished in JSON; no executed RED or runtime credit is claimed.
+
+Changed Schedule/Session composites and other-family transitions can remain conservatively closed until later real work; no recapture/retry. Public invalidation metadata may remain historical until a genuine quality terminal, while the private governing closure applies immediately. Frame inspection grants no availability or ENTRY authority.
+
+No remaining source blocker in reviewed12. Final added terminal tests and all runtime proofs remain pending. No product imports, tests or source edits by reviewer.

@@ -1,0 +1,227 @@
+{
+  "status": "FINAL12_PRODUCER_AND_BRIDGE_SOURCE_READ_CLOSED_TEST_REFREEZE_AND_RUNTIME_PENDING",
+  "observed_utc": "2026-10-20T02:58:41.447806+00:00",
+  "source_pins": {
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/publisher.py": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/universe.py": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/supervisor.py": "ef99c98eeef506a9d413d325567c2d3fa2d0e2cca0ecb74b48cbf62864e1f17b",
+    "src/trader/marketdata/book_sync.py": "b7ec25f67fa33be13814279c1cf3788eba1dbade2324ad87eae0cb24191c2a83",
+    "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/marketdata/candle_keeper.py": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+    "src/trader/admin/ctl/market_source.py": "5100db5ee05e6c79b1caa6ac529b40dfd9af8f82160d134e1a6f9464832e616b",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+  },
+  "source_freeze_chain": {
+    ".cache\\p4-impl\\R11\\resume-20261019\\market-source-callback-repair\\receipt.json": "b49e7f90229622c4f2e27340db22c023060e1d97f202278084147a41cb024218",
+    ".cache\\p4-impl\\R11\\resume-20261019\\market-source-source-freeze.json": "95da22020e21f65f8efcc1d7f2ff94c6276e24cc4a6ad91603456a9c905a5099",
+    ".cache\\p4-impl\\R11\\resume-20261019\\market-source-doc-encoding-repair\\receipt.json": "d81192a1528eb64edcb1f09e0a76eb62004f11b730e1323a8411aad5e4e50060"
+  },
+  "first_source_history": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-source-history\\first-syntax-valid\\proof.json",
+    "sha256": "d5e0c071994af122f82e267b69181d606fe522d35d882cd08a6b968d2e806eaf",
+    "review_method": "Full first native bridge read, actual producer hooks/terminal paths, then complete semantic first-to-final changed definition/diff read; unchanged legacy internals referenced rather than runtime re-executed."
+  },
+  "reviewed_mechanisms": [
+    "Exact native producer classes/collaborator crosslinks, conditional native candle exchange/source/retained handler identity",
+    "Exact fixed callsite/family/key/positive-terminal registry, private original invocation Root before terminal getter/copy, no selector recapture",
+    "Known closure before local mutation/fallible callbacks; negative/abort/end cannot create completion",
+    "Real listing Store+Tracker terminal before downstream replan; removed native instrument/book/series keys deleted only within actual segment",
+    "Actual current BOOK/CONNECTION markers and terminal rechecks, positive current REST proof vs queued/noncurrent paths",
+    "Original native receipt/facts times, unmapped host REST times, no collection-now source observation",
+    "Coarse series changes derived only from real original aggregator, native forming bars excluded from closed originals",
+    "Quality close before first clock, original full negative-quality rows allowed, local ASSOCIATED vs native STALE kept separate",
+    "Native admin composition creates bridge with same bundle/repository; old resource and facade behavior retained",
+    "Private ended/aborted invocation control metadata pruned; actual operations original flags/revision govern completion, no caller DTO authority"
+  ],
+  "first_source_findings": [
+    {
+      "finding": "BOOK enum has no state.is_usable property",
+      "first_source": "admin bridge30d38 _updates",
+      "resolution": "Uses actual BookState.SEEDED/SYNCED; real current native entry terminal marker required, checked around copy.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_CREDIT"
+    },
+    {
+      "finding": "M1 actual aggregation omitted changed coarse originals",
+      "first_source": "CandleStore _aggregate_from + bridge one-frame capture",
+      "resolution": "Actual aggregation records changed Timeframes; original terminal owns tuple and same-root delta; only invocation scope repairs its fence.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_CREDIT"
+    },
+    {
+      "finding": "Book verification time conflated with transition receipt/window evaluation time",
+      "resolution": "source_receipt_ns/source_facts_ns retained separately from verified_ns; no capture-now observation.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_CREDIT"
+    },
+    {
+      "finding": "Standby BOOK or CONNECTION completion could copy old active producer",
+      "resolution": "Actual entry/current connection references and current LIVE/usable state required; marker/current identity rechecked around output copy.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_CREDIT"
+    },
+    {
+      "finding": "Fetched-only schedule refresh could create false governing closure",
+      "resolution": "Actual sessions comparison governs; original raw full schedule/read metadata retained.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_CREDIT"
+    },
+    {
+      "finding": "CONNECTION predecessor captured after native ingest callbacks",
+      "resolution": "Final _read begins invocation before ingest.handle, preserving original ingest/watch/reply order, all child Root writes can conservatively stale candidate.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_CREDIT"
+    },
+    {
+      "finding": "Original-source point metadata survived removed symbols",
+      "reported_by": "root",
+      "resolution": "Store._forget pops source_points alongside native symbol state.",
+      "status": "SOURCE_REPAIRED_NOT_RUNTIME_CREDIT"
+    }
+  ],
+  "root_prior_fixes_read": [
+    "removed-listing ghost deletion patches",
+    "current/queued proof distinction plus hierarchical venue,symbol namespace",
+    "exact native crosslinks/candle exchange identity",
+    "exact callsite table replacing owner-prefix check",
+    "ended invocation controls pruning"
+  ],
+  "source_line_index": {
+    "src/trader/marketdata/state.py": [
+      {
+        "name": "_forget",
+        "line": 416
+      },
+      {
+        "name": "invalidate_all",
+        "line": 895
+      },
+      {
+        "name": "_begin_quality_pass",
+        "line": 949
+      }
+    ],
+    "src/trader/marketdata/publisher.py": [],
+    "src/trader/marketdata/session.py": [
+      {
+        "name": "watch",
+        "line": 852
+      },
+      {
+        "name": "unwatch",
+        "line": 865
+      },
+      {
+        "name": "invalidate_all",
+        "line": 973
+      }
+    ],
+    "src/trader/marketdata/universe.py": [
+      {
+        "name": "watch",
+        "line": 458
+      },
+      {
+        "name": "unwatch",
+        "line": 500
+      }
+    ],
+    "src/trader/marketdata/refresh.py": [
+      {
+        "name": "read_once",
+        "line": 175
+      },
+      {
+        "name": "read_once",
+        "line": 276
+      }
+    ],
+    "src/trader/marketdata/supervisor.py": [
+      {
+        "name": "_read",
+        "line": 738
+      }
+    ],
+    "src/trader/marketdata/book_sync.py": [
+      {
+        "name": "_complete_source_entry",
+        "line": 818
+      }
+    ],
+    "src/trader/marketdata/reconcile.py": [
+      {
+        "name": "_take_row",
+        "line": 657
+      }
+    ],
+    "src/trader/marketdata/candle_store.py": [
+      {
+        "name": "_complete_source_series",
+        "line": 644
+      }
+    ],
+    "src/trader/marketdata/candle_keeper.py": [
+      {
+        "name": "_read",
+        "line": 215
+      }
+    ],
+    "src/trader/admin/ctl/market_source.py": [
+      {
+        "name": "_check_links",
+        "line": 251
+      },
+      {
+        "name": "bind",
+        "line": 351
+      },
+      {
+        "name": "_registered",
+        "line": 568
+      },
+      {
+        "name": "_source_begin",
+        "line": 583
+      },
+      {
+        "name": "_listing_updates",
+        "line": 615
+      },
+      {
+        "name": "_connection_updates",
+        "line": 658
+      },
+      {
+        "name": "_book_updates",
+        "line": 676
+      },
+      {
+        "name": "_proof_updates",
+        "line": 697
+      },
+      {
+        "name": "_series_updates",
+        "line": 703
+      },
+      {
+        "name": "_source_complete",
+        "line": 767
+      }
+    ],
+    "src/trader/admin/ctl/market_real_wiring.py": []
+  },
+  "deliberate_limits": [
+    "Changed SCHEDULE child SESSION publication may stale its actual parent; a later actual unchanged read may repair. No generic cross-family coalescing/rebase or hidden retry.",
+    "Native standby handover/listed transition can remain closed after other actual family publications until a later real native terminal.",
+    "Store.invalidate_all immediately closes private INSTRUMENT wildcard governing root and clears quality, while public historical last_invalidation/store_epoch may remain older until later genuine quality terminal. Never interpret Frame alone as current availability or epoch authority.",
+    "Full corrected original quality UTC, mapped REST UTC, complete temporal69/preludes/account ownership and mandatory source-aware ENTRY admission remain unimplemented.",
+    "Source-read repairs are not executed RED/positive/negative controls. Additional actual terminal tests are still being finalized."
+  ],
+  "test_read_so_far": {
+    "readiness_sha256": "a56b45b859b66a6040fdbaadef5b55c01118de976bcc3c34d73792669bc223d6",
+    "all4_new_files_full_read": true,
+    "status": "Historical candidate, not final tests; new real terminal controls pending recorder freeze."
+  },
+  "blocking_findings": [],
+  "runtime_tests_by_reviewer": 0,
+  "product_imports_by_reviewer": 0,
+  "source_or_test_edits_by_reviewer": 0
+}

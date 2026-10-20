@@ -1,0 +1,21 @@
+{
+  "schema": "same-r11-enum-repair-actual-hygiene-v1",
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=.cache/.pytest_cache/next-risk-hygiene-v3",
+    "--junitxml=C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-hygiene-v3/tests.xml",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "exit": 0,
+  "stdout": ".                                                                        [100%]\r\n1 passed in 2.17s\r\n",
+  "stderr": "",
+  "freezeSha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2",
+  "featureAccepted": false
+}

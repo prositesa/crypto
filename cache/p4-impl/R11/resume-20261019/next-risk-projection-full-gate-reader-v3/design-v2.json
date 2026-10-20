@@ -1,0 +1,439 @@
+{
+  "schema": "same-r11-risk-projection-enum-repaired-full-gate-reader-design-v3",
+  "status": "CACHE_ONLY_SOURCE_IMPLEMENTATION_PREPARATION_PENDING_FRESH_ACTUAL_FINITE_AND_GATE",
+  "unexecutedPreviousDraft": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/read_full_gate.py",
+    "bytes": 35272,
+    "sha256": "102669c1995d1e40b9ac34d8b74900b89af0f1554fb0756d7daa78a004658827",
+    "mustNeverExecute": true,
+    "reason": "Actual enum-origin donor1+RuntimeACTIVE counterexample after this draft source review; previous full gate does not accept feature"
+  },
+  "acceptedBaseline": {
+    "review": {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-fullgate-acceptance-v4.json",
+      "bytes": 17330,
+      "sha256": "761f5be1d7632881a52c27417ad4f76760737afda96b86d91473107882cb52ec"
+    },
+    "reader": {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-full-gate-reader-v4/read_full_gate_final.py",
+      "bytes": 24996,
+      "sha256": "e269f8200e868dc79548dd1efbe552c16121e5c78445c48c6301e4ab16d8269b"
+    },
+    "freeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-full-gate-freeze.json",
+      "bytes": 151355,
+      "sha256": "acc859465956201d3629924eda02a00f4a23f8d2be06988ad6bc11ffbd2e2990"
+    },
+    "rawGateFiles": {
+      "summary.json": {
+        "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/summary.json",
+        "bytes": 1851,
+        "sha256": "0f26f7fe3bd57ec4102022245041f986a1518b72bdda075b4460cae098e302d9"
+      },
+      "observed-ledger.json": {
+        "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/observed-ledger.json",
+        "bytes": 7677,
+        "sha256": "570b0a1eea95a5fe5e9fd5343fe37d70405dd67a513f3c3104d2481ba3793a08"
+      },
+      "failures.json": {
+        "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/failures.json",
+        "bytes": 9307,
+        "sha256": "55d06a378141d665cfb04bae2d08e972177a8d4854d934c1f83112f9a461d8d8"
+      },
+      "tools.log": {
+        "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/tools.log",
+        "bytes": 8285,
+        "sha256": "db7444d6bed7cd16074ae2b8794fee7352a56564e40754535eefc15f061f98e3"
+      },
+      "pytest-A.log": {
+        "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/pytest-A.log",
+        "bytes": 52275,
+        "sha256": "ba2e25986119afbe357db27687413175f17cfd20e07c1db62254ce70b3bd2b1a"
+      },
+      "pytest-B.log": {
+        "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/pytest-B.log",
+        "bytes": 52275,
+        "sha256": "12b1ae8fe615f15ec72a608c937f27a7b1f1d01c7f1131ade34e58c271be7500"
+      }
+    },
+    "windowsProof": {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-windows-readback-v1/proof.json",
+      "bytes": 657113,
+      "sha256": "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a"
+    },
+    "linuxProof": {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-linux-readback-v3/proof.json",
+      "bytes": 793412,
+      "sha256": "eed2a7b42e6e1c419b37617cb9562f0a2836c7985330b7b4e4e06fce9640037b"
+    },
+    "passBaseline": "Only verified actual accepted prior counts at8d/23358; no numeric new-count prediction"
+  },
+  "originalProjectionLineage": {
+    "initialFullMetadataFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+      "bytes": 151591,
+      "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+    },
+    "initialMetadataCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945.json",
+      "bytes": 143073,
+      "sha256": "8b47eb5f5c8ab7194cb65bda9562683db740c5ee7247faa0e17cf17572dc5e3c"
+    },
+    "flatMetadataFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+      "bytes": 151764,
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    "flatCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v2.json",
+      "bytes": 105897,
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    "canonicalOnlyAmendment": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical-metadata-amendment.json",
+      "bytes": 888,
+      "sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775"
+    },
+    "originalAdoption": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption.json",
+      "bytes": 14591,
+      "sha256": "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150"
+    },
+    "originalApplication": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt.json",
+      "bytes": 2418,
+      "sha256": "27b0af841aca6b069c35b2331d9565fcf94d1df87706d46c3978fb5442e74628"
+    },
+    "correctedApplication": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v2.json",
+      "bytes": 2864,
+      "sha256": "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111"
+    },
+    "propertyRepairAdoption": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption-v2.json",
+      "bytes": 21708,
+      "sha256": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f"
+    },
+    "propertyRepairApplication": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v3.json",
+      "bytes": 3590,
+      "sha256": "6998c2596d43e0f7a15122ec1043c9e2bbcbbd686c1da5c0cd11158ee64cb07f"
+    },
+    "propertyRepairFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+      "bytes": 152004,
+      "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+    },
+    "propertyRepairCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v3.json",
+      "bytes": 105897,
+      "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+    },
+    "propertyKnownRed": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-known-red.json",
+      "bytes": 3215,
+      "sha256": "e534fd120a6cebea14ebca2d0a1aa943b01859d24ddb59d586c6afc24be84422"
+    },
+    "firstLinuxFailure": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-first-focused-known-red.json",
+      "bytes": 1738,
+      "sha256": "b15f78b5373545e96c54a2d0e92460de336bd94037f6dd5294a0bd1dc49d5684"
+    },
+    "firstWindowsStoppedNoPass": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-windows-first-infrastructure-stall.json",
+      "bytes": 976,
+      "sha256": "01e2d3d6a871834a6665de593c91666eaa442503897fd09848e4f9003a874d88"
+    }
+  },
+  "enumBugEpoch": {
+    "fullGateFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+      "bytes": 151644,
+      "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+    },
+    "fullGateCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-canonical945-v1.json",
+      "bytes": 105897,
+      "sha256": "75ee898f54bd58e9137947e29a551f36121f203478eaeb337699c3df1588a321"
+    },
+    "finiteToFullBookkeeping": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-to-full-bookkeeping-v1.json",
+      "bytes": 975,
+      "sha256": "e76e88677f8bf2c788f78d40057c75e3091ae527d88856a1653f1c58dc3f5963"
+    },
+    "historicalGateRaw": {
+      "summary.json": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/summary.json",
+        "bytes": 1853,
+        "sha256": "5ba777e8d01157b106b0636ba3f3b784256a8ec154e1a2e5abecb3c778cee271"
+      },
+      "observed-ledger.json": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/observed-ledger.json",
+        "bytes": 7678,
+        "sha256": "00e99ec34b1b91598a5c7946b54b1cc05127068cef6bd94f26b7c2212d12e145"
+      },
+      "failures.json": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/failures.json",
+        "bytes": 9308,
+        "sha256": "845e07f5acfdfbb50149a7ae9eeddbc8a2d1ff84375263752d5699911a89eaf4"
+      },
+      "tools.log": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/tools.log",
+        "bytes": 8285,
+        "sha256": "f09ddaeac9d0d0f47b134cf57034c0df539054e5af8102820b1a8f76f5e495ce"
+      },
+      "pytest-A.log": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-A.log",
+        "bytes": 52355,
+        "sha256": "ff8bd935556ad2d1e2f3a774f2d27caa6b70f5f0c52b9da64198decd06c5ba25"
+      },
+      "pytest-B.log": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-B.log",
+        "bytes": 52355,
+        "sha256": "c2010bd1a2b785a4facca595ce615a6676a7d6801817f319a66490550166a550"
+      }
+    },
+    "historicalGateOuter": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1-outer-result.json",
+      "bytes": 1500,
+      "sha256": "f39ba6a356bcd59e932d91eada75c6d752abc4d2353c0615d20aacad6abf67b1"
+    },
+    "featureAccepted": false,
+    "knownRed": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-known-red-v1.json",
+      "bytes": 6171,
+      "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+    },
+    "actualDiagnostic": {
+      "verdict": "RED",
+      "outerExit": 1,
+      "helper": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnose_enum_origin_dispatch.py",
+        "bytes": 8865,
+        "sha256": "4d4239f1c099a6ac11731a7f8b18f6d4dcf85a5a8c47f92a0f3e31d1413ef9e6"
+      },
+      "summary": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG/run-0001/summary.json",
+        "bytes": 658,
+        "sha256": "bcfb64303af5db991a68b5076602cce88bbb3f66c33ffee74c5cb35391f3a506"
+      },
+      "runLog": {
+        "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG/run-0001/run.log",
+        "bytes": 3867,
+        "sha256": "d5a2b9cd6bb310567aae0a528088771254e68265ae4aecc71946ea96893ac7b0"
+      },
+      "outerExecution": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.execution-receipt.json",
+        "bytes": 492,
+        "sha256": "b5cecb8e711c2c4969a1ccca53534cc2e47943ce02c1b56cee7ec41dbec1c666"
+      },
+      "stdout": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.outer.stdout",
+        "bytes": 3967,
+        "sha256": "2e1c55743b5bdaaa5d53619b87cdd5a2e22a70ffd906d02f32587dc4d709d5dd"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.outer.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "claim": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-repair-claim-v1.json",
+      "bytes": 1780,
+      "sha256": "487c3d0aec277f1e4b35e49ca157da8927161bba077e9ad74b8ed293943fca34"
+    },
+    "meaning": "Raw old GREEN23434/leg is preserved only as historical ledger run; actual enum donor1+RuntimeACTIVE means configuredRiskModelProjectionAccepted=false. It is never a baseline acceptance or repaired evidence."
+  },
+  "latestEnumRepair": {
+    "nativeSha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+    "nativeTestSha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+    "unchangedOtherOwnedSha256": {
+      "domain": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+      "owner": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+      "common": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    "adoption": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-root-adoption-v1.json",
+      "bytes": 3701,
+      "sha256": "33d194cd4a9f0e8d3553c914f0e5126e8a37c46bc2999c38e1a9fe35de91773c"
+    },
+    "application": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v4.json",
+      "bytes": 1125,
+      "sha256": "ec143531913955f3741a9b2735369824b65a47385bb3f5562d0e0fb5785876bc"
+    },
+    "actualFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+      "bytes": 152468,
+      "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+    },
+    "flatCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v4.json",
+      "bytes": 105897,
+      "sha256": "ea6bc5029d4b794fa393d000b0bcbd7f255774c43ecd26d19463804ee16db144"
+    },
+    "head": "a0a30542766e76af4155418ce32f50b1f6b52d60",
+    "status": "ACTUAL_APPLIED_ROOT_SOURCE_REVIEW_REQUIRED_BEFORE_DIAGNOSTIC_EXECUTION"
+  },
+  "mapBridges": [
+    {
+      "from": "f954 original metadata map",
+      "to": "b783 flat format map",
+      "allowed": "all945 path/bytes/SHA exact; only canonical representation/artifact bytes differ"
+    },
+    {
+      "from": "b783",
+      "to": "a700 property repair",
+      "allowed": "exact native/test source2 replacement; remaining943 same; immutable proof epochs retained"
+    },
+    {
+      "from": "a700",
+      "to": "aca historical old full gate",
+      "allowed": "HANDOFF-only finite checkpoint bookkeeping by3994/e76; owned5 exact"
+    },
+    {
+      "from": "aca",
+      "to": "latest enum repair actual freeze",
+      "allowed": "exact native/test2 e73/954 ->cc8/7dc plus explicit HANDOFF-only claim bookkeeping; no other source/945 differences"
+    },
+    {
+      "from": "latest enum actual/adoption freeze",
+      "to": "fresh finite run freeze(s)",
+      "allowed": "only explicitly referenced HANDOFF-only bookkeeping if any; source5 exact and original proof945 map retained"
+    },
+    {
+      "from": "fresh finite run freeze(s)",
+      "to": "new committed full-gate run2 freeze",
+      "allowed": "exact HANDOFF-only checkpoint with actual before/after hashes and fresh proofs; no repaired sources/othertracked changes"
+    }
+  ],
+  "freshEvidenceRequired": {
+    "windows": {
+      "proof": null,
+      "runFreeze": null,
+      "canonical": null,
+      "inputs": null,
+      "launchResult": null,
+      "config": null
+    },
+    "linux": {
+      "proof": null,
+      "runFreeze": null,
+      "canonical": null,
+      "inputs": null,
+      "launchResult": null,
+      "config": null
+    },
+    "diagnostics": {
+      "owner": {
+        "helper": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/diagnose_owner_dispatch.py",
+          "bytes": 4257,
+          "sha256": "d82729b6c78af79f9a58c55e5b07654ec9c6ee82cf6df09c72138e3556da7ae5"
+        },
+        "plan": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/exclusive-command-plan.json",
+          "bytes": 3354,
+          "sha256": "835e25ae99be7d08961faad8b8c38d4039b378625bf13263c366aae2a45f7fd2"
+        },
+        "actualProof": null
+      },
+      "property": {
+        "helper": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-property-regression-v1/diagnose_source_property_dispatch.py",
+          "bytes": 7745,
+          "sha256": "03c5f4cf8080a95cbf32248d83a59a9561bc85b6c0a03d18d7b7341ed4eab702"
+        },
+        "plan": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-property-regression-v1/exclusive-command-plan.json",
+          "bytes": 3404,
+          "sha256": "4df762d6a935b43e468b0ede2f942ea97446b4c6ef1f25f8491c6ed3abae917e"
+        },
+        "actualProof": null
+      },
+      "enum": {
+        "helper": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-origin-regression-v1/diagnose_enum_origin_dispatch.py",
+          "bytes": 8865,
+          "sha256": "85361e52114e44def684bb2cef3033c26d4c2defdde3a3e12f9cce6bebeba5d1"
+        },
+        "plan": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-origin-regression-v1/exclusive-command-plan.json",
+          "bytes": 3374,
+          "sha256": "3638b24a62febbd118f1acbcce76f0d293747ab7de884342d7dd7b7828f9f3fd"
+        },
+        "actualProof": null
+      }
+    },
+    "fullGate": {
+      "freeze": null,
+      "canonical": null,
+      "bookkeeping": null,
+      "gateDirectory": null,
+      "outer": null,
+      "expected": "Fresh actual authoritative R11-PAPER-RISK-PROJECTION run2 after new repaired finite and three diagnostics; actual collected IDs/counts only"
+    },
+    "notEvidence": "Nulls are unresolved design inputs; no final acceptance args exist and no helper or reader execution is authorized by this design"
+  },
+  "finiteChecks": [
+    "All old accepted363W/472L collected IDs retained; new IDs confined to the same two owned common/native test modules; common new IDs identical across OS; actual Windows selection excludes native-only module",
+    "Original immutable runtime/source945 maps match each proof and actual launch raw streams/config/request/import metadata; exact outer0, unique XML and three passed phases per selectedcase; no new skip/xfail/fail/duplicate IDs",
+    "Compute fresh additions from actual proof.collected IDs versus accepted baseline ID sets. Do not reuse old unaccepted projection23434 as baseline or predict expected total from candidate params",
+    "Unchanged original locked packages/known ledger/intentional deselect, current-origin maps and exact source945; no source-count reduction, relaxed ledger, rerun relabel or test-copy substitution"
+  ],
+  "diagnosticChecks": [
+    "Each fresh helper literal-only descendant of pinned9c/a33/4d, with original runtime bodies exact and latest native/test/freeze/head pins; parent-reviewed exact actual2 adoption before execution",
+    "Actual outer0/current945 beforeafter/source+runtime exact; summaryGREEN and snapshot/install/run0; stdout/runlog exact marker equality; actualHTTP/openborrowed transport",
+    "Owner class activate attack REJECTED and donor0; source properties ContractFamily.value+LimitOrdering.smaller REJECTED/donor0; enum KeyClass.value+ActorKind.value REJECTED/donor0 against genuine HUMAN configuredrow",
+    "No historical diagnostic may discharge current repaired diagnostic obligation. Preserve actual REDs/rawstreams and original epoch hashes unchanged"
+  ],
+  "readerOutput": {
+    "exclusiveNewCacheReceiptOnly": true,
+    "acceptedFeatureFlag": "configuredRiskModelProjectionAccepted",
+    "trueOnlyAfter": "All fresh finite/3diagnostic/freshgate/ledger/mapchecks and all saved bytes unchanged",
+    "falseFlags": [
+      "wholeR11Accepted",
+      "entryAccepted",
+      "feeSourceAccepted",
+      "current18PRiskConfigurationAccepted"
+    ],
+    "requiredHistoricalRefs": [
+      "original projection adoption/property repair epochs",
+      "old aca gate featurefalse",
+      "enum1ff4 knownRED+raw outer/log/summary",
+      "latest enum repair adoption/source2/current945",
+      "old failed Linux540/1 and stopped Windows no-pass",
+      "prior owner-dispatch knownRED and accepted23358 baseline"
+    ],
+    "currentVsOriginalHandoff": "Every immutable freeze/proof retains its actual HF hash; late HF claim/finite/gate updates require explicit separate bridge, never rewrite or relabel old proof artifact bytes"
+  },
+  "knownLimits": [
+    "Observed imports/finite collected IDs are not whole sys.modules/history or whole-suite full collected IDs; authoritative fullgate counts/signatures checked against accepted baseline plus actual observed additions",
+    "Only named ordinary projectclass ActorKind/KeyClass value/generic dispatch bounded repair. No private Enum member/membermap/base-library state, hierarchy/metaclass/function-code/privateguard/process-memory rewrite claim",
+    "Configured projection is local model custody, not human/store auth, ready FeeSource/exchangeasof/effective18P/GuardFacts/Ceilings/ENTRY/fullR11",
+    "Existing actual same-loop postgenesis independent signingnegative and positiveABA/integration debt remains"
+  ],
+  "execution": {
+    "helper": false,
+    "reader": false,
+    "productImports": false,
+    "functionalTests": false,
+    "trackedOrSharedWrites": false
+  },
+  "previousDesign": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/design-v1.json",
+    "bytes": 18063,
+    "sha256": "5d4c2c63870e98ab8cacc4246a51f332a4ad1e76afbc3fc3e96c99b4a9ef17bd"
+  },
+  "baseline": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/baseline-pins.json",
+    "bytes": 15546,
+    "sha256": "278b4fd1222a5fcb5c4b9adf83095b9a7fac0d52d5ba973aec45ca828af95e02"
+  },
+  "newDiagnosticHandoff": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-regression-handoff-v1.json",
+    "bytes": 3565,
+    "sha256": "6bed99d6097921c71d53aa3e3f0721708169e6a8b895b3331b8f19129c721bb5"
+  }
+}

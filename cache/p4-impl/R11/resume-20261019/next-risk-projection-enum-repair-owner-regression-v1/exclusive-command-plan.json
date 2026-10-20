@@ -1,0 +1,58 @@
+{
+  "schema": "same-r11-versioned-repaired-diagnostic-exclusive-command-plan-v1",
+  "status": "ROOT_REVIEW_AND_EXECUTION_ONLY_UNEXECUTED",
+  "kind": "owner",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/diagnose_owner_dispatch.py",
+    "bytes": 4257,
+    "sha256": "d82729b6c78af79f9a58c55e5b07654ec9c6ee82cf6df09c72138e3556da7ae5"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+    "bytes": 152468,
+    "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2",
+    "head": "a0a30542766e76af4155418ce32f50b1f6b52d60",
+    "count": 945
+  },
+  "source_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/source-review-and-pins.json",
+    "bytes": 3191,
+    "sha256": "39bb1a0a0c419ec99d28063158284251810f6de1ab66cd6fb8d3dd4c031ff9b6"
+  },
+  "required_root_adoption_sha256": "33d194cd4a9f0e8d3553c914f0e5126e8a37c46bc2999c38e1a9fe35de91773c",
+  "required_application_sha256": "ec143531913955f3741a9b2735369824b65a47385bb3f5562d0e0fb5785876bc",
+  "known_enum_origin_red_sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "run",
+    "--label",
+    "R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-OWNER-REGRESSION",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/diagnose_owner_dispatch.py",
+    "--freeze",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+    "--freeze-sha256",
+    "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+  ],
+  "exclusive_label": "R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-OWNER-REGRESSION",
+  "gate_label_absent_at_preparation": true,
+  "expected_first_gate_directory": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-OWNER-REGRESSION/run-0001",
+  "outer_stdout_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/regression.outer.stdout",
+  "outer_stderr_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/regression.outer.stderr",
+  "execution_receipt_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/regression.execution-receipt.json",
+  "no_automatic_retry": true,
+  "required_fresh_readback": [
+    "Actual outer0+summaryGREEN+snapshot/install/run0; original runtimebody no new control semantics",
+    "Healthy ACTIVE and appropriate actualHTTP/open/configuredHUMAN metadata control",
+    "All named attacks REJECTED and donor0; required actualHTTP/open and namespace restoration where marker records them",
+    "Explicit actual-v4ac4f freeze/latestnativecc8/nativeTest7dc /work original source origin",
+    "All945 source and runtime beforeafter exact; root outer capture current tracked945 freeze exact",
+    "Raw summary/runlog/outer stdout/stderr hashes and exact diagnosticmarker equality"
+  ],
+  "executed": false,
+  "coverage_limit": "Only same named owner/source-property/origin-enum regressions; no independent signingnegative/positiveABA/FeeSource/current18P/ENTRY/wholeR11 claim"
+}

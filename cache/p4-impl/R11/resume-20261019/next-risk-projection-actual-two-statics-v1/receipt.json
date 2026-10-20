@@ -1,0 +1,143 @@
+{
+  "schema": "same-r11-next-risk-projection-actual-two-static-result-v1",
+  "plan_sha256": "6568b5babf997573e511791b4d59f1e8ec2fd1f556db472c9457a076ef24e453",
+  "head": "a0a30542766e76af4155418ce32f50b1f6b52d60",
+  "claim_head": "a0a30542766e76af4155418ce32f50b1f6b52d60",
+  "before_checks": [
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+      "preservation": {
+        "changed_ast": [],
+        "changed_source": [],
+        "removed": [],
+        "added": [],
+        "old_function_count": 33,
+        "old_unchanged_ast_count": 33,
+        "old_unchanged_source_count": 33
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+      "preservation": {
+        "changed_ast": [],
+        "changed_source": [],
+        "removed": [],
+        "added": [
+          "test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata",
+          "test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata.donated",
+          "test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata.observe"
+        ],
+        "old_function_count": 100,
+        "old_unchanged_ast_count": 100,
+        "old_unchanged_source_count": 100
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "0-ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "0-ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "1-ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "1-ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "strict-target-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-actual-two-statics-v1\\mypy-cache",
+        "src/trader/admin/ctl/virtual_account.py",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "actual_two_unchanged": true,
+  "pass": true,
+  "scope": "Exact two target statics only. Imported-only errors are not a full gate verdict.",
+  "functional_tests_executed": false,
+  "full_gate_or_feature_acceptance": false
+}

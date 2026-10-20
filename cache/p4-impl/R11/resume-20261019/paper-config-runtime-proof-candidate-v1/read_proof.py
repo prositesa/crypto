@@ -50,6 +50,7 @@ assert (
     and proof["source_root"] == inputs["source_root"]
 )
 assert proof["deselected"] == inputs["expected_deselection"]
+assert proof["selected_arguments"] == inputs["selectors"]
 assert not proof["collection_reports"]
 for group in ("production", "auxiliary"):
     assert set(proof[group]) == set(inputs[group])

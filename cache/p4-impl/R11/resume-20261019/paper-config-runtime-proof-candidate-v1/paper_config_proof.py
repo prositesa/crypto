@@ -86,6 +86,8 @@ def pytest_configure(config):
         raise pytest.UsageError("unexpected pytest runtime root")
     if sys.platform != inputs["platform"]:
         raise pytest.UsageError("unexpected pytest platform")
+    if list(config.args) != inputs["selectors"]:
+        raise pytest.UsageError("actual positional pytest selectors differ from frozen plan")
     modules = {node.split("::", 1)[0] for node in inputs["selectors"]}
     if modules != set(inputs["test_modules"]):
         raise pytest.UsageError("selected module map differs")
@@ -112,6 +114,7 @@ def pytest_configure(config):
             "runtime_root": str(runtime),
             "source_root": str(source),
             "pytest_arguments": list(config.invocation_params.args),
+            "selected_arguments": list(config.args),
             "production": {},
             "auxiliary": {},
             "test_modules": {},

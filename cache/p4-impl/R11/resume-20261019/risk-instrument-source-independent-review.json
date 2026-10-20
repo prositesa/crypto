@@ -1,0 +1,129 @@
+{
+  "schema": "risk-instrument-source-independent-design-review-v1",
+  "utc": "2026-10-20T04:59:59.993340+00:00",
+  "status": "FINITE_API_FULL_READ_CLOSED_NO_CONCRETE_BLOCKER_NOT_ADOPTED_NO_CODE_OR_RUNTIME_AUTHORITY",
+  "api": {
+    "json_path": "risk-instrument-source-api.json",
+    "json_sha256": "2bdda6936106177eb073bc3f7ad6a44fcd176a69b650460560a7256f6e252325",
+    "md_path": "risk-instrument-source-api.md",
+    "md_sha256": "a7728cdb903addca7666c27b4820e75bcc903110cee742e1e0dfb19d3620e38e"
+  },
+  "full_api_and_markdown_read": true,
+  "source_reference_sections_independently_read": [
+    "BinanceMarketClient.__init__,fetch_instrument_risk,_venue,_get,_rows,_whole",
+    "ReadClient.require_clock_binding/get",
+    "_SourceOperations._begin/_current/_stage/_claim/_valid/_complete/_abort",
+    "OwnedMarketController._publish and _MarketRows/_changed",
+    "BinanceMarketSource._registered/_source_begin/_source_abort/_source_complete/_consume/_registry"
+  ],
+  "all14_source_and_evidence_pins_verified": {
+    "src/trader_domain/market_source.py": {
+      "sha256": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+      "bytes": 21301
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+      "bytes": 18730
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+      "bytes": 45329
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+      "bytes": 27434
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "bytes": 21597
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "bytes": 18784
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader/marketdata/restmeter.py": {
+      "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+      "bytes": 6276
+    },
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": {
+      "sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+      "bytes": 26598
+    },
+    "tests/unit/binance_market/test_market_client.py": {
+      "sha256": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+      "bytes": 22732
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "bytes": 133671
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/market-source-interface-handshake.json": {
+      "sha256": "f5d38fcd43464054847945486629c0bdaafe7bb1489a5a75cfc477abfc9ac7de",
+      "bytes": 6877
+    },
+    ".cache/p4-impl/R11/resume-20261019/post-genesis-risk-instrument-source-review.json": {
+      "sha256": "5aa1f15feabee1c43926bd9dcaed807b5da26524d74d9bb661829c5ff4b2353b",
+      "bytes": 18914
+    }
+  },
+  "genesis9_current_exact": {
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+  },
+  "reviewed_fixed_scope": {
+    "source_paths": [
+      "src/trader_domain/market_source.py",
+      "src/trader/risk/market_source.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/adapters/binance/market_client.py"
+    ],
+    "new_test_path": "tests/unit/ctl/test_risk_instrument_source.py",
+    "unchanged": [
+      "Rootarity7",
+      "MarketSourceFrame literal fields",
+      "memory_store financial CAS",
+      "risk inputs and parser economics",
+      "other native producer families"
+    ]
+  },
+  "findings": [],
+  "closed_reasoning": [
+    "A public parsed InstrumentRiskListing cannot itself prove native producer completion; internal actual fetch terminal is an appropriate finite four-file boundary. No donated DTO install API is introduced.",
+    "Exact original segment/endpoint validation remains before any begin/control/request. Recognized registered read closes its own risk scope before callback-capable binding validation or _get. General existing begin failure does not invoke abort, so this ordering is necessary.",
+    "Capture original operations once before begin and use it after await. Legal unbound constructor reentry cannot borrow a newly registered operations/sink or leak its old active invocation. Bound-only first-operation guard protects actual native composition before any constructor callbacks or field replacement.",
+    "Actual output slot is held by identity per real invocation before first leaf copy. The final fixed conditional validator after all controller copies/maps/fences/Root preparation closes the documented late substitution gap; it must consume the held slot, not recapture equal data. No new callback parameter or generic Writer requirement is needed.",
+    "Final native validation remains offlock; current identity-only registered completion/owner/originalRoot CAS catches a real competing publication while waiting. STALE cleanup may legitimately advance a conservative latest shell without changing winner financial/clock/virtual leaves. No rebase/retry allowed.",
+    "Distinct existing risk read retains one actual request/weight/error mapping/host-UTC read/parser/return. Separate native Listing read remains another real charge, not one falsely shared observation.",
+    "Full replacement of only one segment leaf is bounded to two native scopes; other segment/history is preserved. Risk success repairs its own fence only, while failure/cancel/strict/binding/STALE keeps sticky close. Quality/listing/watch cannot launder it.",
+    "Historical capture copies outside lock from one actual captured Root, retains original timestamps with explicit HOST_UTC_UNMAPPED, and is deliberately not a current InstrumentSource or temporal/ENTRY certificate."
+  ],
+  "implementation_watchpoints": [
+    "Final check must be the last callback-capable work before Lock; no subsequent copy/model/map/shell preparation. Actual implementation tests must target that final copy/allocation seam with genuine parsed producer.",
+    "Preserve complete method identity set including _whole and actual raw ReadClient.get; raw signer must be None and budget identities checked by exact key set and object identity.",
+    "All old _MarketRows constructor/close/publication paths must carry new risk_listings mapping; keep existing Frame shape and old family path unchanged.",
+    "Remove ephemeral held entries on every success, STALE, cancellation, validation/copy exception and nested invocation; selectors cannot mint or repeat completion.",
+    "Preserve literal original return/error/counter/read order for unbound calls. No fabricated completion/Root/report or caller authority flag may stand in for native tests."
+  ],
+  "unresolved_concrete_blockers": [],
+  "runtime_tests_or_imports_by_reviewer": false,
+  "source_test_edits_by_reviewer": false,
+  "limits": [
+    "This cache API read is not source implementation/adoption or runtime acceptance. Root still owns committed/synced exact claim and actual adoption.",
+    "No fees/brackets/effective configuration/guard lifecycle/current quality UTC/complete69+18P compiler, admission/ENTRY/recheck or durable source authority."
+  ]
+}

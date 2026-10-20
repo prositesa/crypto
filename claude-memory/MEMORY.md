@@ -5,6 +5,27 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T16:52:22.058925+00:00 ACTIVE SAME gate-debt repair; full gate INFRA not accepted.
+- ACTIVE SAME sync gate-debt repair 2026-10-20T16:52:22.058925+00:00; win-naji/main/Codex01a15a21.
+  Sync boundary2-file source remains d622a2ed/fb0191a6; all16 NEW unique Windows
+  cases PASS (14 first+2 short-path correction); original whole Windows attempt
+  remains99PASS3FAIL1SKIP+interrupted/71 named cases incomplete. Original logs
+  retained;2old POSIX-specific failures and long-memory-path firstFAIL explicit.
+  Full authoritative SYNC-OPENAI-BOUNDARY/run-0001 is INFRA, NOT GREEN: Docker
+  unexpectedEOF at52percent prevented both final pytest reports. First pre-run
+  image failure was daemon-off; host daemon was29.8.2 before /29.9.1 afterward.
+  Tools Ruff/format/imports20/locks PASS; mypy15 includes6known ledger+9R11 test
+  typing debt in test_r11_context_v2.py and test_reservation_factory.py. No ledger
+  edits or relaxed assertions. All941 tracked before/after EXACT at readback.
+  Claim NOW extends only to those2 existing test files for minimal truthful type
+  repairs (Optional narrowing / runtime-invalid bytearray cast). Other source
+  owners are this same sequential R11 claim; independent review found no logic
+  defect. This claim commit+normalSYNC+rootadoption MUST precede their edits.
+  Next: repair9types, focused2module checks and authoritative full Linux retry;
+  then normalSYNC+explicit63path publication of prior native risk evidence/SAME2.
+  Docker runtime ready again; no native291/296 test reruns or router/LIVE authority.
+  Config/fee proposalv1 is CACHE ONLY/unadopted; full R11/ENTRY still incomplete.
+
 CURRENT 2026-10-20T16:30:34.831300+00:00 ACTIVE SAME user-resumed claim; bounded continuity repair first.
 - ACTIVE SAME-TASK RESUME 2026-10-20T16:30:34.831300+00:00; win-naji/main/Codex 01a15a21-a1e7-7a20-af71-fa75846e9445.
   User explicitly said 'كمل', lifting the 2026-10-20 temporary pause. Successor

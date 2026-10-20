@@ -1,0 +1,58 @@
+{
+  "utc": "2026-10-20T05:08:54.858741+00:00",
+  "paths": {
+    "src/trader_domain/market_source.py": "a28bed2df9d39d649359487ad6435bd578dcd29bda5950cfde4f92e37c95354f",
+    "src/trader/risk/market_source.py": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-root-statics-fde779012dd641e6ad15bb940bb0bd54\\.mypy_cache",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "all_passed": true
+}

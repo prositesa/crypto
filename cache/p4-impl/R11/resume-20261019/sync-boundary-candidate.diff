@@ -1,0 +1,199 @@
+diff --git a/scripts/sync_state.py b/scripts/sync_state.py
+index 0a2bdbaa..93fd3bb9 100644
+--- a/scripts/sync_state.py
++++ b/scripts/sync_state.py
+@@ -81,7 +81,7 @@ EXIT_USAGE: Final = 2
+ FORMAT: Final = 1
+ # Bumped whenever the selection filter changes: the stat cache of an older filter is discarded,
+ # so every file is scanned again under the new rules.
+-FILTER_VERSION: Final = 2
++FILTER_VERSION: Final = 3
+ 
+ MIB: Final = 1024 * 1024
+ MAX_FILE_BYTES: Final = 25 * MIB
+@@ -285,7 +285,8 @@ SECRET_PATTERNS: Final = (
+     ("github token", re.compile(rb"gh[pousr]_[A-Za-z0-9]{36,}")),
+     ("github token", re.compile(rb"github_pat_[A-Za-z0-9_]{40,}")),
+     ("anthropic key", re.compile(rb"sk-ant-[A-Za-z0-9_-]{20,}")),
+-    ("openai key", re.compile(rb"sk-(?:proj-)?[A-Za-z0-9_-]{32,}")),
++    # Do not treat the ending of an identifier (for example risk-instrument-...) as a key.
++    ("openai key", re.compile(rb"(?<![A-Za-z0-9_])sk-(?:proj-)?[A-Za-z0-9_-]{32,}")),
+     ("aws key", re.compile(rb"AKIA[0-9A-Z]{16}")),
+     ("google key", re.compile(rb"AIza[0-9A-Za-z_-]{35}")),
+     ("slack token", re.compile(rb"xox[abprs]-[A-Za-z0-9-]{10,}")),
+diff --git a/tests/unit/scaffold/test_sync_state.py b/tests/unit/scaffold/test_sync_state.py
+index bb55f850..8b184c33 100644
+--- a/tests/unit/scaffold/test_sync_state.py
++++ b/tests/unit/scaffold/test_sync_state.py
+@@ -83,6 +83,8 @@ FAKE_SECRETS = {
+     "google key": fake("AI", "za", "d" * 35),
+     "slack token": fake("xo", "xb-", "1" * 12),
+ }
++RISK_INSTRUMENT_PACKET = "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570"
++RISK_INSTRUMENT_SCHEMA = "risk-instrument-source-test-readiness-v1"
+ 
+ 
+ # --- the scaffolding ------------------------------------------------------------------------------
+@@ -379,6 +381,72 @@ def test_content_patterns_spare_ordinary_text_and_binary() -> None:
+     assert content_reason(bytes(range(256)) * 4) is None
+ 
+ 
++@pytest.mark.parametrize(
++    "text",
++    [
++        RISK_INSTRUMENT_PACKET,
++        f".cache/p4-impl/R11/resume-20261019/{RISK_INSTRUMENT_PACKET}/result.json",
++        RISK_INSTRUMENT_SCHEMA,
++        "risk-instrument-source-implementation-review-v1",
++    ],
++)
++def test_openai_pattern_spares_risk_instrument_identifiers(text: str) -> None:
++    assert content_reason(text.encode(), assignments=True) is None
++    assert scrub(text) == text
++
++
++@pytest.mark.parametrize("project", ["", "proj-"])
++def test_openai_key_requires_an_ascii_token_left_boundary(project: str) -> None:
++    value = fake("sk-", project, "a" * 32)
++    for delimiter in ("", " ", "\n", '"', "'", ":", "=", "/", "-", "Bearer ", "é", "\0\1"):
++        assert content_reason((delimiter + value).encode()) == "possible secret (openai key)"
++    for predecessor in ("a", "Z", "0", "_"):
++        assert content_reason((predecessor + value).encode()) is None
++
++
++def test_openai_legacy_key_length_threshold_is_retained() -> None:
++    assert content_reason(fake("sk-", "a" * 31).encode()) is None
++    for length in (32, 64):
++        assert content_reason(fake("sk-", "a" * length).encode()) == (
++            "possible secret (openai key)"
++        )
++
++
++@pytest.mark.parametrize("codec", ["utf-16", "utf-16-le", "utf-16-be"])
++def test_openai_boundary_and_assignments_are_checked_in_utf16(codec: str) -> None:
++    harmless = f'{RISK_INSTRUMENT_PACKET}\n{{"schema": "{RISK_INSTRUMENT_SCHEMA}"}}\n'
++    assert content_reason(harmless.encode(codec), assignments=True) is None
++    for project in ("", "proj-"):
++        value = fake("sk-", project, "a" * 32)
++        assert content_reason((harmless + f'credential: "{value}"\n').encode(codec)) == (
++            "possible secret (openai key)"
++        )
++    assigned = fake("A1", "b" * 22)
++    assert (
++        content_reason(
++            (harmless + f'EXCHANGE_API_KEY = "{assigned}"\n').encode(codec), assignments=True
++        )
++        == "possible secret (secret assignment)"
++    )
++
++
++def test_scrub_keeps_risk_identifiers_and_removes_standalone_openai_keys() -> None:
++    legacy = fake("sk-", "a" * 32)
++    project = FAKE_SECRETS["openai key"]
++    message = f"{RISK_INSTRUMENT_PACKET}: {legacy}\n{RISK_INSTRUMENT_SCHEMA}: {project}"
++    assert scrub(message) == (
++        f"{RISK_INSTRUMENT_PACKET}: [redacted]\n{RISK_INSTRUMENT_SCHEMA}: [redacted]"
++    )
++
++
++@pytest.mark.parametrize("quote", ["", '"', "'"])
++def test_secret_assignments_remain_blocked_beside_risk_identifiers(quote: str) -> None:
++    assigned = fake("A1", "b" * 22)
++    data = (f"{RISK_INSTRUMENT_PACKET}\nEXCHANGE_API_KEY = {quote}{assigned}{quote}\n").encode()
++    assert content_reason(data) is None
++    assert content_reason(data, assignments=True) == "possible secret (secret assignment)"
++
++
+ def test_a_secret_after_binary_bytes_or_in_utf16_text_is_found() -> None:
+     """Final check: a NUL in the first bytes no longer hides a key from the scan."""
+     assert content_reason(b"\0\1\2" + FAKE_SECRETS["private key"].encode()) == (
+@@ -593,6 +661,56 @@ def test_claude_memory_is_mirrored_without_transcripts(world: World) -> None:
+     assert received.read_text(encoding="utf-8") == "remember\n"
+ 
+ 
++def test_risk_evidence_and_same_memory_round_trip_without_publishing_secrets(world: World) -> None:
++    laptop, cloud = world.clone("laptop"), world.clone("cloud")
++    relative = f"p4-impl/R11/resume-20261019/{RISK_INSTRUMENT_PACKET}/result.json"
++    evidence = (
++        json.dumps({"schema": RISK_INSTRUMENT_SCHEMA, "packet": RISK_INSTRUMENT_PACKET}).encode()
++        + b"\r\n"
++    )
++    laptop.write(f".cache/{relative}", evidence)
++    laptop_key = sync.MEMORY_KEY_RE.sub("-", str(laptop.path.resolve()))
++    laptop_memory = laptop.home / ".claude" / "projects" / laptop_key / "memory"
++    laptop_memory.mkdir(parents=True)
++    notes = {
++        "MEMORY.md": b"# Shared project memory\r\n[Desktop](project_ai-trader-desktop.md)\r\n",
++        "project_ai-trader-desktop.md": (
++            f"{RISK_INSTRUMENT_PACKET}\n{RISK_INSTRUMENT_SCHEMA}\n".encode()
++        ),
++    }
++    for name, data in notes.items():
++        (laptop_memory / name).write_bytes(data)
++    standalone = FAKE_SECRETS["openai key"]
++    assigned = fake("A1", "b" * 22)
++    laptop.write(".cache/blocked-standalone.txt", f"{RISK_INSTRUMENT_SCHEMA}\n{standalone}\n")
++    laptop.write(".cache/blocked-assigned.txt", f'EXCHANGE_API_KEY = "{assigned}"\n')
++    laptop.sync()
++    state = world.state_files()
++    assert state[f"cache/{relative}"] == evidence
++    for name, data in notes.items():
++        assert state[f"claude-memory/{name}"] == data
++        assert (laptop_memory / name).read_bytes() == data
++    assert "cache/blocked-standalone.txt" not in state
++    assert "cache/blocked-assigned.txt" not in state
++    skipped = {item["path"]: item["reason"] for item in laptop.machine_doc()["skipped"]}
++    assert skipped == {
++        "cache/blocked-standalone.txt": "possible secret (openai key)",
++        "cache/blocked-assigned.txt": "possible secret (secret assignment)",
++    }
++    cloud.sync()
++    assert cloud.cache(relative).read_bytes() == evidence
++    cloud_key = sync.MEMORY_KEY_RE.sub("-", str(cloud.path.resolve()))
++    cloud_memory = cloud.home / ".claude" / "projects" / cloud_key / "memory"
++    assert {path.name for path in cloud_memory.iterdir()} == set(notes)
++    for name, data in notes.items():
++        assert (cloud_memory / name).read_bytes() == data
++    assert not cloud.cache("blocked-standalone.txt").exists()
++    assert not cloud.cache("blocked-assigned.txt").exists()
++    everything = world.all_object_bytes()
++    assert standalone.encode() not in everything
++    assert assigned.encode() not in everything
++
++
+ # --- the merge ------------------------------------------------------------------------------------
+ def _synced_pair(world: World, files: Mapping[str, str]) -> tuple[Machine, Machine]:
+     laptop, cloud = world.clone("laptop"), world.clone("cloud")
+@@ -1298,6 +1416,32 @@ def test_output_never_fails_on_a_narrow_encoding() -> None:
+ OLD_NS = 1_000_000_000 * 10**9  # 2001-09-09: far older than any stat cache save
+ 
+ 
++def test_old_filter_stat_cache_is_rescanned_before_publication(world: World) -> None:
++    """A same-size/mtime replacement cannot reuse a blob accepted by the former filter."""
++    assert sync.FILTER_VERSION > 2
++    laptop = world.clone("laptop")
++    value = fake("sk-", "a" * 32).encode()
++    original = b"ordinary evidence".ljust(len(value), b" ")
++    source = laptop.write(".cache/changed.txt", original)
++    os.utime(source, ns=(OLD_NS, OLD_NS))
++    laptop.sync()
++    base_path = laptop.state_dir / "base.json"
++    document = json.loads(base_path.read_text(encoding="utf-8"))
++    assert "cache/changed.txt" in document["stat"]
++    source.write_bytes(value)
++    os.utime(source, ns=(OLD_NS, OLD_NS))
++    document["filter"] = 2
++    base_path.write_text(json.dumps(document), encoding="utf-8")
++    laptop.sync()
++    assert world.state_files()["cache/changed.txt"] == original
++    assert source.read_bytes() == value
++    assert any(
++        item["path"] == "cache/changed.txt" and item["reason"] == "possible secret (openai key)"
++        for item in laptop.machine_doc()["skipped"]
++    )
++    assert value not in world.all_object_bytes()
++
++
+ def _origin_has(world: World, commit: str, ref: str) -> bool:
+     done = subprocess.run(
+         [str(GIT), "-C", str(world.origin), "merge-base", "--is-ancestor", commit, ref],

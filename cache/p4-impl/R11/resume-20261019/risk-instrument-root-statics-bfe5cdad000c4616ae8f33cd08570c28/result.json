@@ -1,0 +1,58 @@
+{
+  "utc": "2026-10-20T05:08:42.522499+00:00",
+  "paths": {
+    "src/trader_domain/market_source.py": "a28bed2df9d39d649359487ad6435bd578dcd29bda5950cfde4f92e37c95354f",
+    "src/trader/risk/market_source.py": "d78dbd07a017573f4ff07afc39c8aa9e2f1874301bf98476d260ea5f15b0c10f"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (105 > 100)\n   --> src\\trader\\risk\\market_source.py:178:101\n    |\n176 |     if type(update) is _RiskListingUpdate:\n177 |         return replace(\n178 |             rows, risk_listings=_row_change(rows.risk_listings, update.value.listing.venue, update.value)\n    |                                                                                                     ^^^^^\n179 |         )\n180 |     if type(update) is _ScheduleUpdate:\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py"
+      ],
+      "exit": 1,
+      "stdout": "unformatted: File would be reformatted\n   --> src\\trader\\risk\\market_source.py:178:18\n    |\n177 |         return replace(\n    -             rows, risk_listings=_row_change(rows.risk_listings, update.value.listing.venue, update.value)\n178 +             rows,\n179 +             risk_listings=_row_change(rows.risk_listings, update.value.listing.venue, update.value),\n180 |         )\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-root-statics-bfe5cdad000c4616ae8f33cd08570c28\\.mypy_cache",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "all_passed": false
+}

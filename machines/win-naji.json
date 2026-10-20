@@ -6,10 +6,10 @@
   "sync-backup/win-naji/prositesa-verbose-fiesta"
  ],
  "branch": "main",
- "busy_reason": "modified tracked files",
- "commit": "1a9b1f76a7f2c2e5fdb725c66f52e8f8443f854d",
+ "busy_reason": "",
+ "commit": "c6e2b6d79a236069ed81c83936f7b4e9d19e03c5",
  "conflicts": [],
- "dirty": true,
+ "dirty": false,
  "format": 1,
  "machine": "win-naji",
  "os": "windows",
@@ -6921,6 +6921,11 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 0,
+   "path": "cache/linux-gate/SYNC-BOUNDARY-FOCUSED/run-0001/pytest-A.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 2035283,
    "path": "cache/merge-brain/parent-brain/.cache/linux-gate/MERGE-1-collect-brain/run-0002/pytest-B.log",
    "reason": "possible secret (private key)"
@@ -7649,11 +7654,6 @@
    "bytes": 0,
    "path": "cache/p4-impl/R10/resume-20261019/mutation-execution-bundles/bundle-0003/__pycache__/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 12260,
-   "path": "cache/p4-impl/R11/resume-20261019/adopt_risk_instrument_source.py",
-   "reason": "possible secret (openai key)"
   },
   {
    "bytes": 335872,
@@ -11766,36 +11766,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 25655,
-   "path": "cache/p4-impl/R11/resume-20261019/check_risk_instrument_linux.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 8454,
-   "path": "cache/p4-impl/R11/resume-20261019/checkpoint_risk_instrument_pause.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 4377,
-   "path": "cache/p4-impl/R11/resume-20261019/checkpoint_risk_instrument_wip.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 7541,
-   "path": "cache/p4-impl/R11/resume-20261019/claim_risk_instrument_source.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 11243,
-   "path": "cache/p4-impl/R11/resume-20261019/diagnose_sync_path_filter.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 18451,
-   "path": "cache/p4-impl/R11/resume-20261019/freeze_risk_instrument_runtime.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 3877,
    "path": "cache/p4-impl/R11/resume-20261019/h1-linux-2b16ed89ec3843b4871d3d68f8229818/request.json",
    "reason": "possible secret (secret assignment)"
@@ -11886,61 +11856,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 7940,
-   "path": "cache/p4-impl/R11/resume-20261019/prepare_risk_instrument_runners.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 9330,
-   "path": "cache/p4-impl/R11/resume-20261019/read_risk_instrument_runtime_results.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 980,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-adoption-helper-preparation.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 13296,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-freezer-preparation/first-skeleton-7a59b850.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 906,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-freezer-preparation/receipt.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 15009,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-freezer-preparation/schema-skeleton-dbc6af8b.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 10435,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/cleanup-inspect-6b8b8d11dfcb.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 1427,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/create.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 1706,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/request.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 2182,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-freeze.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 10501,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-independent-review.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 372736,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-captured-methods-6ca3e2ffb3fa4f7f99f7369f179ae273/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -12019,11 +11934,6 @@
    "bytes": 913408,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-captured-methods-6ca3e2ffb3fa4f7f99f7369f179ae273/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1768,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-captured-methods-6ca3e2ffb3fa4f7f99f7369f179ae273/receipt.json",
-   "reason": "possible secret (openai key)"
   },
   {
    "bytes": 372736,
@@ -12106,11 +12016,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1757,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-final-4a7b3824eabc4b0095b37be0ec2b84a7/receipt.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 372736,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-first-05af9fe9d1644e42805a372ef56e17d4/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -12189,11 +12094,6 @@
    "bytes": 913408,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-first-05af9fe9d1644e42805a372ef56e17d4/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1820,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-first-05af9fe9d1644e42805a372ef56e17d4/receipt.json",
-   "reason": "possible secret (openai key)"
   },
   {
    "bytes": 372736,
@@ -12276,11 +12176,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1757,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-frozen-b86b361a3e4545ac883ccad8e6fc7e19/receipt.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 372736,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-isolated-3c65b3d7c00942c4a53c5ddf9eca4346/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -12361,34 +12256,9 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1868,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-isolated-3c65b3d7c00942c4a53c5ddf9eca4346/receipt.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 162054,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-adoption.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 3940,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-preruntime-review.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 6409,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-runtime-evidence.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 0,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-statics-693a54c99ec84bc8844b5c3e8e9d9226/.mypy_cache/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 1686,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-statics-693a54c99ec84bc8844b5c3e8e9d9226/result.json",
-   "reason": "possible secret (openai key)"
   },
   {
    "bytes": 0,
@@ -12396,59 +12266,9 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 2593,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-statics-bfe5cdad000c4616ae8f33cd08570c28/result.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 0,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-statics-fde779012dd641e6ad15bb940bb0bd54/.mypy_cache/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 1686,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-root-statics-fde779012dd641e6ad15bb940bb0bd54/result.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 37123,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-runner-preparation/linux.diff",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 17761,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-runner-preparation/receipt.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 15696,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-runner-scope-proposal.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 220161,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-runtime-freeze-51aefd0d7ce3441fab49c0bdba052ee8/receipt.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 8229,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-implementation-review-history/risk-instrument-source-implementation-review.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 9293,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-implementation-review.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 8571,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-independent-review.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 8596,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-readiness.json",
-   "reason": "possible secret (openai key)"
   },
   {
    "bytes": 1429504,
@@ -12531,11 +12351,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1404,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711/result.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 1433600,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-final-1cc9241212e04e7485433b3f7ee405f1/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -12616,11 +12431,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 1419,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-final-1cc9241212e04e7485433b3f7ee405f1/result.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 1433600,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-first-2bee34d5532347fc84d7f8da7c0f79ba/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -12699,36 +12509,6 @@
    "bytes": 1241088,
    "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-first-2bee34d5532347fc84d7f8da7c0f79ba/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1419,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-first-2bee34d5532347fc84d7f8da7c0f79ba/result.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 8792,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-user-pause-1362b81c-publication.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 110232,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-user-pause-checkpoint-before/update_memory.with-long-packet-paths.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 50422,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/collection.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 56464,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/identity.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 228211,
-   "path": "cache/p4-impl/R11/resume-20261019/risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/receipt.json",
-   "reason": "possible secret (openai key)"
   },
   {
    "bytes": 442368,
@@ -12891,39 +12671,9 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 9466,
-   "path": "cache/p4-impl/R11/resume-20261019/sync-boundary-candidate.diff",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 239103,
-   "path": "cache/p4-impl/R11/resume-20261019/sync-boundary-resume-before-2026-10-20T163034831300+0000/HANDOFF.md",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 16622,
-   "path": "cache/p4-impl/R11/resume-20261019/sync-boundary-risk-evidence-publication-input.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 93347,
-   "path": "cache/p4-impl/R11/resume-20261019/sync-boundary-test-before-format.py",
-   "reason": "possible secret (openai key)"
-  },
-  {
    "bytes": 23973,
    "path": "cache/p4-impl/R11/resume-20261019/sync-boundary-windows.xml",
    "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 6144,
-   "path": "cache/p4-impl/R11/resume-20261019/sync-content-boundary-continuity-conclusion.json",
-   "reason": "possible secret (openai key)"
-  },
-  {
-   "bytes": 13724,
-   "path": "cache/p4-impl/R11/resume-20261019/sync-openai-path-collision-diagnosis.json",
-   "reason": "possible secret (openai key)"
   },
   {
    "bytes": 4775,
@@ -21099,21 +20849,14 @@
    "bytes": 0,
    "path": "cache/verify/__pycache__/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 93430,
-   "path": "wip/main/tests/unit/scaffold/test_sync_state.py",
-   "reason": "possible secret (openai key)"
   }
  ],
- "wip_refs": [
-  "sync-wip/win-naji/main"
- ],
+ "wip_refs": [],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "1a9b1f76a7f2c2e5fdb725c66f52e8f8443f854d",
-   "dirty": true,
+   "commit": "c6e2b6d79a236069ed81c83936f7b4e9d19e03c5",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   }
  ]

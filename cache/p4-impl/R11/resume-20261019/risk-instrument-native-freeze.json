@@ -1,0 +1,41 @@
+{
+  "status": "NATIVE_TWO_SOURCES_FROZEN_FOR_ROOT_AND_PEER_REVIEW_NO_RUNTIME",
+  "source_pins": {
+    "src/trader/admin/ctl/market_source.py": "5f97367adee8d64b3d7affbfd4a73ea3c777617f09a7b3f1318f33f0426f09c7",
+    "src/trader/adapters/binance/market_client.py": "f0ae1e869369a84700bb4d73e75a383692b2d82a70c8b289c1aa4a80924fcc69"
+  },
+  "adoption_sha256": "d058d801f50e2390bddcdaaa948de92c515e24b89733fa183949ea98ce2a5cbb",
+  "evidence": {
+    "first_syntax": {
+      "path": "risk-instrument-native-first-syntax-valid/receipt.json",
+      "sha256": "2554aac9e38a40ccf6aa2b6b10d62b66d7c7c0f317b2d361c4257f47cc6cefb8"
+    },
+    "first_actual_static_RED": {
+      "path": "risk-instrument-native-statics-first-05af9fe9d1644e42805a372ef56e17d4/receipt.json",
+      "sha256": "1e2fdc7bea4fc6b51217e63e0630801969c8ab32b399f47a8788c2924e847ff8"
+    },
+    "repaired_static_indexing_RED": {
+      "path": "risk-instrument-native-statics-final-4a7b3824eabc4b0095b37be0ec2b84a7/receipt.json",
+      "sha256": "0ca38e995a36e8f21789bf714acb504eab6ddea52899b38c05cc5f599c416147"
+    },
+    "captured_methods_static_style_RED": {
+      "path": "risk-instrument-native-statics-captured-methods-6ca3e2ffb3fa4f7f99f7369f179ae273/receipt.json",
+      "sha256": "294deebf197ac45eb218039880830654b19731e0c57824f76cf0185ccf8db095"
+    },
+    "nonisolated_static_GREEN_historical": {
+      "path": "risk-instrument-native-statics-frozen-b86b361a3e4545ac883ccad8e6fc7e19/receipt.json",
+      "sha256": "b3ce396c4b9ebbe3f1634ac872bceedea9084546e8a22efa0b9978f759698282"
+    },
+    "isolated_static_GREEN_final": {
+      "path": "risk-instrument-native-statics-isolated-3c65b3d7c00942c4a53c5ddf9eca4346/receipt.json",
+      "sha256": "3786f019c4d976dfd8fb6b799d9c910b95e19b90a597a81ea635e83a6c7755bd"
+    },
+    "preservation": {
+      "path": "risk-instrument-native-preservation.json",
+      "sha256": "b9b203aaacd100f4f20d1f5cfb729585a0fbf2b6a764c0180fd5e208b7ae9ec5"
+    }
+  },
+  "functional_runtime": false,
+  "scope": "Actual internal native risk-listing producer association only; no current InstrumentSource/full69/ENTRY/guard/durability acceptance.",
+  "unchanged_old_functions_byte_exact": 66
+}

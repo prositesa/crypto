@@ -1,0 +1,206 @@
+{
+  "schema": "risk-instrument-focused-runner-scope-proposal-v1",
+  "utc": "2026-10-20T05:05:27.888750+00:00",
+  "status": "SOURCE_READ_ONLY_PREPARATION_NOT_RUNNER_CODE_NOT_ADOPTED_NO_TEST_COUNTS",
+  "api": {
+    "path": "risk-instrument-source-api.json",
+    "sha256": "2bdda6936106177eb073bc3f7ad6a44fcd176a69b650460560a7256f6e252325",
+    "md_sha256": "a7728cdb903addca7666c27b4820e75bcc903110cee742e1e0dfb19d3620e38e"
+  },
+  "reviewed_existing_driver_and_freezer_parents": {
+    "check_virtual_account_windows.py": "66e4effe437855a5ae2ba1b92547718f05d8361ce059c2564a314d74306da138",
+    "check_virtual_account_linux.py": "0c7e1d0b02986aebcd14c12b4a7ddde7819aaea00ddcf5497a7e7e70903f03d6",
+    "freeze_virtual_account_runtime.py": "b450110726700b8b7ef82992b3623bd65f2724a2bb307e36e96589696de8a865",
+    "check_market_source_repair_windows.py": "f63a73aa6eecf9213f95e191e651bddd0fea51e96508218f0eee5b3d50405c22",
+    "check_market_source_repair_linux.py": "3c79e6239909eced0dd80a92ad2341f77741476aa20b488239398120f2d1f3b7"
+  },
+  "selectors": {
+    "windows": [
+      "tests/unit/ctl/test_risk_instrument_source.py",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py",
+      "tests/unit/binance_market/test_market_client.py",
+      "tests/unit/risk/test_market_source.py",
+      "tests/unit/marketdata/test_owned_source_values.py",
+      "tests/unit/ctl/test_market_source_wiring.py"
+    ],
+    "linux": [
+      "tests/unit/ctl/test_risk_instrument_source.py",
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py",
+      "tests/unit/binance_market/test_market_client.py",
+      "tests/unit/risk/test_market_source.py",
+      "tests/unit/marketdata/test_owned_source_values.py",
+      "tests/unit/ctl/test_market_source_wiring.py",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+    ]
+  },
+  "selected_module_counts": {
+    "windows": 6,
+    "linux": 8,
+    "explanation": "Six shared whole unit modules (new1+existing5), plus exactly five Linux controls from two architecture modules. Actual case counts remain UNKNOWN."
+  },
+  "existing_module_rationale": {
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": "Full unchanged parser goldens/skip/shape/host-nativequantity/actual risk read single weight/errors and invalid venue before request.",
+    "tests/unit/binance_market/test_market_client.py": "Changed constructor and unbound public surface/other unsigned reads, host/time/weight/counters contract, no new public method.",
+    "tests/unit/risk/test_market_source.py": "Changed domain copy registry and market rows: full original/native field checking, alias detachment, pre/post-copy publication races, exact financial/clock siblings, duplicate/minimal reduction without new source pulls.",
+    "tests/unit/marketdata/test_owned_source_values.py": "All existing actual family terminals, lifecycle/composite closures, failed/nested selectors, historical originals and map/fence behavior must keep the newly added risk mapping across every old row operation.",
+    "tests/unit/ctl/test_market_source_wiring.py": "Changed native registry: actual fixed graph binding, single/no-I/O initial bind, rejected donors/foreign graph and native vs diagnostic candle scope."
+  },
+  "new_module_expectation": "Actual fixed bundle.market.fetch_instrument_risk producer, full parsed response, native begin/complete/final offlock validation and real Root/financial/clock races; no fabricated terminal or donated DTO. Exact new cases are not yet written/known.",
+  "auxiliary_post_collection_origin_proposal": {
+    "tests.unit.binance_market.rest_support": {
+      "path": "tests/unit/binance_market/rest_support.py",
+      "guaranteed_import": "selected test_market_client.py17 and test_parse_instrument_risk.py22",
+      "definitions": "scripted_market/raw_body/START_UTC_NS and real ScriptedMarket, not an instantiated loopback rig"
+    },
+    "tests.unit.binance_read.scripted": {
+      "path": "tests/unit/binance_read/scripted.py",
+      "guaranteed_import": "selected test_market_client.py28 and parser test23",
+      "definitions": "response/query_of; actual scripted transport used by native_world"
+    },
+    "tests.unit.ctl.market_source_support": {
+      "path": "tests/unit/ctl/market_source_support.py",
+      "guaranteed_import": "selected risk/test_market_source.py13, owned_source_values.py11, wiring.py8",
+      "definitions": "native_world actual single native bundle+Hub+Store/source, real finance/clock helpers"
+    },
+    "tests.unit.marketdata.support": {
+      "path": "tests/unit/marketdata/support.py",
+      "guaranteed_import": "selected risk module14 and owned values23",
+      "definitions": "run_async/receipt_at/top_event/mark_event, native controlled Writer only for diagnostic old cases"
+    },
+    "tests.unit.marketdata.hubkit": {
+      "path": "tests/unit/marketdata/hubkit.py",
+      "guaranteed_import": "selected owned values21; native_world18",
+      "definitions": "FSTREAM_PUBLIC/Driver/VirtualWaiter/LoggingTransport and fixed native stream fixtures"
+    },
+    "tests.unit.marketdata.hubrig": {
+      "path": "tests/unit/marketdata/hubrig.py",
+      "guaranteed_import": "selected owned values22 DIRECT import top_data",
+      "definitions": "top_data; it is genuinely selected here, unlike first genesis AUX infra"
+    },
+    "tests.unit.marketdata.candlekit": {
+      "path": "tests/unit/marketdata/candlekit.py",
+      "guaranteed_import": "selected owned values20 and wiring9",
+      "definitions": "make_history_settings/minute_bar with actual native candle fixture branches"
+    },
+    "tests.unit.risk.test_memory_store": {
+      "path": "tests/unit/risk/test_memory_store.py",
+      "guaranteed_import": "selected risk/test_market_source.py15 and native_world29",
+      "definitions": "_close/_close_case/_unit/_case imported as helpers; its tests are NOT selected"
+    }
+  },
+  "actual_production_origin_proposal": {
+    "trader_domain.market_source": "src/trader_domain/market_source.py",
+    "trader.risk.market_source": "src/trader/risk/market_source.py",
+    "trader.risk.memory_store": "src/trader/risk/memory_store.py",
+    "trader.marketdata.state": "src/trader/marketdata/state.py",
+    "trader.marketdata.publisher": "src/trader/marketdata/publisher.py",
+    "trader.marketdata.session": "src/trader/marketdata/session.py",
+    "trader.marketdata.universe": "src/trader/marketdata/universe.py",
+    "trader.marketdata.refresh": "src/trader/marketdata/refresh.py",
+    "trader.marketdata.supervisor": "src/trader/marketdata/supervisor.py",
+    "trader.marketdata.book_sync": "src/trader/marketdata/book_sync.py",
+    "trader.marketdata.reconcile": "src/trader/marketdata/reconcile.py",
+    "trader.marketdata.candle_store": "src/trader/marketdata/candle_store.py",
+    "trader.marketdata.candle_keeper": "src/trader/marketdata/candle_keeper.py",
+    "trader.admin.ctl.market_source": "src/trader/admin/ctl/market_source.py",
+    "trader.admin.ctl.clock_service": "src/trader/admin/ctl/clock_service.py",
+    "trader_domain.clock_service": "src/trader_domain/clock_service.py",
+    "trader.risk.clock_source": "src/trader/risk/clock_source.py",
+    "trader_domain.clock": "src/trader_domain/clock.py",
+    "trader_domain.quality_publication": "src/trader_domain/quality_publication.py",
+    "trader_domain.market_models": "src/trader_domain/market_models.py",
+    "trader_domain.market_quality": "src/trader_domain/market_quality.py",
+    "trader_domain.order_book": "src/trader_domain/order_book.py",
+    "trader_domain.candles": "src/trader_domain/candles.py",
+    "trader.adapters.binance.market_client": "src/trader/adapters/binance/market_client.py",
+    "trader.adapters.binance.client": "src/trader/adapters/binance/client.py",
+    "trader.adapters.binance.parse_instrument_risk": "src/trader/adapters/binance/parse_instrument_risk.py",
+    "trader.adapters.binance.parse_market": "src/trader/adapters/binance/parse_market.py",
+    "trader.adapters.binance.parsing": "src/trader/adapters/binance/parsing.py",
+    "trader.adapters.binance.endpoints": "src/trader/adapters/binance/endpoints.py",
+    "trader.adapters.binance.budget": "src/trader/adapters/binance/budget.py",
+    "trader_domain.risk_inputs": "src/trader_domain/risk_inputs.py",
+    "trader_domain.contract_family": "src/trader_domain/contract_family.py"
+  },
+  "current_source_read_pins_not_final_runtime_pins": {
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+    "tests/unit/binance_market/test_market_client.py": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+    "tests/unit/risk/test_market_source.py": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+    "tests/unit/marketdata/test_owned_source_values.py": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e",
+    "tests/unit/ctl/test_market_source_wiring.py": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/unit/binance_read/scripted.py": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8",
+    "tests/unit/ctl/market_source_support.py": "eda71b05629b356fb0826526177fa5add16ed5098bdc83551188822732e9ab76",
+    "tests/unit/marketdata/support.py": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe",
+    "tests/unit/marketdata/hubkit.py": "debd3ee8fe0a1551d47075fac86d2240e7d2811ca8f0da30befa00486f778b28",
+    "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+    "tests/unit/marketdata/candlekit.py": "a6a75b4b4001d146312d43afb1c1788b36be194ecfd08fa86a190c2eddd155f6",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355"
+  },
+  "genesis9_mandatory_unchanged_freeze_pins": {
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+  },
+  "OS_scope": {
+    "windows_expected_deselected": [],
+    "linux_expected_deselected": [],
+    "source_read_supported_both": true,
+    "witnesses": [
+      "NativeWorld is safe clock_service+market_source composition, not market_real_wiring/real_wiring/store.connection/fcntl.",
+      "No tests/unit/ctl/test_market_entry or WindowsVault node selected: known pywintypes/fcntl platform debts remain unchanged/unverified.",
+      "Known Windows Proactor debt node lives test_memory_store but only helper definitions are imported, so no deselection is needed or claimed for it.",
+      "No loopback/TLS test module is selected. rest_support imports LoopbackRig types but selected callers use scripted_market/native_world; do not create CA files or disable TLS verification."
+    ],
+    "rule": "If actual newly authored test introduces a platform-only factory/import, revise scope BEFORE runtime from actual source; no stubs, blanket skips or inferred native Windows coverage."
+  },
+  "finite_scope_exclusions": [
+    "Do not select old full clock/probe/bracket/genesis/cash/memory/quality suites; unchanged sibling effects are covered by actual selected source/finance tests and all-genesis pin preservation.",
+    "Do not repeat market_client_loopback or all generic failure/transport modules: actual risk failure mapping is already exercised by selected parser test and new producer tests; require unchanged old helper function ASTs.",
+    "Do not require virtual_account_support or test_reservation_factory as loaded AUX; neither is guaranteed by this proposed cutset. Required AUX must be actual imported definitions, never force-import unused helpers."
+  ],
+  "freeze_proposal": {
+    "canonical_base": 940,
+    "new_paths": [
+      "tests/unit/ctl/test_risk_instrument_source.py"
+    ],
+    "canonical_total": 941,
+    "expected_existing_changes": [
+      "docs/HANDOFF.md",
+      "src/trader_domain/market_source.py",
+      "src/trader/risk/market_source.py",
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/adapters/binance/market_client.py"
+    ],
+    "protected_base_expected": 935,
+    "requirements": [
+      "Committed/synced exact claim+actual adoption before implementation, source4+newtest1 strict static/readiness receipts and pinned independent source/helper reviews.",
+      "Archive exact four source+newtest bytes; compare baseline940 only declared four existing sources plus rootHF differ, all9 genesis pins exactly unchanged; no unexpected new/untracked product/test paths.",
+      "Both wrappers require the SAME exact plain941 canonical inputs before run and all941 before/after; final current read may later record honest rootHF-only checkpoint difference.",
+      "PerOS external path union includes actual production origins+eight guaranteed loaded AUX+selected test modules+all9 unchanged genesis paths even if some are not imported. Final exact union/pin counts wait for source/test freeze.",
+      "Keep real readonly source mount, writable unique evidence folder, tmpfs private freshcache, literal readonly /repo/src newline PTH, imageb04/no pull/networknone/UID1000 and exact owned-ID inspect/removal.",
+      "No huge inline child/JSON command: structuredargv with exclusive child.py/inputs.json and UTF16 bound checks.",
+      "Actual collection and finalidentity/sourceorigins written independently of pytest success; unique exact JUnit IDs==collection==final, required hypothesisgate500 and declaredzero deselection/skip.",
+      "Both identical unit selector sets imply Windows selected unit IDs equal Linux unit IDs, with Linux extra exactly five declared architecture nodes; new test cases remain unknown until actual collection.",
+      "Preserve all raw old first0-case genesis INFRA and actual342/379 packets unchanged; no pass credit or relabelling. Future observed failure may justify only targeted repair/recheck, with original REDs retained."
+    ]
+  },
+  "runtime_executed": false,
+  "product_or_test_edits": false,
+  "final_runner_pins_claimed": false,
+  "counts_claimed": false,
+  "limits": [
+    "Finite risk-listing historical-custody component only; HOST_UTC_UNMAPPED remains.",
+    "No current InstrumentSource/qualityUTC/fees/brackets/configuration/guard/complete69+18P/admission/ENTRY/durability/fullR11 acceptance."
+  ]
+}

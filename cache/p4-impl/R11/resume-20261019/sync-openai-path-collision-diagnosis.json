@@ -1,0 +1,354 @@
+{
+  "schema": "sync-openai-path-collision-diagnosis-v1",
+  "utc": "2026-10-20T05:25:30.525243+00:00",
+  "source_pins": {
+    "scripts/sync_state.py": "457b1cec51bad37d8a570666af877e48ef4a6ff9f8e12c1b5cc06d6096e94c79",
+    "tests/unit/scaffold/test_sync_state.py": "bdfe85229bce82c6d14c0ace11099f5fba0d653b64b7aaad7b4d9943313c4db1",
+    "docs/HANDOFF.md": "b1bfda8cc90bae91eea42de2fcdfbb0621bd681732078acc1a65bcd4063f4422"
+  },
+  "helper_sha256": "83ba0032b76e0275295f6792a45b408a288704f0d9dd235bb948621dee5b512c",
+  "pattern_extracted_by_stdlib_ast_only": {
+    "assignment_line": 276,
+    "pattern_line": 288,
+    "synchronizer_imported_or_invoked": false
+  },
+  "scope": "Exactly the eight declared risk artifacts, current updater/test/HANDOFF and SAME two receipt memory paths. Raw-byte regex diagnosis only, not a whole-cache/security scan.",
+  "inputs": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-readiness.json",
+      "sha256": "d0fb54d6a021e4b65504797552e89e4432a19f47b6f056aeb5ee64ab32054857",
+      "bytes": 8596,
+      "raw_byte_matches": [
+        {
+          "offset": 17,
+          "length": 38,
+          "inside_known_literal_filename": false,
+          "preceded_by_ascii_token_character": true
+        },
+        {
+          "offset": 359,
+          "length": 79,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        },
+        {
+          "offset": 1327,
+          "length": 79,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        },
+        {
+          "offset": 1592,
+          "length": 72,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        },
+        {
+          "offset": 1832,
+          "length": 72,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        }
+      ],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-readiness.json"
+        ],
+        "exit_code": 128,
+        "blob_exists": false,
+        "blob_sha256": null,
+        "blob_matches_current_bytes": null
+      }
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-first-2bee34d5532347fc84d7f8da7c0f79ba/result.json",
+      "sha256": "778c14594cd094f78abe313ac239a9b65733ff99d0c197ae184cd40f852d084d",
+      "bytes": 1419,
+      "raw_byte_matches": [
+        {
+          "offset": 1224,
+          "length": 72,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        }
+      ],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-first-2bee34d5532347fc84d7f8da7c0f79ba/result.json"
+        ],
+        "exit_code": 128,
+        "blob_exists": false,
+        "blob_sha256": null,
+        "blob_matches_current_bytes": null
+      }
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-final-1cc9241212e04e7485433b3f7ee405f1/result.json",
+      "sha256": "8716523098bf00a037f497160a60aa69ee9846d597d6833a3128c01b5c98178d",
+      "bytes": 1419,
+      "raw_byte_matches": [
+        {
+          "offset": 1200,
+          "length": 72,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        }
+      ],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-final-1cc9241212e04e7485433b3f7ee405f1/result.json"
+        ],
+        "exit_code": 128,
+        "blob_exists": false,
+        "blob_sha256": null,
+        "blob_matches_current_bytes": null
+      }
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711/result.json",
+      "sha256": "38db1869e55727306e6492d7c84cced0389dd5021b21747aeb573df74affa2a0",
+      "bytes": 1404,
+      "raw_byte_matches": [
+        {
+          "offset": 1179,
+          "length": 79,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        }
+      ],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711/result.json"
+        ],
+        "exit_code": 128,
+        "blob_exists": false,
+        "blob_sha256": null,
+        "blob_matches_current_bytes": null
+      }
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-isolated-3c65b3d7c00942c4a53c5ddf9eca4346/receipt.json",
+      "sha256": "3786f019c4d976dfd8fb6b799d9c910b95e19b90a597a81ea635e83a6c7755bd",
+      "bytes": 1868,
+      "raw_byte_matches": [
+        {
+          "offset": 1582,
+          "length": 70,
+          "inside_known_literal_filename": true,
+          "preceded_by_ascii_token_character": true
+        }
+      ],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-isolated-3c65b3d7c00942c4a53c5ddf9eca4346/receipt.json"
+        ],
+        "exit_code": 128,
+        "blob_exists": false,
+        "blob_sha256": null,
+        "blob_matches_current_bytes": null
+      }
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-api.json",
+      "sha256": "2bdda6936106177eb073bc3f7ad6a44fcd176a69b650460560a7256f6e252325",
+      "bytes": 34518,
+      "raw_byte_matches": [],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/risk-instrument-source-api.json"
+        ],
+        "exit_code": 0,
+        "blob_exists": true,
+        "blob_sha256": "2bdda6936106177eb073bc3f7ad6a44fcd176a69b650460560a7256f6e252325",
+        "blob_matches_current_bytes": true
+      }
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-implementation-review.json",
+      "sha256": "9cf5432a37a0833d077041807857a6f331a93bfc4d9910561e9aae5f31e04cb2",
+      "bytes": 9293,
+      "raw_byte_matches": [
+        {
+          "offset": 17,
+          "length": 45,
+          "inside_known_literal_filename": false,
+          "preceded_by_ascii_token_character": true
+        }
+      ],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/risk-instrument-source-implementation-review.json"
+        ],
+        "exit_code": 128,
+        "blob_exists": false,
+        "blob_sha256": null,
+        "blob_matches_current_bytes": null
+      }
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/shared-memory-inplace-risk-instrument-source-claim.json",
+      "sha256": "c8f55bdc1b53a3da648608561906b872ac6278eb6b810f963a0fa7db742e14bd",
+      "bytes": 1188,
+      "raw_byte_matches": [],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/p4-impl/R11/resume-20261019/shared-memory-inplace-risk-instrument-source-claim.json"
+        ],
+        "exit_code": 0,
+        "blob_exists": true,
+        "blob_sha256": "c8f55bdc1b53a3da648608561906b872ac6278eb6b810f963a0fa7db742e14bd",
+        "blob_matches_current_bytes": true
+      }
+    },
+    {
+      "path": ".cache/kr-design/harden-scripts/router-resume-20261019/update_memory.py",
+      "sha256": "c4ac0bafecd1cf444e46b0585906e276228393438340fa91c8b55dc5f03dd924",
+      "bytes": 106654,
+      "raw_byte_matches": [],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:cache/kr-design/harden-scripts/router-resume-20261019/update_memory.py"
+        ],
+        "exit_code": 0,
+        "blob_exists": true,
+        "blob_sha256": "c4ac0bafecd1cf444e46b0585906e276228393438340fa91c8b55dc5f03dd924",
+        "blob_matches_current_bytes": true
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_instrument_source.py",
+      "sha256": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa",
+      "bytes": 29073,
+      "raw_byte_matches": [],
+      "origin_tracking_blob": null
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "sha256": "b1bfda8cc90bae91eea42de2fcdfbb0621bd681732078acc1a65bcd4063f4422",
+      "bytes": 235628,
+      "raw_byte_matches": [],
+      "origin_tracking_blob": null
+    },
+    {
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md",
+      "sha256": "55cd413a2ad924a1a42900b2ce3f3d0b5d4729e2d56e947b8a399e99e7aa84cb",
+      "bytes": 115604,
+      "raw_byte_matches": [],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:claude-memory/MEMORY.md"
+        ],
+        "exit_code": 0,
+        "blob_exists": true,
+        "blob_sha256": "55cd413a2ad924a1a42900b2ce3f3d0b5d4729e2d56e947b8a399e99e7aa84cb",
+        "blob_matches_current_bytes": true
+      }
+    },
+    {
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_ai-trader-desktop.md",
+      "sha256": "53fc3d45d91c477df64da9e4f0d8f7d5fca692a0ce9a3f2c6ff2ab359c19c8df",
+      "bytes": 172022,
+      "raw_byte_matches": [],
+      "origin_tracking_blob": {
+        "argv": [
+          "git",
+          "cat-file",
+          "blob",
+          "refs/remotes/origin/sync-state:claude-memory/project_ai-trader-desktop.md"
+        ],
+        "exit_code": 0,
+        "blob_exists": true,
+        "blob_sha256": "53fc3d45d91c477df64da9e4f0d8f7d5fca692a0ce9a3f2c6ff2ab359c19c8df",
+        "blob_matches_current_bytes": true
+      }
+    }
+  ],
+  "match_count": 10,
+  "unclassified_match_count": 2,
+  "origin_limit": "Local refs/remotes/origin/sync-state only, without fetch/push/sync. Existing blob may be stale: compare current SHA rather than treating existence as current publication.",
+  "work_board": {
+    "sync_rows": [
+      {
+        "line": 2899,
+        "task": "three-way sync, handoff docs, merge check",
+        "state": "DONE (laptop enrolled as `win-naji`)"
+      }
+    ],
+    "different_active_sync_claim_visible": false,
+    "future_claim_required": true,
+    "current_task_remains_same_R11": true
+  },
+  "existing_test_references": [
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "line": 371,
+      "scope": "assembled key positives"
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "line": 377,
+      "scope": "only short-prefix/binary ordinary negatives"
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "line": 382,
+      "scope": "binary and UTF16 positives"
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "line": 645,
+      "scope": "filtered present file retains old remote bytes"
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "line": 1987,
+      "scope": "assigned exchange key stays out of origin"
+    }
+  ],
+  "proposal_not_implemented_or_tested": {
+    "minimal_change": "Only OpenAI prefix gets a fixed-width negative lookbehind for ASCII key-token characters, preventing a start inside a longer identifier/filename. Keep its existing prefix/body, all other key patterns, assignment screening and encoded-form scanning.",
+    "candidate_regex": "(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{32,}",
+    "boundary_policy": "Recognize standalone key tokens. Whitespace, quotes, colon, equals and slash are valid preceding delimiters; ASCII letters/digits/underscore/hyphen are token constituents. Parent must adopt this narrower high-precision token policy before any code change.",
+    "required_future_controls": [
+      "Assembled legacy/project key positives at byte0, after whitespace/newline, JSON quotes/colon/equals and Authorization Bearer; suffix quote/whitespace/punctuation.",
+      "Existing fake OpenAI and Anthropic, every other SECRET_PATTERNS member and assignment positives remain detected; no literal secret-looking test string in repository.",
+      "Actual known risk evidence path components and full JSON/Markdown/Windows-POSIX paths are ordinary negatives, including updater and SAME notes examples assembled from nonsensitive parts.",
+      "Token-attached ASCII-letter/digit/underscore/hyphen prefixes are negatives; separators before a standalone key remain positives. Explicitly document changed treatment of arbitrary key substrings in longer tokens.",
+      "Both positive standalone keys and filename negatives in UTF8, UTF16/BOM, UTF16LE and UTF16BE; existing binary-prefix checks retained.",
+      "Hermetic actual sync publishes formerly filtered nonsensitive cache and SAME notes, preserves an older remote value until a valid replacement, and still omits actual assembled keys from every Git object."
+    ]
+  },
+  "tracked_edits": 0,
+  "functional_tests_or_sync_runs": 0,
+  "secret_text_emitted_or_saved": false
+}

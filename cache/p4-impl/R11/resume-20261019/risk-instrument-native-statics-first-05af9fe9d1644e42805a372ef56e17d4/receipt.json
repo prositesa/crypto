@@ -1,0 +1,58 @@
+{
+  "status": "OWNED_SOURCE_STATICS_ONLY_NO_PRODUCT_RUNTIME",
+  "source_pins": {
+    "src/trader/admin/ctl/market_source.py": "a86918e322de9baabf90434c95419ca65464ffccb1e41ff97622e7f9c4cb9985",
+    "src/trader/adapters/binance/market_client.py": "c71b129a061fe39350e59d4c6d7613bfa5e9838341e2a88ef832680fb0ac3591"
+  },
+  "after": {
+    "src/trader/admin/ctl/market_source.py": "a86918e322de9baabf90434c95419ca65464ffccb1e41ff97622e7f9c4cb9985",
+    "src/trader/adapters/binance/market_client.py": "c71b129a061fe39350e59d4c6d7613bfa5e9838341e2a88ef832680fb0ac3591"
+  },
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "exit": 1,
+      "error": null
+    },
+    {
+      "label": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "exit": 1,
+      "error": null
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-native-statics-first-05af9fe9d1644e42805a372ef56e17d4\\mypy-cache",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "exit": 1,
+      "error": null
+    }
+  ],
+  "all_passed": false,
+  "source_unchanged": true
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "risk-instrument-adoption-helper-preparation-v1",
+  "status": "AST_PARSE_COMPILE_AND_CLAIM_FSTRING_SHAPE_ONLY_NOT_EXECUTED",
+  "path": ".cache\\p4-impl\\R11\\resume-20261019\\adopt_risk_instrument_source.py",
+  "sha256": "fc8bca70691bda16dc8908503a6befa0978f0bb681f6b8bd218143b197748041",
+  "required_args": [
+    "--claim-head <40SHA>",
+    "--memory-receipt <relativeJSON>=<SHA256>"
+  ],
+  "requirements": [
+    "actual main==origin and clean committed claim",
+    "exact actual claim note rendered from pinned claim script without executing it",
+    "all940 baseline exact except HANDOFF",
+    "four preserved originals and current source exact",
+    "genesis9 exact/new test absent",
+    "same2 approved existing Claude memory currentsha/latestclaimreceipt/updaterexact",
+    "exclusive adoption receipt only"
+  ],
+  "limits": [
+    "No helper execution, Git commands, sync, product/test import/runtime or canonical changes performed by this preparation."
+  ]
+}

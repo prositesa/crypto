@@ -1,0 +1,101 @@
+{
+  "schema": "sync-content-boundary-continuity-conclusion-v1",
+  "diagnosis": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\sync-openai-path-collision-diagnosis.json",
+    "sha256": "9c35382940eba81f98c0597a114e3638dfeff76c349df724f32ebc2b0b74605a"
+  },
+  "source_pins": {
+    "scripts/sync_state.py": "457b1cec51bad37d8a570666af877e48ef4a6ff9f8e12c1b5cc06d6096e94c79",
+    "tests/unit/scaffold/test_sync_state.py": "bdfe85229bce82c6d14c0ace11099f5fba0d653b64b7aaad7b4d9943313c4db1",
+    "docs/HANDOFF.md": "b1bfda8cc90bae91eea42de2fcdfbb0621bd681732078acc1a65bcd4063f4422"
+  },
+  "explicit_inputs": 13,
+  "raw_byte_matches": 10,
+  "known_filename_component_hits": 8,
+  "known_schema_identifier_hits": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-readiness.json",
+      "offset": 17,
+      "length": 38,
+      "inside_known_literal_filename": false,
+      "inside_declared_json_schema_identifier": true,
+      "source_sha256": "d0fb54d6a021e4b65504797552e89e4432a19f47b6f056aeb5ee64ab32054857"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-implementation-review.json",
+      "offset": 17,
+      "length": 45,
+      "inside_known_literal_filename": false,
+      "inside_declared_json_schema_identifier": true,
+      "source_sha256": "9cf5432a37a0833d077041807857a6f331a93bfc4d9910561e9aae5f31e04cb2"
+    }
+  ],
+  "unexplained_matches": 0,
+  "matched_files_missing_in_origin_tracking": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-readiness.json",
+      "local_sha256": "d0fb54d6a021e4b65504797552e89e4432a19f47b6f056aeb5ee64ab32054857",
+      "origin_blob_exists": false
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-first-2bee34d5532347fc84d7f8da7c0f79ba/result.json",
+      "local_sha256": "778c14594cd094f78abe313ac239a9b65733ff99d0c197ae184cd40f852d084d",
+      "origin_blob_exists": false
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-final-1cc9241212e04e7485433b3f7ee405f1/result.json",
+      "local_sha256": "8716523098bf00a037f497160a60aa69ee9846d597d6833a3128c01b5c98178d",
+      "origin_blob_exists": false
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711/result.json",
+      "local_sha256": "38db1869e55727306e6492d7c84cced0389dd5021b21747aeb573df74affa2a0",
+      "origin_blob_exists": false
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-native-statics-isolated-3c65b3d7c00942c4a53c5ddf9eca4346/receipt.json",
+      "local_sha256": "3786f019c4d976dfd8fb6b799d9c910b95e19b90a597a81ea635e83a6c7755bd",
+      "origin_blob_exists": false
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/risk-instrument-source-implementation-review.json",
+      "local_sha256": "9cf5432a37a0833d077041807857a6f331a93bfc4d9910561e9aae5f31e04cb2",
+      "origin_blob_exists": false
+    }
+  ],
+  "same_two_memory_result": {
+    "matches": 0,
+    "both_origin_tracking_blobs_equal_current": true,
+    "scope": "Only SAME two paths supplied by current claim receipt; no other home files inspected."
+  },
+  "work_board": {
+    "sync_rows": [
+      {
+        "line": 2899,
+        "task": "three-way sync, handoff docs, merge check",
+        "state": "DONE (laptop enrolled as `win-naji`)"
+      }
+    ],
+    "different_active_sync_claim_visible": false,
+    "future_claim_required": true,
+    "current_task_remains_same_R11": true
+  },
+  "smallest_future_proposal": {
+    "minimal_change": "Only OpenAI prefix gets a fixed-width negative lookbehind for ASCII key-token characters, preventing a start inside a longer identifier/filename. Keep its existing prefix/body, all other key patterns, assignment screening and encoded-form scanning.",
+    "candidate_regex": "(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{32,}",
+    "boundary_policy": "Recognize standalone key tokens. Whitespace, quotes, colon, equals and slash are valid preceding delimiters; ASCII letters/digits/underscore/hyphen are token constituents. Parent must adopt this narrower high-precision token policy before any code change.",
+    "required_future_controls": [
+      "Assembled legacy/project key positives at byte0, after whitespace/newline, JSON quotes/colon/equals and Authorization Bearer; suffix quote/whitespace/punctuation.",
+      "Existing fake OpenAI and Anthropic, every other SECRET_PATTERNS member and assignment positives remain detected; no literal secret-looking test string in repository.",
+      "Actual known risk evidence path components and full JSON/Markdown/Windows-POSIX paths are ordinary negatives, including updater and SAME notes examples assembled from nonsensitive parts.",
+      "Token-attached ASCII-letter/digit/underscore/hyphen prefixes are negatives; separators before a standalone key remain positives. Explicitly document changed treatment of arbitrary key substrings in longer tokens.",
+      "Both positive standalone keys and filename negatives in UTF8, UTF16/BOM, UTF16LE and UTF16BE; existing binary-prefix checks retained.",
+      "Hermetic actual sync publishes formerly filtered nonsensitive cache and SAME notes, preserves an older remote value until a valid replacement, and still omits actual assembled keys from every Git object."
+    ]
+  },
+  "evidence_limit": "This independently proves the scanner matches nonsensitive literal filename/schema substrings and the six corresponding selected cache files are absent at local origin-tracking ref. It does not enumerate all26 reported skips, fetch GitHub, prove every possible secret form absent, or change any security filter. Existing filtered-file test645 shows an existing blob can remain stale; existence alone is not currentness.",
+  "synchronizer_imported_invoked_or_edited": false,
+  "functional_tests_run": false,
+  "git_operations": "Explicit git cat-file blob on local refs/remotes/origin/sync-state only; no fetch/push/sync or object writes.",
+  "matched_text_or_context_printed_or_saved": false
+}

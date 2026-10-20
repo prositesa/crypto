@@ -1,0 +1,49 @@
+{
+  "scope": "new test module ONLY; no functional tests or product import invocation",
+  "file": "tests/unit/ctl/test_risk_instrument_source.py",
+  "sha256_before": "fa9c828357865e0a3b9a44d1c65b10ca6ba89dadecc2fe84612a97e18b2b29d0",
+  "sha256_after": "fa9c828357865e0a3b9a44d1c65b10ca6ba89dadecc2fe84612a97e18b2b29d0",
+  "results": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests\\unit\\ctl\\test_risk_instrument_source.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests\\unit\\ctl\\test_risk_instrument_source.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-statics-final-1cc9241212e04e7485433b3f7ee405f1\\mypy-cache",
+        "tests\\unit\\ctl\\test_risk_instrument_source.py"
+      ],
+      "exit_code": 1
+    }
+  ],
+  "all_passed": false
+}

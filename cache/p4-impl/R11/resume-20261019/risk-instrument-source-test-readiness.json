@@ -1,0 +1,166 @@
+{
+  "schema": "risk-instrument-source-test-readiness-v1",
+  "status": "FROZEN_STATIC_GREEN_PENDING_ROOT_FUNCTIONAL_RUN",
+  "files": {
+    "tests/unit/ctl/test_risk_instrument_source.py": {
+      "sha256": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa",
+      "bytes": 29073,
+      "frozen_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711\\frozen\\tests\\unit\\ctl\\test_risk_instrument_source.py",
+      "first_bytes": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-history\\first-syntax-valid\\tests\\unit\\ctl\\test_risk_instrument_source.py",
+      "first_sha256": "dd0f90936f1b915d66bd38aa0dc15132ffdc4d56d945cf89218bad9f9f3054de"
+    }
+  },
+  "source_dependencies": {
+    "src/trader_domain/market_source.py": "ff22f47d46753db63329cb1070c9d7e93d1cf6db423a0dc6ed473fb80f574d3b",
+    "src/trader/risk/market_source.py": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a",
+    "src/trader/admin/ctl/market_source.py": "5f97367adee8d64b3d7affbfd4a73ea3c777617f09a7b3f1318f33f0426f09c7",
+    "src/trader/adapters/binance/market_client.py": "f0ae1e869369a84700bb4d73e75a383692b2d82a70c8b289c1aa4a80924fcc69"
+  },
+  "statics_receipt": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711\\result.json",
+    "sha256": "38db1869e55727306e6492d7c84cced0389dd5021b21747aeb573df74affa2a0"
+  },
+  "static_history": [
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-statics-first-2bee34d5532347fc84d7f8da7c0f79ba\\result.json",
+      "sha256": "778c14594cd094f78abe313ac239a9b65733ff99d0c197ae184cd40f852d084d"
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-statics-final-1cc9241212e04e7485433b3f7ee405f1\\result.json",
+      "sha256": "8716523098bf00a037f497160a60aa69ee9846d597d6833a3128c01b5c98178d"
+    }
+  ],
+  "first_syntax_receipt": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-history\\first-syntax-valid\\receipt.json",
+    "sha256": "77352ca5105dddd877a1b2038ba98619eedc8d850338f784b47fbd8e517663a0"
+  },
+  "module_level_functions": [
+    {
+      "name": "test_actual_captured_risk_read_has_one_charge_original_host_time_and_no_probe",
+      "line": 96,
+      "literal_combinations_estimate": 2
+    },
+    {
+      "name": "test_native_listing_and_risk_are_two_distinct_actual_reads_and_originals",
+      "line": 146,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_risk_scope_is_closed_before_actual_budget_and_quality_cannot_repair_it",
+      "line": 161,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_actual_failure_keeps_history_and_closed_scope_until_another_read",
+      "line": 199,
+      "literal_combinations_estimate": 3
+    },
+    {
+      "name": "test_actual_cancelled_http_await_keeps_old_history_and_clears_all_terminal_context",
+      "line": 235,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_real_root_winner_during_http_is_preserved_without_risk_rebase",
+      "line": 261,
+      "literal_combinations_estimate": 3
+    },
+    {
+      "name": "test_genuine_financial_root_winner_inside_final_copy_is_not_partially_overwritten",
+      "line": 297,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_overlapping_real_same_segment_reads_leave_both_candidates_consumed",
+      "line": 327,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_full_segment_replacement_prunes_removed_and_skipped_but_not_other_originals",
+      "line": 356,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_returned_and_repeated_captured_graphs_are_detached_and_capture_reads_no_clocks",
+      "line": 383,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_invalid_segment_refuses_before_source_close_charge_or_transport",
+      "line": 410,
+      "literal_combinations_estimate": 4
+    },
+    {
+      "name": "test_malformed_original_graph_from_actual_parser_is_not_repaired",
+      "line": 437,
+      "literal_combinations_estimate": 9
+    },
+    {
+      "name": "test_direct_leaf_is_strict_structural_data_and_not_a_public_publish_path",
+      "line": 484,
+      "literal_combinations_estimate": 4
+    },
+    {
+      "name": "test_bound_constructor_reentry_refuses_before_any_budget_callback_or_assignment",
+      "line": 497,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_fabricated_invocation_cannot_close_a_scope_or_mint_an_actual_terminal",
+      "line": 538,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_unbound_read_suspended_during_legal_reinit_finishes_on_its_original_operations",
+      "line": 562,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute",
+      "line": 607,
+      "literal_combinations_estimate": 7
+    },
+    {
+      "name": "test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open",
+      "line": 649,
+      "literal_combinations_estimate": 5
+    },
+    {
+      "name": "test_identical_budget_objects_in_a_new_mapping_are_still_the_same_charge_path",
+      "line": 682,
+      "literal_combinations_estimate": 1
+    },
+    {
+      "name": "test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution",
+      "line": 697,
+      "literal_combinations_estimate": 10
+    },
+    {
+      "name": "test_final_native_validator_is_outside_same_lock_and_legacy_families_do_not_call_it",
+      "line": 772,
+      "literal_combinations_estimate": 1
+    }
+  ],
+  "literal_case_estimate_not_collection": 59,
+  "coverage": {
+    "originals": "Both captured USD-M/COIN-M full parsed native originals, independent rawfilter numbers, original host as_of, one charge/no probe/no RTT; native listing plus risk costs two distinct reads.",
+    "failure_and_scope": "Actual HTTP/parse/budget/cancel and malformed parsed original graphs retain historical leaf/closed scope; quality/native listing cannot repair risk; later actualread repairs matching segment.",
+    "same_root": "Genuine financial/clock/nativequality publication inside actual HTTP plus genuine financial winner in final controller copy; every financial child/complete snapshot retained without rebase.",
+    "strict_and_detached": "Missing/paired-erased/extra/private/tuple/enum/bool/Decimal nested original forgeries; independent return/capture graphs, capture bombs clocks/transport; historical structuralleaf has no public publishing authority.",
+    "producer_binding": "Bound actualconstructor fails before budgetcallbacks/assignments with old Root/ops/collaborators/counters exact; legitimate unbound reinit during suspended actualread finishes captured oldops; laterbind imports no prior read.",
+    "completion": "Fabricated begin cannot close native scope, genuine Eventoverlap leaves both one-shot candidates consumed; full segment replacement prunes skipped/removed names only.",
+    "late_boundary": "Instance AND CLASS _whole/ReadClient.get substitution at early path and after actual delegated lastcopy/_OwnedMarket candidateallocation; equal new terminal tuple refused, helddict/slots cleared, laterrealread succeeds.",
+    "lock": "Real publicationLock acquire(False) proves final nativevalidation and delegatedcandidatework offlock; legacy actual listing does not call newvalidator.",
+    "budget_identity": "Exact key/object identity checked; a new mapping containing same budgetobjects remains valid."
+  },
+  "functional_tests_executed_by_author": 0,
+  "product_imports_or_calls_by_author": 0,
+  "statics_mode": "Actual venvPython -I, Ruff check/formatcheck, ordinary strict mypy --no-incremental. No follow-imports-silent and no transitive debt. First actual31Ruff/format1/mypy6 and intermediate mypy3 retained.",
+  "limits": [
+    "59 is literal AST parameter estimate, not a collected/executed count. Root owns actual functional runtime.",
+    "Native returned/captured DTOs remain historical HOST_UTC_UNMAPPED, never source/currentness/ENTRY authority.",
+    "No fees/brackets/guard/effective config/time mapping/complete69/prelude/compiler/durability/fullR11 claim.",
+    "Scripted transport and modeled callback mutations do not prove real network timing or arbitrary reflection security.",
+    "Only one new test file edited; existing five modules and source scope belong to other owners."
+  ]
+}

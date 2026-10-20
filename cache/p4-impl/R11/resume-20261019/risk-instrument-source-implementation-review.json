@@ -1,0 +1,144 @@
+{
+  "schema": "risk-instrument-source-implementation-review-v1",
+  "status": "CACHE_ONLY_FINITE_V3_DESIGN_READ_CLEAR_NO_SOURCE_IMPLEMENTATION_ACCEPTANCE",
+  "api_sha256": "2bdda6936106177eb073bc3f7ad6a44fcd176a69b650460560a7256f6e252325",
+  "md_sha256": "a7728cdb903addca7666c27b4820e75bcc903110cee742e1e0dfb19d3620e38e",
+  "pins": {
+    "src/trader_domain/market_source.py": {
+      "expected": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+      "actual": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+      "exact": true
+    },
+    "src/trader/risk/market_source.py": {
+      "expected": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+      "actual": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+      "exact": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "expected": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+      "actual": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+      "exact": true
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "expected": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+      "actual": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+      "exact": true
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "expected": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "actual": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+      "exact": true
+    },
+    "src/trader/adapters/binance/client.py": {
+      "expected": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "actual": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "exact": true
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "expected": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "actual": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "exact": true
+    },
+    "src/trader/marketdata/restmeter.py": {
+      "expected": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+      "actual": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+      "exact": true
+    },
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": {
+      "expected": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+      "actual": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+      "exact": true
+    },
+    "tests/unit/binance_market/test_market_client.py": {
+      "expected": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+      "actual": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1",
+      "exact": true
+    },
+    ".cache/p4-design/PLAN.md": {
+      "expected": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "actual": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6",
+      "exact": true
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "expected": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "actual": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "exact": true
+    },
+    ".cache/p4-impl/R11/resume-20261019/market-source-interface-handshake.json": {
+      "expected": "f5d38fcd43464054847945486629c0bdaafe7bb1489a5a75cfc477abfc9ac7de",
+      "actual": "f5d38fcd43464054847945486629c0bdaafe7bb1489a5a75cfc477abfc9ac7de",
+      "exact": true
+    },
+    ".cache/p4-impl/R11/resume-20261019/post-genesis-risk-instrument-source-review.json": {
+      "expected": "5aa1f15feabee1c43926bd9dcaed807b5da26524d74d9bb661829c5ff4b2353b",
+      "actual": "5aa1f15feabee1c43926bd9dcaed807b5da26524d74d9bb661829c5ff4b2353b",
+      "exact": true
+    }
+  },
+  "genesis_nine_unchanged": {
+    "src/trader_domain/virtual_account.py": true,
+    "src/trader/risk/memory_store.py": true,
+    "src/trader/risk/virtual_account.py": true,
+    "src/trader/admin/ctl/virtual_account.py": true,
+    "src/trader/admin/ctl/clock_service.py": true,
+    "tests/unit/risk/test_virtual_account.py": true,
+    "tests/unit/risk/test_owned_account_source.py": true,
+    "tests/unit/ctl/test_virtual_account_wiring.py": true,
+    "tests/unit/ctl/virtual_account_support.py": true
+  },
+  "scope": [
+    "Existing BinanceMarketClient.fetch_instrument_risk remains sole actual read, endpoint/charge/parser/host stamp preserved.",
+    "Only proposed 4 source paths; no donated typed result/current InstrumentSource/ENTRY claim.",
+    "SourceOperations registration plus native actual client/raw/clock/budgets stable identity; no second meter/provider.",
+    "Root arity7 and legacy MarketSourceFrame shape stay unchanged; private map carries through every construction."
+  ],
+  "findings_resolved_in_amended_proposal": [
+    {
+      "id": "RI01",
+      "basis": "ReadClient.require_clock_binding197-219 checks exact class/settings/transport/handler/signer source but not actual get binding. MarketClient._get518 and _rows581 dispatch raw get/_whole.",
+      "resolution": "Amended API requires exact native bound fetch/_get/_rows/_whole plus raw ReadClient.get before IO and pre/post-copy."
+    },
+    {
+      "id": "RI02",
+      "basis": "SourceOperations._begin561-568 marks/ends on sink begin error without invoking sink abort.",
+      "resolution": "Recognize registered actual client/key/callsite, close latest Root, THEN collaborator/method checks; invalid input remains before begin."
+    },
+    {
+      "id": "RI03",
+      "basis": "MarketClient.__init__331-342 currently overwrites client/clock/diagnostics; a new operations allocation on repeated bound init could evade the old registered sink.",
+      "resolution": "Bound-only first-line guard prevents any constructor work, preserving all exact original refs; unbound/prebind original behavior retained."
+    },
+    {
+      "id": "RI04",
+      "basis": "Final actual controller copy/allocation follows bridge checks.",
+      "resolution": "Root selected exact dedicated _RiskListingValidationSink/_validate_risk_listing onlynewfamily. Native holds exact actual transient slot perinvocation before firstcopy and clears viafinally; controller invokes final native identity-only validation after LAST copy/candidate preparation and before Lock. Old general protocols/families unchanged."
+    }
+  ],
+  "implementation_obligations": [
+    "At client terminal expose only the actual invocation+parsed listing; restore/clear its transient slot in finally without reviving ended/aborted or superseded outer candidates. Same-key nested _current is false until both end; fresh actual read alone repairs.",
+    "Native binding must check exact BinanceMarketClient instance and actual unsigned raw client (_signer is None independently of require_clock_binding), clock object, budget object set/identities, stable handler and source; no callback invoked for identity checks.",
+    "Initial registry guards actual client active/revision during BOTH graph copies; prebind completed reads must not populate risk map.",
+    "Use the actual post-close invocation.expected_root for all copies/CAS. No selector-time recapture/rebase/retry; stale cleanup may install a conservative latest shell while preserving exact winner children.",
+    "Update full segment leaf, preserving response order/skips/timestamps; unrelated listing/watch/quality/other segment cannot repair this family.",
+    "Strict originals registry must add BOTH InstrumentRiskListing and InstrumentRiskSpec complete native graph BEFORE reconstruction/default filling; retain HOST_UTC_UNMAPPED."
+  ],
+  "limits": [
+    "Proposal remains unadopted; no source/test/helper edits, product imports, pytest, Docker, Git/sync/router actions from this review.",
+    "Trust is native in-process composition, not immunity to arbitrary code execution or exchange authenticity.",
+    "Historical custody only; corrected original quality UTC/fees/brackets/governing config/guard/full69+prelude/ENTRY/durability remain unfinished."
+  ],
+  "historical_pending_parent_precision": [
+    {
+      "id": "RI04",
+      "basis": "Controller._publish437-439 does another _copy_market_value AFTER bridge output construction. A bridge-only after-copy binding check does not cover that later callback-capable copy. WholeRootCAS handles actual Root publications but not arbitrary collaborator replacement without publication.",
+      "needed": "Parent must specify final off-lock native validation after the final controller graph copy, or explicitly bound the trust promise. No callback under lock or general mutable-validator framework proposed."
+    }
+  ],
+  "unresolved_design_findings": [],
+  "final_review_notes": [
+    "Full 534e->2bdda JSON change and MD diff read against actual client/Ops/controller/bridge.",
+    "No remaining finite design blocker; actual implementation must still demonstrate final last-copy mutation/cancellation/nesting/closed winner/refusal controls.",
+    "Native raw signer None, exact budget key/object identities and bound reinit failfast now explicit.",
+    "Captured original operations local preserves unbound/prebind reinitialization through await without borrowing new slots."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "ONLY newtest; staticanalysis no functionalruntime",
+  "file": "tests/unit/ctl/test_risk_instrument_source.py",
+  "sha256_before": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa",
+  "sha256_after": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa",
+  "results": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests\\unit\\ctl\\test_risk_instrument_source.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests\\unit\\ctl\\test_risk_instrument_source.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        ".cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711\\mypy-cache",
+        "tests\\unit\\ctl\\test_risk_instrument_source.py"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "all_passed": true
+}

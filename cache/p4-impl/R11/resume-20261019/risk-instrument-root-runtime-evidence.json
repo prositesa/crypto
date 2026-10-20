@@ -1,0 +1,94 @@
+{
+  "utc": "2026-10-20T05:29:06.067546+00:00",
+  "status": "ROOT_READ_ACTUAL_FOCUSED_RISK_INSTRUMENT_COMPONENT_GREEN",
+  "freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\risk-instrument-runtime-freeze-51aefd0d7ce3441fab49c0bdba052ee8\\receipt.json",
+    "sha256": "8758960f1adda34005843bd3a0240fd0fc5edaaac4ec2e125ae279b8c807ec2c"
+  },
+  "legs": {
+    "windows": {
+      "tests": 291,
+      "passed": 291,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "module_counts": {
+        "tests/unit/adapters/binance/test_parse_instrument_risk.py": 88,
+        "tests/unit/binance_market/test_market_client.py": 58,
+        "tests/unit/ctl/test_market_source_wiring.py": 14,
+        "tests/unit/ctl/test_risk_instrument_source.py": 59,
+        "tests/unit/marketdata/test_owned_source_values.py": 30,
+        "tests/unit/risk/test_market_source.py": 42
+      },
+      "selected_external_pins": 53,
+      "production_origins": 32,
+      "auxiliary_origins": 8,
+      "identity_complete": true,
+      "command_utf16_units": 434,
+      "raw_result_line": "291 passed in 20.39s"
+    },
+    "linux": {
+      "tests": 296,
+      "passed": 296,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "module_counts": {
+        "tests/architecture/test_import_contracts.py": 2,
+        "tests/architecture/test_tripwires.py": 3,
+        "tests/unit/adapters/binance/test_parse_instrument_risk.py": 88,
+        "tests/unit/binance_market/test_market_client.py": 58,
+        "tests/unit/ctl/test_market_source_wiring.py": 14,
+        "tests/unit/ctl/test_risk_instrument_source.py": 59,
+        "tests/unit/marketdata/test_owned_source_values.py": 30,
+        "tests/unit/risk/test_market_source.py": 42
+      },
+      "selected_external_pins": 55,
+      "production_origins": 32,
+      "auxiliary_origins": 8,
+      "identity_complete": true,
+      "owned_cleanup_exact": true,
+      "container_exit": 0,
+      "command_utf16_units": 988,
+      "raw_result_line": "296 passed in 86.31s (0:01:26)"
+    }
+  },
+  "exact_linux_extra_case_ids": [
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "all941_before_after_current_exact": true,
+  "protected_base_count": 935,
+  "raw_proof_sha256": {
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/receipt.json": "51e2f924ef01d8b1b6b3dc3e08fc6c45c354415045f8b45fb4991ea86fe34d67",
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/inputs.json": "f25dac01168a82b02931ed4c61a750df87ec76df2862af925e7084cf2006cf71",
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/child.py": "9977666dbc2d20202eaad60d9015a91d31014e953458154038983d477fd2db57",
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/identity.json": "6ebd8e83de7763c613b76c86dc72d81dba573cef9c65901edca9614f50a7fc3c",
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/collection.json": "acd1daf29d3b9f2900c2e2fa1c2ab2c71a5e54d596e2bfc7ced3d368d4b5d715",
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/tests.xml": "a30e89f05d7c7a2a9bbcb02a0ce878eb8e31f6cf7c795e336f33dcaf074f7a47",
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/stdout.txt": "2f10c73f442517a75e672a134a2fcdb3d6bd51eb79aad89905b67eea0265654d",
+    "risk-instrument-windows-a4e4e1b2931b4585b6f956d0dac62570/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/receipt.json": "114617d8c0a1c5e10fe6f896e1ea757f3ccbd8354b6e3eada0c6b9b7ed2a7ad7",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/inputs.json": "476f5cab4b8fa77e79a2aa8ad91624a951b787eb2ee669c558b76fbfbac5327b",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/child.py": "9977666dbc2d20202eaad60d9015a91d31014e953458154038983d477fd2db57",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/imports.json": "baa57eba57050457a10360567f66d83c0f6ed5da8983d9c0c5fcf13c321632d5",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/collection.json": "eb24d04b2b6f6ae921f45291f59e49be8df756d8aab10af7cb2c2a9d776c5eb2",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/tests.xml": "a7ed21b919a9e04190fe83289c015fa2cf9c442502965e5c3df17151e347bb92",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/run.log": "e6b8408a913384cd100fc791f77cf17e4c30b20060f54c09055bf2a74f0d6adc",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/image-inspect.json": "e0bf0306cd925540469b6be69430d60e6ad8d6e8b356027937f5b897299b4a06",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/image.json": "af0716c4fcde3ac41c98c5fca1cf202da1778ae9209a6dd07f53b7bfaeb26370",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/request.json": "f67ca887c544235d62a3b405f28273ce97f67ac58d574bbfa2084873024941d5",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/create.json": "5b1567e4a088c98d5227451d5f1c06062d7500a1637bbe946297fd581bb1c1ea",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/container.json": "b46ffd9fc08514914d9f28b62e13be844246bb9ee683250a7765603e97f73087",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/cleanup-inspect-6b8b8d11dfcb.json": "fa1fdcb2ddec7f8a407ec16105de6b4d7d8a9b2dfe84ab6f53f9038614232acc",
+    "risk-instrument-import-recheck-linux-9a3d4d44deb148db85f7b7c8dfbd2197/cleanup-rm-6b8b8d11dfcb.json": "14e89d6a77863a0249983c59cc518257bb4e511019a5c43d061be9bbaf0d1e9f"
+  },
+  "phase_acceptance": false,
+  "router_deploy": false,
+  "limits": "Historical unmapped-host originals only; no complete69/preludes/compiler/ENTRY/effective config/guard/durable restoration/fullR11 acceptance. Both OS share exact unit IDs; Linux adds only five actual architecture nodes."
+}

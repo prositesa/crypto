@@ -1,0 +1,72 @@
+{
+  "utc": "2026-10-20T05:23:31.660157+00:00",
+  "status": "ROOT_FULL_SOURCE_AND_TEST_READ_CLOSED_PENDING_ACTUAL_FUNCTIONAL_RUN",
+  "claim_head": "49586e67b8312f08bed93497da32e9af269eaf28",
+  "adoption_sha256": "d058d801f50e2390bddcdaaa948de92c515e24b89733fa183949ea98ce2a5cbb",
+  "files": {
+    "src/trader_domain/market_source.py": "ff22f47d46753db63329cb1070c9d7e93d1cf6db423a0dc6ed473fb80f574d3b",
+    "src/trader/risk/market_source.py": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a",
+    "src/trader/admin/ctl/market_source.py": "5f97367adee8d64b3d7affbfd4a73ea3c777617f09a7b3f1318f33f0426f09c7",
+    "src/trader/adapters/binance/market_client.py": "f0ae1e869369a84700bb4d73e75a383692b2d82a70c8b289c1aa4a80924fcc69",
+    "tests/unit/ctl/test_risk_instrument_source.py": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa"
+  },
+  "artifacts": {
+    "root_static": {
+      "path": "risk-instrument-root-statics-693a54c99ec84bc8844b5c3e8e9d9226/result.json",
+      "sha256": "9cc8787a15dc63c5eaf2dd9eee2eab4bafdabf955ba18ac5de8fb526e098826e"
+    },
+    "native_static": {
+      "path": "risk-instrument-native-statics-isolated-3c65b3d7c00942c4a53c5ddf9eca4346/receipt.json",
+      "sha256": "3786f019c4d976dfd8fb6b799d9c910b95e19b90a597a81ea635e83a6c7755bd"
+    },
+    "test_static": {
+      "path": "risk-instrument-source-test-statics-class-repair-6f1d2d5911b54bdaa428a142ed58c711/result.json",
+      "sha256": "38db1869e55727306e6492d7c84cced0389dd5021b21747aeb573df74affa2a0"
+    },
+    "root_preservation": {
+      "path": "risk-instrument-root-preservation-final.json",
+      "sha256": "a7b5e93e9f9eae58eddae4ca5332960dfbf0674a104c2f6b7a4032ca5cd8c3fe"
+    },
+    "native_preservation": {
+      "path": "risk-instrument-native-preservation.json",
+      "sha256": "b9b203aaacd100f4f20d1f5cfb729585a0fbf2b6a764c0180fd5e208b7ae9ec5"
+    },
+    "test_readiness": {
+      "path": "risk-instrument-source-test-readiness.json",
+      "sha256": "d0fb54d6a021e4b65504797552e89e4432a19f47b6f056aeb5ee64ab32054857"
+    }
+  },
+  "canonical_base_count": 940,
+  "current_canonical_total": 941,
+  "changed_baseline_paths": [
+    "docs/HANDOFF.md",
+    "src/trader/adapters/binance/market_client.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader_domain/market_source.py"
+  ],
+  "protected_base_count": 935,
+  "all_genesis9_exact": true,
+  "whole_old_AST_and_other_function_bytes": {
+    "root_other_functions": 48,
+    "native_other_functions": 66
+  },
+  "resolved_source_findings": [
+    "Actual active risk invocation identity required before recognized refresh close; genuine overlapping actual begins remain allowed.",
+    "Native venue exact type before projection, strict full listing/spec fields before constructor repair.",
+    "Ended/substituted same-invocation client terminal discarded; genuine other live terminal preserved.",
+    "Read functions and clock-binding function held from native construction; class and instance substitutions detected.",
+    "Exact originally held terminal identity survives bridge/controller copies and candidate allocation; fixed final validation offlock then original Root identity CAS.",
+    "Original operations captured once across await and legitimate unbound constructor reentry; bound-only guard runs before budget/collaborator/field work."
+  ],
+  "current_concrete_blockers": [],
+  "runtime_tests": false,
+  "functional_acceptance": false,
+  "phase_acceptance": false,
+  "router_deploy": false,
+  "limits": [
+    "Historical HOST_UTC_UNMAPPED custody only; no current InstrumentSource or original-time remapping.",
+    "No effective fee/config, guard/lifecycle, complete69/preludes/compiler/ENTRY/recheck/durability/fullR11 acceptance.",
+    "Trusted fixed inprocess composition, not arbitrary concurrent reflection security."
+  ]
+}

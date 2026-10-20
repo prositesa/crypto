@@ -1,0 +1,72 @@
+{
+  "schema": "same-r11-next-risk-projection-enum-repair-live-progress-v3",
+  "at": "2026-10-20T22:37:15.750Z",
+  "head": "15cd63c483aa5b4d8d368351f56619fc9e5c1838",
+  "sameCheckout": "C:/Users/NSDAA/CRYPTO",
+  "sourceCommittedAndNormalSync0": true,
+  "trackedWorkingTreeAtLaunch": "CLEAN",
+  "finiteCheckpoint": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-checkpoint-v1.json",
+    "bytes": 11610,
+    "sha256": "4cde9e81eed3a7a1b59f110da55c6f24eef1fc78bc9ac9ae12eb9aa4be6f0d05"
+  },
+  "freshFinite": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repaired-finite-root-evidence-v1.json",
+    "bytes": 15654,
+    "sha256": "afe0ab610a4950cb4d25374b439f847fe9aef65995e9e557846430e4eef6a7ad"
+  },
+  "independentFiniteAudit": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-v3-independent-raw-audit-v1.json",
+    "bytes": 19400,
+    "sha256": "d2f488c681d87bf537bbeac0a8df124533b5878a594ea9844d7dc64180629166"
+  },
+  "gate": {
+    "label": "R11-PAPER-RISK-PROJECTION",
+    "run": "run-0002",
+    "session": 76394,
+    "startedUTC": "2026-10-20T22:30:35.779304+00:00",
+    "state": "RUNNING_NOT_ACCEPTED",
+    "fullFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+      "bytes": 151516,
+      "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+    },
+    "canonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-canonical945-v2.json",
+      "bytes": 105897,
+      "sha256": "d4e42e4c823569ef4a6956973bc1c5017639691bbbcc6d1f2d5f8980a4f422f0"
+    },
+    "invocation": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2-invocation.json",
+      "bytes": 605,
+      "sha256": "e55ac62d8e2959321ee99056d71139b2f8c077ea00a0280854af0f5e8ea72089"
+    },
+    "bookkeeping": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-to-full-bookkeeping-v1.json",
+      "bytes": 975,
+      "sha256": "54887d5382f71cef49a3ed0bde9753033b2d2b91a1654a030f0042b232e670e9"
+    },
+    "outerResultExpected": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2-outer-result.json"
+  },
+  "reader": {
+    "source": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/read_full_gate.py",
+      "bytes": 47302,
+      "sha256": "74e8209d480c88be37b138e33981b967ff1fd8d3b5df56bf31920036149e18b4"
+    },
+    "pendingEvidence": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/evidence-bound-pending-run2.json",
+      "bytes": 9964,
+      "sha256": "f5a60f98f2a78ebd49c684fb600c842b8010b989ece0c7d3ba94adc03327b846"
+    },
+    "state": "UNEXECUTED_WAIT_ACTUAL_GATE",
+    "futureInput": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/evidence-actual-run2.json",
+    "futureAcceptance": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-full-gate-acceptance-v3.json"
+  },
+  "historical23434GateFeatureAccepted": false,
+  "configuredRiskModelProjectionAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "sourceAndSharedWritesDuringGateForbidden": true,
+  "next": "Wait actual gate76394/run0002 completion, inspect outer/raw. Fill reader actual input; execute unchanged74e original V3 with raw execution capture; independent actual review; normalSYNC0; six bounded bulk parts total382; summary; source-reviewed99fe combined checkpoint; HF-only commit+SYNC; exact16 finalsmall proofv2. Only after accepted/published adopt nextguardG1/G2 design and new exact claim."
+}

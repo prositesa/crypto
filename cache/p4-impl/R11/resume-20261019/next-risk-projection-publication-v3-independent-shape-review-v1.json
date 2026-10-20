@@ -1,0 +1,76 @@
+{
+  "schema": "same-r11-publication-v3-independent-bounded-shape-review-v1",
+  "at": "2026-10-20T22:38:36.863Z",
+  "status": "CLEAR_SHAPE_MAPPING_AND_PRESERVATION_ONLY",
+  "preparation": {
+    "path": "next-risk-projection-publication-preparation-v3.json",
+    "sha256": "0e2a17458c2227ed593ec32e0782f19c8cce53fa4f2f5840917fb2887eb20a2a"
+  },
+  "inputs": [
+    {
+      "part": "A",
+      "count": 64,
+      "sha256": "b1fb8b31785c8b59b504bf4f1bf2d29e08cd8a565f594d8b8aff5610829dcca3"
+    },
+    {
+      "part": "B",
+      "count": 64,
+      "sha256": "f8ba7b75f7a34df310a96759367a34e14e3580c07014146d4f5b9dfec71cb14f"
+    },
+    {
+      "part": "C",
+      "count": 64,
+      "sha256": "b67af751077bc4a3bdef6b3ffbaa13199dce77ff2520d30cf53701ff277311f3"
+    },
+    {
+      "part": "D",
+      "count": 64,
+      "sha256": "8003ecc284ef0463d1a7f2ba62e97adbe723bbc11e26d2113534c816c9cf39b9"
+    },
+    {
+      "part": "E",
+      "count": 64,
+      "sha256": "1cb777494c09fc21c2dc90c7d0fb9717c44b4a0e00a68a2b43464d4c04011ade"
+    },
+    {
+      "part": "F",
+      "count": 47,
+      "sha256": "d387897315f2ae38915f8c276e7b6cc4581610e63f6f0b7cc336f97488293b40"
+    }
+  ],
+  "rows": 367,
+  "old283ExactPrefixRetained": true,
+  "explicitNew": 84,
+  "threeKeysAll": true,
+  "uniqueLocalAndGitIdentity": true,
+  "allCurrentPathsRegularCanonicalNonalias": true,
+  "allCurrentObservationsMatchPrep": true,
+  "mainRows": 6,
+  "syncStateRows": 361,
+  "originalSameTwoMemoryMappingsExact": true,
+  "verifierSource_sha256": "233724d49adc79d48ac02adb59d8b8a8c03fabc1a80668fa26e7ed26c92144e4",
+  "future": {
+    "bulkTemplate_sha256": "f6920f9066c66a55c364c9b1d52f03236a80febdd891472764135690aecab69b",
+    "bulkSlots": 15,
+    "currentRun2RawExcluded": true,
+    "nestedReaderEvidencePath": "next-risk-projection-full-gate-reader-v3/evidence-actual-run2.json",
+    "acceptancePath": "next-risk-projection-enum-full-gate-acceptance-v3.json",
+    "futurePartF": 62,
+    "maximumParts": 6,
+    "reservedTotal": 382,
+    "finalSmallTemplate_sha256": "b85b2b14caac644777ae346bde5e2d0455ee925f0e87196fbe62685432f679f1",
+    "finalSmallSlots": 16
+  },
+  "limits": [
+    "Local path/shape/observation review only, no remote Git byte matching or publication proof.",
+    "No claim configured mirror deployment, current gate outcome, feature/R11/ENTRY acceptance, or future output existence.",
+    "Old283 rows preserve history; their current source/HF/SAME2 paths will require final immutable reference binding."
+  ],
+  "activity": {
+    "manifestEdits": 0,
+    "verifierOrCheckerExecution": 0,
+    "gitOrSync": 0,
+    "testsOrProductImports": 0,
+    "actualSourceDocsMemoryWrites": 0
+  }
+}

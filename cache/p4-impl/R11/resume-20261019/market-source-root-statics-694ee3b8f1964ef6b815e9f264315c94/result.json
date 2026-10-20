@@ -1,0 +1,56 @@
+{
+  "utc": "2026-10-20T02:38:35.899329+00:00",
+  "paths": {
+    "src/trader_domain/market_source.py": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+    "src/trader/risk/market_source.py": "b39f7e35714c7bb2ea6d9b7019654a82d358ee8bc3410257766b751ed8592908",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 1,
+      "output": "repeated-equality-comparison: Consider merging multiple comparisons: `scope in (key, (\"*\",))`. Use a `set` if the elements are hashable.\n   --> src\\trader\\risk\\market_source.py:243:9\n    |\n241 |   def _covers(scope: tuple[str, ...], key: tuple[str, ...]) -> bool:\n242 |       return (\n243 | /         scope == key\n244 | |         or scope == (\"*\",)\n245 | |         or (scope[-1] == \"*\" and len(scope) <= len(key) and scope[:-1] == key[: len(scope) - 1])\n    | |________________________________________________________________________________________________^\n246 |       )\n    |\nhelp: Merge multiple comparisons\n\ncollection-literal-concatenation: Consider `(*key[:length], \"*\")` instead of concatenation\n   --> src\\trader\\risk\\market_source.py:250:25\n    |\n249 | def _index_blocked(index: _FenceIndex, family: _SourceFamily, key: tuple[str, ...]) -> bool:\n250 |     scopes = ((\"*\",), *(key[:length] + (\"*\",) for length in range(1, len(key))), key)\n    |                         ^^^^^^^^^^^^^^^^^^^^^\n251 |     points = tuple(\n252 |         (scope, point)\n    |\nhelp: Replace with `(*key[:length], \"*\")`\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 0,
+      "output": "3 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  ],
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "all_passed": false
+}

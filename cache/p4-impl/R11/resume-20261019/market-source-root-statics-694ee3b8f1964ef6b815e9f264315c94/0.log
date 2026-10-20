@@ -1,0 +1,26 @@
+repeated-equality-comparison: Consider merging multiple comparisons: `scope in (key, ("*",))`. Use a `set` if the elements are hashable.
+   --> src\trader\risk\market_source.py:243:9
+    |
+241 |   def _covers(scope: tuple[str, ...], key: tuple[str, ...]) -> bool:
+242 |       return (
+243 | /         scope == key
+244 | |         or scope == ("*",)
+245 | |         or (scope[-1] == "*" and len(scope) <= len(key) and scope[:-1] == key[: len(scope) - 1])
+    | |________________________________________________________________________________________________^
+246 |       )
+    |
+help: Merge multiple comparisons
+
+collection-literal-concatenation: Consider `(*key[:length], "*")` instead of concatenation
+   --> src\trader\risk\market_source.py:250:25
+    |
+249 | def _index_blocked(index: _FenceIndex, family: _SourceFamily, key: tuple[str, ...]) -> bool:
+250 |     scopes = (("*",), *(key[:length] + ("*",) for length in range(1, len(key))), key)
+    |                         ^^^^^^^^^^^^^^^^^^^^^
+251 |     points = tuple(
+252 |         (scope, point)
+    |
+help: Replace with `(*key[:length], "*")`
+
+Found 2 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

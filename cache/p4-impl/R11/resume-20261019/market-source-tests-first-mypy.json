@@ -1,0 +1,30 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--no-incremental",
+    "tests/integration/marketdata/replay.py",
+    "tests/unit/marketdata/hubkit.py",
+    "tests/unit/marketdata/hubrig.py",
+    "tests/unit/marketdata/support.py",
+    "tests/unit/marketdata/test_hub_candles.py",
+    "tests/unit/marketdata/test_publisher.py",
+    "tests/unit/marketdata/test_reconcile.py",
+    "tests/unit/marketdata/test_refresh.py",
+    "tests/unit/marketdata/test_state_listing.py",
+    "tests/unit/marketdata/test_state_marks.py",
+    "tests/unit/marketdata/test_state_tops.py",
+    "tests/unit/marketdata/test_view.py",
+    "tests/unit/ctl/market_source_support.py",
+    "tests/unit/risk/test_market_source.py",
+    "tests/unit/marketdata/test_owned_source_values.py",
+    "tests/unit/ctl/test_market_source_wiring.py"
+  ],
+  "exit": 1,
+  "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-first-mypy.log",
+  "sha256": "a7cf57bfdc36113295851fbdfd667bf827d0646403edd12dcd365506e1f46fe1",
+  "note": "Concurrent source candidate still in author review; no functional run or final source freeze credit."
+}

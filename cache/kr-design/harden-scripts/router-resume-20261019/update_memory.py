@@ -7,6 +7,35 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T04:05:05.749106+00:00 ACTIVE SAME R11 VirtualAccount genesis; source scope claimed.
+- ACTIVE SAME R11 flat VirtualAccount genesis claim 2026-10-20T04:05:05.749106+00:00; win-naji/main/Codex01a15413.
+  Previous nativeMarketSource prerequisite committed/published95d88a46. NormalSYNC0,
+  no conflicts; actual223/223 explicit paths EXACT on main+sync-state incl SAME2
+  Claude memory files, code, original REDs/raw reports and history; proof2993f027.
+  NEW finite claim5source/4test,7new paths; baseline933 currenttracked allclean.
+  Root owns L0 virtual_account.py +memory_store.py; router_tests owns app/admin
+  virtual_account.py +clock_service.py; recorder owns3newtestmodules+support.
+  API 65ac6afc8c59 /peer 3f0725942766 source-read adopted for implementation
+  only after this claim commit/normalSYNC/rootadopt. No product edit/pytest yet.
+  Actual isolated baseline constructor probe RED: reentry raised TypeError AFTER
+  replacing Root/lock/admissions and clearing a genuine owned invalidation. All933
+  product inputs stayed exact; first wrong-interpreter startup INFRA also retained.
+  Actual native build_settings selects existing capital/version; pending_virtual=()
+  keeps old generic constructor refusal, precreates admission, and one owned real
+  clock-bracketed CAS seeds both account projections +aggregate/venue RiskStates.
+  Use _Book.virtual and preserveRoot7. Failfast reinitialization guard BEFORE any
+  constructor work fixes actual root-reset-before-owner-rejection hazard. Existing
+  audit head/records/economic math stay; initialbookrevision advances once.
+  Public config/receipt DTOs are scenario/inspection values, not authenticated
+  loader/history/ENTRY authority. Flat capital once in BINANCE_USDM/USDT, no USDC/
+  coin funding. Reads/duplicates never restamp or mint; full native A/H1 once.
+  Guard facts, static books/events/settlement/flows/day/rest/HWM transitions remain
+  unsupported. Actual R12 CLI/current account/control/guard/all69/preludes/temporal/
+  mandatoryENTRY/recheck/durability/fullR11gate+mutations remain incomplete.
+  NEXT implement these exact paths, preserve old finance/clock code and meaningful
+  focused controls; static/source/peer review, fresh finitefreeze and bothOS tests.
+  No routerdeploy/newLIVE permission. Keep continuing until actual user cap.
+
 CURRENT 2026-10-20T03:48:30.808070+00:00 ACTIVE native-market component evidence; supersedes prior pending status.
 - ACTIVE R11 native-market component checkpoint 2026-10-20T03:48:30.808070+00:00; SAME win-naji/main/Codex01a15413.
   Implemented15source/17test, final source15 equal first-runtime originals, native

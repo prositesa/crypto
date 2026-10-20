@@ -77,7 +77,10 @@ note = f"""- ACTIVE SAME R11 flat VirtualAccount genesis claim {now}; win-naji/m
   Root owns L0 virtual_account.py +memory_store.py; router_tests owns app/admin
   virtual_account.py +clock_service.py; recorder owns3newtestmodules+support.
   API {args.api_sha[:12]} /peer {args.review_sha[:12]} source-read adopted for implementation
-  only after this claim commit/normalSYNC/rootadopt. No product edit/test yet.
+  only after this claim commit/normalSYNC/rootadopt. No product edit/pytest yet.
+  Actual isolated baseline constructor probe RED: reentry raised TypeError AFTER
+  replacing Root/lock/admissions and clearing a genuine owned invalidation. All933
+  product inputs stayed exact; first wrong-interpreter startup INFRA also retained.
   Actual native build_settings selects existing capital/version; pending_virtual=()
   keeps old generic constructor refusal, precreates admission, and one owned real
   clock-bracketed CAS seeds both account projections +aggregate/venue RiskStates.

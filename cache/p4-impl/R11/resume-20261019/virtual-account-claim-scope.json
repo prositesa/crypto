@@ -1,0 +1,42 @@
+{
+  "utc": "2026-10-20T04:05:05.749106+00:00",
+  "api_sha256": "65ac6afc8c5958cbdf77b2628461a375f7b2c61f8c4c8886a6895fc55207f34f",
+  "review_sha256": "3f07259427668e4d112ac2137a8f56a59a952ca0efd0b4503aa1f922973a335f",
+  "source_paths": [
+    "src/trader_domain/virtual_account.py",
+    "src/trader/risk/virtual_account.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader/admin/ctl/clock_service.py",
+    "src/trader/admin/ctl/virtual_account.py"
+  ],
+  "test_paths": [
+    "tests/unit/risk/test_virtual_account.py",
+    "tests/unit/risk/test_owned_account_source.py",
+    "tests/unit/ctl/test_virtual_account_wiring.py",
+    "tests/unit/ctl/virtual_account_support.py"
+  ],
+  "new_paths": [
+    "src/trader_domain/virtual_account.py",
+    "src/trader/risk/virtual_account.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "tests/unit/risk/test_virtual_account.py",
+    "tests/unit/risk/test_owned_account_source.py",
+    "tests/unit/ctl/test_virtual_account_wiring.py",
+    "tests/unit/ctl/virtual_account_support.py"
+  ],
+  "source_owners": {
+    "root": [
+      "src/trader_domain/virtual_account.py",
+      "src/trader/risk/memory_store.py"
+    ],
+    "router_tests": [
+      "src/trader/risk/virtual_account.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "src/trader/admin/ctl/virtual_account.py"
+    ]
+  },
+  "test_owner": "recorder_review",
+  "baseline_tracked": 933,
+  "same_R11_claim": true,
+  "phase_acceptance": false
+}

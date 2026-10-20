@@ -1,0 +1,144 @@
+{
+  "schema": "market-source-runtime-repair-independent-review-v1",
+  "utc": "2026-10-20T03:36:11.723216+00:00",
+  "status": "CACHE_CANDIDATES_AND_CLAIM_RUNNERS_READ_CLOSED_NO_UNRESOLVED_BLOCKER",
+  "review_scope": "No canonical changes or product/test execution. Finite 3-test repairs and future claim/recheck mechanics only.",
+  "references": {
+    "claim_market_source_runtime_repairs.py": "890bb4031c1864e9ad1a265489f26a1a8a7f5743d0f824003e75290cb9233ff6",
+    "prepare_market_source_repair_runners.py": "a13fad756c3b9c95217bab57e058abcc90cf1aeb66b8a7897454f8d2b2763098",
+    "market-source-clock-test-repair-candidate/receipt.json": "57cdec5ce8f9ab3710da23555d7b1020cd2256618473e5b8417c4bd4ca98ce57",
+    "market-source-runtime-repair-candidates.json": "d54dcb2d45030978ed79e83ede3cdc2ed6f22dfe352dc4be4f87e5d4fa77b466",
+    "market-source-runtime-repair-candidates.diff": "48ef7527e150a0cfea8089b662983784560d9e6823ce7716ab2a5d6775a9a786",
+    "market-source-repair-runner-preparation/receipt.json": "44252084ca73a82b039089f977fc811feb01d4d10c37a849ae43b643d7ec43a5",
+    "check_market_source_repair_windows.py": "f63a73aa6eecf9213f95e191e651bddd0fea51e96508218f0eee5b3d50405c22",
+    "check_market_source_repair_linux.py": "3c79e6239909eced0dd80a92ad2341f77741476aa20b488239398120f2d1f3b7"
+  },
+  "canonical_current": {
+    "count": 933,
+    "observed_utc": "2026-10-20T03:36:11.723216+00:00",
+    "exact_original_freeze": true,
+    "freeze_sha256": "885752f6902c5566ac80abd3a149ac9661259f562f2ca26f1ce99f84861907d3",
+    "claim_not_executed_by_reviewer": true
+  },
+  "original_raw_counts": {
+    "windows": {
+      "tests": 822,
+      "actual_passed": 818,
+      "actual_failed": 4,
+      "errors": 0,
+      "skipped": 0
+    },
+    "linux": {
+      "tests": 2895,
+      "actual_passed": 2891,
+      "actual_failed": 4,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "original_raw": {
+    "windows": {
+      "folder": "market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217",
+      "xml_sha256": "6b3325a7e26805ed1c07a6469e51013e228a2ece56552f31de7bc71796f854f5",
+      "receipt_sha256": "a8effd5eadef9de230438aafb6297739b46cd8ae8cf447ff8fae2f66f5048530"
+    },
+    "linux": {
+      "folder": "market-source-values-import-recheck-linux-62a93cc48cd1433fa1fe921f629cbc5a",
+      "xml_sha256": "12f753502cb19edd235fd5e95890846c068120fd60d79b2b167da0d6c958956c",
+      "receipt_sha256": "c7063505041865c33b272cd1734ae92e46d7417356de7a1c4932c4cd37ff54b9"
+    }
+  },
+  "same_exact_four_failed_nodes": [
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_standby_book_cannot_repair_failed_current_book",
+    "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+    "tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[False]",
+    "tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[True]"
+  ],
+  "originals_remain_RED": true,
+  "candidate_clock": {
+    "before_sha256": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "candidate_sha256": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee",
+    "old_module_AST_exact_after_only_len7_to6_and_removing_new_market_identity_assert": true,
+    "original_assertions": 173,
+    "candidate_assertions": 174,
+    "new_identity": "args[6] is latest.market",
+    "all_old_financial_and_allocation_failure_checks_retained": true
+  },
+  "other_candidates": [
+    {
+      "path": "tests/unit/risk/test_market_source.py",
+      "before_sha256": "7f105d1edebbf698fd5be021e29bd78ea0514186e1607beef95d50ee24fd4a18",
+      "candidate_sha256": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+      "only_changed_definition": "test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull"
+    },
+    {
+      "path": "tests/unit/marketdata/test_owned_source_values.py",
+      "before_sha256": "7da32865bdf16802f2b15136a1df35f2e46a8cbc82de28ac49f1db4782c2a834",
+      "candidate_sha256": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e",
+      "only_changed_definition": "test_actual_standby_book_cannot_repair_failed_current_book"
+    }
+  ],
+  "semantics": [
+    "Duplicate Committed wrapper differs by duplicate flag; compare true duplicate and exact original receipt while keeping no-source-pull and financial-state assertions.",
+    "The actual rotation waits for real listed+matching canary before prepare; prepare makes standby generation live. Moving the existing canary before poll satisfies the public lifecycle without fake request/live flag or donated generation. Synchronous post-snapshot closure assertions and actual handover follow-up remain.",
+    "Seven-field Root shell includes actual market child at index6. New assertion preserves exact latest child while all five financial references and invalidated clock/error paths remain."
+  ],
+  "claim_helper": {
+    "sha256": "890bb4031c1864e9ad1a265489f26a1a8a7f5743d0f824003e75290cb9233ff6",
+    "read_full": true,
+    "requires_original_linux_finished_and_exact_same_four_failures": true,
+    "checks_full933_before_after_and_current": true,
+    "checks_owned_cleanup_exit_and_exact_collection_mapping": true,
+    "scope_source15_test17_and_exact_owner_extension": true,
+    "root_commit_sync_adoption_before_application_required": true,
+    "complete_raw_cleanup_validation_remains_root_evidence_duty": true
+  },
+  "runners": {
+    "windows": {
+      "sha256": "f63a73aa6eecf9213f95e191e651bddd0fea51e96508218f0eee5b3d50405c22",
+      "production": 23,
+      "auxiliary": 4,
+      "modules": [
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py",
+        "tests/unit/risk/test_owned_clock_source.py"
+      ],
+      "external_pins": 30,
+      "unchanged_function_AST": [
+        "sha",
+        "write_new",
+        "pins"
+      ],
+      "read_full_parent_and_decoded_child": true,
+      "expected_deselection": [],
+      "runtime_executed_by_reviewer": false
+    },
+    "linux": {
+      "sha256": "3c79e6239909eced0dd80a92ad2341f77741476aa20b488239398120f2d1f3b7",
+      "production": 24,
+      "auxiliary": 4,
+      "modules": [
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py",
+        "tests/unit/risk/test_owned_clock_source.py"
+      ],
+      "external_pins": 31,
+      "unchanged_function_AST": [
+        "sha",
+        "write_new",
+        "inventory",
+        "captured",
+        "owned_remove"
+      ],
+      "read_full_parent_and_decoded_child": true,
+      "expected_deselection": [],
+      "runtime_executed_by_reviewer": false
+    }
+  },
+  "limits": [
+    "No repair has been applied or executed by this reviewer. Actual passing-case counts of future repair runs remain unknown.",
+    "Original Windows818PASS4FAIL and Linux2891PASS4FAIL are preserved; no false full-leg GREEN or retry of all previous passes.",
+    "Rechecks cover three entire affected modules including sibling controls; full original suite cases outside those modules retain their original evidence.",
+    "Mandatory financial source/clock admission, common non-live ledger, complete temporal compiler, durability and full R11 remain incomplete."
+  ]
+}

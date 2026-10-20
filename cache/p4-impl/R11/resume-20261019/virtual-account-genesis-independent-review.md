@@ -1,0 +1,7 @@
+Final genesis API65ac6afc/91fe4b79 design read closed with no unresolved blocker. All23 source and6 prior-evidence pins match; exact five-source/four-new-test scope is clear. No implementation or tests were executed by the reviewer.
+
+One configured flat USDT capital amount produces both account projections and separate aggregate/venue risk histories on the same book. Explicit pending configuration, one actual native bundle/probe and retained owned clock observation allow one wholeRoot CAS without caller time/account/guard authority. _Book.virtual preserves Root arity7; normal financial replacements retain it. The fail-fast constructor re-entry guard prevents the confirmed old reset path. Pristine graph/index/model work and copies stay off-lock.
+
+Public config/origin strings are forgeable scenario values; actual build_settings and selected original row/default provide the native construction association. Duplicate retains the original detached receipt before new time/source/projection work, while capture never refreshes history. Raw available cash is not pre-debited by H; actual guard facts/lifecycle remain unavailable.
+
+The four-test outline is meaningful; retained receipt graph cloning must remain allowed on duplicate, and true flat-owned balances must drive the genuine reserve case. Root exact claim/sync/adoption and later frozen source/test review remain required. This closes a preparatory design only, with no ENTRY/fullR11, durability or temporal/prelude completion claim.

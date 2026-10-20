@@ -2,8 +2,8 @@
   "status": "FINITE_NEW_TEST_OUTLINE_PENDING_ROOT_CLAIM_SYNC_ADOPTION",
   "utc": "2026-10-20T03:59:48.621108+00:00",
   "api": {
-    "json_sha256": "5f6ec8d3af9a09e99b9c7c557ca270121629ca106bb26b9d3a2e348493437f01",
-    "md_sha256": "0cd4bac15148b920d1793205bc4f37c3efff95cdc0e3f1dbab3e9a3df00d579f"
+    "json_sha256": "65ac6afc8c5958cbdf77b2628461a375f7b2c61f8c4c8886a6895fc55207f34f",
+    "md_sha256": "91fe4b7997be276a465641a5952795e11363eacc5284a33f5bf342a61f9a7146"
   },
   "owned_paths": [
     "tests/unit/risk/test_virtual_account.py",
@@ -120,5 +120,11 @@
   "canonical_edits": 0,
   "imports_or_product_calls": 0,
   "tests_executed": 0,
-  "preserved_prior_plan": "virtual-account-genesis-test-plan-history/pre-reentry-clone-precision-acb05cdd/"
+  "preserved_prior_plan": "virtual-account-genesis-test-plan-history/pre-final-api-e70f9017/",
+  "final_api_read_delta": [
+    "Use actual market_real_wiring.production_read_settings(settings).",
+    "Complete original graph/pristine book/index validation and all copies are OFFLOCK; under-lock only originalRoot/book/pending identities +fixed revisions and one swap.",
+    "Repeated MemoryRiskRepository.__init__ fails before ANY config/copy callback or mutation.",
+    "Exact L0 copy exports and actual fixed owner/repository handshake retained; no publicDTO authority."
+  ]
 }

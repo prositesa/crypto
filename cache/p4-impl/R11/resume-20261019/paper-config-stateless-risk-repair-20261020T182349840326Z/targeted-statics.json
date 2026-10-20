@@ -1,0 +1,132 @@
+{
+  "status": "TARGETED_STATICS_PASS_RUNTIME_GATE_PENDING_ROOT",
+  "source": {
+    "path": "src/trader/risk/paper_config.py",
+    "bytes": 52983,
+    "sha256": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468"
+  },
+  "preimage": {
+    "sha256": "2d24213c7e1980bcd6befdbb8a9d8934889ac66cb66309368fc653178d695793",
+    "bytes": 48624
+  },
+  "patch": {
+    "path": "risk-stateless-composition.patch",
+    "sha256": "ab8942c150194cd3b91628970ead623ef05c7d0be364147ffc2b5df87ebdcf33",
+    "bytes": 17895
+  },
+  "firstTargetStaticResult": {
+    "ruff": 0,
+    "format": 0,
+    "mypy": 1,
+    "error": "src\\trader\\risk\\paper_config.py:131: error: Returning Any from function declared to return \"_NativeCompositionSeal\" [no-any-return]",
+    "repair": "Typed canonical module metadata as object before identity comparison; no ignores or weakened checks."
+  },
+  "secondTargetStaticResults": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "688efb",
+        "wall_time_seconds": 0.7789532,
+        "exit_code": 1,
+        "original_token_count": 187,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nline-too-long: Line too long (101 > 100)\n   --> src\\trader\\risk\\paper_config.py:988:101\n    |\n986 |         _checked_load(load)\n987 |         selection = copy_paper_fee_selection(binding.selection)\n988 |         if not _same_selection(selection, self._selection) or binding.genesis is not virtual.receipt:\n    |                                                                                                     ^\n989 |             raise PaperConfigurationUnavailable(\"native configuration original selection changed\")\n990 |         if type(binding.clock) is not SystemClock or SystemClock.read_bracket is not _READ_BRACKET:\n    |\n\nFound 1 error.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "1e8f32",
+        "wall_time_seconds": 0.7579612,
+        "exit_code": 1,
+        "original_token_count": 168,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nunformatted: File would be reformatted\n   --> src\\trader\\risk\\paper_config.py:988:12\n    |\n987 |         selection = copy_paper_fee_selection(binding.selection)\n    -         if not _same_selection(selection, self._selection) or binding.genesis is not virtual.receipt:\n988 +         if (\n989 +             not _same_selection(selection, self._selection)\n990 +             or binding.genesis is not virtual.receipt\n991 +         ):\n992 |             raise PaperConfigurationUnavailable(\"native configuration original selection changed\")\n    |\n\n1 file would be reformatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "8a2b77",
+        "wall_time_seconds": 3.2101978,
+        "exit_code": 1,
+        "original_token_count": 184,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nsrc\\trader\\risk\\paper_config.py:567: error: Incompatible types in assignment (expression has type \"_NativeIdentityLink\", variable has type \"_NativeStorage\")  [assignment]\r\nsrc\\trader\\risk\\paper_config.py:567: error: Incompatible types in assignment (expression has type \"dict[str, object] | MappingProxyType[str, object]\", variable has type \"dict[str, object]\")  [assignment]\r\nsrc\\trader\\risk\\paper_config.py:570: error: \"_NativeStorage\" has no attribute \"name\"  [attr-defined]\r\nsrc\\trader\\risk\\paper_config.py:571: error: \"_NativeStorage\" has no attribute \"expected\"  [attr-defined]\r\nFound 4 errors in 1 file (checked 1 source file)\r\n"
+      }
+    }
+  ],
+  "intermediateTargetStaticPass": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "12afc7",
+        "wall_time_seconds": 2.7683456,
+        "exit_code": 0,
+        "original_token_count": 30,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "d1c98d",
+        "wall_time_seconds": 2.7274197,
+        "exit_code": 0,
+        "original_token_count": 31,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n1 file already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "69df7a",
+        "wall_time_seconds": 3.3299809,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 1 source file\r\n"
+      }
+    }
+  ],
+  "finalFrozenTargetStaticResults": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "03f62e",
+        "wall_time_seconds": 2.0978231,
+        "exit_code": 0,
+        "original_token_count": 30,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nAll checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "880681",
+        "wall_time_seconds": 2.0877515,
+        "exit_code": 0,
+        "original_token_count": 31,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\n1 file already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "04dc13",
+        "wall_time_seconds": 2.6579547999999997,
+        "exit_code": 0,
+        "original_token_count": 36,
+        "output": "Attempting to perform the InitializeDefaultDrives operation on the 'FileSystem' provider failed.\r\nSuccess: no issues found in 1 source file\r\n"
+      }
+    }
+  ],
+  "finalSteps": [
+    "Ruff check --config pyproject.toml owned risk source",
+    "Ruff format --check --config pyproject.toml owned risk source",
+    "mypy --strict --follow-imports=silent --config-file pyproject.toml owned risk source"
+  ],
+  "sourceEdits": [
+    "src/trader/risk/paper_config.py"
+  ],
+  "productImports": 0,
+  "functionalTests": 0,
+  "schema": "Frozen _NativeCompositionSeal + pure declaration helper. Frozen _NativeBinding retains all eleven required original load field refs, original composition class/function/dictionary descriptor refs, and independent original per-row native link/storage field snapshots. Owner retains binding before callbacks; PreparedAssociation retains exact same binding. Final _binding_current compares all current outer and inner fields to originals, then original native storage/link snapshots. Original validator and final clock read use independently held refs. No canonical module lookup or callback under lock. Obsolete weaker helper removed.",
+  "pending": "Root owns independent review, full source freeze, runtime checks and authoritative gate; no runtime result claimed."
+}

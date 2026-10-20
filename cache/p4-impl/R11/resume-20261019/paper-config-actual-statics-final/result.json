@@ -1,0 +1,90 @@
+{
+  "beforeFreezeSha256": "792e967087f8895d037d32f758b174052237ecac93c62eff797673999f036fac",
+  "all945BeforeAfterExact": true,
+  "results": [
+    {
+      "name": "ruff-check",
+      "args": [
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "src/trader_domain/paper_config.py",
+        "src/trader/risk/paper_config.py",
+        "tests/unit/risk/test_paper_config_source.py",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "name": "ruff-format",
+      "args": [
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "src/trader_domain/paper_config.py",
+        "src/trader/risk/paper_config.py",
+        "tests/unit/risk/test_paper_config_source.py",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "stdout": "8 files already formatted\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "name": "mypy",
+      "args": [
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--cache-dir=C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-actual-statics-final/mypy-cache",
+        "--follow-imports=silent",
+        "src/trader/risk/memory_store.py",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "src/trader_domain/paper_config.py",
+        "src/trader/risk/paper_config.py",
+        "tests/unit/risk/test_paper_config_source.py",
+        "tests/unit/ctl/test_paper_config_wiring.py"
+      ],
+      "stdout": "Success: no issues found in 8 source files\r\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    {
+      "name": "architecture",
+      "args": [
+        "-I",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp=.cache/.pytest_cache/pca2",
+        "--junitxml=C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-actual-statics-final/architecture.xml",
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+      ],
+      "stdout": ".                                                                        [100%]\r\n1 passed in 3.10s\r\n",
+      "stderr": "",
+      "exitCode": 0
+    }
+  ]
+}

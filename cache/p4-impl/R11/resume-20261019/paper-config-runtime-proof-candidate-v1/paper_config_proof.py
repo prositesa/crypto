@@ -1,4 +1,5 @@
 """Supplementary finite proof only; loaded by root's real pytest commands."""
+
 import base64
 from collections import Counter
 import hashlib
@@ -19,7 +20,7 @@ def _sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _writeable_free_inventory(root, expected):
+def _inventory(root, expected):
     result = {}
     for name in sorted(expected):
         relative = Path(name)
@@ -63,13 +64,22 @@ def pytest_configure(config):
     inputs = json.loads(raw)
     expected = inputs["canonical"]
     if len(expected) != 945 or not all(
-        type(name) is str and type(value) is str and len(value) == 64
+        type(name) is str
+        and type(value) is str
+        and len(value) == 64
         and all(letter in "0123456789abcdef" for letter in value)
         for name, value in expected.items()
     ):
         raise pytest.UsageError("complete canonical945 map required")
     if _sha(Path(__file__).read_bytes()) != inputs["plugin_sha256"]:
         raise pytest.UsageError("proof plugin SHA differs")
+    canonical_path = Path(inputs["canonical_path"]).resolve(strict=True)
+    canonical_bytes = canonical_path.read_bytes()
+    if (
+        _sha(canonical_bytes) != inputs["canonical_sha256"]
+        or json.loads(canonical_bytes) != expected
+    ):
+        raise pytest.UsageError("canonical freeze bytes or identity map differs")
     runtime = Path.cwd().resolve(strict=True)
     source = Path(inputs["source_root"]).resolve(strict=True)
     if str(runtime) != inputs["runtime_root"]:
@@ -80,18 +90,36 @@ def pytest_configure(config):
     if modules != set(inputs["test_modules"]):
         raise pytest.UsageError("selected module map differs")
     STATE.update(
-        inputs=inputs, input_path=input_path, input_bytes=raw, runtime=runtime, source=source,
-        source_before=_writeable_free_inventory(source, expected),
-        runtime_before=_writeable_free_inventory(runtime, expected),
-        proof={"schema": "r11-paper-config-runtime-supplement-v1", "leg": inputs["leg"],
-               "inputs_sha256": digest, "plugin_sha256": inputs["plugin_sha256"],
-               "canonical_sha256": inputs["canonical_sha256"],
-               "python": sys.version, "executable": sys.executable,
-               "platform": sys.platform, "machine": platform.machine(),
-               "runtime_root": str(runtime), "source_root": str(source),
-               "pytest_arguments": list(config.invocation_params.args),
-               "production": {}, "auxiliary": {}, "test_modules": {},
-               "collected": [], "deselected": [], "phases": [], "collection_reports": []},
+        inputs=inputs,
+        input_path=input_path,
+        input_bytes=raw,
+        runtime=runtime,
+        source=source,
+        canonical_path=canonical_path,
+        canonical_bytes=canonical_bytes,
+        source_before=_inventory(source, expected),
+        runtime_before=_inventory(runtime, expected),
+        proof={
+            "schema": "r11-paper-config-runtime-supplement-v1",
+            "leg": inputs["leg"],
+            "inputs_sha256": digest,
+            "plugin_sha256": inputs["plugin_sha256"],
+            "canonical_sha256": inputs["canonical_sha256"],
+            "python": sys.version,
+            "executable": sys.executable,
+            "platform": sys.platform,
+            "machine": platform.machine(),
+            "runtime_root": str(runtime),
+            "source_root": str(source),
+            "pytest_arguments": list(config.invocation_params.args),
+            "production": {},
+            "auxiliary": {},
+            "test_modules": {},
+            "collected": [],
+            "deselected": [],
+            "phases": [],
+            "collection_reports": [],
+        },
     )
     proof = STATE["proof"]
     for name, relative in inputs["production"].items():
@@ -117,8 +145,10 @@ def pytest_collection_finish(session):
     for item in session.items:
         nodeid = item.nodeid
         if not any(
-            nodeid == selector or nodeid.startswith(selector + "::")
-            or nodeid.startswith(selector + "[") for selector in inputs["selectors"]
+            nodeid == selector
+            or nodeid.startswith(selector + "::")
+            or nodeid.startswith(selector + "[")
+            for selector in inputs["selectors"]
         ):
             raise ValueError("unexpected collected identity: " + nodeid)
         relative = nodeid.split("::", 1)[0]
@@ -136,16 +166,25 @@ def pytest_collection_finish(session):
             raise ValueError("promised auxiliary not actually imported: " + name)
         proof["auxiliary"][name] = _origin(module, relative, runtime, expected)
     from hypothesis import settings
+
     active = settings()
-    proof["hypothesis"] = {"max_examples": active.max_examples,
-        "derandomize": active.derandomize, "database_none": active.database is None,
-        "deadline_none": active.deadline is None}
+    proof["hypothesis"] = {
+        "max_examples": active.max_examples,
+        "derandomize": active.derandomize,
+        "database_none": active.database is None,
+        "deadline_none": active.deadline is None,
+    }
 
 
 def pytest_runtest_logreport(report):
-    STATE["proof"]["phases"].append({"nodeid": report.nodeid,
-        "when": report.when, "outcome": report.outcome,
-        "wasxfail": bool(getattr(report, "wasxfail", False))})
+    STATE["proof"]["phases"].append(
+        {
+            "nodeid": report.nodeid,
+            "when": report.when,
+            "outcome": report.outcome,
+            "wasxfail": bool(getattr(report, "wasxfail", False)),
+        }
+    )
 
 
 @pytest.hookimpl(trylast=True)
@@ -155,34 +194,54 @@ def pytest_sessionfinish(session, exitstatus):
     inputs, proof = STATE["inputs"], STATE["proof"]
     proof["pytest_exit"] = int(exitstatus)
     try:
-        proof["source_after"] = _writeable_free_inventory(STATE["source"], inputs["canonical"])
-        proof["runtime_after"] = _writeable_free_inventory(STATE["runtime"], inputs["canonical"])
+        proof["source_after"] = _inventory(STATE["source"], inputs["canonical"])
+        proof["runtime_after"] = _inventory(STATE["runtime"], inputs["canonical"])
         proof["inputs_unchanged"] = STATE["input_path"].read_bytes() == STATE["input_bytes"]
+        proof["canonical_unchanged"] = (
+            STATE["canonical_path"].read_bytes() == STATE["canonical_bytes"]
+        )
+        proof["plugin_unchanged"] = _sha(Path(__file__).read_bytes()) == inputs["plugin_sha256"]
         xml_path = Path(session.config.option.xmlpath)
         xml_raw = xml_path.read_bytes()
         xml_tree = ET.fromstring(xml_raw)
         cases = list(xml_tree.iter("testcase"))
-        xml_ids = [case.attrib["classname"].replace(".", "/") + ".py::"
-                   + case.attrib["name"] for case in cases]
+        xml_ids = [
+            case.attrib["classname"].replace(".", "/") + ".py::" + case.attrib["name"]
+            for case in cases
+        ]
         proof["xml_sha256"] = _sha(xml_raw)
         proof["xml_base64"] = base64.b64encode(xml_raw).decode("ascii")
         proof["xml_nodeids"] = xml_ids
         phases = Counter((row["nodeid"], row["when"]) for row in proof["phases"])
         proof["complete"] = (
-            int(exitstatus) == 0 and proof["inputs_unchanged"]
+            int(exitstatus) == 0
+            and proof["inputs_unchanged"]
+            and proof["canonical_unchanged"]
+            and proof["plugin_unchanged"]
             and not proof["collection_reports"]
             and sorted(xml_ids) == sorted(proof["collected"])
             and len(set(xml_ids)) == len(xml_ids) > 0
             and set(proof["test_modules"]) == set(inputs["test_modules"])
             and proof["deselected"] == inputs["expected_deselection"]
-            and all(not any(child.tag in {"failure", "error", "skipped"} for child in case)
-                    for case in cases)
-            and phases == Counter((nodeid, phase) for nodeid in proof["collected"]
-                                  for phase in ("setup", "call", "teardown"))
-            and all(row["outcome"] == "passed" and not row["wasxfail"]
-                    for row in proof["phases"])
+            and all(
+                not any(child.tag in {"failure", "error", "skipped"} for child in case)
+                for case in cases
+            )
+            and phases
+            == Counter(
+                (nodeid, phase)
+                for nodeid in proof["collected"]
+                for phase in ("setup", "call", "teardown")
+            )
+            and all(row["outcome"] == "passed" and not row["wasxfail"] for row in proof["phases"])
         )
     except Exception as exc:
         proof["complete"] = False
         proof["proof_error"] = {"type": type(exc).__name__, "message": str(exc)}
-    print("\n" + MARKER + json.dumps(proof, ensure_ascii=True, separators=(",", ":")), flush=True)
+    capture = session.config.pluginmanager.getplugin("capturemanager")
+    line = "\n" + MARKER + json.dumps(proof, ensure_ascii=True, separators=(",", ":"))
+    if capture is None:
+        print(line, flush=True)
+    else:
+        with capture.global_and_fixture_disabled():
+            print(line, flush=True)

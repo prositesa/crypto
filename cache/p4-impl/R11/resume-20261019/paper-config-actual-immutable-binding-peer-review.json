@@ -1,0 +1,123 @@
+{
+  "status": "READ_ONLY_FINAL_SOURCE_FREEZE_REVIEW_CLEAR_FOR_FOCUSED_RUNTIME_PENDING_GATES",
+  "claim": "f080700c2e38834b60a6c24805c1f75776023745",
+  "reviewedFreeze": {
+    "path": "paper-config-actual-freeze.json",
+    "sha256": "792e967087f8895d037d32f758b174052237ecac93c62eff797673999f036fac",
+    "owned8VerifiedExact": true
+  },
+  "actualPins": {
+    "src/trader/risk/memory_store.py": {
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    "src/trader/risk/virtual_account.py": {
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "bytes": 43999,
+      "sha256": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa"
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "bytes": 13321,
+      "sha256": "81882571740a183df09bf98e188ea56ee2d967c0f68808049a3239addf3d87f8"
+    },
+    "src/trader_domain/paper_config.py": {
+      "bytes": 15340,
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435"
+    },
+    "src/trader/risk/paper_config.py": {
+      "bytes": 52983,
+      "sha256": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468"
+    },
+    "tests/unit/risk/test_paper_config_source.py": {
+      "bytes": 11185,
+      "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e"
+    },
+    "tests/unit/ctl/test_paper_config_wiring.py": {
+      "bytes": 30795,
+      "sha256": "a57e729ec55a3ec07ad7bc1ba03d6fe127c0c0dff91611ad1645e59cf6510317"
+    }
+  },
+  "api": {
+    "path": "paper-config-custody-implementation-api-v5.md",
+    "sha256": "ca5ec05b1a3211e063b3307e7fbca6f98d44f4977888f3c8fe442ed706020e86",
+    "bytes": 33498
+  },
+  "findings": [],
+  "cutset": {
+    "loadFieldsIndependentlyRetained": [
+      "composition",
+      "producer",
+      "invocation",
+      "terminal",
+      "loader_result",
+      "genesis",
+      "selection",
+      "clock",
+      "validate",
+      "identity_links",
+      "identity_storages"
+    ],
+    "compositionFieldsIndependentlyRetained": [
+      "producer_type",
+      "validate",
+      "dict_descriptor"
+    ],
+    "linkRows": "Detached original native tuples retain row, storage, name, expected; compare original row fields and held original storage before lookup.",
+    "storageRows": "Detached original native tuples retain row, owner, kind, builtin descriptor, storage; compare original row fields and use only held descriptor/owner/kind/storage.",
+    "timing": "Initial retained binding captured OFFLOCK before original native validator/copy callbacks. Later _checked_load results never replace it; owner and prepared association retain SAME binding identity.",
+    "finalFence": "Held core guards first, whole predecessor/source/token/actual prepared identity, same owner binding, then _binding_current on retained original refs. Live replaced load table is never iterated.",
+    "finalClock": "Original SystemClock primitive receives association.binding.clock, never reread current load.clock.",
+    "callbacks": "Held original validator invoked OFFLOCK using held producer and original load. Canonical module/class/function lookup stays OFFLOCK. Final cutset has only native identities/dictionaries/builtin descriptors.",
+    "obsoleteWeakHelperRemoved": "_native_current absent; weaker current-load traversal does not remain as final fallback."
+  },
+  "signing": {
+    "preparation": "Actual original snapshot project_bracket requires selected sample, selection stability, full reason-state stability, before AND after usable_for_signing independently of compile/match.",
+    "consumer": "ClockDependency.SELECTED_BRANCH; no automatic usable-set/ENTRY claim.",
+    "final": "match[2] < prepared.signing_cap_ns, with cap captured OFFLOCK as policy.max_uncertainty_ms*NS_PER_MS. Equality rejects; no ceil-ms replacement.",
+    "unchangedByBindingRepair": true
+  },
+  "publication": {
+    "heavy": "Two full private/public activation payload copies, histories, model copies, coordinates and bounded slot tuple prepared OFFLOCK.",
+    "afterFinalU": "Only existing pure scalar checker and small exact final-time/activation/result/config/book/root shells plus <=4 native book-key map. No history/model/loader traversal, custom constructor/postinit or deep return copy.",
+    "classGuards": "Original final constructors/slot descriptors/helper globals, binding/seal/link/storage classes and clock operand classes remain pinned before final observation.",
+    "linearization": "Exactly one root swap; no positive rebase, post-swap deep return copy or mutable placeholder.",
+    "semantics": "Historical ACTIVE persists across later clock/market/financial roots until sticky owner close. Duplicate returns original historical receipt; no reopen/current signing assertion. reload UNSUPPORTED; FeeSource CLOSED."
+  },
+  "coverageBySourceInventory": {
+    "genuineNegativeControlsPresent": [
+      "Upstream original-load producer/lambda/composition clone donations",
+      "Post-preparation canonical composition constant and load composition substitution",
+      "Post-preparation empty/reduced identity link/storage tuples hiding actual clock field descriptor substitution",
+      "Actual primitive/class-field substitution, stale genuine root publications, close/duplicate/reload/lost response/copy failure controls"
+    ],
+    "notSeparateActualCasesYet": [
+      "Post-preparation load.clock, load.producer and load.validate RECORD-field substitution each as a dedicated test case"
+    ],
+    "honesty": "Inventory only; reviewer did not execute tests or claim their pass/count."
+  },
+  "remainingDebts": [
+    "Root actual focused Windows/Linux runtime checks and authoritative full gate remain required after this freeze. Root reported combined static tools and HYG success; reviewer did not rerun those completed checks.",
+    "Independent signing-negative after healthy genuine genesis requires a later real SAME-event-loop async integration boundary. Unsupported second-loop reprobe/no production no-op test seam are excluded.",
+    "Actual positive source ABA reversal coverage remains unclaimed without a real supported positive reversal.",
+    "This finite local configured-model custody prerequisite does not complete full effective RiskConfiguration, FeeSource/current tier, original guard/full-source R11, current ENTRY or durability.",
+    "Arbitrary private _NativeBinding memory rewrite, __bases__/metaclass/hierarchy rewriting and arbitrary process-memory attacks remain outside the agreed finite trusted composition model."
+  ],
+  "rootBoundaryEvidence": {
+    "count": 945,
+    "protectedOldExact": 937,
+    "repeatedByReviewer": false
+  },
+  "reviewerEdits": {
+    "trackedSource": 0,
+    "trackedTests": 0
+  },
+  "reviewerRuns": {
+    "productRuntime": 0,
+    "functionalTests": 0,
+    "toolOrGateReruns": 0
+  },
+  "nextStep": "No further source change requested by this review. Root may run the already authorized focused runtime checks on these exact frozen bytes, followed by its checkpoint and authoritative gate if focused checks are green."
+}

@@ -1,0 +1,430 @@
+--- a/src/trader/risk/paper_config.py
++++ b/src/trader/risk/paper_config.py
+@@ -69,7 +69,13 @@
+ _CHECK_PLAN = check_clock_plan
+ _PROJECT_BRACKET = ClockOffsetSnapshot.project_bracket
+ _BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER, RiskBook.LIVE)
+-_NATIVE_SEAL: tuple[type[object], FunctionType, GetSetDescriptorType] | None = None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class _NativeCompositionSeal:
++    producer_type: type[object]
++    validate: FunctionType
++    dict_descriptor: GetSetDescriptorType
+ 
+ 
+ def _native_function(value: object) -> FunctionType:
+@@ -78,11 +84,10 @@
+     return value
+ 
+ 
+-def _seal_native_composition(producer_type: type[object], validate: FunctionType) -> None:
+-    """One trusted native module bootstrap; no public reset or replacement path."""
+-    global _NATIVE_SEAL  # noqa: PLW0603 - one-shot trusted native module bootstrap
+-    if _NATIVE_SEAL is not None:
+-        raise RuntimeError("native paper configuration composition is already sealed")
++def _native_composition_descriptor(
++    producer_type: type[object], validate: FunctionType
++) -> GetSetDescriptorType:
++    """Check native composition metadata without changing module state."""
+     module_name = "trader.admin.ctl.virtual_account"
+     module = sys.modules.get(module_name)
+     validate = _native_function(validate)
+@@ -99,29 +104,47 @@
+     descriptor = vars(producer_type).get("__dict__")
+     if type(descriptor) is not GetSetDescriptorType:
+         raise TypeError("native producer must retain its original builtin dictionary descriptor")
+-    _NATIVE_SEAL = (producer_type, validate, descriptor)
++    return descriptor
++
++
++def _make_native_composition(
++    producer_type: type[object], validate: FunctionType
++) -> _NativeCompositionSeal:
++    """Return immutable metadata for the canonical native module declaration."""
++    descriptor = _native_composition_descriptor(producer_type, validate)
++    return _NativeCompositionSeal(
++        producer_type=producer_type, validate=validate, dict_descriptor=descriptor
++    )
++
++
++def _checked_composition(load: _NativePaperConfigLoad) -> _NativeCompositionSeal:
++    seal = load.composition
++    _record(seal, _NativeCompositionSeal)
++    descriptor = _native_composition_descriptor(seal.producer_type, seal.validate)
++    module = sys.modules.get("trader.admin.ctl.virtual_account")
++    if type(module) is not ModuleType:
++        raise TypeError("native configuration requires its canonical immutable composition")
++    canonical: object = vars(module).get("_NATIVE_COMPOSITION")
++    if canonical is not seal or seal.dict_descriptor is not descriptor:
++        raise TypeError("native configuration requires its canonical immutable composition")
++    return seal
+ 
+ 
+ def _native_record_current(load: _NativePaperConfigLoad) -> bool:
+-    seal = _NATIVE_SEAL
+-    if seal is None or type(load.producer) is not seal[0]:
++    seal = load.composition
++    if type(load.producer) is not seal.producer_type:
+         return False
+-    storage: object = seal[2].__get__(load.producer, seal[0])
++    storage: object = seal.dict_descriptor.__get__(load.producer, seal.producer_type)
+     return type(storage) is dict and storage.get("_binding", _NATIVE_ABSENT) is load
+ 
+ 
+-def _native_validate(load: _NativePaperConfigLoad) -> None:
+-    seal = _NATIVE_SEAL
+-    if (
+-        seal is None
+-        or type(load.producer) is not seal[0]
+-        or type(load.validate) is not MethodType
+-        or load.validate.__self__ is not load.producer
+-        or load.validate.__func__ is not seal[1]
+-        or not _native_record_current(load)
+-    ):
++def _native_validate(binding: _NativeBinding) -> None:
++    if not _binding_current(binding):
+         raise TypeError("native configuration requires its sealed original producer validator")
+-    cast("Callable[[object, _NativePaperConfigLoad], None]", seal[1])(load.producer, load)
++    _checked_composition(binding.load)
++    cast("Callable[[object, _NativePaperConfigLoad], None]", binding.validator)(
++        binding.producer, binding.load
++    )
+ 
+ 
+ class PaperConfigurationUnavailable(RiskStoreError):  # noqa: N818 - adopted API name
+@@ -163,6 +186,7 @@
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class _NativePaperConfigLoad:
++    composition: _NativeCompositionSeal
+     producer: object
+     invocation: object
+     terminal: object
+@@ -176,6 +200,32 @@
+ 
+ 
+ @dataclass(frozen=True, slots=True)
++class _NativeBinding:
++    load: _NativePaperConfigLoad
++    composition: _NativeCompositionSeal
++    producer: object
++    invocation: object
++    terminal: object
++    loader_result: object
++    genesis: object
++    selection: PaperFeeSelection
++    clock: Clock
++    validate: Callable[[], None]
++    identity_links: tuple[_NativeIdentityLink, ...]
++    identity_storages: tuple[_NativeStorage, ...]
++    producer_type: type[object]
++    validator: FunctionType
++    dict_descriptor: GetSetDescriptorType
++    links: tuple[
++        tuple[_NativeIdentityLink, dict[str, object] | MappingProxyType[str, object], str, object],
++        ...,
++    ]
++    storages: tuple[
++        tuple[_NativeStorage, object, type[object], GetSetDescriptorType, dict[str, object]], ...
++    ]
++
++
++@dataclass(frozen=True, slots=True)
+ class _ConfigUnavailable:
+     reason: PaperConfigUnavailableReason
+     registration: _NativePaperConfigLoad | None
+@@ -188,6 +238,7 @@
+     virtual: _OwnedVirtual
+     clock: _OwnedClock
+     registration: _NativePaperConfigLoad
++    binding: _NativeBinding
+     plan: CompiledClockPlan
+ 
+ 
+@@ -261,6 +312,8 @@
+             _NativeIdentityLink,
+             _NativeStorage,
+             _NativePaperConfigLoad,
++            _NativeCompositionSeal,
++            _NativeBinding,
+             ClockBracketRead,
+             CompiledClockPlan,
+             cast("type[object]", vars(_clock_plan_module)["_ClockPlanOperands"]),
+@@ -291,6 +344,7 @@
+                 "_book",
+                 "_shells",
+                 "_load",
++                "_binding",
+                 "_selection",
+                 "_binding_started",
+                 "_attempted",
+@@ -325,13 +379,17 @@
+     )
+     if positive:
+         helper_names += (
+-            "_NATIVE_SEAL",
++            "_NativeCompositionSeal",
++            "_native_composition_descriptor",
++            "_checked_composition",
++            "_native_record_current",
++            "_binding_current",
++            "_NativeBinding",
+             "_native_validate",
+             "_READ_BRACKET",
+             "_CHECK_PLAN",
+             "_COMPILE_PLAN",
+             "_PROJECT_BRACKET",
+-            "_native_current",
+             "_prepare_config_activation",
+             "_copy_activation_payload",
+             "_copy_activation",
+@@ -402,15 +460,14 @@
+     return bool(left == right)
+ 
+ 
+-def _checked_load(load: _NativePaperConfigLoad) -> None:
++def _checked_load(load: _NativePaperConfigLoad) -> _NativeBinding:
+     raw = _record(load, _NativePaperConfigLoad)
+-    seal = _NATIVE_SEAL
++    seal = _checked_composition(load)
+     if (
+-        seal is None
+-        or type(load.producer) is not seal[0]
++        type(load.producer) is not seal.producer_type
+         or type(load.validate) is not MethodType
+         or load.validate.__self__ is not load.producer
+-        or load.validate.__func__ is not seal[1]
++        or load.validate.__func__ is not seal.validate
+         or not _native_record_current(load)
+     ):
+         raise TypeError("native configuration requires its actual sealed native producer")
+@@ -436,27 +493,85 @@
+         _record(link, _NativeIdentityLink)
+         if type(link.storage) not in (dict, MappingProxyType) or type(link.name) is not str:
+             raise TypeError("native configuration links require native dictionaries and text")
+-    if not _native_current(load):
++    binding = _NativeBinding(
++        load,
++        seal,
++        load.producer,
++        load.invocation,
++        load.terminal,
++        load.loader_result,
++        load.genesis,
++        load.selection,
++        load.clock,
++        load.validate,
++        load.identity_links,
++        load.identity_storages,
++        seal.producer_type,
++        seal.validate,
++        seal.dict_descriptor,
++        tuple((row, row.storage, row.name, row.expected) for row in load.identity_links),
++        tuple(
++            (row, row.owner, row.kind, cast("GetSetDescriptorType", row.descriptor), row.storage)
++            for row in load.identity_storages
++        ),
++    )
++    if not _binding_current(binding):
+         raise PaperConfigurationUnavailable("native configuration identity changed")
+-
+-
+-def _native_current(load: _NativePaperConfigLoad) -> bool:
+-    """Only the validated fixed native cutset; no collaborator method dispatch."""
+-    producer_bound = False
+-    for row in load.identity_storages:
+-        descriptor = cast("GetSetDescriptorType", row.descriptor)
++    return binding
++
++
++def _binding_current(binding: _NativeBinding) -> bool:
++    """Compare original fields before using the independently held native cutset."""
++    load = binding.load
++    if (
++        load.composition is not binding.composition
++        or load.producer is not binding.producer
++        or load.invocation is not binding.invocation
++        or load.terminal is not binding.terminal
++        or load.loader_result is not binding.loader_result
++        or load.genesis is not binding.genesis
++        or load.selection is not binding.selection
++        or load.clock is not binding.clock
++        or load.validate is not binding.validate
++        or load.identity_links is not binding.identity_links
++        or load.identity_storages is not binding.identity_storages
++    ):
++        return False
++    seal = binding.composition
++    if (
++        seal.producer_type is not binding.producer_type
++        or seal.validate is not binding.validator
++        or seal.dict_descriptor is not binding.dict_descriptor
++        or type(binding.producer) is not binding.producer_type
++    ):
++        return False
++    producer_storage: object = binding.dict_descriptor.__get__(
++        binding.producer, binding.producer_type
++    )
++    if (
++        type(producer_storage) is not dict
++        or producer_storage.get("_binding", _NATIVE_ABSENT) is not load
++    ):
++        return False
++    for row, owner, kind, descriptor, storage in binding.storages:
+         if (
+-            type(row.owner) is not row.kind
+-            or descriptor.__get__(row.owner, row.kind) is not row.storage
++            row.owner is not owner
++            or row.kind is not kind
++            or row.descriptor is not descriptor
++            or row.storage is not storage
++            or type(owner) is not kind
++            or descriptor.__get__(owner, kind) is not storage
+         ):
+             return False
+-        if row.owner is load.producer:
+-            if producer_bound or row.storage.get("_binding", _NATIVE_ABSENT) is not load:
+-                return False
+-            producer_bound = True
+-    return producer_bound and all(
+-        link.storage.get(link.name, _NATIVE_ABSENT) is link.expected for link in load.identity_links
+-    )
++    for link, link_storage, name, expected in binding.links:
++        if (
++            link.storage is not link_storage
++            or link.name is not name
++            or link.expected is not expected
++            or link_storage.get(name, _NATIVE_ABSENT) is not expected
++        ):
++            return False
++    return True
+ 
+ 
+ def _copy_activation_payload(
+@@ -705,6 +820,7 @@
+         )
+         self._shells = _Shells(_Root, _Book, constructor, _OwnedVirtual, _copy_receipt)
+         self._load: _NativePaperConfigLoad | None = None
++        self._binding: _NativeBinding | None = None
+         self._selection: PaperFeeSelection | None = None
+         self._binding_started = False
+         self._attempted = False
+@@ -741,36 +857,36 @@
+                 raise PaperConfigurationUnavailable(
+                     "native configuration requires unregistered owned genesis"
+                 )
+-        _checked_load(load)
+-        _native_validate(load)
++        binding = _checked_load(load)
++        _native_validate(binding)
+         if (
+-            load.genesis is not virtual.receipt
+-            or load.clock is not repository._clock_controller._clock  # noqa: SLF001 - fixed native owner
++            binding.genesis is not virtual.receipt
++            or binding.clock is not repository._clock_controller._clock  # noqa: SLF001 - fixed native owner
+         ):
+             raise PaperConfigurationUnavailable(
+                 "native configuration originals belong to another owner"
+             )
+-        selection = copy_paper_fee_selection(load.selection)
++        selection = copy_paper_fee_selection(binding.selection)
+         if selection.book is not self._book:
+             raise PaperConfigurationUnavailable("native configuration selected another book")
+         reason = (
+             PaperConfigUnavailableReason.NOT_ACTIVATED
+-            if type(load.clock) is SystemClock
++            if type(binding.clock) is SystemClock
+             else PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
+         )
+         candidate = _install_state(
+             self._shells, base, self._book, _ConfigUnavailable(reason, load), _slots(base)
+         )
+-        _native_validate(load)
++        _native_validate(binding)
+         _checked_load(load)
+         if not self._core_check(self._core_guards):
+             raise PaperConfigurationUnavailable("owned configuration constructors changed")
+         with repository._publication:  # noqa: SLF001
+             if not core_check(guards):
+                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
+-            if repository._root is not base or not _native_current(load):  # noqa: SLF001
++            if repository._root is not base or not _binding_current(binding):  # noqa: SLF001
+                 raise PaperConfigurationUnavailable("native configuration registration is stale")
+-            self._load, self._selection = load, selection
++            self._load, self._binding, self._selection = load, binding, selection
+             repository._root = candidate  # noqa: SLF001 - one registration publication
+ 
+     def capture(self) -> PaperConfigView:
+@@ -841,12 +957,18 @@
+         load: _NativePaperConfigLoad,
+         token: object,
+     ) -> _Prepared:
+-        _native_validate(load)
++        binding = self._binding
++        if binding is None or binding.load is not load:
++            raise PaperConfigurationUnavailable("native configuration original binding changed")
++        _native_validate(binding)
+         _checked_load(load)
+-        selection = copy_paper_fee_selection(load.selection)
+-        if not _same_selection(selection, self._selection) or load.genesis is not virtual.receipt:
++        selection = copy_paper_fee_selection(binding.selection)
++        if (
++            not _same_selection(selection, self._selection)
++            or binding.genesis is not virtual.receipt
++        ):
+             raise PaperConfigurationUnavailable("native configuration original selection changed")
+-        if type(load.clock) is not SystemClock or SystemClock.read_bracket is not _READ_BRACKET:
++        if type(binding.clock) is not SystemClock or SystemClock.read_bracket is not _READ_BRACKET:
+             raise PaperConfigurationUnavailable(
+                 "native configuration has no fixed SystemClock primitive"
+             )
+@@ -854,7 +976,7 @@
+         if owned_clock.source is not VenueId.BINANCE:
+             raise PaperConfigurationUnavailable("native configuration has another clock source")
+         snapshot = _copy_clock_snapshot(owned_clock.snapshot)
+-        reading = _READ_BRACKET(load.clock)
++        reading = _READ_BRACKET(binding.clock)
+         observed = _PROJECT_BRACKET(
+             snapshot,
+             host_utc_ns=reading.host_utc_ns,
+@@ -905,7 +1027,7 @@
+             exchange_rate_observed_at_utc_ns=None,
+         )
+         prepared = _Prepared(
+-            _PreparedAssociation(base, current, virtual, owned_clock, load, plan),
++            _PreparedAssociation(base, current, virtual, owned_clock, load, binding, plan),
+             token,
+             _copy_activation_payload(original),
+             _copy_activation_payload(original),
+@@ -913,7 +1035,7 @@
+             _slots(base),
+             snapshot.policy.max_uncertainty_ms * NS_PER_MS,
+         )
+-        _native_validate(load)
++        _native_validate(binding)
+         _checked_load(load)
+         if not self._core_check(self._core_guards):
+             raise PaperConfigurationUnavailable("owned configuration constructors changed")
+@@ -1055,14 +1177,18 @@
+                 or latest_virtual is not association.virtual
+                 or latest.clock is not association.clock
+                 or state.registration is not load
++                or self._binding is not association.binding
+                 or self._attempt_token is not prepared.token
+                 or self._prepared is not prepared
+             ):
+                 status, historical = PaperConfigInitialStatus.STALE, None
+-            elif not _native_current(load) or SystemClock.read_bracket is not _READ_BRACKET:
++            elif (
++                not _binding_current(association.binding)
++                or SystemClock.read_bracket is not _READ_BRACKET
++            ):
+                 status, historical = PaperConfigInitialStatus.UNAVAILABLE, None
+             else:
+-                reading = _READ_BRACKET(cast("SystemClock", load.clock))
++                reading = _READ_BRACKET(cast("SystemClock", association.binding.clock))
+                 match = _CHECK_PLAN(association.plan, reading=reading)
+                 if (
+                     isinstance(match, ClockMismatch)

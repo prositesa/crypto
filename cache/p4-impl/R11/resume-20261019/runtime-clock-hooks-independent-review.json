@@ -1,7 +1,7 @@
 {
   "schema": "r11-runtime-clock-hooks-independent-design-review-v1",
-  "observed_utc": "2026-10-20T00:59:50.799573+00:00",
-  "status": "SOURCE_READ_CLOSED_NO_BLOCKER_TEST_AND_RUNTIME_REVIEW_PENDING",
+  "observed_utc": "2026-10-20T01:11:16.257346+00:00",
+  "status": "FINAL_SOURCE_TEST_HELPER_READ_CLOSED_NO_BLOCKER_FIRST_RUNTIME_PENDING",
   "reviewer": "/root/venues_review",
   "contract": {
     "json": "runtime-clock-hooks-api.json",
@@ -9,7 +9,7 @@
     "markdown": "runtime-clock-hooks-api.md",
     "md_sha256": "9cd4ca0b3617a5d5e981f3694a216aa26fa8dbd8e73152167e6fb88ebbba6d36"
   },
-  "scope": "Full initial proposal and MD, exact owner-first amended delta, actual source seams and all30 pinned originals; no product code/test/helper execution or code authorization.",
+  "scope": "Final11 sources, all14 baseline test diffs plus both new modules, all first-to-final static repairs and narrow timing-only v2 delta read; no product/test/helper execution by reviewer.",
   "all30_pins_independently_rehashed": true,
   "source_pins": {
     "tests/unit/binance_read/rig.py": {
@@ -226,9 +226,9 @@
     "No product imports, calls, tests, Docker, network, Git, sync, router, source/docs/shared-memory edits."
   ],
   "limits": [
-    "This review is not a claim/adoption or code authorization. Source authors still require root exact ownership and sync.",
-    "No existing-hook migration has been implemented or executed by this proposal.",
-    "No combined atomic all-source publication, full temporal69/prelude certificate, quality correctedUTC/source authentication/current ENTRY or full R11 phase acceptance."
+    "Current sources/tests are implemented candidates and statically verified, not yet runtime verified at this observation. Earlier design baseline fields are historical; no old lack-of-implementation statement is a current verdict.",
+    "No full R11/current ENTRY/all-source producer authority/complete69+P compiler/qualityUTC/durable/dispatch/aggregate lifetime acceptance.",
+    "Reviewer performed stdlib source/cache/hash/AST reads and cache artifact writes only; no product imports/calls/tests/helpers/Docker/Git/sync/router/docs/memory actions."
   ],
   "final_migration_plan_review": {
     "json": "runtime-clock-hooks-test-migration-plan.json",
@@ -420,5 +420,84 @@
       "This closes source reading only; actual final tests and lifecycle execution remain pending.",
       "No current ENTRY, complete governing source owner/temporal compiler or full R11 acceptance."
     ]
+  },
+  "source_pins_are_historical_contract_baseline": true,
+  "test_review": {
+    "status": "CLOSED_NO_BLOCKER_PRERUNTIME",
+    "freeze": {
+      "path": "runtime-clock-hooks-test-freeze-v2.json",
+      "sha256": "e45ddc345552ffffa22e8f1cdfd5befb9df1305dc83bdc5ebea92ee88c0b62f9"
+    },
+    "files": {
+      "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+      "tests/unit/binance_read/test_warm_clock_probes.py": "5d176fc04830fe6f55b774a37741dca738277e7742b8180cf7a073e2163998ca",
+      "tests/unit/binance_read/test_loopback_faults.py": "43301704af2972f760efa1cece0d726493d72711ec81011b85d0b6410b594b5d",
+      "tests/contract/transport/test_session_clock.py": "c64d7948f35965d88c2a76c5a7a0593a634ad179a1f331b737bc5175a4c1ff13",
+      "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+      "tests/unit/binance_market/test_shared_budgets.py": "4038cf2f9f3a997af815a09d7e81d88539e817858f1e225e04736b26c3905fc7",
+      "tests/unit/binance_market/test_exchange_now.py": "21e3d5e6a1864b92f8ac87ccfca1d2f27877a8ab3b3e31a973f4d612b846132f",
+      "tests/unit/marketdata/hubrig.py": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+      "tests/unit/marketdata/test_clock_sync.py": "7386ab20b7a081f58fa35edfe2837e1abc2637d6ffd1471d641c9dd4b1f629c5",
+      "tests/unit/marketdata/test_hub_candles.py": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+      "tests/unit/marketdata/test_hub_api.py": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "tests/integration/marketdata/replay.py": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+      "tests/unit/ctl/test_real_wiring.py": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+      "tests/unit/ctl/test_market_real_wiring.py": "d1d0bbee2a10b6331d0a2102cf1e46d9ce27e1472d4a6051d6b76a49bffc85ff",
+      "tests/unit/marketdata/owned_clock_support.py": "5021c61d730bb883c0967f435a875fe3fd604f62eadc1cf767a25fc83c5dabd2",
+      "tests/unit/ctl/test_clock_hooks.py": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36"
+    },
+    "unchanged_service_test": {
+      "path": "tests/unit/ctl/test_clock_service.py",
+      "sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+      "bytes": 40372
+    },
+    "read_scope": [
+      "Both new modules fully read and all14 baseline-to-first migrations read.",
+      "All first-to-static-final16 deltas read, including actual _InvalidationCell callback returning None.",
+      "Full timing-only v2 diff9097cb94 read against retained6fe bytes; actual Driver.advance/seconds and hubrig.drive original implementations read.",
+      "Current all27 source/test reviewed file hashes independently rechecked; actual ordinary strict no-incremental all16 static outputs read."
+    ],
+    "meaningful_controls": [
+      "Genuine ENTRY commits cause wholeRoot CAS loss while retaining usable installed history and prior successful-round time; single and mixed rounds use actual service/provider.",
+      "Zero-RTT steps settle with drive0; long step uses actual7s. Exact no-call deadline-minus1ns and actual call starts at completion+5s pin scheduler boundary.",
+      "Mixed stale round keeps installed credit but not success timestamp, forces full3-call retry at exactdeadline.",
+      "Capped stale uses unique valid CLOSE commits with exact actual5/10/20/40/60/60 call intervals and recovery install; no fabricated round/sample/control.",
+      "Valid-store owner control survives restart/proof/lag mirror exceptions; invalid reason preserves owner root/store epoch.",
+      "One actual meter/window; old budget/candle/history/parser/signing negatives retain valid collaborators and intended original oracle.",
+      "Both ORIGINAL policies/read settings validated before resources; configured policy wins valid mismatch.",
+      "Literal1ns remains readonly untrusted arithmetic, real owned measurements cover reachable boundaries."
+    ],
+    "statics": {
+      "receipt": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hook-tests-timing-final-20261020T010810613283Z.json",
+      "sha256": "6eb83651bbdcb173f30dc8697dab9fee15823fe04be7e5cd2bcdfd80e5badec2",
+      "all16_ruff_format_ordinary_strict_mypy_pass": true,
+      "first53_ruff_13format_2mypy_and_intermediate_raw_failures_retained": true
+    },
+    "source_read_timing_finding": {
+      "origin": "ROOT_SOURCE_READ_BEFORE_FIRST_RUNTIME",
+      "finding": "Original virtual drive always advances requested duration even if task completes earlier; old6fe boundary assertions overran the real completion/deadline.",
+      "status": "CLOSED_BY_ONLY_TEST_CLOCK_SYNC_TIMING_V2",
+      "old_freeze": {
+        "path": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hooks-test-freeze.json",
+        "sha256": "6fe44929a5300f64e4319aaa6cc762d3915fdfecc5339079e0794683b6f671a4",
+        "bytes": 26307,
+        "preserved_all16": "runtime-clock-hooks-test-history/pre-timing-correction-6fe44929"
+      },
+      "diff_sha256": "9097cb944b222e875d00fa84df48429ae9e4ceba20ddc1989a17c23984b378ba",
+      "not_executed_red": true
+    },
+    "execution": "NONE by reviewer; first actual focused runtime still pending."
+  },
+  "runner_review": {
+    "json": "runtime-clock-hooks-runner-review.json",
+    "sha256": "b50d600dcd2413a4417b5ca84583c6c7348de308d9dfa291997af3ab42a733a4",
+    "markdown": "runtime-clock-hooks-runner-review.md",
+    "md_sha256": "09d5ee0aaa9c266cb8e183589f91c1295bcc1afb0438a4782c62c873d967a427",
+    "status": "Wrappers and repaired freezer/reader finite source review CLOSED; actual evidence pending."
+  },
+  "preserved_source_only_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-review-history/source-only-00e2ee7f",
+    "json_sha256": "00e2ee7f3bb172b9e7f46ceea8e557b204243bf1012a0a37005ef3716a5ff5d5",
+    "md_sha256": "babb6587b44f36b72dc224a3834e7287af0fbcc7650c453565652a3959bce392"
   }
 }

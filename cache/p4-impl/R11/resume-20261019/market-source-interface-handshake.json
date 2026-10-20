@@ -1,0 +1,106 @@
+{
+  "status": "ROOT_CONFIRMED_INTERFACE_HANDSHAKE_BEFORE_PRODUCT_GO",
+  "api_json_sha256": "4d7ea915300aac6e06b80ed268971ea4b04ecb9a2cbc4c8e76bc6a7fb9446337",
+  "api_md_sha256": "765a1c0f32b232262d004ed29b3070b3124ca38a8fd125bce0a2f297a58f0a7d",
+  "ownership": {
+    "root": [
+      "src/trader_domain/market_source.py",
+      "src/trader/risk/market_source.py",
+      "src/trader/risk/memory_store.py"
+    ],
+    "router_tests": "Other12 exact source paths in final API; no overlaps with root3 or recorder16tests. Await claim+sync+explicit GO."
+  },
+  "operations": {
+    "constructor": "_SourceOperations(owner:object)",
+    "bind": "_bind(sink)->None; fixed native bridge sink once; native registry requires exact actual operations type/unique/owner association and _sink is native owner.",
+    "begin": "_begin(family:_SourceFamily,key:tuple[str,...],callsite:str,control:MarketControlKind|None=None)->_ProducerInvocation; marks actual invocation before fixed sink capture/closure and before callbacks.",
+    "complete": "_complete(invocation)->MarketSourcePublishStatus; ONLY actual producer terminal branch. Calls fixed sink to capture real original outputs, stage and matching-selector claim. No raw point data/public completed flags.",
+    "abort": "_abort(invocation)->None; mark sticky/aborted first, call sink._source_abort for conservative latest closure on partial/error/STALE; no restoration/rebase.",
+    "end": "_end(invocation)->None in finally; remove active and unconsumed pending bookkeeping only, no repair.",
+    "bridge_helpers": [
+      "_current(invocation)",
+      "_stage(invocation,updates)->_ProducerCompletion|None",
+      "_claim(family,key)->_ProducerCompletion|None",
+      "_valid(completion)->bool",
+      "_discard(completion)"
+    ],
+    "validity": "Permit this actual single still-active invocation at terminal publish; forbid ended/aborted/current-revision mismatch, same-key nesting/overlap, different pending cell, unclaimed/consumed invalid completion. Final controller checks are private scalar/identity checks, no user callbacks."
+  },
+  "invocation": {
+    "required_fields": [
+      "operations",
+      "owner",
+      "family",
+      "key",
+      "callsite",
+      "revision",
+      "expected_root:object|None",
+      "ended:bool",
+      "aborted:bool"
+    ],
+    "root": "Native expected_root is exact actual invocation Root captured BEFORE getter/output-copy callbacks; governed/quality uses exact closed Root returned by begin. None is unbound-construction only and cannot positively publish."
+  },
+  "completion": {
+    "required_fields": [
+      "invocation",
+      "updates",
+      "claimed:bool"
+    ],
+    "rule": "Created by actual registered operation stage; no user-supplied source authority. Claimed before callback-capable publication copy, single attempt, discard on STALE/error."
+  },
+  "sink": {
+    "_source_begin": "(invocation,control)->object expectedRoot; native owner validates actual fixed component/callsite/key then controller._close or _capture. No newerRoot recapture later.",
+    "_source_complete": "(invocation)->MarketSourcePublishStatus; native bridge actual fixed output capture, strict copy, operations._stage, matching public selector._claim, typed delta, controller._publish. All copies outside lock.",
+    "_source_abort": "(invocation)->None; conservative latest-root close, preserve latest finance/clock. Does not replace expected_root or create eligible completion."
+  },
+  "controller": {
+    "name": "OwnedMarketController on SAME existing MemoryRiskRepository root",
+    "_bind": "(owner,expectedRoot,frame,operations:tuple[_SourceOperations,...])->None; initial strict fullgraph copy once off-lock; required actual unique registry. Actual bridge validates native producers before call.",
+    "_capture": "()->object actual opaque Root under SAME publication lock",
+    "_close": "(owner,family,key,kind)->object actual latest closedRoot; bounded fence+shell, clear native quality association, retain historical legacy. No callback underlock.",
+    "_publish": "(owner,expectedRoot,delta:_MarketDelta)->MarketSourcePublishStatus; prepare typed row replacements outside lock, underlock require actual owner/Root identity/registered completion._valid, one swap. No source getter, codec or user call underlock.",
+    "private_delta": "_MarketDelta(completion:_ProducerCompletion,updates:tuple[_MarketUpdate,...]); no public rawFrame install API."
+  },
+  "patch_types": {
+    "_ListingUpdate": "value:OwnedListing",
+    "_ScheduleUpdate": "value:OwnedSchedule|None",
+    "_InstrumentUpdate": "key:InstrumentKey,value:OwnedInstrument|None",
+    "_ConnectionUpdate": "name:str,value:OwnedConnection|None",
+    "_BookUpdate": "key:InstrumentKey,value:OwnedBook|None",
+    "_SeriesUpdate": "key:InstrumentKey,timeframe:Timeframe,value:OwnedSeries|None",
+    "_WatchUpdate": "value:tuple[str,...]",
+    "_SeriesBindingUpdate": "value:MarketSeriesSource",
+    "_QualityUpdate": "publication:QualityPassPublication|None,verdicts:tuple[tuple[str,SymbolVerdict],...],global_verdict:GlobalVerdict|None",
+    "_InvalidationUpdate": "value:OwnedInvalidation,store_epoch:int",
+    "semantics": "All fields required. Omitted update preserves field; explicit None removes/records absence. Bridge allows only registered callsite scope/actual completed outputs; delta cannot clear unrelated fences or invent repair Boolean. Root private lineage governs availability; public Frame can retain historical inspection values."
+  },
+  "keys": {
+    "family": "_SourceFamily StrEnum10",
+    "form": "tuple[str,...]",
+    "examples": [
+      [
+        "LISTING_READ",
+        "USD_M"
+      ],
+      [
+        "TRACKER_WATCH_ADMISSION"
+      ],
+      [
+        "USD_M:BTCUSDT"
+      ],
+      [
+        "USD_M:BTCUSDT",
+        "M1"
+      ]
+    ]
+  },
+  "constructor_footprint": "Only Store/HubParts gain required source_writer. Other actual producers create private Operations(self) unbound; native bridge binds exact real instances before exposure, no added required collaborator to every legacy ctor. Unbound operations return STALE/no source authority and allow native constructor candle-handler setup. Early Store ops already bound to same sink are checked, not rebound.",
+  "quality_special": "Store stages private actual _quality_candidate; its Operations actual terminal _complete happens BEFORE legacy pointer swap. Source STALE never changes local ASSOCIATED if original local predecessor remains. Legacy identity/capture semantics remain.",
+  "negative_proof": "STALE prevents positive candidate; an actual conservative latest-root closure may still replace source shell. Compare winner finance/audit/H1/cash/clock refs exactly rather than falsely requiring zero permitted Root swaps.",
+  "actions": {
+    "product_edits": 0,
+    "product_imports": 0,
+    "runtime_tests": 0,
+    "git_sync_router": 0
+  }
+}

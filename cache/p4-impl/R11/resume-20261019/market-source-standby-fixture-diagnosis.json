@@ -1,0 +1,111 @@
+{
+  "status": "READ_ONLY_FIRST_WINDOWS_FIXTURE_ORDER_DIAGNOSIS",
+  "stdout_path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217\\stdout.txt",
+  "stdout_sha256": "3d765d32e9ec6a42a609b3bb6d40a188cd729ae74f4df68d158837b7e3556604",
+  "source_pins": {
+    "src/trader/marketdata/supervisor.py": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf",
+    "src/trader/marketdata/snapshots.py": "1155c721a6701d9c76a783845880d779c396f377b43438db3c535878dc3f91fc",
+    "src/trader/marketdata/book_sync.py": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+    "tests/unit/marketdata/test_owned_source_values.py": "7da32865bdf16802f2b15136a1df35f2e46a8cbc82de28ac49f1db4782c2a834",
+    "tests/unit/marketdata/hubkit.py": "debd3ee8fe0a1551d47075fac86d2240e7d2811ca8f0da30befa00486f778b28"
+  },
+  "references": [
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "name": "prepare",
+      "line": 199,
+      "end": 201
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "name": "prepare",
+      "line": 215,
+      "end": 218
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "name": "_replacement_delivers",
+      "line": 929,
+      "end": 943
+    },
+    {
+      "path": "src/trader/marketdata/supervisor.py",
+      "name": "_hand_over",
+      "line": 945,
+      "end": 986
+    },
+    {
+      "path": "src/trader/marketdata/snapshots.py",
+      "name": "prepare",
+      "line": 336,
+      "end": 346
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "name": "begin_generation",
+      "line": 734,
+      "end": 747
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "name": "on_depth",
+      "line": 999,
+      "end": 1030
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "name": "_tick",
+      "line": 1167,
+      "end": 1186
+    },
+    {
+      "path": "src/trader/marketdata/book_sync.py",
+      "name": "_issue",
+      "line": 1188,
+      "end": 1207
+    },
+    {
+      "path": "tests/unit/marketdata/test_owned_source_values.py",
+      "name": "test_actual_standby_book_cannot_repair_failed_current_book",
+      "line": 500,
+      "end": 622
+    },
+    {
+      "path": "tests/unit/marketdata/hubkit.py",
+      "name": "settle",
+      "line": 135,
+      "end": 138
+    },
+    {
+      "path": "tests/unit/marketdata/hubkit.py",
+      "name": "advance",
+      "line": 140,
+      "end": 156
+    },
+    {
+      "path": "tests/unit/marketdata/hubkit.py",
+      "name": "prepare",
+      "line": 234,
+      "end": 237
+    }
+  ],
+  "actual_failure": "test_owned_source_values.py577 next(snapshot_request for standby) raises StopIteration; no request was ready.",
+  "cause": [
+    "Depth ingress may create the standby generation with _admit but live=False.",
+    "Actual replacement_delivers waits listed AND canary before hand_over starts actual BookGenerationHook.prepare.",
+    "Actual prepare calls begin_generation, which marks it live and sets original quiet deadline.",
+    "_tick skips nonlive generation regardless buffered depth. Fixture pushes genuine canary only after the failed poll."
+  ],
+  "bounded_repair_proposal_not_executed": [
+    "Move the existing matching actual standby canary before the failing poll.",
+    "Settle actual native prepare without time restamping/manual generation/watch fields.",
+    "Deliver actual depth once native preparation is live; buffered_events then satisfies the original poll condition, without waiting the five-second quiet fallback.",
+    "Poll/apply actual snapshot and keep synchronous standby/no-repair assertions before allowing prepare next deadline/handover.",
+    "Advance only the actual prepare polling deadline (snapshots.POLL_NS=250ms) or existing deterministic waiter deadline; no arbitrary host sleep."
+  ],
+  "limits": [
+    "This diagnoses fixture ordering, not a source defect or successful repair.",
+    "No product/test edits, runtime/imports, reruns or source freeze performed.",
+    "Original818PASS/4FAIL report remains unchanged; Linux leg was still parent-owned at diagnosis."
+  ]
+}

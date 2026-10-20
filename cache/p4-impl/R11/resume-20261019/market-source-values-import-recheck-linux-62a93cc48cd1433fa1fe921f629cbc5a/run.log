@@ -19,4 +19,455 @@
 ........................................................................ [ 47%]
 ........................................................................ [ 49%]
 ........................................................................ [ 52%]
-.....................................................................
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+.................................................................FF..... [ 96%]
+.....................................F.............F.................... [ 99%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+_ test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[False] _
+
+failure = False
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e56bf688ad0>
+
+    @pytest.mark.parametrize("failure", [False, True])
+    def test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest(
+        *, failure: bool, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        clock = ControlledClock()
+        source = ControlledSource(clock)
+        repo, case = _financial(clock, source)
+        assert isinstance(repo.commit(_unit(repo, case)), Committed)
+        latest, financial = repo._capture_root(), _projection(repo)
+        actual = repo._publication
+        native_root = memory_store._Root
+        native_policy_copy = clock_values._copy_clock_policy
+        error = MemoryError("bounded native shell allocation failed")
+        shells: list[Any] = []
+        policy_copies = 0
+    
+        def copy_policy(value: ClockOffsetPolicy) -> ClockOffsetPolicy:
+            nonlocal policy_copies
+            _off_lock(actual)
+            policy_copies += 1
+            return native_policy_copy(value)
+    
+        def shell(*args: Any, **kwargs: Any) -> Any:
+            assert actual.locked(), "invalidation must use latest references inside same lock"
+            assert len(args) == 6
+            assert not kwargs
+            for index, field in enumerate(("head", "books", "receipts", "contexts", "records")):
+                assert args[index] is getattr(latest, field)
+            if failure:
+                raise error
+            value = native_root(*args, **kwargs)
+            shells.append(value)
+            return value
+    
+        monkeypatch.setattr(clock_values, "_copy_clock_policy", copy_policy)
+        monkeypatch.setattr(memory_store, "_Root", shell)
+        clock.forbid = source.forbid = True
+        if failure:
+            with pytest.raises(MemoryError) as caught:
+                repo.clock_source().invalidate()
+            assert caught.value is error
+            assert repo._capture_root() is latest
+            assert not shells
+        else:
+>           view = repo.clock_source().invalidate()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_owned_clock_source.py:954: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/memory_store.py:1179: in invalidate
+    repository._root = _Root(  # noqa: SLF001 - same-root controller
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(re...e_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)), ...)
+kwargs = {}
+
+    def shell(*args: Any, **kwargs: Any) -> Any:
+        assert actual.locked(), "invalidation must use latest references inside same lock"
+>       assert len(args) == 6
+E       AssertionError: assert 7 == 6
+E        +  where 7 = len(('a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(re...e_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)), ...))
+
+tests/unit/risk/test_owned_clock_source.py:934: AssertionError
+_ test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[True] _
+
+failure = True
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e56bf682040>
+
+    @pytest.mark.parametrize("failure", [False, True])
+    def test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest(
+        *, failure: bool, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        clock = ControlledClock()
+        source = ControlledSource(clock)
+        repo, case = _financial(clock, source)
+        assert isinstance(repo.commit(_unit(repo, case)), Committed)
+        latest, financial = repo._capture_root(), _projection(repo)
+        actual = repo._publication
+        native_root = memory_store._Root
+        native_policy_copy = clock_values._copy_clock_policy
+        error = MemoryError("bounded native shell allocation failed")
+        shells: list[Any] = []
+        policy_copies = 0
+    
+        def copy_policy(value: ClockOffsetPolicy) -> ClockOffsetPolicy:
+            nonlocal policy_copies
+            _off_lock(actual)
+            policy_copies += 1
+            return native_policy_copy(value)
+    
+        def shell(*args: Any, **kwargs: Any) -> Any:
+            assert actual.locked(), "invalidation must use latest references inside same lock"
+            assert len(args) == 6
+            assert not kwargs
+            for index, field in enumerate(("head", "books", "receipts", "contexts", "records")):
+                assert args[index] is getattr(latest, field)
+            if failure:
+                raise error
+            value = native_root(*args, **kwargs)
+            shells.append(value)
+            return value
+    
+        monkeypatch.setattr(clock_values, "_copy_clock_policy", copy_policy)
+        monkeypatch.setattr(memory_store, "_Root", shell)
+        clock.forbid = source.forbid = True
+        if failure:
+            with pytest.raises(MemoryError) as caught:
+>               repo.clock_source().invalidate()
+
+tests/unit/risk/test_owned_clock_source.py:949: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/memory_store.py:1179: in invalidate
+    repository._root = _Root(  # noqa: SLF001 - same-root controller
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(re...e_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)), ...)
+kwargs = {}
+
+    def shell(*args: Any, **kwargs: Any) -> Any:
+        assert actual.locked(), "invalidation must use latest references inside same lock"
+>       assert len(args) == 6
+E       AssertionError: assert 7 == 6
+E        +  where 7 = len(('a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(re...e_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)), ...))
+
+tests/unit/risk/test_owned_clock_source.py:934: AssertionError
+_ test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e56d91d4ec0>
+
+    def test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        world = native_world()
+        repo = world.bundle.repository
+        prepared = _unit(repo, world.case)
+        first = repo.commit(prepared)
+        assert isinstance(first, Committed)
+        before = world.finance()
+    
+        def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+            raise AssertionError("a duplicate/reduction must not pull a new market source")
+    
+        monkeypatch.setattr(type(world.source.reader), "capture", forbidden)
+>       assert repo.commit(prepared) == first
+E       AssertionError: assert Committed(rec...uplicate=True) == Committed(rec...plicate=False)
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing attributes:
+E         ['duplicate']
+E         
+E         Drill down into differing attribute duplicate:
+E           duplicate: True != False
+
+tests/unit/risk/test_market_source.py:379: AssertionError
+__________ test_actual_standby_book_cannot_repair_failed_current_book __________
+
+    async def scenario() -> None:  # noqa: PLR0915 - actual active/standby sequence
+        async with native_connections(world) as driver:
+            runner = world.hub._supervisor._runners[FSTREAM_PUBLIC]
+            active = runner._current
+            assert active is not None
+            assert active.session is not None
+            snapshot = await world.bundle.metered_rest.fetch_depth(USD, BTC, 100)
+            stream = next(name for name in active.desired if name.startswith("btcusdt@depth"))
+            data = {
+                "e": "depthUpdate",
+                "E": world.clock.now_utc_ns() // 1_000_000,
+                "T": world.clock.now_utc_ns() // 1_000_000,
+                "s": BTC,
+                "U": snapshot.last_update_id,
+                "u": snapshot.last_update_id + 1,
+                "pu": snapshot.last_update_id - 1,
+                "b": [],
+                "a": [],
+            }
+            peer = next(
+                session.inner._peer for session in world.streams.logged if session is active.session
+            )
+            peer.push_text(json.dumps({"stream": stream, "data": data}))
+            await driver.settle()
+            sync = world.hub._sync
+            request = next(
+                item
+                for item in sync.poll(world.clock.monotonic_ns())
+                if item.symbol == BTC and item.generation == active.generation
+            )
+            sync.snapshot_arrived(
+                request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0)
+            )
+            original = world.hub._store.book_view(BTC, None)
+            assert original is not None
+            assert original.state in {BookState.SEEDED, BookState.SYNCED}
+            market = world.bundle.repository._capture_root().market
+            assert market is not None
+            assert not _market_blocked(market, _SourceFamily.BOOK, (BTC,))
+            finance = world.finance()
+            sink = world.hub._store._source_operations._sink
+            assert sink is not None
+            begin = sink._source_begin
+    
+            def failed_mirror(invocation: Any, control: MarketControlKind | None) -> object:
+                expected = begin(invocation, control)
+                if invocation.callsite == "MarketStateStore.detach_book":
+                    raise RuntimeError("actual-detach-before-local-mirror")
+                return expected
+    
+            with monkeypatch.context() as local:
+                local.setattr(sink, "_source_begin", failed_mirror)
+                with pytest.raises(RuntimeError, match="actual-detach-before-local-mirror"):
+                    world.hub._store.detach_book(BTC)
+            # Old favorable local values remain. This is the actual laundering
+            # hazard, rather than merely trying a standby against an empty book.
+            assert world.hub._store.book_view(BTC, None) == original
+            rotation = runner._begin_rotation(active)
+            await driver.seconds(2)
+            standby = rotation.replacement
+            assert standby is runner._standby
+            assert standby.listed.is_set()
+            assert runner._current is active
+            peer = next(
+                session.inner._peer
+                for session in world.streams.logged
+                if session is standby.session
+            )
+            peer.push_text(json.dumps({"stream": stream, "data": data}))
+            await driver.settle()
+>           request = next(
+                item
+                for item in sync.poll(world.clock.monotonic_ns())
+                if item.symbol == BTC and item.generation == standby.generation
+            )
+E           StopIteration
+
+tests/unit/marketdata/test_owned_source_values.py:577: StopIteration
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e56d91181a0>
+
+    def test_actual_standby_book_cannot_repair_failed_current_book(  # noqa: PLR0915
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        world = native_world()
+        world.load()
+        world.http.on("/fapi/v1/depth", response(raw_body("depth_btcusdt_l100.json")))
+    
+        async def scenario() -> None:  # noqa: PLR0915 - actual active/standby sequence
+            async with native_connections(world) as driver:
+                runner = world.hub._supervisor._runners[FSTREAM_PUBLIC]
+                active = runner._current
+                assert active is not None
+                assert active.session is not None
+                snapshot = await world.bundle.metered_rest.fetch_depth(USD, BTC, 100)
+                stream = next(name for name in active.desired if name.startswith("btcusdt@depth"))
+                data = {
+                    "e": "depthUpdate",
+                    "E": world.clock.now_utc_ns() // 1_000_000,
+                    "T": world.clock.now_utc_ns() // 1_000_000,
+                    "s": BTC,
+                    "U": snapshot.last_update_id,
+                    "u": snapshot.last_update_id + 1,
+                    "pu": snapshot.last_update_id - 1,
+                    "b": [],
+                    "a": [],
+                }
+                peer = next(
+                    session.inner._peer for session in world.streams.logged if session is active.session
+                )
+                peer.push_text(json.dumps({"stream": stream, "data": data}))
+                await driver.settle()
+                sync = world.hub._sync
+                request = next(
+                    item
+                    for item in sync.poll(world.clock.monotonic_ns())
+                    if item.symbol == BTC and item.generation == active.generation
+                )
+                sync.snapshot_arrived(
+                    request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0)
+                )
+                original = world.hub._store.book_view(BTC, None)
+                assert original is not None
+                assert original.state in {BookState.SEEDED, BookState.SYNCED}
+                market = world.bundle.repository._capture_root().market
+                assert market is not None
+                assert not _market_blocked(market, _SourceFamily.BOOK, (BTC,))
+                finance = world.finance()
+                sink = world.hub._store._source_operations._sink
+                assert sink is not None
+                begin = sink._source_begin
+    
+                def failed_mirror(invocation: Any, control: MarketControlKind | None) -> object:
+                    expected = begin(invocation, control)
+                    if invocation.callsite == "MarketStateStore.detach_book":
+                        raise RuntimeError("actual-detach-before-local-mirror")
+                    return expected
+    
+                with monkeypatch.context() as local:
+                    local.setattr(sink, "_source_begin", failed_mirror)
+                    with pytest.raises(RuntimeError, match="actual-detach-before-local-mirror"):
+                        world.hub._store.detach_book(BTC)
+                # Old favorable local values remain. This is the actual laundering
+                # hazard, rather than merely trying a standby against an empty book.
+                assert world.hub._store.book_view(BTC, None) == original
+                rotation = runner._begin_rotation(active)
+                await driver.seconds(2)
+                standby = rotation.replacement
+                assert standby is runner._standby
+                assert standby.listed.is_set()
+                assert runner._current is active
+                peer = next(
+                    session.inner._peer
+                    for session in world.streams.logged
+                    if session is standby.session
+                )
+                peer.push_text(json.dumps({"stream": stream, "data": data}))
+                await driver.settle()
+                request = next(
+                    item
+                    for item in sync.poll(world.clock.monotonic_ns())
+                    if item.symbol == BTC and item.generation == standby.generation
+                )
+                sync.snapshot_arrived(
+                    request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0)
+                )
+                assert world.hub._store.book_view(BTC, None) == original
+                market = world.bundle.repository._capture_root().market
+                assert market is not None
+                assert _market_blocked(market, _SourceFamily.BOOK, (BTC,))
+                assert world.source.writer.publish_book(BTC) is MarketSourcePublishStatus.STALE
+                assert world.finance() == finance
+                record = world.hub._store.record(BTC)
+                assert record is not None
+                assert "bookTicker" in standby.source.canary
+                # A matching native canary releases the actual rotation task. The
+                # real generations.commit switches books and is itself a known
+                # broad BOOK control; its child Root write must stale the original
+                # pre-commit CONNECTION handover candidate rather than rebase it.
+                peer.push_text(
+                    json.dumps(
+                        {
+                            "stream": standby.source.canary,
+                            "data": top_data(
+                                record,
+                                snapshot.last_update_id + 1,
+                                world.clock.now_utc_ns() // 1_000_000,
+                                b=str(snapshot.bids[0][0]),
+                                B=str(snapshot.bids[0][1]),
+                                a=str(snapshot.asks[0][0]),
+                                A=str(snapshot.asks[0][1]),
+                            ),
+                        }
+                    )
+                )
+                await driver.seconds(1)
+                assert runner._current is standby
+                market = world.bundle.repository._capture_root().market
+                assert market is not None
+                assert _market_blocked(market, _SourceFamily.BOOK, (BTC,))
+                assert _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
+                assert world.finance() == finance
+    
+>       run_async(scenario())
+
+tests/unit/marketdata/test_owned_source_values.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_UnixSelectorEventLoop running=False closed=True debug=False>
+future = <Task finished name='Task-4456' coro=<test_actual_standby_book_cannot_repair_failed_current_book.<locals>.scenario() d... /repo/tests/unit/marketdata/test_owned_source_values.py:507> exception=RuntimeError('coroutine raised StopIteration')>
+
+    def run_until_complete(self, future):
+        """Run until the Future is done.
+    
+        If the argument is a coroutine, it is wrapped in a Task.
+    
+        WARNING: It would be disastrous to call run_until_complete()
+        with the same coroutine twice -- it would wrap it in two
+        different Tasks and that can't be good.
+    
+        Return the Future's result, or raise its exception.
+        """
+        self._check_closed()
+        self._check_running()
+    
+        new_task = not futures.isfuture(future)
+        future = tasks.ensure_future(future, loop=self)
+        if new_task:
+            # An exception is raised if the future didn't complete, so there
+            # is no need to log the "destroy pending task" message
+            future._log_destroy_pending = False
+    
+        future.add_done_callback(_run_until_complete_cb)
+        try:
+            self.run_forever()
+        except:
+            if new_task and future.done() and not future.cancelled():
+                # The coroutine raised a BaseException. Consume the exception
+                # to not log a warning, the caller doesn't have access to the
+                # local task.
+                future.exception()
+            raise
+        finally:
+            future.remove_done_callback(_run_until_complete_cb)
+        if not future.done():
+            raise RuntimeError('Event loop stopped before Future completed.')
+    
+>       return future.result()
+               ^^^^^^^^^^^^^^^
+E       RuntimeError: coroutine raised StopIteration
+
+/usr/local/lib/python3.14/asyncio/base_events.py:720: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[False]
+FAILED tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[True]
+FAILED tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull
+FAILED tests/unit/marketdata/test_owned_source_values.py::test_actual_standby_book_cannot_repair_failed_current_book
+4 failed, 2891 passed in 890.30s (0:14:50)

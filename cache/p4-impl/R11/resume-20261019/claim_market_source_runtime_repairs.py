@@ -44,6 +44,14 @@ assert len(scope["source_paths"]) == 15 and len(scope["test_paths"]) == 16
 assert ADDED not in scope["test_paths"]
 scope["test_paths"].append(ADDED)
 assert len(scope["test_paths"]) == 17
+scope["runtime_repair_ownership"] = {
+    "root": [ADDED],
+    "recorder_review": [
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py",
+    ],
+    "remaining_source_and_test_paths": "unchanged; prior claim ownership retained",
+}
 handoff = ROOT / "docs/HANDOFF.md"
 updater = ROOT / ".cache/kr-design/harden-scripts/router-resume-20261019/update_memory.py"
 before, before_updater = handoff.read_bytes(), updater.read_bytes()

@@ -86,6 +86,7 @@ from trader_domain.market_ports import (
     Waiter,
 )
 from trader_domain.market_quality import QualityPolicy, RestProof
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 from trader_domain.order_book import BookView
 
 TICK_NS: Final = NS_PER_S
@@ -386,6 +387,7 @@ class Reconciler:
         settings: ReconcileSettings,
     ) -> None:
         """Create a reconciler; nothing is read before ``run`` or ``reconcile_once``."""
+        self._source_operations = _SourceOperations(self)
         self._rest = rest
         self._clock = clock
         self._waiter = waiter
@@ -473,19 +475,43 @@ class Reconciler:
 
     def forget(self, symbols: Iterable[str]) -> None:
         """Drop everything kept for symbols that left the universe."""
-        gone = tuple(symbols)
-        self._ledger.forget(gone)
-        for symbol in gone:
-            self._recoveries.pop(symbol, None)
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.PROOF,
+            ("*",),
+            "Reconciler.forget",
+            control=MarketControlKind.PROOF_UNAVAILABLE,
+        )
+        try:
+            gone = tuple(symbols)
+            self._ledger.forget(gone)
+            for symbol in gone:
+                self._recoveries.pop(symbol, None)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def reset(self) -> None:
         """Distrust every row (a resume, a clock step, an invalidation): read again at once."""
-        self._ledger.clear()
-        self._pending.clear()
-        self._last_success.clear()
-        self._next_at.clear()
-        self._asked_at.clear()
-        self._failed_last.clear()
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.PROOF,
+            ("*",),
+            "Reconciler.reset",
+            control=MarketControlKind.PROOF_UNAVAILABLE,
+        )
+        try:
+            self._ledger.clear()
+            self._pending.clear()
+            self._last_success.clear()
+            self._next_at.clear()
+            self._asked_at.clear()
+            self._failed_last.clear()
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def ask_proof(self, venue: ContractVenue, now_mono_ns: int) -> bool:
         """An early proof of ``venue`` is wanted (a real-time top is silent with no proof).
@@ -513,10 +539,22 @@ class Reconciler:
         if due - now_mono_ns > EARLY_PROOF_SPACING_NS:
             self._counters.early_proofs_refused += 1
             return False
-        self._asked_at[venue] = now_mono_ns
-        self._next_at[venue] = min(self._next_at.get(venue, due), due)
-        self._counters.early_proofs_asked += 1
-        return True
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.PROOF,
+            (venue.value, "*"),
+            "Reconciler.ask_proof",
+            control=MarketControlKind.PROOF_UNAVAILABLE,
+        )
+        try:
+            self._asked_at[venue] = now_mono_ns
+            self._next_at[venue] = min(self._next_at.get(venue, due), due)
+            self._counters.early_proofs_asked += 1
+            return True  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     # -- reading REST -------------------------------------------------------------------------
 
@@ -617,21 +655,38 @@ class Reconciler:
                 self._take_row(top, now)
 
     def _take_row(self, top: BookTop, now: int) -> None:
-        symbol = top.symbol
-        self._ledger.add(symbol, RestRow(top=top, verified_at_mono_ns=now))
-        snapshot = self._store.snapshot(symbol)
-        if snapshot is None:
+        source_record = self._store.record(top.symbol)
+        if source_record is None:
+            self._ledger.add(top.symbol, RestRow(top=top, verified_at_mono_ns=now))
             return
-        if snapshot.top is None:
-            self._reseed(top, now)
-            self._counters.seeded += 1
-            return
-        standing = standing_of(snapshot, self._store.book_view(symbol, 1), top)
-        if standing.current:
-            self._counters.current += 1
-            self._confirm(symbol, snapshot, top, now)
-        else:
-            self._schedule(symbol, snapshot, now)
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.PROOF,
+            (source_record.venue.value, top.symbol),
+            "Reconciler._take_row",
+        )
+        try:
+            symbol = top.symbol
+            self._ledger.add(symbol, RestRow(top=top, verified_at_mono_ns=now))
+            snapshot = self._store.snapshot(symbol)
+            if snapshot is None:
+                return
+            if snapshot.top is None:
+                self._reseed(top, now)
+                self._counters.seeded += 1
+                return
+            standing = standing_of(snapshot, self._store.book_view(symbol, 1), top)
+            if standing.current:
+                self._counters.current += 1
+                self._confirm(symbol, snapshot, top, now)
+                self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            else:
+                self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+                self._schedule(symbol, snapshot, now)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _confirm(self, symbol: str, snapshot: SymbolSnapshot, row: BookTop, now: int) -> None:
         """The row agrees with the local state: a book that is not behind it is verified."""

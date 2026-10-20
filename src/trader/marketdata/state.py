@@ -99,6 +99,14 @@ from trader_domain.market_quality import (
     excluded_verdict,
     is_overage_message,
 )
+from trader_domain.market_source import (
+    MarketControlKind,
+    MarketQualityPass,
+    MarketSourceWriter,
+    _ProducerInvocation,
+    _SourceFamily,
+    _SourceOperations,
+)
 from trader_domain.order_book import BookState, BookView, LocalOrderBook
 from trader_domain.quality_publication import (
     QualityPassPublication,
@@ -255,26 +263,41 @@ class _QualityPassWriter:
 
     store: "MarketStateStore"
     predecessor: object
+    invocation: _ProducerInvocation
+    source_pass: MarketQualityPass
 
     def publish(self, publication: QualityPassPublication) -> QualityPublicationStatus:
         """Copy first, compare the actual predecessor last, then swap one shell."""
-        copied = copy_quality_pass(publication)
-        legacy = MappingProxyType(
-            {
-                row.final.symbol: copy_symbol_verdict(row.final)
-                for row in copied.rows
-                if not row.final.excluded
-            }
-        )
-        global_verdict = copy_global_verdict(copied.global_verdict)
-        associated = _PublishedQuality(object(), legacy, global_verdict, copied)
-        invalidated = _PublishedQuality(object(), legacy, global_verdict, None)
-        # All graph work and both shells precede this final reentrancy check.
-        if self.store._quality.control is self.predecessor:  # noqa: SLF001 - same-module seam
-            self.store._quality = associated  # noqa: SLF001 - one complete publication
-            return QualityPublicationStatus.ASSOCIATED
-        self.store._quality = invalidated  # noqa: SLF001 - preserve legacy output only
-        return QualityPublicationStatus.INVALIDATED_DURING_PASS
+        try:
+            copied = copy_quality_pass(publication)
+            legacy = MappingProxyType(
+                {
+                    row.final.symbol: copy_symbol_verdict(row.final)
+                    for row in copied.rows
+                    if not row.final.excluded
+                }
+            )
+            global_verdict = copy_global_verdict(copied.global_verdict)
+            associated = _PublishedQuality(object(), legacy, global_verdict, copied)
+            invalidated = _PublishedQuality(object(), legacy, global_verdict, None)
+            # Native publication consumes only this actual prepared candidate.
+            self.store._quality_candidate = copied  # noqa: SLF001 - same-module producer staging
+            if self.store._quality.control is self.predecessor:  # noqa: SLF001
+                self.source_pass.publish()
+            else:
+                self.store._source_operations._abort(self.invocation)  # noqa: SLF001
+            # All graph work and both shells precede this final reentrancy check.
+            if self.store._quality.control is self.predecessor:  # noqa: SLF001 - same-module seam
+                self.store._quality = associated  # noqa: SLF001 - one complete publication
+                return QualityPublicationStatus.ASSOCIATED
+            self.store._quality = invalidated  # noqa: SLF001 - preserve legacy output only
+            return QualityPublicationStatus.INVALIDATED_DURING_PASS  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self.store._source_operations._abort(self.invocation)  # noqa: SLF001
+            raise
+        finally:
+            self.store._quality_candidate = None  # noqa: SLF001
+            self.store._source_operations._end(self.invocation)  # noqa: SLF001
 
 
 class MarketStateStore:
@@ -286,8 +309,23 @@ class MarketStateStore:
     see each decision.
     """
 
-    def __init__(self, clock: Clock, policy: QualityPolicy, lag: LagMonitor) -> None:
+    def __init__(
+        self,
+        clock: Clock,
+        policy: QualityPolicy,
+        lag: LagMonitor,
+        *,
+        source_writer: MarketSourceWriter,
+    ) -> None:
         """Create an empty store (without a listing every element is a ghost)."""
+        self._source_operations = _SourceOperations(self)
+        self._source_writer = source_writer
+        self._source_operations._bind(source_writer)  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._source_sessions: dict[SessionGroup, tuple[SessionState, Receipt]] = {}
+        self._source_session_streams: dict[SessionGroup, str] = {}
+        self._source_points: dict[str, int] = {}
+        self._quality_candidate: QualityPassPublication | None = None
+        self._quality_source_invocation: _ProducerInvocation | None = None
         self._clock = clock
         self._policy = policy
         self._lag = lag
@@ -319,39 +357,61 @@ class MarketStateStore:
                 bare symbol and the stream tags of the two Binance hosts (multi-venue task MV0).
         """
         require_binance_segment(listing.venue)
-        now = self._clock.monotonic_ns()
-        fresh = {item.symbol: item for item in listing.records}
-        gone = sorted(
-            symbol
-            for symbol, record in self._records.items()
-            if record.venue is listing.venue and symbol not in fresh
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.LISTING,
+            ("LISTING_READ", listing.venue.value),
+            "MarketStateStore.set_listing",
+            control=MarketControlKind.LISTING_CHANGED if self._listing_changed(listing) else None,
         )
-        if gone or any(self._records.get(symbol) != record for symbol, record in fresh.items()):
-            self._clear_quality_provenance()
-        for symbol in gone:
-            self._forget(symbol)
-        added: list[str] = []
-        updated: list[str] = []
-        for symbol, record in fresh.items():
-            existing = self._snapshots.get(symbol)
-            if existing is None:
-                self._records[symbol] = record
-                self._meta[symbol] = _Meta(
-                    ActivityRate(self._policy.activity_window_s), tracked_since_ns=now
-                )
-                self._snapshots[symbol] = self._with_session(SymbolSnapshot(record=record))
-                self._group_symbols.setdefault(record.session_group, set()).add(symbol)
-                added.append(symbol)
-            elif existing.record != record:
-                self._records[symbol] = record
-                self._regroup(symbol, existing.record.session_group, record.session_group)
-                self._snapshots[symbol] = self._with_session(replace(existing, record=record))
-                updated.append(symbol)
-        self._symbols_cache.clear()
-        self._counters.listing_updates += 1
-        return ListingApplied(
-            added=tuple(sorted(added)), removed=tuple(gone), updated=tuple(sorted(updated))
-        )
+        try:
+            now = self._clock.monotonic_ns()
+            fresh = {item.symbol: item for item in listing.records}
+            gone = sorted(
+                symbol
+                for symbol, record in self._records.items()
+                if record.venue is listing.venue and symbol not in fresh
+            )
+            if gone or any(self._records.get(symbol) != record for symbol, record in fresh.items()):
+                self._clear_quality_provenance()
+            for symbol in gone:
+                self._forget(symbol)
+            added: list[str] = []
+            updated: list[str] = []
+            for symbol, record in fresh.items():
+                existing = self._snapshots.get(symbol)
+                if existing is None:
+                    self._records[symbol] = record
+                    self._meta[symbol] = _Meta(
+                        ActivityRate(self._policy.activity_window_s), tracked_since_ns=now
+                    )
+                    self._snapshots[symbol] = self._with_session(SymbolSnapshot(record=record))
+                    self._group_symbols.setdefault(record.session_group, set()).add(symbol)
+                    added.append(symbol)
+                elif existing.record != record:
+                    self._records[symbol] = record
+                    self._regroup(symbol, existing.record.session_group, record.session_group)
+                    self._snapshots[symbol] = self._with_session(replace(existing, record=record))
+                    updated.append(symbol)
+            for symbol in fresh:
+                self._source_points[symbol] = now
+            self._symbols_cache.clear()
+            self._counters.listing_updates += 1
+            return ListingApplied(
+                added=tuple(sorted(added)), removed=tuple(gone), updated=tuple(sorted(updated))
+            )
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    def _listing_changed(self, listing: Listing) -> bool:
+        """Actual descriptor difference, separate from an equal metadata refresh."""
+        fresh = {row.symbol: row for row in listing.records}
+        return any(
+            row.venue is listing.venue and symbol not in fresh
+            for symbol, row in self._records.items()
+        ) or any(self._records.get(symbol) != row for symbol, row in fresh.items())
 
     def _forget(self, symbol: str) -> None:
         record = self._records.pop(symbol)
@@ -496,33 +556,48 @@ class MarketStateStore:
         ``connection`` names the link that delivered it (None for a REST row).
         """
         _check_connection(connection)
-        top = event.top
-        screened = self._screen(top.symbol, top.venue_tag)
-        if isinstance(screened, ApplyResult):
-            return screened
-        if top.source is DataSource.STREAM and self._is_overage(receipt, top.event_ms, sample=True):
-            return ApplyResult.OVERAGE
-        if min(top.bid, top.ask, top.bid_qty, top.ask_qty) <= 0:
-            self._counters.nonpositive_quotes += 1
-        meta = self._meta[top.symbol]
-        last = meta.last_top_id
-        if last is not None and top.update_id <= last:
-            if top.update_id < last:
-                self._counters.id_regressions += 1
-                return ApplyResult.REGRESSION
-            self._counters.duplicate_tops += 1
-            return ApplyResult.DUPLICATE
-        self._snapshots[top.symbol] = replace(
-            self._snapshots[top.symbol],
-            top=top,
-            top_received_mono_ns=receipt.mono_ns,
-            top_throttled=source_class is SourceClass.THROTTLED,
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.INSTRUMENT,
+            (event.top.symbol,),
+            "MarketStateStore.apply_book_top",
         )
-        meta.last_top_id = top.update_id
-        meta.top_connection = connection
-        meta.activity.observe(receipt.mono_ns)
-        self._counters.tops_applied += 1
-        return ApplyResult.APPLIED
+        try:
+            top = event.top
+            screened = self._screen(top.symbol, top.venue_tag)
+            if isinstance(screened, ApplyResult):
+                return screened
+            if top.source is DataSource.STREAM and self._is_overage(
+                receipt, top.event_ms, sample=True
+            ):
+                return ApplyResult.OVERAGE
+            if min(top.bid, top.ask, top.bid_qty, top.ask_qty) <= 0:
+                self._counters.nonpositive_quotes += 1
+            meta = self._meta[top.symbol]
+            last = meta.last_top_id
+            if last is not None and top.update_id <= last:
+                if top.update_id < last:
+                    self._counters.id_regressions += 1
+                    return ApplyResult.REGRESSION
+                self._counters.duplicate_tops += 1
+                return ApplyResult.DUPLICATE
+            self._snapshots[top.symbol] = replace(
+                self._snapshots[top.symbol],
+                top=top,
+                top_received_mono_ns=receipt.mono_ns,
+                top_throttled=source_class is SourceClass.THROTTLED,
+            )
+            meta.last_top_id = top.update_id
+            meta.top_connection = connection
+            meta.activity.observe(receipt.mono_ns)
+            self._counters.tops_applied += 1
+            self._source_points[top.symbol] = receipt.mono_ns
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            return ApplyResult.APPLIED  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def apply_mark(
         self, event: MarkPriceEvents, receipt: Receipt, *, connection: str | None
@@ -558,26 +633,39 @@ class MarketStateStore:
         self, tick: MarkPriceTick, receipt: Receipt, connection: str | None, *, sample: bool
     ) -> tuple[ApplyResult, bool]:
         """Apply one mark element; also say whether it took the frame's lag sample."""
-        screened = self._screen(tick.symbol, tick.venue_tag)
-        if isinstance(screened, ApplyResult):
-            return screened, False
-        took_sample = False
-        if tick.source is DataSource.STREAM:
-            took_sample = sample
-            if self._is_overage(receipt, tick.event_ms, sample=sample):
-                return ApplyResult.OVERAGE, took_sample
-        meta = self._meta[tick.symbol]
-        last = meta.last_mark_event_ms
-        if last is not None and tick.event_ms < last:
-            self._counters.mark_regressions += 1
-            return ApplyResult.REGRESSION, took_sample
-        self._snapshots[tick.symbol] = replace(
-            self._snapshots[tick.symbol], mark=tick, mark_received_mono_ns=receipt.mono_ns
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.INSTRUMENT,
+            (tick.symbol,),
+            "MarketStateStore._apply_one_mark",
         )
-        meta.last_mark_event_ms = tick.event_ms
-        meta.mark_connection = connection
-        self._counters.marks_applied += 1
-        return ApplyResult.APPLIED, took_sample
+        try:
+            screened = self._screen(tick.symbol, tick.venue_tag)
+            if isinstance(screened, ApplyResult):
+                return screened, False
+            took_sample = False
+            if tick.source is DataSource.STREAM:
+                took_sample = sample
+                if self._is_overage(receipt, tick.event_ms, sample=sample):
+                    return ApplyResult.OVERAGE, took_sample
+            meta = self._meta[tick.symbol]
+            last = meta.last_mark_event_ms
+            if last is not None and tick.event_ms < last:
+                self._counters.mark_regressions += 1
+                return ApplyResult.REGRESSION, took_sample
+            self._snapshots[tick.symbol] = replace(
+                self._snapshots[tick.symbol], mark=tick, mark_received_mono_ns=receipt.mono_ns
+            )
+            meta.last_mark_event_ms = tick.event_ms
+            meta.mark_connection = connection
+            self._counters.marks_applied += 1
+            self._source_points[tick.symbol] = receipt.mono_ns
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            return ApplyResult.APPLIED, took_sample  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def apply_session(self, event: SessionEvent, receipt: Receipt) -> int:
         """Store the session of a market group and give it to every symbol of the group.
@@ -585,19 +673,49 @@ class MarketStateStore:
         Returns how many symbols carry it now. A session only ANNOTATES a quiet symbol (D18); it
         never turns a stale one into a quiet one.
         """
-        state = event.state
-        self._sessions[state.group] = (state, receipt.mono_ns)
-        members = self._group_symbols.get(state.group, set())
-        for symbol in members:
-            self._snapshots[symbol] = replace(
-                self._snapshots[symbol], session=state, session_received_mono_ns=receipt.mono_ns
-            )
-        self._counters.sessions_applied += 1
-        return len(members)
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.SESSION,
+            (event.state.group.value,),
+            "MarketStateStore.apply_session",
+            control=MarketControlKind.SESSION_CHANGED
+            if self._sessions.get(event.state.group, (None, 0))[0] != event.state
+            else None,
+        )
+        try:
+            state = event.state
+            self._sessions[state.group] = (state, receipt.mono_ns)
+            self._source_sessions[state.group] = (state, receipt)
+            self._source_session_streams[state.group] = event.stream
+            members = self._group_symbols.get(state.group, set())
+            for symbol in members:
+                self._snapshots[symbol] = replace(
+                    self._snapshots[symbol], session=state, session_received_mono_ns=receipt.mono_ns
+                )
+            self._counters.sessions_applied += 1
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            return len(members)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def set_kline_handler(self, handler: KlineHandler | None) -> None:
         """Choose where stream klines go (the candle keeper of task T14); None: nowhere."""
-        self._kline_handler = handler
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.CANDLE_BINDING,
+            ("HANDLER",),
+            "MarketStateStore.set_kline_handler",
+            control=MarketControlKind.SOURCE_REPLACED,
+        )
+        try:
+            self._kline_handler = handler
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def apply_kline(self, event: KlineEvent, receipt: Receipt) -> ApplyResult:
         """Pass a stream kline of a listed symbol to the handler; a ghost is counted, dropped."""
@@ -653,22 +771,46 @@ class MarketStateStore:
             raise ValueError("a book is attached to a listed symbol")
         if book.symbol != symbol:
             raise ValueError("the book belongs to another symbol")
-        replaced = meta.book
-        meta.book = book
-        meta.book_connection = connection
-        self.refresh_book(symbol)
-        return replaced
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.BOOK,
+            (symbol,),
+            "MarketStateStore.attach_book",
+            control=MarketControlKind.BOOK_UNAVAILABLE,
+        )
+        try:
+            replaced = meta.book
+            meta.book = book
+            meta.book_connection = connection
+            self.refresh_book(symbol)
+            return replaced  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def detach_book(self, symbol: str) -> LocalOrderBook | None:
         """Remove the local book of ``symbol`` (its state goes back to EMPTY); return it."""
-        meta = self._meta.get(symbol)
-        if meta is None or meta.book is None:
-            return None
-        detached = meta.book
-        meta.book = None
-        meta.book_connection = None
-        self._set_book_fields(symbol, BookState.EMPTY, None)
-        return detached
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.BOOK,
+            (symbol,),
+            "MarketStateStore.detach_book",
+            control=MarketControlKind.BOOK_UNAVAILABLE,
+        )
+        try:
+            meta = self._meta.get(symbol)
+            if meta is None or meta.book is None:
+                return None
+            detached = meta.book
+            meta.book = None
+            meta.book_connection = None
+            self._set_book_fields(symbol, BookState.EMPTY, None)
+            return detached  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def refresh_book(self, symbol: str) -> None:
         """Copy the state and the last update id of the attached book into the snapshot."""
@@ -707,10 +849,22 @@ class MarketStateStore:
             raise ValueError("a connection is named")
         _check_connection(connection)
         # Even a valid down-link with no current rows invalidates full provenance.
-        self._clear_quality_provenance()
-        self._counters.connection_downs += 1
-        affected = [symbol for symbol in self._meta if self._drop_from(symbol, connection)]
-        return tuple(affected)
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.CONNECTION,
+            (connection,),
+            "MarketStateStore.mark_connection_down",
+            control=MarketControlKind.LINK_LOST,
+        )
+        try:
+            self._clear_quality_provenance()
+            self._counters.connection_downs += 1
+            affected = [symbol for symbol in self._meta if self._drop_from(symbol, connection)]
+            return tuple(affected)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _drop_from(self, symbol: str, connection: str | None) -> bool:
         """Remove the components of ``symbol`` delivered by ``connection`` (None: all of them)."""
@@ -750,20 +904,32 @@ class MarketStateStore:
         """
         if type(reason) is not str or not reason.strip():
             raise ValueError("an invalidation names its reason")
-        text = safe_sample(reason.strip(), MAX_SAMPLE_CHARS)
-        self._clear_quality_provenance()
-        for symbol in self._meta:
-            self._drop_from(symbol, None)
-        self._quality = _PublishedQuality(object(), MappingProxyType({}), None, None)
-        self._epoch += 1
-        self._counters.invalidations += 1
-        self._last_invalidation = Invalidation(
-            reason=text,
-            at_mono_ns=self._clock.monotonic_ns(),
-            symbols=len(self._meta),
-            epoch=self._epoch,
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.INSTRUMENT,
+            ("*",),
+            "MarketStateStore.invalidate_all",
+            control=MarketControlKind.STORE_INVALIDATED,
         )
-        return len(self._meta)
+        try:
+            text = safe_sample(reason.strip(), MAX_SAMPLE_CHARS)
+            self._clear_quality_provenance()
+            for symbol in self._meta:
+                self._drop_from(symbol, None)
+            self._quality = _PublishedQuality(object(), MappingProxyType({}), None, None)
+            self._epoch += 1
+            self._counters.invalidations += 1
+            self._last_invalidation = Invalidation(
+                reason=text,
+                at_mono_ns=self._clock.monotonic_ns(),
+                symbols=len(self._meta),
+                epoch=self._epoch,
+            )
+            return len(self._meta)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     # -- verdicts (written by the publisher, read through the view) ---------------------------
 
@@ -781,7 +947,28 @@ class MarketStateStore:
 
     def _begin_quality_pass(self) -> _QualityPassWriter:
         """Capture a private predecessor before any synchronous producer callbacks."""
-        return _QualityPassWriter(self, self._quality.control)
+        predecessor = self._quality.control
+        invocation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.QUALITY,
+            ("PASS",),
+            "MarketStateStore._begin_quality_pass",
+            control=MarketControlKind.QUALITY_CLOSED,
+        )
+        self._quality_source_invocation = invocation
+        try:
+            source_pass = self._source_writer.begin_quality_pass()
+        except BaseException:
+            self._source_operations._abort(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            self._source_operations._end(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        return _QualityPassWriter(self, predecessor, invocation, source_pass)
+
+    def _abort_quality_pass(self, writer: _QualityPassWriter) -> None:
+        self._source_operations._abort(writer.invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._source_operations._end(writer.invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    def _end_quality_pass(self, writer: _QualityPassWriter) -> None:
+        self._source_operations._end(writer.invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _published_quality_values(self) -> tuple[Mapping[str, SymbolVerdict], GlobalVerdict]:
         """Capture the actual legacy result graph, separate from private provenance."""
@@ -806,8 +993,20 @@ class MarketStateStore:
         for symbol, item in verdicts.items():
             if item.symbol != symbol:
                 raise ValueError("a verdict is filed under its own symbol")
-        copied = MappingProxyType(dict(verdicts))
-        self._quality = _PublishedQuality(object(), copied, global_verdict, None)
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.QUALITY,
+            ("PASS",),
+            "MarketStateStore.publish_verdicts",
+            control=MarketControlKind.LEGACY_QUALITY_REPLACED,
+        )
+        try:
+            copied = MappingProxyType(dict(verdicts))
+            self._quality = _PublishedQuality(object(), copied, global_verdict, None)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def stored_verdict(self, symbol: str) -> SymbolVerdict | None:
         """The verdict the publisher stored for a symbol, or None (before the first pass)."""

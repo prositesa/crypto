@@ -1,0 +1,519 @@
+{
+  "status": "READ_ONLY_LITERAL_AST_MIGRATION_INVENTORY_NOT_AUTHORIZATION",
+  "counts": {
+    "BinanceAdapter": {
+      "total": 14,
+      "src": 2,
+      "tests": 12
+    },
+    "ClockSync": {
+      "total": 3,
+      "src": 1,
+      "tests": 2
+    },
+    "HubParts": {
+      "total": 4,
+      "src": 1,
+      "tests": 3
+    },
+    "exchange_now_from_estimator": {
+      "total": 9,
+      "src": 1,
+      "tests": 8
+    }
+  },
+  "sites": [
+    {
+      "path": "tests/unit/binance_read/rig.py",
+      "line": 154,
+      "call": "BinanceAdapter",
+      "scope": "LoopbackRig.adapter",
+      "positional_count": 3,
+      "keywords": [
+        "credentials"
+      ]
+    },
+    {
+      "path": "tests/unit/binance_read/rig.py",
+      "line": 232,
+      "call": "BinanceAdapter",
+      "scope": "ScriptedRig.adapter",
+      "positional_count": 3,
+      "keywords": [
+        "credentials"
+      ]
+    },
+    {
+      "path": "tests/unit/binance_read/test_warm_clock_probes.py",
+      "line": 62,
+      "call": "BinanceAdapter",
+      "scope": "build",
+      "positional_count": 3,
+      "keywords": [
+        "estimator"
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 40,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_an_estimator_that_was_never_measured_gives_no_reading",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 47,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_the_reading_is_host_utc_plus_the_offset_and_the_uncertainty_rounded_up",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 60,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_the_reading_follows_the_clock",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 70,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_an_invalidated_estimator_gives_no_reading",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 79,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_samples_that_are_too_old_give_no_reading",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 100,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_an_uncertainty_at_its_cap_gives_no_reading",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 106,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_a_large_offset_is_still_a_reading_because_the_correction_absorbs_it",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_exchange_now.py",
+      "line": 128,
+      "call": "exchange_now_from_estimator",
+      "scope": "test_an_uncertainty_is_rounded_up_never_down",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/rest_support.py",
+      "line": 152,
+      "call": "BinanceAdapter",
+      "scope": "scripted_market",
+      "positional_count": 3,
+      "keywords": [
+        "budgets"
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/rest_support.py",
+      "line": 202,
+      "call": "BinanceAdapter",
+      "scope": "loopback_market",
+      "positional_count": 3,
+      "keywords": [
+        "budgets"
+      ]
+    },
+    {
+      "path": "tests/unit/binance_read/test_loopback_faults.py",
+      "line": 234,
+      "call": "BinanceAdapter",
+      "scope": "adapter_over",
+      "positional_count": 3,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_shared_budgets.py",
+      "line": 222,
+      "call": "BinanceAdapter",
+      "scope": "test_the_adapter_builds_its_own_budgets_when_it_is_given_none",
+      "positional_count": 3,
+      "keywords": []
+    },
+    {
+      "path": "tests/unit/binance_market/test_shared_budgets.py",
+      "line": 249,
+      "call": "BinanceAdapter",
+      "scope": "test_budgets_that_lack_a_host_are_refused",
+      "positional_count": 3,
+      "keywords": [
+        "budgets"
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/test_shared_budgets.py",
+      "line": 258,
+      "call": "BinanceAdapter",
+      "scope": "test_budgets_in_which_coin_m_has_a_pool_of_its_own_are_refused",
+      "positional_count": 3,
+      "keywords": [
+        "budgets"
+      ]
+    },
+    {
+      "path": "tests/unit/binance_market/test_shared_budgets.py",
+      "line": 266,
+      "call": "BinanceAdapter",
+      "scope": "test_the_adapter_keeps_the_budgets_it_was_given_even_if_the_caller_changes_the_mapping",
+      "positional_count": 3,
+      "keywords": [
+        "budgets"
+      ]
+    },
+    {
+      "path": "tests/unit/marketdata/test_clock_sync.py",
+      "line": 71,
+      "call": "ClockSync",
+      "scope": "make_keeper",
+      "positional_count": 5,
+      "keywords": [
+        "probe_interval_s"
+      ]
+    },
+    {
+      "path": "tests/unit/marketdata/test_clock_sync.py",
+      "line": 372,
+      "call": "ClockSync",
+      "scope": "test_the_probe_interval_is_a_positive_int",
+      "positional_count": 5,
+      "keywords": [
+        "probe_interval_s"
+      ]
+    },
+    {
+      "path": "tests/integration/marketdata/replay.py",
+      "line": 208,
+      "call": "HubParts",
+      "scope": "Replay._build",
+      "positional_count": 0,
+      "keywords": [
+        "transport",
+        "catalog",
+        "decoder",
+        "rest",
+        "estimator",
+        "clock",
+        "waiter",
+        "jitter",
+        "rate_sink",
+        "candles"
+      ]
+    },
+    {
+      "path": "tests/unit/marketdata/hubrig.py",
+      "line": 616,
+      "call": "HubParts",
+      "scope": "make_hub",
+      "positional_count": 0,
+      "keywords": [
+        "transport",
+        "catalog",
+        "decoder",
+        "rest",
+        "estimator",
+        "clock",
+        "waiter",
+        "jitter",
+        "rate_sink",
+        "candles",
+        null
+      ]
+    },
+    {
+      "path": "tests/unit/marketdata/test_hub_candles.py",
+      "line": 124,
+      "call": "HubParts",
+      "scope": "test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other",
+      "positional_count": 0,
+      "keywords": [
+        "transport",
+        "catalog",
+        "decoder",
+        "rest",
+        "estimator",
+        "clock",
+        "waiter",
+        "jitter",
+        "rate_sink",
+        "candles"
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "line": 605,
+      "call": "ClockSync",
+      "scope": "MarketHub.__init__",
+      "positional_count": 5,
+      "keywords": [
+        "probe_interval_s"
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_real_wiring.py",
+      "line": 403,
+      "call": "BinanceAdapter",
+      "scope": "test_a_configured_value_changes_what_the_adapter_signs_and_spends",
+      "positional_count": 3,
+      "keywords": [
+        "credentials"
+      ]
+    },
+    {
+      "path": "tests/contract/transport/test_session_clock.py",
+      "line": 66,
+      "call": "BinanceAdapter",
+      "scope": "round_on.go",
+      "positional_count": 3,
+      "keywords": [
+        "estimator"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/real_wiring.py",
+      "line": 264,
+      "call": "BinanceAdapter",
+      "scope": "BinanceWiring.public_adapter",
+      "positional_count": 3,
+      "keywords": []
+    },
+    {
+      "path": "src/trader/admin/ctl/real_wiring.py",
+      "line": 286,
+      "call": "BinanceAdapter",
+      "scope": "BinanceWiring.read_adapter",
+      "positional_count": 3,
+      "keywords": [
+        "credentials"
+      ]
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "line": 325,
+      "call": "exchange_now_from_estimator",
+      "scope": "BinanceMarketWiring.runtime",
+      "positional_count": 2,
+      "keywords": []
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "line": 329,
+      "call": "HubParts",
+      "scope": "BinanceMarketWiring.runtime",
+      "positional_count": 0,
+      "keywords": [
+        "transport",
+        "catalog",
+        "decoder",
+        "rest",
+        "estimator",
+        "clock",
+        "waiter",
+        "jitter",
+        "rate_sink",
+        "rest_pool"
+      ]
+    }
+  ],
+  "site_file_pins": {
+    "tests/unit/binance_read/rig.py": {
+      "sha256": "071f774d1b6299a50ced15f178e161b8c6c1efb6d40a3e2e42efaa2b5420e854",
+      "bytes": 9484
+    },
+    "tests/unit/binance_read/test_warm_clock_probes.py": {
+      "sha256": "293ff2f966c58b1ffb82cb55945968a0fd63e3af9aa92dd8cb45e92f2b08cc45",
+      "bytes": 15637
+    },
+    "tests/unit/binance_market/test_exchange_now.py": {
+      "sha256": "36e85d7093c0478bf1016ad61d65a3081ebcf9cd0bc117ffbb6dab3032ba97a2",
+      "bytes": 5238
+    },
+    "tests/unit/binance_market/rest_support.py": {
+      "sha256": "576cc53eff2157c82211bc23f61aa07e6f722a317193ecd59cb6bc7b0397a23a",
+      "bytes": 7480
+    },
+    "tests/unit/binance_read/test_loopback_faults.py": {
+      "sha256": "753e284206ce28cc2ffc22b6fa2a8521d6945cde32946cd0aa83f3e2b30d1998",
+      "bytes": 12200
+    },
+    "tests/unit/binance_market/test_shared_budgets.py": {
+      "sha256": "bf45bbc85928d60c1996563b00d933c6cac1321df2b973c9d95090930c498777",
+      "bytes": 12097
+    },
+    "tests/unit/marketdata/test_clock_sync.py": {
+      "sha256": "e1a19828aeb66d728c76858358c3f9b5f7c5ef37e849f12c54e764dab8a8f762",
+      "bytes": 13489
+    },
+    "tests/integration/marketdata/replay.py": {
+      "sha256": "d0c9b2601a7047d3441a443e4f49dbda29a2dc7d7e0745399aa216367773dbac",
+      "bytes": 14443
+    },
+    "tests/unit/marketdata/hubrig.py": {
+      "sha256": "a6d3e17fc01c03b9a8c8e213ac77af4189b61104124b7aa0b0db38870b3064d8",
+      "bytes": 25265
+    },
+    "tests/unit/marketdata/test_hub_candles.py": {
+      "sha256": "d57751595531ba6d351c57e9c412fed7c385f805386a017168a865617994531f",
+      "bytes": 16234
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "tests/unit/ctl/test_real_wiring.py": {
+      "sha256": "d4b839aa2cf4dba97a039c0f07239fc93769eb839d5f9fc591e469ce0648c91c",
+      "bytes": 16144
+    },
+    "tests/contract/transport/test_session_clock.py": {
+      "sha256": "5c737f35b2fbda26b82cb41f2d3fbe965bc290b23f6ca5cafea3abeceac375a4",
+      "bytes": 5290
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+      "bytes": 14047
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+      "bytes": 15351
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+      "bytes": 27424
+    }
+  },
+  "background_api": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-bootstrap-api.json",
+    "sha256": "380d0199ce6246a4ee5d1dd6f038f56528454f7f41ef9fb3b2a883a90dff52ba",
+    "unadopted": true,
+    "pins": [
+      {
+        "path": "src/trader/risk/memory_store.py",
+        "expected_sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+        "actual_sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+        "match": true
+      },
+      {
+        "path": "src/trader/risk/clock_source.py",
+        "expected_sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+        "actual_sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+        "match": true
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "expected_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "actual_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "match": true
+      },
+      {
+        "path": "src/trader/adapters/binance/adapter.py",
+        "expected_sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+        "actual_sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+        "match": true
+      },
+      {
+        "path": "src/trader/adapters/binance/client.py",
+        "expected_sha256": "f3e049ddb944f5b465f7e2c1b72627c5253e7d4bead35bc391754b505554556c",
+        "actual_sha256": "f3e049ddb944f5b465f7e2c1b72627c5253e7d4bead35bc391754b505554556c",
+        "match": true
+      },
+      {
+        "path": "src/trader/adapters/binance/market_client.py",
+        "expected_sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+        "actual_sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+        "match": true
+      },
+      {
+        "path": "src/trader/adapters/binance/endpoints.py",
+        "expected_sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+        "actual_sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+        "match": true
+      },
+      {
+        "path": "src/trader/adapters/base/transport/signing.py",
+        "expected_sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+        "actual_sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+        "match": true
+      },
+      {
+        "path": "src/trader/marketdata/clock_sync.py",
+        "expected_sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+        "actual_sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+        "match": true
+      },
+      {
+        "path": "src/trader/marketdata/restmeter.py",
+        "expected_sha256": "64410ff9775fb8123aea1c64e85dc37fcd300c4ad10f7e10de3957e6e9816982",
+        "actual_sha256": "64410ff9775fb8123aea1c64e85dc37fcd300c4ad10f7e10de3957e6e9816982",
+        "match": true
+      },
+      {
+        "path": "src/trader/marketdata/session.py",
+        "expected_sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+        "actual_sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+        "match": true
+      },
+      {
+        "path": "src/trader/admin/ctl/market_real_wiring.py",
+        "expected_sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+        "actual_sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+        "match": true
+      },
+      {
+        "path": "src/trader/admin/ctl/real_wiring.py",
+        "expected_sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+        "actual_sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+        "match": true
+      },
+      {
+        "path": "src/trader_domain/market_ports.py",
+        "expected_sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+        "actual_sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+        "match": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-api.json",
+        "expected_sha256": "daacf6c64700208ad0019624b58750bf199bbec9767486c09a65f0834f4ea6db",
+        "actual_sha256": "daacf6c64700208ad0019624b58750bf199bbec9767486c09a65f0834f4ea6db",
+        "match": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-root-adoption.json",
+        "expected_sha256": "02be1d1785eded5d8f422743d698afecc9189185eab114916eb9c02dc8f37b41",
+        "actual_sha256": "02be1d1785eded5d8f422743d698afecc9189185eab114916eb9c02dc8f37b41",
+        "match": true
+      },
+      {
+        "path": ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-source-freeze.json",
+        "expected_sha256": "f694c0f09196662b59f7eaa8281e0056300f83c3a0d41826b0e2a87e03427007",
+        "actual_sha256": "f694c0f09196662b59f7eaa8281e0056300f83c3a0d41826b0e2a87e03427007",
+        "match": true
+      }
+    ],
+    "all17exact": true
+  },
+  "method": "rg first then stdlib ast.parse/file hash only; direct Name-call sites, not a claim of arbitrary aliases/reflection or complete dynamic runtime closure",
+  "runtime_or_product_imports": false,
+  "disposition": "Root next direction additive L0/admin2NEWsources first; these old constructor/helper sites remain future explicit migration. No test expectation rewritten here."
+}

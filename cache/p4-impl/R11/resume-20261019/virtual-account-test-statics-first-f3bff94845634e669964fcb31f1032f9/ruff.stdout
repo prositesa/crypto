@@ -1,0 +1,1209 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\ctl\test_virtual_account_wiring.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import asyncio
+ 9 | | import inspect
+10 | | from decimal import Decimal
+11 | | from typing import Any
+12 | |
+13 | | import pytest
+14 | |
+15 | | from tests.unit.binance_read.scripted import ScriptedTransport, response
+16 | | from tests.unit.config.support import GOVERNOR, HUMAN, SYSTEM, row, valid_bootstrap
+17 | | from tests.unit.ctl.virtual_account_support import MS, GenesisClock, run
+18 | | from tests.unit.risk.test_memory_store import _close, _close_case
+19 | | from trader.adapters.binance import BinanceReadSettings
+20 | | from trader.adapters.binance.adapter import default_budgets
+21 | | from trader.admin.ctl import virtual_account as native
+22 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+23 | | from trader.config.errors import ConfigError
+24 | | from trader.config.keys import PAPER_STARTING_EQUITY_USD
+25 | | from trader.config.rows import ConfigRow
+26 | | from trader.risk.virtual_account import VirtualGenesisUnavailable
+27 | | from trader.risk.memory_store import Committed
+28 | | from trader_domain.clock import TimeSourceError
+29 | | from trader_domain.risk_intent import RiskBook
+30 | | from trader_domain.venues import VenueId
+   | |________________________________________^
+31 |
+32 |   D = Decimal
+   |
+help: Organize imports
+   |
+25 | from trader.config.rows import ConfigRow
+26 + from trader.risk.memory_store import Committed
+27 | from trader.risk.virtual_account import VirtualGenesisUnavailable
+   - from trader.risk.memory_store import Committed
+28 | from trader_domain.clock import TimeSourceError
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\ctl\test_virtual_account_wiring.py:67:5
+   |
+65 |     created = _observe_bundles(monkeypatch)
+66 |     result = run(native.build_virtual_account_runtime(**args))
+67 |     assert len(created) == 1 and result.clock_bundle is created[0]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+68 |     bundle, receipt = result.clock_bundle, result.genesis
+69 |     assert result.account is bundle.repository.virtual_account(book)
+   |
+help: Break down assertion into multiple parts
+   |
+66 |     result = run(native.build_virtual_account_runtime(**args))
+   -     assert len(created) == 1 and result.clock_bundle is created[0]
+67 +     assert len(created) == 1
+68 +     assert result.clock_bundle is created[0]
+69 |     bundle, receipt = result.clock_bundle, result.genesis
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\ctl\test_virtual_account_wiring.py:73:5
+   |
+71 |     assert receipt.genesis.starting_equity_usd == 10_000
+72 |     assert receipt.seed_origin.key == "paper.starting_equity_usd"
+73 |     assert receipt.seed_origin.source == "REGISTRY_DEFAULT" and receipt.seed_origin.version == 0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+74 |     assert receipt.seed_origin.row_timestamp_utc_ns is receipt.seed_origin.actor_kind is None
+75 |     assert len(receipt.genesis.account.pools) == 1
+   |
+help: Break down assertion into multiple parts
+   |
+72 |     assert receipt.seed_origin.key == "paper.starting_equity_usd"
+   -     assert receipt.seed_origin.source == "REGISTRY_DEFAULT" and receipt.seed_origin.version == 0
+73 +     assert receipt.seed_origin.source == "REGISTRY_DEFAULT"
+74 +     assert receipt.seed_origin.version == 0
+75 |     assert receipt.seed_origin.row_timestamp_utc_ns is receipt.seed_origin.actor_kind is None
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\ctl\test_virtual_account_wiring.py:81:5
+   |
+79 |     assert bundle.repository.read(book).states == receipt.genesis.states
+80 |     assert result.account.account(book, VenueId.BINANCE) == receipt.genesis.account
+81 |     assert args["transport"].paths() == [TIME] and not args["transport"].closed
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 |     assert len(receipt.clock_snapshot.samples) == 1
+83 |     assert receipt.after.revision == 1 and receipt.before.revision == 0
+   |
+help: Break down assertion into multiple parts
+   |
+80 |     assert result.account.account(book, VenueId.BINANCE) == receipt.genesis.account
+   -     assert args["transport"].paths() == [TIME] and not args["transport"].closed
+81 +     assert args["transport"].paths() == [TIME]
+82 +     assert not args["transport"].closed
+83 |     assert len(receipt.clock_snapshot.samples) == 1
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\ctl\test_virtual_account_wiring.py:83:5
+   |
+81 |     assert args["transport"].paths() == [TIME] and not args["transport"].closed
+82 |     assert len(receipt.clock_snapshot.samples) == 1
+83 |     assert receipt.after.revision == 1 and receipt.before.revision == 0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+84 |     assert bundle.repository.is_durable() is False
+   |
+help: Break down assertion into multiple parts
+   |
+82 |     assert len(receipt.clock_snapshot.samples) == 1
+   -     assert receipt.after.revision == 1 and receipt.before.revision == 0
+83 +     assert receipt.after.revision == 1
+84 +     assert receipt.before.revision == 0
+85 |     assert bundle.repository.is_durable() is False
+   |
+
+complex-structure: `test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe` is too complex (13 > 12)
+   --> tests\unit\ctl\test_virtual_account_wiring.py:111:5
+    |
+109 |     "row-extra", "actor-string", "missing-actor-default", "actor-extra", "rows-list",
+110 | ])
+111 | def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |     attack: str, monkeypatch: pytest.MonkeyPatch,
+113 | ) -> None:
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> tests\unit\ctl\test_virtual_account_wiring.py:111:5
+    |
+109 |     "row-extra", "actor-string", "missing-actor-default", "actor-extra", "rows-list",
+110 | ])
+111 | def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |     attack: str, monkeypatch: pytest.MonkeyPatch,
+113 | ) -> None:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:150:5
+    |
+148 |     with pytest.raises((TypeError, ValueError, ConfigError)):
+149 |         run(native.build_virtual_account_runtime(**args))
+150 |     assert created == [] and args["transport"].requests == []
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+151 |     assert args["clock"].trace == [] and not args["transport"].closed
+    |
+help: Break down assertion into multiple parts
+    |
+149 |         run(native.build_virtual_account_runtime(**args))
+    -     assert created == [] and args["transport"].requests == []
+150 +     assert created == []
+151 +     assert args["transport"].requests == []
+152 |     assert args["clock"].trace == [] and not args["transport"].closed
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:151:5
+    |
+149 |         run(native.build_virtual_account_runtime(**args))
+150 |     assert created == [] and args["transport"].requests == []
+151 |     assert args["clock"].trace == [] and not args["transport"].closed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+150 |     assert created == [] and args["transport"].requests == []
+    -     assert args["clock"].trace == [] and not args["transport"].closed
+151 +     assert args["clock"].trace == []
+152 +     assert not args["transport"].closed
+153 |
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\ctl\test_virtual_account_wiring.py:154:26
+    |
+154 | @pytest.mark.parametrize("value,actor,version", [
+    |                          ^^^^^^^^^^^^^^^^^^^^^
+155 |     ('"0"', HUMAN, 1), ('"-1"', HUMAN, 1), ('true', HUMAN, 1),
+156 |     ('"25000"', GOVERNOR, 1), ('"25000"', HUMAN, 2),
+    |
+help: Use a `tuple` for the first argument
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> tests\unit\ctl\test_virtual_account_wiring.py:155:45
+    |
+154 | @pytest.mark.parametrize("value,actor,version", [
+155 |     ('"0"', HUMAN, 1), ('"-1"', HUMAN, 1), ('true', HUMAN, 1),
+    |                                             ^^^^^^
+156 |     ('"25000"', GOVERNOR, 1), ('"25000"', HUMAN, 2),
+157 | ])
+    |
+help: Replace single quotes with double quotes
+    |
+154 | @pytest.mark.parametrize("value,actor,version", [
+    -     ('"0"', HUMAN, 1), ('"-1"', HUMAN, 1), ('true', HUMAN, 1),
+155 +     ('"0"', HUMAN, 1), ('"-1"', HUMAN, 1), ("true", HUMAN, 1),
+156 |     ('"25000"', GOVERNOR, 1), ('"25000"', HUMAN, 2),
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:165:5
+    |
+163 |     with pytest.raises((TypeError, ValueError, ConfigError)):
+164 |         run(native.build_virtual_account_runtime(**args))
+165 |     assert created == [] and args["transport"].requests == []
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+164 |         run(native.build_virtual_account_runtime(**args))
+    -     assert created == [] and args["transport"].requests == []
+165 +     assert created == []
+166 +     assert args["transport"].requests == []
+167 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:177:5
+    |
+175 |     with pytest.raises((TypeError, ValueError)):
+176 |         run(native.build_virtual_account_runtime(**args))
+177 |     assert created == [] and args["clock"].trace == []
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+176 |         run(native.build_virtual_account_runtime(**args))
+    -     assert created == [] and args["clock"].trace == []
+177 +     assert created == []
+178 +     assert args["clock"].trace == []
+179 |
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\test_virtual_account_wiring.py:184:101
+    |
+182 |     assert set(parameters) == {"bootstrap", "rows", "transport", "clock", "budgets", "book"}
+183 |     assert all(parameter.default is inspect.Parameter.empty for parameter in parameters.values())
+184 |     assert all(parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values())
+    |                                                                                                     ^
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:195:5
+    |
+193 |     with pytest.raises(TimeSourceError):
+194 |         run(native.build_virtual_account_runtime(**args))
+195 |     assert len(created) == 1 and args["transport"].paths() == [TIME]
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+196 |     assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
+197 |     assert created[0].repository.clock_source().capture().snapshot.samples == ()
+    |
+help: Break down assertion into multiple parts
+    |
+194 |         run(native.build_virtual_account_runtime(**args))
+    -     assert len(created) == 1 and args["transport"].paths() == [TIME]
+195 +     assert len(created) == 1
+196 +     assert args["transport"].paths() == [TIME]
+197 |     assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:258:13
+    |
+256 |             repository = created[0].repository
+257 |             result = repository.commit(_close(repository, _close_case()))
+258 |             assert isinstance(result, Committed) and not result.duplicate
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+259 |
+260 |         args["clock"].callback = competing_reduction
+    |
+help: Break down assertion into multiple parts
+    |
+257 |             result = repository.commit(_close(repository, _close_case()))
+    -             assert isinstance(result, Committed) and not result.duplicate
+258 +             assert isinstance(result, Committed)
+259 +             assert not result.duplicate
+260 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:267:5
+    |
+265 |         run(native.build_virtual_account_runtime(**args))
+266 |     observed = created[0].repository.clock_source().capture().snapshot
+267 |     assert len(observed.samples) == 1 and not observed.invalidated
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+268 |     assert len(created[0].repository._capture_root().records) == 1
+269 |     assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
+    |
+help: Break down assertion into multiple parts
+    |
+266 |     observed = created[0].repository.clock_source().capture().snapshot
+    -     assert len(observed.samples) == 1 and not observed.invalidated
+267 +     assert len(observed.samples) == 1
+268 +     assert not observed.invalidated
+269 |     assert len(created[0].repository._capture_root().records) == 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_virtual_account_wiring.py:270:5
+    |
+268 |     assert len(created[0].repository._capture_root().records) == 1
+269 |     assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
+270 |     assert args["transport"].paths() == [TIME] and not args["transport"].closed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+269 |     assert created[0].repository.virtual_account(RiskBook.PAPER).capture() is None
+    -     assert args["transport"].paths() == [TIME] and not args["transport"].closed
+270 +     assert args["transport"].paths() == [TIME]
+271 +     assert not args["transport"].closed
+272 |
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\ctl\virtual_account_support.py:197:101
+    |
+195 |         rate_sink=RecordingSink(), candles=None, source_writer=source.writer,
+196 |     )
+197 |     hub = MarketHub(parts, HubConfig(settings=make_settings(), policy=make_policy(), origins=ORIGINS))
+    |                                                                                                     ^^
+198 |     source.bind(hub)
+199 |     return hub
+    |
+
+unused-import: [*] `trader.risk.virtual_account.VirtualAccount` imported but unused
+  --> tests\unit\risk\test_owned_account_source.py:31:5
+   |
+29 | from trader.risk.memory_store import Committed, InvalidCommit, MemoryRiskRepository
+30 | from trader.risk.virtual_account import (
+31 |     VirtualAccount,
+   |     ^^^^^^^^^^^^^^
+32 |     VirtualGenesisCommitted,
+33 |     VirtualGenesisConflict,
+   |
+help: Remove unused import: `trader.risk.virtual_account.VirtualAccount`
+   |
+30 | from trader.risk.virtual_account import (
+   -     VirtualAccount,
+31 |     VirtualGenesisCommitted,
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\risk\test_owned_account_source.py:57:101
+   |
+55 |     assert account is not None
+56 |     state = next(row for row in snapshot.states if row.scope == case[3].scope)
+57 |     return case[0], case[1].model_copy(update={"accounts": (account,)}), case[2], state, case[4], case[5]
+   |                                                                                                     ^^^^^
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_owned_account_source.py:66:5
+   |
+64 |     snapshot = world.repo.read(RiskBook.PAPER)
+65 |     assert snapshot is not None
+66 |     assert snapshot.states == () and snapshot.ledger == empty_ledger(RiskBook.PAPER)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+67 |     assert snapshot.cash_holds == () and snapshot.stamp.revision == 0
+68 |     assert world.owner.capture() is None
+   |
+help: Break down assertion into multiple parts
+   |
+65 |     assert snapshot is not None
+   -     assert snapshot.states == () and snapshot.ledger == empty_ledger(RiskBook.PAPER)
+66 +     assert snapshot.states == ()
+67 +     assert snapshot.ledger == empty_ledger(RiskBook.PAPER)
+68 |     assert snapshot.cash_holds == () and snapshot.stamp.revision == 0
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_owned_account_source.py:67:5
+   |
+65 |     assert snapshot is not None
+66 |     assert snapshot.states == () and snapshot.ledger == empty_ledger(RiskBook.PAPER)
+67 |     assert snapshot.cash_holds == () and snapshot.stamp.revision == 0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+68 |     assert world.owner.capture() is None
+69 |     assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None
+   |
+help: Break down assertion into multiple parts
+   |
+66 |     assert snapshot.states == () and snapshot.ledger == empty_ledger(RiskBook.PAPER)
+   -     assert snapshot.cash_holds == () and snapshot.stamp.revision == 0
+67 +     assert snapshot.cash_holds == ()
+68 +     assert snapshot.stamp.revision == 0
+69 |     assert world.owner.capture() is None
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_owned_account_source.py:73:5
+   |
+71 |     assert world.repo.admission(RiskBook.PAPER) is admission
+72 |     assert world.repo._capture_root() is before
+73 |     assert world.clock.trace == [] and world.http.requests == []
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+   |
+72 |     assert world.repo._capture_root() is before
+   -     assert world.clock.trace == [] and world.http.requests == []
+73 +     assert world.clock.trace == []
+74 +     assert world.http.requests == []
+75 |
+   |
+
+line-too-long: Line too long (115 > 100)
+  --> tests\unit\risk\test_owned_account_source.py:76:101
+   |
+76 | @pytest.mark.parametrize("attack", ["undeclared", "duplicate", "nonempty", "revision", "states", "missing-ledger"])
+   |                                                                                                     ^^^^^^^^^^^^^^^
+77 | def test_pending_constructor_is_narrow_not_a_generic_empty_state_bypass(attack: str) -> None:
+78 |     declarations = (config(),)
+   |
+
+line-too-long: Line too long (120 > 100)
+  --> tests\unit\risk\test_owned_account_source.py:94:101
+   |
+92 |         ledgers = ()
+93 |     with pytest.raises(InvalidCommit):
+94 |         MemoryRiskRepository(states=states, ledgers=ledgers, clock_config=_clock_config(), pending_virtual=declarations)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:113:5
+    |
+111 |     with pytest.raises(VirtualGenesisUnavailable):
+112 |         world.repo.commit(unit)
+113 |     assert world.repo._capture_root() is root and world.projection() == projection
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |     assert world.repo.lookup(unit.request) is None
+    |
+help: Break down assertion into multiple parts
+    |
+112 |         world.repo.commit(unit)
+    -     assert world.repo._capture_root() is root and world.projection() == projection
+113 +     assert world.repo._capture_root() is root
+114 +     assert world.projection() == projection
+115 |     assert world.repo.lookup(unit.request) is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:122:5
+    |
+120 |     result = world.repo.commit(_close(world.repo, _close_case()))
+121 |     assert isinstance(result, Committed)
+122 |     assert result.receipt.cash is None and result.receipt.context is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+123 |     assert world.owner.capture() is None
+124 |     assert world.repo.read(RiskBook.PAPER).states == ()
+    |
+help: Break down assertion into multiple parts
+    |
+121 |     assert isinstance(result, Committed)
+    -     assert result.receipt.cash is None and result.receipt.context is None
+122 +     assert result.receipt.cash is None
+123 +     assert result.receipt.context is None
+124 |     assert world.owner.capture() is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:138:5
+    |
+136 |     world.clock.trace.clear()
+137 |     result = world.owner.initialize()
+138 |     assert isinstance(result, VirtualGenesisCommitted) and not result.duplicate
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+139 |     receipt, after = result.receipt, world.repo._capture_root()
+140 |     assert world.clock.trace == ["M", "U", "M"]
+    |
+help: Break down assertion into multiple parts
+    |
+137 |     result = world.owner.initialize()
+    -     assert isinstance(result, VirtualGenesisCommitted) and not result.duplicate
+138 +     assert isinstance(result, VirtualGenesisCommitted)
+139 +     assert not result.duplicate
+140 |     receipt, after = result.receipt, world.repo._capture_root()
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\risk\test_owned_account_source.py:143:101
+    |
+141 |     index = receipt.clock_projection.selected_sample_index
+142 |     assert index is not None
+143 |     assert receipt.genesis.as_of_utc_ns == receipt.clock_read.host_utc_ns + receipt.clock_snapshot.samples[index].offset_ns
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+144 |     assert receipt.clock_projection == receipt.clock_snapshot.project_bracket(
+145 |         host_utc_ns=receipt.clock_read.host_utc_ns,
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:149:5
+    |
+147 |         monotonic_after_ns=receipt.clock_read.monotonic_after_ns,
+148 |     )
+149 |     assert receipt.before.revision == 0 and receipt.after.revision == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+150 |     assert after is not before and after.clock is before.clock and after.market is before.market
+151 |     assert after.head == before.head and after.records is before.records
+    |
+help: Break down assertion into multiple parts
+    |
+148 |     )
+    -     assert receipt.before.revision == 0 and receipt.after.revision == 1
+149 +     assert receipt.before.revision == 0
+150 +     assert receipt.after.revision == 1
+151 |     assert after is not before and after.clock is before.clock and after.market is before.market
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:150:5
+    |
+148 |     )
+149 |     assert receipt.before.revision == 0 and receipt.after.revision == 1
+150 |     assert after is not before and after.clock is before.clock and after.market is before.market
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+151 |     assert after.head == before.head and after.records is before.records
+152 |     assert after.receipts is before.receipts and after.contexts is before.contexts
+    |
+help: Break down assertion into multiple parts
+    |
+149 |     assert receipt.before.revision == 0 and receipt.after.revision == 1
+    -     assert after is not before and after.clock is before.clock and after.market is before.market
+150 +     assert after is not before and after.clock is before.clock
+151 +     assert after.market is before.market
+152 |     assert after.head == before.head and after.records is before.records
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:151:5
+    |
+149 |     assert receipt.before.revision == 0 and receipt.after.revision == 1
+150 |     assert after is not before and after.clock is before.clock and after.market is before.market
+151 |     assert after.head == before.head and after.records is before.records
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+152 |     assert after.receipts is before.receipts and after.contexts is before.contexts
+153 |     assert after.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
+    |
+help: Break down assertion into multiple parts
+    |
+150 |     assert after is not before and after.clock is before.clock and after.market is before.market
+    -     assert after.head == before.head and after.records is before.records
+151 +     assert after.head == before.head
+152 +     assert after.records is before.records
+153 |     assert after.receipts is before.receipts and after.contexts is before.contexts
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:152:5
+    |
+150 |     assert after is not before and after.clock is before.clock and after.market is before.market
+151 |     assert after.head == before.head and after.records is before.records
+152 |     assert after.receipts is before.receipts and after.contexts is before.contexts
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+153 |     assert after.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
+154 |     assert after.books[RiskBook.PAPER].cash_holds is before.books[RiskBook.PAPER].cash_holds
+    |
+help: Break down assertion into multiple parts
+    |
+151 |     assert after.head == before.head and after.records is before.records
+    -     assert after.receipts is before.receipts and after.contexts is before.contexts
+152 +     assert after.receipts is before.receipts
+153 +     assert after.contexts is before.contexts
+154 |     assert after.books[RiskBook.PAPER].ledger is before.books[RiskBook.PAPER].ledger
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:176:5
+    |
+174 |     with pytest.raises((VirtualGenesisUnavailable, ValueError)):
+175 |         world.owner.initialize()
+176 |     assert world.repo._capture_root() is root and world.projection() == projection
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+177 |     assert world.owner.capture() is None
+    |
+help: Break down assertion into multiple parts
+    |
+175 |         world.owner.initialize()
+    -     assert world.repo._capture_root() is root and world.projection() == projection
+176 +     assert world.repo._capture_root() is root
+177 +     assert world.projection() == projection
+178 |     assert world.owner.capture() is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:195:13
+    |
+193 |         elif winner == "other-book":
+194 |             result = world.repo.commit(_close(world.repo, _close_case(RiskBook.SIMULATION)))
+195 |             assert isinstance(result, Committed) and not result.duplicate
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+196 |         else:
+197 |             result = world.owner.initialize()
+    |
+help: Break down assertion into multiple parts
+    |
+194 |             result = world.repo.commit(_close(world.repo, _close_case(RiskBook.SIMULATION)))
+    -             assert isinstance(result, Committed) and not result.duplicate
+195 +             assert isinstance(result, Committed)
+196 +             assert not result.duplicate
+197 |         else:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:198:13
+    |
+196 |         else:
+197 |             result = world.owner.initialize()
+198 |             assert isinstance(result, VirtualGenesisCommitted) and not result.duplicate
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+199 |         published.append((world.repo._capture_root(), world.projection()))
+    |
+help: Break down assertion into multiple parts
+    |
+197 |             result = world.owner.initialize()
+    -             assert isinstance(result, VirtualGenesisCommitted) and not result.duplicate
+198 +             assert isinstance(result, VirtualGenesisCommitted)
+199 +             assert not result.duplicate
+200 |         published.append((world.repo._capture_root(), world.projection()))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:209:9
+    |
+207 |         world.clock.forbid = True
+208 |         duplicate = world.owner.initialize()
+209 |         assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+210 |     else:
+211 |         assert world.owner.capture() is None
+    |
+help: Break down assertion into multiple parts
+    |
+208 |         duplicate = world.owner.initialize()
+    -         assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+209 +         assert isinstance(duplicate, VirtualGenesisCommitted)
+210 +         assert duplicate.duplicate
+211 |     else:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:226:13
+    |
+224 |         try:
+225 |             assert observed.attempted.wait(WAIT)
+226 |             assert not future.done() and not observed.entered.is_set()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+227 |         finally:
+228 |             actual.release()
+    |
+help: Break down assertion into multiple parts
+    |
+225 |             assert observed.attempted.wait(WAIT)
+    -             assert not future.done() and not observed.entered.is_set()
+226 +             assert not future.done()
+227 +             assert not observed.entered.is_set()
+228 |         finally:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:258:5
+    |
+256 |     world.clock.callback = clock_read
+257 |     result = world.owner.initialize()
+258 |     assert isinstance(result, VirtualGenesisCommitted) and calls >= 2
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+257 |     result = world.owner.initialize()
+    -     assert isinstance(result, VirtualGenesisCommitted) and calls >= 2
+258 +     assert isinstance(result, VirtualGenesisCommitted)
+259 +     assert calls >= 2
+260 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:305:5
+    |
+303 |             release.set()
+304 |         historical = future.result(timeout=WAIT)
+305 |     assert historical == original_receipt and historical is not original_receipt
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+306 |     assert world.repo._capture_root() is winner
+    |
+help: Break down assertion into multiple parts
+    |
+304 |         historical = future.result(timeout=WAIT)
+    -     assert historical == original_receipt and historical is not original_receipt
+305 +     assert historical == original_receipt
+306 +     assert historical is not original_receipt
+307 |     assert world.repo._capture_root() is winner
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:316:5
+    |
+314 |     world.clock.forbid = True
+315 |     duplicate = world.owner.initialize()
+316 |     assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+317 |     assert duplicate.receipt == original and duplicate.receipt is not original
+318 |     assert world.owner.capture() == original
+    |
+help: Break down assertion into multiple parts
+    |
+315 |     duplicate = world.owner.initialize()
+    -     assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+316 +     assert isinstance(duplicate, VirtualGenesisCommitted)
+317 +     assert duplicate.duplicate
+318 |     assert duplicate.receipt == original and duplicate.receipt is not original
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:317:5
+    |
+315 |     duplicate = world.owner.initialize()
+316 |     assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+317 |     assert duplicate.receipt == original and duplicate.receipt is not original
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+318 |     assert world.owner.capture() == original
+319 |     assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) == original.genesis.account
+    |
+help: Break down assertion into multiple parts
+    |
+316 |     assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+    -     assert duplicate.receipt == original and duplicate.receipt is not original
+317 +     assert duplicate.receipt == original
+318 +     assert duplicate.receipt is not original
+319 |     assert world.owner.capture() == original
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:351:5
+    |
+349 |     assert unit.answer.approval is not None
+350 |     result = world.repo.commit(unit)
+351 |     assert isinstance(result, Committed) and not result.duplicate
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+352 |     assert result.receipt.cash is not None and result.receipt.cash.prior_holds == ()
+353 |     assert result.receipt.cash.held_native == 0
+    |
+help: Break down assertion into multiple parts
+    |
+350 |     result = world.repo.commit(unit)
+    -     assert isinstance(result, Committed) and not result.duplicate
+351 +     assert isinstance(result, Committed)
+352 +     assert not result.duplicate
+353 |     assert result.receipt.cash is not None and result.receipt.cash.prior_holds == ()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:352:5
+    |
+350 |     result = world.repo.commit(unit)
+351 |     assert isinstance(result, Committed) and not result.duplicate
+352 |     assert result.receipt.cash is not None and result.receipt.cash.prior_holds == ()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+353 |     assert result.receipt.cash.held_native == 0
+354 |     assert result.receipt.cash.total_native == result.receipt.cash.requirement.native_amount
+    |
+help: Break down assertion into multiple parts
+    |
+351 |     assert isinstance(result, Committed) and not result.duplicate
+    -     assert result.receipt.cash is not None and result.receipt.cash.prior_holds == ()
+352 +     assert result.receipt.cash is not None
+353 +     assert result.receipt.cash.prior_holds == ()
+354 |     assert result.receipt.cash.held_native == 0
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:356:5
+    |
+354 |     assert result.receipt.cash.total_native == result.receipt.cash.requirement.native_amount
+355 |     snapshot = world.repo.read(RiskBook.PAPER)
+356 |     assert snapshot is not None and len(snapshot.ledger.items) == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+357 |     assert len(snapshot.states) == 2 and len(snapshot.cash_holds) == 1
+358 |     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+    |
+help: Break down assertion into multiple parts
+    |
+355 |     snapshot = world.repo.read(RiskBook.PAPER)
+    -     assert snapshot is not None and len(snapshot.ledger.items) == 1
+356 +     assert snapshot is not None
+357 +     assert len(snapshot.ledger.items) == 1
+358 |     assert len(snapshot.states) == 2 and len(snapshot.cash_holds) == 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:357:5
+    |
+355 |     snapshot = world.repo.read(RiskBook.PAPER)
+356 |     assert snapshot is not None and len(snapshot.ledger.items) == 1
+357 |     assert len(snapshot.states) == 2 and len(snapshot.cash_holds) == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+358 |     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+359 |     assert account is not None and account.pools[0].available_balance == 10_000
+    |
+help: Break down assertion into multiple parts
+    |
+356 |     assert snapshot is not None and len(snapshot.ledger.items) == 1
+    -     assert len(snapshot.states) == 2 and len(snapshot.cash_holds) == 1
+357 +     assert len(snapshot.states) == 2
+358 +     assert len(snapshot.cash_holds) == 1
+359 |     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:359:5
+    |
+357 |     assert len(snapshot.states) == 2 and len(snapshot.cash_holds) == 1
+358 |     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+359 |     assert account is not None and account.pools[0].available_balance == 10_000
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |     assert world.owner.capture() == receipt
+361 |     assert receipt.genesis.paper_account.venues[0].pending_entries == ()
+    |
+help: Break down assertion into multiple parts
+    |
+358 |     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+    -     assert account is not None and account.pools[0].available_balance == 10_000
+359 +     assert account is not None
+360 +     assert account.pools[0].available_balance == 10_000
+361 |     assert world.owner.capture() == receipt
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:365:5
+    |
+363 |     world.clock.forbid = True
+364 |     duplicate = world.owner.initialize()
+365 |     assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+366 |     assert duplicate.receipt == receipt
+367 |     assert world.repo.read(RiskBook.PAPER).ledger == snapshot.ledger
+    |
+help: Break down assertion into multiple parts
+    |
+364 |     duplicate = world.owner.initialize()
+    -     assert isinstance(duplicate, VirtualGenesisCommitted) and duplicate.duplicate
+365 +     assert isinstance(duplicate, VirtualGenesisCommitted)
+366 +     assert duplicate.duplicate
+367 |     assert duplicate.receipt == receipt
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:393:5
+    |
+391 |     with pytest.raises(InvalidCommit):
+392 |         world.repo.__init__(states=(), ledgers=(), clock_config=config_arg, pending_virtual=())
+393 |     assert world.repo._capture_root() is root and world.repo._publication is publication
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+394 |     assert world.repo._admissions is admissions
+395 |     assert all(world.repo.admission(book) is lock for book, lock in admission_rows.items())
+    |
+help: Break down assertion into multiple parts
+    |
+392 |         world.repo.__init__(states=(), ledgers=(), clock_config=config_arg, pending_virtual=())
+    -     assert world.repo._capture_root() is root and world.repo._publication is publication
+393 +     assert world.repo._capture_root() is root
+394 +     assert world.repo._publication is publication
+395 |     assert world.repo._admissions is admissions
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:396:5
+    |
+394 |     assert world.repo._admissions is admissions
+395 |     assert all(world.repo.admission(book) is lock for book, lock in admission_rows.items())
+396 |     assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+397 |     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+398 |     assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
+    |
+help: Break down assertion into multiple parts
+    |
+395 |     assert all(world.repo.admission(book) is lock for book, lock in admission_rows.items())
+    -     assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+396 +     assert world.repo.clock_source() is clock_owner
+397 +     assert world.repo.market_source() is market_owner
+398 |     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:397:5
+    |
+395 |     assert all(world.repo.admission(book) is lock for book, lock in admission_rows.items())
+396 |     assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+397 |     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+398 |     assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
+399 |     assert world.projection() == financial
+    |
+help: Break down assertion into multiple parts
+    |
+396 |     assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+    -     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+397 +     assert world.repo._virtual_accounts is owners
+398 +     assert world.repo.virtual_account(RiskBook.PAPER) is world.owner
+399 |     assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\risk\test_owned_account_source.py:397:101
+    |
+395 |     assert all(world.repo.admission(book) is lock for book, lock in admission_rows.items())
+396 |     assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+397 |     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+    |                                                                                                     ^^^^^^^^^^^
+398 |     assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
+399 |     assert world.projection() == financial
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_owned_account_source.py:398:5
+    |
+396 |     assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+397 |     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+398 |     assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+399 |     assert world.projection() == financial
+    |
+help: Break down assertion into multiple parts
+    |
+397 |     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+    -     assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
+398 +     assert clock_owner.capture() == clock_before
+399 +     assert clock_before.snapshot.invalidated
+400 |     assert world.projection() == financial
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_virtual_account.py:40:5
+   |
+38 |     assert account.venue_id is VenueId.BINANCE
+39 |     assert account.as_of_utc_ns == paper.as_of_ns == DAY
+40 |     assert account.durable is False and account.reconciled is True
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+41 |     assert account.positions == account.working_entries == ()
+42 |     assert len(account.pools) == len(paper.venues) == 1
+   |
+help: Break down assertion into multiple parts
+   |
+39 |     assert account.as_of_utc_ns == paper.as_of_ns == DAY
+   -     assert account.durable is False and account.reconciled is True
+40 +     assert account.durable is False
+41 +     assert account.reconciled is True
+42 |     assert account.positions == account.working_entries == ()
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_virtual_account.py:49:5
+   |
+47 |     assert account.pool(ContractVenue.USD_M, "USDC") is None
+48 |     assert account.pool(ContractVenue.COIN_M, "BTC") is None
+49 |     assert paper.book is book and paper.facts_seq == 0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |     venue = paper.venues[0]
+51 |     assert venue.venue is VenueId.BINANCE
+   |
+help: Break down assertion into multiple parts
+   |
+48 |     assert account.pool(ContractVenue.COIN_M, "BTC") is None
+   -     assert paper.book is book and paper.facts_seq == 0
+49 +     assert paper.book is book
+50 +     assert paper.facts_seq == 0
+51 |     venue = paper.venues[0]
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_virtual_account.py:57:5
+   |
+55 |     assert Fraction(venue.pools[0].wallet_balance) == Fraction(capital)
+56 |     assert Fraction(venue.pools[0].margin_balance) == Fraction(capital)
+57 |     assert venue.pools[0].usd_price == 1 and venue.pools[0].coin_collateral is False
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+58 |     assert venue.day_start_equity_usd == venue.reference_capital_usd == venue.nav_units == capital
+59 |     assert venue.hwm_nav == 1 and venue.fast_realized_pnl_usd == 0
+   |
+help: Break down assertion into multiple parts
+   |
+56 |     assert Fraction(venue.pools[0].margin_balance) == Fraction(capital)
+   -     assert venue.pools[0].usd_price == 1 and venue.pools[0].coin_collateral is False
+57 +     assert venue.pools[0].usd_price == 1
+58 +     assert venue.pools[0].coin_collateral is False
+59 |     assert venue.day_start_equity_usd == venue.reference_capital_usd == venue.nav_units == capital
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_virtual_account.py:59:5
+   |
+57 |     assert venue.pools[0].usd_price == 1 and venue.pools[0].coin_collateral is False
+58 |     assert venue.day_start_equity_usd == venue.reference_capital_usd == venue.nav_units == capital
+59 |     assert venue.hwm_nav == 1 and venue.fast_realized_pnl_usd == 0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+60 |     assert not venue.daily_latch and not venue.fast_latch
+61 |     assert venue.drawdown_rest_until_ns is None
+   |
+help: Break down assertion into multiple parts
+   |
+58 |     assert venue.day_start_equity_usd == venue.reference_capital_usd == venue.nav_units == capital
+   -     assert venue.hwm_nav == 1 and venue.fast_realized_pnl_usd == 0
+59 +     assert venue.hwm_nav == 1
+60 +     assert venue.fast_realized_pnl_usd == 0
+61 |     assert not venue.daily_latch and not venue.fast_latch
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_virtual_account.py:60:5
+   |
+58 |     assert venue.day_start_equity_usd == venue.reference_capital_usd == venue.nav_units == capital
+59 |     assert venue.hwm_nav == 1 and venue.fast_realized_pnl_usd == 0
+60 |     assert not venue.daily_latch and not venue.fast_latch
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+61 |     assert venue.drawdown_rest_until_ns is None
+62 |     assert paper.registered_authorities == {}
+   |
+help: Break down assertion into multiple parts
+   |
+59 |     assert venue.hwm_nav == 1 and venue.fast_realized_pnl_usd == 0
+   -     assert not venue.daily_latch and not venue.fast_latch
+60 +     assert not venue.daily_latch
+61 +     assert not venue.fast_latch
+62 |     assert venue.drawdown_rest_until_ns is None
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_virtual_account.py:68:9
+   |
+66 |     }
+67 |     for state in genesis.states:
+68 |         assert state.book is book and state.durable is False
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |         assert state.status is StateStatus.FRESH
+70 |         assert state.last_observed_ns == DAY
+   |
+help: Break down assertion into multiple parts
+   |
+67 |     for state in genesis.states:
+   -         assert state.book is book and state.durable is False
+68 +         assert state.book is book
+69 +         assert state.durable is False
+70 |         assert state.status is StateStatus.FRESH
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\risk\test_virtual_account.py:71:101
+   |
+69 |         assert state.status is StateStatus.FRESH
+70 |         assert state.last_observed_ns == DAY
+71 |         assert Fraction(state.ledger.equity) == Fraction(state.ledger.reference_capital) == Fraction(capital)
+   |                                                                                                     ^^^^^^^^^
+72 |         assert state.ledger.units.fraction == Fraction(capital)
+73 |         assert state.ledger.nav.fraction == state.ledger.hwm_nav.fraction == Fraction(1)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\risk\test_virtual_account.py:74:9
+   |
+72 |         assert state.ledger.units.fraction == Fraction(capital)
+73 |         assert state.ledger.nav.fraction == state.ledger.hwm_nav.fraction == Fraction(1)
+74 |         assert state.day.day_key == 1 and state.day.start_nav.fraction == Fraction(1)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+75 |     assert genesis.states[0].ledger is not genesis.states[1].ledger
+   |
+help: Break down assertion into multiple parts
+   |
+73 |         assert state.ledger.nav.fraction == state.ledger.hwm_nav.fraction == Fraction(1)
+   -         assert state.day.day_key == 1 and state.day.start_nav.fraction == Fraction(1)
+74 +         assert state.day.day_key == 1
+75 +         assert state.day.start_nav.fraction == Fraction(1)
+76 |     assert genesis.states[0].ledger is not genesis.states[1].ledger
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\unit\risk\test_virtual_account.py:92:26
+   |
+92 | @pytest.mark.parametrize("now, day", [(DAY - 1, 0), (DAY, 1), (DAY + 1, 1)])
+   |                          ^^^^^^^^^^
+93 | def test_original_corrected_point_controls_day_without_an_uncertainty_day_rule(
+94 |     now: int, day: int
+   |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\risk\test_virtual_account.py:118:101
+    |
+116 | def test_original_time_is_a_required_nonnegative_native_integer(now: Any) -> None:
+117 |     with pytest.raises((TypeError, ValueError)):
+118 |         build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=now)
+    |                                                                                                     ^^^^
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\risk\test_virtual_account.py:121:101
+    |
+121 | @pytest.mark.parametrize("name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+122 | def test_every_genesis_field_is_required(name: str) -> None:
+123 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\risk\test_virtual_account.py:123:101
+    |
+121 | @pytest.mark.parametrize("name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"])
+122 | def test_every_genesis_field_is_required(name: str) -> None:
+123 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |                                                                                                     ^^^^^^^
+124 |     supplied = {field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name}
+125 |     with pytest.raises(TypeError):
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\risk\test_virtual_account.py:124:101
+    |
+122 | def test_every_genesis_field_is_required(name: str) -> None:
+123 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+124 |     supplied = {field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name}
+    |                                                                                                     ^^^^^^
+125 |     with pytest.raises(TypeError):
+126 |         VirtualGenesis(**supplied)
+    |
+
+line-too-long: Line too long (147 > 100)
+   --> tests\unit\risk\test_virtual_account.py:129:101
+    |
+129 | …ing", "missing-mode", "states-list", "missing-state", "foreign-paper", "paper-seq-bool"])
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+130 | …efore_reconstruction(attack: str) -> None:
+131 | …R, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\risk\test_virtual_account.py:131:101
+    |
+129 | @pytest.mark.parametrize("attack", ["pool-bool", "pool-string", "missing-mode", "states-list", "missing-state", "foreign-paper", "pap…
+130 | def test_copy_revalidates_complete_original_nested_graph_before_reconstruction(attack: str) -> None:
+131 |     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |                                                                                                     ^^^^^^^
+132 |     if attack == "pool-bool":
+133 |         actual.account.pools[0].__dict__["wallet_balance"] = True
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\risk\test_virtual_account.py:152:101
+    |
+152 | @pytest.mark.parametrize("attack", ["book", "capital", "version", "missing-origin", "default-row", "key-whitespace"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+153 | def test_original_pending_config_and_origin_cannot_be_silently_repaired(attack: str) -> None:
+154 |     actual = config()
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\risk\test_virtual_account.py:172:101
+    |
+171 | def test_copies_detach_both_bases_and_config_without_claiming_dto_authority() -> None:
+172 |     source = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    |                                                                                                     ^^^^^^^
+173 |     first, second = copy_virtual_genesis(source), copy_virtual_genesis(source)
+174 |     first.account.pools[0].__dict__["wallet_balance"] = D(3)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_virtual_account.py:177:5
+    |
+175 |     object.__setattr__(first.paper_account.venues[0], "nav_units", D(4))
+176 |     first.states[0].ledger.__dict__["reference_capital"] = D(5)
+177 |     assert source == second and first != second
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+178 |     assert second.account.pools[0].wallet_balance == 10_000
+179 |     assert second.paper_account.venues[0].nav_units == 10_000
+    |
+help: Break down assertion into multiple parts
+    |
+176 |     first.states[0].ledger.__dict__["reference_capital"] = D(5)
+    -     assert source == second and first != second
+177 +     assert source == second
+178 +     assert first != second
+179 |     assert second.account.pools[0].wallet_balance == 10_000
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_virtual_account.py:184:5
+    |
+182 |     object.__setattr__(original.origin, "version", True)
+183 |     assert copied.origin.version == 0
+184 |     assert copied is not original and copied.origin is not original.origin
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+185 |     assert {field.name for field in fields(VirtualAccountConfig)} == {"book", "starting_equity_usd", "origin"}
+186 |     assert {field.name for field in fields(VirtualSeedOrigin)} == {
+    |
+help: Break down assertion into multiple parts
+    |
+183 |     assert copied.origin.version == 0
+    -     assert copied is not original and copied.origin is not original.origin
+184 +     assert copied is not original
+185 +     assert copied.origin is not original.origin
+186 |     assert {field.name for field in fields(VirtualAccountConfig)} == {"book", "starting_equity_usd", "origin"}
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\risk\test_virtual_account.py:185:101
+    |
+183 |     assert copied.origin.version == 0
+184 |     assert copied is not original and copied.origin is not original.origin
+185 |     assert {field.name for field in fields(VirtualAccountConfig)} == {"book", "starting_equity_usd", "origin"}
+    |                                                                                                     ^^^^^^^^^^
+186 |     assert {field.name for field in fields(VirtualSeedOrigin)} == {
+187 |         "key", "version", "source", "row_timestamp_utc_ns", "actor_kind"
+    |
+
+Found 74 errors.
+[*] 53 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

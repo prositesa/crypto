@@ -1,0 +1,267 @@
+unformatted: File would be reformatted
+   --> tests\unit\ctl\test_virtual_account_wiring.py:41:40
+    |
+40  |     return {
+    -         "bootstrap": valid_bootstrap(), "rows": rows,
+    -         "transport": transport, "clock": clock,
+    -         "budgets": default_budgets(BinanceReadSettings(), clock), "book": book,
+41  +         "bootstrap": valid_bootstrap(),
+42  +         "rows": rows,
+43  +         "transport": transport,
+44  +         "clock": clock,
+45  +         "budgets": default_budgets(BinanceReadSettings(), clock),
+46  +         "book": book,
+47  |     }
+--------------------------------------------------------------------------------
+64  | def test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock(
+    -     book: RiskBook, monkeypatch: pytest.MonkeyPatch,
+65  +     book: RiskBook,
+66  +     monkeypatch: pytest.MonkeyPatch,
+67  | ) -> None:
+--------------------------------------------------------------------------------
+109 |
+    - @pytest.mark.parametrize("attack", [
+    -     "missing-bootstrap", "missing-nested-default", "extra-bootstrap", "port-bool",
+    -     "paths-string", "row-version-bool", "row-time-bool", "missing-row-default",
+    -     "row-extra", "actor-string", "missing-actor-default", "actor-extra", "rows-list",
+    - ])
+110 + @pytest.mark.parametrize(
+111 +     "attack",
+112 +     [
+113 +         "missing-bootstrap",
+114 +         "missing-nested-default",
+115 +         "extra-bootstrap",
+116 +         "port-bool",
+117 +         "paths-string",
+118 +         "row-version-bool",
+119 +         "row-time-bool",
+120 +         "missing-row-default",
+121 +         "row-extra",
+122 +         "actor-string",
+123 +         "missing-actor-default",
+124 +         "actor-extra",
+125 +         "rows-list",
+126 +     ],
+127 + )
+128 | def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(
+    -     attack: str, monkeypatch: pytest.MonkeyPatch,
+129 +     attack: str,
+130 +     monkeypatch: pytest.MonkeyPatch,
+131 | ) -> None:
+--------------------------------------------------------------------------------
+171 |
+    - @pytest.mark.parametrize("value,actor,version", [
+    -     ('"0"', HUMAN, 1), ('"-1"', HUMAN, 1), ('true', HUMAN, 1),
+    -     ('"25000"', GOVERNOR, 1), ('"25000"', HUMAN, 2),
+    - ])
+172 + @pytest.mark.parametrize(
+173 +     "value,actor,version",
+174 +     [
+175 +         ('"0"', HUMAN, 1),
+176 +         ('"-1"', HUMAN, 1),
+177 +         ("true", HUMAN, 1),
+178 +         ('"25000"', GOVERNOR, 1),
+179 +         ('"25000"', HUMAN, 2),
+180 +     ],
+181 + )
+182 | def test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default(
+    -     value: str, actor: Any, version: int, monkeypatch: pytest.MonkeyPatch,
+183 +     value: str,
+184 +     actor: Any,
+185 +     version: int,
+186 +     monkeypatch: pytest.MonkeyPatch,
+187 | ) -> None:
+--------------------------------------------------------------------------------
+196 | def test_native_scope_rejects_unsupported_book_before_configuration_or_io(
+    -     book: Any, monkeypatch: pytest.MonkeyPatch,
+197 +     book: Any,
+198 +     monkeypatch: pytest.MonkeyPatch,
+199 | ) -> None:
+--------------------------------------------------------------------------------
+211 |     assert all(parameter.default is inspect.Parameter.empty for parameter in parameters.values())
+    -     assert all(parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values())
+212 +     assert all(
+213 +         parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values()
+214 +     )
+215 |
+--------------------------------------------------------------------------------
+300 |     assert args["transport"].paths() == [TIME] and not args["transport"].closed
+    -
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\ctl\virtual_account_support.py:192:40
+    |
+191 |         transport=LoggingTransport(world.clock, []),
+    -         catalog=BinanceStreamCatalog(), decoder=BinanceStreamDecoder(),
+    -         rest=world.bundle.metered_rest, clock_service=world.bundle.service,
+    -         clock=world.clock, waiter=VirtualWaiter(world.clock), jitter=FixedJitter(1.0),
+    -         rate_sink=RecordingSink(), candles=None, source_writer=source.writer,
+192 +         catalog=BinanceStreamCatalog(),
+193 +         decoder=BinanceStreamDecoder(),
+194 +         rest=world.bundle.metered_rest,
+195 +         clock_service=world.bundle.service,
+196 +         clock=world.clock,
+197 +         waiter=VirtualWaiter(world.clock),
+198 +         jitter=FixedJitter(1.0),
+199 +         rate_sink=RecordingSink(),
+200 +         candles=None,
+201 +         source_writer=source.writer,
+202 |     )
+    -     hub = MarketHub(parts, HubConfig(settings=make_settings(), policy=make_policy(), origins=ORIGINS))
+203 +     hub = MarketHub(
+204 +         parts, HubConfig(settings=make_settings(), policy=make_policy(), origins=ORIGINS)
+205 +     )
+206 |     source.bind(hub)
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_owned_account_source.py:52:31
+    |
+51  |     assert {state.scope for state in snapshot.states} == {
+    -         RiskScope.aggregate(), RiskScope.of_venue(VenueId.BINANCE)
+52  +         RiskScope.aggregate(),
+53  +         RiskScope.of_venue(VenueId.BINANCE),
+54  |     }
+55  |     account = world.owner.account(RiskBook.PAPER, VenueId.BINANCE)
+56  |     assert account is not None
+57  |     state = next(row for row in snapshot.states if row.scope == case[3].scope)
+    -     return case[0], case[1].model_copy(update={"accounts": (account,)}), case[2], state, case[4], case[5]
+58  +     return (
+59  +         case[0],
+60  +         case[1].model_copy(update={"accounts": (account,)}),
+61  +         case[2],
+62  +         state,
+63  +         case[4],
+64  +         case[5],
+65  +     )
+66  |
+--------------------------------------------------------------------------------
+83  |
+    - @pytest.mark.parametrize("attack", ["undeclared", "duplicate", "nonempty", "revision", "states", "missing-ledger"])
+84  + @pytest.mark.parametrize(
+85  +     "attack", ["undeclared", "duplicate", "nonempty", "revision", "states", "missing-ledger"]
+86  + )
+87  | def test_pending_constructor_is_narrow_not_a_generic_empty_state_bypass(attack: str) -> None:
+--------------------------------------------------------------------------------
+103 |     with pytest.raises(InvalidCommit):
+    -         MemoryRiskRepository(states=states, ledgers=ledgers, clock_config=_clock_config(), pending_virtual=declarations)
+104 +         MemoryRiskRepository(
+105 +             states=states,
+106 +             ledgers=ledgers,
+107 +             clock_config=_clock_config(),
+108 +             pending_virtual=declarations,
+109 +         )
+110 |
+--------------------------------------------------------------------------------
+157 |     assert index is not None
+    -     assert receipt.genesis.as_of_utc_ns == receipt.clock_read.host_utc_ns + receipt.clock_snapshot.samples[index].offset_ns
+158 +     assert (
+159 +         receipt.genesis.as_of_utc_ns
+160 +         == receipt.clock_read.host_utc_ns + receipt.clock_snapshot.samples[index].offset_ns
+161 +     )
+162 |     assert receipt.clock_projection == receipt.clock_snapshot.project_bracket(
+--------------------------------------------------------------------------------
+269 |     monkeypatch.setattr(owned, "copy_virtual_genesis", copy)
+270 +
+271 |     def clock_read() -> None:
+--------------------------------------------------------------------------------
+415 |     assert world.repo.clock_source() is clock_owner and world.repo.market_source() is market_owner
+    -     assert world.repo._virtual_accounts is owners and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+416 +     assert (
+417 +         world.repo._virtual_accounts is owners
+418 +         and world.repo.virtual_account(RiskBook.PAPER) is world.owner
+419 +     )
+420 |     assert clock_owner.capture() == clock_before and clock_before.snapshot.invalidated
+421 |     assert world.projection() == financial
+    -
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_virtual_account.py:71:16
+    |
+70  |         assert state.last_observed_ns == DAY
+    -         assert Fraction(state.ledger.equity) == Fraction(state.ledger.reference_capital) == Fraction(capital)
+71  +         assert (
+72  +             Fraction(state.ledger.equity)
+73  +             == Fraction(state.ledger.reference_capital)
+74  +             == Fraction(capital)
+75  +         )
+76  |         assert state.ledger.units.fraction == Fraction(capital)
+--------------------------------------------------------------------------------
+121 |     with pytest.raises((TypeError, ValueError)):
+    -         build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=now)
+122 +         build_flat_virtual_genesis(
+123 +             book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=now
+124 +         )
+125 |
+126 |
+    - @pytest.mark.parametrize("name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"])
+127 + @pytest.mark.parametrize(
+128 +     "name", ["book", "starting_equity_usd", "as_of_utc_ns", "account", "paper_account", "states"]
+129 + )
+130 | def test_every_genesis_field_is_required(name: str) -> None:
+    -     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+    -     supplied = {field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name}
+131 +     actual = build_flat_virtual_genesis(
+132 +         book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0
+133 +     )
+134 +     supplied = {
+135 +         field.name: getattr(actual, field.name) for field in fields(actual) if field.name != name
+136 +     }
+137 |     with pytest.raises(TypeError):
+138 |         VirtualGenesis(**supplied)
+139 |
+140 |
+    - @pytest.mark.parametrize("attack", ["pool-bool", "pool-string", "missing-mode", "states-list", "missing-state", "foreign-paper", "paper-seq-bool"])
+141 + @pytest.mark.parametrize(
+142 +     "attack",
+143 +     [
+144 +         "pool-bool",
+145 +         "pool-string",
+146 +         "missing-mode",
+147 +         "states-list",
+148 +         "missing-state",
+149 +         "foreign-paper",
+150 +         "paper-seq-bool",
+151 +     ],
+152 + )
+153 | def test_copy_revalidates_complete_original_nested_graph_before_reconstruction(attack: str) -> None:
+    -     actual = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+154 +     actual = build_flat_virtual_genesis(
+155 +         book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0
+156 +     )
+157 |     if attack == "pool-bool":
+--------------------------------------------------------------------------------
+176 |
+    - @pytest.mark.parametrize("attack", ["book", "capital", "version", "missing-origin", "default-row", "key-whitespace"])
+177 + @pytest.mark.parametrize(
+178 +     "attack", ["book", "capital", "version", "missing-origin", "default-row", "key-whitespace"]
+179 + )
+180 | def test_original_pending_config_and_origin_cannot_be_silently_repaired(attack: str) -> None:
+--------------------------------------------------------------------------------
+198 | def test_copies_detach_both_bases_and_config_without_claiming_dto_authority() -> None:
+    -     source = build_flat_virtual_genesis(book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0)
+199 +     source = build_flat_virtual_genesis(
+200 +         book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=0
+201 +     )
+202 |     first, second = copy_virtual_genesis(source), copy_virtual_genesis(source)
+--------------------------------------------------------------------------------
+213 |     assert copied is not original and copied.origin is not original.origin
+    -     assert {field.name for field in fields(VirtualAccountConfig)} == {"book", "starting_equity_usd", "origin"}
+214 +     assert {field.name for field in fields(VirtualAccountConfig)} == {
+215 +         "book",
+216 +         "starting_equity_usd",
+217 +         "origin",
+218 +     }
+219 |     assert {field.name for field in fields(VirtualSeedOrigin)} == {
+    -         "key", "version", "source", "row_timestamp_utc_ns", "actor_kind"
+220 +         "key",
+221 +         "version",
+222 +         "source",
+223 +         "row_timestamp_utc_ns",
+224 +         "actor_kind",
+225 |     }
+    |
+
+4 files would be reformatted

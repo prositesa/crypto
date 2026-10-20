@@ -1,0 +1,67 @@
+{
+  "utc": "2026-10-20T04:21:46.656418+00:00",
+  "status": "ACTUAL_FIRST_STATICS_NO_FUNCTIONAL_TESTS",
+  "files": {
+    "tests/unit/risk/test_virtual_account.py": {
+      "sha256": "c0190b3e0906fd126722b99c4b339c0d64d9d34c2a0785ffae8cda2e8d723466"
+    },
+    "tests/unit/risk/test_owned_account_source.py": {
+      "sha256": "bfacbc47c6662325fd361c5c27a0489482476f62868e937dfee5e462648b3ac4"
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "sha256": "fb9dd98e5ad574ffcb2dc8d0f0b7637ef1a3bb32c0812ad8e3b07296930b9d97"
+    },
+    "tests/unit/ctl/virtual_account_support.py": {
+      "sha256": "4bcefdce977b176a38876f83a59bd7a5100e3dab57a0b922d982b1aee38ce26c"
+    }
+  },
+  "commands": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 1,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-first-f3bff94845634e669964fcb31f1032f9\\ruff.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-first-f3bff94845634e669964fcb31f1032f9\\ruff.stderr"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 1,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-first-f3bff94845634e669964fcb31f1032f9\\format.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-first-f3bff94845634e669964fcb31f1032f9\\format.stderr"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/ctl/virtual_account_support.py"
+      ],
+      "exit_code": 1,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-first-f3bff94845634e669964fcb31f1032f9\\mypy.stdout",
+      "stderr": ".cache\\p4-impl\\R11\\resume-20261019\\virtual-account-test-statics-first-f3bff94845634e669964fcb31f1032f9\\mypy.stderr"
+    }
+  }
+}

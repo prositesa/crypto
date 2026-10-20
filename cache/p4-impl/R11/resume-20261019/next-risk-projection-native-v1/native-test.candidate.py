@@ -14,7 +14,11 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Literal
 
 import pytest
+from pydantic import BaseModel
 
+import trader.config.keys as config_keys
+import trader_domain.paper_config as paper_domain
+import trader_domain.risk_limits as risk_limits_module
 from tests.unit.binance_read.scripted import ScriptedTransport, response
 from tests.unit.config.support import GOVERNOR, HUMAN, SYSTEM, row, valid_bootstrap
 from tests.unit.ctl.virtual_account_support import GenesisClock, pending_world
@@ -35,6 +39,7 @@ from trader.risk.paper_config import (
     PaperConfigurationUnavailable,
 )
 from trader.risk.virtual_account import VirtualGenesisUnavailable
+from trader_domain.candles import Timeframe
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
@@ -47,14 +52,13 @@ from trader_domain.clock_plan import ClockDependency, check_clock_plan, compile_
 from trader_domain.paper_config import (
     PAPER_RISK_KEYS,
     PaperConfigAvailability,
-    copy_paper_risk_controls,
-    copy_paper_risk_selection,
     PaperConfigCloseReason,
     PaperConfigReloadStatus,
     PaperConfigUnavailableReason,
+    copy_paper_risk_controls,
+    copy_paper_risk_selection,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.candles import Timeframe
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet, RiskMethod
 
 if TYPE_CHECKING:
@@ -1293,7 +1297,9 @@ def test_actual_native_projection_binds_original_risk_models_and_eight_control_u
     assert all(origin.selected_version == 0 and origin.history == () for origin in risk.origins)
     assert all(origin.source == "REGISTRY_DEFAULT" for origin in risk.origins)
     assert risk.method.stats_timeframe is Timeframe.H1
-    raw_timeframe = next(origin for origin in risk.origins if origin.key == "risk.inv.stats_timeframe")
+    raw_timeframe = next(
+        origin for origin in risk.origins if origin.key == "risk.inv.stats_timeframe"
+    )
     assert type(raw_timeframe.default_value) is str
     assert raw_timeframe.default_value == "1h"
     assert risk.method.verdict_max_age_ms == 3000
@@ -1306,12 +1312,16 @@ def test_actual_native_projection_binds_original_risk_models_and_eight_control_u
     assert controls.account_max_age_ns == 10_000 * NS_PER_MS
     assert controls.execution_verdict_max_age_ns == 5000 * NS_PER_MS
     assert controls.intent_ttl_ns == 60 * NS_PER_S
-    original = owner._load.risk_selection
+    load = owner._load
+    assert load is not None
+    producer = load.producer
+    assert type(producer) is native._NativePaperConfiguration
+    original = load.risk_selection
     assert risk is not original
     assert risk.configured_limits is not original.configured_limits
     assert risk.method is not original.method
     assert risk.configured_limits.to_values() == {
-        name: owner._load.producer.settings.values[name] for name in LIMIT_KEYS
+        name: producer.settings.values[name] for name in LIMIT_KEYS
     }
     assert activation.payload.exchange_rate_observed_at_utc_ns is None
     assert len(transport.requests) == 1
@@ -1321,7 +1331,7 @@ def test_actual_native_projection_binds_original_risk_models_and_eight_control_u
 def test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata(
     case: str,
 ) -> None:
-    keys = native._keys_module
+    keys = config_keys
     if case == "equal-default-limit":
         key = keys.RISK_MAX_OPEN_POSITIONS
         rows = (row(key, str(key.default.value), actor=HUMAN),)
@@ -1336,11 +1346,16 @@ def test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_m
     activation = _configuration(runtime).capture().activation
     assert activation is not None
     risk = activation.payload.risk_selection
-    expected = LimitSetStatus.USER_SET if case == "equal-default-limit" else LimitSetStatus.REGISTRY_DEFAULT
+    expected = (
+        LimitSetStatus.USER_SET
+        if case == "equal-default-limit"
+        else LimitSetStatus.REGISTRY_DEFAULT
+    )
     assert risk.configured_limits.status is expected
     assert risk.configured_limits.status is not LimitSetStatus.LIVE_CONFIRMED
     origin = next(origin for origin in risk.origins if origin.key == key.name)
-    assert origin.source == "CONFIG_ROW" and origin.selected_version == 1
+    assert origin.source == "CONFIG_ROW"
+    assert origin.selected_version == 1
     assert origin.history[0].actor_kind == ("SYSTEM" if case == "system-control" else "HUMAN")
     if case == "equal-default-limit":
         assert risk.configured_limits.max_open_positions == key.default.value
@@ -1350,11 +1365,15 @@ def test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_m
         assert risk.controls.intent_ttl_ns == 90 * NS_PER_S
 
 
-@pytest.mark.parametrize("case", ["system-limit", "system-guard", "old-system-limit", "class-c-row"])
+@pytest.mark.parametrize(
+    "case", ["system-limit", "system-guard", "old-system-limit", "class-c-row"]
+)
 def test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection(
-    case: str, observed_bundles: list[Any],
+    case: str,
+    observed_bundles: list[Any],
 ) -> None:
-    keys = native._keys_module
+    keys = config_keys
+    rows: tuple[ConfigRow, ...]
     if case == "system-limit":
         rows = (row(keys.RISK_MAX_OPEN_POSITIONS, "6", actor=SYSTEM),)
     elif case == "system-guard":
@@ -1374,9 +1393,14 @@ def test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_project
     assert not transport.closed
 
 
-@pytest.mark.parametrize("target", ["limits-factory", "method-factory", "model-validate", "ewma-helper", "domain-copier-helper"])
+@pytest.mark.parametrize(
+    "target",
+    ["limits-factory", "method-factory", "model-validate", "ewma-helper", "domain-copier-helper"],
+)
 def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
-    target: str, monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
+    target: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
     code = native._BUILD_SETTINGS_NATIVE.__code__
@@ -1389,6 +1413,7 @@ def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
         return object()
 
     with monkeypatch.context() as mutation:
+
         def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
             if event == "return" and frame.f_code is code:
                 if target == "limits-factory":
@@ -1396,11 +1421,11 @@ def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
                 elif target == "method-factory":
                     mutation.setattr(RiskMethod, "from_values", classmethod(donated))
                 elif target == "model-validate":
-                    mutation.setattr(native.BaseModel, "model_validate", classmethod(donated))
+                    mutation.setattr(BaseModel, "model_validate", classmethod(donated))
                 elif target == "ewma-helper":
-                    mutation.setattr(native._risk_limits_module, "ewma_lambda_for", donated)
+                    mutation.setattr(risk_limits_module, "ewma_lambda_for", donated)
                 else:
-                    mutation.setattr(native._paper_domain_module, "_risk_decimal", donated)
+                    mutation.setattr(paper_domain, "_risk_decimal", donated)
                 changed.append(target)
             if previous is not None:
                 previous(frame, event, argument)
@@ -1422,7 +1447,8 @@ def _equal_decimal_with_extra_zero(value: Decimal) -> Decimal:
     sign, digits, exponent = value.as_tuple()
     assert type(exponent) is int
     copied = Decimal((sign, (*digits, 0), exponent - 1))
-    assert copied == value and copied.as_tuple() != value.as_tuple()
+    assert copied == value
+    assert copied.as_tuple() != value.as_tuple()
     return copied
 
 
@@ -1435,22 +1461,43 @@ def _mutate_actual_prepared_risk(owner: Any, attack: str) -> None:
         object.__setattr__(risk.configured_limits, "__dict__", dict(vars(risk.configured_limits)))
     elif attack == "model-decimal":
         values = vars(risk.configured_limits)
-        values["max_risk_per_trade_fraction"] = _equal_decimal_with_extra_zero(values["max_risk_per_trade_fraction"])
+        values["max_risk_per_trade_fraction"] = _equal_decimal_with_extra_zero(
+            values["max_risk_per_trade_fraction"]
+        )
     elif attack == "family-decimal":
         values = vars(risk.configured_limits.families[0])
         values["max_risk_fraction"] = _equal_decimal_with_extra_zero(values["max_risk_fraction"])
     elif attack == "controls-pointer":
         object.__setattr__(risk, "controls", copy_paper_risk_controls(risk.controls))
     elif attack == "controls-slot":
-        object.__setattr__(risk.controls, "fence_margin", _equal_decimal_with_extra_zero(risk.controls.fence_margin))
+        object.__setattr__(
+            risk.controls,
+            "fence_margin",
+            _equal_decimal_with_extra_zero(risk.controls.fence_margin),
+        )
     else:
         origin = next(origin for origin in risk.origins if type(origin.default_value) is Decimal)
-        object.__setattr__(origin, "default_value", _equal_decimal_with_extra_zero(origin.default_value))
+        object.__setattr__(
+            origin, "default_value", _equal_decimal_with_extra_zero(origin.default_value)
+        )
 
 
-@pytest.mark.parametrize("attack", ["load-pointer", "model-dict", "model-decimal", "family-decimal", "controls-pointer", "controls-slot", "origin-slot"])
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "load-pointer",
+        "model-dict",
+        "model-decimal",
+        "family-decimal",
+        "controls-pointer",
+        "controls-slot",
+        "origin-slot",
+    ],
+)
 def test_actual_postprepare_risk_field_change_rejects_before_another_clock_read(
-    attack: str, monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
+    attack: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
     original_prepare = custody._prepare_config_activation
@@ -1466,6 +1513,7 @@ def test_actual_postprepare_risk_field_change_rejects_before_another_clock_read(
             previous(frame, event, argument)
 
     with monkeypatch.context() as mutation:
+
         def prepare(owner: Any) -> Any:
             prepared = original_prepare(owner)
             at_mutation.append(len(clock_reads))
@@ -1498,12 +1546,18 @@ def test_actual_risk_payload_public_models_and_family_leaves_do_not_alias_owned_
     owner = _configuration(runtime)
     original = owner.capture().activation
     outward = owner.capture().activation
-    assert original is not None and outward is not None
+    assert original is not None
+    assert outward is not None
     left, right = original.payload.risk_selection, outward.payload.risk_selection
     assert left is not right
     assert left.configured_limits is not right.configured_limits
     assert left.method is not right.method
-    assert all(a is not b for a, b in zip(left.configured_limits.families, right.configured_limits.families, strict=True))
+    assert all(
+        a is not b
+        for a, b in zip(
+            left.configured_limits.families, right.configured_limits.families, strict=True
+        )
+    )
     vars(right.configured_limits)["max_open_positions"] = True
     vars(right.method)["verdict_max_age_ms"] = -1
     vars(right.configured_limits.families[0])["max_risk_fraction"] = D("1")
@@ -1512,9 +1566,23 @@ def test_actual_risk_payload_public_models_and_family_leaves_do_not_alias_owned_
     assert left.method.verdict_max_age_ms == 3000
 
 
-@pytest.mark.parametrize("target", ["limits-factory", "method-factory", "model-validate", "projector"])
+@pytest.mark.parametrize(
+    "target",
+    [
+        "limits-factory",
+        "method-factory",
+        "model-validate",
+        "projector",
+        "allocator-alias",
+        "dict-descriptor-alias",
+        "fields-set-descriptor-alias",
+        "extra-descriptor-alias",
+        "private-descriptor-alias",
+    ],
+)
 def test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories(
-    target: str, monkeypatch: pytest.MonkeyPatch,
+    target: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     args, _transport = _args()
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
@@ -1534,9 +1602,18 @@ def test_historical_risk_capture_close_duplicate_do_not_call_current_source_fact
         elif target == "method-factory":
             mutation.setattr(RiskMethod, "from_values", classmethod(donated))
         elif target == "model-validate":
-            mutation.setattr(native.BaseModel, "model_validate", classmethod(donated))
-        else:
+            mutation.setattr(BaseModel, "model_validate", classmethod(donated))
+        elif target == "projector":
             mutation.setattr(native, "_RISK_SELECTION_NATIVE", donated)
+        else:
+            aliases = {
+                "allocator-alias": "_MODEL_ALLOCATOR",
+                "dict-descriptor-alias": "_BASE_MODEL_DICT_DESCRIPTOR",
+                "fields-set-descriptor-alias": "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+                "extra-descriptor-alias": "_BASE_MODEL_EXTRA_DESCRIPTOR",
+                "private-descriptor-alias": "_BASE_MODEL_PRIVATE_DESCRIPTOR",
+            }
+            mutation.setattr(paper_domain, aliases[target], donated)
         with _no_new_loader_or_clock_reads():
             captured = owner.capture()
             duplicate = activate(owner)

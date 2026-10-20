@@ -68,6 +68,7 @@ from trader.risk.paper_config import (
     _NativePaperConfigLoad,
     _NativeStorage,
     _OwnerDispatch,
+    _RiskSlotSnapshot,
 )
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -275,12 +276,12 @@ def _risk_keys_native() -> tuple[Key[object], ...]:
     if tuple(key.name for key in _RISK_CONTROL_KEYS_NATIVE) != PAPER_RISK_CONTROL_KEYS:
         raise TypeError("native risk control key order differs from its domain contract")
     by_name = {key.name: key for key in supplied}
-    return tuple(cast("Key[object]", by_name[name]) for name in PAPER_RISK_KEYS)
+    return tuple(by_name[name] for name in PAPER_RISK_KEYS)
 
 
 _RISK_KEYS_NATIVE = _risk_keys_native()
 _BASE_MODEL_DICT_NATIVE = BaseModel.__dict__["__dict__"]
-_RISK_MODEL_FIELDS_NATIVE = MappingProxyType(
+_RISK_MODEL_FIELDS_NATIVE: MappingProxyType[type[BaseModel], tuple[str, ...]] = MappingProxyType(
     {kind: tuple(kind.model_fields) for kind in (RiskLimitSet, RiskMethod, FamilyLimits)}
 )
 _LIMITS_FROM_VALUES_NATIVE = RiskLimitSet.from_values
@@ -313,6 +314,10 @@ _NATIVE_KEY_FIELDS = tuple(
     for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, *_RISK_KEYS_NATIVE)
 )
 _NATIVE_METHOD_NAMES = (
+    (
+        _RiskSlotSnapshot,
+        ("__init__", "__slots__", "owner", "kind", "name", "descriptor", "expected"),
+    ),
     (
         PaperRiskRowOrigin,
         (
@@ -378,7 +383,17 @@ _NATIVE_METHOD_NAMES = (
     ),
     (
         BaseModel,
-        ("__init__", "__dict__", "model_validate", "__getattr__", "__setattr__", "__delattr__"),
+        (
+            "__init__",
+            "__dict__",
+            "model_validate",
+            "__getattr__",
+            "__setattr__",
+            "__delattr__",
+            "__pydantic_fields_set__",
+            "__pydantic_extra__",
+            "__pydantic_private__",
+        ),
     ),
     (
         RiskLimitSet,
@@ -387,6 +402,7 @@ _NATIVE_METHOD_NAMES = (
             "to_values",
             "_one_entry_per_family",
             "_no_contradiction",
+            "model_config",
             "__pydantic_fields__",
             "__pydantic_validator__",
             "__pydantic_core_schema__",
@@ -398,6 +414,7 @@ _NATIVE_METHOD_NAMES = (
         (
             "from_values",
             "_lambda_of_the_half_life",
+            "model_config",
             "__pydantic_fields__",
             "__pydantic_validator__",
             "__pydantic_core_schema__",
@@ -408,6 +425,7 @@ _NATIVE_METHOD_NAMES = (
         FamilyLimits,
         (
             "_known_family",
+            "model_config",
             "__pydantic_fields__",
             "__pydantic_validator__",
             "__pydantic_core_schema__",
@@ -531,6 +549,19 @@ _NATIVE_GLOBAL_NAMES = (
             "limit_contradictions",
             "ewma_lambda_for",
             "_hourly",
+            "Timeframe",
+            "Decimal",
+            "_LAMBDA_CONTEXT",
+            "_ONE",
+            "_HALF",
+            "_exact",
+            "ordering_contradictions",
+            "HARD_LIMIT_ORDERINGS",
+            "LimitContradiction",
+            "MARGIN_RULE",
+            "_GROSS",
+            "_LEVERAGE",
+            "_MARGIN",
         ),
     ),
     (
@@ -564,6 +595,10 @@ _NATIVE_GLOBAL_NAMES = (
             "copy_paper_risk_controls",
             "copy_paper_risk_selection",
             "same_paper_risk_selection",
+            "_retained_risk_metadata",
+            "_copy_retained_risk_leaf",
+            "_clone_retained_risk_model",
+            "_copy_retained_paper_risk_selection",
             "_BASE_MODEL_DICT_DESCRIPTOR",
             "_LIMIT_FROM_VALUES",
             "_METHOD_FROM_VALUES",
@@ -605,6 +640,11 @@ _NATIVE_GLOBAL_NAMES = (
             "PaperRiskControls",
             "PaperRiskKeyOrigin",
             "PaperRiskRowOrigin",
+            "MemberDescriptorType",
+            "_MODEL_ALLOCATOR",
+            "_BASE_MODEL_FIELDS_SET_DESCRIPTOR",
+            "_BASE_MODEL_EXTRA_DESCRIPTOR",
+            "_BASE_MODEL_PRIVATE_DESCRIPTOR",
         ),
     ),
     (
@@ -627,6 +667,10 @@ _NATIVE_GLOBAL_NAMES = (
             "_RISK_CONTROL_FIELDS",
             "_RISK_ORIGIN_FIELDS",
             "MemberDescriptorType",
+            "_copy_retained_paper_risk_selection",
+            "_copy_payload",
+            "_make_activation_copier",
+            "_make_payload_copier",
         ),
     ),
     (

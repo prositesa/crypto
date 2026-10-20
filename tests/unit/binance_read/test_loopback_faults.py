@@ -17,11 +17,13 @@ from tests.unit.binance_read.fake_exchange import Fault, Reply, error_reply, jso
 from tests.unit.binance_read.rig import API_KEY, LoopbackRig, run_loopback
 from trader.adapters.base.transport import PatternScrubber, TransportKind, create_transport
 from trader.adapters.binance import BinanceAdapter
+from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.settings import (
     DEFAULT_EXCHANGE_INFO_MAX_BYTES,
     DEFAULT_MAX_RESPONSE_BYTES,
 )
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader_domain.outcomes import ExchangeReadError, OutcomeClass
 
 BALANCE = "/fapi/v3/balance"
@@ -231,7 +233,15 @@ def adapter_over(rig: LoopbackRig, kind: TransportKind) -> BinanceAdapter:
         rig.clock,
         PatternScrubber(secrets=(API_KEY,)),
     )
-    adapter = BinanceAdapter(settings, transport, rig.clock)
+    bundle = BinanceClockBundle(
+        settings=settings,
+        transport=transport,
+        clock=rig.clock,
+        budgets=default_budgets(settings, rig.clock),
+        states=(),
+        ledgers=(),
+    )
+    adapter = bundle.new_adapter(credentials=None)
     rig.adapters.append(adapter)
     return adapter
 

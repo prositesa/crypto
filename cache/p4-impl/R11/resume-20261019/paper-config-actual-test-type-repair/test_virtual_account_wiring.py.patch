@@ -1,0 +1,38 @@
+--- tests/unit/ctl/test_virtual_account_wiring.py
++++ tests/unit/ctl/test_virtual_account_wiring.py
+@@ -10,7 +10,7 @@
+ import sys
+ from collections.abc import Iterator
+ from decimal import Decimal
+-from typing import Any
++from typing import Any, Literal
+ 
+ import pytest
+ 
+@@ -34,6 +34,8 @@
+ D = Decimal
+ TIME = "/fapi/v1/time"
+ 
++type ProfileEvent = Literal["call", "return", "c_call", "c_return", "c_exception"]
++
+ 
+ def _args(*, rows: tuple[ConfigRow, ...] = (), book: RiskBook = RiskBook.PAPER) -> dict[str, Any]:
+     clock = GenesisClock()
+@@ -59,7 +61,7 @@
+     created: list[BinanceClockBundle] = []
+     previous = sys.getprofile()
+ 
+-    def observe(frame: Any, event: str, argument: Any) -> None:
++    def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+         if event == "return" and frame.f_code is original_code:
+             bundle = frame.f_locals["self"]
+             if type(bundle) is actual and vars(bundle).get("_ready") is True:
+@@ -317,7 +319,7 @@
+ 
+     previous = sys.getprofile()
+ 
+-    def observe_initialize(frame: Any, event: str, argument: Any) -> None:
++    def observe_initialize(frame: Any, event: ProfileEvent, argument: Any) -> None:
+         if event == "call" and frame.f_code is actual.__code__:
+             assert created[0].repository.clock_source().capture().snapshot.samples
+             args["clock"].callback = competing_reduction

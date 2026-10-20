@@ -1,0 +1,70 @@
+{
+  "status": "ACTUAL_OWNED_NATIVE_TYPING_REPAIR_STATIC_GREEN_PENDING_ROOT_REVIEW",
+  "ownedPath": "src/trader/admin/ctl/virtual_account.py",
+  "authorization": "Root delegated actual typing repairs only after adoption765128af and claimf080700c",
+  "beforeSha256": "a0e342399ea9041607d87600bdcc904efcf28c679b378618f420450d36811d5e",
+  "afterSha256": "30fbd4f00df20ab60b9317d41d9602b418b98a0bcd4be28b4277675f5393a741",
+  "bytes": 43811,
+  "changes": [
+    "Original primitive time module obtained through original read function globals without private export assumption",
+    "Separate source-method loop names preserve inferred native/source class unions",
+    "Literal type annotation retains actual row type_name value",
+    "Exact MethodType guard makes original actual handler binding inspectable",
+    "Explicit tuple[object,...] for finite heterogeneous graph objects",
+    "Cast original builtin dictionary descriptor and distinct storage/link loop names"
+  ],
+  "checks": [
+    {
+      "name": "ruff-check",
+      "exitCode": 0,
+      "command": ".venv/Scripts/ruff.exe check --no-cache src/trader/admin/ctl/virtual_account.py"
+    },
+    {
+      "name": "ruff-format-check",
+      "exitCode": 0,
+      "command": ".venv/Scripts/ruff.exe format --check --no-cache src/trader/admin/ctl/virtual_account.py"
+    },
+    {
+      "name": "mypy-owned-target",
+      "exitCode": 0,
+      "command": ".venv/Scripts/mypy.exe --cache-dir .cache/p4-impl/R11/resume-20261019/paper-config-native-typing-repair-v1/mypy-cache src/trader/admin/ctl/virtual_account.py"
+    }
+  ],
+  "outputs": {
+    "ruff.stdout": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "ruff.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format.stdout": {
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "format.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy.stdout": {
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "mypy.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "diff": {
+    "file": "native-typing.diff",
+    "sha256": "5362d8785a596a77c29495200b203634e05099cc1ccaf31a4821b6839d564875",
+    "gitNoIndexExit": 1,
+    "meaning": "Expected differences found"
+  },
+  "otherSourceFilesEdited": 0,
+  "testFilesEdited": 0,
+  "functionalTestsRun": false,
+  "noSuppressions": true,
+  "noValueCoercions": true
+}

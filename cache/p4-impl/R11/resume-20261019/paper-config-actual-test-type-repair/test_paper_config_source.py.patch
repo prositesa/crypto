@@ -1,0 +1,29 @@
+--- tests/unit/risk/test_paper_config_source.py
++++ tests/unit/risk/test_paper_config_source.py
+@@ -7,7 +7,7 @@
+ from dataclasses import fields, replace
+ from decimal import Decimal
+ from inspect import Parameter, signature
+-from typing import Any, Final, Literal
++from typing import Any, Final, Literal, cast
+ 
+ import pytest
+ 
+@@ -192,10 +192,15 @@
+     assert copy_paper_config_row(original).actor_kind == "HUMAN"
+     with pytest.raises(BAD_GRAPH):
+         copy_paper_config_row(
+-            replace(original, actor_kind="AI", actor_role="RISK_GOVERNOR", actor_episode_id="ep")
++            replace(
++                cast("Any", original),
++                actor_kind="AI",
++                actor_role="RISK_GOVERNOR",
++                actor_episode_id="ep",
++            )
+         )
+     with pytest.raises(BAD_GRAPH):
+-        copy_paper_config_row(replace(original, evidence_refs=["not-a-native-tuple"]))
++        copy_paper_config_row(replace(cast("Any", original), evidence_refs=["not-a-native-tuple"]))
+ 
+ 
+ def test_coordinate_requires_native_book_revision_and_lowercase_sha256() -> None:

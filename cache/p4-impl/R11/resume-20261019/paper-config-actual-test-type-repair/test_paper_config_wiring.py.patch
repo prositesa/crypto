@@ -1,0 +1,111 @@
+--- tests/unit/ctl/test_paper_config_wiring.py
++++ tests/unit/ctl/test_paper_config_wiring.py
+@@ -10,7 +10,7 @@
+ from contextlib import contextmanager
+ from dataclasses import dataclass, field
+ from decimal import Decimal
+-from typing import Any
++from typing import TYPE_CHECKING, Any, Literal
+ 
+ import pytest
+ 
+@@ -22,6 +22,7 @@
+ from trader.adapters.binance import BinanceReadSettings
+ from trader.adapters.binance.adapter import default_budgets
+ from trader.admin.ctl import virtual_account as native
++from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader.config.errors import ConfigError
+ from trader.config.keys import PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE
+ from trader.config.settings import build_settings
+@@ -50,8 +51,13 @@
+ )
+ from trader_domain.risk_intent import RiskBook
+ 
++if TYPE_CHECKING:
++    from trader.config.rows import ConfigRow
++
+ D = Decimal
+ TIME_PATH = "/fapi/v1/time"
++
++type ProfileEvent = Literal["call", "return", "c_call", "c_return", "c_exception"]
+ 
+ 
+ @dataclass
+@@ -96,7 +102,9 @@
+         "rows": rows,
+         "transport": transport,
+         "clock": clock,
+-        "budgets": default_budgets(BinanceReadSettings(), clock),
++        "budgets": default_budgets(
++            BinanceReadSettings(futures_origin="https://genesis.example.invalid"), clock
++        ),
+         "book": book,
+     }
+     return args, transport
+@@ -105,12 +113,12 @@
+ @pytest.fixture
+ def observed_bundles() -> Iterator[list[Any]]:
+     """Observe the original constructor return without replacing factory/class identity."""
+-    original_kind = native.BinanceClockBundle
++    original_kind = BinanceClockBundle
+     original_code = original_kind.__init__.__code__
+     created = []
+     previous = sys.getprofile()
+ 
+-    def profile(frame: Any, event: str, argument: Any) -> None:
++    def profile(frame: Any, event: ProfileEvent, argument: Any) -> None:
+         if event == "return" and frame.f_code is original_code:
+             bundle = frame.f_locals["self"]
+             assert type(bundle) is original_kind
+@@ -166,7 +174,7 @@
+     }
+     previous = sys.getprofile()
+ 
+-    def profile(frame: Any, event: str, argument: Any) -> None:
++    def profile(frame: Any, event: ProfileEvent, argument: Any) -> None:
+         if event == "call" and frame.f_code in codes:
+             observed.append(frame.f_code.co_name)
+         elif (
+@@ -250,6 +258,7 @@
+ 
+ @pytest.mark.parametrize("attack", ["selected-json", "old-actor", "gap", "unrelated-key"])
+ def test_whole_genuine_loader_failure_cannot_fallback_or_activate(attack: str) -> None:
++    rows: tuple[ConfigRow, ...]
+     if attack == "selected-json":
+         rows = (row(PAPER_FEE_MAKER_RATE, "bad selected JSON"),)
+     elif attack == "old-actor":
+@@ -281,12 +290,15 @@
+             rows=(),
+             transport=transport,
+             clock=clock,
+-            budgets=default_budgets(BinanceReadSettings(), clock),
++            budgets=default_budgets(
++                BinanceReadSettings(futures_origin="https://genesis.example.invalid"), clock
++            ),
+             book=RiskBook.PAPER,
+         )
+     )
+     assert runtime.account.capture() == runtime.genesis
+     owner = runtime.clock_bundle.repository.paper_configuration(RiskBook.PAPER)
++    assert owner is not None
+     assert owner is runtime.configuration
+     view = owner.capture()
+     assert view.availability is PaperConfigAvailability.UNAVAILABLE
+@@ -483,7 +495,7 @@
+ ) -> None:
+     args, _transport = _args()
+     original = custody._prepare_config_activation
+-    entered = []
++    entered: list[PaperConfigurationOwner] = []
+ 
+     def prepare(owner: Any) -> Any:
+         assert entered == [], "concurrent loser entered expensive/source preparation"
+@@ -620,7 +632,7 @@
+     changed = []
+     callback_calls = []
+ 
+-    def observe(frame: Any, event: str, argument: Any) -> None:
++    def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+         if event == "return" and frame.f_code is original_code:
+             load = frame.f_locals["self"]
+             assert type(load) is original_load_kind

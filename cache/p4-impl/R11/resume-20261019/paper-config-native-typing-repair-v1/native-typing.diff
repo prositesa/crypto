@@ -1,0 +1,92 @@
+diff --git "a/.cache\\p4-impl\\R11\\resume-20261019\\paper-config-native-typing-repair-v1\\before.py" "b/src\\trader\\admin\\ctl\\virtual_account.py"
+index a31c2065..7c527eb6 100644
+--- "a/.cache\\p4-impl\\R11\\resume-20261019\\paper-config-native-typing-repair-v1\\before.py"
++++ "b/src\\trader\\admin\\ctl\\virtual_account.py"
+@@ -9,7 +9,7 @@ import json
+ from collections.abc import Mapping
+ from dataclasses import dataclass
+ from decimal import Decimal
+-from types import GetSetDescriptorType, MappingProxyType, MethodType
++from types import FunctionType, GetSetDescriptorType, MappingProxyType, MethodType, ModuleType
+ from typing import Literal, cast
+ 
+ from pydantic import BaseModel
+@@ -321,7 +321,13 @@ _NATIVE_GLOBAL_NAMES = (
+         _clock_module.__dict__,
+         ("SystemClock", "ClockBracketRead", "time", "_offset_allowance_ns", "OffsetSample"),
+     ),
+-    (_clock_module.time.__dict__, ("time_ns", "monotonic_ns")),
++    (
++        cast(
++            "ModuleType",
++            cast("FunctionType", SystemClock.__dict__["read_bracket"]).__globals__["time"],
++        ).__dict__,
++        ("time_ns", "monotonic_ns"),
++    ),
+     (
+         _clock_plan_module.__dict__,
+         (
+@@ -360,8 +366,8 @@ def _original_native_functions() -> None:
+     for storage, name, expected in _NATIVE_GLOBALS:
+         if storage.get(name, _NATIVE_ABSENT) is not expected:
+             raise PaperConfigurationUnavailable("native configuration implementation changed")
+-    for kind, name, expected in (*_LOCAL_METHODS, *_LOCAL_DISPATCH):
+-        if kind.__dict__.get(name, _NATIVE_ABSENT) is not expected:
++    for local_kind, local_name, local_expected in (*_LOCAL_METHODS, *_LOCAL_DISPATCH):
++        if local_kind.__dict__.get(local_name, _NATIVE_ABSENT) is not local_expected:
+             raise PaperConfigurationUnavailable("native source implementation changed")
+     for name, expected in _LOCAL_FUNCTIONS:
+         if globals().get(name, _NATIVE_ABSENT) is not expected:
+@@ -390,7 +396,7 @@ def _fee_origin(
+         PaperConfigRowOrigin(
+             key=row.key,
+             key_class="H",
+-            type_name=row.type_name,
++            type_name=cast("Literal['decimal']", row.type_name),
+             value_json=row.value_json,
+             version=row.version,
+             ts_utc_ns=row.ts_utc_ns,
+@@ -536,7 +542,8 @@ class _NativeClockGraph:
+             raise PaperConfigurationUnavailable("native probe policy differs from owner policy")
+         handler = bundle._handler  # noqa: SLF001 - fixed native custody binding
+         if (
+-            handler.__self__ is not bundle._cell  # noqa: SLF001 - fixed native custody binding
++            type(handler) is not MethodType
++            or handler.__self__ is not bundle._cell  # noqa: SLF001 - fixed native custody binding
+             or handler.__func__ is not _clock_service_module._InvalidationCell.invalidate  # noqa: SLF001 - fixed native custody binding
+         ):
+             raise PaperConfigurationUnavailable("native invalidation function changed")
+@@ -558,7 +565,7 @@ class _NativeClockGraph:
+             _NativeIdentityLink(storage=globals(), name=name, expected=expected)
+             for name, expected in _LOCAL_FUNCTIONS
+         )
+-        objects = (
++        objects: tuple[object, ...] = (
+             bundle,
+             bundle.repository,
+             owner,
+@@ -610,14 +617,19 @@ class _NativeClockGraph:
+ 
+     def validate(self) -> None:
+         _original_native_functions()
+-        for item in self.storages:
++        for storage_guard in self.storages:
++            descriptor = cast("GetSetDescriptorType", storage_guard.descriptor)
+             if (
+-                type(item.owner) is not item.kind
+-                or item.descriptor.__get__(item.owner, item.kind) is not item.storage
++                type(storage_guard.owner) is not storage_guard.kind
++                or descriptor.__get__(storage_guard.owner, storage_guard.kind)
++                is not storage_guard.storage
+             ):
+                 raise PaperConfigurationUnavailable("native instance storage changed")
+-        for item in self.links:
+-            if item.storage.get(item.name, _NATIVE_ABSENT) is not item.expected:
++        for identity_link in self.links:
++            if (
++                identity_link.storage.get(identity_link.name, _NATIVE_ABSENT)
++                is not identity_link.expected
++            ):
+                 raise PaperConfigurationUnavailable("native clock implementation binding changed")
+ 
+ 

@@ -81,7 +81,7 @@ EXIT_USAGE: Final = 2
 FORMAT: Final = 1
 # Bumped whenever the selection filter changes: the stat cache of an older filter is discarded,
 # so every file is scanned again under the new rules.
-FILTER_VERSION: Final = 2
+FILTER_VERSION: Final = 3
 
 MIB: Final = 1024 * 1024
 MAX_FILE_BYTES: Final = 25 * MIB
@@ -285,7 +285,8 @@ SECRET_PATTERNS: Final = (
     ("github token", re.compile(rb"gh[pousr]_[A-Za-z0-9]{36,}")),
     ("github token", re.compile(rb"github_pat_[A-Za-z0-9_]{40,}")),
     ("anthropic key", re.compile(rb"sk-ant-[A-Za-z0-9_-]{20,}")),
-    ("openai key", re.compile(rb"sk-(?:proj-)?[A-Za-z0-9_-]{32,}")),
+    # Do not treat the ending of an identifier (for example risk-instrument-...) as a key.
+    ("openai key", re.compile(rb"(?<![A-Za-z0-9_])sk-(?:proj-)?[A-Za-z0-9_-]{32,}")),
     ("aws key", re.compile(rb"AKIA[0-9A-Z]{16}")),
     ("google key", re.compile(rb"AIza[0-9A-Za-z_-]{35}")),
     ("slack token", re.compile(rb"xox[abprs]-[A-Za-z0-9-]{10,}")),

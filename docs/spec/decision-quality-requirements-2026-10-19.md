@@ -293,7 +293,7 @@ valid line numbers alone never establish that a reference implements a feature.
 
 | Items | Finding and required integration |
 | --- | --- |
-|1,15,75|Old pure quorum permits FINAL+RISK+only one BULL/BEAR, and DiscussionOutcome omits PORTFOLIO votes. Required critique fields alone do not enforce semantic sufficiency/bias review or retain an alternative. Amend the brain/decision pipeline explicitly: independent opposition, all material dissent and the alternative must be bound to the actual decision/evidence. Missing required review prevents new risk; deterministic Risk veto remains final.|
+|1,15,75|Historical audit: pure quorum permits FINAL+RISK+only one BULL/BEAR; the omitted counted PORTFOLIO votes were repaired in the finite2026-10-21 component below. C22 and the broader semantic integration debt remain. Required critique fields alone do not enforce semantic sufficiency/bias review or retain an alternative. Amend the brain/decision pipeline explicitly: independent opposition, all material dissent and the alternative must be bound to the actual decision/evidence. Missing required review prevents new risk; deterministic Risk veto remains final.|
 |66|The new aggregate OPEN unrealized-loss reduction ceiling conflicts with the earlier cancellation of aggregate market-loss trips (Amendment7). Design a separately governed open-loss policy with an explicit configurable activation value and safety/reconciliation path. Do not silently resurrect cancelled daily/drawdown/consecutive/velocity trips or invent the value. The new requested behavior remains unfinished.|
 |86|Global position count and cluster exposure/open-risk caps exist; a separate correlated-cluster POSITION COUNT policy does not. Specify its grouping/count/limit and test it independently of notional caps.|
 |95,147|The existing planned m_symbol is execution-only. Skill ranking and drawdown-contributor review need explicit separate attribution/validated allocation contracts, rather than changing that metric's meaning or feeding raw recent PnL directly into live sizing.|
@@ -332,7 +332,7 @@ every numbered requirement owned partly by that phase.
 
 | Item | State | Owning phases | Related items | Acceptance still required |
 | --- | --- | --- | --- | --- |
-| 1 | جزئي | 4; 9; 10; 14; 17 | 14; 15; 16; 29; 46; 56; 75; 137; 166; 179 | Real pipeline must reject unsupported required evidence, retain an alternative and all material Bull/Bear/Risk/Portfolio dissent (including Portfolio currently omitted), use calibrated versus raw confidence honestly, and keep urgent protection available. |
+| 1 | جزئي | 4; 9; 10; 14; 17 | 14; 15; 16; 29; 46; 56; 75; 137; 166; 179 | Real pipeline must reject unsupported required evidence, retain an alternative and all material Bull/Bear/Risk/Portfolio dissent (counted Portfolio retention repaired in the finite2026-10-21 component; runtime binding remains), use calibrated versus raw confidence honestly, and keep urgent protection available. |
 | 2 | جزئي | 3; 4; 10; 14 | 28; 44; 76; 82; 103; 104; 105; 115; 137; 141; 164 | Fault/capture replays must prove causal fake/gap detection, full regimes and independent-factor weighting, honest source reliability and a map affecting entry/size without stale-data credit. |
 | 3 | جزئي | 4; 5; 12; 13; 14 | 69; 85; 88; 89; 90; 111; 123; 144 | Bind planned reference, arrival and fills; reconcile partial/rejects and demonstrate wait/cancel behavior plus emergency exits. Paper-vs-wire differential must use realistic costs/funding/latency. |
 | 4 | جزئي | 4; 14; 16; 17 | 12; 19; 27; 53; 57; 61; 63; 66; 97; 108; 110; 126; 147; 177 | Portfolio integration must preserve correlation stress budgets, reduce after deterioration and show net risk-adjusted/drawdown-duration/funding metrics; posture never raises hard ceilings. |
@@ -511,3 +511,161 @@ every numbered requirement owned partly by that phase.
 | 178 | جزئي | 4; 5; 12; 13; 15 | 37; 91; 96; 134 | Gap through stop fills at first genuinely executable price with latency/depth/cost/partial/reject assumptions; tests preserve liquidation/protection safety and no ideal stop-price guarantee. |
 | 179 | جزئي | 4; 10; 14; 15; 16 | 16; 21; 29; 55; 74 | Few correlated observations give insufficient data/conservative size, not high quality; independent effective sample and validated uncertainty needed before expansion. |
 | 180 | مخطط فقط | 5; 10; 14; 15; 16 | 10; 25; 34; 60; 80; 119 | Inject one bottleneck at a time with signal quality constant; identify the actual cause and verify targeted remedy, no extra signals or expanded risk as a substitute; revalidate net benefit. |
+
+
+## 2026-10-21 — Verified complexity, operating-risk and economic-remedy amendment
+
+طلب المستخدم فحص قائمة العيوب والإصلاحات وتطبيق الصحيح على المبني وما سيُبنى،
+ثم أكد: «احنا مانبي شي على ويندوز الا التطوير فقط كل شي على لينكس».
+هذه متابعة للمتطلبات السابقة في الملف نفسه، وليست مسارًا أو نظام صلاحيات جديدًا.
+كل بند إصلاح في الأقسام الأربعة محفوظ أدناه؛ يتشارك المكرر آلية واحدة وشروط قبول
+محددة. لا يعني تسجيل الإصلاح أن الخدمات المستقبلية صارت منفذة.
+
+### Corrections that govern all25 remedies
+
+- Product services, persistent state, dashboard, scheduling, protection and execution
+  run on Linux on the CCR2116. Windows is development only. Developer Git/sync and
+  assistant coordination are not dependencies of live trading. Test loss of the laptop
+  separately from loss of the router, exchange connectivity and required runtime data.
+  A stopped router cannot run a local emergency action: confirmed exchange-side
+  protection, external outage notification and tested reconciliation/recovery matter.
+- Actual legacy WindowsVault and its composition roots still exist in
+  src/trader/admin/vault/windows.py, src/trader/admin/vault/__main__.py and
+  src/trader/admin/ctl/entry.py. Their replacement belongs to the existing safe-box/P5
+  and Linux L6/L7 work. They are an explicit migration blocker, not an approved Windows
+  product. Do not ship a Windows fallback or substitute an in-memory production vault.
+- AI/GOVERN does not own or loosen human hard limits. Existing actual loader restrictions
+  remain. Adaptive policy can tighten within approved limits; consensus, winning runs
+  and a high confidence score never bypass the deterministic Risk Engine.
+- L1/L2/L3 and added second-factor gates were voided by RULES-PRECEDENCE. The external
+  advice does not reinstate them or add another manual GO LIVE approval. Preserve the
+  user's one audited GO LIVE press, displayed facts, approved bounded automatic ladder,
+  existing development gates and actual exchange-protection requirements.
+- A rejection count or inactivity is not proof of a bad filter. Never impose a minimum
+  trade quota or loosen mandatory data/risk/protection rules to obtain samples. Compare
+  missed winners AND avoided losses over the same predeclared available universe, with
+  queue/nonfill/partial-fill/cost assumptions, trial history and chronological held-out
+  evaluation. Hypothetical fills and profits remain labeled simulations.
+- Accounting separates net trading PnL from fully loaded operating profit. Actual fill
+  prices already embody execution effects: implementation shortfall is a separately
+  explained attribution, not a second subtraction of the same spread/slippage. Funding
+  is signed paid/received; fees/rebates, subscriptions, compute and conversion/allocation
+  policies are explicit. Unobserved charges/quota remain unavailable, not zero.
+- A daily health report complements continuous/event-driven safety. Critical unknown
+  data, order or protection state blocks risk increases; urgent protective reductions
+  and reconciliation retain their independent paths. Report cadence cannot delay them.
+- Preserve M49: continuous monitoring, after-trade autopsy, periodic pattern analysis,
+  daily report, weekly strategy review and monthly deep evaluation. The supplied2–4week,
+ 90-day and quarterly suggestions are development/business review horizons, not guessed
+  trading limits or proof of edge. Ninety days and a calendar quarter are different.
+- New layers need a necessary product obligation, demonstrated failure or measured
+  economic/resilience benefit. Use the smallest end-to-end slice and existing contracts;
+  reuse completed checks when inputs/scope still match. A safety unit test need not prove
+  a market hypothesis; an economic strategy needs independent market evidence. Keep the
+  engineering verification and economic scorecards separate, with unfavorable results.
+- Do not force every loss into one cause. Retain supported primary/secondary/unknown
+  explanations, confidence and evidence; measured funding/fees/shortfall do not prove
+  the signal or model caused the remainder. Disabling a failing strategy can be fast;
+  enabling/re-enabling or expanding it still needs the original validated policy.
+
+### Every supplied remedy and its existing owner
+
+The scope of these rows is corrective implementation work, not feature acceptance.
+The20 deduplicated mechanisms,52 explicit current/historical source references,31 source-file pins and124 related
+original requirement IDs are retained in the existing shared cache at
+.cache/p4-impl/R11/resume-20261019/user-risk-complexity-current-audit-v1/.
+The25 exact remedy aliases are mapped by remedy-alias-mapping-v2.json; its D01–D20
+mechanism IDs are a separate namespace from the user's D11–D16 remedy rows.
+No original179 requirement is deleted or re-counted complete by this follow-up.
+
+| Remedy | Checked repair and acceptance boundary | Existing owning work |
+| --- | --- | --- |
+| A1 — تعقيد البناء | Keep current bounded guard slice; actual minimal Portfolio defect is repaired. Require a necessary product obligation, demonstrated failure or measured economic/resilience benefit; use the smallest adequate contract. | Current claimed R11 slice; later each owning phase |
+| A2 — البيئة والصحة والطوارئ | Windows is development ONLY; Linux product owns health/state/emergency. Test laptop/sync absence separately from real exchange outage, preserving protection. | Linux deployment/P5 Exec-Guard-Recon; development sync separately |
+| A3 — الوصول المبكر للقيمة | Deliver a usable narrow read-side/status/scorecard with explicit unavailable fields and debt, not claim end-to-end trading or add analysis scaffolding indefinitely. | P17 reporting plus existing component checkpoints; P14 Learn future |
+| B1 — الربحية ومعايير الاستمرار | Separate technical pass from net risk-adjusted evidence. Predeclare benchmark/uncertainty and business review/stop criteria; no guarantee, forced trade floor or invented PnL threshold. | P12/13 validation, P16 Promo, P17 reporting |
+| B2 — GO LIVE والأوامر المعلقة | Reject advice resurrecting L1/L2 or second confirmation. Preserve ONE audited GO LIVE press and displayed facts. Local entry TTL does not imply exchange GTD cancellation; cancel owned entry IDs, reconcile fills and protect before release. | P5 order lifecycle+P20 Linux+existing human authority |
+| B3 — فئات الأعطال وإجراءاتها | For concrete failure map actual detector, stale/unknown state, deterministic safe action and operator escalation; demonstrate one vertical scenario rather than a second abstract failure taxonomy. | P5 Guard/Recon, P17 operational view, P20 recovery |
+| B4 — تدهور مزودي AI | Use current pure version/fallback/weights with real provider execution, honest incompatible/unavailable state and mandatory-role NO_DECISION; preserve deterministic Risk. | P6/7 provider runtime, P9 routing, P11 decision |
+| B5 — ضغط السوق والتذبذب | Reuse actual correlation/CVaR/volatility caps, finish reconciled exposure+working/pending inputs, and stress gaps/depth/funding. Missing macro facts stay unavailable; no new factor-data assumption. | P4 current math/input integration; P12 stress validation |
+| B6 — الصحة التقنية مقابل الجدوى | Report tool/test success separately from strategy net evidence. Evaluate all rejected and accepted opportunities under matched availability/costs without dropping hard safety filters. | P12/13 honest model, P14 counterfactuals, P16 promotion |
+| C1 — التمويل والانزلاق وطول الاحتفاظ | Attribute paid fees/funding/slippage and capital-time to real fills; review continuation against horizon/net edge and protect existing position while reducing safely. Do not impose a universal time exit without validated policy. | P5 actual ledger/position manager; P11 management; P14 attribution |
+| C2 — سرعة التعطيل والتكيف | Fast disable must work without AI; promote only validated after-cost/drawdown improvement through existing stages. Shadow is no-money comparison in PAPER, not a new execution book. | P5 emergency and P12-16 validation/promotion |
+| C3 — جودة Evidence Pack | Finish genuine original-source context and freshness/authentication; preserve unavailable mandatory facts, independent samples, horizon and calibration. Typed critique text does not prove semantic quality. | P3 actual source quality, current R11 custody, P10/11 semantic evidence |
+| C4 — تكلفة AI والتشغيل | Report actual model calls/latency/quota/spend separately from trading fees/net PnL, then total operating economics. Subscription headroom is not reliably readable; no paid API route or guessed quota. Safety work keeps priority. | P6/7 runtime Budget, P17 report, P14 attribution |
+| C5 — الإفراط في الرفض | Keep pre-outcome candidate/blocker and label both avoided losses and forgone net winners, unknown/unfilled included. Expose costs/coverage and held-out bias-aware results, never simulated realized profit. | P14 rejected-decision ledger plus P17 dashboard |
+| C6 — التركيز العاملي | Demonstrate same-factor different-symbol/venue exposures with missing-rho conservative credit, adverse gaps and pending limits. Distinct cluster count/open-loss policies remain separately governed gaps. | P4 aggregate input/math; P12 stress |
+| C7 — جودة التنفيذ | Use causal decision/arrival/fill prices and real depth/partials/rejects; cancel only owned entry IDs, protect filled quantity and preserve UNKNOWN reservation. Diagnose execution separately from bad thesis. | P5 execution lifecycle+Recon, P14 attribution |
+| C8 — الثقة بعد النجاح وتخفيف الحدود | Raw confidence/recent PnL cannot raise hard limits. Existing sizing brakes stay downward; new increase/slew policy needs explicit evidence/settings and owning-phase approval, not a new guessed growth constant. | Existing user hard limits; P4 adaptive sizing; P16 validated promotion |
+| C9 — تشخيص الخسارة | Use actual fill/evidence-linked primary+secondary+unknown causes with uncertainty; top5 is a display selection, not five mandatory causes or forced single label. No normal-loss blame or one-trade live-policy rewrite. | P14 autopsy, P17 report |
+| C10 — مراجعة الاستمرار دون ربح | Use explicit review windows/net benchmarks and evidence to continue, simplify, retire or stop new risk. Do not promise eventual profitability, force trades, keep adding features indefinitely or alter hard limits to make metrics pass. | P17 scorecard/business review, P12-16 validation/promotion |
+| D11 — الكمال المؤجل | Produce a bounded real Linux-operable slice with visible health/recovery and limitations; no falsely accepted full trading service, no parallel authority contracts or indefinite architecture-only loop. | Current claimed R11 slice then P5/P17/P20 dependency order |
+| D12 — بطاقة القياس المبكرة | First scorecard can be read-only: accepted tests versus runtime, source coverage, hypothetical/real separate, net performance/costs and current debt. No synthetic fills/strategy edge or cross-book pooled balances. | P17 reporting over actual P12/13/14 evidence |
+| D13 — تعليمات المشغّل | One concise operational view: what may run, what blocks increases, ownership of stop/reduce/cancel, unknown positions, escalation/recovery and preserved protection. Not a new permission layer or second GO LIVE approval. | Existing P17 portal+P5 safety/reconciliation+P20 Linux |
+| D14 — حسم الأدوار وحفظ الاعتراض | Reuse finite Portfolio-retention repair. Keep advisory debate distinct from deterministic Risk; no valid RiskEngine veto can be outweighed. Current C22 not silently expanded; later semantic opposition/alternative remains explicit debt. | Existing pure discussion fixed now; later P9/11 agent integration |
+| D15 — تكلفة الفرصة والبديل الأبسط | Predeclare baseline(s), capital/time/risk/cost/horizon and compare net outcomes over requested quarterly window, not hindsight-best survivor or raw gross return. Baseline comparison grants no new spot/trading scope or guaranteed return. | P12-16 validation and P17 economic reporting |
+| D16 — التعلم من السوق مقابل التوثيق | A plan/schema/test pass is not a market hypothesis result. Freeze falsifiable hypothesis and causal cost/fill assumptions, run no-money validated experiment and retain unfavorable results before changing live behavior. | P12/13 actual historical/PAPER experiments; P14-16 evidence/version/promotion |
+
+The visible priority extract supplies3–12: health; loss/refusal attribution;
+funding/slippage/holding; factor concentration; provider drift; fast disable; shadow;
+weekly scorecard; AI cost budget;90-day business review. Its absent1/2 are not invented;
+the full25 remedies above remain covered. Apply these priorities within phase
+prerequisites, without postponing an actual safety defect or duplicating a mechanism.
+
+### Concrete existing repair and honest remaining work
+
+The actual discussion outcome omitted valid PORTFOLIO advice from votes/audit.
+The minimal repair retains every eligible same-pack/symbol advisor using the existing
+counting and canonical ordering, with no new record, role, gate or authority layer.
+Original-source regression:4 real failures. Repaired component:249 development tests
+on Windows and249 on the locked Linux/Python3.14.8 image; Ruff/format/strict typing on
+both changed files pass. Raw RED and results are retained under
+.cache/p4-impl/user-advice-20261021/; full current-tree gate is a separate pending step.
+
+Quorum still requires FINAL+RISK+one BULL/BEAR under existing C22. PORTFOLIO cannot fill
+that missing side seat or grant/relieve a Risk veto; invalid/foreign/refused/abstaining
+answers remain excluded. This fixes the lost-vote component, not full semantic critique,
+independent opposition, alternative decisions, provider runtime or calibrated edge.
+Other rows stay partial/planned with the concrete acceptance cases above.
+
+Immediate sequence: finish this finite repair's current-tree Linux gate; review the
+existing unadopted R11 guard candidates for necessary scope and duplicated code before
+adoption; finish R11 source/reconciliation prerequisites. Then P5 supplies actual owned
+order dispatch, partial-fill protection, entry cancel/reconcile and verified recovery.
+Provider, learning/Lab/promotion and reporting changes remain in their existing phases.
+The guard draft, a requirements table and a successful pure test do not make them live.
+
+For pending orders, local reservation expiry is not venue cancellation. Binance's
+current GTD requires a time more than600seconds ahead and warns of delayed auto-cancel
+in extreme conditions. Use venue-specific supported behavior, track requested versus
+confirmed cancellation and late fills, and cancel only owned expired entries; a blanket
+cancel-all can remove valid protection. Reconcile before releasing financial exposure.
+Do not assume a uniform atomic attached-stop primitive across the four exchanges.
+
+Early usable scorecards must disclose data coverage, current protection/unknown state,
+accepted/rejected candidates with reasons, actual fill quality, signed costs, separate
+Backtest/PAPER/LIVE results, after-cost expectancy/drawdown/recovery uncertainty and
+operating spend. Missing runtime observations must be marked unavailable. Compare with
+simple reproducible same-data/same-cost/no-trade baselines at comparable capital/time
+and risk; do not choose the hindsight-best benchmark or promise a monthly return.
+
+The short operator view should state current mode, what blocks new risk, whether
+protection/reconciliation is healthy, which safe stop/reduce/cancel actions are available
+and what action is actually needed from the user. Preserve existing automatic-resume
+versus human-required-stop decisions in readme-answers; this adds no recurring approval.
+
+### Primary-source verification
+
+[CFTC's risk advisory](https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/understand_risks_of_virtual_currency.html)
+supports the leverage/no-guaranteed-return correction. Engineering practice on testing,
+monitoring and quick disabling is consistent with
+[FINRA15-09](https://www.finra.org/rules-guidance/notices/15-09), cited as engineering
+reference rather than an assertion of US regulatory applicability to this project.
+Deployment-context AI monitoring and deactivation are supported by
+[NIST AI RMF](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/).
+Selection risk from repeated backtests is explained in the original
+[Bailey et al. paper](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf).
+Pending-order constraints were checked against
+[Binance's current trade API](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/trade).
+These sources support risk reduction and honest validation; none proves this system
+has profitable edge or that a particular threshold/cadence is optimal.

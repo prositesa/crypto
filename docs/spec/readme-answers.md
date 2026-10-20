@@ -446,3 +446,40 @@ pause. Continue in original CRYPTO/main with the existing claim and shared Claud
 memory. Complete the pending bounded sync false-positive repair and exact evidence
 publication first, then continue R11. Reuse unchanged successful checks. This does
 not change any product limit, required gate, router deployment or LIVE authority.
+
+
+## 2026-10-21 — Verify risk/complexity remedies and apply to the same build
+
+المستخدم: «تاكد من الكلام واذا صحيح او تقدر انت نحسن عليه سوها عالماضي والمستقبلي».
+ثم أكد: «احنا مانبي شي على ويندوز الا التطوير فقط كل شي على لينكس».
+
+Adopt the verified/corrected remedies as a continuation of the existing179 requirements,
+with duplicates sharing existing mechanisms and distinct acceptance cases retained in
+[the existing decision-quality file](decision-quality-requirements-2026-10-19.md),
+section2026-10-21. All product services/state/dashboard/execution remain on the CCR2116
+Linux container; Windows is development only. Host development checks do not authorize
+Windows runtime. Legacy Windows vault/CLI replacement in safe-box/P5/Linux L6/L7 is
+still explicit unfinished work, not a fallback or a completed Linux migration.
+
+Use the smallest useful end-to-end slice, fix observed defects and bottlenecks, reuse
+valid verification and require concrete economic or resilience value for added
+complexity. Track engineering correctness separately from market edge and after-cost
+operating economics. Preserve all25 remedy references and visible priorities3–12;
+no missing numbering is invented and no documentation row counts as implementation.
+
+Corrections to the quoted advice: developer sync/laptop is not a trading dependency;
+AI cannot loosen human hard limits; historical L1/L2/L3 and extra-factor/second-manual
+GO LIVE gates stay void. Existing one audited GO LIVE press, displayed facts, bounded
+preauthorized ladder, phase gates and exchange protection remain. No minimum trading
+quota, arbitrary risk threshold or new paid provider/API route is authorized here.
+Keep actual M49 daily/weekly/monthly review; new review horizons do not force trades,
+prove edge or delay urgent protection. A rejection rate or winning run does not justify
+looser safety. Evaluate all candidates causally with realistic execution, signed funding,
+fees and explicit operating costs, without double-counting or hypothetical-profit claims.
+
+Concrete existing repair in this same commit: preserve eligible PORTFOLIO advice in the
+canonical discussion outcome/audit. Keep C22, Risk veto and moderator action unchanged;
+invalid/foreign/refused/abstaining advice is excluded. The real original-source4FAIL and
+repaired249Linux/249Windows-development checks are saved with the audit. Full-tree gate
+and all remaining runtime/learning/execution/security work retain their own acceptance;
+this request neither activates LIVE nor guarantees profitability.

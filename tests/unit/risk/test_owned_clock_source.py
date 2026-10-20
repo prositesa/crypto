@@ -931,7 +931,8 @@ def test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure
 
     def shell(*args: Any, **kwargs: Any) -> Any:
         assert actual.locked(), "invalidation must use latest references inside same lock"
-        assert len(args) == 6
+        assert len(args) == 7
+        assert args[6] is latest.market
         assert not kwargs
         for index, field in enumerate(("head", "books", "receipts", "contexts", "records")):
             assert args[index] is getattr(latest, field)

@@ -48,6 +48,7 @@ from trader_domain.contract_family import (
 from trader_domain.exchange_models import ContractType
 from trader_domain.market_models import Listing
 from trader_domain.market_quality import Admission, evaluate_admission
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 
 ROLLOVER_WINDOW_MS: Final = 600_000
 """Phase 3 task T10: a quarterly delivery date within plus or minus 10 minutes of now is a rollover:
@@ -258,6 +259,7 @@ class UniverseTracker:
 
     def __init__(self, settings: MarketSettings, *, max_watched: int) -> None:
         """Create an empty tracker (no host read yet, nothing watched)."""
+        self._source_operations = _SourceOperations(self)
         if type(max_watched) is not int or max_watched < 1:
             raise ValueError("max_watched must be an int of at least 1")
         self._settings = settings
@@ -292,30 +294,49 @@ class UniverseTracker:
         The first reading of a host is the baseline (``initial``, no changes). A watched symbol
         whose record disappeared is removed from the watch set and reported in ``unwatched``.
         """
-        venue = listing.venue
-        previous = self._listings.get(venue)
-        old_records = {} if previous is None else {item.symbol: item for item in previous.records}
-        new_records = {item.symbol: item for item in listing.records}
-        self._listings[venue] = listing
-        self._fetched_mono[venue] = now_mono_ns
-        for symbol in old_records.keys() - new_records.keys():
-            del self._by_symbol[symbol]
-        self._by_symbol.update(new_records)
-        self._note_deliveries(listing)
-        if previous is None:
-            return UniverseUpdate(venue=venue, initial=True, changes=(), unwatched=())
-        changes = tuple(self._diff(venue, old_records, new_records, now_mono_ns))
-        unwatched = tuple(
-            change.symbol
-            for change in changes
-            if change.kind is UniverseChangeKind.REMOVED and change.was_watched
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.LISTING,
+            ("LISTING_READ", listing.venue.value),
+            "UniverseTracker.update",
+            control=(
+                MarketControlKind.LISTING_CHANGED
+                if self._listings.get(listing.venue) is None
+                or self._listings[listing.venue].records != listing.records
+                else None
+            ),
         )
-        for symbol in unwatched:
-            del self._watched[symbol]
-        for change in changes:
-            self._log.append(change)
-            self._counts[change.kind] += 1
-        return UniverseUpdate(venue=venue, initial=False, changes=changes, unwatched=unwatched)
+        try:
+            venue = listing.venue
+            previous = self._listings.get(venue)
+            old_records = (
+                {} if previous is None else {item.symbol: item for item in previous.records}
+            )
+            new_records = {item.symbol: item for item in listing.records}
+            self._listings[venue] = listing
+            self._fetched_mono[venue] = now_mono_ns
+            for symbol in old_records.keys() - new_records.keys():
+                del self._by_symbol[symbol]
+            self._by_symbol.update(new_records)
+            self._note_deliveries(listing)
+            if previous is None:
+                return UniverseUpdate(venue=venue, initial=True, changes=(), unwatched=())
+            changes = tuple(self._diff(venue, old_records, new_records, now_mono_ns))
+            unwatched = tuple(
+                change.symbol
+                for change in changes
+                if change.kind is UniverseChangeKind.REMOVED and change.was_watched
+            )
+            for symbol in unwatched:
+                del self._watched[symbol]
+            for change in changes:
+                self._log.append(change)
+                self._counts[change.kind] += 1
+            return UniverseUpdate(venue=venue, initial=False, changes=changes, unwatched=unwatched)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _diff(
         self,
@@ -437,38 +458,64 @@ class UniverseTracker:
     def watch(self, symbols: Iterable[str]) -> WatchResult:
         """Add symbols to the watch set. A symbol that is not listed, not TRADING, or would exceed
         the limit is refused (and said so); nothing is added by guessing."""
-        added: list[str] = []
-        already: list[str] = []
-        unknown: list[str] = []
-        not_trading: list[str] = []
-        over_limit: list[str] = []
-        for symbol in dict.fromkeys(symbols):
-            record = self._by_symbol.get(symbol)
-            if symbol in self._watched:
-                already.append(symbol)
-            elif record is None:
-                unknown.append(symbol)
-            elif not record.is_trading:
-                not_trading.append(symbol)
-            elif len(self._watched) >= self._max_watched:
-                over_limit.append(symbol)
-            else:
-                self._watched[symbol] = None
-                added.append(symbol)
-        return WatchResult(
-            added=tuple(added),
-            already=tuple(already),
-            unknown=tuple(unknown),
-            not_trading=tuple(not_trading),
-            over_limit=tuple(over_limit),
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.LISTING,
+            ("TRACKER_WATCH_ADMISSION",),
+            "UniverseTracker.watch",
+            control=MarketControlKind.LISTING_CHANGED,
         )
+        try:
+            added: list[str] = []
+            already: list[str] = []
+            unknown: list[str] = []
+            not_trading: list[str] = []
+            over_limit: list[str] = []
+            for symbol in dict.fromkeys(symbols):
+                record = self._by_symbol.get(symbol)
+                if symbol in self._watched:
+                    already.append(symbol)
+                elif record is None:
+                    unknown.append(symbol)
+                elif not record.is_trading:
+                    not_trading.append(symbol)
+                elif len(self._watched) >= self._max_watched:
+                    over_limit.append(symbol)
+                else:
+                    self._watched[symbol] = None
+                    added.append(symbol)
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            return WatchResult(
+                added=tuple(added),
+                already=tuple(already),
+                unknown=tuple(unknown),
+                not_trading=tuple(not_trading),
+                over_limit=tuple(over_limit),
+            )
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def unwatch(self, symbols: Iterable[str]) -> tuple[str, ...]:
         """Remove symbols from the watch set; return those that were in it."""
-        removed = [symbol for symbol in dict.fromkeys(symbols) if symbol in self._watched]
-        for symbol in removed:
-            del self._watched[symbol]
-        return tuple(removed)
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.LISTING,
+            ("TRACKER_WATCH_ADMISSION",),
+            "UniverseTracker.unwatch",
+            control=MarketControlKind.LISTING_CHANGED,
+        )
+        try:
+            removed = [symbol for symbol in dict.fromkeys(symbols) if symbol in self._watched]
+            for symbol in removed:
+                del self._watched[symbol]
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            return tuple(removed)
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def reference_symbols(self) -> ReferenceSymbols:
         """The reference symbols of the listings read so far (see ``reference_symbols``)."""

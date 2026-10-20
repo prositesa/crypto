@@ -1,0 +1,73 @@
+{
+  "source_pins": {
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/publisher.py": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/universe.py": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/supervisor.py": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf",
+    "src/trader/marketdata/book_sync.py": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+    "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/marketdata/candle_keeper.py": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+    "src/trader/admin/ctl/market_source.py": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+  },
+  "checks": [
+    {
+      "tool": "format-write",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src\\trader\\admin\\ctl\\market_source.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "ruff",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src\\trader\\admin\\ctl\\market_source.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src\\trader\\admin\\ctl\\market_source.py"
+      ],
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src\\trader\\admin\\ctl\\market_source.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "before_receipt": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-handover-repair\\receipt.json",
+  "before_receipt_sha256": "96ac16c5cd6f0817f89104dfe59be774197a16da8e62c204f9d5150c8a115a30",
+  "change": "Actual supervisor._runners[runner.key] identity required before and after native connection output capture, in addition to current connection and terminal identity. Removed/re-added same-name/generation runner cannot complete from an overlapping old task.",
+  "provenance": "Source-read finding; no executed RED or runtime claim.",
+  "runtime": false
+}

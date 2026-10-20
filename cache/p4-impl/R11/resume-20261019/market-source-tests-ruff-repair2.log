@@ -1,0 +1,23 @@
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:158:101
+    |
+156 |             "U": snapshot.last_update_id, "u": snapshot.last_update_id + 1,
+157 |             "pu": snapshot.last_update_id - 1, "b": [], "a": []}
+158 |     decoded = BinanceStreamDecoder().decode(json.dumps({"stream": "btcusdt@depth@100ms", "data": data}))
+    |                                                                                                     ^^^^
+159 |     assert isinstance(decoded, DepthEvent)
+160 |     source = IngestSource(target.link, 1, "btcusdt@depth@100ms", frozenset(), LinkCounters())
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:186:101
+    |
+184 |         event = KlineEvent("btcusdt@kline_1m", BTC, "1m", bar, closed, bar.close_time_ms + 1)
+185 |         world.hub._store.apply_kline(event, receipt_at(world.clock))
+186 |     row = next(item for item in world.capture().series if item.key.symbol == BTC and item.timeframe is Timeframe.M1)
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+187 |     coverage = store.coverage(BTC, Timeframe.M1)
+188 |     assert coverage is not None
+    |
+
+Found 3 errors (1 fixed, 2 remaining).

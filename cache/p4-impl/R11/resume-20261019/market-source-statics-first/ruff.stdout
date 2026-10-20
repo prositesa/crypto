@@ -1,0 +1,3734 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\admin\ctl\market_source.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from dataclasses import dataclass
+ 9 | | from typing import cast
+10 | |
+11 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+12 | | from trader.marketdata.book_sync import BookSynchroniser
+13 | | from trader.marketdata.candle_keeper import CandleKeeper
+14 | | from trader.marketdata.candle_store import CandleStore
+15 | | from trader.marketdata.publisher import VerdictPublisher
+16 | | from trader.marketdata.reconcile import Reconciler
+17 | | from trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher
+18 | | from trader.marketdata.session import MarketHub
+19 | | from trader.marketdata.state import MarketStateStore
+20 | | from trader.marketdata.supervisor import ConnectionSupervisor
+21 | | from trader.marketdata.universe import UniverseTracker
+22 | | from trader.risk.market_source import OwnedMarketController
+23 | | from trader_domain.candles import TIMEFRAMES, Timeframe
+24 | | from trader_domain.contract_family import ContractVenue
+25 | | from trader_domain.market_models import DataSource
+26 | | from trader_domain.market_source import (
+27 | |     MarketControlKind, MarketQualityPass, MarketSeriesSource,
+28 | |     MarketSourceFrame, MarketSourcePublishStatus, MarketSourceRead, MarketSourceWriter,
+29 | |     OriginalTimeBasis, OwnedBook, OwnedConnection, OwnedInstrument, OwnedInvalidation,
+30 | |     OwnedListing, OwnedSchedule, OwnedSeries, OwnedSession,
+31 | |     _BookUpdate, _ConnectionUpdate, _InstrumentUpdate, _InvalidationUpdate,
+32 | |     _ListingUpdate, _MarketDelta, _MarketUpdate, _ProducerInvocation,
+33 | |     _QualityUpdate, _ScheduleUpdate, _SeriesBindingUpdate, _SeriesUpdate,
+34 | |     _SourceFamily, _SourceOperations, _WatchUpdate,
+35 | | )
+36 | | from trader_domain.quality_publication import copy_quality_pass
+37 | | from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
+   | |_________________________________________________________________________^
+help: Organize imports
+   |
+26 | from trader_domain.market_source import (
+   -     MarketControlKind, MarketQualityPass, MarketSeriesSource,
+   -     MarketSourceFrame, MarketSourcePublishStatus, MarketSourceRead, MarketSourceWriter,
+   -     OriginalTimeBasis, OwnedBook, OwnedConnection, OwnedInstrument, OwnedInvalidation,
+   -     OwnedListing, OwnedSchedule, OwnedSeries, OwnedSession,
+   -     _BookUpdate, _ConnectionUpdate, _InstrumentUpdate, _InvalidationUpdate,
+   -     _ListingUpdate, _MarketDelta, _MarketUpdate, _ProducerInvocation,
+   -     _QualityUpdate, _ScheduleUpdate, _SeriesBindingUpdate, _SeriesUpdate,
+   -     _SourceFamily, _SourceOperations, _WatchUpdate,
+27 +     MarketControlKind,
+28 +     MarketQualityPass,
+29 +     MarketSeriesSource,
+30 +     MarketSourceFrame,
+31 +     MarketSourcePublishStatus,
+32 +     MarketSourceRead,
+33 +     MarketSourceWriter,
+34 +     OriginalTimeBasis,
+35 +     OwnedBook,
+36 +     OwnedConnection,
+37 +     OwnedInstrument,
+38 +     OwnedInvalidation,
+39 +     OwnedListing,
+40 +     OwnedSchedule,
+41 +     OwnedSeries,
+42 +     OwnedSession,
+43 +     _BookUpdate,
+44 +     _ConnectionUpdate,
+45 +     _InstrumentUpdate,
+46 +     _InvalidationUpdate,
+47 +     _ListingUpdate,
+48 +     _MarketDelta,
+49 +     _MarketUpdate,
+50 +     _ProducerInvocation,
+51 +     _QualityUpdate,
+52 +     _ScheduleUpdate,
+53 +     _SeriesBindingUpdate,
+54 +     _SeriesUpdate,
+55 +     _SourceFamily,
+56 +     _SourceOperations,
+57 +     _WatchUpdate,
+58 | )
+59 | from trader_domain.quality_publication import copy_quality_pass
+60 | from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
+   -
+61 |
+   |
+
+typing-only-first-party-import: Move application import `trader.risk.market_source.OwnedMarketController` into a type-checking block
+  --> src\trader\admin\ctl\market_source.py:22:39
+   |
+20 | from trader.marketdata.supervisor import ConnectionSupervisor
+21 | from trader.marketdata.universe import UniverseTracker
+22 | from trader.risk.market_source import OwnedMarketController
+   |                                       ^^^^^^^^^^^^^^^^^^^^^
+23 | from trader_domain.candles import TIMEFRAMES, Timeframe
+24 | from trader_domain.contract_family import ContractVenue
+   |
+help: Move into type-checking block
+
+unused-import: [*] `trader_domain.market_source._InvalidationUpdate` imported but unused
+  --> src\trader\admin\ctl\market_source.py:31:56
+   |
+29 |     OriginalTimeBasis, OwnedBook, OwnedConnection, OwnedInstrument, OwnedInvalidation,
+30 |     OwnedListing, OwnedSchedule, OwnedSeries, OwnedSession,
+31 |     _BookUpdate, _ConnectionUpdate, _InstrumentUpdate, _InvalidationUpdate,
+   |                                                        ^^^^^^^^^^^^^^^^^^^
+32 |     _ListingUpdate, _MarketDelta, _MarketUpdate, _ProducerInvocation,
+33 |     _QualityUpdate, _ScheduleUpdate, _SeriesBindingUpdate, _SeriesUpdate,
+   |
+help: Remove unused import: `trader_domain.market_source._InvalidationUpdate`
+   |
+30 |     OwnedListing, OwnedSchedule, OwnedSeries, OwnedSession,
+   -     _BookUpdate, _ConnectionUpdate, _InstrumentUpdate, _InvalidationUpdate,
+   -     _ListingUpdate, _MarketDelta, _MarketUpdate, _ProducerInvocation,
+31 +     _BookUpdate, _ConnectionUpdate, _InstrumentUpdate, _ListingUpdate, _MarketDelta, _MarketUpdate, _ProducerInvocation,
+32 |     _QualityUpdate, _ScheduleUpdate, _SeriesBindingUpdate, _SeriesUpdate,
+   |
+
+private-member-access: Private member accessed: `_store`
+  --> src\trader\admin\ctl\market_source.py:55:17
+   |
+54 |     def publish(self) -> MarketSourcePublishStatus:
+55 |         store = self.bridge._store()
+   |                 ^^^^^^^^^^^^^^^^^^
+56 |         if store._quality_source_invocation is not self.invocation:
+57 |             return MarketSourcePublishStatus.STALE
+   |
+
+private-member-access: Private member accessed: `_quality_source_invocation`
+  --> src\trader\admin\ctl\market_source.py:56:12
+   |
+54 |     def publish(self) -> MarketSourcePublishStatus:
+55 |         store = self.bridge._store()
+56 |         if store._quality_source_invocation is not self.invocation:
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 |             return MarketSourcePublishStatus.STALE
+58 |         return self.invocation.operations._complete(self.invocation)
+   |
+
+private-member-access: Private member accessed: `_complete`
+  --> src\trader\admin\ctl\market_source.py:58:16
+   |
+56 |         if store._quality_source_invocation is not self.invocation:
+57 |             return MarketSourcePublishStatus.STALE
+58 |         return self.invocation.operations._complete(self.invocation)
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+private-member-access: Private member accessed: `_require_ready`
+  --> src\trader\admin\ctl\market_source.py:67:9
+   |
+65 |         if type(bundle) is not BinanceClockBundle:
+66 |             raise TypeError("an exact ready BinanceClockBundle is required")
+67 |         bundle._require_ready()
+   |         ^^^^^^^^^^^^^^^^^^^^^
+68 |         self._bundle = bundle
+69 |         self._controller: OwnedMarketController = bundle.repository.market_source()
+   |
+
+private-member-access: Private member accessed: `_store`
+  --> src\trader\admin\ctl\market_source.py:88:16
+   |
+86 |         if self._hub is None:
+87 |             raise RuntimeError("native market producer is not bound")
+88 |         return self._hub._store
+   |                ^^^^^^^^^^^^^^^^
+89 |
+90 |     def bind(self, hub: MarketHub) -> None:
+   |
+
+complex-structure: `bind` is too complex (15 > 12)
+  --> src\trader\admin\ctl\market_source.py:90:9
+   |
+88 |         return self._hub._store
+89 |
+90 |     def bind(self, hub: MarketHub) -> None:
+   |         ^^^^
+91 |         """Bind the exact native world once, before exposure or source I/O."""
+92 |         if self._attempted:
+   |
+
+too-many-branches: Too many branches (14 > 12)
+  --> src\trader\admin\ctl\market_source.py:90:9
+   |
+88 |         return self._hub._store
+89 |
+90 |     def bind(self, hub: MarketHub) -> None:
+   |         ^^^^
+91 |         """Bind the exact native world once, before exposure or source I/O."""
+92 |         if self._attempted:
+   |
+
+private-member-access: Private member accessed: `_clock_service`
+  --> src\trader\admin\ctl\market_source.py:97:13
+   |
+95 |             raise TypeError("an exact MarketHub is required")
+96 |         if (
+97 |             hub._clock_service is not self._bundle.service
+   |             ^^^^^^^^^^^^^^^^^^
+98 |             or hub._rest is not self._bundle.metered_rest
+99 |             or hub._clock is not self._bundle._clock
+   |
+
+private-member-access: Private member accessed: `_rest`
+   --> src\trader\admin\ctl\market_source.py:98:16
+    |
+ 96 |         if (
+ 97 |             hub._clock_service is not self._bundle.service
+ 98 |             or hub._rest is not self._bundle.metered_rest
+    |                ^^^^^^^^^
+ 99 |             or hub._clock is not self._bundle._clock
+100 |             or hub._store._source_writer is not self
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:99:16
+    |
+ 97 |             hub._clock_service is not self._bundle.service
+ 98 |             or hub._rest is not self._bundle.metered_rest
+ 99 |             or hub._clock is not self._bundle._clock
+    |                ^^^^^^^^^^
+100 |             or hub._store._source_writer is not self
+101 |         ):
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:99:34
+    |
+ 97 |             hub._clock_service is not self._bundle.service
+ 98 |             or hub._rest is not self._bundle.metered_rest
+ 99 |             or hub._clock is not self._bundle._clock
+    |                                  ^^^^^^^^^^^^^^^^^^^
+100 |             or hub._store._source_writer is not self
+101 |         ):
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> src\trader\admin\ctl\market_source.py:100:16
+    |
+ 98 |             or hub._rest is not self._bundle.metered_rest
+ 99 |             or hub._clock is not self._bundle._clock
+100 |             or hub._store._source_writer is not self
+    |                ^^^^^^^^^^
+101 |         ):
+102 |             raise ValueError("native market and clock must share their actual world")
+    |
+
+private-member-access: Private member accessed: `_source_writer`
+   --> src\trader\admin\ctl\market_source.py:100:16
+    |
+ 98 |             or hub._rest is not self._bundle.metered_rest
+ 99 |             or hub._clock is not self._bundle._clock
+100 |             or hub._store._source_writer is not self
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+101 |         ):
+102 |             raise ValueError("native market and clock must share their actual world")
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> src\trader\admin\ctl\market_source.py:104:18
+    |
+102 |             raise ValueError("native market and clock must share their actual world")
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+    |                  ^^^^^^^^^^
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+106 |         )
+    |
+
+private-member-access: Private member accessed: `_tracker`
+   --> src\trader\admin\ctl\market_source.py:104:30
+    |
+102 |             raise ValueError("native market and clock must share their actual world")
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+    |                              ^^^^^^^^^^^^
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+106 |         )
+    |
+
+private-member-access: Private member accessed: `_universe`
+   --> src\trader\admin\ctl\market_source.py:104:44
+    |
+102 |             raise ValueError("native market and clock must share their actual world")
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+    |                                            ^^^^^^^^^^^^^
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+106 |         )
+    |
+
+private-member-access: Private member accessed: `_schedule`
+   --> src\trader\admin\ctl\market_source.py:104:59
+    |
+102 |             raise ValueError("native market and clock must share their actual world")
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+    |                                                           ^^^^^^^^^^^^^
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+106 |         )
+    |
+
+private-member-access: Private member accessed: `_supervisor`
+   --> src\trader\admin\ctl\market_source.py:105:13
+    |
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+    |             ^^^^^^^^^^^^^^^
+106 |         )
+107 |         kinds = (
+    |
+
+private-member-access: Private member accessed: `_sync`
+   --> src\trader\admin\ctl\market_source.py:105:30
+    |
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+    |                              ^^^^^^^^^
+106 |         )
+107 |         kinds = (
+    |
+
+private-member-access: Private member accessed: `_reconciler`
+   --> src\trader\admin\ctl\market_source.py:105:41
+    |
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+    |                                         ^^^^^^^^^^^^^^^
+106 |         )
+107 |         kinds = (
+    |
+
+private-member-access: Private member accessed: `_publisher`
+   --> src\trader\admin\ctl\market_source.py:105:58
+    |
+103 |         producers: tuple[object, ...] = (
+104 |             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+105 |             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+    |                                                          ^^^^^^^^^^^^^^
+106 |         )
+107 |         kinds = (
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:114:12
+    |
+112 |         if any(type(value) is not kind for value, kind in zip(producers, kinds, strict=True)):
+113 |             raise TypeError("native market producer classes must be exact")
+114 |         if hub._candle_store is not None:
+    |            ^^^^^^^^^^^^^^^^^
+115 |             if type(hub._candle_store) is not CandleStore or type(hub._candle_keeper) is not CandleKeeper:
+116 |                 raise TypeError("native candles require their actual store and keeper")
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:115:21
+    |
+113 |             raise TypeError("native market producer classes must be exact")
+114 |         if hub._candle_store is not None:
+115 |             if type(hub._candle_store) is not CandleStore or type(hub._candle_keeper) is not CandleKeeper:
+    |                     ^^^^^^^^^^^^^^^^^
+116 |                 raise TypeError("native candles require their actual store and keeper")
+117 |             producers += (hub._candle_store, hub._candle_keeper)
+    |
+
+private-member-access: Private member accessed: `_candle_keeper`
+   --> src\trader\admin\ctl\market_source.py:115:67
+    |
+113 |             raise TypeError("native market producer classes must be exact")
+114 |         if hub._candle_store is not None:
+115 |             if type(hub._candle_store) is not CandleStore or type(hub._candle_keeper) is not CandleKeeper:
+    |                                                                   ^^^^^^^^^^^^^^^^^^
+116 |                 raise TypeError("native candles require their actual store and keeper")
+117 |             producers += (hub._candle_store, hub._candle_keeper)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader\admin\ctl\market_source.py:115:101
+    |
+113 |             raise TypeError("native market producer classes must be exact")
+114 |         if hub._candle_store is not None:
+115 |             if type(hub._candle_store) is not CandleStore or type(hub._candle_keeper) is not CandleKeeper:
+    |                                                                                                     ^^^^^^
+116 |                 raise TypeError("native candles require their actual store and keeper")
+117 |             producers += (hub._candle_store, hub._candle_keeper)
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:117:27
+    |
+115 |             if type(hub._candle_store) is not CandleStore or type(hub._candle_keeper) is not CandleKeeper:
+116 |                 raise TypeError("native candles require their actual store and keeper")
+117 |             producers += (hub._candle_store, hub._candle_keeper)
+    |                           ^^^^^^^^^^^^^^^^^
+118 |         elif hub._candle_keeper is not None:
+119 |             raise ValueError("a native keeper has an actual native candle store")
+    |
+
+private-member-access: Private member accessed: `_candle_keeper`
+   --> src\trader\admin\ctl\market_source.py:117:46
+    |
+115 |             if type(hub._candle_store) is not CandleStore or type(hub._candle_keeper) is not CandleKeeper:
+116 |                 raise TypeError("native candles require their actual store and keeper")
+117 |             producers += (hub._candle_store, hub._candle_keeper)
+    |                                              ^^^^^^^^^^^^^^^^^^
+118 |         elif hub._candle_keeper is not None:
+119 |             raise ValueError("a native keeper has an actual native candle store")
+    |
+
+private-member-access: Private member accessed: `_candle_keeper`
+   --> src\trader\admin\ctl\market_source.py:118:14
+    |
+116 |                 raise TypeError("native candles require their actual store and keeper")
+117 |             producers += (hub._candle_store, hub._candle_keeper)
+118 |         elif hub._candle_keeper is not None:
+    |              ^^^^^^^^^^^^^^^^^^
+119 |             raise ValueError("a native keeper has an actual native candle store")
+120 |         operations: list[_SourceOperations] = []
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> src\trader\admin\ctl\market_source.py:122:30
+    |
+120 |         operations: list[_SourceOperations] = []
+121 |         for producer in producers:
+122 |             operation = cast(_SourceOperations, getattr(producer, "_source_operations"))
+    |                              ^^^^^^^^^^^^^^^^^
+123 |             if type(operation) is not _SourceOperations or operation._owner is not producer:
+124 |                 raise TypeError("actual producer operations must belong to that producer")
+    |
+help: Add quotes
+    |
+121 |         for producer in producers:
+    -             operation = cast(_SourceOperations, getattr(producer, "_source_operations"))
+122 +             operation = cast("_SourceOperations", getattr(producer, "_source_operations"))
+123 |             if type(operation) is not _SourceOperations or operation._owner is not producer:
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader\admin\ctl\market_source.py:122:49
+    |
+120 |         operations: list[_SourceOperations] = []
+121 |         for producer in producers:
+122 |             operation = cast(_SourceOperations, getattr(producer, "_source_operations"))
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+123 |             if type(operation) is not _SourceOperations or operation._owner is not producer:
+124 |                 raise TypeError("actual producer operations must belong to that producer")
+    |
+help: Replace `getattr` with attribute access
+    |
+121 |         for producer in producers:
+    -             operation = cast(_SourceOperations, getattr(producer, "_source_operations"))
+122 +             operation = cast(_SourceOperations, producer._source_operations)
+123 |             if type(operation) is not _SourceOperations or operation._owner is not producer:
+    |
+
+private-member-access: Private member accessed: `_owner`
+   --> src\trader\admin\ctl\market_source.py:123:60
+    |
+121 |         for producer in producers:
+122 |             operation = cast(_SourceOperations, getattr(producer, "_source_operations"))
+123 |             if type(operation) is not _SourceOperations or operation._owner is not producer:
+    |                                                            ^^^^^^^^^^^^^^^^
+124 |                 raise TypeError("actual producer operations must belong to that producer")
+125 |             if operation._sink is None:
+    |
+
+private-member-access: Private member accessed: `_sink`
+   --> src\trader\admin\ctl\market_source.py:125:16
+    |
+123 |             if type(operation) is not _SourceOperations or operation._owner is not producer:
+124 |                 raise TypeError("actual producer operations must belong to that producer")
+125 |             if operation._sink is None:
+    |                ^^^^^^^^^^^^^^^
+126 |                 operation._bind(self)
+127 |             elif operation._sink is not self:
+    |
+
+private-member-access: Private member accessed: `_bind`
+   --> src\trader\admin\ctl\market_source.py:126:17
+    |
+124 |                 raise TypeError("actual producer operations must belong to that producer")
+125 |             if operation._sink is None:
+126 |                 operation._bind(self)
+    |                 ^^^^^^^^^^^^^^^
+127 |             elif operation._sink is not self:
+128 |                 raise ValueError("native producer already belongs to another source world")
+    |
+
+private-member-access: Private member accessed: `_sink`
+   --> src\trader\admin\ctl\market_source.py:127:18
+    |
+125 |             if operation._sink is None:
+126 |                 operation._bind(self)
+127 |             elif operation._sink is not self:
+    |                  ^^^^^^^^^^^^^^^
+128 |                 raise ValueError("native producer already belongs to another source world")
+129 |             operations.append(operation)
+    |
+
+private-member-access: Private member accessed: `_capture`
+   --> src\trader\admin\ctl\market_source.py:135:20
+    |
+133 |         self._hub = hub
+134 |         self._operations = tuple(operations)
+135 |         expected = self._controller._capture()
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+136 |         revisions = tuple(operation._revision for operation in operations)
+137 |         if any(operation._active for operation in operations):
+    |
+
+private-member-access: Private member accessed: `_revision`
+   --> src\trader\admin\ctl\market_source.py:136:27
+    |
+134 |         self._operations = tuple(operations)
+135 |         expected = self._controller._capture()
+136 |         revisions = tuple(operation._revision for operation in operations)
+    |                           ^^^^^^^^^^^^^^^^^^^
+137 |         if any(operation._active for operation in operations):
+138 |             raise RuntimeError("native source bind cannot capture an active producer")
+    |
+
+private-member-access: Private member accessed: `_active`
+   --> src\trader\admin\ctl\market_source.py:137:16
+    |
+135 |         expected = self._controller._capture()
+136 |         revisions = tuple(operation._revision for operation in operations)
+137 |         if any(operation._active for operation in operations):
+    |                ^^^^^^^^^^^^^^^^^
+138 |             raise RuntimeError("native source bind cannot capture an active producer")
+139 |         frame = self._frame()
+    |
+
+private-member-access: Private member accessed: `_revision`
+   --> src\trader\admin\ctl\market_source.py:140:31
+    |
+138 |             raise RuntimeError("native source bind cannot capture an active producer")
+139 |         frame = self._frame()
+140 |         if revisions != tuple(operation._revision for operation in operations) or any(
+    |                               ^^^^^^^^^^^^^^^^^^^
+141 |             operation._active for operation in operations
+142 |         ):
+    |
+
+private-member-access: Private member accessed: `_active`
+   --> src\trader\admin\ctl\market_source.py:141:13
+    |
+139 |         frame = self._frame()
+140 |         if revisions != tuple(operation._revision for operation in operations) or any(
+141 |             operation._active for operation in operations
+    |             ^^^^^^^^^^^^^^^^^
+142 |         ):
+143 |             raise RuntimeError("native source changed during original graph capture")
+    |
+
+private-member-access: Private member accessed: `_bind`
+   --> src\trader\admin\ctl\market_source.py:144:9
+    |
+142 |         ):
+143 |             raise RuntimeError("native source changed during original graph capture")
+144 |         self._controller._bind(self, expected, frame, operations=self._operations)
+    |         ^^^^^^^^^^^^^^^^^^^^^^
+145 |         self._ready = True
+    |
+
+private-member-access: Private member accessed: `_candles`
+   --> src\trader\admin\ctl\market_source.py:154:12
+    |
+152 |     def _series_source(self) -> MarketSeriesSource:
+153 |         hub = self._hub_required()
+154 |         if hub._candles is None:
+    |            ^^^^^^^^^^^^
+155 |             return MarketSeriesSource.ABSENT
+156 |         if hub._candle_store is None or hub._candles is not hub._candle_store:
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:156:12
+    |
+154 |         if hub._candles is None:
+155 |             return MarketSeriesSource.ABSENT
+156 |         if hub._candle_store is None or hub._candles is not hub._candle_store:
+    |            ^^^^^^^^^^^^^^^^^
+157 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+158 |         store, keeper = hub._candle_store, hub._candle_keeper
+    |
+
+private-member-access: Private member accessed: `_candles`
+   --> src\trader\admin\ctl\market_source.py:156:41
+    |
+154 |         if hub._candles is None:
+155 |             return MarketSeriesSource.ABSENT
+156 |         if hub._candle_store is None or hub._candles is not hub._candle_store:
+    |                                         ^^^^^^^^^^^^
+157 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+158 |         store, keeper = hub._candle_store, hub._candle_keeper
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:156:61
+    |
+154 |         if hub._candles is None:
+155 |             return MarketSeriesSource.ABSENT
+156 |         if hub._candle_store is None or hub._candles is not hub._candle_store:
+    |                                                             ^^^^^^^^^^^^^^^^^
+157 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+158 |         store, keeper = hub._candle_store, hub._candle_keeper
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:158:25
+    |
+156 |         if hub._candle_store is None or hub._candles is not hub._candle_store:
+157 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+158 |         store, keeper = hub._candle_store, hub._candle_keeper
+    |                         ^^^^^^^^^^^^^^^^^
+159 |         if (
+160 |             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+    |
+
+private-member-access: Private member accessed: `_candle_keeper`
+   --> src\trader\admin\ctl\market_source.py:158:44
+    |
+156 |         if hub._candle_store is None or hub._candles is not hub._candle_store:
+157 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+158 |         store, keeper = hub._candle_store, hub._candle_keeper
+    |                                            ^^^^^^^^^^^^^^^^^^
+159 |         if (
+160 |             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> src\trader\admin\ctl\market_source.py:161:16
+    |
+159 |         if (
+160 |             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+161 |             or keeper._store is not store or store._clock is not hub._clock
+    |                ^^^^^^^^^^^^^
+162 |             or keeper._clock is not hub._clock
+163 |             or hub._owned_kline_handler is None
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:161:46
+    |
+159 |         if (
+160 |             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+161 |             or keeper._store is not store or store._clock is not hub._clock
+    |                                              ^^^^^^^^^^^^
+162 |             or keeper._clock is not hub._clock
+163 |             or hub._owned_kline_handler is None
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:161:66
+    |
+159 |         if (
+160 |             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+161 |             or keeper._store is not store or store._clock is not hub._clock
+    |                                                                  ^^^^^^^^^^
+162 |             or keeper._clock is not hub._clock
+163 |             or hub._owned_kline_handler is None
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:162:16
+    |
+160 |             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+161 |             or keeper._store is not store or store._clock is not hub._clock
+162 |             or keeper._clock is not hub._clock
+    |                ^^^^^^^^^^^^^
+163 |             or hub._owned_kline_handler is None
+164 |             or hub._store._kline_handler is not hub._owned_kline_handler
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:162:37
+    |
+160 |             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+161 |             or keeper._store is not store or store._clock is not hub._clock
+162 |             or keeper._clock is not hub._clock
+    |                                     ^^^^^^^^^^
+163 |             or hub._owned_kline_handler is None
+164 |             or hub._store._kline_handler is not hub._owned_kline_handler
+    |
+
+private-member-access: Private member accessed: `_owned_kline_handler`
+   --> src\trader\admin\ctl\market_source.py:163:16
+    |
+161 |             or keeper._store is not store or store._clock is not hub._clock
+162 |             or keeper._clock is not hub._clock
+163 |             or hub._owned_kline_handler is None
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+164 |             or hub._store._kline_handler is not hub._owned_kline_handler
+165 |         ):
+    |
+
+private-member-access: Private member accessed: `_store`
+   --> src\trader\admin\ctl\market_source.py:164:16
+    |
+162 |             or keeper._clock is not hub._clock
+163 |             or hub._owned_kline_handler is None
+164 |             or hub._store._kline_handler is not hub._owned_kline_handler
+    |                ^^^^^^^^^^
+165 |         ):
+166 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+    |
+
+private-member-access: Private member accessed: `_kline_handler`
+   --> src\trader\admin\ctl\market_source.py:164:16
+    |
+162 |             or keeper._clock is not hub._clock
+163 |             or hub._owned_kline_handler is None
+164 |             or hub._store._kline_handler is not hub._owned_kline_handler
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+165 |         ):
+166 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+    |
+
+private-member-access: Private member accessed: `_owned_kline_handler`
+   --> src\trader\admin\ctl\market_source.py:164:49
+    |
+162 |             or keeper._clock is not hub._clock
+163 |             or hub._owned_kline_handler is None
+164 |             or hub._store._kline_handler is not hub._owned_kline_handler
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+165 |         ):
+166 |             return MarketSeriesSource.DIAGNOSTIC_ONLY
+    |
+
+private-member-access: Private member accessed: `_source_points`
+   --> src\trader\admin\ctl\market_source.py:175:20
+    |
+173 |         if snapshot is None or links is None or tracked is None:
+174 |             return None
+175 |         observed = store._source_points.get(symbol, tracked)
+    |                    ^^^^^^^^^^^^^^^^^^^^
+176 |         return OwnedInstrument(
+177 |             snapshot, links.top, links.mark, links.book, tracked,
+    |
+
+private-member-access: Private member accessed: `_sync`
+   --> src\trader\admin\ctl\market_source.py:186:17
+    |
+184 |         if record is None:
+185 |             return None
+186 |         entry = hub._sync._active_entry(symbol)
+    |                 ^^^^^^^^^
+187 |         observed = None if entry is None else entry.verified_ns
+188 |         generation = None if entry is None else entry.generation.number
+    |
+
+private-member-access: Private member accessed: `_active_entry`
+   --> src\trader\admin\ctl\market_source.py:186:17
+    |
+184 |         if record is None:
+185 |             return None
+186 |         entry = hub._sync._active_entry(symbol)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^
+187 |         observed = None if entry is None else entry.verified_ns
+188 |         generation = None if entry is None else entry.generation.number
+    |
+
+private-member-access: Private member accessed: `_sync`
+   --> src\trader\admin\ctl\market_source.py:192:43
+    |
+190 |         return OwnedBook(
+191 |             InstrumentKey(record.venue, symbol), store.book_view(symbol, None),
+192 |             None if observed is None else hub._sync.facts(symbol, observed),
+    |                                           ^^^^^^^^^
+193 |             hub._reconciler.proofs(symbol), None if links is None else links.book,
+194 |             generation, observed,
+    |
+
+private-member-access: Private member accessed: `_reconciler`
+   --> src\trader\admin\ctl\market_source.py:193:13
+    |
+191 |             InstrumentKey(record.venue, symbol), store.book_view(symbol, None),
+192 |             None if observed is None else hub._sync.facts(symbol, observed),
+193 |             hub._reconciler.proofs(symbol), None if links is None else links.book,
+    |             ^^^^^^^^^^^^^^^
+194 |             generation, observed,
+195 |         )
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:201:17
+    |
+199 |         if self._series_source() is not MarketSeriesSource.NATIVE:
+200 |             return None
+201 |         store = hub._candle_store
+    |                 ^^^^^^^^^^^^^^^^^
+202 |         if store is None:
+203 |             return None
+    |
+
+private-member-access: Private member accessed: `_supervisor`
+   --> src\trader\admin\ctl\market_source.py:216:22
+    |
+215 |     def _connections(self) -> tuple[OwnedConnection, ...]:
+216 |         supervisor = self._hub_required()._supervisor
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+217 |         facts = supervisor.link_facts()
+218 |         rows: list[OwnedConnection] = []
+    |
+
+private-member-access: Private member accessed: `_runners`
+   --> src\trader\admin\ctl\market_source.py:219:23
+    |
+217 |         facts = supervisor.link_facts()
+218 |         rows: list[OwnedConnection] = []
+219 |         for runner in supervisor._runners.values():
+    |                       ^^^^^^^^^^^^^^^^^^^
+220 |             current = runner._current
+221 |             rows.append(OwnedConnection(
+    |
+
+private-member-access: Private member accessed: `_current`
+   --> src\trader\admin\ctl\market_source.py:220:23
+    |
+218 |         rows: list[OwnedConnection] = []
+219 |         for runner in supervisor._runners.values():
+220 |             current = runner._current
+    |                       ^^^^^^^^^^^^^^^
+221 |             rows.append(OwnedConnection(
+222 |                 runner.name, None if current is None else current.generation, facts[runner.name]
+    |
+
+private-member-access: Private member accessed: `_source_session_streams`
+   --> src\trader\admin\ctl\market_source.py:230:45
+    |
+228 |         return tuple(
+229 |             OwnedSession(state, receipt.mono_ns, receipt.utc_ns,
+230 |                          DataSource.REST if store._source_session_streams[group] == SCHEDULE_STREAM
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+231 |                          else DataSource.STREAM)
+232 |             for group, (state, receipt) in sorted(store._source_sessions.items())
+    |
+
+private-member-access: Private member accessed: `_source_sessions`
+   --> src\trader\admin\ctl\market_source.py:232:51
+    |
+230 |                          DataSource.REST if store._source_session_streams[group] == SCHEDULE_STREAM
+231 |                          else DataSource.STREAM)
+232 |             for group, (state, receipt) in sorted(store._source_sessions.items())
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^
+233 |         )
+    |
+
+private-member-access: Private member accessed: `_schedule`
+   --> src\trader\admin\ctl\market_source.py:236:18
+    |
+235 |     def _schedule(self) -> OwnedSchedule | None:
+236 |         keeper = self._hub_required()._schedule
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+237 |         schedule, mono = keeper._source_schedule, keeper._source_schedule_mono
+238 |         if schedule is None or mono is None:
+    |
+
+private-member-access: Private member accessed: `_source_schedule`
+   --> src\trader\admin\ctl\market_source.py:237:26
+    |
+235 |     def _schedule(self) -> OwnedSchedule | None:
+236 |         keeper = self._hub_required()._schedule
+237 |         schedule, mono = keeper._source_schedule, keeper._source_schedule_mono
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^
+238 |         if schedule is None or mono is None:
+239 |             return None
+    |
+
+private-member-access: Private member accessed: `_source_schedule_mono`
+   --> src\trader\admin\ctl\market_source.py:237:51
+    |
+235 |     def _schedule(self) -> OwnedSchedule | None:
+236 |         keeper = self._hub_required()._schedule
+237 |         schedule, mono = keeper._source_schedule, keeper._source_schedule_mono
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+238 |         if schedule is None or mono is None:
+239 |             return None
+    |
+
+private-member-access: Private member accessed: `_tracker`
+   --> src\trader\admin\ctl\market_source.py:243:19
+    |
+242 |     def _listing(self, venue: ContractVenue) -> OwnedListing | None:
+243 |         tracker = self._hub_required()._tracker
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+244 |         listing, mono = tracker.listing(venue), tracker._fetched_mono.get(venue)
+245 |         if listing is None or mono is None:
+    |
+
+private-member-access: Private member accessed: `_fetched_mono`
+   --> src\trader\admin\ctl\market_source.py:244:49
+    |
+242 |     def _listing(self, venue: ContractVenue) -> OwnedListing | None:
+243 |         tracker = self._hub_required()._tracker
+244 |         listing, mono = tracker.listing(venue), tracker._fetched_mono.get(venue)
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^
+245 |         if listing is None or mono is None:
+246 |             return None
+    |
+
+private-member-access: Private member accessed: `_records`
+   --> src\trader\admin\ctl\market_source.py:248:50
+    |
+246 |             return None
+247 |         records = {row.symbol: row for row in listing.records}
+248 |         actual = {symbol: row for symbol, row in self._store()._records.items() if row.venue is venue}
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^
+249 |         if records != actual:
+250 |             raise RuntimeError("listing Store/Tracker composite is incomplete")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\admin\ctl\market_source.py:248:101
+    |
+246 |             return None
+247 |         records = {row.symbol: row for row in listing.records}
+248 |         actual = {symbol: row for symbol, row in self._store()._records.items() if row.venue is venue}
+    |                                                                                                     ^^
+249 |         if records != actual:
+250 |             raise RuntimeError("listing Store/Tracker composite is incomplete")
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\admin\ctl\market_source.py:255:101
+    |
+253 |     def _frame(self) -> MarketSourceFrame:
+254 |         hub, store = self._hub_required(), self._store()
+255 |         listings = tuple(row for venue in BINANCE_SEGMENTS if (row := self._listing(venue)) is not None)
+    |                                                                                                     ^^^^
+256 |         symbols = tuple(snapshot.record.symbol for snapshot in store.snapshots())
+257 |         instruments = tuple(row for symbol in symbols if (row := self._instrument(symbol)) is not None)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\admin\ctl\market_source.py:257:101
+    |
+255 |         listings = tuple(row for venue in BINANCE_SEGMENTS if (row := self._listing(venue)) is not None)
+256 |         symbols = tuple(snapshot.record.symbol for snapshot in store.snapshots())
+257 |         instruments = tuple(row for symbol in symbols if (row := self._instrument(symbol)) is not None)
+    |                                                                                                     ^^^
+258 |         books = tuple(row for symbol in symbols if (row := self._book(symbol)) is not None)
+259 |         series: tuple[OwnedSeries, ...] = ()
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:260:67
+    |
+258 |         books = tuple(row for symbol in symbols if (row := self._book(symbol)) is not None)
+259 |         series: tuple[OwnedSeries, ...] = ()
+260 |         if self._series_source() is MarketSeriesSource.NATIVE and hub._candle_store is not None:
+    |                                                                   ^^^^^^^^^^^^^^^^^
+261 |             series = tuple(row for symbol in hub._candle_store.tracked for frame in TIMEFRAMES
+262 |                            if (row := self._series(symbol, frame)) is not None)
+    |
+
+private-member-access: Private member accessed: `_candle_store`
+   --> src\trader\admin\ctl\market_source.py:261:46
+    |
+259 |         series: tuple[OwnedSeries, ...] = ()
+260 |         if self._series_source() is MarketSeriesSource.NATIVE and hub._candle_store is not None:
+261 |             series = tuple(row for symbol in hub._candle_store.tracked for frame in TIMEFRAMES
+    |                                              ^^^^^^^^^^^^^^^^^
+262 |                            if (row := self._series(symbol, frame)) is not None)
+263 |         current = store._quality
+    |
+
+private-member-access: Private member accessed: `_quality`
+   --> src\trader\admin\ctl\market_source.py:263:19
+    |
+261 |             series = tuple(row for symbol in hub._candle_store.tracked for frame in TIMEFRAMES
+262 |                            if (row := self._series(symbol, frame)) is not None)
+263 |         current = store._quality
+    |                   ^^^^^^^^^^^^^^
+264 |         invalidation = store.last_invalidation
+265 |         last = None if invalidation is None else OwnedInvalidation(
+    |
+
+private-member-access: Private member accessed: `_policy`
+   --> src\trader\admin\ctl\market_source.py:269:30
+    |
+267 |         )
+268 |         return MarketSourceFrame(
+269 |             VenueId.BINANCE, hub._policy, hub._publisher._book_policy, listings,
+    |                              ^^^^^^^^^^^
+270 |             self._schedule(), instruments, self._connections(), books, series,
+271 |             hub._tracker.watched, store.capture_quality_pass(),
+    |
+
+private-member-access: Private member accessed: `_publisher`
+   --> src\trader\admin\ctl\market_source.py:269:43
+    |
+267 |         )
+268 |         return MarketSourceFrame(
+269 |             VenueId.BINANCE, hub._policy, hub._publisher._book_policy, listings,
+    |                                           ^^^^^^^^^^^^^^
+270 |             self._schedule(), instruments, self._connections(), books, series,
+271 |             hub._tracker.watched, store.capture_quality_pass(),
+    |
+
+private-member-access: Private member accessed: `_book_policy`
+   --> src\trader\admin\ctl\market_source.py:269:43
+    |
+267 |         )
+268 |         return MarketSourceFrame(
+269 |             VenueId.BINANCE, hub._policy, hub._publisher._book_policy, listings,
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |             self._schedule(), instruments, self._connections(), books, series,
+271 |             hub._tracker.watched, store.capture_quality_pass(),
+    |
+
+private-member-access: Private member accessed: `_tracker`
+   --> src\trader\admin\ctl\market_source.py:271:13
+    |
+269 |             VenueId.BINANCE, hub._policy, hub._publisher._book_policy, listings,
+270 |             self._schedule(), instruments, self._connections(), books, series,
+271 |             hub._tracker.watched, store.capture_quality_pass(),
+    |             ^^^^^^^^^^^^
+272 |             tuple(current.verdicts.items()), current.global_verdict, last, store.epoch,
+273 |             self._series_source(),
+    |
+
+private-member-access: Private member accessed: `_owner`
+   --> src\trader\admin\ctl\market_source.py:277:85
+    |
+276 |     def _registered(self, invocation: _ProducerInvocation) -> None:
+277 |         if invocation.operations not in self._operations or invocation.owner is not invocation.operations._owner:
+    |                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+278 |             raise ValueError("source invocation is not an actual registered producer")
+279 |         if not invocation.callsite.startswith(type(invocation.owner).__name__ + ".") and not (
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\admin\ctl\market_source.py:277:101
+    |
+276 |     def _registered(self, invocation: _ProducerInvocation) -> None:
+277 |         if invocation.operations not in self._operations or invocation.owner is not invocation.operations._owner:
+    |                                                                                                     ^^^^^^^^^^^^^
+278 |             raise ValueError("source invocation is not an actual registered producer")
+279 |         if not invocation.callsite.startswith(type(invocation.owner).__name__ + ".") and not (
+    |
+
+private-member-access: Private member accessed: `_current`
+   --> src\trader\admin\ctl\market_source.py:297:21
+    |
+295 |                 and parent.family is invocation.family and parent.key == invocation.key
+296 |                 and self._controls.get(id(parent)) is not None
+297 |                 and parent.operations._current(parent)
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+298 |             ):
+299 |                 self._invocations.append(invocation)
+    |
+
+private-member-access: Private member accessed: `_close`
+   --> src\trader\admin\ctl\market_source.py:305:20
+    |
+303 |         self._controls[id(invocation)] = control
+304 |         if control is not None:
+305 |             return self._controller._close(self, invocation.family, invocation.key, control)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^
+306 |         return self._controller._capture()
+    |
+
+private-member-access: Private member accessed: `_capture`
+   --> src\trader\admin\ctl\market_source.py:306:16
+    |
+304 |         if control is not None:
+305 |             return self._controller._close(self, invocation.family, invocation.key, control)
+306 |         return self._controller._capture()
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+307 |
+308 |     def _source_abort(self, invocation: _ProducerInvocation) -> None:
+    |
+
+private-member-access: Private member accessed: `_close`
+   --> src\trader\admin\ctl\market_source.py:313:9
+    |
+311 |         self._registered(invocation)
+312 |         kind = self._controls.get(id(invocation)) or MarketControlKind.SOURCE_REPLACED
+313 |         self._controller._close(self, invocation.family, invocation.key, kind)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^
+314 |
+315 |     def _updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+    |
+
+complex-structure: `_updates` is too complex (21 > 12)
+   --> src\trader\admin\ctl\market_source.py:315:9
+    |
+313 |         self._controller._close(self, invocation.family, invocation.key, kind)
+314 |
+315 |     def _updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+    |         ^^^^^^^^
+316 |         hub, owner, family = self._hub_required(), invocation.owner, invocation.family
+317 |         key = invocation.key
+    |
+
+too-many-return-statements: Too many return statements (20 > 6)
+   --> src\trader\admin\ctl\market_source.py:315:9
+    |
+313 |         self._controller._close(self, invocation.family, invocation.key, kind)
+314 |
+315 |     def _updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+    |         ^^^^^^^^
+316 |         hub, owner, family = self._hub_required(), invocation.owner, invocation.family
+317 |         key = invocation.key
+    |
+
+too-many-branches: Too many branches (20 > 12)
+   --> src\trader\admin\ctl\market_source.py:315:9
+    |
+313 |         self._controller._close(self, invocation.family, invocation.key, kind)
+314 |
+315 |     def _updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+    |         ^^^^^^^^
+316 |         hub, owner, family = self._hub_required(), invocation.owner, invocation.family
+317 |         key = invocation.key
+    |
+
+private-member-access: Private member accessed: `_tracker`
+   --> src\trader\admin\ctl\market_source.py:320:38
+    |
+318 |         if family is _SourceFamily.LISTING:
+319 |             if type(owner) is UniverseTracker and key == ("TRACKER_WATCH_ADMISSION",):
+320 |                 return (_WatchUpdate(hub._tracker.watched),)
+    |                                      ^^^^^^^^^^^^
+321 |             if type(owner) is not UniverseRefresher:
+322 |                 return ()
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\admin\ctl\market_source.py:342:101
+    |
+340 |             return (_ScheduleUpdate(self._schedule()),)
+341 |         if family is _SourceFamily.CONNECTION:
+342 |             return tuple(_ConnectionUpdate(row.name, row) for row in self._connections() if row.name == key[0])
+    |                                                                                                     ^^^^^^^^^^^
+343 |         if family in (_SourceFamily.BOOK, _SourceFamily.PROOF):
+344 |             if len(key) != 1 or key == ("*",):
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\admin\ctl\market_source.py:349:101
+    |
+347 |             if point is None:
+348 |                 return ()
+349 |             if family is _SourceFamily.BOOK and (point.view is None or not point.view.state.is_usable):
+    |                                                                                                     ^^^
+350 |                 return ()
+351 |             return (_BookUpdate(point.key, point),)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\admin\ctl\market_source.py:353:28
+    |
+351 |             return (_BookUpdate(point.key, point),)
+352 |         if family is _SourceFamily.SERIES:
+353 |             if len(key) != 2 or key[1] == "*":
+    |                            ^
+354 |                 return ()
+355 |             point = self._series(key[0], Timeframe(key[1]))
+    |
+
+private-member-access: Private member accessed: `_quality_candidate`
+   --> src\trader\admin\ctl\market_source.py:362:25
+    |
+360 |             return (_SeriesBindingUpdate(self._series_source()),)
+361 |         if family is _SourceFamily.QUALITY:
+362 |             candidate = self._store()._quality_candidate
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+363 |             if candidate is None or self._store()._quality_source_invocation is not invocation:
+364 |                 return ()
+    |
+
+private-member-access: Private member accessed: `_quality_source_invocation`
+   --> src\trader\admin\ctl\market_source.py:363:37
+    |
+361 |         if family is _SourceFamily.QUALITY:
+362 |             candidate = self._store()._quality_candidate
+363 |             if candidate is None or self._store()._quality_source_invocation is not invocation:
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+364 |                 return ()
+365 |             copied = copy_quality_pass(candidate)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\ctl\market_source.py:366:101
+    |
+364 |                 return ()
+365 |             copied = copy_quality_pass(candidate)
+366 |             return (_QualityUpdate(copied, tuple((row.final.symbol, row.final) for row in copied.rows
+    |                                                                                                     ^
+367 |                                                 if not row.final.excluded), copied.global_verdict),)
+368 |         return ()
+    |
+
+private-member-access: Private member accessed: `_stage`
+   --> src\trader\admin\ctl\market_source.py:375:27
+    |
+373 |         self._registered(invocation)
+374 |         updates = self._updates(invocation)
+375 |         if not updates or invocation.operations._stage(invocation, updates) is None:
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+376 |             return MarketSourcePublishStatus.STALE
+377 |         return self._consume(invocation.operations, invocation.family, invocation.key)
+    |
+
+private-member-access: Private member accessed: `_claim`
+   --> src\trader\admin\ctl\market_source.py:382:21
+    |
+380 |         self, operations: _SourceOperations, family: _SourceFamily, key: tuple[str, ...]
+381 |     ) -> MarketSourcePublishStatus:
+382 |         completed = operations._claim(family, key)
+    |                     ^^^^^^^^^^^^^^^^^
+383 |         if completed is None or completed.invocation.expected_root is None:
+384 |             return MarketSourcePublishStatus.STALE
+    |
+
+private-member-access: Private member accessed: `_publish`
+   --> src\trader\admin\ctl\market_source.py:385:16
+    |
+383 |         if completed is None or completed.invocation.expected_root is None:
+384 |             return MarketSourcePublishStatus.STALE
+385 |         return self._controller._publish(
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+386 |             self, completed.invocation.expected_root, _MarketDelta(completed, completed.updates)
+387 |         )
+    |
+
+private-member-access: Private member accessed: `_quality_source_invocation`
+   --> src\trader\admin\ctl\market_source.py:429:22
+    |
+428 |     def begin_quality_pass(self) -> MarketQualityPass:
+429 |         invocation = self._store()._quality_source_invocation
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+430 |         if invocation is None:
+431 |             raise RuntimeError("only the actual Store can begin native quality publication")
+    |
+
+private-member-access: Private member accessed: `_close`
+   --> src\trader\admin\ctl\market_source.py:438:13
+    |
+436 |             return
+437 |         for symbol in symbols or ("*",):
+438 |             self._controller._close(self, _SourceFamily.INSTRUMENT, (symbol,), kind)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\marketdata\book_sync.py:58:1
+    |
+ 56 |   """
+ 57 |
+ 58 | / from collections import deque
+ 59 | | from collections.abc import Callable, Iterable, Mapping, Sequence
+ 60 | | from dataclasses import dataclass, field, replace
+ 61 | | from enum import StrEnum
+ 62 | | from typing import Final
+ 63 | |
+ 64 | | from trader.marketdata.ingest import IngestSource
+ 65 | | from trader.marketdata.link import LinkFailure
+ 66 | | from trader.marketdata.resync import ResyncPolicy, ResyncSettings, ResyncVerdict
+ 67 | | from trader.marketdata.settings import MarketSettings
+ 68 | | from trader.marketdata.state import (
+ 69 | |     COIN_M_VENUE_TAG,
+ 70 | |     USD_M_VENUE_TAG,
+ 71 | |     MarketStateStore,
+ 72 | |     Receipt,
+ 73 | | )
+ 74 | | from trader.marketdata.subscriptions import ConnectionKey
+ 75 | | from trader.marketdata.topcheck import CheckResult, TopCrossCheck
+ 76 | | from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+ 77 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
+ 78 | | from trader_domain.contract_family import ContractVenue
+ 79 | | from trader_domain.exchange_models import SYMBOL_MAX_LENGTH
+ 80 | | from trader_domain.market_models import StreamKind, safe_sample, stream_host_for
+ 81 | | from trader_domain.market_ports import (
+ 82 | |     BookTopEvent,
+ 83 | |     DepthEvent,
+ 84 | |     ListingSource,
+ 85 | |     MarketRestFault,
+ 86 | |     StreamCatalog,
+ 87 | | )
+ 88 | | from trader_domain.market_quality import (
+ 89 | |     MAX_NAME_CHARS,
+ 90 | |     TOPCHECK_MISMATCH_LIMIT,
+ 91 | |     BookFacts,
+ 92 | |     QualityPolicy,
+ 93 | | )
+ 94 | | from trader_domain.order_book import (
+ 95 | |     ApplyOutcome,
+ 96 | |     BookJoin,
+ 97 | |     BookState,
+ 98 | |     DepthDelta,
+ 99 | |     DepthSnapshot,
+100 | |     LocalOrderBook,
+101 | |     SyncOutcome,
+102 | | )
+103 | | from trader_domain.venues import require_binance_segment
+    | |________________________________________________________^
+104 |
+105 |   # ---------------------------------------------------------------------------------------------
+    |
+help: Organize imports
+   |
+75 | from trader.marketdata.topcheck import CheckResult, TopCrossCheck
+   - from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+76 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
+--------------------------------------------------------------------------------
+92 | )
+93 + from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+94 | from trader_domain.order_book import (
+   |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\book_sync.py:613:28
+    |
+612 |     def _remove_symbol(self, symbol: str) -> None:
+613 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+614 |             _SourceFamily.BOOK, (symbol,), "BookSynchroniser._remove_symbol",
+615 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\book_sync.py:626:13
+    |
+624 |             self._store.detach_book(symbol)
+625 |         except BaseException:
+626 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+627 |             raise
+628 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\book_sync.py:629:13
+    |
+627 |             raise
+628 |         finally:
+629 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+630 |
+631 |     def has_target(self, symbol: str) -> bool:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\book_sync.py:675:28
+    |
+674 |     def _drop_link(self, link: str) -> None:
+675 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+676 |             _SourceFamily.BOOK, ("*",), "BookSynchroniser._drop_link",
+677 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\book_sync.py:684:13
+    |
+682 |             self._active.pop(link, None)
+683 |         except BaseException:
+684 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+685 |             raise
+686 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\book_sync.py:687:13
+    |
+685 |             raise
+686 |         finally:
+687 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+688 |
+689 |     def _drop_generation(self, generation: _Generation) -> None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\book_sync.py:806:28
+    |
+804 |     def _finish_build(self, entry: _Entry, now: int) -> None:
+805 |         """The build is usable: it becomes the serving book."""
+806 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+807 |             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._finish_build",
+808 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\book_sync.py:833:13
+    |
+831 |                 self._attach(entry.target, build.book)
+832 |                 self._refresh_store(entry)
+833 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+834 |         except BaseException:
+835 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\book_sync.py:835:13
+    |
+833 |             self._source_operations._complete(source_operation)
+834 |         except BaseException:
+835 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+836 |             raise
+837 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\book_sync.py:838:13
+    |
+836 |             raise
+837 |         finally:
+838 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+839 |
+840 |     def _build_failed(self, entry: _Entry, reason: SyncReason, now: int) -> None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\book_sync.py:868:28
+    |
+866 |     def _schedule_rebuild(self, entry: _Entry, reason: SyncReason, now: int) -> None:
+867 |         """Ask the policy when the book of ``entry`` may be rebuilt, and act on the answer."""
+868 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+869 |             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._schedule_rebuild",
+870 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\marketdata\book_sync.py:901:101
+    |
+899 |             elif decision.start_at_ns <= now:
+900 |                 entry.rebuild_at_ns = None
+901 |                 self._start_build(entry, BuildPurpose.RESYNC, now)  # repaired at once: lose no event
+    |                                                                                                     ^
+902 |             else:
+903 |                 entry.rebuild_at_ns = decision.start_at_ns
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\book_sync.py:905:13
+    |
+903 |                 entry.rebuild_at_ns = decision.start_at_ns
+904 |         except BaseException:
+905 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+906 |             raise
+907 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\book_sync.py:908:13
+    |
+906 |             raise
+907 |         finally:
+908 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+909 |
+910 |     def _report_common_cause(self, generation: _Generation, symbols: tuple[str, ...]) -> None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\book_sync.py:926:28
+    |
+924 |     def _pull_book(self, entry: _Entry, reason: SyncReason, now: int) -> None:
+925 |         """The serving book is wrong (or says so): take it out of use and plan its rebuild."""
+926 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+927 |             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._pull_book",
+928 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\book_sync.py:942:13
+    |
+940 |             self._schedule_rebuild(entry, reason, now)
+941 |         except BaseException:
+942 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+943 |             raise
+944 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\book_sync.py:945:13
+    |
+943 |             raise
+944 |         finally:
+945 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+946 |
+947 |     # -- the event path -----------------------------------------------------------------------
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\book_sync.py:985:28
+    |
+983 |         self, entry: _Entry, serving: LocalOrderBook, delta: DepthDelta, now: int
+984 |     ) -> None:
+985 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+986 |             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._apply_serving",
+987 |         )
+    |
+
+private-member-access: Private member accessed: `_complete`
+    --> src\trader\marketdata\book_sync.py:1000:17
+     |
+ 998 |                     entry.topcheck.record_book(delta.last_id, top, now)
+ 999 |                 self._refresh_store(entry)
+1000 |                 self._source_operations._complete(source_operation)
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1001 |             elif outcome is ApplyOutcome.IGNORED_OLD:
+1002 |                 counters.events_ignored_old += 1
+     |
+
+private-member-access: Private member accessed: `_abort`
+    --> src\trader\marketdata\book_sync.py:1011:13
+     |
+1009 |                 self._pull_after(entry, outcome, now)
+1010 |         except BaseException:
+1011 |             self._source_operations._abort(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1012 |             raise
+1013 |         finally:
+     |
+
+private-member-access: Private member accessed: `_end`
+    --> src\trader\marketdata\book_sync.py:1014:13
+     |
+1012 |             raise
+1013 |         finally:
+1014 |             self._source_operations._end(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1015 |
+1016 |     def _pull_after(self, entry: _Entry, outcome: ApplyOutcome, now: int) -> None:
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\candle_keeper.py:32:1
+   |
+30 |   """
+31 |
+32 | / import asyncio
+33 | | from dataclasses import dataclass, replace
+34 | | from typing import Final
+35 | |
+36 | | from trader.marketdata.candle_store import CandleStore, ExchangeClock, FetchTask
+37 | | from trader.marketdata.health import SampleTally
+38 | | from trader.marketdata.history import (
+39 | |     HistoryBootstrap,
+40 | |     HistoryReport,
+41 | |     HistorySettings,
+42 | |     KlineReader,
+43 | |     PoolRoom,
+44 | |     watch_tier,
+45 | | )
+46 | | from trader_domain.market_source import _SourceOperations
+47 | | from trader_domain.candles import plan_history
+48 | | from trader_domain.clock import NS_PER_S, Clock
+49 | | from trader_domain.market_ports import MarketRestError, MarketRestFault, Waiter
+   | |_______________________________________________________________________________^
+50 |
+51 |   POLL_NS: Final = NS_PER_S
+   |
+help: Organize imports
+   |
+45 | )
+   - from trader_domain.market_source import _SourceOperations
+46 | from trader_domain.candles import plan_history
+47 | from trader_domain.clock import NS_PER_S, Clock
+48 | from trader_domain.market_ports import MarketRestError, MarketRestFault, Waiter
+49 + from trader_domain.market_source import _SourceOperations
+50 |
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\candle_store.py:50:1
+   |
+48 |   """
+49 |
+50 | / from collections.abc import Callable, Iterable, Iterator, Sequence
+51 | | from dataclasses import dataclass, field, replace
+52 | | from decimal import Decimal
+53 | | from enum import StrEnum
+54 | | from typing import Final
+55 | |
+56 | | from trader.marketdata.candle_series import GapState, PackedSeries, sync_gap_states
+57 | | from trader.marketdata.health import SampleTally
+58 | | from trader.marketdata.state import Receipt
+59 | | from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+60 | | from trader_domain.candles import (
+61 | |     PAGE_LIMIT,
+62 | |     TIMEFRAMES,
+63 | |     Candle,
+64 | |     CandleGap,
+65 | |     CandleKind,
+66 | |     CandleSource,
+67 | |     Timeframe,
+68 | |     aggregate_candles,
+69 | |     bar_close_ms,
+70 | |     bucket_open_ms,
+71 | |     is_bar_closed,
+72 | |     kline_weight,
+73 | |     last_closed_open_ms,
+74 | |     merge_candles,
+75 | |     pages_for_days,
+76 | |     parse_timeframe,
+77 | | )
+78 | | from trader_domain.clock import NS_PER_S, Clock
+79 | | from trader_domain.contract_family import ContractVenue
+80 | | from trader_domain.market_models import KlinePage
+81 | | from trader_domain.market_ports import KlineEvent, MarketRestError, MarketRestFault
+82 | | from trader_domain.market_quality import CRITICAL_TIMEFRAMES, BarLookup, QualityPolicy, SeriesFacts
+   | |___________________________________________________________________________________________________^
+83 |
+84 |   M1_CAPACITY: Final = 1_500
+   |
+help: Organize imports
+   |
+58 | from trader.marketdata.state import Receipt
+   - from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+59 | from trader_domain.candles import (
+--------------------------------------------------------------------------------
+81 | from trader_domain.market_quality import CRITICAL_TIMEFRAMES, BarLookup, QualityPolicy, SeriesFacts
+82 + from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+83 |
+   |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\candle_store.py:414:28
+    |
+412 |             raise ValueError("a tracked symbol is a non-empty text")
+413 |         tick: object = tick_size
+414 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+415 |             _SourceFamily.SERIES, (symbol, "*"), "CandleStore.track",
+416 |             control=MarketControlKind.SERIES_UNAVAILABLE,
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\marketdata\candle_store.py:420:17
+    |
+418 |         try:
+419 |             if not (isinstance(tick, Decimal) and tick.is_finite() and tick > 0):
+420 |                 raise ValueError("tick_size must be a finite Decimal above zero")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+421 |             known = self._symbols.get(symbol)
+422 |             if known is not None:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\marketdata\candle_store.py:427:17
+    |
+425 |                 return
+426 |             if len(self._symbols) >= MAX_TRACKED_SYMBOLS:
+427 |                 raise ValueError("too many symbols are tracked")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+428 |             frames = {
+429 |                 timeframe: _Frame(
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\marketdata\candle_store.py:430:101
+    |
+428 |             frames = {
+429 |                 timeframe: _Frame(
+430 |                     PackedSeries(symbol, timeframe, series_capacity(timeframe, self._settings.min_days))
+    |                                                                                                     ^^^^
+431 |                 )
+432 |                 for timeframe in TIMEFRAMES
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\candle_store.py:436:13
+    |
+434 |             self._symbols[symbol] = _Sym(symbol, venue, tick_size, frames)
+435 |         except BaseException:
+436 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+437 |             raise
+438 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\candle_store.py:439:13
+    |
+437 |             raise
+438 |         finally:
+439 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+440 |
+441 |     def untrack(self, symbol: str) -> bool:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\candle_store.py:443:28
+    |
+441 |     def untrack(self, symbol: str) -> bool:
+442 |         """Stop keeping candles for ``symbol`` and drop them; False when it was not tracked."""
+443 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+444 |             _SourceFamily.SERIES, (symbol, "*"), "CandleStore.untrack",
+445 |             control=MarketControlKind.SERIES_UNAVAILABLE,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\candle_store.py:450:13
+    |
+448 |             return self._symbols.pop(symbol, None) is not None
+449 |         except BaseException:
+450 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+451 |             raise
+452 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\candle_store.py:453:13
+    |
+451 |             raise
+452 |         finally:
+453 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+454 |
+455 |     @property
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\candle_store.py:631:28
+    |
+629 |     def _take_closed(self, sym: _Sym, frame: _Frame, candle: Candle, mono_ns: int) -> None:
+630 |         """A closed bar of a live source: put it, find holes, aggregate, schedule the comparison."""
+631 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+632 |             _SourceFamily.SERIES, (candle.symbol, candle.timeframe.value), "CandleStore._take_closed",
+633 |         )
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\marketdata\candle_store.py:632:101
+    |
+630 |         """A closed bar of a live source: put it, find holes, aggregate, schedule the comparison."""
+631 |         source_operation = self._source_operations._begin(
+632 |             _SourceFamily.SERIES, (candle.symbol, candle.timeframe.value), "CandleStore._take_closed",
+    |                                                                                                     ^^
+633 |         )
+634 |         try:
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\candle_store.py:645:13
+    |
+643 |             if kind is PutKind.ADDED:
+644 |                 self._after_live_add(frame, candle)
+645 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+646 |         except BaseException:
+647 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\candle_store.py:647:13
+    |
+645 |             self._source_operations._complete(source_operation)
+646 |         except BaseException:
+647 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+648 |             raise
+649 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\candle_store.py:650:13
+    |
+648 |             raise
+649 |         finally:
+650 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+651 |
+652 |     # -- putting one closed bar ---------------------------------------------------------------
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\candle_store.py:748:28
+    |
+746 |         if sym is None:
+747 |             raise ValueError("track the symbol before adding history")
+748 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+749 |             _SourceFamily.SERIES, (symbol, timeframe.value), "CandleStore.add_history",
+750 |         )
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\candle_store.py:763:13
+    |
+761 |             self._counters.history_added += merge.added
+762 |             self._sync_gaps(frame, self._clock.monotonic_ns())
+763 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+764 |             return merge
+765 |         except BaseException:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\candle_store.py:764:13
+    |
+762 |             self._sync_gaps(frame, self._clock.monotonic_ns())
+763 |             self._source_operations._complete(source_operation)
+764 |             return merge
+    |             ^^^^^^^^^^^^
+765 |         except BaseException:
+766 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\candle_store.py:766:13
+    |
+764 |             return merge
+765 |         except BaseException:
+766 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+767 |             raise
+768 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\candle_store.py:769:13
+    |
+767 |             raise
+768 |         finally:
+769 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+770 |
+771 |     def _prepend(self, frame: _Frame, candles: Sequence[Candle]) -> HistoryMerge:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\candle_store.py:803:28
+    |
+801 |         assume what happened while disconnected). Returns how many tracked symbols were marked.
+802 |         """
+803 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+804 |             _SourceFamily.SERIES, ("*",), "CandleStore.request_recheck",
+805 |             control=MarketControlKind.SERIES_UNAVAILABLE,
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\candle_store.py:819:13
+    |
+817 |                     sym.recheck_retry = _Retry()
+818 |                     self._counters.rechecks += 1
+819 |             return marked
+    |             ^^^^^^^^^^^^^
+820 |         except BaseException:
+821 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\candle_store.py:821:13
+    |
+819 |             return marked
+820 |         except BaseException:
+821 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+822 |             raise
+823 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\candle_store.py:824:13
+    |
+822 |             raise
+823 |         finally:
+824 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+825 |
+826 |     # -- the reads the store wants ------------------------------------------------------------
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\candle_store.py:976:28
+    |
+974 |     def complete(self, task: FetchTask, page: KlinePage) -> TaskResult:
+975 |         """Apply the answer to a read: merge its bars and settle what the read was about."""
+976 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+977 |             _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.complete",
+978 |         )
+    |
+
+private-member-access: Private member accessed: `_complete`
+    --> src\trader\marketdata\candle_store.py:1003:13
+     |
+1001 |             self._counters.tasks_done += 1
+1002 |             self._settle(sym, frame, task, outcomes)
+1003 |             self._source_operations._complete(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1004 |             return TaskResult.APPLIED
+1005 |         except BaseException:
+     |
+
+try-consider-else: Consider moving this statement to an `else` block
+    --> src\trader\marketdata\candle_store.py:1004:13
+     |
+1002 |             self._settle(sym, frame, task, outcomes)
+1003 |             self._source_operations._complete(source_operation)
+1004 |             return TaskResult.APPLIED
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+1005 |         except BaseException:
+1006 |             self._source_operations._abort(source_operation)
+     |
+
+private-member-access: Private member accessed: `_abort`
+    --> src\trader\marketdata\candle_store.py:1006:13
+     |
+1004 |             return TaskResult.APPLIED
+1005 |         except BaseException:
+1006 |             self._source_operations._abort(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1007 |             raise
+1008 |         finally:
+     |
+
+private-member-access: Private member accessed: `_end`
+    --> src\trader\marketdata\candle_store.py:1009:13
+     |
+1007 |             raise
+1008 |         finally:
+1009 |             self._source_operations._end(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1010 |
+1011 |     def _page_candles(self, task: FetchTask, page: KlinePage) -> list[Candle] | None:
+     |
+
+private-member-access: Private member accessed: `_begin`
+    --> src\trader\marketdata\candle_store.py:1087:28
+     |
+1085 |         except when the exchange rejected the request: that is not repeated.
+1086 |         """
+1087 |         source_operation = self._source_operations._begin(
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1088 |             _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.fail",
+1089 |             control=MarketControlKind.SERIES_UNAVAILABLE,
+     |
+
+private-member-access: Private member accessed: `_abort`
+    --> src\trader\marketdata\candle_store.py:1099:13
+     |
+1097 |             self._fail_kind(sym, sym.frames[task.timeframe], task, error)
+1098 |         except BaseException:
+1099 |             self._source_operations._abort(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1100 |             raise
+1101 |         finally:
+     |
+
+private-member-access: Private member accessed: `_end`
+    --> src\trader\marketdata\candle_store.py:1102:13
+     |
+1100 |             raise
+1101 |         finally:
+1102 |             self._source_operations._end(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1103 |
+1104 |     def abandon(self, task: FetchTask) -> None:
+     |
+
+private-member-access: Private member accessed: `_begin`
+    --> src\trader\marketdata\candle_store.py:1106:28
+     |
+1104 |     def abandon(self, task: FetchTask) -> None:
+1105 |         """A read was cancelled before it had an answer: free its slot, change nothing else."""
+1106 |         source_operation = self._source_operations._begin(
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1107 |             _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.abandon",
+1108 |             control=MarketControlKind.SERIES_UNAVAILABLE,
+     |
+
+private-member-access: Private member accessed: `_abort`
+    --> src\trader\marketdata\candle_store.py:1115:13
+     |
+1113 |                 sym.in_flight.pop(task.timeframe, None)
+1114 |         except BaseException:
+1115 |             self._source_operations._abort(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1116 |             raise
+1117 |         finally:
+     |
+
+private-member-access: Private member accessed: `_end`
+    --> src\trader\marketdata\candle_store.py:1118:13
+     |
+1116 |             raise
+1117 |         finally:
+1118 |             self._source_operations._end(source_operation)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1119 |
+1120 |     def _fail_kind(
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\publisher.py:40:1
+   |
+38 |   """
+39 |
+40 | / from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+41 | | from dataclasses import dataclass, replace
+42 | | from typing import Final, Protocol
+43 | |
+44 | | from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+45 | | from trader.marketdata.state import MarketStateStore
+46 | | from trader.marketdata.subscriptions import ConnectionKey
+47 | | from trader.marketdata.universe import UniverseTracker
+48 | | from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+49 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+50 | | from trader_domain.contract_family import ContractVenue
+51 | | from trader_domain.market_models import DataSource, MarkPriceTick, StreamHost, SymbolSnapshot
+52 | | from trader_domain.market_quality import (
+53 | |     Admission,
+54 | |     BookFacts,
+55 | |     BookPolicy,
+56 | |     ConnectionFacts,
+57 | |     ConnectionVerdict,
+58 | |     DataState,
+59 | |     GlobalState,
+60 | |     GlobalVerdict,
+61 | |     InputKind,
+62 | |     InputVerdict,
+63 | |     LinkPhase,
+64 | |     MarkFacts,
+65 | |     QualityPolicy,
+66 | |     Reason,
+67 | |     RestProof,
+68 | |     RestRttWindow,
+69 | |     SeriesFacts,
+70 | |     SymbolRequirements,
+71 | |     SymbolVerdict,
+72 | |     TopFacts,
+73 | |     VerdictHysteresis,
+74 | |     VerdictStatus,
+75 | |     aggregate_global,
+76 | |     aggregate_symbol,
+77 | |     evaluate_book,
+78 | |     evaluate_book_top,
+79 | |     evaluate_breadth,
+80 | |     evaluate_candles,
+81 | |     evaluate_connection,
+82 | |     evaluate_latency,
+83 | |     evaluate_loop_lag,
+84 | |     evaluate_mark,
+85 | |     evaluate_price,
+86 | |     evaluate_reconnects,
+87 | |     evaluate_rest_rtt,
+88 | |     evaluate_resume,
+89 | | )
+90 | | from trader_domain.order_book import BookState
+91 | | from trader_domain.quality_publication import (
+92 | |     LegacyQualityTime,
+93 | |     QualityPassPublication,
+94 | |     QualityPassRow,
+95 | | )
+96 | | from trader_domain.stream_seam import StreamRoute
+   | |_________________________________________________^
+97 |
+98 |   PUBLISH_PERIOD_NS: Final = NS_PER_S
+   |
+help: Organize imports
+   |
+47 | from trader.marketdata.universe import UniverseTracker
+   - from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+48 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+--------------------------------------------------------------------------------
+88 | )
+89 + from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+90 | from trader_domain.order_book import BookState
+   |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\publisher.py:328:28
+    |
+326 |         states are held on purpose until the feed has been good for ``data.clear_hold_s``.)
+327 |         """
+328 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+329 |             _SourceFamily.QUALITY, ("PASS",), "VerdictPublisher.reset",
+330 |             control=MarketControlKind.QUALITY_CLOSED,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\publisher.py:338:13
+    |
+336 |             self._last_global = None
+337 |         except BaseException:
+338 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+339 |             raise
+340 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\publisher.py:341:13
+    |
+339 |             raise
+340 |         finally:
+341 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+342 |
+343 |     def forget(self, symbols: Iterable[str]) -> None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\publisher.py:345:28
+    |
+343 |     def forget(self, symbols: Iterable[str]) -> None:
+344 |         """Drop what is remembered about symbols that left the universe."""
+345 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+346 |             _SourceFamily.QUALITY, ("PASS",), "VerdictPublisher.forget",
+347 |             control=MarketControlKind.QUALITY_CLOSED,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\publisher.py:356:13
+    |
+354 |             self._seen = {key for key in self._seen if key[0] not in gone}
+355 |         except BaseException:
+356 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+357 |             raise
+358 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\publisher.py:359:13
+    |
+357 |             raise
+358 |         finally:
+359 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |
+361 |     def _show(self, subject: str, raw: InputVerdict, now: int) -> InputVerdict:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\reconcile.py:67:1
+   |
+65 |   """
+66 |
+67 | / import heapq
+68 | | from collections import deque
+69 | | from collections.abc import Callable, Iterable
+70 | | from dataclasses import dataclass, field, replace
+71 | | from typing import Final, Protocol
+72 | |
+73 | | from trader.marketdata.book_sync import SyncReason
+74 | | from trader.marketdata.health import SampleTally
+75 | | from trader.marketdata.publisher import local_update_id
+76 | | from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
+77 | | from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+78 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
+79 | | from trader_domain.contract_family import ContractVenue
+80 | | from trader_domain.market_models import BookTop, BookTopBatch, SymbolSnapshot
+81 | | from trader_domain.market_ports import (
+82 | |     BookTopEvent,
+83 | |     ListingSource,
+84 | |     MarketRest,
+85 | |     MarketRestError,
+86 | |     MarketRestFault,
+87 | |     Waiter,
+88 | | )
+89 | | from trader_domain.market_quality import QualityPolicy, RestProof
+90 | | from trader_domain.order_book import BookView
+   | |_____________________________________________^
+91 |
+92 |   TICK_NS: Final = NS_PER_S
+   |
+help: Organize imports
+   |
+76 | from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
+   - from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+77 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
+--------------------------------------------------------------------------------
+88 | from trader_domain.market_quality import QualityPolicy, RestProof
+89 + from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+90 | from trader_domain.order_book import BookView
+   |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\reconcile.py:478:28
+    |
+476 |     def forget(self, symbols: Iterable[str]) -> None:
+477 |         """Drop everything kept for symbols that left the universe."""
+478 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+479 |             _SourceFamily.PROOF, ("*",), "Reconciler.forget",
+480 |             control=MarketControlKind.PROOF_UNAVAILABLE,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\reconcile.py:488:13
+    |
+486 |                 self._recoveries.pop(symbol, None)
+487 |         except BaseException:
+488 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+489 |             raise
+490 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\reconcile.py:491:13
+    |
+489 |             raise
+490 |         finally:
+491 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+492 |
+493 |     def reset(self) -> None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\reconcile.py:495:28
+    |
+493 |     def reset(self) -> None:
+494 |         """Distrust every row (a resume, a clock step, an invalidation): read again at once."""
+495 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+496 |             _SourceFamily.PROOF, ("*",), "Reconciler.reset",
+497 |             control=MarketControlKind.PROOF_UNAVAILABLE,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\reconcile.py:507:13
+    |
+505 |             self._failed_last.clear()
+506 |         except BaseException:
+507 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+508 |             raise
+509 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\reconcile.py:510:13
+    |
+508 |             raise
+509 |         finally:
+510 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+511 |
+512 |     def ask_proof(self, venue: ContractVenue, now_mono_ns: int) -> bool:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\reconcile.py:523:28
+    |
+521 |         top FRESH only while this says True (hardening finding H4-F1).
+522 |         """
+523 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+524 |             _SourceFamily.PROOF, ("HOST", venue.value), "Reconciler.ask_proof",
+525 |             control=MarketControlKind.PROOF_UNAVAILABLE,
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\reconcile.py:546:13
+    |
+544 |             self._next_at[venue] = min(self._next_at.get(venue, due), due)
+545 |             self._counters.early_proofs_asked += 1
+546 |             return True
+    |             ^^^^^^^^^^^
+547 |         except BaseException:
+548 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\reconcile.py:548:13
+    |
+546 |             return True
+547 |         except BaseException:
+548 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+549 |             raise
+550 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\reconcile.py:551:13
+    |
+549 |             raise
+550 |         finally:
+551 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+552 |
+553 |     # -- reading REST -------------------------------------------------------------------------
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\reconcile.py:652:28
+    |
+651 |     def _take_row(self, top: BookTop, now: int) -> None:
+652 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+653 |             _SourceFamily.PROOF, (top.symbol,), "Reconciler._take_row",
+654 |         )
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\reconcile.py:671:13
+    |
+669 |             else:
+670 |                 self._schedule(symbol, snapshot, now)
+671 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+672 |         except BaseException:
+673 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\reconcile.py:673:13
+    |
+671 |             self._source_operations._complete(source_operation)
+672 |         except BaseException:
+673 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+674 |             raise
+675 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\reconcile.py:676:13
+    |
+674 |             raise
+675 |         finally:
+676 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+677 |
+678 |     def _confirm(self, symbol: str, snapshot: SymbolSnapshot, row: BookTop, now: int) -> None:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\refresh.py:32:1
+   |
+30 |   """
+31 |
+32 | / from collections.abc import Awaitable, Callable
+33 | | from dataclasses import dataclass, field, replace
+34 | | from typing import Final
+35 | |
+36 | | from trader.marketdata.health import SampleTally
+37 | | from trader.marketdata.state import ListingApplied, MarketStateStore, Receipt
+38 | | from trader.marketdata.universe import UniverseTracker, UniverseUpdate
+39 | | from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+40 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+41 | | from trader_domain.contract_family import ContractVenue, SessionGroup
+42 | | from trader_domain.market_models import SessionState
+43 | | from trader_domain.market_ports import (
+44 | |     ListingSource,
+45 | |     MarketRest,
+46 | |     MarketRestError,
+47 | |     MarketRestFault,
+48 | |     MarkPriceEvents,
+49 | |     SessionEvent,
+50 | |     Waiter,
+51 | | )
+   | |_^
+52 |
+53 |   TICK_NS: Final = NS_PER_S
+   |
+help: Organize imports
+   |
+38 | from trader.marketdata.universe import UniverseTracker, UniverseUpdate
+   - from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+39 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+--------------------------------------------------------------------------------
+50 | )
+51 + from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+52 |
+   |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\refresh.py:182:28
+    |
+180 |             self._fail(venue, error)
+181 |             return False
+182 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+183 |             _SourceFamily.LISTING, ("LISTING_READ", venue.value), "UniverseRefresher.read_once",
+184 |             control=MarketControlKind.LISTING_CHANGED if self._store._listing_changed(listing) else None,
+    |
+
+private-member-access: Private member accessed: `_listing_changed`
+   --> src\trader\marketdata\refresh.py:184:58
+    |
+182 |         source_operation = self._source_operations._begin(
+183 |             _SourceFamily.LISTING, ("LISTING_READ", venue.value), "UniverseRefresher.read_once",
+184 |             control=MarketControlKind.LISTING_CHANGED if self._store._listing_changed(listing) else None,
+    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+185 |         )
+186 |         try:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\marketdata\refresh.py:184:101
+    |
+182 |         source_operation = self._source_operations._begin(
+183 |             _SourceFamily.LISTING, ("LISTING_READ", venue.value), "UniverseRefresher.read_once",
+184 |             control=MarketControlKind.LISTING_CHANGED if self._store._listing_changed(listing) else None,
+    |                                                                                                     ^^^^^
+185 |         )
+186 |         try:
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\refresh.py:193:13
+    |
+191 |             self._counters.listings += 1
+192 |             await self._hook(update, applied)
+193 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+194 |             return True
+195 |         except BaseException:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\refresh.py:194:13
+    |
+192 |             await self._hook(update, applied)
+193 |             self._source_operations._complete(source_operation)
+194 |             return True
+    |             ^^^^^^^^^^^
+195 |         except BaseException:
+196 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\refresh.py:196:13
+    |
+194 |             return True
+195 |         except BaseException:
+196 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+197 |             raise
+198 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\refresh.py:199:13
+    |
+197 |             raise
+198 |         finally:
+199 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 |
+201 |     def _fail(self, venue: ContractVenue, error: MarketRestError) -> None:
+    |
+
+undefined-name: Undefined name `TradingSchedule`
+   --> src\trader\marketdata\refresh.py:247:32
+    |
+245 |         self._counters = ScheduleCounters()
+246 |         self._next_at = 0
+247 |         self._source_schedule: TradingSchedule | None = None
+    |                                ^^^^^^^^^^^^^^^
+248 |         self._source_schedule_mono: int | None = None
+249 |         self._failures = 0
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\refresh.py:279:28
+    |
+277 |             self._next_at = self._clock.monotonic_ns() + retry_wait_ns(error, self._failures)
+278 |             return False
+279 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |             _SourceFamily.SCHEDULE, ("SCHEDULE",), "ScheduleKeeper.read_once",
+281 |             control=MarketControlKind.SESSION_CHANGED if self._source_schedule != schedule else None,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\marketdata\refresh.py:281:101
+    |
+279 |         source_operation = self._source_operations._begin(
+280 |             _SourceFamily.SCHEDULE, ("SCHEDULE",), "ScheduleKeeper.read_once",
+281 |             control=MarketControlKind.SESSION_CHANGED if self._source_schedule != schedule else None,
+    |                                                                                                     ^
+282 |         )
+283 |         try:
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\refresh.py:300:13
+    |
+298 |                 else:
+299 |                     self._take(group, state, held.get(group), now)
+300 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+301 |             return True
+302 |         except BaseException:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\refresh.py:301:13
+    |
+299 |                     self._take(group, state, held.get(group), now)
+300 |             self._source_operations._complete(source_operation)
+301 |             return True
+    |             ^^^^^^^^^^^
+302 |         except BaseException:
+303 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\refresh.py:303:13
+    |
+301 |             return True
+302 |         except BaseException:
+303 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+304 |             raise
+305 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\refresh.py:306:13
+    |
+304 |             raise
+305 |         finally:
+306 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+307 |
+308 |     def _present_ms(self) -> int:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\marketdata\session.py:42:1
+    |
+ 40 |   """
+ 41 |
+ 42 | / import asyncio
+ 43 | | import math
+ 44 | | from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
+ 45 | | from dataclasses import dataclass, replace
+ 46 | | from types import MappingProxyType
+ 47 | | from typing import Any, Final, Self
+ 48 | |
+ 49 | | from trader.marketdata.book_sync import (
+ 50 | |     BookHealth,
+ 51 | |     BookSynchroniser,
+ 52 | |     SnapshotRequest,
+ 53 | |     SyncCounters,
+ 54 | |     book_targets,
+ 55 | | )
+ 56 | | from trader.marketdata.candle_keeper import CandleKeeper, KeeperCounters
+ 57 | | from trader.marketdata.candle_store import (
+ 58 | |     CandleCounters,
+ 59 | |     CandleSettings,
+ 60 | |     CandleStore,
+ 61 | |     ExchangeNow,
+ 62 | | )
+ 63 | | from trader.marketdata.clock_sync import ClockSync, ClockSyncCounters
+ 64 | | from trader.marketdata.events import (
+ 65 | |     EventBroker,
+ 66 | |     EventSubscription,
+ 67 | |     MarketEvent,
+ 68 | |     MarketEventKind,
+ 69 | |     SnapshotWatcher,
+ 70 | | )
+ 71 | | from trader.marketdata.feeds import FeedPolicy
+ 72 | | from trader.marketdata.health import (
+ 73 | |     HubHealth,
+ 74 | |     RestPoolHealth,
+ 75 | |     SampleTally,
+ 76 | |     resync_table,
+ 77 | | )
+ 78 | | from trader.marketdata.history import HistorySettings
+ 79 | | from trader.marketdata.link import HealthFlag, Jitter, LinkFailure
+ 80 | | from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+ 81 | | from trader.marketdata.publisher import (
+ 82 | |     PUBLISH_PERIOD_NS,
+ 83 | |     UNIVERSE_MARK_LINK,
+ 84 | |     CandleFactsSource,
+ 85 | |     PassResult,
+ 86 | |     PublisherParts,
+ 87 | |     ResumeTracker,
+ 88 | |     VerdictPublisher,
+ 89 | | )
+ 90 | | from trader.marketdata.reconcile import ReconcileCounters, Reconciler, ReconcileSettings
+ 91 | | from trader.marketdata.refresh import (
+ 92 | |     FallbackCounters,
+ 93 | |     MarkFallback,
+ 94 | |     ScheduleCounters,
+ 95 | |     ScheduleKeeper,
+ 96 | |     UniverseCounters,
+ 97 | |     UniverseRefresher,
+ 98 | | )
+ 99 | | from trader.marketdata.restmeter import MeteredRest
+100 | | from trader.marketdata.settings import DEPTH_SNAPSHOT_LIMITS, MarketSettings
+101 | | from trader.marketdata.snapshots import BookGenerationHook, SchedulerCounters, SnapshotScheduler
+102 | | from trader.marketdata.state import KlineHandler, ListingApplied, MarketStateStore, MarketViewImpl
+103 | | from trader.marketdata.subscriptions import ConnectionKey, SubscriptionManager
+104 | | from trader.marketdata.supervisor import (
+105 | |     ConnectionSupervisor,
+106 | |     LinkListener,
+107 | |     LinkStatus,
+108 | |     SupervisorConfig,
+109 | |     SupervisorParts,
+110 | | )
+111 | | from trader.marketdata.universe import (
+112 | |     ReferenceSymbols,
+113 | |     UniverseTracker,
+114 | |     UniverseUpdate,
+115 | |     WatchResult,
+116 | | )
+117 | | from trader_domain.market_source import MarketControlKind, MarketSourceWriter, _SourceFamily, _SourceOperations
+118 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+119 | | from trader_domain.clock_service import OwnedClockService
+120 | | from trader_domain.contract_family import ContractVenue
+121 | | from trader_domain.market_models import Listing, StreamHost, StreamKind, stream_host_for
+122 | | from trader_domain.market_ports import (
+123 | |     DEPTH_SNAPSHOT_WEIGHTS,
+124 | |     MarketRestError,
+125 | |     MarketRestFault,
+126 | |     RateLimitSink,
+127 | |     StreamCatalog,
+128 | |     StreamDecoder,
+129 | |     Waiter,
+130 | |     urgent_weight_reserve,
+131 | | )
+132 | | from trader_domain.market_quality import (
+133 | |     BookFacts,
+134 | |     ConnectionFacts,
+135 | |     LinkPhase,
+136 | |     QualityPolicy,
+137 | | )
+138 | | from trader_domain.order_book import BookState, DepthSnapshot
+139 | | from trader_domain.stream_seam import StreamTransport
+    | |_____________________________________________________^
+140 |
+141 |   RESTART_DELAY_NS: Final = 5 * NS_PER_S
+    |
+help: Organize imports
+    |
+116 | )
+    - from trader_domain.market_source import MarketControlKind, MarketSourceWriter, _SourceFamily, _SourceOperations
+117 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+--------------------------------------------------------------------------------
+136 | )
+137 + from trader_domain.market_source import (
+138 +     MarketControlKind,
+139 +     MarketSourceWriter,
+140 +     _SourceFamily,
+141 +     _SourceOperations,
+142 + )
+143 | from trader_domain.order_book import BookState, DepthSnapshot
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\marketdata\session.py:117:101
+    |
+115 |     WatchResult,
+116 | )
+117 | from trader_domain.market_source import MarketControlKind, MarketSourceWriter, _SourceFamily, _SourceOperations
+    |                                                                                                     ^^^^^^^^^^^
+118 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+119 | from trader_domain.clock_service import OwnedClockService
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\marketdata\session.py:559:101
+    |
+557 |         self._owned_kline_handler: KlineHandler | None = None
+558 |         self._lag = LagMonitor(policy)
+559 |         self._store = MarketStateStore(parts.clock, policy, self._lag, source_writer=parts.source_writer)
+    |                                                                                                     ^^^^^
+560 |         self._view = MarketViewImpl(self._store, parts.clock)
+561 |         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\session.py:896:28
+    |
+894 |         input of its verdict (rules MD-13, MD-41 and MD-42); without one they are not judged.
+895 |         """
+896 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+897 |             _SourceFamily.CANDLE_BINDING, ("SOURCE",), "MarketHub.set_candle_source",
+898 |             control=MarketControlKind.SOURCE_REPLACED,
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\session.py:902:13
+    |
+900 |         try:
+901 |             self._candles = source
+902 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+903 |         except BaseException:
+904 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\session.py:904:13
+    |
+902 |             self._source_operations._complete(source_operation)
+903 |         except BaseException:
+904 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+905 |             raise
+906 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\session.py:907:13
+    |
+905 |             raise
+906 |         finally:
+907 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+908 |
+909 |     def set_kline_handler(self, handler: KlineHandler | None) -> None:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\marketdata\state.py:57:1
+    |
+ 55 |   """
+ 56 |
+ 57 | / from collections.abc import Callable, Mapping
+ 58 | | from dataclasses import dataclass, replace
+ 59 | | from enum import StrEnum
+ 60 | | from types import MappingProxyType
+ 61 | | from typing import Any, Final
+ 62 | |
+ 63 | | from trader.marketdata.health import GHOST_SAMPLES, SampleTally, StoreCounters
+ 64 | | from trader.marketdata.loopmon import LagMonitor
+ 65 | | from trader_domain.market_source import MarketControlKind, MarketQualityPass, MarketSourceWriter, _ProducerInvocation, _SourceFamil…
+ 66 | | from trader_domain.clock import NS_PER_S, Clock
+ 67 | | from trader_domain.contract_family import (
+ 68 | |     ContractFamily,
+ 69 | |     ContractRecord,
+ 70 | |     ContractVenue,
+ 71 | |     SessionGroup,
+ 72 | | )
+ 73 | | from trader_domain.market_models import (
+ 74 | |     MAX_INT64,
+ 75 | |     MAX_SAMPLE_CHARS,
+ 76 | |     DataSource,
+ 77 | |     Listing,
+ 78 | |     MarkPriceTick,
+ 79 | |     SessionState,
+ 80 | |     SymbolSnapshot,
+ 81 | |     safe_sample,
+ 82 | | )
+ 83 | | from trader_domain.market_ports import (
+ 84 | |     BookTopEvent,
+ 85 | |     KlineEvent,
+ 86 | |     MarkPriceEvents,
+ 87 | |     SessionEvent,
+ 88 | | )
+ 89 | | from trader_domain.market_quality import (
+ 90 | |     MAX_NAME_CHARS,
+ 91 | |     ActivityRate,
+ 92 | |     Admission,
+ 93 | |     GlobalVerdict,
+ 94 | |     QualityPolicy,
+ 95 | |     Reason,
+ 96 | |     SymbolRequirements,
+ 97 | |     SymbolVerdict,
+ 98 | |     aggregate_global,
+ 99 | |     aggregate_symbol,
+100 | |     excluded_verdict,
+101 | |     is_overage_message,
+102 | | )
+103 | | from trader_domain.order_book import BookState, BookView, LocalOrderBook
+104 | | from trader_domain.quality_publication import (
+105 | |     QualityPassPublication,
+106 | |     QualityPublicationStatus,
+107 | |     copy_global_verdict,
+108 | |     copy_quality_pass,
+109 | |     copy_symbol_verdict,
+110 | | )
+111 | | from trader_domain.stream_seam import StreamFrame
+112 | | from trader_domain.venues import require_binance_segment
+    | |________________________________________________________^
+113 |
+114 |   USD_M_VENUE_TAG: Final = 1
+    |
+help: Organize imports
+    |
+64  | from trader.marketdata.loopmon import LagMonitor
+    - from trader_domain.market_source import MarketControlKind, MarketQualityPass, MarketSourceWriter, _ProducerInvocation, _SourceFamily, _SourceOperations
+65  | from trader_domain.clock import NS_PER_S, Clock
+--------------------------------------------------------------------------------
+101 | )
+102 + from trader_domain.market_source import (
+103 +     MarketControlKind,
+104 +     MarketQualityPass,
+105 +     MarketSourceWriter,
+106 +     _ProducerInvocation,
+107 +     _SourceFamily,
+108 +     _SourceOperations,
+109 + )
+110 | from trader_domain.order_book import BookState, BookView, LocalOrderBook
+    |
+
+line-too-long: Line too long (151 > 100)
+  --> src\trader\marketdata\state.py:65:101
+   |
+63 | …ally, StoreCounters
+64 | …
+65 | …MarketQualityPass, MarketSourceWriter, _ProducerInvocation, _SourceFamily, _SourceOperations
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66 | …
+67 | …
+   |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\state.py:287:13
+    |
+285 |                 return QualityPublicationStatus.ASSOCIATED
+286 |             self.store._quality = invalidated  # noqa: SLF001 - preserve legacy output only
+287 |             return QualityPublicationStatus.INVALIDATED_DURING_PASS
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+288 |         except BaseException:
+289 |             self.store._source_operations._abort(self.invocation)  # noqa: SLF001
+    |
+
+private-member-access: Private member accessed: `_bind`
+   --> src\trader\marketdata\state.py:312:9
+    |
+310 |         self._source_operations = _SourceOperations(self)
+311 |         self._source_writer = source_writer
+312 |         self._source_operations._bind(source_writer)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+313 |         self._source_sessions: dict[SessionGroup, tuple[SessionState, Receipt]] = {}
+314 |         self._source_points: dict[str, int] = {}
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:348:28
+    |
+346 |         """
+347 |         require_binance_segment(listing.venue)
+348 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+349 |             _SourceFamily.LISTING, ("LISTING_READ", listing.venue.value), "MarketStateStore.set_listing",
+350 |             control=MarketControlKind.LISTING_CHANGED if self._listing_changed(listing) else None,
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\marketdata\state.py:349:101
+    |
+347 |         require_binance_segment(listing.venue)
+348 |         source_operation = self._source_operations._begin(
+349 |             _SourceFamily.LISTING, ("LISTING_READ", listing.venue.value), "MarketStateStore.set_listing",
+    |                                                                                                     ^^^^^
+350 |             control=MarketControlKind.LISTING_CHANGED if self._listing_changed(listing) else None,
+351 |         )
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:389:13
+    |
+387 |             )
+388 |         except BaseException:
+389 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+390 |             raise
+391 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:392:13
+    |
+390 |             raise
+391 |         finally:
+392 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+393 |
+394 |     def _listing_changed(self, listing: Listing) -> bool:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:545:28
+    |
+543 |         """
+544 |         _check_connection(connection)
+545 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+546 |             _SourceFamily.INSTRUMENT, (event.top.symbol,), "MarketStateStore.apply_book_top",
+547 |         )
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\marketdata\state.py:553:101
+    |
+551 |             if isinstance(screened, ApplyResult):
+552 |                 return screened
+553 |             if top.source is DataSource.STREAM and self._is_overage(receipt, top.event_ms, sample=True):
+    |                                                                                                     ^^^^
+554 |                 return ApplyResult.OVERAGE
+555 |             if min(top.bid, top.ask, top.bid_qty, top.ask_qty) <= 0:
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\state.py:576:13
+    |
+574 |             self._counters.tops_applied += 1
+575 |             self._source_points[top.symbol] = receipt.mono_ns
+576 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+577 |             return ApplyResult.APPLIED
+578 |         except BaseException:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\state.py:577:13
+    |
+575 |             self._source_points[top.symbol] = receipt.mono_ns
+576 |             self._source_operations._complete(source_operation)
+577 |             return ApplyResult.APPLIED
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+578 |         except BaseException:
+579 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:579:13
+    |
+577 |             return ApplyResult.APPLIED
+578 |         except BaseException:
+579 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+580 |             raise
+581 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:582:13
+    |
+580 |             raise
+581 |         finally:
+582 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+583 |
+584 |     def apply_mark(
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:618:28
+    |
+616 |     ) -> tuple[ApplyResult, bool]:
+617 |         """Apply one mark element; also say whether it took the frame's lag sample."""
+618 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+619 |             _SourceFamily.INSTRUMENT, (tick.symbol,), "MarketStateStore._apply_one_mark",
+620 |         )
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\state.py:642:13
+    |
+640 |             self._counters.marks_applied += 1
+641 |             self._source_points[tick.symbol] = receipt.mono_ns
+642 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+643 |             return ApplyResult.APPLIED, took_sample
+644 |         except BaseException:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\state.py:643:13
+    |
+641 |             self._source_points[tick.symbol] = receipt.mono_ns
+642 |             self._source_operations._complete(source_operation)
+643 |             return ApplyResult.APPLIED, took_sample
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+644 |         except BaseException:
+645 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:645:13
+    |
+643 |             return ApplyResult.APPLIED, took_sample
+644 |         except BaseException:
+645 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+646 |             raise
+647 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:648:13
+    |
+646 |             raise
+647 |         finally:
+648 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+649 |
+650 |     def apply_session(self, event: SessionEvent, receipt: Receipt) -> int:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:656:28
+    |
+654 |         never turns a stale one into a quiet one.
+655 |         """
+656 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+657 |             _SourceFamily.SESSION, (event.state.group.value,), "MarketStateStore.apply_session",
+658 |             control=MarketControlKind.SESSION_CHANGED if self._sessions.get(event.state.group, (None, 0))[0] != event.state else None,
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> src\trader\marketdata\state.py:658:101
+    |
+656 |         source_operation = self._source_operations._begin(
+657 |             _SourceFamily.SESSION, (event.state.group.value,), "MarketStateStore.apply_session",
+658 |             control=MarketControlKind.SESSION_CHANGED if self._sessions.get(event.state.group, (None, 0))[0] != event.state else None,
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+659 |         )
+660 |         try:
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\state.py:670:13
+    |
+668 |                 )
+669 |             self._counters.sessions_applied += 1
+670 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+671 |             return len(members)
+672 |         except BaseException:
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:673:13
+    |
+671 |             return len(members)
+672 |         except BaseException:
+673 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+674 |             raise
+675 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:676:13
+    |
+674 |             raise
+675 |         finally:
+676 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+677 |
+678 |     def set_kline_handler(self, handler: KlineHandler | None) -> None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:680:28
+    |
+678 |     def set_kline_handler(self, handler: KlineHandler | None) -> None:
+679 |         """Choose where stream klines go (the candle keeper of task T14); None: nowhere."""
+680 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+681 |             _SourceFamily.CANDLE_BINDING, ("HANDLER",), "MarketStateStore.set_kline_handler",
+682 |             control=MarketControlKind.SOURCE_REPLACED,
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\state.py:686:13
+    |
+684 |         try:
+685 |             self._kline_handler = handler
+686 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+687 |         except BaseException:
+688 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:688:13
+    |
+686 |             self._source_operations._complete(source_operation)
+687 |         except BaseException:
+688 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+689 |             raise
+690 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:691:13
+    |
+689 |             raise
+690 |         finally:
+691 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+692 |
+693 |     def apply_kline(self, event: KlineEvent, receipt: Receipt) -> ApplyResult:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:747:28
+    |
+745 |         if book.symbol != symbol:
+746 |             raise ValueError("the book belongs to another symbol")
+747 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+748 |             _SourceFamily.BOOK, (symbol,), "MarketStateStore.attach_book",
+749 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\state.py:756:13
+    |
+754 |             meta.book_connection = connection
+755 |             self.refresh_book(symbol)
+756 |             return replaced
+    |             ^^^^^^^^^^^^^^^
+757 |         except BaseException:
+758 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:758:13
+    |
+756 |             return replaced
+757 |         except BaseException:
+758 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+759 |             raise
+760 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:761:13
+    |
+759 |             raise
+760 |         finally:
+761 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+762 |
+763 |     def detach_book(self, symbol: str) -> LocalOrderBook | None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:765:28
+    |
+763 |     def detach_book(self, symbol: str) -> LocalOrderBook | None:
+764 |         """Remove the local book of ``symbol`` (its state goes back to EMPTY); return it."""
+765 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+766 |             _SourceFamily.BOOK, (symbol,), "MarketStateStore.detach_book",
+767 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\marketdata\state.py:777:13
+    |
+775 |             meta.book_connection = None
+776 |             self._set_book_fields(symbol, BookState.EMPTY, None)
+777 |             return detached
+    |             ^^^^^^^^^^^^^^^
+778 |         except BaseException:
+779 |             self._source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:779:13
+    |
+777 |             return detached
+778 |         except BaseException:
+779 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+780 |             raise
+781 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:782:13
+    |
+780 |             raise
+781 |         finally:
+782 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+783 |
+784 |     def refresh_book(self, symbol: str) -> None:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:821:28
+    |
+819 |         _check_connection(connection)
+820 |         # Even a valid down-link with no current rows invalidates full provenance.
+821 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+822 |             _SourceFamily.CONNECTION, (connection,), "MarketStateStore.mark_connection_down",
+823 |             control=MarketControlKind.LINK_LOST,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:831:13
+    |
+829 |             return tuple(affected)
+830 |         except BaseException:
+831 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+832 |             raise
+833 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:834:13
+    |
+832 |             raise
+833 |         finally:
+834 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+835 |
+836 |     def _drop_from(self, symbol: str, connection: str | None) -> bool:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:874:28
+    |
+872 |         if type(reason) is not str or not reason.strip():
+873 |             raise ValueError("an invalidation names its reason")
+874 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+875 |             _SourceFamily.INSTRUMENT, ("*",), "MarketStateStore.invalidate_all",
+876 |             control=MarketControlKind.STORE_INVALIDATED,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:894:13
+    |
+892 |             return len(self._meta)
+893 |         except BaseException:
+894 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+895 |             raise
+896 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:897:13
+    |
+895 |             raise
+896 |         finally:
+897 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+898 |
+899 |     # -- verdicts (written by the publisher, read through the view) ---------------------------
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:916:22
+    |
+914 |         """Capture a private predecessor before any synchronous producer callbacks."""
+915 |         predecessor = self._quality.control
+916 |         invocation = self._source_operations._begin(
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+917 |             _SourceFamily.QUALITY, ("PASS",), "MarketStateStore._begin_quality_pass",
+918 |             control=MarketControlKind.QUALITY_CLOSED,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:924:13
+    |
+922 |             source_pass = self._source_writer.begin_quality_pass()
+923 |         except BaseException:
+924 |             self._source_operations._abort(invocation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+925 |             self._source_operations._end(invocation)
+926 |             raise
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:925:13
+    |
+923 |         except BaseException:
+924 |             self._source_operations._abort(invocation)
+925 |             self._source_operations._end(invocation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+926 |             raise
+927 |         return _QualityPassWriter(self, predecessor, invocation, source_pass)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:930:9
+    |
+929 |     def _abort_quality_pass(self, writer: _QualityPassWriter) -> None:
+930 |         self._source_operations._abort(writer.invocation)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+931 |         self._source_operations._end(writer.invocation)
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:931:9
+    |
+929 |     def _abort_quality_pass(self, writer: _QualityPassWriter) -> None:
+930 |         self._source_operations._abort(writer.invocation)
+931 |         self._source_operations._end(writer.invocation)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+932 |
+933 |     def _end_quality_pass(self, writer: _QualityPassWriter) -> None:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:934:9
+    |
+933 |     def _end_quality_pass(self, writer: _QualityPassWriter) -> None:
+934 |         self._source_operations._end(writer.invocation)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+935 |
+936 |     def _published_quality_values(self) -> tuple[Mapping[str, SymbolVerdict], GlobalVerdict]:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\state.py:959:28
+    |
+957 |             if item.symbol != symbol:
+958 |                 raise ValueError("a verdict is filed under its own symbol")
+959 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+960 |             _SourceFamily.QUALITY, ("PASS",), "MarketStateStore.publish_verdicts",
+961 |             control=MarketControlKind.LEGACY_QUALITY_REPLACED,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\state.py:967:13
+    |
+965 |             self._quality = _PublishedQuality(object(), copied, global_verdict, None)
+966 |         except BaseException:
+967 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+968 |             raise
+969 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\state.py:970:13
+    |
+968 |             raise
+969 |         finally:
+970 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+971 |
+972 |     def stored_verdict(self, symbol: str) -> SymbolVerdict | None:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\marketdata\supervisor.py:54:1
+    |
+ 52 |   """
+ 53 |
+ 54 | / import asyncio
+ 55 | | from collections.abc import Callable, Coroutine, Mapping, Sequence
+ 56 | | from dataclasses import dataclass
+ 57 | | from typing import Any, Final, Protocol, Self
+ 58 | |
+ 59 | | from trader.marketdata.health import SampleTally, StreamHealth
+ 60 | | from trader.marketdata.ingest import (
+ 61 | |     BookTopSink,
+ 62 | |     DepthSink,
+ 63 | |     FrameIngest,
+ 64 | |     IngestSource,
+ 65 | |     LinkCounters,
+ 66 | |     MalformedSink,
+ 67 | |     SinkFailureHook,
+ 68 | | )
+ 69 | | from trader.marketdata.link import (
+ 70 | |     WATCHDOG_TICK_NS,
+ 71 | |     ConnectionWatch,
+ 72 | |     HealthFlag,
+ 73 | |     Jitter,
+ 74 | |     LinkFailure,
+ 75 | |     LinkFailureKind,
+ 76 | |     LinkPolicy,
+ 77 | |     LinkSettings,
+ 78 | |     ReconnectBudget,
+ 79 | |     ResumeFinding,
+ 80 | |     ResumeGuard,
+ 81 | |     RetryDecision,
+ 82 | |     failure_from_fault,
+ 83 | | )
+ 84 | | from trader.marketdata.rotation import (
+ 85 | |     ROTATION_DEADLINE_NS,
+ 86 | |     AbandonReason,
+ 87 | |     RotationCounters,
+ 88 | |     RotationCycle,
+ 89 | |     RotationSchedule,
+ 90 | | )
+ 91 | | from trader.marketdata.settings import MarketSettings
+ 92 | | from trader.marketdata.state import MarketStateStore
+ 93 | | from trader.marketdata.subscriptions import (
+ 94 | |     CONTROL_SPACING_NS,
+ 95 | |     ConnectionKey,
+ 96 | |     ConnectionPlan,
+ 97 | |     ControlLedger,
+ 98 | |     PlanIssue,
+ 99 | |     PlanIssueKind,
+100 | |     PlanSet,
+101 | |     ReplyVerdict,
+102 | | )
+103 | | from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+104 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
+105 | | from trader_domain.market_models import StreamHost
+106 | | from trader_domain.market_ports import (
+107 | |     RateLimitSink,
+108 | |     StreamCatalog,
+109 | |     StreamDecoder,
+110 | |     Waiter,
+111 | | )
+112 | | from trader_domain.market_quality import MS_PER_S, ConnectionFacts, LinkPhase, QualityPolicy
+113 | | from trader_domain.stream_seam import (
+114 | |     DEFAULT_CLOSE_MS,
+115 | |     DEFAULT_CONNECT_MS,
+116 | |     StreamClosedError,
+117 | |     StreamControl,
+118 | |     StreamDeadlines,
+119 | |     StreamFault,
+120 | |     StreamRefusedError,
+121 | |     StreamSession,
+122 | |     StreamTarget,
+123 | |     StreamTransport,
+124 | | )
+    | |_^
+125 |
+126 |   SEND_TIMEOUT_S: Final = 5
+    |
+help: Organize imports
+    |
+102 | )
+    - from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+103 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
+--------------------------------------------------------------------------------
+111 | from trader_domain.market_quality import MS_PER_S, ConnectionFacts, LinkPhase, QualityPolicy
+112 + from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+113 | from trader_domain.stream_seam import (
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\supervisor.py:528:28
+    |
+526 |     def _after_failure(self, failure: LinkFailure) -> None:
+527 |         """The link failed: unprove its data, tell the listener and the sink, set the next wait."""
+528 |         source_operation = self._s.source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+529 |             _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._after_failure",
+530 |             control=MarketControlKind.LINK_LOST,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\supervisor.py:548:13
+    |
+546 |             self._next_attempt_ns = now + delay
+547 |         except BaseException:
+548 |             self._s.source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+549 |             raise
+550 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\supervisor.py:551:13
+    |
+549 |             raise
+550 |         finally:
+551 |             self._s.source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+552 |
+553 |     def _report_throttle(self, decision: RetryDecision) -> int:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\supervisor.py:582:28
+    |
+580 |     def _shutdown(self) -> None:
+581 |         """The link stops on purpose (cancelled): abort what is open and unprove its data."""
+582 |         source_operation = self._s.source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+583 |             _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._shutdown",
+584 |             control=MarketControlKind.LINK_STOPPED,
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\supervisor.py:596:13
+    |
+594 |             )
+595 |         except BaseException:
+596 |             self._s.source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+597 |             raise
+598 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\supervisor.py:599:13
+    |
+597 |             raise
+598 |         finally:
+599 |             self._s.source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+600 |
+601 |     # -- serving one attempt, with rotations ----------------------------------------------------
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\supervisor.py:740:32
+    |
+738 |             handled = ingest.handle(frame, conn.source)
+739 |             now = frame.received_mono_ns
+740 |             source_operation = self._s.source_operations._begin(
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+741 |                 _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._read_frame"
+742 |             )
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\supervisor.py:749:17
+    |
+747 |                 else:
+748 |                     watch.frame_seen(now)
+749 |                 self._s.source_operations._complete(source_operation)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+750 |             except BaseException:
+751 |                 self._s.source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\supervisor.py:751:17
+    |
+749 |                 self._s.source_operations._complete(source_operation)
+750 |             except BaseException:
+751 |                 self._s.source_operations._abort(source_operation)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+752 |                 raise
+753 |             finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\supervisor.py:754:17
+    |
+752 |                 raise
+753 |             finally:
+754 |                 self._s.source_operations._end(source_operation)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+755 |             if handled.reply is not None:
+756 |                 result = conn.ledger.on_reply(handled.reply)
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\supervisor.py:765:28
+    |
+763 |     def _on_listed(self, conn: _Connection, now_mono_ns: int) -> None:
+764 |         """The subscription of ``conn`` is listed in full: the connection (and the link) is LIVE."""
+765 |         source_operation = self._s.source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+766 |             _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._on_listed",
+767 |             control=MarketControlKind.SOURCE_REPLACED,
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\supervisor.py:778:13
+    |
+776 |                 )
+777 |             conn.listed.set()
+778 |             self._s.source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+779 |         except BaseException:
+780 |             self._s.source_operations._abort(source_operation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\supervisor.py:780:13
+    |
+778 |             self._s.source_operations._complete(source_operation)
+779 |         except BaseException:
+780 |             self._s.source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+781 |             raise
+782 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\supervisor.py:783:13
+    |
+781 |             raise
+782 |         finally:
+783 |             self._s.source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+784 |
+785 |     async def _subscribe(self, conn: _Connection, session: StreamSession) -> LinkFailure:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\marketdata\universe.py:33:1
+   |
+31 |   """
+32 |
+33 | / from collections import deque
+34 | | from collections.abc import Iterable, Mapping
+35 | | from dataclasses import dataclass
+36 | | from enum import StrEnum
+37 | | from types import MappingProxyType
+38 | | from typing import Final
+39 | |
+40 | | from trader.marketdata.settings import MarketSettings
+41 | | from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+42 | | from trader_domain.clock import NS_PER_MS, NS_PER_S
+43 | | from trader_domain.contract_family import (
+44 | |     ContractFamily,
+45 | |     ContractRecord,
+46 | |     ContractVenue,
+47 | |     UnderlyingKind,
+48 | | )
+49 | | from trader_domain.exchange_models import ContractType
+50 | | from trader_domain.market_models import Listing
+51 | | from trader_domain.market_quality import Admission, evaluate_admission
+   | |______________________________________________________________________^
+52 |
+53 |   ROLLOVER_WINDOW_MS: Final = 600_000
+   |
+help: Organize imports
+   |
+40 | from trader.marketdata.settings import MarketSettings
+   - from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+41 | from trader_domain.clock import NS_PER_MS, NS_PER_S
+--------------------------------------------------------------------------------
+50 | from trader_domain.market_quality import Admission, evaluate_admission
+51 + from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
+52 |
+   |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\universe.py:442:28
+    |
+440 |         """Add symbols to the watch set. A symbol that is not listed, not TRADING, or would exceed
+441 |         the limit is refused (and said so); nothing is added by guessing."""
+442 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+443 |             _SourceFamily.LISTING, ("TRACKER_WATCH_ADMISSION",), "UniverseTracker.watch",
+444 |             control=MarketControlKind.LISTING_CHANGED,
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\universe.py:465:13
+    |
+463 |                     self._watched[symbol] = None
+464 |                     added.append(symbol)
+465 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+466 |             return WatchResult(
+467 |                 added=tuple(added),
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\universe.py:474:13
+    |
+472 |             )
+473 |         except BaseException:
+474 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+475 |             raise
+476 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\universe.py:477:13
+    |
+475 |             raise
+476 |         finally:
+477 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+478 |
+479 |     def unwatch(self, symbols: Iterable[str]) -> tuple[str, ...]:
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\marketdata\universe.py:481:28
+    |
+479 |     def unwatch(self, symbols: Iterable[str]) -> tuple[str, ...]:
+480 |         """Remove symbols from the watch set; return those that were in it."""
+481 |         source_operation = self._source_operations._begin(
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+482 |             _SourceFamily.LISTING, ("TRACKER_WATCH_ADMISSION",), "UniverseTracker.unwatch",
+483 |             control=MarketControlKind.LISTING_CHANGED,
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\marketdata\universe.py:489:13
+    |
+487 |             for symbol in removed:
+488 |                 del self._watched[symbol]
+489 |             self._source_operations._complete(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+490 |             return tuple(removed)
+491 |         except BaseException:
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\marketdata\universe.py:492:13
+    |
+490 |             return tuple(removed)
+491 |         except BaseException:
+492 |             self._source_operations._abort(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+493 |             raise
+494 |         finally:
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\marketdata\universe.py:495:13
+    |
+493 |             raise
+494 |         finally:
+495 |             self._source_operations._end(source_operation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+496 |
+497 |     def reference_symbols(self) -> ReferenceSymbols:
+    |
+
+Found 283 errors.
+[*] 14 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

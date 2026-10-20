@@ -1,0 +1,649 @@
+unformatted: File would be reformatted
+   --> src\trader\admin\ctl\market_source.py:27:23
+    |
+26  | from trader_domain.market_source import (
+    -     MarketControlKind, MarketQualityPass, MarketSeriesSource,
+    -     MarketSourceFrame, MarketSourcePublishStatus, MarketSourceRead, MarketSourceWriter,
+    -     OriginalTimeBasis, OwnedBook, OwnedConnection, OwnedInstrument, OwnedInvalidation,
+    -     OwnedListing, OwnedSchedule, OwnedSeries, OwnedSession,
+    -     _BookUpdate, _ConnectionUpdate, _InstrumentUpdate, _InvalidationUpdate,
+    -     _ListingUpdate, _MarketDelta, _MarketUpdate, _ProducerInvocation,
+    -     _QualityUpdate, _ScheduleUpdate, _SeriesBindingUpdate, _SeriesUpdate,
+    -     _SourceFamily, _SourceOperations, _WatchUpdate,
+27  +     MarketControlKind,
+28  +     MarketQualityPass,
+29  +     MarketSeriesSource,
+30  +     MarketSourceFrame,
+31  +     MarketSourcePublishStatus,
+32  +     MarketSourceRead,
+33  +     MarketSourceWriter,
+34  +     OriginalTimeBasis,
+35  +     OwnedBook,
+36  +     OwnedConnection,
+37  +     OwnedInstrument,
+38  +     OwnedInvalidation,
+39  +     OwnedListing,
+40  +     OwnedSchedule,
+41  +     OwnedSeries,
+42  +     OwnedSession,
+43  +     _BookUpdate,
+44  +     _ConnectionUpdate,
+45  +     _InstrumentUpdate,
+46  +     _InvalidationUpdate,
+47  +     _ListingUpdate,
+48  +     _MarketDelta,
+49  +     _MarketUpdate,
+50  +     _ProducerInvocation,
+51  +     _QualityUpdate,
+52  +     _ScheduleUpdate,
+53  +     _SeriesBindingUpdate,
+54  +     _SeriesUpdate,
+55  +     _SourceFamily,
+56  +     _SourceOperations,
+57  +     _WatchUpdate,
+58  | )
+--------------------------------------------------------------------------------
+126 |         producers: tuple[object, ...] = (
+    -             hub, hub._store, hub._tracker, hub._universe, hub._schedule,
+    -             hub._supervisor, hub._sync, hub._reconciler, hub._publisher,
+127 +             hub,
+128 +             hub._store,
+129 +             hub._tracker,
+130 +             hub._universe,
+131 +             hub._schedule,
+132 +             hub._supervisor,
+133 +             hub._sync,
+134 +             hub._reconciler,
+135 +             hub._publisher,
+136 |         )
+137 |         kinds = (
+    -             MarketHub, MarketStateStore, UniverseTracker, UniverseRefresher,
+    -             ScheduleKeeper, ConnectionSupervisor, BookSynchroniser, Reconciler,
+138 +             MarketHub,
+139 +             MarketStateStore,
+140 +             UniverseTracker,
+141 +             UniverseRefresher,
+142 +             ScheduleKeeper,
+143 +             ConnectionSupervisor,
+144 +             BookSynchroniser,
+145 +             Reconciler,
+146 |             VerdictPublisher,
+--------------------------------------------------------------------------------
+150 |         if hub._candle_store is not None:
+    -             if type(hub._candle_store) is not CandleStore or type(hub._candle_keeper) is not CandleKeeper:
+151 +             if (
+152 +                 type(hub._candle_store) is not CandleStore
+153 +                 or type(hub._candle_keeper) is not CandleKeeper
+154 +             ):
+155 |                 raise TypeError("native candles require their actual store and keeper")
+--------------------------------------------------------------------------------
+198 |         if (
+    -             type(store) is not CandleStore or type(keeper) is not CandleKeeper
+    -             or keeper._store is not store or store._clock is not hub._clock
+199 +             type(store) is not CandleStore
+200 +             or type(keeper) is not CandleKeeper
+201 +             or keeper._store is not store
+202 +             or store._clock is not hub._clock
+203 |             or keeper._clock is not hub._clock
+--------------------------------------------------------------------------------
+217 |         return OwnedInstrument(
+    -             snapshot, links.top, links.mark, links.book, tracked,
+    -             store.activity_rate(symbol, observed), observed,
+218 +             snapshot,
+219 +             links.top,
+220 +             links.mark,
+221 +             links.book,
+222 +             tracked,
+223 +             store.activity_rate(symbol, observed),
+224 +             observed,
+225 |         )
+--------------------------------------------------------------------------------
+236 |         return OwnedBook(
+    -             InstrumentKey(record.venue, symbol), store.book_view(symbol, None),
+237 +             InstrumentKey(record.venue, symbol),
+238 +             store.book_view(symbol, None),
+239 |             None if observed is None else hub._sync.facts(symbol, observed),
+    -             hub._reconciler.proofs(symbol), None if links is None else links.book,
+    -             generation, observed,
+240 +             hub._reconciler.proofs(symbol),
+241 +             None if links is None else links.book,
+242 +             generation,
+243 +             observed,
+244 |         )
+--------------------------------------------------------------------------------
+258 |         return OwnedSeries(
+    -             InstrumentKey(segment, symbol), timeframe, store.closed(symbol, timeframe),
+    -             coverage.count, coverage.first_open_ms, coverage.last_open_ms,
+    -             coverage.gaps, coverage.incomplete, fact, None,
+259 +             InstrumentKey(segment, symbol),
+260 +             timeframe,
+261 +             store.closed(symbol, timeframe),
+262 +             coverage.count,
+263 +             coverage.first_open_ms,
+264 +             coverage.last_open_ms,
+265 +             coverage.gaps,
+266 +             coverage.incomplete,
+267 +             fact,
+268 +             None,
+269 |         )
+--------------------------------------------------------------------------------
+276 |             current = runner._current
+    -             rows.append(OwnedConnection(
+    -                 runner.name, None if current is None else current.generation, facts[runner.name]
+    -             ))
+277 +             rows.append(
+278 +                 OwnedConnection(
+279 +                     runner.name, None if current is None else current.generation, facts[runner.name]
+280 +                 )
+281 +             )
+282 |         return tuple(sorted(rows, key=lambda row: row.name))
+--------------------------------------------------------------------------------
+286 |         return tuple(
+    -             OwnedSession(state, receipt.mono_ns, receipt.utc_ns,
+    -                          DataSource.REST if store._source_session_streams[group] == SCHEDULE_STREAM
+    -                          else DataSource.STREAM)
+287 +             OwnedSession(
+288 +                 state,
+289 +                 receipt.mono_ns,
+290 +                 receipt.utc_ns,
+291 +                 DataSource.REST
+292 +                 if store._source_session_streams[group] == SCHEDULE_STREAM
+293 +                 else DataSource.STREAM,
+294 +             )
+295 |             for group, (state, receipt) in sorted(store._source_sessions.items())
+--------------------------------------------------------------------------------
+310 |         records = {row.symbol: row for row in listing.records}
+    -         actual = {symbol: row for symbol, row in self._store()._records.items() if row.venue is venue}
+311 +         actual = {
+312 +             symbol: row for symbol, row in self._store()._records.items() if row.venue is venue
+313 +         }
+314 |         if records != actual:
+--------------------------------------------------------------------------------
+319 |         hub, store = self._hub_required(), self._store()
+    -         listings = tuple(row for venue in BINANCE_SEGMENTS if (row := self._listing(venue)) is not None)
+320 +         listings = tuple(
+321 +             row for venue in BINANCE_SEGMENTS if (row := self._listing(venue)) is not None
+322 +         )
+323 |         symbols = tuple(snapshot.record.symbol for snapshot in store.snapshots())
+    -         instruments = tuple(row for symbol in symbols if (row := self._instrument(symbol)) is not None)
+324 +         instruments = tuple(
+325 +             row for symbol in symbols if (row := self._instrument(symbol)) is not None
+326 +         )
+327 |         books = tuple(row for symbol in symbols if (row := self._book(symbol)) is not None)
+328 |         series: tuple[OwnedSeries, ...] = ()
+329 |         if self._series_source() is MarketSeriesSource.NATIVE and hub._candle_store is not None:
+    -             series = tuple(row for symbol in hub._candle_store.tracked for frame in TIMEFRAMES
+    -                            if (row := self._series(symbol, frame)) is not None)
+330 +             series = tuple(
+331 +                 row
+332 +                 for symbol in hub._candle_store.tracked
+333 +                 for frame in TIMEFRAMES
+334 +                 if (row := self._series(symbol, frame)) is not None
+335 +             )
+336 |         current = store._quality
+337 |         invalidation = store.last_invalidation
+    -         last = None if invalidation is None else OwnedInvalidation(
+    -             invalidation.reason, invalidation.at_mono_ns, invalidation.symbols, invalidation.epoch
+338 +         last = (
+339 +             None
+340 +             if invalidation is None
+341 +             else OwnedInvalidation(
+342 +                 invalidation.reason,
+343 +                 invalidation.at_mono_ns,
+344 +                 invalidation.symbols,
+345 +                 invalidation.epoch,
+346 +             )
+347 |         )
+348 |         return MarketSourceFrame(
+    -             VenueId.BINANCE, hub._policy, hub._publisher._book_policy, listings,
+    -             self._schedule(), instruments, self._connections(), books, series,
+    -             hub._tracker.watched, store.capture_quality_pass(),
+    -             tuple(current.verdicts.items()), current.global_verdict, last, store.epoch,
+349 +             VenueId.BINANCE,
+350 +             hub._policy,
+351 +             hub._publisher._book_policy,
+352 +             listings,
+353 +             self._schedule(),
+354 +             instruments,
+355 +             self._connections(),
+356 +             books,
+357 +             series,
+358 +             hub._tracker.watched,
+359 +             store.capture_quality_pass(),
+360 +             tuple(current.verdicts.items()),
+361 +             current.global_verdict,
+362 +             last,
+363 +             store.epoch,
+364 |             self._series_source(),
+365 |         )
+366 |
+367 |     def _registered(self, invocation: _ProducerInvocation) -> None:
+    -         if invocation.operations not in self._operations or invocation.owner is not invocation.operations._owner:
+368 +         if (
+369 +             invocation.operations not in self._operations
+370 +             or invocation.owner is not invocation.operations._owner
+371 +         ):
+372 |             raise ValueError("source invocation is not an actual registered producer")
+--------------------------------------------------------------------------------
+388 |                 (parent.callsite, invocation.callsite) in _COMPOSITE_CHILDREN
+    -                 and parent.family is invocation.family and parent.key == invocation.key
+389 +                 and parent.family is invocation.family
+390 +                 and parent.key == invocation.key
+391 |                 and self._controls.get(id(parent)) is not None
+--------------------------------------------------------------------------------
+436 |         if family is _SourceFamily.CONNECTION:
+    -             return tuple(_ConnectionUpdate(row.name, row) for row in self._connections() if row.name == key[0])
+437 +             return tuple(
+438 +                 _ConnectionUpdate(row.name, row)
+439 +                 for row in self._connections()
+440 +                 if row.name == key[0]
+441 +             )
+442 |         if family in (_SourceFamily.BOOK, _SourceFamily.PROOF):
+--------------------------------------------------------------------------------
+447 |                 return ()
+    -             if family is _SourceFamily.BOOK and (point.view is None or not point.view.state.is_usable):
+448 +             if family is _SourceFamily.BOOK and (
+449 +                 point.view is None or not point.view.state.is_usable
+450 +             ):
+451 |                 return ()
+--------------------------------------------------------------------------------
+466 |             copied = copy_quality_pass(candidate)
+    -             return (_QualityUpdate(copied, tuple((row.final.symbol, row.final) for row in copied.rows
+    -                                                 if not row.final.excluded), copied.global_verdict),)
+467 +             return (
+468 +                 _QualityUpdate(
+469 +                     copied,
+470 +                     tuple(
+471 +                         (row.final.symbol, row.final)
+472 +                         for row in copied.rows
+473 +                         if not row.final.excluded
+474 +                     ),
+475 +                     copied.global_verdict,
+476 +                 ),
+477 +             )
+478 |         return ()
+    |
+
+unformatted: File would be reformatted
+    --> src\trader\marketdata\book_sync.py:614:32
+     |
+613  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.BOOK, (symbol,), "BookSynchroniser._remove_symbol",
+614  +             _SourceFamily.BOOK,
+615  +             (symbol,),
+616  +             "BookSynchroniser._remove_symbol",
+617  |             control=MarketControlKind.BOOK_UNAVAILABLE,
+--------------------------------------------------------------------------------
+677  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.BOOK, ("*",), "BookSynchroniser._drop_link",
+678  +             _SourceFamily.BOOK,
+679  +             ("*",),
+680  +             "BookSynchroniser._drop_link",
+681  |             control=MarketControlKind.BOOK_UNAVAILABLE,
+--------------------------------------------------------------------------------
+810  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._finish_build",
+811  +             _SourceFamily.BOOK,
+812  +             (entry.target.symbol,),
+813  +             "BookSynchroniser._finish_build",
+814  |             control=MarketControlKind.BOOK_UNAVAILABLE,
+--------------------------------------------------------------------------------
+874  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._schedule_rebuild",
+875  +             _SourceFamily.BOOK,
+876  +             (entry.target.symbol,),
+877  +             "BookSynchroniser._schedule_rebuild",
+878  |             control=MarketControlKind.BOOK_UNAVAILABLE,
+--------------------------------------------------------------------------------
+908  |                 entry.rebuild_at_ns = None
+     -                 self._start_build(entry, BuildPurpose.RESYNC, now)  # repaired at once: lose no event
+909  +                 self._start_build(
+910  +                     entry, BuildPurpose.RESYNC, now
+911  +                 )  # repaired at once: lose no event
+912  |             else:
+--------------------------------------------------------------------------------
+936  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._pull_book",
+937  +             _SourceFamily.BOOK,
+938  +             (entry.target.symbol,),
+939  +             "BookSynchroniser._pull_book",
+940  |             control=MarketControlKind.BOOK_UNAVAILABLE,
+--------------------------------------------------------------------------------
+997  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._apply_serving",
+998  +             _SourceFamily.BOOK,
+999  +             (entry.target.symbol,),
+1000 +             "BookSynchroniser._apply_serving",
+1001 |         )
+     |
+
+unformatted: File would be reformatted
+    --> src\trader\marketdata\candle_store.py:415:34
+     |
+414  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, (symbol, "*"), "CandleStore.track",
+415  +             _SourceFamily.SERIES,
+416  +             (symbol, "*"),
+417  +             "CandleStore.track",
+418  |             control=MarketControlKind.SERIES_UNAVAILABLE,
+--------------------------------------------------------------------------------
+431  |                 timeframe: _Frame(
+     -                     PackedSeries(symbol, timeframe, series_capacity(timeframe, self._settings.min_days))
+432  +                     PackedSeries(
+433  +                         symbol, timeframe, series_capacity(timeframe, self._settings.min_days)
+434  +                     )
+435  |                 )
+--------------------------------------------------------------------------------
+447  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, (symbol, "*"), "CandleStore.untrack",
+448  +             _SourceFamily.SERIES,
+449  +             (symbol, "*"),
+450  +             "CandleStore.untrack",
+451  |             control=MarketControlKind.SERIES_UNAVAILABLE,
+--------------------------------------------------------------------------------
+637  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, (candle.symbol, candle.timeframe.value), "CandleStore._take_closed",
+638  +             _SourceFamily.SERIES,
+639  +             (candle.symbol, candle.timeframe.value),
+640  +             "CandleStore._take_closed",
+641  |         )
+--------------------------------------------------------------------------------
+756  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, (symbol, timeframe.value), "CandleStore.add_history",
+757  +             _SourceFamily.SERIES,
+758  +             (symbol, timeframe.value),
+759  +             "CandleStore.add_history",
+760  |         )
+--------------------------------------------------------------------------------
+813  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, ("*",), "CandleStore.request_recheck",
+814  +             _SourceFamily.SERIES,
+815  +             ("*",),
+816  +             "CandleStore.request_recheck",
+817  |             control=MarketControlKind.SERIES_UNAVAILABLE,
+--------------------------------------------------------------------------------
+988  |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.complete",
+989  +             _SourceFamily.SERIES,
+990  +             (task.symbol, task.timeframe.value),
+991  +             "CandleStore.complete",
+992  |         )
+--------------------------------------------------------------------------------
+1101 |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.fail",
+1102 +             _SourceFamily.SERIES,
+1103 +             (task.symbol, task.timeframe.value),
+1104 +             "CandleStore.fail",
+1105 |             control=MarketControlKind.SERIES_UNAVAILABLE,
+--------------------------------------------------------------------------------
+1122 |         source_operation = self._source_operations._begin(
+     -             _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.abandon",
+1123 +             _SourceFamily.SERIES,
+1124 +             (task.symbol, task.timeframe.value),
+1125 +             "CandleStore.abandon",
+1126 |             control=MarketControlKind.SERIES_UNAVAILABLE,
+     |
+
+unformatted: File would be reformatted
+   --> src\trader\marketdata\publisher.py:329:35
+    |
+328 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.QUALITY, ("PASS",), "VerdictPublisher.reset",
+329 +             _SourceFamily.QUALITY,
+330 +             ("PASS",),
+331 +             "VerdictPublisher.reset",
+332 |             control=MarketControlKind.QUALITY_CLOSED,
+--------------------------------------------------------------------------------
+347 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.QUALITY, ("PASS",), "VerdictPublisher.forget",
+348 +             _SourceFamily.QUALITY,
+349 +             ("PASS",),
+350 +             "VerdictPublisher.forget",
+351 |             control=MarketControlKind.QUALITY_CLOSED,
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\marketdata\reconcile.py:479:33
+    |
+478 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.PROOF, ("*",), "Reconciler.forget",
+479 +             _SourceFamily.PROOF,
+480 +             ("*",),
+481 +             "Reconciler.forget",
+482 |             control=MarketControlKind.PROOF_UNAVAILABLE,
+--------------------------------------------------------------------------------
+497 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.PROOF, ("*",), "Reconciler.reset",
+498 +             _SourceFamily.PROOF,
+499 +             ("*",),
+500 +             "Reconciler.reset",
+501 |             control=MarketControlKind.PROOF_UNAVAILABLE,
+--------------------------------------------------------------------------------
+527 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.PROOF, ("HOST", venue.value), "Reconciler.ask_proof",
+528 +             _SourceFamily.PROOF,
+529 +             ("HOST", venue.value),
+530 +             "Reconciler.ask_proof",
+531 |             control=MarketControlKind.PROOF_UNAVAILABLE,
+--------------------------------------------------------------------------------
+658 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.PROOF, (top.symbol,), "Reconciler._take_row",
+659 +             _SourceFamily.PROOF,
+660 +             (top.symbol,),
+661 +             "Reconciler._take_row",
+662 |         )
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\marketdata\refresh.py:183:35
+    |
+182 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.LISTING, ("LISTING_READ", venue.value), "UniverseRefresher.read_once",
+    -             control=MarketControlKind.LISTING_CHANGED if self._store._listing_changed(listing) else None,
+183 +             _SourceFamily.LISTING,
+184 +             ("LISTING_READ", venue.value),
+185 +             "UniverseRefresher.read_once",
+186 +             control=MarketControlKind.LISTING_CHANGED
+187 +             if self._store._listing_changed(listing)
+188 +             else None,
+189 |         )
+--------------------------------------------------------------------------------
+283 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.SCHEDULE, ("SCHEDULE",), "ScheduleKeeper.read_once",
+    -             control=MarketControlKind.SESSION_CHANGED if self._source_schedule != schedule else None,
+284 +             _SourceFamily.SCHEDULE,
+285 +             ("SCHEDULE",),
+286 +             "ScheduleKeeper.read_once",
+287 +             control=MarketControlKind.SESSION_CHANGED
+288 +             if self._source_schedule != schedule
+289 +             else None,
+290 |         )
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\marketdata\session.py:117:41
+    |
+116 | )
+    - from trader_domain.market_source import MarketControlKind, MarketSourceWriter, _SourceFamily, _SourceOperations
+117 + from trader_domain.market_source import (
+118 +     MarketControlKind,
+119 +     MarketSourceWriter,
+120 +     _SourceFamily,
+121 +     _SourceOperations,
+122 + )
+123 | from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+--------------------------------------------------------------------------------
+563 |         self._lag = LagMonitor(policy)
+    -         self._store = MarketStateStore(parts.clock, policy, self._lag, source_writer=parts.source_writer)
+564 +         self._store = MarketStateStore(
+565 +             parts.clock, policy, self._lag, source_writer=parts.source_writer
+566 +         )
+567 |         self._view = MarketViewImpl(self._store, parts.clock)
+--------------------------------------------------------------------------------
+903 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.CANDLE_BINDING, ("SOURCE",), "MarketHub.set_candle_source",
+904 +             _SourceFamily.CANDLE_BINDING,
+905 +             ("SOURCE",),
+906 +             "MarketHub.set_candle_source",
+907 |             control=MarketControlKind.SOURCE_REPLACED,
+    |
+
+unformatted: File would be reformatted
+    --> src\trader\marketdata\state.py:65:41
+    |
+64  | from trader.marketdata.loopmon import LagMonitor
+    - from trader_domain.market_source import MarketControlKind, MarketQualityPass, MarketSourceWriter, _ProducerInvocation, _SourceFamily, _SourceOperations
+65  + from trader_domain.market_source import (
+66  +     MarketControlKind,
+67  +     MarketQualityPass,
+68  +     MarketSourceWriter,
+69  +     _ProducerInvocation,
+70  +     _SourceFamily,
+71  +     _SourceOperations,
+72  + )
+73  | from trader_domain.clock import NS_PER_S, Clock
+--------------------------------------------------------------------------------
+312 |     def __init__(
+    -         self, clock: Clock, policy: QualityPolicy, lag: LagMonitor,
+    -         *, source_writer: MarketSourceWriter,
+313 +         self,
+314 +         clock: Clock,
+315 +         policy: QualityPolicy,
+316 +         lag: LagMonitor,
+317 +         *,
+318 +         source_writer: MarketSourceWriter,
+319 |     ) -> None:
+--------------------------------------------------------------------------------
+359 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.LISTING, ("LISTING_READ", listing.venue.value), "MarketStateStore.set_listing",
+360 +             _SourceFamily.LISTING,
+361 +             ("LISTING_READ", listing.venue.value),
+362 +             "MarketStateStore.set_listing",
+363 |             control=MarketControlKind.LISTING_CHANGED if self._listing_changed(listing) else None,
+--------------------------------------------------------------------------------
+558 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.INSTRUMENT, (event.top.symbol,), "MarketStateStore.apply_book_top",
+559 +             _SourceFamily.INSTRUMENT,
+560 +             (event.top.symbol,),
+561 +             "MarketStateStore.apply_book_top",
+562 |         )
+--------------------------------------------------------------------------------
+567 |                 return screened
+    -             if top.source is DataSource.STREAM and self._is_overage(receipt, top.event_ms, sample=True):
+568 +             if top.source is DataSource.STREAM and self._is_overage(
+569 +                 receipt, top.event_ms, sample=True
+570 +             ):
+571 |                 return ApplyResult.OVERAGE
+--------------------------------------------------------------------------------
+635 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.INSTRUMENT, (tick.symbol,), "MarketStateStore._apply_one_mark",
+636 +             _SourceFamily.INSTRUMENT,
+637 +             (tick.symbol,),
+638 +             "MarketStateStore._apply_one_mark",
+639 |         )
+--------------------------------------------------------------------------------
+675 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.SESSION, (event.state.group.value,), "MarketStateStore.apply_session",
+    -             control=MarketControlKind.SESSION_CHANGED if self._sessions.get(event.state.group, (None, 0))[0] != event.state else None,
+676 +             _SourceFamily.SESSION,
+677 +             (event.state.group.value,),
+678 +             "MarketStateStore.apply_session",
+679 +             control=MarketControlKind.SESSION_CHANGED
+680 +             if self._sessions.get(event.state.group, (None, 0))[0] != event.state
+681 +             else None,
+682 |         )
+--------------------------------------------------------------------------------
+703 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.CANDLE_BINDING, ("HANDLER",), "MarketStateStore.set_kline_handler",
+704 +             _SourceFamily.CANDLE_BINDING,
+705 +             ("HANDLER",),
+706 +             "MarketStateStore.set_kline_handler",
+707 |             control=MarketControlKind.SOURCE_REPLACED,
+--------------------------------------------------------------------------------
+772 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.BOOK, (symbol,), "MarketStateStore.attach_book",
+773 +             _SourceFamily.BOOK,
+774 +             (symbol,),
+775 +             "MarketStateStore.attach_book",
+776 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+--------------------------------------------------------------------------------
+792 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.BOOK, (symbol,), "MarketStateStore.detach_book",
+793 +             _SourceFamily.BOOK,
+794 +             (symbol,),
+795 +             "MarketStateStore.detach_book",
+796 |             control=MarketControlKind.BOOK_UNAVAILABLE,
+--------------------------------------------------------------------------------
+850 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.CONNECTION, (connection,), "MarketStateStore.mark_connection_down",
+851 +             _SourceFamily.CONNECTION,
+852 +             (connection,),
+853 +             "MarketStateStore.mark_connection_down",
+854 |             control=MarketControlKind.LINK_LOST,
+--------------------------------------------------------------------------------
+905 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.INSTRUMENT, ("*",), "MarketStateStore.invalidate_all",
+906 +             _SourceFamily.INSTRUMENT,
+907 +             ("*",),
+908 +             "MarketStateStore.invalidate_all",
+909 |             control=MarketControlKind.STORE_INVALIDATED,
+--------------------------------------------------------------------------------
+949 |         invocation = self._source_operations._begin(
+    -             _SourceFamily.QUALITY, ("PASS",), "MarketStateStore._begin_quality_pass",
+950 +             _SourceFamily.QUALITY,
+951 +             ("PASS",),
+952 +             "MarketStateStore._begin_quality_pass",
+953 |             control=MarketControlKind.QUALITY_CLOSED,
+--------------------------------------------------------------------------------
+994 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.QUALITY, ("PASS",), "MarketStateStore.publish_verdicts",
+995 +             _SourceFamily.QUALITY,
+996 +             ("PASS",),
+997 +             "MarketStateStore.publish_verdicts",
+998 |             control=MarketControlKind.LEGACY_QUALITY_REPLACED,
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\marketdata\supervisor.py:529:38
+    |
+528 |         source_operation = self._s.source_operations._begin(
+    -             _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._after_failure",
+529 +             _SourceFamily.CONNECTION,
+530 +             (self.name,),
+531 +             "_LinkRunner._after_failure",
+532 |             control=MarketControlKind.LINK_LOST,
+--------------------------------------------------------------------------------
+584 |         source_operation = self._s.source_operations._begin(
+    -             _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._shutdown",
+585 +             _SourceFamily.CONNECTION,
+586 +             (self.name,),
+587 +             "_LinkRunner._shutdown",
+588 |             control=MarketControlKind.LINK_STOPPED,
+--------------------------------------------------------------------------------
+769 |         source_operation = self._s.source_operations._begin(
+    -             _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._on_listed",
+770 +             _SourceFamily.CONNECTION,
+771 +             (self.name,),
+772 +             "_LinkRunner._on_listed",
+773 |             control=MarketControlKind.SOURCE_REPLACED,
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\marketdata\universe.py:443:35
+    |
+442 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.LISTING, ("TRACKER_WATCH_ADMISSION",), "UniverseTracker.watch",
+443 +             _SourceFamily.LISTING,
+444 +             ("TRACKER_WATCH_ADMISSION",),
+445 +             "UniverseTracker.watch",
+446 |             control=MarketControlKind.LISTING_CHANGED,
+--------------------------------------------------------------------------------
+483 |         source_operation = self._source_operations._begin(
+    -             _SourceFamily.LISTING, ("TRACKER_WATCH_ADMISSION",), "UniverseTracker.unwatch",
+484 +             _SourceFamily.LISTING,
+485 +             ("TRACKER_WATCH_ADMISSION",),
+486 +             "UniverseTracker.unwatch",
+487 |             control=MarketControlKind.LISTING_CHANGED,
+    |
+
+10 files would be reformatted, 2 files already formatted

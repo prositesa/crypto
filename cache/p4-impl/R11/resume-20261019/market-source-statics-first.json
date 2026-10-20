@@ -1,0 +1,112 @@
+{
+  "utc": "2026-10-20T02:31:41.540758+00:00",
+  "results": [
+    {
+      "tool": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/marketdata/state.py",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/marketdata/universe.py",
+        "src/trader/marketdata/refresh.py",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/book_sync.py",
+        "src/trader/marketdata/reconcile.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/candle_keeper.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/market_real_wiring.py"
+      ],
+      "exit": 1,
+      "stdout_file": ".cache/p4-impl/R11/resume-20261019/market-source-statics-first/ruff.stdout",
+      "stderr_file": ".cache/p4-impl/R11/resume-20261019/market-source-statics-first/ruff.stderr"
+    },
+    {
+      "tool": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/marketdata/state.py",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/marketdata/universe.py",
+        "src/trader/marketdata/refresh.py",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/book_sync.py",
+        "src/trader/marketdata/reconcile.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/candle_keeper.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/market_real_wiring.py"
+      ],
+      "exit": 1,
+      "stdout_file": ".cache/p4-impl/R11/resume-20261019/market-source-statics-first/format.stdout",
+      "stderr_file": ".cache/p4-impl/R11/resume-20261019/market-source-statics-first/format.stderr"
+    },
+    {
+      "tool": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src/trader/marketdata/state.py",
+        "src/trader/marketdata/publisher.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/marketdata/universe.py",
+        "src/trader/marketdata/refresh.py",
+        "src/trader/marketdata/supervisor.py",
+        "src/trader/marketdata/book_sync.py",
+        "src/trader/marketdata/reconcile.py",
+        "src/trader/marketdata/candle_store.py",
+        "src/trader/marketdata/candle_keeper.py",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/admin/ctl/market_real_wiring.py"
+      ],
+      "exit": 1,
+      "stdout_file": ".cache/p4-impl/R11/resume-20261019/market-source-statics-first/mypy.stdout",
+      "stderr_file": ".cache/p4-impl/R11/resume-20261019/market-source-statics-first/mypy.stderr"
+    }
+  ],
+  "before": {
+    "src/trader/marketdata/state.py": "6f6ae4e6a185a281a12548056beb7fd0badae5d17a430f311d4827a40443ed8e",
+    "src/trader/marketdata/publisher.py": "4cf1c4c9927d9b3fdffa9f6cf31a0cb2a8c2c80a6ad8eb846da1b73905ede9c9",
+    "src/trader/marketdata/session.py": "45cef84898cfbb0aa5b377177fc481ef74644739ebfde1f621f4008b0d4d9a87",
+    "src/trader/marketdata/universe.py": "f96d037a907d8b9b40e7b33e78686743570f6253fa7c423129b65ba5ed20be0c",
+    "src/trader/marketdata/refresh.py": "d918c1ed6981ea7148b78289c253632f533d133a6b06c6babcd3202d3575d458",
+    "src/trader/marketdata/supervisor.py": "3f0ca5ac2465096111f54fa83ecb5517150f5cb002dc077d0f2ef1f2277ff59a",
+    "src/trader/marketdata/book_sync.py": "cc896d1a58ed096eaadcbe38f28cf6c58734091fb2c694b4bbb8ab69591e35a6",
+    "src/trader/marketdata/reconcile.py": "eace874dfd3241e91cc9d1ff46d8fb19e03f628e344a00d99c86dc86998ff733",
+    "src/trader/marketdata/candle_store.py": "0e3b7c4c68fb8edd155301bbf191bed3d9eb7a61ebcfc49874463923b1aab85c",
+    "src/trader/marketdata/candle_keeper.py": "1f8923b1d451206fdc2c27b9ddd3b681541879f60b5bfa83e71c30774b892ee6",
+    "src/trader/admin/ctl/market_source.py": "30d38d66573c069cb4d256318bbfb767a6bcb1c209767f5d9f6a47a58b361f99",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+  },
+  "after": {
+    "src/trader/marketdata/state.py": "6f6ae4e6a185a281a12548056beb7fd0badae5d17a430f311d4827a40443ed8e",
+    "src/trader/marketdata/publisher.py": "4cf1c4c9927d9b3fdffa9f6cf31a0cb2a8c2c80a6ad8eb846da1b73905ede9c9",
+    "src/trader/marketdata/session.py": "45cef84898cfbb0aa5b377177fc481ef74644739ebfde1f621f4008b0d4d9a87",
+    "src/trader/marketdata/universe.py": "f96d037a907d8b9b40e7b33e78686743570f6253fa7c423129b65ba5ed20be0c",
+    "src/trader/marketdata/refresh.py": "d918c1ed6981ea7148b78289c253632f533d133a6b06c6babcd3202d3575d458",
+    "src/trader/marketdata/supervisor.py": "3f0ca5ac2465096111f54fa83ecb5517150f5cb002dc077d0f2ef1f2277ff59a",
+    "src/trader/marketdata/book_sync.py": "cc896d1a58ed096eaadcbe38f28cf6c58734091fb2c694b4bbb8ab69591e35a6",
+    "src/trader/marketdata/reconcile.py": "eace874dfd3241e91cc9d1ff46d8fb19e03f628e344a00d99c86dc86998ff733",
+    "src/trader/marketdata/candle_store.py": "0e3b7c4c68fb8edd155301bbf191bed3d9eb7a61ebcfc49874463923b1aab85c",
+    "src/trader/marketdata/candle_keeper.py": "1f8923b1d451206fdc2c27b9ddd3b681541879f60b5bfa83e71c30774b892ee6",
+    "src/trader/admin/ctl/market_source.py": "30d38d66573c069cb4d256318bbfb767a6bcb1c209767f5d9f6a47a58b361f99",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+  },
+  "stable": true,
+  "runtime_tests": 0
+}

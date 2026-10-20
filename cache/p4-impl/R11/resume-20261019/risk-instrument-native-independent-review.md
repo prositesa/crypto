@@ -1,0 +1,7 @@
+Final source4/test1 full read closed without a blocker at 2026-10-20T05:25:40.898190+00:00. Exact pins are ff22/ed9f/5f973/f0ae and test4f745; isolated source2+2 and test1 Ruff/format/ordinary strict no-incremental checks passed. Actual old114 function byte slices and the entire publication Lock block were independently recomputed exact; whole-old-AST preservation artifacts are pinned and read. All9 genesis files remain exact.
+
+The actual active invocation guard, retained concrete function objects, close-before-callback ordering, original operations across await, held transient before copies, final fixed offlock validation and one originalRoot CAS were read in full. Cleanup preserves a distinct real live terminal and discards ended/failed candidates. All old row replacements carry the new mapping; historical capture never asserts current availability/time authority.
+
+The complete new test and final class-substitution delta use real captured producers, HTTP/budget/parse/cancel/nested operations, financial/clock/quality winners, delegated copy/map callbacks and strict/detached graphs. No positive Root/completion or authority DTO is donated. Earlier raw static REDs and first test bytes remain distinct.
+
+No functional test, Docker, freezer, driver or product function was run by this reviewer. Only the authorized stdlib cache preparation generator ran. Runtime and helper review remain root-owned pending work. Historical unmapped risk custody is not current InstrumentSource, full temporal/admission/ENTRY or fullR11 acceptance.

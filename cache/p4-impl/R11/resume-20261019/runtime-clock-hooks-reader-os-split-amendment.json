@@ -1,0 +1,144 @@
+{
+  "schema": "r11-runtime-clock-hooks-reader-os-split-amendment-v1",
+  "utc": "2026-10-20T01:26:50.392513+00:00",
+  "status": "FROZEN_SYNTAX_AND_READ_ONLY_METADATA_CHECKS_NO_READER_EXECUTION",
+  "reader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/read_runtime_clock_hooks_proofs.py",
+    "sha256": "d81eee4ca06733e20d2ea35725ed6eea8af045d27e1729ac1b79a70ea43bc447",
+    "bytes": 12684
+  },
+  "preserved_original": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-runner-history/pre-actual-os-split/read_runtime_clock_hooks_proofs.py",
+    "sha256": "28ef4462a7c2858fa2fe4259a05eb4bb2f93f6e21e2b054dcdc4dd054387b609",
+    "bytes": 7929
+  },
+  "diff": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-reader-os-split.diff",
+    "sha256": "512be15531e5c0754cb64b42f626849137318a78b61dc2750f787d0ef49a28b4"
+  },
+  "inputs": {
+    "runtime-clock-hooks-runner-scope.json": {
+      "sha256": "724e3e866daea0e455fe6ad7698181df135f7d8bd7db2de5da6efc696b175c75",
+      "bytes": 11458
+    },
+    "runtime-clock-hooks-os-scope-diagnosis.json": {
+      "sha256": "f0e22995e994a1041b7ca3c79679b44794b0d50c2c9f3488e816e1089d2fc253",
+      "bytes": 18493
+    },
+    "runtime-clock-hooks-linux-pins-v2.json": {
+      "sha256": "bdc391b6ff6e366bdc6a08daf7fa5bed8d1bd56cc016090b056a2c9e80d8b2c5",
+      "bytes": 10541
+    },
+    "runtime-clock-hooks-windows-pins-v2.json": {
+      "sha256": "53699c6d9ba4fdd9744c35fcdbad0a65440c1de2db7e64061209a9b801e693d2",
+      "bytes": 7927
+    },
+    "runtime-clock-hooks-canonical-freeze.json": {
+      "sha256": "74aace33498255e918e5df2479625c067cedd39df99a0780b3ed59ec1e526cec",
+      "bytes": 103748
+    },
+    "runtime-clock-hooks-source-freeze.json": {
+      "sha256": "c1fec30555251b5ce5a6beaefb3b5fe2797d65e5566fe8d1355f86b1c2346f77",
+      "bytes": 6709
+    },
+    "runtime-clock-hooks-test-freeze-v2.json": {
+      "sha256": "e45ddc345552ffffa22e8f1cdfd5befb9df1305dc83bdc5ebea92ee88c0b62f9",
+      "bytes": 28445
+    },
+    "check_runtime_clock_hooks_windows.py": {
+      "sha256": "3b06e65a7c2a51009cd615edc203d9fb257104c14bf670965c21e7e8be6b1455",
+      "bytes": 12451
+    },
+    "check_runtime_clock_hooks_linux.py": {
+      "sha256": "882433937092d28c03570055138b079a37ed302e86c69186f0862392b06c934e",
+      "bytes": 23589
+    }
+  },
+  "validation": {
+    "compile_only": true,
+    "reader_executed": false,
+    "product_imports_or_tests_or_runtime": false,
+    "existing_three_function_asts_exact": [
+      "cases",
+      "read",
+      "sha"
+    ],
+    "raw_inspect_mount_request_container_cleanup_assertion_block_byte_exact": true,
+    "windows_runtime_acceptance_tail_byte_exact": true,
+    "source_test_27_match_existing_frozen_pins": true,
+    "original_failed_raw_hashes_verified": {
+      "runtime-clock-hooks-windows-f45167b8114c41ed8c9edf4cf9024922/receipt.json": "5a043a74cd37f5d1f0514dc43d108734879dfd600ff5493527380fd5d18a37b9",
+      "runtime-clock-hooks-windows-f45167b8114c41ed8c9edf4cf9024922/stderr.txt": "c82ca2d14dc72a8688ba29921b97ce6b320a17dd4b524239dad9f5cb1ffada69",
+      "runtime-clock-hooks-windows-f45167b8114c41ed8c9edf4cf9024922/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "runtime-clock-hooks-windows-f45167b8114c41ed8c9edf4cf9024922/child.py": "172e70c3ee89ee9bdb217c17fd101f207f9eb4457e42af0172d0482ca115ec7d",
+      "runtime-clock-hooks-linux-11710ada4f354866a2e73395f082ae4d/receipt.json": "0b5ce1aa311ffe824ba0a6a9c8702114ab20a9a61dcbd0c1d53acabcebf06378",
+      "runtime-clock-hooks-linux-11710ada4f354866a2e73395f082ae4d/imports.json": "2935b27e1525400f1967631214a577d5f2026fbe9b30861f08b60b0331c5429b",
+      "runtime-clock-hooks-linux-11710ada4f354866a2e73395f082ae4d/tests.xml": "1293f9c405e9454e22a352bfd383266234b3c7c904a5bbcd6ca95868405daba1",
+      "runtime-clock-hooks-linux-11710ada4f354866a2e73395f082ae4d/run.log": "edd70cf6f589958b9b2dfab5967c7b4820252409883dcd7cca488466a9a2db19",
+      "runtime-clock-hooks-linux-11710ada4f354866a2e73395f082ae4d/container.json": "b29015f4184f3c667a2bfd068f02b6024ee16922f02d9f7883c8a7d60804298e",
+      "runtime-clock-hooks-linux-11710ada4f354866a2e73395f082ae4d/request.json": "2a03eda4833561fa54e295027fbe7f44f4bfd33273b41067b12b8cea8c00df37"
+    },
+    "original_linux_collected_nodeids_unique": 3460,
+    "linux_selected_modules": 67,
+    "linux_architecture_files": 2,
+    "windows_selected_modules": 48,
+    "linux_production_origins": 17,
+    "windows_production_origins": 15,
+    "auxiliary_origins_each": 5,
+    "linux_pins": 91,
+    "windows_pins": 68
+  },
+  "new_mandatory_assertions": [
+    "Pin exact diagnosis and scope bytes, exact v2 filenames and scope debt",
+    "Bind actual Linux/Windows receipt helper SHA to scope output SHA and actual helper bytes",
+    "Bind actual receipt pins_file_sha256/pins_sha256 to exact current v2 pin bytes",
+    "Final Linux IDs exactly equal original failed Linux unique collected3460 IDs; first failed attempts gain no PASS credit",
+    "Windows XML/actual collected IDs equal final Linux restricted to exact48 files; Linux keeps19 extra files plus exact5arch",
+    "Exactly one native Vault deselection Linux and zero Windows; entry module absent both; no XML failures/errors/skips",
+    "Keep926 canonical before/after/current checks, actual origins/imports/profiles, native raw inspect/mount/request/cleanup guards"
+  ],
+  "unverified_os_debt": [
+    {
+      "module": "tests/unit/ctl/test_market_entry.py",
+      "reason": "Cannot collect on Linux because unchanged pywin32 import; cannot collect on Windows because unchanged fcntl store dependency. Whole module has no current executed coverage."
+    },
+    {
+      "node": "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault",
+      "reason": "Windows-only Vault node is intentionally deselected on Linux; its whole module cannot collect on Windows. No coverage claimed."
+    }
+  ],
+  "frozen_product_test_sha256": {
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader/admin/ctl/clock_service.py": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+    "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+    "src/trader/adapters/binance/market_client.py": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/marketdata/clock_sync.py": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+    "src/trader/marketdata/session.py": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+    "src/trader/admin/ctl/market_real_wiring.py": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+    "src/trader/admin/ctl/real_wiring.py": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+    "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+    "tests/unit/binance_read/test_warm_clock_probes.py": "5d176fc04830fe6f55b774a37741dca738277e7742b8180cf7a073e2163998ca",
+    "tests/unit/binance_read/test_loopback_faults.py": "43301704af2972f760efa1cece0d726493d72711ec81011b85d0b6410b594b5d",
+    "tests/contract/transport/test_session_clock.py": "c64d7948f35965d88c2a76c5a7a0593a634ad179a1f331b737bc5175a4c1ff13",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/unit/binance_market/test_shared_budgets.py": "4038cf2f9f3a997af815a09d7e81d88539e817858f1e225e04736b26c3905fc7",
+    "tests/unit/binance_market/test_exchange_now.py": "21e3d5e6a1864b92f8ac87ccfca1d2f27877a8ab3b3e31a973f4d612b846132f",
+    "tests/unit/marketdata/hubrig.py": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+    "tests/unit/marketdata/test_clock_sync.py": "7386ab20b7a081f58fa35edfe2837e1abc2637d6ffd1471d641c9dd4b1f629c5",
+    "tests/unit/marketdata/test_hub_candles.py": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+    "tests/unit/marketdata/test_hub_api.py": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+    "tests/integration/marketdata/replay.py": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+    "tests/unit/ctl/test_real_wiring.py": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+    "tests/unit/ctl/test_market_real_wiring.py": "d1d0bbee2a10b6331d0a2102cf1e46d9ce27e1472d4a6051d6b76a49bffc85ff",
+    "tests/unit/marketdata/owned_clock_support.py": "5021c61d730bb883c0967f435a875fe3fd604f62eadc1cf767a25fc83c5dabd2",
+    "tests/unit/ctl/test_clock_hooks.py": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36"
+  },
+  "limits": [
+    "This receipt did not execute either wrapper or the reader.",
+    "No runtime PASS, finalENTRY, all-source, fullR11, source-authority or deployment acceptance.",
+    "Original failed artifacts and original reader remain unchanged."
+  ]
+}

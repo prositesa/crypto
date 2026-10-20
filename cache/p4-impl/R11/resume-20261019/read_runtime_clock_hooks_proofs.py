@@ -32,8 +32,11 @@ diagnosis_path = HERE / "runtime-clock-hooks-os-scope-diagnosis.json"
 assert sha(scope_path) == SCOPE_SHA256 and sha(diagnosis_path) == DIAGNOSIS_SHA256
 scope, diagnosis = read(scope_path), read(diagnosis_path)
 assert diagnosis["schema"] == "r11-runtime-clock-hooks-os-scope-diagnosis-v1"
+assert scope["os_diagnosis_sha256"] == DIAGNOSIS_SHA256
+assert scope["explicit_unverified_debt"] == diagnosis["explicit_unverified_debt"]
+assert scope["linux_pins_file"] == "runtime-clock-hooks-linux-pins-v2.json"
 assert scope["windows_pins_file"] == "runtime-clock-hooks-windows-pins-v2.json"
-linux_pins_path = HERE / "runtime-clock-hooks-linux-pins-v2.json"
+linux_pins_path = HERE / scope["linux_pins_file"]
 windows_pins_path = HERE / scope["windows_pins_file"]
 expected, expected_windows = read(linux_pins_path), read(windows_pins_path)
 canonical = read(HERE / "runtime-clock-hooks-canonical-freeze.json")
@@ -46,6 +49,12 @@ assert aux == diagnosis["exact_proposed_linux"]["auxiliary"] == diagnosis["exact
 assert all(prod[module] == path for module, path in win_prod.items())
 lr, lp = read(linux / "receipt.json"), read(linux / "imports.json")
 wr, wp, wc = (read(windows / name) for name in ("receipt.json", "identity.json", "collection.json"))
+linux_helper = HERE / "check_runtime_clock_hooks_linux.py"
+windows_helper = HERE / "check_runtime_clock_hooks_windows.py"
+assert lr["helper_sha256"] == scope["outputs"][linux_helper.name]["sha256"] == sha(linux_helper)
+assert wr["helper_sha256"] == scope["outputs"][windows_helper.name]["sha256"] == sha(windows_helper)
+assert lr["pins_file_sha256"] == sha(linux_pins_path)
+assert wr["pins_sha256"] == sha(windows_pins_path)
 assert lr["focused_acceptance"] is True and lr["phase_acceptance"] is False
 assert lr["error"] is None and lr["result"]["complete"] is True
 assert lr["expected"] == expected and lr["pins_file_unchanged"] is True
@@ -168,6 +177,7 @@ paths += [inspect_path]
 paths += [linux / "request.json"]
 paths += [windows / name for name in ("receipt.json", "identity.json", "collection.json", "tests.xml", "stdout.txt", "stderr.txt", "child.py")]
 paths += [scope_path, diagnosis_path, linux_pins_path, windows_pins_path]
+paths += [linux_helper, windows_helper]
 paths += first_paths
 result = {"utc": datetime.now(UTC).isoformat(),
           "scope": "Actual adapter/ClockSync/Hub/admin clock-hook migration affected legs; no all-source/finalENTRY/fullR11 acceptance",

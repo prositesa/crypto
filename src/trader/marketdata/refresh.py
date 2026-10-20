@@ -38,7 +38,7 @@ from trader.marketdata.state import ListingApplied, MarketStateStore, Receipt
 from trader.marketdata.universe import UniverseTracker, UniverseUpdate
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
 from trader_domain.contract_family import ContractVenue, SessionGroup
-from trader_domain.market_models import SessionState
+from trader_domain.market_models import SessionState, TradingSchedule
 from trader_domain.market_ports import (
     ListingSource,
     MarketRest,
@@ -48,6 +48,7 @@ from trader_domain.market_ports import (
     SessionEvent,
     Waiter,
 )
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 
 TICK_NS: Final = NS_PER_S
 """Engineering bound, no document id: how often the loops look at the clock."""
@@ -134,6 +135,7 @@ class UniverseRefresher:
         hook: ListingHook,
     ) -> None:
         """Create a refresher; nothing is read before ``run`` or ``read_once``."""
+        self._source_operations = _SourceOperations(self)
         self._rest = rest
         self._clock = clock
         self._waiter = waiter
@@ -177,13 +179,30 @@ class UniverseRefresher:
         except MarketRestError as error:
             self._fail(venue, error)
             return False
-        now = self._clock.monotonic_ns()
-        applied = self._store.set_listing(listing)
-        update = self._tracker.update(listing, now)
-        self._failures[venue] = 0
-        self._counters.listings += 1
-        await self._hook(update, applied)
-        return True
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.LISTING,
+            ("LISTING_READ", venue.value),
+            "UniverseRefresher.read_once",
+            control=MarketControlKind.LISTING_CHANGED
+            if self._store._listing_changed(listing)  # noqa: SLF001 - fixed native producer/controller private protocol
+            else None,
+        )
+        try:
+            now = self._clock.monotonic_ns()
+            applied = self._store.set_listing(listing)
+            update = self._tracker.update(listing, now)
+            self._failures[venue] = 0
+            self._counters.listings += 1
+            # This real composite point ends before fallible downstream replanning.
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            await self._hook(update, applied)
+            return True  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _fail(self, venue: ContractVenue, error: MarketRestError) -> None:
         failures = self._failures.get(venue, 0) + 1
@@ -223,6 +242,7 @@ class ScheduleKeeper:
         estimate: Callable[[], OffsetEstimate | None],
     ) -> None:
         """Create a keeper; ``estimate`` gives the clock estimate (the exchange time of "now")."""
+        self._source_operations = _SourceOperations(self)
         self._rest = rest
         self._clock = clock
         self._waiter = waiter
@@ -230,6 +250,8 @@ class ScheduleKeeper:
         self._estimate = estimate
         self._counters = ScheduleCounters()
         self._next_at = 0
+        self._source_schedule: TradingSchedule | None = None
+        self._source_schedule_mono: int | None = None
         self._failures = 0
         self._samples = SampleTally()
 
@@ -260,21 +282,38 @@ class ScheduleKeeper:
             self._counters.failures += 1
             self._next_at = self._clock.monotonic_ns() + retry_wait_ns(error, self._failures)
             return False
-        now = self._clock.monotonic_ns()
-        self._failures = 0
-        self._counters.reads += 1
-        self._next_at = now + SCHEDULE_REFRESH_NS
-        present_ms = self._present_ms()
-        held = self._held_sessions()
-        for group in SessionGroup:
-            if group is SessionGroup.NONE:
-                continue
-            state = schedule.state_at(group, present_ms)
-            if state is None:
-                self._counters.unknown_groups += 1
-            else:
-                self._take(group, state, held.get(group), now)
-        return True
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.SCHEDULE,
+            ("SCHEDULE",),
+            "ScheduleKeeper.read_once",
+            control=MarketControlKind.SESSION_CHANGED
+            if self._source_schedule is None or self._source_schedule.sessions != schedule.sessions
+            else None,
+        )
+        try:
+            now = self._clock.monotonic_ns()
+            self._failures = 0
+            self._counters.reads += 1
+            self._next_at = now + SCHEDULE_REFRESH_NS
+            self._source_schedule = schedule
+            self._source_schedule_mono = now
+            present_ms = self._present_ms()
+            held = self._held_sessions()
+            for group in SessionGroup:
+                if group is SessionGroup.NONE:
+                    continue
+                state = schedule.state_at(group, present_ms)
+                if state is None:
+                    self._counters.unknown_groups += 1
+                else:
+                    self._take(group, state, held.get(group), now)
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            return True  # noqa: TRY300 - return evaluation remains inside the producer failure fence
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _present_ms(self) -> int:
         """The best present time there is: the exchange's when the clock estimate allows it."""

@@ -11,7 +11,7 @@ nanoseconds; ``NOW`` is large enough that "N seconds ago" is never negative.
 import asyncio
 import gc
 from collections.abc import Callable, Coroutine
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import cache
 from typing import Any, Final
@@ -28,6 +28,7 @@ from trader.config.keys import PHASE_3_HUB_KEYS, PHASE_3_KEYS
 from trader.marketdata.loopmon import LagMonitor
 from trader.marketdata.settings import MarketSettings
 from trader.marketdata.state import MarketStateStore, MarketViewImpl, Receipt
+from trader_domain.candles import Timeframe
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
@@ -40,6 +41,83 @@ from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import BookTop, Listing, MarkPriceTick
 from trader_domain.market_ports import BookTopEvent, MarkPriceEvents
 from trader_domain.market_quality import QualityPolicy
+from trader_domain.market_source import (
+    MarketControlKind,
+    MarketSourcePublishStatus,
+)
+
+
+@dataclass
+class RecordingQualityPass:
+    """Diagnostic L0 collaborator; it cannot grant native association."""
+
+    events: list[tuple[object, ...]]
+
+    def publish(self) -> MarketSourcePublishStatus:
+        """Record argument-free completion while remaining natively stale."""
+        self.events.append(("quality.publish",))
+        return MarketSourcePublishStatus.STALE
+
+
+@dataclass
+class RecordingMarketSourceWriter:
+    """Explicit legacy-fixture port, never native producer/root authority."""
+
+    events: list[tuple[object, ...]] = field(default_factory=list)
+
+    def _source_begin(self, invocation: object, control: MarketControlKind | None) -> None:
+        """Unbound diagnostic scopes have no native predecessor."""
+        self.events.append(("source.begin", invocation, control))
+
+    def _source_complete(self, invocation: object) -> MarketSourcePublishStatus:
+        """Record a real producer terminal without manufacturing lineage."""
+        return self._publish("source.complete", invocation)
+
+    def _source_abort(self, invocation: object) -> None:
+        """Record a conservative diagnostic abort."""
+        self.events.append(("source.abort", invocation))
+
+    def _publish(self, *event: object) -> MarketSourcePublishStatus:
+        self.events.append(event)
+        return MarketSourcePublishStatus.STALE
+
+    def publish_listing(self, venue: ContractVenue) -> MarketSourcePublishStatus:
+        """Record a diagnostic selector."""
+        return self._publish("listing", venue)
+
+    def publish_schedule(self) -> MarketSourcePublishStatus:
+        """Record a diagnostic selector."""
+        return self._publish("schedule")
+
+    def publish_instrument(self, symbol: str) -> MarketSourcePublishStatus:
+        """Record a diagnostic selector."""
+        return self._publish("instrument", symbol)
+
+    def publish_book(self, symbol: str) -> MarketSourcePublishStatus:
+        """Record a diagnostic selector."""
+        return self._publish("book", symbol)
+
+    def publish_connections(self) -> MarketSourcePublishStatus:
+        """Record a diagnostic selector."""
+        return self._publish("connections")
+
+    def publish_series(self, symbol: str, timeframe: Timeframe) -> MarketSourcePublishStatus:
+        """Record a diagnostic selector."""
+        return self._publish("series", symbol, timeframe)
+
+    def publish_candle_binding(self) -> MarketSourcePublishStatus:
+        """Record a diagnostic selector."""
+        return self._publish("candle_binding")
+
+    def begin_quality_pass(self) -> RecordingQualityPass:
+        """Record closure without creating an evaluation or source time."""
+        self.events.append(("quality.begin",))
+        return RecordingQualityPass(self.events)
+
+    def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:
+        """Keep the exact conservative event, including an empty scope."""
+        self.events.append(("close", kind, symbols))
+
 
 S: Final = NS_PER_S
 MS: Final = NS_PER_MS
@@ -281,7 +359,7 @@ def make_world(*, usable_clock: bool = True, load_small: bool = True) -> World:
     lag = LagMonitor(policy)
     if usable_clock:
         lag.set_estimate(estimate())
-    store = MarketStateStore(clock, policy, lag)
+    store = MarketStateStore(clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     if load_small:
         for listing in small_universe():
             store.set_listing(listing)

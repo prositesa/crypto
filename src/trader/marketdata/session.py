@@ -114,6 +114,7 @@ from trader.marketdata.universe import (
     UniverseUpdate,
     WatchResult,
 )
+from trader_domain.market_source import MarketControlKind, MarketSourceWriter, _SourceFamily, _SourceOperations
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
 from trader_domain.clock_service import OwnedClockService
 from trader_domain.contract_family import ContractVenue
@@ -197,6 +198,7 @@ class HubParts:
     decoder: StreamDecoder
     rest: MeteredRest
     clock_service: OwnedClockService
+    source_writer: MarketSourceWriter
     clock: Clock
     waiter: Waiter
     jitter: Jitter
@@ -539,6 +541,7 @@ class MarketHub:
     def __init__(self, parts: HubParts, config: HubConfig) -> None:
         """Assemble the hub from its parts; nothing runs and nothing connects before ``start``."""
         settings, policy = config.settings, config.policy
+        self._source_operations = _SourceOperations(self)
         self._clock = parts.clock
         self._waiter = parts.waiter
         self._settings = settings
@@ -551,8 +554,9 @@ class MarketHub:
         )
         self._snapshot_weight = DEPTH_SNAPSHOT_WEIGHTS[settings.book_snapshot_limit]
         self._candles = parts.candles
+        self._owned_kline_handler: KlineHandler | None = None
         self._lag = LagMonitor(policy)
-        self._store = MarketStateStore(parts.clock, policy, self._lag)
+        self._store = MarketStateStore(parts.clock, policy, self._lag, source_writer=parts.source_writer)
         self._view = MarketViewImpl(self._store, parts.clock)
         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
         self._manager = SubscriptionManager(parts.catalog, settings)
@@ -765,7 +769,9 @@ class MarketHub:
         )
         links = _CandleLinks(store)
         self._link_listeners.add(links)
-        self._store.set_kline_handler(store.on_kline)
+        handler = store.on_kline
+        self._owned_kline_handler = handler
+        self._store.set_kline_handler(handler)
         self._candles = store
         return store, keeper, links
 
@@ -887,7 +893,18 @@ class MarketHub:
         With a source, the closed bars of a symbol that the source has series for are a CRITICAL
         input of its verdict (rules MD-13, MD-41 and MD-42); without one they are not judged.
         """
-        self._candles = source
+        source_operation = self._source_operations._begin(
+            _SourceFamily.CANDLE_BINDING, ("SOURCE",), "MarketHub.set_candle_source",
+            control=MarketControlKind.SOURCE_REPLACED,
+        )
+        try:
+            self._candles = source
+            self._source_operations._complete(source_operation)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def set_kline_handler(self, handler: KlineHandler | None) -> None:
         """Choose where the stream klines of listed symbols go (task T14); None: nowhere."""

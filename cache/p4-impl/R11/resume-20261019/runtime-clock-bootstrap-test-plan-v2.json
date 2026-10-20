@@ -90,7 +90,7 @@
       "id": "CB09",
       "target": "Finally cleanup, context reset and cancellation",
       "setup": "Cancel a real task while waiting lease or in source/warm-up; separately inject exact owned-session close failure after a genuine successful install.",
-      "assertions": ["only actually opened calibration session closes exactly once on success/error/cancel", "lease waiter cancellation opens/closes no session and cannot disturb active owner's session", "source/context resets even if close raises; a later refresh uses sync path rather than old session", "original close failure propagates, no fabricated successful report", "past owner installs and genuine concurrent invalidations remain; no rollback", "no aggregate transport shutdown coordination claimed by this synchronous borrowed-transport slice"]
+      "assertions": ["only actually opened calibration session closes exactly once on success/error/cancel", "lease waiter cancellation opens/closes no session and cannot disturb active owner's session", "source/context token resets AND measurement lease releases even when actual session.aclose raises or is cancelled; a subsequent actual refresh succeeds through fixed sync path rather than old session", "session setup/open_session may fail before any token exists: propagate actual error, close no nonexistent session, next measurement remains possible", "original close failure propagates, no fabricated successful report", "past owner installs and genuine concurrent invalidations remain; no rollback", "no aggregate transport shutdown coordination claimed by this synchronous borrowed-transport slice"]
     },
     {
       "id": "CB10",
@@ -108,7 +108,7 @@
       "id": "CB12",
       "target": "L0 diagnostic boundary, detachment and no authority",
       "setup": "Literal independently supplied valid/invalid report counts/enums and real actual OffsetEstimate graph; compare actual produced report with native observation.",
-      "assertions": ["required native nonbool nonnegative count fields and exact stop enum; malformed partition/type/nested estimate rejected without default repair", "direct round DTO remains diagnostic; no sample/view import path or executable coverage flag", "outward report/policy/estimate and caller settings graphs detached from private source, later outputs unaffected by reflected mutation", "L0 has stdlib+domain imports only and no core risk DTO reference, including TYPE_CHECKING"]
+      "assertions": ["required native nonbool nonnegative count fields and exact stop enum; malformed partition/type/nested estimate rejected without default repair", "strict complete ORIGINAL OffsetEstimate graph required before any clone, including missing slots/wrong native state/reasons/scalar types; fresh clone never repairs caller omissions", "direct round DTO remains diagnostic; no sample/view import path or executable coverage flag", "outward report/policy/estimate and caller settings graphs detached from private source, later outputs unaffected by reflected mutation", "L0 has stdlib+domain imports only and no core risk DTO reference, including TYPE_CHECKING"]
     }
   ],
   "selected_architecture_feasibility": {

@@ -1,0 +1,146 @@
+{
+  "status": "FINITE_READ_ONLY_TEST_PLAN_NO_SOURCE_TEST_EDITS_OR_RUNTIME",
+  "api": {
+    "json": "runtime-clock-bootstrap-api-v2.json",
+    "sha256": "b3ffb7a18c1e54f143594a7d442ee69937f5b4cd54872bac6b026d5eecf9dfa0",
+    "md": "runtime-clock-bootstrap-api-v2.md",
+    "md_sha256": "aa6cae266ec90e1d2687c149dd5942c31e1eddd689bea3b37769e3bc14f0b2d0",
+    "root_adopted_by_this_plan": false,
+    "review": "Full v2 JSON and Markdown read; no further finite test/API blocker identified for the additive prerequisite. New claim/sync/adoption/source/test freeze still required."
+  },
+  "exact_next_scope": {
+    "sources": ["NEW src/trader_domain/clock_service.py", "NEW src/trader/admin/ctl/clock_service.py"],
+    "tests": ["NEW tests/unit/ctl/test_clock_service.py"],
+    "existing_paths_to_edit": [],
+    "not_runtime_migration": "All existing ClockSync/HubParts/BinanceAdapter/real admin entrypoint constructors, old public helpers, _TimeProbe, RestTimeSource and MeteredRest remain unchanged and ungoverned by this new composition. No old constructor migration or broad old test run belongs in this additive cut."
+  },
+  "existing_test_evidence_read": [
+    {"path": "tests/unit/marketdata/test_clock_sync.py", "refs": "make_keeper60-80, RestTimeSource fault cases89-126, schedule172-211, failure/backoff232-308, invalidation329-359, required interval368-380", "reuse": "Actual source-error translation, no-warm-up sync behavior and original scheduling are references; scheduler itself is unchanged and no new backoff is selected."},
+    {"path": "tests/unit/binance_read/test_warm_clock_probes.py", "refs": "build50-62, warm-up99-161, dropped session214-242, warm-up failure244-278, no sessions282-297", "reuse": "Existing scripted session transport proves real request weights/cold flags/interval bounds. New tests exercise the new native bundle through the same helpers, not fake round results."},
+    {"path": "tests/unit/binance_read/test_clock_offset.py", "refs": "no-candidate last error308-316, partial failures319-334, mid-round429337-352, unsigned weight355-367, real sample rejection403-425", "reuse": "Preserve actual ExchangeReadError semantics versus an unavailable estimate and sample rejection; do not rerun all cases for unchanged old source."},
+    {"path": "tests/contract/transport/test_session_clock.py", "refs": "round_on49-71, actual one-connection88-101, server-close103-114, peer-close117-129", "reuse": "Real socket/keep-alive contract remains existing evidence, not a new claim from scripted first-slice tests or an automatic extra loopback rerun."},
+    {"path": "tests/unit/marketdata/test_restmeter.py", "refs": "small reads50-72, failed raw read107-119, injected clock135-145, last eight148-160", "reuse": "The actual wrapper records one successful physical read; failure preserves exact MarketRestError and adds none."},
+    {"path": "tests/unit/binance_market/test_shared_budgets.py", "refs": "shared pool83-159; constructor negatives243-259; caller mapping mutation261-275", "reuse": "New bundle must retain actual budget OBJECTS/shared futures-coin pool in a detached mapping; old optional-budgets adapter contract is unchanged now."},
+    {"path": "tests/unit/binance_market/test_exchange_now.py", "refs": "actual measured fixture28-35, current corrected read44-56, invalidated/stale63-80, cap83-99, alarm103-107, ceiling literals110-131", "reuse": "Same current-UTC/signing availability/ceil semantics; no imported raw sample is used as new bundle authority."},
+    {"path": "tests/unit/ctl/test_market_real_wiring.py", "refs": "no-I/O runtime346-361, one pool364-382, exact budget identities410-437, owned teardown440-468", "reuse": "These old wiring paths remain unchanged. New synchronous bundle borrows transport and has no blanket aclose or hidden session creation."},
+    {"path": "tests/unit/ctl/test_real_wiring.py", "refs": "public/private distinction196-290, actual settings signing396-414", "reuse": "Unsigned raw client and explicit signed client are distinct; future old adapter migration is deferred."}
+  ],
+  "source_oracle_refs": [
+    "client.py173-220: unsigned raw time bypasses _signed and needs no exchange_now",
+    "market_client.py316-343: actual shared-budget identity;421-424 raw time is direct;189-210 sum-floor and uncertainty ceiling",
+    "adapter.py253-284: exact reused _TimeProbe warm-up and last_error conversion;413-425 session finally and old no-candidate rule;688-699 SessionTransport fallback",
+    "clock_sync.py64-85: actual reused RestTimeSource MarketRestError chain/aborting faults",
+    "restmeter.py126-131: small successful raw time recorded once, before later clock-sample acceptance/CAS",
+    "clock.py782-810: rejected samples neither increment nor reset physical-failure streak; installed success resets it",
+    "clock.py938-965: whole provider request is inside actual probe timing",
+    "clock.py991-1031: actual current projection then extra later UTC for corrected/signing; uncertainty subtract before native floor",
+    "session.py1156-1173: existing Hub split floors remain distinct and unchanged",
+    "contracts.py50-68,229-240: marketdata may import only own+L0, never concrete admin/adapter/risk even indirectly"
+  ],
+  "first_new_module_controls": [
+    {
+      "id": "CB01",
+      "target": "Native complete constructor and thin public factory",
+      "setup": "Explicit real BinanceReadSettings, borrowed scripted transport/Clock/shared actual budgets and either empty diagnostic financial tuples or genuine current financial fixtures.",
+      "assertions": ["both exact constructors require every input and accept no controller/estimator/sample/history/source/meter donation", "construction has zero clock/network/session/open/close calls", "hardcoded BINANCE, actual one repository/controller and read-only facade, nondurable empty books remain absent", "second initialization refuses before mutation or external calls", "failure returns no partial bundle and NEVER closes borrowed transport"]
+    },
+    {
+      "id": "CB02",
+      "target": "Strict original input graphs and exact fixed associations",
+      "setup": "Fresh valid settings/config graphs, then mutate actual consumed originals; use unchanged public types and actual native budget objects.",
+      "assertions": ["normal stored defaults accepted without requiring complete model_fields_set", "missing original settings/policy field including paired erasure, raw extras, bool/coercion/noncanonical origin and mismatched budget keys/pools rejected before repair", "caller settings/policy/mapping mutations cannot alter retained producer graphs", "actual budget identities survive in copied mapping; no repricing/reset", "early invalidation/provider use and once-binding/reinitialization failure are explicit RuntimeError pre-I/O; choose actual coherent source construction seam, not guessed unused serializer"]
+    },
+    {
+      "id": "CB03",
+      "target": "Actual unsigned bootstrap path and metered refresh",
+      "setup": "Actual bundle raw ReadClient -> native BinanceMarketClient -> ONE MeteredRest -> exact existing RestTimeSource -> controller probe, genuine scripted HTTP body.",
+      "assertions": ["no exchange_now/signing recursion to bootstrap first raw server time", "one actual request and one shared RTT sample per successful parsed sync time", "L0 INSTALLED or STALE derives from genuine controller result, not a fabricated response", "successful parsed time still adds exactly one RTT when estimator rejects or actual CAS later goes stale", "raw MarketRest failure adds zero RTT and retains actual TimeSourceError chaining/abort semantics", "direct repo controller probe without active round uses same fixed sync metered path"]
+    },
+    {
+      "id": "CB04",
+      "target": "Adapter calibration session/warm-up versus no-session sync",
+      "setup": "Existing ScriptedSessionTransport and plain ScriptedTransport with explicit uplink/downlink/setup; absurd warm-up time catches accidental sample import.",
+      "assertions": ["session-capable calibration has one discarded warm-up, then sample_count attempted candidates; each actual request spends its existing weight", "warm-up/setup excluded from samples; exact cold/warm intervals come from actual measurement around full request", "sync refresh methods never acquire that session/warm-up lifecycle", "no-session calibration performs exactly sample_count cold reads with no throw-away extra request", "adapter calibration and warm-up add ZERO quality RTT samples", "actual session closes once; borrowed aggregate transport stays open"]
+    },
+    {
+      "id": "CB05",
+      "target": "Actual warm-up/last-error distinctions",
+      "setup": "Use actual reused _TimeProbe and scripted real ExchangeReadError outcomes; force genuine CAS stale using an actual invalidation or financial commit during a valid request.",
+      "assertions": ["warm-up429/418 raises exact original ExchangeReadError pre-candidate and sends no further request", "nonrate warm-up failure remains remembered but later valid installed sample returns actual estimate", "all-candidate physical failure with candidates0 raises actual latest ExchangeReadError", "nonrate warm-up failure followed by a valid STALE candidate must NOT revive that old error; return current possibly invalidated NO_TRADE estimate", "malformed parsed time versus physical source error stays separately rejected/failed according to real existing helpers"]
+    },
+    {
+      "id": "CB06",
+      "target": "Literal honest round partition and existing failure semantics",
+      "setup": "Small explicit scripted outcome sequences, no changed production thresholds or monkeypatched counters.",
+      "assertions": ["attempted equals installed+stale_candidates+failed+rejected; no accepted alias, warm-up excluded", "failure/rejected/failure/rejected/failure stops after5 with3failed/2rejected and FAILURE_LIMIT", "actual installed sample resets only physical failure streak", "source abort stops SOURCE_ABORT at actual attempt", "genuine owner-root change during probe produces1stale/OWNER_CHANGED and no retry or install credit", "sample_count exhaustion COMPLETE; final estimate is current actual owner, not stale candidate", "no round-wide continuity claim: unrelated changes BETWEEN completed probes are outside current per-probe CAS"]
+    },
+    {
+      "id": "CB07",
+      "target": "Same actual financial root and nondroppable invalidation",
+      "setup": "Bundle initialized with genuine complete current financial state; real _unit/_close publication during configured HTTP await and actual owner invalidation during calibration lease.",
+      "assertions": ["actual book publication makes valid candidate STALE while preserving complete winner financial/audit/context/H1/cash graph", "invalidation does not wait measurement lease or disappear behind book changes", "completed candidate cannot clear newer invalidation", "read/invalidate remain usable during measurement, without claiming current ENTRY authority"]
+    },
+    {
+      "id": "CB08",
+      "target": "Actual task ownership and pre-lease nested refusal",
+      "setup": "Real supported event-loop tasks and bounded explicit await gates, including a child inheriting genuine parent ContextVar; no fake current_task or copied success result.",
+      "assertions": ["same-task nested service measurement refuses RuntimeError BEFORE lease/network", "inherited child service entry refuses before waiting parent's lease", "direct controller probe from inherited different task is independently refused by provider pre-HTTP/budget/parse", "intended same owning task may consume its actual session", "no active round uses fixed standalone sync path; no cold fallback for inherited context", "no timing sleeps or fabricated Task identity; report any Windows loop setup failure honestly, native Linux task proof mandatory"]
+    },
+    {
+      "id": "CB09",
+      "target": "Finally cleanup, context reset and cancellation",
+      "setup": "Cancel a real task while waiting lease or in source/warm-up; separately inject exact owned-session close failure after a genuine successful install.",
+      "assertions": ["only actually opened calibration session closes exactly once on success/error/cancel", "lease waiter cancellation opens/closes no session and cannot disturb active owner's session", "source/context resets even if close raises; a later refresh uses sync path rather than old session", "original close failure propagates, no fabricated successful report", "past owner installs and genuine concurrent invalidations remain; no rollback", "no aggregate transport shutdown coordination claimed by this synchronous borrowed-transport slice"]
+    },
+    {
+      "id": "CB10",
+      "target": "Distinct explicit signed client shares same native resources",
+      "setup": "Synthetic test credentials already used by the real scripted read fixtures, new_signed_read_client called before calibration with clock/sign/transport bombs then actual calibration and one signed read.",
+      "assertions": ["construction does no I/O/clock/sign and raw client remains unsigned", "signed ReadClient is DISTINCT and uses actual RequestSigner plus SAME transport/budget objects/owner invalidate callback", "before sample a signed request refuses without HTTP; after actual installed sample timestamp uses exact readonly facade", "-1021/-5028 invalidates actual same owner, not an unrelated estimator", "no credential default/Vault lookup/secret logging or transport reset"]
+    },
+    {
+      "id": "CB11",
+      "target": "Independent literal native read-order and rounding",
+      "setup": "A genuine zero-RTT configured raw probe at constant U=10500001ns/serverTime10ms produces measured offset-1ns and uncertainty500000ns; no raw sample import.",
+      "assertions": ["estimate reads mono then UTC; corrected/signing each use the existing extra later UTC", "corrected10500000ns; actual market proper sum-floor10ms; unchanged Hub split-floor expression9ms is reference only, not newly wired", "signing floor((U+offset-uncertainty)/MS)=10ms and uncertainty ceiling exact", "additional later-UTC script distinguishes anchored substitution or reading stale current U", "unavailable/invalidated/stale/cap raises existing unavailable error; NO_TRADE offset alarm can remain signing-usable and grants no ENTRY health"]
+    },
+    {
+      "id": "CB12",
+      "target": "L0 diagnostic boundary, detachment and no authority",
+      "setup": "Literal independently supplied valid/invalid report counts/enums and real actual OffsetEstimate graph; compare actual produced report with native observation.",
+      "assertions": ["required native nonbool nonnegative count fields and exact stop enum; malformed partition/type/nested estimate rejected without default repair", "direct round DTO remains diagnostic; no sample/view import path or executable coverage flag", "outward report/policy/estimate and caller settings graphs detached from private source, later outputs unaffected by reflected mutation", "L0 has stdlib+domain imports only and no core risk DTO reference, including TYPE_CHECKING"]
+    }
+  ],
+  "selected_architecture_feasibility": {
+    "linux_nodes": [
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+    ],
+    "actual_fixture": "test_import_contracts.py real_tree_run is module scoped; both selected nodes share ONE run_import_linter(PROJECT_ROOT), no per-contract synthetic fixture catalogue is selected.",
+    "actual_child": "rules/linter.py DRIVER calls importlinter.cli.lint_imports(no_cache=True,no_logo=True) via [sys.executable,-c,DRIVER], cwd=project, PYTHONPATH=project/src, PYTHONDONTWRITEBYTECODE=1, UTF8 IO and no color. No pip/network or cache enabled.",
+    "ro_repo": "Source tree/pyproject reads only; no build_fixture_project selected. Existing runner's RO /repo plus rw /repo/.cache tmpfs and /tmp supports tests.conftest Hypothesis home and pytest basetemp. No source-level need for writable source or network.",
+    "bytecode": "Outer private -X pycache_prefix is not inherited by the nested linter process; its explicit PYTHONDONTWRITEBYTECODE=1 suppresses repo bytecode. Do not falsely report the outer private prefix as measured inner-prefix identity.",
+    "image": "Existing frozen image sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba; no image execution or package availability check performed here. Actual installed importlinter/grimp availability and graph verdicts remain first-run proof.",
+    "timeout": "Nested run_import_linter subprocess has no own timeout. Preserve bounded outer owned Docker supervisor timeout/drain/cleanup/raw logs; no pre-emptive source/helper edit or install needed from this source read.",
+    "import_tripwire_watch": "Per-provider ContextVar and asyncio measurement lock must be constructed in native initialization, not as a mutable import-time global. Actual graph must keep admin->risk/marketdata/adapter and domain->domain, never a reverse core edge.",
+    "conclusion": "No source-level RO/cache/network blocker found. This is feasibility by source inspection, not a GREEN run or actual b04 module/runtime identity proof."
+  },
+  "future_migration_inventory_only": {
+    "path": "runtime-clock-constructor-inventory.json",
+    "sha256": "76ca57821b640e661ab43b31e4233bfc0c8976edda32e97a2fecbd7881db71b3",
+    "literal_calls": {"BinanceAdapter": 14, "ClockSync": 3, "HubParts": 4, "exchange_now_from_estimator": 9},
+    "disposition": "List/pins only. NO old constructor/test edits now. Later full hook claim must separately preserve old settings/budgets negative targets, warm helper sample observations and actual shared MeteredRest/window; no optional estimator|service authority fallback."
+  },
+  "verification_after_future_authorization": {
+    "new_test_file_only": "Module-level functions in tests/unit/ctl/test_clock_service.py; genuine first coherent source/test/full dependency reads and external pins before any runtime.",
+    "windows": "Root first focused new module only, actual raw XML/collection/source origins/private-cache profile identity. Real task tests require an actual supported loop; no fabricated current_task or silent new skips to claim coverage.",
+    "linux": "Same new module plus exact five selected architecture nodes above on pinned existing image/offline/ROrepo. Old helper bodies unchanged and no broad old test catalogue rerun.",
+    "preservation": "Save first syntax-valid new sources/test before statics, preserve all actual RED or infrastructure attempts, fix only concrete owned findings and retry only justified scope. Reuse current completed171Windows/175Linux owned-controller evidence, do not repeat it.",
+    "not_yet_performed": true
+  },
+  "not_claimed": ["new API adopted by this plan", "source/test implementation", "actual old runtime migration", "complete all-writer/source authentication", "round-wide continuity", "governed current ENTRY/dispatch", "quality corrected UTC/full69/P01-P18/final native publication time", "shutdown/durability/restoration", "tests or tool execution"],
+  "proof_limits": "Only source/test/helper reads, literal AST inventory and stdlib hashes. No project imports, runtime/test/Docker/network/router/Git/sync/HANDOFF/memory actions. Companion proof pins exact API21 and explicit read files."
+}

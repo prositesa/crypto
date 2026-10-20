@@ -5,6 +5,48 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T23:17:08.413470+00:00 SAME initialguard exact6source5test CLAIM; G0published; no productwrite beforeclaimcommit+SYNC.
+- ACTIVE SAME R11 initial owned guard-source exact6source5test claim 2026-10-20T23:17:08.413470+00:00; win-naji/main/Codex01a15a21, SAME sequential unfinishedR11.
+  Prior finite configured-model G0 ACCEPTED: actual gate15cd/run0002 23438PASS/A
+  and 23438PASS/B exactknownledger; sourcefreezeafa8/reader74e acceptancec1ed.
+  Actual bulk382checks/382unique at15cd plus FINAL16current proof 379fc94081753ef73bce15e1694b3ea0042b7b8d629ea1f47616e2ef85cafb62
+  allExact at preclaimcurrentHEAD. Finalproof covers actual currentHF/SAME2/source5/meta;
+  this NEW claim is later bookkeeping and is not claimed already in that earlier proof.
+  ROOT design adoption2ecc60e5: option1 design1246e123/24fieldmap77cec86f/peerb6475320.
+  CLAIM EXACT6source/5test before any productwrite;8existingpreimages/3newabsent:
+  SOURCE src/trader/risk/paper_guard.py
+  SOURCE src/trader/admin/ctl/virtual_account.py
+  SOURCE src/trader/risk/virtual_account.py
+  SOURCE src/trader/risk/memory_store.py
+  SOURCE src/trader_domain/guard_wire.py
+  SOURCE src/trader_safebox/wire.py
+  TEST tests/unit/risk/test_paper_guard_source.py
+  TEST tests/unit/ctl/test_paper_guard_wiring.py
+  TEST tests/safebox/test_wire_parity.py
+  TEST tests/safebox/test_wire_codec.py
+  TEST tests/safebox/samples.py
+  Canonical clarifications remain in next-guard-source-root-adoption-v1.json, not a new policy:
+  legacyDecimal CeilingView semantics/bytes/IDs untouched; exactnative5/2 applies only
+  new BandToleranceRule(min_bps,min_ticks) same-field union in BOTH wiremirrors.
+  Pin old actualCeilingView goldens before either upgrade; preserve every oldsample/ID.
+  All24 actualfieldorigins and complete canonical localprofile/hash literalEnumtokens are
+  explicit in adopted designs; domain trader.paper.offline-ceiling-profile/v1 is local
+  content/revision1, not sbox aggregate/key/store/config revision or human/exchange auth.
+  No invented setting/default, scalar band resolution, currentfee observation or ENTRY.
+  One genuine heldoriginal SystemClock localpublication bracket; retain hostUTC/basis.
+  Manual/structuralclock preserves oldhealthyRuntime; newguardUNAVAILABLE without authority.
+  Same private flatgenesis/config/profile/steps/canary and exactfinancialpredecessor;
+  deepcopy/hash/GR1/validators offlock; SameRoot7/Book5/financialCAS/tinycallback-freeU.
+  Laterfinancialchange invalidates initialguard; historicalcapture/duplicate/close uses
+  retainedcopies without currentloader/registry/factories/clock; no reopen/restamp.
+  GR1 risk_ceilings.py remains READONLY/formulas/signatures/body unchanged.
+  NEXT commit THIS claim+normalSYNC0 BEFORE product edits; then reviewed exactclaimed
+  APIs/candidates with8preimages/newinventory, meaningful native/legacy/race tests,
+  authoritative gate/readback and boundedpublication. No freshchecks claimed here.
+  FullR11/ENTRY/effective18P/FeeSource/feeage/recheck/durability/LIVE INCOMPLETE;
+  actual same-loop posthealthygenesis signingnegative/exactpositiveABA remain DEBT.
+  No newlane/branch/worktree/memory/routerdeploy. Current G0 text and oldRED proofs preserved.
+
 CURRENT 2026-10-20T23:07:25.576300+00:00 SAME finite riskprojection accepted/bulkexact; finalsmallproofRESULTbeforeNEXT.
 - ACTIVE SAME R11 enum-repaired riskprojection acceptance and bulk-publication checkpoint 2026-10-20T23:07:25.576300+00:00; win-naji/main/Codex01a15a21.
   ENUM-REPAIRED configured RiskLimitSet/RiskMethod/eight-control projection ACCEPTED

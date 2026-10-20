@@ -1,0 +1,145 @@
+{
+  "schema": "same-r11-initial-guard-source-active-claim-v1",
+  "at": "2026-10-20T23:17:08.413470+00:00",
+  "headBeforeClaim": "b6200c7addb15f724aa930b785e75698ecde3824",
+  "assistant": "Codex01a15a21",
+  "machine": "win-naji",
+  "rootDesignAdoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-adoption-v1.json",
+    "sha256": "2ecc60e5dd7a5e479acd754c6384f8d755424d6948da6f65563fc0a153d8dd3f"
+  },
+  "sourcePaths": [
+    "src/trader/risk/paper_guard.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "src/trader/risk/virtual_account.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader_domain/guard_wire.py",
+    "src/trader_safebox/wire.py"
+  ],
+  "testPaths": [
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/ctl/test_paper_guard_wiring.py",
+    "tests/safebox/test_wire_parity.py",
+    "tests/safebox/test_wire_codec.py",
+    "tests/safebox/samples.py"
+  ],
+  "currentPreimages": [
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "kind": "NEW_EXPECTED_ABSENT"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "kind": "EXISTING",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "kind": "EXISTING",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "kind": "EXISTING",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "kind": "EXISTING",
+      "bytes": 31086,
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44"
+    },
+    {
+      "path": "src/trader_safebox/wire.py",
+      "kind": "EXISTING",
+      "bytes": 29232,
+      "sha256": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195"
+    },
+    {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "kind": "NEW_EXPECTED_ABSENT"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_guard_wiring.py",
+      "kind": "NEW_EXPECTED_ABSENT"
+    },
+    {
+      "path": "tests/safebox/test_wire_parity.py",
+      "kind": "EXISTING",
+      "bytes": 6731,
+      "sha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0"
+    },
+    {
+      "path": "tests/safebox/test_wire_codec.py",
+      "kind": "EXISTING",
+      "bytes": 12038,
+      "sha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce"
+    },
+    {
+      "path": "tests/safebox/samples.py",
+      "kind": "EXISTING",
+      "bytes": 11602,
+      "sha256": "0083abc5339872d4d913238510f0b70353a2166bf9e7c8aca13ac42ecdeb2639"
+    }
+  ],
+  "priorG0Evidence": {
+    "acceptance": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-full-gate-acceptance-v3.json",
+      "bytes": 63571,
+      "sha256": "c1ed7acc0257af3bdd758951315c335aca5f3140e76fee05348d91560e2a3047"
+    },
+    "gateFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+      "bytes": 151516,
+      "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+    },
+    "bulkSummary": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-publication-bulk-root-summary-v3.json",
+      "bytes": 2618,
+      "sha256": "d4ef0b62fc20ec4dfb6e87ea54869dfc70eeec76c6d08d7136791526f65edf44"
+    },
+    "lateCheckpoint": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-fullgate-publication-checkpoint-v1.json",
+      "bytes": 3446,
+      "sha256": "1d2f8683fb7672852f7b63e4aa7bcc84d6d790c64343c58eb56e3ec4581c2e1d"
+    },
+    "finalCurrentPublication": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-final-current-publication-proof-v2.json",
+      "bytes": 15154,
+      "sha256": "379fc94081753ef73bce15e1694b3ea0042b7b8d629ea1f47616e2ef85cafb62"
+    },
+    "allSixBulk382AndFinal16Exact": true
+  },
+  "priorFinalCurrentProofSha256": "379fc94081753ef73bce15e1694b3ea0042b7b8d629ea1f47616e2ef85cafb62",
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+      "before": "c9af8fda84999603cf108dd71ed7e5c15426783d997f4a4310f820ea422fc80e",
+      "after": "eb13f83308ffda7bc0db651986b5757ee7b1bfa03e4e054ab9145a6a890631b0",
+      "backup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\post-risk-projection-guard-source-claim-helper-v1\\before-20261020T231708414448Z\\0-HANDOFF.md"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\MEMORY.md",
+      "before": "632229eac0619bcf2f0c380ca19a3d996a405f7e2ddf06b7275d9d694353fbc4",
+      "after": "706a9ebbffeaae941c752529cfcfcf7b1da4644cc4e36eeb606ee5d65066c422",
+      "backup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\post-risk-projection-guard-source-claim-helper-v1\\before-20261020T231708414448Z\\1-MEMORY.md"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\project_ai-trader-desktop.md",
+      "before": "9de84710c86c1358393dc823b07a6608198dbef4dbbb06b61058d81ae2e382e5",
+      "after": "0c3f2c96047cfb357c7887199ed4bb64ecd3b820488471e4abddddd0141eb277",
+      "backup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\post-risk-projection-guard-source-claim-helper-v1\\before-20261020T231708414448Z\\2-project_ai-trader-desktop.md"
+    }
+  ],
+  "backupDirectory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\post-risk-projection-guard-source-claim-helper-v1\\before-20261020T231708414448Z",
+  "helper_sha256": "8185ce9cc6d303e7b99dccc31aed1caebbd9559c938165bae5a8f22672315e9b",
+  "actualProductSourceWritten": false,
+  "guardImplementationAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "claimCommitAndSyncPending": true,
+  "next": "root commit thisSAMEclaim+normalSYNC0 BEFORE product11paths; reviewed exactbounded API/candidates and oldgoldens beforeupgradingmirrors"
+}

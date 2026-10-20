@@ -22,7 +22,7 @@
       "id": "VG-T01",
       "path": "tests/unit/risk/test_virtual_account.py",
       "proof": "Public pure builder exact complete flat graph forPAPER/SIMULATION/BACKTEST; strict positive normal/tiny nativeDecimals, hostile Decimalprecision/exponents/alltraps, originalasof0/dayedge. Independent Fraction capital sum and literalpool/scopes/own NAV/day/reference oracle; LIVE/wrongenum/bool/native-type/nonfinite/zero/negative refuse.",
-      "oracle": "SingleBINANCE_USDM/USDT wallet=margin=available=S; Paperunits=S/HWM1/day/referenceS/facts_seq0; BOTH RiskState.start scopes atsameT with separate objects. No moneyfloor/rounding/default innewlayer."
+      "oracle": "SingleBINANCE_USDM/USDT wallet=margin=available=S; Paperunits=S/HWM1/day/referenceS/facts_seq0; BOTH RiskState.start scopes atsameT with separate objects. No moneyfloor/rounding/default innewlayer. Root clarified PaperPool.pool_id is literal USDT inside the soleBINANCE venue; typed AccountPool remains BINANCE_USDM/assetUSDT."
     },
     {
       "id": "VG-T02",
@@ -63,8 +63,8 @@
     {
       "id": "VG-T08",
       "path": "tests/unit/risk/test_owned_account_source.py",
-      "proof": "Exact initialize repeat returns Committed duplicateTrue/exactoriginalreceipt BEFOREclock/copyclockcallbacks; noUTC/asof/revision/stateHWM/dayreset. Differentconfig/origin/capital cannotreseed/conflictwhileoriginalownsbook.",
-      "oracle": "Originalseed/clockobservation+currentfinancialroot remainsunchanged; comparewrappers throughactualduplicateflag+exactreceipt, avoidingfirstruntimewrongwrapperoracle."
+      "proof": "Exact initialize repeat returns Committed duplicateTrue/exact original detached receipt BEFORE NEW bound Clock/source reads, fresh public projection or observation callbacks. Do not bomb retained clock-graph copying/revalidation: duplicates must still deep-clone the retained original receipt. No UTC/asof/revision/HWM/day reset. Differentconfig/origin/capital cannot reseed/conflict whileoriginalownsbook.",
+      "oracle": "Bomb actual bound Clock methods/time-source/fresh projector, not every clock-copy helper; assert no fresh readings and exact original receipt values while independently attacking returned aliases. Current financialRoot and original seed/observation remainunchanged; wrapper duplicateTrue +exactreceipt comparison."
     },
     {
       "id": "VG-T09",
@@ -101,6 +101,12 @@
       "path": "tests/unit/ctl/test_virtual_account_wiring.py",
       "proof": "PAPER/SIMULATION supportednativebooks only; scalarcapitalonce/noUSDCcoin/foreignvenuewallet; unsupportedbook/staticaccount/callerobservationsrefused. Constructor/factorynokeystore/credentials/nettransportcreation beyondborrowedrealports.",
       "oracle": "No partialENTRY/guard/currenttemporal/auth/durablecertificate; mark/flow/day/rest/fill/outcome remainunsupportednotfakecovered."
+    },
+    {
+      "id": "VG-T15",
+      "path": "tests/unit/risk/test_owned_account_source.py",
+      "proof": "After genuine actual initialization, explicitly re-enter the SAME actual MemoryRiskRepository.__init__ with all required native args. Guard must refuse BEFORE any configuration validation/copy, Clock/source/native owner construction or root assignment. Spy actual config-copy/construction seams as bombs, not a donated controller.",
+      "oracle": "Exact oldRoot object plus all configured admission objects, existing clock/market/virtual owner identities, financial maps/receipt/H1/cash state preserved. Reentry error type follows final adopted API; no source callbacks run. No reconstructed fake root."
     }
   ],
   "support_contract": "Onlysharedgenuine nativeBootstrap/ConfigRows +ScriptedHttpTransport/ManualClock/realbudgets/actualBundle/providercomposition, andexisting actualevaluate/verify/V2/commitfixtures. No fakeinstalled/stale/genesis/guard/sourceauthority DTO, no copied producerlogic, no productruntimecalls whileauthoring. Finalsourcehooks mustbe actualcoherentimplementation beforetestcode.",
@@ -114,5 +120,5 @@
   "canonical_edits": 0,
   "imports_or_product_calls": 0,
   "tests_executed": 0,
-  "preserved_prior_plan": "virtual-account-genesis-test-plan-history/pre-cash-fixture-precision-bd71811b/"
+  "preserved_prior_plan": "virtual-account-genesis-test-plan-history/pre-reentry-clone-precision-acb05cdd/"
 }

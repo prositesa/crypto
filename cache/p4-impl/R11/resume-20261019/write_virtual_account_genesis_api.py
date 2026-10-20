@@ -58,6 +58,7 @@ report = {
     "component": "One actual configuration-created flat ephemeral Binance USD-M USDT genesis, both projections and matching R8 scopes, on the SAME private financial book/root.",
     "current_not_proposed_facts": [
         {"fact": "Current constructor rejects an explicit ledger without scope state; allowing a declared pending genesis is NEW narrow behavior, not an existing capability.", "refs": ["src/trader/risk/memory_store.py:900", "src/trader/risk/memory_store.py:921"]},
+        {"fact": "Current repeated __init__ can replace _root before the later existing-controller guard raises; add an existing-_root refusal before ANY constructor work to enforce no reset.", "refs": ["src/trader/risk/memory_store.py:900", "src/trader/risk/memory_store.py:925", "src/trader/risk/memory_store.py:1121"]},
         {"fact": "_Book has four fields and only constructor/financial replacements; _Root has seven fields. Put virtual child on _Book and preserve existing Root arity.", "refs": ["src/trader/risk/memory_store.py:232", "src/trader/risk/memory_store.py:246", "src/trader/risk/memory_store.py:922", "src/trader/risk/memory_store.py:1091"]},
         {"fact": "Settings.get casts and version_of defaults; public Settings class alone is not validated config-origin authority. build_settings validates actual selected rows/defaults and returns original selected value/version.", "refs": ["src/trader/config/settings.py:43", "src/trader/config/settings.py:50", "src/trader/config/settings.py:80", "src/trader/config/settings.py:224"]},
         {"fact": "Registered starting_equity default is10000, classH/AI NEVER; native SYSTEM/HUMAN rows can be legal. No amount is duplicated across pools; USDC/coin remain unfunded.", "refs": ["src/trader/config/keys.py:2003", "src/trader/config/settings.py:86", "docs/spec/readme-answers.md:133"]},
@@ -92,6 +93,14 @@ report = {
         "errors": {"VirtualGenesisConflict": "RiskStoreError subclass for conflicting/reseed config", "VirtualGenesisUnavailable": "RiskStoreError subclass; native factory stale/unavailable creation without retry", "malformed_originals": "existing TypeError/ValueError/store validation family"},
         "VirtualAccountRuntime": {"clock_bundle": "BinanceClockBundle", "account": "VirtualAccount", "genesis": "VirtualGenesisReceipt"},
         "native_factory": "async build_virtual_account_runtime(*, bootstrap: BootstrapConfig, rows: tuple[ConfigRow, ...], transport: HttpTransport, clock: Clock, budgets: Mapping[HostKind, WeightBudget], book: RiskBook) -> VirtualAccountRuntime",
+    },
+    "implementation_handshake": {
+        "l0_exports": ["VirtualSeedOrigin", "VirtualAccountConfig", "VirtualGenesis", "build_flat_virtual_genesis", "copy_virtual_account_config", "copy_virtual_genesis"],
+        "app_exports": ["VirtualAccount", "_PendingVirtual(config)", "_OwnedVirtual(original_receipt)"],
+        "strict_copy": "Complete ORIGINAL graph/type checks before canonical-equivalence reconstruction; no RiskState.from_record/default repair.",
+        "owner_construction": "VirtualAccount(repository,book) after actual Root/Lock/clockcontroller; reads actual pending child, no caller config/snapshot; fixed repository._virtual_accounts mapping.",
+        "candidate": "Prepare _Book(1,genesis.states,originalledger,originalholds,owned) and Root7 offlock; no dynamic admission registry.",
+        "trust": "Public config/origin DTOs and CONFIG_ROW/HUMAN strings are forgeable scenario data. Actual native build_settings invocation plus its unique selected row/default is the producer association; donated DTOs do not authenticate it.",
     },
     "creation_dataflow": [
         "Strict-check complete original Bootstrap/ConfigRow/actor graphs before normalization; actual build_settings chooses registered scalar/default and actual version. Missing/corrupt selected graph fails, never falls back through get/version_of. No raw Settings authority claim.",
@@ -141,7 +150,10 @@ report = {
     "remaining_debt": ["Actual CLI/control invocation and production bootstrap integration", "Actual current account/control/guard/ceiling producers and complete mandatory collector", "GR1 exact E_v temporal state transitions and R8 state-prelude orchestration", "Lifecycle/settlement/outcome identity and exact native money", "Durable recovery/UNRESTORED for real accounts", "Original quality correctedUTC association", "Complete69 temporal categories/P01-P18 +mandatory source-aware final commit", "No ENTRY/live/fullR11 acceptance"],
 }
 target = HERE / "virtual-account-genesis-api.json"
-with target.open("x", encoding="utf-8", newline="\n") as stream:
+if target.exists():
+    preserved = HERE / "virtual-account-genesis-api-history/pre-root-finite-corrections-5f6ec8d3" / target.name
+    assert target.read_bytes() == preserved.read_bytes(), "preserve a new version before regenerating"
+with target.open("w", encoding="utf-8", newline="\n") as stream:
     json.dump(report, stream, indent=2)
     stream.write("\n")
 print(json.dumps({"json_sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "md_sha256": report["markdown"]["sha256"], "source_pins": len(sources), "status": report["status"]}))

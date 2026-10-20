@@ -30,7 +30,7 @@ from trader.config.settings import build_settings
 from trader.risk import paper_config as custody
 from trader.risk.memory_store import Committed
 from trader.risk.paper_config import PaperConfigInitialStatus, PaperConfigurationUnavailable
-from trader_domain.clock import NS_PER_MS, ClockBracketRead, ClockOffsetState, OffsetReason, SystemClock
+from trader_domain.clock import NS_PER_MS, ClockOffsetState, OffsetReason, SystemClock
 from trader_domain.clock_plan import ClockDependency, check_clock_plan, compile_clock_plan
 from trader_domain.paper_config import (
     PaperConfigAvailability,
@@ -129,6 +129,7 @@ def test_genuine_default_activation_retains_actual_clock_and_local_model_origins
     assert runtime.configuration is repository.paper_configuration(book)
     view = runtime.configuration.capture()
     assert view.availability is PaperConfigAvailability.ACTIVE
+    assert runtime.configuration_view == view
     activation = view.activation
     assert activation is not None
     selection = activation.payload.selection
@@ -155,7 +156,9 @@ def test_real_loader_preserves_old_json_history_and_selects_latest_rate_independ
                  rationale="  supplied metadata  ", evidence_refs=("source:literal",))
     args, _transport = _args(rows=(latest, older))
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
-    selection = runtime.configuration.capture().activation.payload.selection
+    activation = runtime.configuration.capture().activation
+    assert activation is not None
+    selection = activation.payload.selection
     assert selection.maker_rate.as_tuple() == D("0.0012500").as_tuple()
     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
     origin = selection.maker_origin
@@ -359,7 +362,7 @@ def test_real_stable_clock_match_without_signing_cannot_activate(
         assert not observation.after.estimate.usable_for_signing
         plan = compile_clock_plan(snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH)
         match = check_clock_plan(plan, reading=reading)
-        assert type(match) is tuple
+        assert isinstance(match, tuple)
         assert match[2] >= cap
         checked.append(match)
         return original(owner)
@@ -371,3 +374,30 @@ def test_real_stable_clock_match_without_signing_cannot_activate(
     repository = created[0].repository
     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
     assert repository.paper_configuration(RiskBook.PAPER).capture().activation is None
+
+
+def test_lost_caller_response_recovers_only_original_installed_activation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, transport = _args()
+    created = _observe_bundles(monkeypatch)
+
+    class LostCallerResponse(Exception):
+        pass
+
+    def invoke_and_discard_response() -> None:
+        # Honest caller-side lost response simulation: all native work actually
+        # completed. No fabricated successful terminal or installation is used.
+        asyncio.run(native.build_virtual_account_runtime(**args))
+        raise LostCallerResponse
+
+    with pytest.raises(LostCallerResponse):
+        invoke_and_discard_response()
+    owner = created[0].repository.paper_configuration(RiskBook.PAPER)
+    original = owner.capture().activation
+    requests = tuple(transport.requests)
+    with _no_new_loader_or_clock_reads():
+        recovered = owner._activate_initial_native()  # noqa: SLF001 - exact original recovery
+    assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
+    assert recovered.activation == original
+    assert tuple(transport.requests) == requests

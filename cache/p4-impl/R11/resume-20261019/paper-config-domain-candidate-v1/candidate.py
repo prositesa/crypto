@@ -272,7 +272,10 @@ def _rate(value: object) -> Decimal:
         raise TypeError("paper fee rates require native Decimal values")
     if not value.is_finite() or not Decimal(0) <= value <= Decimal(1):
         raise ValueError("paper fee rates must be finite fractions in [0,1]")
-    return Decimal(value.as_tuple())
+    parts = value.as_tuple()
+    if type(parts.exponent) is not int:
+        raise TypeError("a finite paper fee rate requires its native integer exponent")
+    return Decimal((parts.sign, parts.digits, parts.exponent))
 
 
 def copy_paper_config_row(original: PaperConfigRowOrigin) -> PaperConfigRowOrigin:

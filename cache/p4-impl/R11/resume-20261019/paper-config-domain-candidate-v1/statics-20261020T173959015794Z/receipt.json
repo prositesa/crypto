@@ -1,0 +1,322 @@
+{
+  "status": "CACHE_ONLY_CANDIDATE_NOT_ADOPTED_NOT_APPLIED",
+  "at": "20261020T173959015794Z",
+  "candidate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/candidate.py",
+    "bytes": 15340,
+    "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435"
+  },
+  "staticMirror": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/statics-20261020T173959015794Z/lint_package/paper_config.py",
+    "bytes": 15340,
+    "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435"
+  },
+  "syntaxCompilation": "PASS_NO_EXECUTION",
+  "astRequiredFieldsAndNoPostInit": [
+    {
+      "name": "PaperConfigRowOrigin",
+      "fields": [
+        "key",
+        "key_class",
+        "type_name",
+        "value_json",
+        "version",
+        "ts_utc_ns",
+        "actor_kind",
+        "actor_role",
+        "actor_episode_id",
+        "rationale",
+        "evidence_refs"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperConfigKeyOrigin",
+      "fields": [
+        "key",
+        "key_class",
+        "type_name",
+        "default_kind",
+        "default_value",
+        "registry_source",
+        "selected_version",
+        "source",
+        "history",
+        "selected_history_index"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperFeeSelection",
+      "fields": [
+        "book",
+        "source_kind",
+        "maker_rate",
+        "taker_rate",
+        "maker_origin",
+        "taker_origin"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperConfigCoordinate",
+      "fields": [
+        "book",
+        "revision",
+        "audit_head"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperConfigActivationPayload",
+      "fields": [
+        "selection",
+        "genesis",
+        "seed_origin",
+        "genesis_before",
+        "genesis_after",
+        "before",
+        "after",
+        "clock_source",
+        "clock_snapshot",
+        "preparation_read",
+        "selected_sample_index",
+        "selected_offset_ns",
+        "reference_state",
+        "reference_reasons",
+        "source_kind",
+        "activation_time_basis",
+        "exchange_rate_observed_at_utc_ns"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperConfigFinalTime",
+      "fields": [
+        "monotonic_before_ns",
+        "host_utc_ns",
+        "monotonic_after_ns",
+        "activation_utc_ns",
+        "uncertainty_before_ns",
+        "uncertainty_after_ns",
+        "corrected_ms",
+        "upper_uncertainty_ms",
+        "usable_membership_stable"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperConfigActivation",
+      "fields": [
+        "payload",
+        "final_time"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperConfigClosure",
+      "fields": [
+        "book",
+        "reason",
+        "coordinate"
+      ],
+      "postInit": false,
+      "defaults": false
+    },
+    {
+      "name": "PaperConfigView",
+      "fields": [
+        "book",
+        "availability",
+        "activation",
+        "unavailable_reason",
+        "closure",
+        "current_coordinate"
+      ],
+      "postInit": false,
+      "defaults": false
+    }
+  ],
+  "steps": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-domain-candidate-v1\\statics-20261020T173959015794Z\\lint_package\\paper_config.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/statics-20261020T173959015794Z/ruff-check.stdout.txt",
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/statics-20261020T173959015794Z/ruff-check.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "ruff-format-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-domain-candidate-v1\\statics-20261020T173959015794Z\\lint_package\\paper_config.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/statics-20261020T173959015794Z/ruff-format-check.stdout.txt",
+        "bytes": 25,
+        "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/statics-20261020T173959015794Z/ruff-format-check.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "mypy-strict-isolated",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-domain-candidate-v1\\statics-20261020T173959015794Z\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-domain-candidate-v1\\candidate.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/statics-20261020T173959015794Z/mypy-strict-isolated.stdout.txt",
+        "bytes": 43,
+        "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+      },
+      "stderr": {
+        "path": ".cache/p4-impl/R11/resume-20261019/paper-config-domain-candidate-v1/statics-20261020T173959015794Z/mypy-strict-isolated.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "isolatedStaticsPass": true,
+  "oldSourcePins": {
+    "src/trader/admin/ctl/virtual_account.py": {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 9563,
+      "sha256": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04"
+    },
+    "src/trader/risk/virtual_account.py": {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12347,
+      "sha256": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc"
+    },
+    "src/trader/risk/memory_store.py": {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 48816,
+      "sha256": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6"
+    },
+    "src/trader_domain/virtual_account.py": {
+      "path": "src/trader_domain/virtual_account.py",
+      "bytes": 13694,
+      "sha256": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47"
+    },
+    "src/trader/config/settings.py": {
+      "path": "src/trader/config/settings.py",
+      "bytes": 10961,
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0"
+    },
+    "src/trader/config/rows.py": {
+      "path": "src/trader/config/rows.py",
+      "bytes": 2848,
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "src/trader/config/keys.py": {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82409,
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "path": "src/trader_domain/risk_inputs.py",
+      "bytes": 81481,
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "bytes": 122095,
+      "sha256": "147c1a539c2f4165104c25d96ac6e6bcce0f6e4b5f3a18daf89b2054ec827152"
+    },
+    "src/trader_domain/risk_verify.py": {
+      "path": "src/trader_domain/risk_verify.py",
+      "bytes": 96784,
+      "sha256": "b0fd73f59f8276ef363254f255d3391409f16153abc1b33a64f480a44c5c7102"
+    },
+    "src/trader_domain/clock.py": {
+      "path": "src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "src/trader_domain/clock_plan.py": {
+      "path": "src/trader_domain/clock_plan.py",
+      "bytes": 12752,
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    }
+  },
+  "assumptions": [
+    "Canonical API names from publication_review; FeeSource stays unavailable and reload status is UNSUPPORTED.",
+    "All DTO constructors are untrusted pure data, with required fields and no post-init; only explicit off-lock L0 copiers enforce original storage and neutral schema.",
+    "Heavy activation/payload/view/closure validation and copies belong in new risk.paper_config and reuse existing clock/genesis strict copiers.",
+    "Public ConfigRow actor labels remain metadata, not authenticated authorship/store authority; only the actual native loader invocation establishes local model custody.",
+    "No selected-row or historical value_json parser is added to L0; real loader result/value association is the native producer's responsibility.",
+    "Historical input order and Decimal sign/digits/exponent are preserved; no clock read, threshold, fee-age interpretation, ENTRY or reload authority is introduced.",
+    "Ruff checks a byte-identical normal cached package mirror solely to supply normal package context; project rules are not suppressed.",
+    "Isolated mypy follows imports silently and checks one candidate file; this is not full repository typing/gate acceptance or behavior verification."
+  ],
+  "earlierAttempts": [
+    {
+      "kind": "TOOLING_UNAVAILABLE",
+      "command": "C:/Python314/python.exe -I -m ruff",
+      "message": "No module named ruff; corrected to existing .venv, no install performed."
+    },
+    {
+      "kind": "INITIAL_RUFF_RED",
+      "messages": [
+        "Cache candidate location INP001 (package context)",
+        "Literal64 PLR2004",
+        "Two formatter changes"
+      ],
+      "repairs": "Named hash length constant and formatter; normal byte-identical package mirror for lint context."
+    },
+    {
+      "kind": "INITIAL_ISOLATED_MYPY_RED",
+      "message": "DecimalTuple exponent is int|special marker in typing; added exact finite integer exponent guard and explicit native tuple reconstruction."
+    }
+  ],
+  "productImports": 0,
+  "sourceEdits": 0,
+  "testEdits": 0,
+  "functionalTests": 0
+}

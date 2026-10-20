@@ -7,7 +7,7 @@ The generic ManualClock bootstrap below proves lookup absence, never ACTIVE cust
 from dataclasses import fields, replace
 from decimal import Decimal
 from inspect import Parameter, signature
-from typing import Any
+from typing import Any, Final, Literal
 
 import pytest
 
@@ -27,12 +27,12 @@ from trader_domain.paper_config import (
 from trader_domain.risk_intent import RiskBook
 
 D = Decimal
-MAKER = "paper.fee.maker_rate"
-TAKER = "paper.fee.taker_rate"
+MAKER: Final = "paper.fee.maker_rate"
+TAKER: Final = "paper.fee.taker_rate"
 BAD_GRAPH = (TypeError, ValueError, AttributeError)
 
 
-def _origin(key: str, default: Decimal) -> PaperConfigKeyOrigin:
+def _origin(key: Literal["paper.fee.maker_rate", "paper.fee.taker_rate"], default: Decimal) -> PaperConfigKeyOrigin:
     return PaperConfigKeyOrigin(
         key=key,
         key_class="H",
@@ -130,19 +130,21 @@ def test_origin_copy_refuses_inconsistent_selection_history(attack: str) -> None
     first = _row(version=1, value='"0.001"')
     latest = _row(version=2, value='"0.002"')
     if attack == "wrong-key":
-        original = replace(original, source="CONFIG_ROW", selected_version=1,
-                           history=(replace(first, key=TAKER),), selected_history_index=0)
+        updates = {"source": "CONFIG_ROW", "selected_version": 1,
+                   "history": (replace(first, key=TAKER),), "selected_history_index": 0}
     elif attack == "default-history":
-        original = replace(original, history=(first,))
+        updates = {"history": (first,)}
     elif attack == "gap":
-        original = replace(original, source="CONFIG_ROW", selected_version=2,
-                           history=(latest,), selected_history_index=0)
+        updates = {"source": "CONFIG_ROW", "selected_version": 2,
+                   "history": (latest,), "selected_history_index": 0}
     elif attack == "duplicate":
-        original = replace(original, source="CONFIG_ROW", selected_version=1,
-                           history=(first, first), selected_history_index=0)
+        updates = {"source": "CONFIG_ROW", "selected_version": 1,
+                   "history": (first, first), "selected_history_index": 0}
     else:
-        original = replace(original, source="CONFIG_ROW", selected_version=2,
-                           history=(first, latest), selected_history_index=0)
+        updates = {"source": "CONFIG_ROW", "selected_version": 2,
+                   "history": (first, latest), "selected_history_index": 0}
+    for name, value in updates.items():
+        object.__setattr__(original, name, value)
     with pytest.raises(BAD_GRAPH):
         copy_paper_config_key_origin(original)
 

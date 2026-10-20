@@ -1,0 +1,51 @@
+{
+  "schema": "same-r11-enum-origin-diagnostic-source-review-v1",
+  "at": "2026-10-20T21:59:21.671Z",
+  "status": "SOURCE_ONLY_ROOT_REVIEWED_NO_RUNTIME_RESULT",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnose_enum_origin_dispatch.py",
+    "bytes": 8865,
+    "sha256": "4d4239f1c099a6ac11731a7f8b18f6d4dcf85a5a8c47f92a0f3e31d1413ef9e6"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+    "bytes": 151644,
+    "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+  },
+  "originalDerivative": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/diagnose_source_property_dispatch.py",
+    "bytes": 7745,
+    "sha256": "a33efe324d9346929e3be85135ac8488a8602f0097c97433f58f95d3b9aa4b65"
+  },
+  "sourcePins": {
+    "native": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+    "owner": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+    "domain": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+    "nativeTest": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea",
+    "rowBuilder": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd"
+  },
+  "sourceFindings": [
+    "ActorKind/KeyClass class identity aliases pinned; their own value fields are absent from native dispatch cutset. Risk-origin direct .value calls are new and reachable in validation reconstruction after actual HTTP callback.",
+    "KeyClass self-restoring correct original-value property can execute then restore before subsequent checks while old/new class labels stay equal; actual outcome not claimed until diagnostic.",
+    "Wrong persistent Actor text injected at HTTP timing should fail comparison with initial self.risk_selection; no false accepted wrong-label claim. Earlier pre-initial-loader-return concern was a different timing, not this diagnostic.",
+    "Actor diagnostic uses original row(EXEC_INTENT_TTL_S, actual registered default JSON, actor=HUMAN) and original _args rows API. Healthy actual factory must show CONFIG_ROW/version1/HUMAN. No Settings/genesis/clock/source DTO donation.",
+    "Only two ordinary project class own value properties change; delegates held original Enum.value after restoring. Private enum member values/maps/base internals/hierarchy/metaclass untouched.",
+    "DefaultKind default metadata uses DefaultSpec.value slots and constant VALUE label; MarginType/LimitSetStatus remain exact enum objects/identity in these new source paths. No broad new enum guard proposal from this source read.",
+    "Existing fee actor .value accessor predates new projection and is distinguished; genuine actor test row is only new risk-control history, no fee-row donation."
+  ],
+  "controls": [
+    "Same asyncio.run scenario for genuine healthy control and both independent actual native transport attacks.",
+    "Same exact SystemClock original read/factory, actual HTTP1 percontrol/attack, borrowed transport staysopen.",
+    "Facts for all cases printed before no-donor/REJECTED assertions; RAISED_OTHER rejects acceptance.",
+    "Both /src and /work complete945 inventories checked before/after; original namespaces and send restored finally."
+  ],
+  "staticOnly": {
+    "formatExit": 0,
+    "astParseExit": 0,
+    "undefinedNamesExit": 0
+  },
+  "helperExecuted": false,
+  "productImported": false,
+  "testsRun": false,
+  "actualOutcome": "UNRESOLVED"
+}

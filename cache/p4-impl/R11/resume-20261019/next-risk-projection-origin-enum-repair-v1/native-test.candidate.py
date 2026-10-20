@@ -1785,6 +1785,7 @@ def test_actual_loader_return_ordering_record_mutation_rejects_before_factories(
     assert transport.requests == []
     assert not transport.closed
 
+
 @pytest.mark.parametrize("kind", [ActorKind, KeyClass], ids=["actor-kind", "key-class"])
 @pytest.mark.parametrize("field", ["value", "__getattribute__"])
 def test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata(
@@ -1836,4 +1837,3 @@ def test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata(
     assert observed_bundles == []
     assert transport.requests == []
     assert not transport.closed
-

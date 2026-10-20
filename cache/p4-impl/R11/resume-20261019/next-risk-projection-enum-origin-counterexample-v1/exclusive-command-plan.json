@@ -1,0 +1,60 @@
+{
+  "schema": "same-r11-versioned-repaired-diagnostic-exclusive-command-plan-v1",
+  "status": "ROOT_REVIEWED_SOURCE_ONLY_UNEXECUTED",
+  "kind": "enum-origin",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnose_enum_origin_dispatch.py",
+    "bytes": 8865,
+    "sha256": "4d4239f1c099a6ac11731a7f8b18f6d4dcf85a5a8c47f92a0f3e31d1413ef9e6"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+    "bytes": 151644,
+    "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf",
+    "head": "586659c266d63133ecf1373b62e784654d696980",
+    "count": 945
+  },
+  "source_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/source-review-and-pins.json",
+    "bytes": 3554,
+    "sha256": "9b9718f8024a47f702a8158b5343afacf9becb7858fc07fbd25c0e34fa1a4c08"
+  },
+  "required_source_head": "586659c266d63133ecf1373b62e784654d696980",
+  "source_and_test_sha256": {
+    "src/trader/risk/paper_config.py": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+    "src/trader/admin/ctl/virtual_account.py": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+    "tests/unit/ctl/test_paper_config_wiring.py": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "run",
+    "--label",
+    "R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnose_enum_origin_dispatch.py",
+    "--freeze",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+    "--freeze-sha256",
+    "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+  ],
+  "exclusive_label": "R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG",
+  "gate_label_absent_at_preparation": true,
+  "expected_first_gate_directory": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG/run-0001",
+  "outer_stdout_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.outer.stdout",
+  "outer_stderr_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.outer.stderr",
+  "execution_receipt_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.execution-receipt.json",
+  "no_automatic_retry": true,
+  "required_actual_readback": [
+    "Root captures actual outerexit and summary/runlog/stdout/stderr, no predicted outcome.",
+    "Healthy actual ACTIVE/configrowHUMAN/HTTP1/open.",
+    "Each actual KeyClass.value/ActorKind.value injection HTTP1/open/originalnamespacesrestored; allfacts printed even when donor/Runtime counterexample makes finalassert fail.",
+    "Only actual REJECTED/donor0 can be GREEN; donor>0 or returnedRuntime or RAISED_OTHER fails, no fake positive source.",
+    "Complete945 source/runtime maps match actualaca beforeafter and actualnativeorigin /work+e73."
+  ],
+  "executed": false,
+  "coverage_limit": "Named ordinary project enum-origin properties only; no private enums/library/hierarchy/process-memory rewrite coverage or fullR11/ENTRY/current18P/FeeSource credit"
+}

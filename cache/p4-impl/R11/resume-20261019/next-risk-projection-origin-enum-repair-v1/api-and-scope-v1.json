@@ -1,0 +1,116 @@
+{
+  "schema": "same-r11-origin-enum-cutset-cache-proposal-v1",
+  "status": "UNADOPTED_CACHE_ONLY_NO_RUNTIME_ACCEPTANCE",
+  "at": "2026-10-20T21:59:38.160Z",
+  "actualBase": {
+    "native": {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72199,
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+    },
+    "nativeTest": {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 71278,
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+    }
+  },
+  "candidatePair": {
+    "native": {
+      "path": "next-risk-projection-origin-enum-repair-v1/native.candidate.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    "nativeTest": {
+      "path": "next-risk-projection-origin-enum-repair-v1/native-test.candidate.py",
+      "bytes": 73273,
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+    }
+  },
+  "productionChange": {
+    "assignmentsOnly": [
+      "_NATIVE_METHOD_NAMES",
+      "_NATIVE_DISPATCH"
+    ],
+    "namedClassesOnly": [
+      "ActorKind",
+      "KeyClass"
+    ],
+    "ownValueExpected": "Literal existing _NATIVE_ABSENT sentinel, so inherited original Enum.value remains usable but an own shadow is refused.",
+    "ordinaryDispatchCapturedByExistingTable": [
+      "__getattribute__",
+      "__getattr__",
+      "__setattr__",
+      "__delattr__",
+      "__new__",
+      "__post_init__"
+    ],
+    "implementation": "Empty per-class method-name tuples deliberately add only the named class dispatch entries; no new helper, callback, owner lifecycle state or positive authority.",
+    "usesExistingGuards": "Existing _original_native_functions preflights run after actual build_settings returns and before postprobe validate reconstruction; this proposal does not move that order."
+  },
+  "tests": {
+    "addedFunction": "test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata",
+    "staticParameterPairs": [
+      [
+        "ActorKind",
+        "value"
+      ],
+      [
+        "ActorKind",
+        "__getattribute__"
+      ],
+      [
+        "KeyClass",
+        "value"
+      ],
+      [
+        "KeyClass",
+        "__getattribute__"
+      ]
+    ],
+    "genuineRows": [
+      "HUMAN RISK_MAX_OPEN_POSITIONS selected at actual original default value",
+      "SYSTEM EXEC_INTENT_TTL_S selected at 90 using existing successful control-row pattern"
+    ],
+    "mutationPoint": "Observational sys.setprofile actual held original build_settings code return; no function/class/clock replacement for successful source ownership.",
+    "donor": "Self-restores its MonkeyPatch context then delegates original object attribute access; records attempted execution without forging a DTO or false actor label.",
+    "expectedRefusal": "Exact PaperConfigurationUnavailable/native configuration implementation changed, one mutation, zero donor, zero constructed bundle, zero HTTP and borrowed transport still open.",
+    "historicalScope": "No new after-ACTIVE source guard; existing historical test definitions are exact.",
+    "limitations": "These four new cases are before bundle/probe controls. Separate actual postHTTP diagnostic/regression is needed to confirm the reported source gap and repair there. No executed new runtime case count is claimed."
+  },
+  "preservation": {
+    "src/trader/admin/ctl/virtual_account.py": {
+      "oldDefinitions": 23,
+      "allOldDefinitionsASTAndSourceExact": true,
+      "oldAssertions": 0,
+      "newDefinitions": []
+    },
+    "tests/unit/ctl/test_paper_config_wiring.py": {
+      "oldDefinitions": 53,
+      "allOldDefinitionsASTAndSourceExact": true,
+      "oldAssertions": 322,
+      "newDefinitions": [
+        "test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata"
+      ]
+    }
+  },
+  "verification": {
+    "scope": "CACHE-only Ruff/format and strict canonical five mypy plus AST/source checks; no product imports or tests.",
+    "receipt": {
+      "path": "next-risk-projection-origin-enum-repair-v1/static-20261020T215817856546Z/receipt.json",
+      "sha256": "55ff0b51804a386bb4c193e4d8109653fad6409af90a477ced1c30f21e55fbbe"
+    },
+    "finalRuffAndFormatExit": 0,
+    "strictFiveMypyExit": 0,
+    "actual945BeforeAfterExact": true,
+    "firstTestFormatCheckExit1Preserved": true,
+    "firstCmdQuotedPathInfrastructureFailurePreserved": true
+  },
+  "excludedScope": [
+    "DefaultKind/MarginType/LimitSetStatus dispatch expansion",
+    "Fee model/selection redesign",
+    "Private Enum member value/map/internal state rewriting",
+    "Generic MRO or arbitrary function-code/process-memory defense",
+    "Any claim that actor labels are human authentication or that R11/ENTRY is complete"
+  ],
+  "requiresRoot": "Root actual diagnostic disposition then explicit adoption before actual source/test edits or runtime."
+}

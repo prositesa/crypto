@@ -30,6 +30,8 @@ from tests.unit.vault.support import FaultyVault, canary
 from trader.adapters.base import ExchangeAdapter, prove_read_only
 from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
 from trader.adapters.binance.endpoints import HostKind
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.real_wiring import (
     PRODUCTION_COIN_M_ORIGIN,
     PRODUCTION_FUTURES_ORIGIN,
@@ -400,9 +402,11 @@ def test_a_configured_value_changes_what_the_adapter_signs_and_spends() -> None:
     settings = production_settings(config).model_copy(
         update={"futures_origin": SCRIPTED_ORIGIN, "spot_origin": SCRIPTED_SPOT_ORIGIN}
     )
-    adapter = BinanceAdapter(
-        settings, rig.transport, rig.clock, credentials=credentials_for(rig.private_key)
+    bundle = BinanceClockBundle(
+        settings=settings, transport=rig.transport, clock=rig.clock,
+        budgets=default_budgets(settings, rig.clock), states=(), ledgers=(),
     )
+    adapter = bundle.new_adapter(credentials=credentials_for(rig.private_key))
 
     async def scenario() -> None:
         await adapter.server_time_offset()

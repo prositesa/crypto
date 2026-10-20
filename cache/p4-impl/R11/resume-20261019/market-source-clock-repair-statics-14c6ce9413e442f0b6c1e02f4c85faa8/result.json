@@ -1,0 +1,48 @@
+{
+  "utc": "2026-10-20T03:41:37.738915+00:00",
+  "paths": {
+    "tests/unit/risk/test_owned_clock_source.py": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_owned_clock_source.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_owned_clock_source.py"
+      ],
+      "exit": 0,
+      "output": "1 file already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "tests/unit/risk/test_owned_clock_source.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  ],
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "all_passed": true
+}

@@ -1,0 +1,49 @@
+{
+  "status": "CACHE_ONLY_AST_PREPARATION_NOT_EXECUTED",
+  "original_helper": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\freeze_market_source_runtime.py",
+    "sha256": "e68000d5240bcbf2f43a110799b2a29952f2b9cf1f861216a2c4cefa53a25f5a"
+  },
+  "helper": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\freeze_market_source_repairs.py",
+    "sha256": "0f464dc579ae34b510a7668a7a5c6a96808240e6a77dfad91aa8a313a1602b9b",
+    "bytes": 10606
+  },
+  "original_preserved_byte_exact": true,
+  "first_freeze_receipt": {
+    "path": "market-source-runtime-freeze-2615af67de1243f49b993cf5438f5403/receipt.json",
+    "sha256": "885752f6902c5566ac80abd3a149ac9661259f562f2ca26f1ce99f84861907d3"
+  },
+  "original_functions_ast_unchanged": {
+    "sha": true,
+    "write_new": true,
+    "assignment": true
+  },
+  "parse_compile_only": true,
+  "helper_run": false,
+  "test_runtime": false,
+  "product_imports": false,
+  "canonical_edits": false,
+  "expected": {
+    "source": 15,
+    "tests": 17,
+    "new": 7,
+    "canonical": 933,
+    "protected_baseline": 900,
+    "archive": 32,
+    "windows_external": 30,
+    "linux_external": 31,
+    "permitted_since_first_freeze": [
+      "docs/HANDOFF.md",
+      "tests/unit/risk/test_market_source.py",
+      "tests/unit/marketdata/test_owned_source_values.py",
+      "tests/unit/risk/test_owned_clock_source.py"
+    ]
+  },
+  "required_future_inputs": [
+    "market-source-first-runtime-repair-adoption.json=SHA256",
+    "explicit17-file combined readiness JSON=SHA256",
+    "each root/peer review JSON=SHA256"
+  ],
+  "limitations": "No external freeze generated; future root claim/adoption and reviewed17test bytes required. Original RED/runtime evidence untouched."
+}

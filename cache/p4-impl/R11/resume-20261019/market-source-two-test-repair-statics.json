@@ -1,0 +1,62 @@
+{
+  "status": "ACTUAL_OWNED_TWO_FILE_STATICS",
+  "files_before": {
+    "tests/unit/risk/test_market_source.py": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+    "tests/unit/marketdata/test_owned_source_values.py": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e"
+  },
+  "files_after": {
+    "tests/unit/risk/test_market_source.py": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+    "tests/unit/marketdata/test_owned_source_values.py": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e"
+  },
+  "unchanged": true,
+  "checks": {
+    "ruff": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py"
+      ],
+      "started_utc": "2026-10-20T03:41:48.677260+00:00",
+      "ended_utc": "2026-10-20T03:41:48.834452+00:00",
+      "exit": 0,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-two-test-repair-ruff.log",
+      "sha256": "f78434f0f81a8fed2240a7879eda40bd74cab1d54c181ba11eef299ac4baee47"
+    },
+    "format": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py"
+      ],
+      "started_utc": "2026-10-20T03:41:48.677476+00:00",
+      "ended_utc": "2026-10-20T03:41:48.831422+00:00",
+      "exit": 0,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-two-test-repair-format.log",
+      "sha256": "c9e0bbe5ad494e4bc8dfb4954e1d7e08db238ed12e93c4de72a86230c3432ea9"
+    },
+    "mypy": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "tests/unit/risk/test_market_source.py",
+        "tests/unit/marketdata/test_owned_source_values.py"
+      ],
+      "started_utc": "2026-10-20T03:41:48.677647+00:00",
+      "ended_utc": "2026-10-20T03:41:54.595829+00:00",
+      "exit": 0,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-two-test-repair-mypy.log",
+      "sha256": "4d07b6279590768634e548720490501cf47b5dfdcaee429771e7f666418a386d"
+    }
+  },
+  "functional_tests_run": 0
+}

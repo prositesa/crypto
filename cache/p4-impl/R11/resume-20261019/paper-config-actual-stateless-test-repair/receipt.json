@@ -1,0 +1,70 @@
+{
+  "schema": "r11-paper-config-actual-stateless-test-adaptation-v1",
+  "files": [
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "before": {
+        "bytes": 10969,
+        "sha256": "9af9a058aad1ee698df24d605436394955e809e1e08be4814cde25ee97d7daf8"
+      },
+      "after": {
+        "bytes": 11185,
+        "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e"
+      },
+      "allOriginalAssertionsPreserved": 30,
+      "oldTestNamesAndParameterIdsPreserved": true,
+      "newTestFunctions": [],
+      "astExactAfterDeclaredCompositionControlsNormalization": true
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "before": {
+        "bytes": 26646,
+        "sha256": "d4aacf7902aa792eb63f965a12a1b5c4595b370d08afe0e0b08a792ee782f460"
+      },
+      "after": {
+        "bytes": 30795,
+        "sha256": "a57e729ec55a3ec07ad7bc1ba03d6fe127c0c0dff91611ad1645e59cf6510317"
+      },
+      "allOriginalAssertionsPreserved": 118,
+      "oldTestNamesAndParameterIdsPreserved": true,
+      "newTestFunctions": [
+        "test_composition_identity_substitution_after_preparation_cannot_activate",
+        "test_postprepare_cutset_replacement_cannot_hide_actual_field_substitution"
+      ],
+      "astExactAfterDeclaredCompositionControlsNormalization": true
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "before": {
+        "bytes": 13321,
+        "sha256": "81882571740a183df09bf98e188ea56ee2d967c0f68808049a3239addf3d87f8"
+      },
+      "after": {
+        "bytes": 13321,
+        "sha256": "81882571740a183df09bf98e188ea56ee2d967c0f68808049a3239addf3d87f8"
+      },
+      "allOriginalAssertionsPreserved": 64,
+      "oldTestNamesAndParameterIdsPreserved": true,
+      "newTestFunctions": [],
+      "astExactAfterDeclaredCompositionControlsNormalization": true
+    }
+  ],
+  "scope": [
+    "Common forged producer load now includes structurally valid but unauthorized neutral immutable seal, no admin import or positive authority.",
+    "Existing genuine native load donor control adds one cloned-composition parameter; equal immutable fields must not grant canonical identity.",
+    "Two bounded new control functions cover post-preparation module-constant/load-record composition identity substitution and empty/reduced cutset tables combined with actual native field descriptor substitution.",
+    "Old native account module remains byte-exact after prior type repair."
+  ],
+  "staticChecks": {
+    "ruffExit": 0,
+    "formatCheckExit": 0,
+    "strictOwnedMypyFollowImportsSilentExit": 0
+  },
+  "functionalTestsRun": false,
+  "sourceGapsReported": [
+    "Post-preparation clone of load composition identity must compare against independently held canonical seal.",
+    "Post-preparation replaced cutset pointers must not erase native field/class guard checks; peer implements independent all-field binding snapshot."
+  ],
+  "checksRequiredAfterSourceFreeze": "Root combined strict8 statics and actual focused functional execution; static-only results do not prove runtime expectations."
+}

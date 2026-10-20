@@ -1,0 +1,14 @@
+--- tests/unit/risk/test_paper_config_source.py
++++ tests/unit/risk/test_paper_config_source.py
+@@ -264,6 +264,11 @@
+     producer = FakeProducer()
+     storage = vars(producer)
+     load = custody._NativePaperConfigLoad(
++        composition=custody._NativeCompositionSeal(
++            producer_type=FakeProducer,
++            validate=vars(FakeProducer)["validate"],
++            dict_descriptor=vars(FakeProducer)["__dict__"],
++        ),
+         producer=producer,
+         invocation=producer.invocation,
+         terminal=producer.terminal,

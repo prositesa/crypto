@@ -1,0 +1,134 @@
+--- tests/unit/ctl/test_paper_config_wiring.py
++++ tests/unit/ctl/test_paper_config_wiring.py
+@@ -8,7 +8,7 @@
+ import sys
+ from collections.abc import Iterator
+ from contextlib import contextmanager
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+ from typing import TYPE_CHECKING, Any, Literal
+ 
+@@ -619,7 +619,7 @@
+     assert invoked == []
+ 
+ 
+-@pytest.mark.parametrize("donation", ["fake-producer", "lambda-validator"])
++@pytest.mark.parametrize("donation", ["fake-producer", "lambda-validator", "cloned-composition"])
+ def test_actual_load_registration_rejects_fake_native_producer_or_lambda_validator(
+     donation: str,
+     observed_bundles: list[Any],
+@@ -638,10 +638,16 @@
+             assert type(load) is original_load_kind
+             if donation == "fake-producer":
+                 object.__setattr__(load, "producer", object())
+-            else:
++            elif donation == "lambda-validator":
+                 # This callback replaces actual bound validation as a negative
+                 # donor attack. Every other value came from genuine factory work.
+                 object.__setattr__(load, "validate", lambda: callback_calls.append(True))
++            else:
++                # Equal immutable fields do not grant canonical composition identity.
++                cloned = replace(load.composition)
++                assert cloned == load.composition
++                assert cloned is not load.composition
++                object.__setattr__(load, "composition", cloned)
+             changed.append(load)
+         if previous is not None:
+             previous(frame, event, argument)
+@@ -657,3 +663,95 @@
+     repository = observed_bundles[0].repository
+     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
+     assert repository.paper_configuration(RiskBook.PAPER) is None
++
++
++@pytest.mark.parametrize("target", ["module-constant", "load-record"])
++def test_composition_identity_substitution_after_preparation_cannot_activate(
++    target: str,
++    monkeypatch: pytest.MonkeyPatch,
++    observed_bundles: list[Any],
++) -> None:
++    args, transport = _args()
++    original_prepare = custody._prepare_config_activation
++
++    def prepare(owner: Any) -> Any:
++        prepared = original_prepare(owner)
++        canonical = native._NATIVE_COMPOSITION
++        cloned = replace(canonical)
++        assert cloned == canonical
++        assert cloned is not canonical
++        if target == "module-constant":
++            monkeypatch.setattr(native, "_NATIVE_COMPOSITION", cloned)
++        else:
++            load = owner._load
++            assert load is not None
++            assert load.composition is canonical
++            object.__setattr__(load, "composition", cloned)
++        return prepared
++
++    monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
++    with pytest.raises(PaperConfigurationUnavailable):
++        asyncio.run(native.build_virtual_account_runtime(**args))
++    repository = observed_bundles[0].repository
++    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
++    owner = repository.paper_configuration(RiskBook.PAPER)
++    assert owner is not None
++    view = owner.capture()
++    assert view.availability is PaperConfigAvailability.UNAVAILABLE
++    assert view.activation is None
++    assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED
++    assert not transport.closed
++
++
++@pytest.mark.parametrize("cutset", ["empty-links", "reduced-tables"])
++def test_postprepare_cutset_replacement_cannot_hide_actual_field_substitution(
++    cutset: str,
++    monkeypatch: pytest.MonkeyPatch,
++    observed_bundles: list[Any],
++) -> None:
++    args, _transport = _args()
++    original_prepare = custody._prepare_config_activation
++    invoked = []
++
++    def substituted(_instance: Any) -> Any:
++        invoked.append(True)
++        raise AssertionError("substituted controller field must not execute")
++
++    def prepare(owner: Any) -> Any:
++        prepared = original_prepare(owner)
++        load = owner._load
++        assert load is not None
++        kind = type(observed_bundles[0].repository.clock_source())
++        monkeypatch.setattr(kind, "_clock", property(substituted), raising=False)
++        if cutset == "empty-links":
++            object.__setattr__(load, "identity_links", ())
++        else:
++            # Nonempty native-shaped tables still lack the original clock graph.
++            producer_guards = tuple(
++                row for row in load.identity_storages if row.owner is load.producer
++            )
++            assert len(producer_guards) == 1
++            object.__setattr__(load, "identity_storages", producer_guards)
++            object.__setattr__(
++                load,
++                "identity_links",
++                (
++                    custody._NativeIdentityLink(
++                        storage=vars(load.producer), name="invocation", expected=load.invocation
++                    ),
++                ),
++            )
++        return prepared
++
++    monkeypatch.setattr(custody, "_prepare_config_activation", prepare)
++    with pytest.raises(PaperConfigurationUnavailable):
++        asyncio.run(native.build_virtual_account_runtime(**args))
++    assert invoked == []
++    repository = observed_bundles[0].repository
++    assert repository.virtual_account(RiskBook.PAPER).capture() is not None
++    owner = repository.paper_configuration(RiskBook.PAPER)
++    assert owner is not None
++    view = owner.capture()
++    assert view.availability is PaperConfigAvailability.UNAVAILABLE
++    assert view.activation is None
++    assert view.unavailable_reason is PaperConfigUnavailableReason.ATTEMPT_FAILED

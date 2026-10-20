@@ -18,7 +18,7 @@ L0 service adds a stable clock_refused callable property. Capture ONE handler=ce
 
 Adapter delegates calibration/estimate/corrected/signing reads to required service/facade. Keep _TimeProbe body where it is because admin imports it. Keep RestTimeSource in ClockSync unchanged for admin use. Both consumers import only L0, never concrete admin, so no new cycle or forbidden marketdata->risk edge.
 
-The ExchangeNow helper takes OwnedExchangeTime instead of mutable estimator with its existing sum-floor/ceil body unchanged. Hub retains legacy split-floor. Nine helper callsites use real owned measurements rather than importing raw samples.
+The ExchangeNow helper takes OwnedExchangeTime instead of mutable estimator with its existing sum-floor/ceil body unchanged. Hub retains legacy split-floor. Nine helper callsites migrate to this L0 reader helper. Real owned measurements cover Q-1,Q,Q+1,147Q-1 (Q=1000000ns/ms), with actual minimum500000ns rounding to1ms. Native quantization cannot generate historical literal1ns uncertainty: ONLY that pure ceil unit may use an explicitly UNTRUSTED READONLY L0 arithmetic reader. It grants no source authority, installs no owner candidate and donates no raw sample; do not call it an actual measurement.
 
 ## Preserve the actual market policy before resources
 

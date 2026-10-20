@@ -1,0 +1,48 @@
+{
+  "schema": "r11-clock-hooks-runner-read-v1",
+  "observed_utc": "2026-10-20T00:52:44.145058+00:00",
+  "status": "FIRST_HELPERS_TWO_CONCRETE_PROOF_GAPS_AWAIT_ROOT_REPAIR",
+  "helpers": {
+    "check_runtime_clock_hooks_windows.py": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
+    "check_runtime_clock_hooks_linux.py": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
+    "prepare_runtime_clock_hooks_runners.py": "61bf18516ec6e47239aeaaf1eb410db0abec0f58ac121fb5d6694537d3dd7bab",
+    "runtime-clock-hooks-runner-scope.json": "baef4f296b83d8240adb467173e352395d89d0eaadf743c753fb1c353d39119b"
+  },
+  "read": "Full generator/scope, wrappers/nonconstant diffs and actual expanded children read using AST literals only; no product/helper execution.",
+  "selection": {
+    "tests": 68,
+    "production": 17,
+    "linux_architecture": 5,
+    "canonical": 926
+  },
+  "findings": [
+    {
+      "id": "RUNHOOK01",
+      "refs": [
+        "tests/unit/ctl/test_real_wiring.py:165",
+        "tests/unit/ctl/test_real_wiring.py:166"
+      ],
+      "finding": "Selected existing WindowsVault node has actual nt-only skipif, but initial Linux helper rejects all skips/deselections. Zero-skip GREEN is impossible for this exact initial Linux scope.",
+      "root_resolution": "Exactly that one literal Linux OS node must be deselected and measured; Windows executes it. All other runtime skips remain refused.",
+      "runtime_not_run": true
+    },
+    {
+      "id": "RUNHOOK02",
+      "finding": "Critical NEW owned_clock_support.py is neither external pinned nor actual origin-proven by initial children. Before/after canonical bytes alone do not establish which auxiliary helper module executed.",
+      "root_resolution": "Add five actual fixture auxiliary modules as explicit external pins and separate post-normal-collection sys.modules path/hash checks BOTH legs. Do not preimport tests/helpers before pytest. Existing collected module inventories stay distinct."
+    }
+  ],
+  "root_repair_selected": "Preserve initial helper/scope/generator bytes; final expected92Linux/90Windows pins (17prod+5aux+68test+2Linuxarch), exact1Linux OS deselection, no other blanket allowance.",
+  "source_read_feasibility": [
+    "Existing selected test functions have no collected test classes; current module/function XML mapping has no known class failure.",
+    "Existing loopback fixtures target127.0.0.1/ephemeral ports and are compatible in principle with networknone loopback; actual sockets/dependencies/readonly temp behavior still runtime pending.",
+    "Source repo remains read-only with evidence RW and1777tmpfs; exact owned-ID/container cleanup inherited unchanged.",
+    "Initial modeled Windows child command15172UTF16codeunits and Linux create command19489units are below32767; no subprocess executed. Final repaired command lengths must be rechecked."
+  ],
+  "modeled_initial_linux_create_utf16_units": 19489,
+  "limitations": [
+    "No test collection, loopback socket, Docker/image/dependency/cleanup execution performed.",
+    "Final repaired helper proof-reader/freezer and source/test freeze remain pending.",
+    "No phase or ENTRY/source-authority claim."
+  ]
+}

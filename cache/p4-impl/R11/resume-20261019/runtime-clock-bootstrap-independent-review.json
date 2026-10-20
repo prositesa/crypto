@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "PRERUNTIME_SOURCE_TEST_HELPER_READ_CLOSED_NO_BLOCKER",
-  "utc": "2026-10-20T00:32:37.204477+00:00",
+  "status": "CLOSED_NARROW_COMPONENT_SOURCE_TEST_AND_ACTUAL_FOCUSED_PROOFS_NO_BLOCKER",
+  "utc": "2026-10-20T00:35:44.316024+00:00",
   "reviewer": "/root/venues_review",
   "contract": {
     "json": "runtime-clock-bootstrap-api-v2.json",
@@ -305,7 +305,7 @@
       }
     ],
     "limits": [
-      "This is source inspection; actual lifecycle and runtime evidence remain pending. The final new test module is now fully read separately below.",
+      "Source inspection plus independently read actual first focused Windows/Linux proof is bounded below.",
       "Original runtime consumers/ClockSync/Hub/admin entrypoints and full source-owner/ENTRY/phase authority remain unchanged and incomplete."
     ]
   },
@@ -386,7 +386,7 @@
       }
     ],
     "limits": [
-      "No product/test import or execution by reviewer; actual collection count and lifecycle results remain pending.",
+      "Actual first focused lifecycle results now independently read below; reviewer executed no product/test code.",
       "No hidden Windows deselection/loop replacement added; actual Windows loop INFRA, if encountered, must remain distinct from runtime passes.",
       "These meaningful finite component controls do not establish complete old runtime hook closure, actual final source/ENTRY health or full R11 acceptance."
     ]
@@ -396,5 +396,114 @@
     "json_sha256": "fa3974f2d5aaaed630eab25832f9259fed3748e9a8bb8002952c5cd00e31fd51",
     "md_sha256": "3dac78195370ec542d0fc135d7b2b3fff8ec5935b099759f40bb8ae9d0cc3a22",
     "method": "Exact active bytes verified and copied before this update."
+  },
+  "actual_proof_review": {
+    "readback_utc": "2026-10-20T00:35:44.316024+00:00",
+    "status": "CLOSED_NO_BLOCKER",
+    "windows": {
+      "folder": "runtime-clock-windows-bcfcb467f60a4d38a6eadabbae2427ba",
+      "counts": {
+        "tests": 93,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "elapsed_pytest_seconds": 1.56,
+      "command_exit": 0,
+      "actual_deselected": [],
+      "python": "3.14.6",
+      "production_origins": 15,
+      "test_module_origins": 1,
+      "gate_max_examples": 500,
+      "source_hashes_before_after_exact": true,
+      "raw_files_sha256": {
+        "receipt.json": "f34ff4a09743a0f252a5fde769315d55825776e6c97ab6890198bc065afbeb50",
+        "collection.json": "06324e072c01d896e85cb67346fc163a92d0497be787707f472bcbde53fee987",
+        "identity.json": "ab291e4e3a79c0a218ce47cadffddbbb594891a551dbf212d89e44b19da14ab6",
+        "tests.xml": "9f67c391cda1c27de8a105a369efd4e54032d68cc249788c0ede21d0354cc25e",
+        "stdout.txt": "c2915bb0529087aadeaa930cf4d0f2864377b6ed3c008e39a1d41dc7b809e907",
+        "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "child.py": "fdf1d61f7d162d8ab4857544495f839223d5a323b06a8cbe669ec03543852e86"
+      }
+    },
+    "linux": {
+      "folder": "runtime-clock-linux-b61d4e8bd7134cc1ba5ccfa870976721",
+      "counts": {
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "tests": 98
+      },
+      "elapsed_pytest_seconds": 27.09,
+      "command_exit": 0,
+      "actual_deselected": [],
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "uid_gid": [
+        1000,
+        1000
+      ],
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "production_origins": 15,
+      "test_module_origins": 3,
+      "external_pins": 18,
+      "gate_max_examples": 500,
+      "raw_files_sha256": {
+        "receipt.json": "aba887befe64c9e74c529833c549db0eba4bae2e1541ca4f31ac855186fcd269",
+        "imports.json": "29b78e478867cc4f38ec80ddd3d26c161e9d43cf93b2522602ac40fa985f3a89",
+        "tests.xml": "a1640012d15030ed97eeaa654874510fa31893bfbd08234a8a65cf43e04c9391",
+        "container.json": "0ba41cd25af4c39b49839b8976629efecce426e8ccc9fc6aa9c2b74ae9bb899e",
+        "request.json": "dddae046bb41f51d7823826b2904a2341f6b6930b74e2cd16133cde0bb0407a2",
+        "image-inspect.json": "e0bf0306cd925540469b6be69430d60e6ad8d6e8b356027937f5b897299b4a06",
+        "run.log": "736a216966329d8da043d77338adb1662c9a6189eaafb108305da2340e18749e",
+        "cleanup-inspect-5ecf57b14707.json": "5006523893dc3dc0d67e3c851c9ad7f6419da555bcaa6f743b79ba5a38329b56"
+      },
+      "owned_container": "5ecf57b1470720eb0cc6c8c0747288f45f2c147eaed0cb44bdac3c6f78f5ad2f",
+      "raw_actual_inspect_and_cleanup_verified": true,
+      "cleanup_exit": 0,
+      "no_oom": true,
+      "network": "none",
+      "source_mount_readonly": true,
+      "scratch_tmpfs_mode": "1777"
+    },
+    "independent_node_set_checks": {
+      "xml_unique_exact_collected_both_legs": true,
+      "windows_module_count": 93,
+      "linux_same_93_plus_exact_five_architecture": true,
+      "no_deselections_or_skips_either_leg": true
+    },
+    "canonical_chronology": {
+      "independent_pre_handoff_current_observation": {
+        "observed_utc": "2026-10-20T00:33:38.558832+00:00",
+        "scope": "Independent current924 timestamp read before root HF release; no runtime execution",
+        "canonical_count": 924,
+        "freeze_before_windows_equals_linux_before_after_equals_all_current": true,
+        "canonical_freeze_sha256": "9495c852e5da8760b00638e6c9ab64465b7bf6c8fa16c9de0acf288ebcd9268b",
+        "linux_receipt_sha256": "aba887befe64c9e74c529833c549db0eba4bae2e1541ca4f31ac855186fcd269",
+        "not_an_ongoing_current_claim": true
+      },
+      "current_read_sha256": "c5696f81d5c9bffc338e46d7a9cca66bacfd7f924195cb05006ebcc4b8c9ab97",
+      "count": 924,
+      "before_first_windows_freeze_equals_linux_before_after_equals_current_at_that_timestamp": true,
+      "later_root_docs_may_change": "Root was released for HF/memory updates after this exact observation; no ongoing current924 claim."
+    },
+    "root_reader": {
+      "path": "runtime-clock-root-evidence.json",
+      "sha256": "8f727efb8a3f11ef8098d74615693215d718a9f6ce3598dd69ed402e51897e6a",
+      "utc": "2026-10-20T00:33:22.256080+00:00",
+      "all_linked_raw_hashes_independently_rehashed": true
+    },
+    "reviewer_activity": "Only stdlib source/hash/JSON/XML reads, evidence assertions and owned cache writes; no product/test/helper/Docker/network/router calls.",
+    "limits": [
+      "Finite additive native service/factory and genuine focused lifecycle proof only. Existing runtime consumers/writers remain unchanged.",
+      "No complete source-owner hook closure, governing temporal69/prelude certificate, corrected-quality-UTC, producer authentication, current ENTRY or full R11 phase acceptance.",
+      "No old171/175 component rerun and no measured release/code hash authentication claim."
+    ]
+  },
+  "preserved_preruntime_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-bootstrap-review-history/preruntime-78a64e2b",
+    "json_sha256": "78a64e2b7729283175987723f1bbbd4a28c62c6357dfbea9975af4e005a51c7a",
+    "md_sha256": "f3c935310b2f1e1d15f1bbb1bf786cb49c81362db2187a63bf02bf8b2832c3fa",
+    "method": "Exact active pre-runtime bytes verified and copied before final actual-proof update."
   }
 }

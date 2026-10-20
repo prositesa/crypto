@@ -1,0 +1,147 @@
+{
+  "schema": "r11-paper-config-proof-commands-v3",
+  "status": "CACHE_HELPER_INFRA_REPAIR_NOT_EXECUTED",
+  "workingDirectory": "C:/Users/NSDAA/CRYPTO",
+  "helpers": {
+    "plugin": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/paper_config_proof.py",
+      "bytes": 10471,
+      "sha256": "f72ccb9c67a21f9f23facc70f7057a296ca414d3a606145afa93c97cfddecc0f"
+    },
+    "inputMaker": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/make_inputs.py",
+      "bytes": 2794,
+      "sha256": "1289afef8968f20571fdcefe92fbe70bdf3a5eba8ab8db9dd2af8a381517e668"
+    },
+    "reader": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/read_proof.py",
+      "bytes": 5277,
+      "sha256": "8605c28f0c4a9e52a477202ffcae55c9bf49acafb6a8bc9aee9f91483f6212e0"
+    }
+  },
+  "inputs": {
+    "windows": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/windows-inputs.json",
+      "relativePath": ".cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/windows-inputs.json",
+      "linuxPath": "/src/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/windows-inputs.json",
+      "bytes": 113186,
+      "sha256": "05325eb79d7cec1f5132e228577877bb6ce8d78e88ea4d8f7082d93a36e676c2"
+    },
+    "linux": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/linux-inputs.json",
+      "relativePath": ".cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/linux-inputs.json",
+      "linuxPath": "/src/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/linux-inputs.json",
+      "bytes": 114378,
+      "sha256": "fdbb77699f51b020b9d5065c6a9b5a4e1669af504de93642730fbf303315c158"
+    }
+  },
+  "canonical": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-canonical945.json",
+    "bytes": 105897,
+    "sha256": "a7e25248b28b8114c858b7ddc2f1d3f5a8600ce1cc0500de825792d7fb591c87"
+  },
+  "linux": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "R11-PAPER-CONFIG-FOCUSED",
+    "--",
+    "-c",
+    "/work/pyproject.toml",
+    "--rootdir=/work",
+    "-o",
+    "pythonpath=/work /src/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2",
+    "-p",
+    "paper_config_proof",
+    "--paper-config-proof-inputs=/src/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/linux-inputs.json",
+    "--paper-config-proof-inputs-sha=fdbb77699f51b020b9d5065c6a9b5a4e1669af504de93642730fbf303315c158",
+    "--junitxml=/scratch/paper-config-proof.xml",
+    "tests/unit/risk/test_paper_config_source.py",
+    "tests/unit/ctl/test_paper_config_wiring.py",
+    "tests/unit/risk/test_virtual_account.py",
+    "tests/unit/risk/test_owned_account_source.py",
+    "tests/unit/ctl/test_virtual_account_wiring.py",
+    "tests/unit/risk/test_memory_store.py",
+    "tests/unit/risk/test_cash_memory.py",
+    "tests/unit/risk/test_memory_publication_capture.py",
+    "tests/unit/risk/test_owned_clock_source.py",
+    "tests/unit/ctl/test_clock_service.py",
+    "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+    "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+    "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+    "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+    "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+  ],
+  "windows": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "pycache_prefix=.cache/pcw-proof-v2-fresh-bytecode",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-c",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--rootdir=C:\\Users\\NSDAA\\CRYPTO",
+    "-o",
+    "pythonpath=. .cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2",
+    "-p",
+    "paper_config_proof",
+    "--paper-config-proof-inputs=.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/windows-inputs.json",
+    "--paper-config-proof-inputs-sha=05325eb79d7cec1f5132e228577877bb6ce8d78e88ea4d8f7082d93a36e676c2",
+    "--basetemp=.cache/pcw2",
+    "--junitxml=.cache/p4-impl/R11/resume-20261019/paper-config-custody-windows-v2.xml",
+    "--deselect=tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "tests/unit/risk/test_paper_config_source.py",
+    "tests/unit/risk/test_virtual_account.py",
+    "tests/unit/risk/test_owned_account_source.py",
+    "tests/unit/risk/test_memory_store.py",
+    "tests/unit/risk/test_cash_memory.py",
+    "tests/unit/risk/test_memory_publication_capture.py",
+    "tests/unit/risk/test_owned_clock_source.py",
+    "tests/unit/ctl/test_clock_service.py",
+    "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+    "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+    "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+    "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+    "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull"
+  ],
+  "readbackCommandShape": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/read_proof.py",
+    "--log",
+    "ACTUAL_RETAINED_LOG_PATH",
+    "--inputs",
+    "ACTUAL_LEG_INPUT_PATH",
+    "--inputs-sha",
+    "ACTUAL_LEG_INPUT_SHA",
+    "--out",
+    "NEW_CACHE_EVIDENCE_DIRECTORY"
+  ],
+  "repair": {
+    "firstLinux": "INFRA/RED; unaccepted collection with rootdir=/src and malformed IDs; all945 unchanged; no passing acceptance.",
+    "reason": "Unknown plugin custom-option separate value biased early _initini config/root discovery before plugin load.",
+    "delta": "Explicit -c runtime/pyproject.toml + --rootdir=runtime; equals-form custom options; plugin checks/records rootpath and inipath; reader verifies both.",
+    "retained": "Entire v1 helper/input/commands/preparation remain untouched while Windows v1 is in flight; root preserves first Linux log/summary.",
+    "trackedSourceEdits": false
+  },
+  "requirements": [
+    "Run only after root review of new helper/input hashes.",
+    "No weaker ID/import/945 checks; false/missing marker remains failure.",
+    "Root requires outer exit0 and authoritative Linux setup/report verdict; no count promise."
+  ],
+  "functionalTestsRun": false
+}

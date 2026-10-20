@@ -1,0 +1,50 @@
+{
+  "schema": "r11-paper-config-proof-infra-repair-preparation-v2",
+  "helpers": {
+    "plugin": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/paper_config_proof.py",
+      "bytes": 10471,
+      "sha256": "f72ccb9c67a21f9f23facc70f7057a296ca414d3a606145afa93c97cfddecc0f"
+    },
+    "inputMaker": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/make_inputs.py",
+      "bytes": 2794,
+      "sha256": "1289afef8968f20571fdcefe92fbe70bdf3a5eba8ab8db9dd2af8a381517e668"
+    },
+    "reader": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/read_proof.py",
+      "bytes": 5277,
+      "sha256": "8605c28f0c4a9e52a477202ffcae55c9bf49acafb6a8bc9aee9f91483f6212e0"
+    }
+  },
+  "inputs": {
+    "windows": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/windows-inputs.json",
+      "relativePath": ".cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/windows-inputs.json",
+      "linuxPath": "/src/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/windows-inputs.json",
+      "bytes": 113186,
+      "sha256": "05325eb79d7cec1f5132e228577877bb6ce8d78e88ea4d8f7082d93a36e676c2"
+    },
+    "linux": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/linux-inputs.json",
+      "relativePath": ".cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/linux-inputs.json",
+      "linuxPath": "/src/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/inputs-v3/linux-inputs.json",
+      "bytes": 114378,
+      "sha256": "fdbb77699f51b020b9d5065c6a9b5a4e1669af504de93642730fbf303315c158"
+    }
+  },
+  "commands": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/commands-v3.json",
+    "bytes": 7799,
+    "sha256": "7afa8b89ebbb36c7913f7f325b79e0b01ad24cf4418fa52714b3b845200e1fbc"
+  },
+  "originalV1PluginStillExact": true,
+  "repair": {
+    "firstLinux": "INFRA/RED; unaccepted collection with rootdir=/src and malformed IDs; all945 unchanged; no passing acceptance.",
+    "reason": "Unknown plugin custom-option separate value biased early _initini config/root discovery before plugin load.",
+    "delta": "Explicit -c runtime/pyproject.toml + --rootdir=runtime; equals-form custom options; plugin checks/records rootpath and inipath; reader verifies both.",
+    "retained": "Entire v1 helper/input/commands/preparation remain untouched while Windows v1 is in flight; root preserves first Linux log/summary.",
+    "trackedSourceEdits": false
+  },
+  "syntax": "Ruff format parsed plugin/reader successfully; no plugin/helper import or execution."
+}

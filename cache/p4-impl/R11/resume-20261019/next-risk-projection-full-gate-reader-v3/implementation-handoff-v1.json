@@ -1,0 +1,122 @@
+{
+  "schema": "same-r11-risk-projection-enum-repaired-reader-implementation-handoff-v3",
+  "status": "CACHE_ONLY_FROZEN_UNEXECUTED_PENDING_INDEPENDENT_SOURCE_REVIEW_AND_FRESH_RUNTIME_EVIDENCE",
+  "reader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/read_full_gate.py",
+    "bytes": 47302,
+    "sha256": "74e8209d480c88be37b138e33981b967ff1fd8d3b5df56bf31920036149e18b4"
+  },
+  "baseline": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/baseline-pins.json",
+    "bytes": 15546,
+    "sha256": "278b4fd1222a5fcb5c4b9adf83095b9a7fac0d52d5ba973aec45ca828af95e02"
+  },
+  "design": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/design-v2.json",
+    "bytes": 21448,
+    "sha256": "a57370f70fbaa150d2174f651cb272cffe70479155693edaea4d33ad8acdfc52"
+  },
+  "static": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/static-receipt-v1.json",
+    "bytes": 1418,
+    "sha256": "e31f4928fa58ba43b4c9798ae3f72a50ce4d38755991aabcf1606129b4a37cc2"
+  },
+  "evidenceTemplate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/evidence-template.json",
+    "bytes": 3433,
+    "sha256": "25402be08e5c4566648571c7fe075f663ea36db7887c1885445ccab4919d1be7"
+  },
+  "diff": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/from-v2.patch",
+    "bytes": 21140,
+    "sha256": "23508bd93b152ba4dc0ef4b771790105f21579b89f84439d901a924864b4d5e5"
+  },
+  "sourceDelta": {
+    "unchangedFunctions": [
+      "sha",
+      "regular",
+      "saved",
+      "document",
+      "result",
+      "marker",
+      "raw_stream",
+      "signatures",
+      "git",
+      "inventory",
+      "verify_original_run",
+      "finite_proof",
+      "referenced",
+      "hashes",
+      "flat_canonical",
+      "only_handoff",
+      "previous_evidence",
+      "historical_projection",
+      "current_finite",
+      "actual_additions",
+      "bookkeeping"
+    ],
+    "historicalPropertyAdoptionBodyPreservedUnderName": "property_adoption_context",
+    "changedFunctions": [
+      "fresh_diagnostic",
+      "gate_evidence",
+      "main"
+    ],
+    "addedFunctions": [
+      "enum_historical",
+      "adoption_context"
+    ]
+  },
+  "preservedV2": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/read_full_gate.py",
+    "bytes": 35272,
+    "sha256": "102669c1995d1e40b9ac34d8b74900b89af0f1554fb0756d7daa78a004658827"
+  },
+  "preservedV2MustNeverExecute": true,
+  "acceptedBaselineOnly": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-fullgate-acceptance-v4.json",
+    "bytes": 17330,
+    "sha256": "761f5be1d7632881a52c27417ad4f76760737afda96b86d91473107882cb52ec"
+  },
+  "historicalUnacceptedGateAndRed": {
+    "freeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+      "bytes": 151644,
+      "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+    },
+    "knownEnumRed": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-known-red-v1.json",
+      "bytes": 6171,
+      "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+    }
+  },
+  "actualEnumRepair": {
+    "freeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+      "bytes": 152468,
+      "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+    },
+    "adoption": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-root-adoption-v1.json",
+      "bytes": 3701,
+      "sha256": "33d194cd4a9f0e8d3553c914f0e5126e8a37c46bc2999c38e1a9fe35de91773c"
+    },
+    "application": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v4.json",
+      "bytes": 1125,
+      "sha256": "ec143531913955f3741a9b2735369824b65a47385bb3f5562d0e0fb5785876bc"
+    }
+  },
+  "freshEvidencePending": [
+    "actual successful Windows and Linux proof/outer/config/inputs with actual collectedIDs",
+    "three actual successful current repaired diagnostics with raw outer/summary/log marker equality",
+    "after actual finite checkpoint commit+SYNC new945 freeze/canonical/HF bridge",
+    "actual fresh fullgate run2 outer0+raw six files+exact known ledger"
+  ],
+  "countsPredicted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "sourceOrSharedFilesEdited": false,
+  "helpersOrReaderExecuted": false,
+  "productImports": false,
+  "functionalTests": false
+}

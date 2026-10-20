@@ -1,0 +1,142 @@
+{
+  "utc": "2026-10-20T00:57:55.733968+00:00",
+  "scope": "OWNED11_SOURCE_FREEZE_STATICS_ONLY_NO_RUNTIME",
+  "api_sha256": "127d1c7d42b780023325e51b552af6035f95e4b3c4c3c9eecf1b8e1a4e48343e",
+  "adoption_sha256": "95910354ce405028f514ad63eed7f15220b85735042bf7cf4557734e62a45923",
+  "files": {
+    "src/trader_domain/clock_service.py": {
+      "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+      "bytes": 5383,
+      "baseline_sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+      "diff": "runtime-clock-hooks-src--trader_domain--clock_service.py.diff"
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+      "bytes": 21324,
+      "baseline_sha256": "e5edeaee7a0ea5b002581e70d978eda787bf7936a37dddf7574af6ac6d0c32af",
+      "diff": "runtime-clock-hooks-src--trader--admin--ctl--clock_service.py.diff"
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+      "bytes": 18784,
+      "baseline_sha256": "f3e049ddb944f5b465f7e2c1b72627c5253e7d4bead35bc391754b505554556c",
+      "diff": "runtime-clock-hooks-src--trader--adapters--binance--client.py.diff"
+    },
+    "src/trader/adapters/base/transport/signing.py": {
+      "sha256": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+      "bytes": 13461,
+      "baseline_sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+      "diff": "runtime-clock-hooks-src--trader--adapters--base--transport--signing.py.diff"
+    },
+    "src/trader/adapters/binance/adapter.py": {
+      "sha256": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+      "bytes": 32843,
+      "baseline_sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+      "diff": "runtime-clock-hooks-src--trader--adapters--binance--adapter.py.diff"
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+      "bytes": 27434,
+      "baseline_sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+      "diff": "runtime-clock-hooks-src--trader--adapters--binance--market_client.py.diff"
+    },
+    "src/trader/marketdata/restmeter.py": {
+      "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+      "bytes": 6276,
+      "baseline_sha256": "64410ff9775fb8123aea1c64e85dc37fcd300c4ad10f7e10de3957e6e9816982",
+      "diff": "runtime-clock-hooks-src--trader--marketdata--restmeter.py.diff"
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+      "bytes": 10384,
+      "baseline_sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "diff": "runtime-clock-hooks-src--trader--marketdata--clock_sync.py.diff"
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+      "bytes": 54332,
+      "baseline_sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "diff": "runtime-clock-hooks-src--trader--marketdata--session.py.diff"
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+      "bytes": 15136,
+      "baseline_sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+      "diff": "runtime-clock-hooks-src--trader--admin--ctl--market_real_wiring.py.diff"
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+      "bytes": 14883,
+      "baseline_sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+      "diff": "runtime-clock-hooks-src--trader--admin--ctl--real_wiring.py.diff"
+    }
+  },
+  "first_statics": "runtime-clock-hooks-statics-first.json",
+  "repair_statics": "runtime-clock-hooks-statics-repair.json",
+  "source_review_repairs": "runtime-clock-hooks-source-review-repairs.json",
+  "protected_bodies": {
+    "src/trader/adapters/binance/adapter.py:_TimeProbe": {
+      "source_exact": true,
+      "sha256": "29ac5db38150bcdae4663125ab360d3090a0086b1d5ffc440c5c491ac1b69b4e"
+    },
+    "src/trader/marketdata/clock_sync.py:RestTimeSource": {
+      "source_exact": true,
+      "sha256": "c8141b8b6d096da7c3e321327c7eb72547cfa0a71532d8570471927186d10688"
+    },
+    "src/trader/marketdata/clock_sync.py:_fail": {
+      "source_exact": true,
+      "sha256": "66c181b75cc1bebcf7afb641bf6b04421a483b6f9227b61a7a60f26b4f75773b"
+    },
+    "src/trader/marketdata/session.py:_exchange_now": {
+      "source_exact": true,
+      "sha256": "c57310730de7bc149e33ea1cb544e12b85d6341ed58cc4feb167734b945e399b"
+    },
+    "src/trader/adapters/base/transport/signing.py:RequestSigner": {
+      "all_old_methods_source_exact": [
+        "__init__",
+        "sign",
+        "_refuse_preset",
+        "_timestamp_ms"
+      ]
+    },
+    "src/trader/adapters/binance/client.py:ReadClient": {
+      "all_old_methods_source_exact": [
+        "__init__",
+        "budgets",
+        "get",
+        "_origin",
+        "_cap",
+        "_request",
+        "_signed",
+        "_admit",
+        "_send",
+        "_interpret",
+        "_apply_status_consequences",
+        "_apply_class_consequences"
+      ]
+    },
+    "src/trader/marketdata/restmeter.py:MeteredRest": {
+      "all_old_methods_source_exact": [
+        "__init__",
+        "samples",
+        "_note",
+        "fetch_listing",
+        "fetch_depth",
+        "fetch_klines",
+        "fetch_book_tickers",
+        "fetch_mark_prices",
+        "fetch_trading_schedule",
+        "fetch_server_time"
+      ]
+    }
+  },
+  "limits": [
+    "No product runtime/import/pytest/Docker/router/Git/HANDOFF/memory/sync actions by source owner.",
+    "Current actual clock-hook migration only; no governing-source authentication/quality correctedUTC/full69-prelude/final trusted observation/ENTRY or fullR11 acceptance.",
+    "Controlled private test assemblies are not native runtime source authority.",
+    "Existing standalone sole-owner teardown only; no combined financial runtime is created."
+  ],
+  "runtime-clock-hooks-statics-first.json_sha256": "15cf8c5f505db001c65d021bdaae306275f539bb78b489f6a13935c4aea19ff0",
+  "runtime-clock-hooks-statics-repair.json_sha256": "f1a7e0adeaa1090c3efa7f45dda432ae49a919092ff7b6e278eddd6508b2b0db",
+  "runtime-clock-hooks-source-review-repairs.json_sha256": "840e9655d9bbe3c036acb90dd9dd0540e7953966d6bd8f715850f4537163292d"
+}

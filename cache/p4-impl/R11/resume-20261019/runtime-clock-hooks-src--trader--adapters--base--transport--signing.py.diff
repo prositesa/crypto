@@ -1,0 +1,14 @@
+--- baseline/src/trader/adapters/base/transport/signing.py
++++ final/src/trader/adapters/base/transport/signing.py
+@@ -262,6 +262,11 @@
+         self._api_key = api_key
+         self._time_source = time_source
+         self._recv_window_ms = recv_window_ms
++
++    def require_time_source(self, expected: ExchangeTimeSource) -> None:
++        """Require the actual stored source, without reading it or accessing keys."""
++        if self._time_source is not expected:
++            raise ValueError("signer does not use the required owned time source")
+ 
+     def sign(self, request: HttpRequest) -> HttpRequest:
+         """A copy of ``request`` with ``recvWindow``, ``timestamp`` and ``signature`` appended to

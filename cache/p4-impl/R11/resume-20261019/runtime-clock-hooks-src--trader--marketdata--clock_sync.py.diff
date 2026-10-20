@@ -1,0 +1,191 @@
+--- baseline/src/trader/marketdata/clock_sync.py
++++ final/src/trader/marketdata/clock_sync.py
+@@ -3,8 +3,8 @@
+ "How far is this PC's clock from the exchange's, and how sure are we?" The lag of every stream
+ element (rules MD-05 and MD-06) is the host time at receipt, corrected by that offset, minus the
+ event time of the element; without a usable offset the absolute lag is UNKNOWN and never PASS
+-(decision D13). ``ClockSync`` keeps the existing ``ClockOffsetEstimator`` (``trader_domain.clock``)
+-fed from ``GET /fapi/v1/time`` and keeps the ``LagMonitor`` told about the newest estimate.
++(decision D13). ``ClockSync`` refreshes the required owned clock service
++from ``GET /fapi/v1/time`` and keeps the ``LagMonitor`` told about the newest estimate.
+ 
+ Owner document: research/binance.md BX-TIME-01 to BX-TIME-03 and BX-CFG-03 (the exchange time, the
+     offset alarm, the resync interval ``time.resync_interval_s``); MARKET_INTELLIGENCE.md section
+@@ -30,17 +30,21 @@
+ """
+ 
+ from dataclasses import dataclass, replace
+-from typing import Final
++from typing import Final, Literal
+ 
+ from trader.marketdata.loopmon import LagMonitor
+ from trader_domain.clock import (
+     NS_PER_S,
+     Clock,
+-    ClockOffsetEstimator,
+     OffsetEstimate,
+-    RoundReport,
+     SampleRejectedError,
+     TimeSourceError,
++)
++from trader_domain.clock_service import (
++    ClockRefreshResult,
++    OwnedClockRound,
++    OwnedClockService,
++    OwnedRoundStop,
+ )
+ from trader_domain.market_ports import MarketRest, MarketRestError, MarketRestFault, Waiter
+ 
+@@ -95,6 +99,7 @@
+     probes_rejected: int = 0
+     samples_accepted: int = 0
+     invalidations: int = 0
++    stale_candidates: int = 0
+ 
+ 
+ class ClockSync:
+@@ -102,8 +107,7 @@
+ 
+     def __init__(
+         self,
+-        estimator: ClockOffsetEstimator,
+-        rest: MarketRest,
++        clock_service: OwnedClockService,
+         lag: LagMonitor,
+         clock: Clock,
+         waiter: Waiter,
+@@ -116,8 +120,7 @@
+         """
+         if type(probe_interval_s) is not int or probe_interval_s < 1:
+             raise ValueError("probe_interval_s must be an int of at least 1")
+-        self._estimator = estimator
+-        self._source = RestTimeSource(rest)
++        self._clock_service = clock_service
+         self._lag = lag
+         self._clock = clock
+         self._waiter = waiter
+@@ -127,6 +130,7 @@
+         self._last_measure_ns: int | None = None
+         self._next_attempt_ns = 0
+         self._failures = 0
++        self._stale_retry: Literal["round", "probe"] | None = None
+ 
+     @property
+     def counters(self) -> ClockSyncCounters:
+@@ -140,7 +144,7 @@
+ 
+     def estimate(self) -> OffsetEstimate:
+         """The estimator's answer now (the lag monitor gets the same one every second)."""
+-        return self._estimator.estimate()
++        return self._clock_service.estimate()
+ 
+     def invalidate(self) -> None:
+         """Forget every sample (a resume, a clock step) and measure again at once.
+@@ -148,11 +152,12 @@
+         The lag monitor loses its offset immediately, so the absolute lag is UNKNOWN until the new
+         round has a usable estimate (never PASS on an old offset).
+         """
+-        self._estimator.invalidate()
++        self._clock_service.invalidate()
+         self._lag.set_estimate(None)
+         self._last_round_ns = None
+         self._next_attempt_ns = 0
+         self._failures = 0
++        self._stale_retry = None
+         self._counters.invalidations += 1
+ 
+     async def run(self) -> None:
+@@ -166,48 +171,60 @@
+         """One turn: measure if one is due, then give the lag monitor the newest estimate."""
+         if now_mono_ns >= self._next_attempt_ns:
+             await self._measure_if_due(now_mono_ns)
+-        self._lag.set_estimate(self._estimator.estimate())
+-
+-    async def measure_now(self) -> RoundReport:
++        self._lag.set_estimate(self._clock_service.estimate())
++
++    async def measure_now(self) -> OwnedClockRound:
+         """Run one full round now, whatever the schedule says."""
+         report = await self._round()
+         self._lag.set_estimate(report.estimate)
+         return report
+ 
+     async def _measure_if_due(self, now: int) -> None:
+-        interval_ns = self._estimator.policy.resync_interval_s * NS_PER_S
+-        usable = self._estimator.estimate().usable_for_signing
++        if self._stale_retry == "round":
++            await self._round()
++            return
++        interval_ns = self._clock_service.policy.resync_interval_s * NS_PER_S
++        usable = self._clock_service.estimate().usable_for_signing
+         last_round = self._last_round_ns
+         if last_round is None or not usable or now - last_round >= interval_ns:
+             await self._round()
+-        elif (
++        elif self._stale_retry == "probe" or (
+             self._last_measure_ns is None or now - self._last_measure_ns >= self._probe_interval_ns
+         ):
+             await self._probe()
+ 
+-    async def _round(self) -> RoundReport:
+-        report = await self._estimator.measure_round_async(self._source)
++    async def _round(self) -> OwnedClockRound:
++        self._stale_retry = None
++        report = await self._clock_service.refresh_round()
+         now = self._clock.monotonic_ns()
+         self._counters.rounds += 1
+-        self._counters.samples_accepted += report.accepted
++        self._counters.samples_accepted += report.installed
+         self._counters.probes += report.attempted
+         self._counters.probe_failures += report.failed
+         self._counters.probes_rejected += report.rejected
++        self._counters.stale_candidates += report.stale_candidates
+         self._last_measure_ns = now
+-        if report.accepted and report.estimate.usable_for_signing:
++        if report.stop is OwnedRoundStop.OWNER_CHANGED:
++            self._stale_retry = "round"
++        if (
++            report.stop is not OwnedRoundStop.OWNER_CHANGED
++            and report.installed
++            and report.estimate.usable_for_signing
++        ):
+             self._last_round_ns = now
+             self._failures = 0
+         else:
+-            if not report.accepted:
++            if not report.installed:
+                 self._counters.rounds_without_sample += 1
+             self._fail(now)
+         return report
+ 
+     async def _probe(self) -> None:
++        self._stale_retry = None
+         now = self._clock.monotonic_ns()
+         self._counters.probes += 1
+         try:
+-            await self._estimator.measure_once_async(self._source)
++            result = await self._clock_service.refresh_once()
+         except TimeSourceError:
+             self._counters.probe_failures += 1
+             self._fail(now)
+@@ -215,8 +232,18 @@
+             self._counters.probes_rejected += 1
+             self._fail(now)
+         else:
+-            self._counters.samples_accepted += 1
+-            self._failures = 0
++            if result is ClockRefreshResult.STALE:
++                self._counters.stale_candidates += 1
++                # This new outcome waits a full delay after the actual await.
++                # Physical failures/rejections retain their original start anchor.
++                now = self._clock.monotonic_ns()
++                self._stale_retry = "probe"
++                self._fail(now)
++            elif result is ClockRefreshResult.INSTALLED:
++                self._counters.samples_accepted += 1
++                self._failures = 0
++            else:
++                raise TypeError("unknown owned clock refresh result")
+         self._last_measure_ns = now
+ 
+     def _fail(self, now: int) -> None:

@@ -1,0 +1,70 @@
+--- baseline/src/trader/admin/ctl/real_wiring.py
++++ final/src/trader/admin/ctl/real_wiring.py
+@@ -51,7 +51,9 @@
+     TransportKind,
+     create_transport,
+ )
+-from trader.adapters.binance import BinanceAdapter, BinanceReadSettings, ReadCredentials
++from trader.adapters.binance import BinanceReadSettings, ReadCredentials
++from trader.adapters.binance.adapter import default_budgets
++from trader.admin.ctl.clock_service import BinanceClockBundle, effective_binance_clock_settings
+ from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+ from trader.admin.vault.errors import KeyNotFoundError, KeyRecordCorruptError
+ from trader.admin.vault.keypairs import KeyManager
+@@ -255,13 +257,24 @@
+ 
+     def public_adapter(self, *, clock_samples: int | None = None) -> ExchangeAdapter:
+         """A keyless adapter on the futures origin only. Not yet connected."""
+-        policy = self._settings.clock_policy
++        original = effective_binance_clock_settings(
++            self._settings, clock_policy=self._settings.clock_policy
++        )
++        policy = original.clock_policy
+         if clock_samples is not None:
+             policy = policy.model_copy(update={"sample_count": clock_samples})
+-        settings = self._settings.model_copy(
++        settings = original.model_copy(
+             update={"spot_origin": None, "coin_m_origin": None, "clock_policy": policy}
+         )
+-        return BinanceAdapter(settings, self._transport(settings, self._scrubber()), self._clock)
++        bundle = BinanceClockBundle(
++            settings=settings,
++            transport=self._transport(settings, self._scrubber()),
++            clock=self._clock,
++            budgets=default_budgets(settings, self._clock),
++            states=(),
++            ledgers=(),
++        )
++        return bundle.new_adapter(credentials=None)
+ 
+     def read_adapter(self, label: str) -> ExchangeAdapter:
+         """An adapter that signs reads with the read key ``label``. Not yet connected.
+@@ -270,6 +283,9 @@
+             KeyNotReadyError: the key pair is incomplete (see ``read_key``) or has no private key.
+             VaultError: the signer could not be loaded (mismatch, damaged key, Vault).
+         """
++        settings = effective_binance_clock_settings(
++            self._settings, clock_policy=self._settings.clock_policy
++        )
+         info = self.read_key(label)
+         try:
+             signer = self._keys.signer(label)
+@@ -282,8 +298,16 @@
+         credentials = ReadCredentials(
+             signing_key=Base64SigningKey(signer), api_key=Secret(info.api_key_id)
+         )
+-        transport = self._transport(self._settings, self._scrubber(info.api_key_id))
+-        return BinanceAdapter(self._settings, transport, self._clock, credentials=credentials)
++        transport = self._transport(settings, self._scrubber(info.api_key_id))
++        bundle = BinanceClockBundle(
++            settings=settings,
++            transport=transport,
++            clock=self._clock,
++            budgets=default_budgets(settings, self._clock),
++            states=(),
++            ledgers=(),
++        )
++        return bundle.new_adapter(credentials=credentials)
+ 
+     # -- the Store -----------------------------------------------------------------------------
+ 

@@ -1,0 +1,22 @@
+--- baseline/src/trader_domain/clock_service.py
++++ final/src/trader_domain/clock_service.py
+@@ -5,6 +5,7 @@
+ this port. Current runtime consumers remain separately migrated prerequisites.
+ """
+ 
++from collections.abc import Callable
+ from dataclasses import dataclass
+ from enum import StrEnum
+ from typing import Protocol
+@@ -113,6 +114,11 @@
+         """The read-only corrected/signing facade."""
+         ...
+ 
++    @property
++    def clock_refused(self) -> Callable[[], None]:
++        """The stable actual handler installed on this owner's read clients."""
++        ...
++
+     def estimate(self) -> OffsetEstimate:
+         """Project owned captured history without a request."""
+         ...

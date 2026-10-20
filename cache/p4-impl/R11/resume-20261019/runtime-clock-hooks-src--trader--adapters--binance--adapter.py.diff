@@ -1,0 +1,150 @@
+--- baseline/src/trader/adapters/binance/adapter.py
++++ final/src/trader/adapters/binance/adapter.py
+@@ -53,7 +53,6 @@
+     HttpSession,
+     HttpTransport,
+     RequestRefusedError,
+-    RequestSigner,
+     Secret,
+     SessionTransport,
+     SigningKey,
+@@ -117,11 +116,11 @@
+ from trader_domain.clock import (
+     NS_PER_MS,
+     Clock,
+-    ClockOffsetEstimator,
+     ClockOffsetUnavailableError,
+     OffsetEstimate,
+     TimeSourceError,
+ )
++from trader_domain.clock_service import OwnedClockService
+ from trader_domain.exchange_models import (
+     AccountConfig,
+     AccountSnapshot,
+@@ -143,6 +142,7 @@
+     ExchangeReadError,
+     OutcomeClass,
+ )
++from trader_domain.venues import VenueId
+ 
+ VENUE: Final = "BINANCE_USDM"
+ CLIENT_ID_RULE: Final = r"^[\.A-Z\:/a-z0-9_-]{1,36}$"
+@@ -293,50 +293,31 @@
+         transport: HttpTransport,
+         clock: Clock,
+         *,
+-        credentials: ReadCredentials | None = None,
+-        estimator: ClockOffsetEstimator | None = None,
+-        budgets: Mapping[HostKind, WeightBudget] | None = None,
++        read_client: ReadClient,
++        clock_service: OwnedClockService,
+     ) -> None:
+-        """Create the adapter. It makes no request until a method is called.
+-
+-        ``credentials`` None builds a PUBLIC adapter: time, offset and exchange info work; every
+-        signed read raises ``ExchangeReadError`` (AUTH_OR_CLOCK) without sending anything.
+-        ``estimator`` lets the caller share the clock estimator (for example with ``Sys``); the
+-        adapter then signs with the same offset the rest of the program uses. ``budgets`` lets the
+-        composition root share the weight budgets (``default_budgets``) with the market client, so
+-        that one pool pays for every read; None makes the adapter's own, as before.
+-
+-        Raises:
+-            ValueError: ``budgets`` lacks a host, or its COIN-M budget is not the futures budget.
+-        """
++        """Use explicitly composed native clients and the fixed BINANCE clock owner.
++
++        A public client has no signer. A signed client must use the service's
++        actual read-only source and the same actual refusal handler. Nothing is
++        requested, signed or measured during this validation.
++        """
++        if clock_service.source is not VenueId.BINANCE:
++            raise ValueError("Binance adapter requires the actual BINANCE clock source")
++        if type(read_client) is not ReadClient:
++            raise TypeError("an exact native ReadClient is required")
++        read_client.require_clock_binding(
++            settings=settings,
++            transport=transport,
++            on_clock_refused=clock_service.clock_refused,
++            time_source=clock_service.exchange_time,
++        )
+         self._settings = settings
+         self._transport = transport
+         self._clock = clock
+-        self._estimator = (
+-            estimator
+-            if estimator is not None
+-            else ClockOffsetEstimator(clock, settings.clock_policy)
+-        )
+-        self._signer = (
+-            None
+-            if credentials is None
+-            else RequestSigner(
+-                credentials.signing_key,
+-                credentials.api_key,
+-                self._estimator,
+-                settings.recv_window_ms,
+-            )
+-        )
+-        self._budgets: Mapping[HostKind, WeightBudget] = (
+-            default_budgets(settings, clock) if budgets is None else _checked_budgets(budgets)
+-        )
+-        self._client = ReadClient(
+-            settings=settings,
+-            transport=transport,
+-            budgets=self._budgets,
+-            signer=self._signer,
+-            on_clock_refused=self._estimator.invalidate,
+-        )
++        self._clock_service = clock_service
++        self._budgets = read_client.budgets
++        self._client = read_client
+         self._connected = False
+         self._closed = False
+         self._info_report: ExchangeInfoReport | None = None
+@@ -411,18 +392,7 @@
+             ExchangeReadError: no probe produced a sample and the exchange could not be read.
+         """
+         self._require_open(OP_SERVER_TIME)
+-        session = self._open_probe_session()
+-        try:
+-            probe = _TimeProbe(lambda: self._read_server_time(session))
+-            if session is not None:
+-                await probe.warm_up()
+-            report = await self._estimator.measure_round_async(probe)
+-        finally:
+-            if session is not None:
+-                await session.aclose()
+-        if report.accepted == 0 and probe.last_error is not None:
+-            raise probe.last_error
+-        return report.estimate
++        return await self._clock_service.calibrate_adapter()
+ 
+     async def exchange_info(self) -> ExchangeInfo:
+         """Instruments, filters and rate limits (``GET /fapi/v1/exchangeInfo``, weight 1).
+@@ -626,7 +596,7 @@
+ 
+     def clock_estimate(self) -> OffsetEstimate:
+         """The clock estimate as of now. No request."""
+-        return self._estimator.estimate()
++        return self._clock_service.estimate()
+ 
+     def budget_snapshots(self) -> Mapping[HostKind, BudgetSnapshot]:
+         """The weight budget of each host. No request.
+@@ -707,7 +677,7 @@
+     def _as_of_ns(self) -> int:
+         """Host UTC corrected by the measured offset; plain host UTC when none is known (GL 0.5)."""
+         try:
+-            return self._estimator.corrected_utc_ns()
++            return self._clock_service.exchange_time.corrected_utc_ns()
+         except ClockOffsetUnavailableError:
+             return self._clock.now_utc_ns()
+ 
+@@ -744,7 +714,7 @@
+         if info.server_time_ms is None:
+             return None
+         try:
+-            now_ms = self._estimator.corrected_utc_ns() // NS_PER_MS
++            now_ms = self._clock_service.exchange_time.corrected_utc_ns() // NS_PER_MS
+         except ClockOffsetUnavailableError:
+             return None
+         return now_ms - info.server_time_ms

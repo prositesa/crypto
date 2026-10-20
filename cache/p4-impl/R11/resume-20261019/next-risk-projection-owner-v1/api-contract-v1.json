@@ -1,0 +1,96 @@
+{
+  "scope": "CACHE ONLY next finite configured risk projection; no actual source edits/imports/runtime",
+  "candidate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/risk.candidate.py",
+    "bytes": 64061,
+    "sha256": "c3a4caaec7c9ea07d54dc42fdcd9f39b2f784737014a01759c66c2ed96e98aa6"
+  },
+  "native_load_fields": [
+    "composition",
+    "producer",
+    "invocation",
+    "terminal",
+    "loader_result",
+    "genesis",
+    "selection",
+    "risk_selection",
+    "clock",
+    "validate",
+    "identity_links",
+    "identity_storages"
+  ],
+  "payload_insertion": "required risk_selection immediately after selection;18 fields",
+  "private_binding_insertion": "risk_selection immediately after selection; risk_slots independently derived final field",
+  "snapshot": {
+    "class": "_RiskSlotSnapshot",
+    "fields": [
+      "owner",
+      "kind",
+      "name",
+      "descriptor",
+      "expected"
+    ],
+    "descriptor_type": "exact MemberDescriptorType; __objclass__ exact kind and __name__ exact literal",
+    "capture": "after actual native producer authentication and storage/link shape validation, fully off-lock",
+    "supported_owner_kinds": [
+      "PaperRiskSelection",
+      "PaperRiskControls",
+      "PaperRiskKeyOrigin"
+    ],
+    "selection_fields": [
+      "book",
+      "source_kind",
+      "configured_limits",
+      "method",
+      "controls",
+      "origins"
+    ],
+    "control_fields": [
+      "facts_max_age_ns",
+      "authority_margin_ns",
+      "fence_margin",
+      "depth_snapshot_max_age_ns",
+      "instrument_max_age_ns",
+      "account_max_age_ns",
+      "execution_verdict_max_age_ns",
+      "intent_ttl_ns"
+    ],
+    "origin_fields": [
+      "key",
+      "key_class",
+      "type_name",
+      "default_kind",
+      "default_value",
+      "registry_source",
+      "selected_version",
+      "source",
+      "history",
+      "selected_history_index"
+    ],
+    "not_donated": "not a thirteenth Load field; no added owner lifecycle state",
+    "current_check": "original Load risk_selection pointer before any donated-cutset traversal, then held kind/descriptor/field refs only; raw model and five family dict guards supplied native through existing tables"
+  },
+  "risk_aliases_for_native_pin": [
+    "PaperRiskSelection",
+    "PaperRiskControls",
+    "PaperRiskKeyOrigin",
+    "PaperRiskRowOrigin",
+    "PAPER_RISK_KEYS",
+    "copy_paper_risk_selection",
+    "same_paper_risk_selection",
+    "MemberDescriptorType",
+    "_RiskSlotSnapshot",
+    "_risk_slot_rows",
+    "_capture_risk_slots",
+    "_risk_slots_current",
+    "_RISK_SELECTION_FIELDS",
+    "_RISK_CONTROL_FIELDS",
+    "_RISK_ORIGIN_FIELDS"
+  ],
+  "preserved": [
+    "actual v13 original owner dispatch/core/preflight",
+    "historical duplicate-first and sticky close zero fresh source/time reads",
+    "final exact ns signing cap and financial CAS",
+    "no effective risk configuration/GuardFacts/CeilingSource/ENTRY/fee authority"
+  ]
+}

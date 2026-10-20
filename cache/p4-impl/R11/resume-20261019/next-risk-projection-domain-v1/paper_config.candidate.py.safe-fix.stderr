@@ -1,136 +1,56 @@
-line-too-long: Line too long (104 > 100)
-   --> src\trader_domain\paper_config.py:553:101
+line-too-long: Line too long (109 > 100)
+   --> src\trader_domain\paper_config.py:591:101
     |
-553 | def _risk_enum_tuple[E: StrEnum](value: object, kind: type[E], allowed: tuple[E, ...]) -> tuple[E, ...]:
-    |                                                                                                     ^^^^
-554 |     items = _tuple(value)
-555 |     if not items or any(type(item) is not kind for item in items):
-    |
-
-too-many-return-statements: Too many return statements (8 > 6)
-   --> src\trader_domain\paper_config.py:562:5
-    |
-562 | def _risk_field_kind(name: str, *, method: bool = False) -> str:
-    |     ^^^^^^^^^^^^^^^^
-563 |     if method:
-564 |         if name == "stats_timeframe":
+589 | def _risk_field_kind(name: str, *, method: bool = False) -> str:
+590 |     if method:
+591 |         return "str" if name == "stats_timeframe" else "int" if name in _METHOD_INTEGER_FIELDS else "decimal"
+    |                                                                                                     ^^^^^^^^^
+592 |     if name in _LIMIT_INTEGER_FIELDS or name == "max_leverage":
+593 |         kind = "int"
     |
 
-too-many-return-statements: Too many return statements (7 > 6)
-   --> src\trader_domain\paper_config.py:591:5
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\paper_config.py:851:101
     |
-591 | def _risk_value(key: str, value: object) -> PaperRiskValue:
-    |     ^^^^^^^^^^^
-592 |     _, kind = _risk_key_shape(key)
-593 |     if kind == "decimal":
-    |
-
-too-many-return-statements: Too many return statements (9 > 6)
-   --> src\trader_domain\paper_config.py:662:5
-    |
-662 | def _same_risk_native(left: object, right: object) -> bool:
-    |     ^^^^^^^^^^^^^^^^^
-663 |     if type(left) is not type(right):
-664 |         return False
+849 |     return copy_paper_risk_controls(PaperRiskControls(
+850 |         facts_max_age_ns=_integer(values["risk.guard.facts_max_age_ms"], minimum=1) * NS_PER_MS,
+851 |         authority_margin_ns=_integer(values["risk.guard.authority_margin_ms"], minimum=0) * NS_PER_MS,
+    |                                                                                                     ^^
+852 |         fence_margin=_risk_decimal(values["risk.guard.fence_margin"]),
+853 |         depth_snapshot_max_age_ns=_integer(values["data.max_age_ms.depth_snapshot"], minimum=1) * NS_PER_MS,
     |
 
-line-too-long: Line too long (103 > 100)
-   --> src\trader_domain\paper_config.py:673:101
+line-too-long: Line too long (108 > 100)
+   --> src\trader_domain\paper_config.py:853:101
     |
-671 |     if type(left) is float and type(right) is float:
-672 |         return isfinite(left) and isfinite(right) and left.hex() == right.hex()
-673 |     if type(left) in (RiskBook, DrawdownAction, ContractFamily, MarginType, LimitSetStatus, Timeframe):
-    |                                                                                                     ^^^
-674 |         return left is right
-675 |     if type(left) is tuple and type(right) is tuple:
-    |
-
-line-too-long: Line too long (106 > 100)
-   --> src\trader_domain\paper_config.py:686:101
-    |
-684 |     for kind, names in model_names:
-685 |         if type(left) is kind:
-686 |             mine, theirs = _risk_model_storage(left, kind, names), _risk_model_storage(right, kind, names)
-    |                                                                                                     ^^^^^^
-687 |             return all(_same_risk_native(mine[name], theirs[name]) for name in names)
-688 |     for record in (PaperRiskSelection, PaperRiskControls, PaperRiskKeyOrigin, PaperRiskRowOrigin):
+851 |         authority_margin_ns=_integer(values["risk.guard.authority_margin_ms"], minimum=0) * NS_PER_MS,
+852 |         fence_margin=_risk_decimal(values["risk.guard.fence_margin"]),
+853 |         depth_snapshot_max_age_ns=_integer(values["data.max_age_ms.depth_snapshot"], minimum=1) * NS_PER_MS,
+    |                                                                                                     ^^^^^^^^
+854 |         instrument_max_age_ns=_integer(values["data.max_age_ms.instrument_spec"], minimum=1) * NS_PER_MS,
+855 |         account_max_age_ns=_integer(values["recon.account_max_age_ms"], minimum=1) * NS_PER_MS,
     |
 
-line-too-long: Line too long (110 > 100)
-   --> src\trader_domain\paper_config.py:747:101
+line-too-long: Line too long (105 > 100)
+   --> src\trader_domain\paper_config.py:854:101
     |
-745 |     return PaperRiskKeyOrigin(
-746 |         key=key, key_class=cast('Literal["H", "C"]', cls), type_name=kind,
-747 |         default_kind=_default_kind(raw["default_kind"]), default_value=_risk_value(key, raw["default_value"]),
-    |                                                                                                     ^^^^^^^^^^
-748 |         registry_source=_text(raw["registry_source"]), selected_version=version, source=source,
-749 |         history=history, selected_history_index=index,
-    |
-
-line-too-long: Line too long (104 > 100)
-   --> src\trader_domain\paper_config.py:763:101
-    |
-761 |     if not Decimal(0) <= margin < Decimal(1):
-762 |         raise ValueError("paper risk fence margin is a fraction in [0,1)")
-763 |     if cast("int", raw["depth_snapshot_max_age_ns"]) > cast("int", raw["execution_verdict_max_age_ns"]):
-    |                                                                                                     ^^^^
-764 |         raise ValueError("depth snapshot age cannot exceed execution verdict age")
-765 |     return PaperRiskControls(
+852 |         fence_margin=_risk_decimal(values["risk.guard.fence_margin"]),
+853 |         depth_snapshot_max_age_ns=_integer(values["data.max_age_ms.depth_snapshot"], minimum=1) * NS_PER_MS,
+854 |         instrument_max_age_ns=_integer(values["data.max_age_ms.instrument_spec"], minimum=1) * NS_PER_MS,
+    |                                                                                                     ^^^^^
+855 |         account_max_age_ns=_integer(values["recon.account_max_age_ms"], minimum=1) * NS_PER_MS,
+856 |         execution_verdict_max_age_ns=_integer(values["exec.risk.max_verdict_age_ms"], minimum=1) * NS_PER_MS,
     |
 
-line-too-long: Line too long (104 > 100)
-   --> src\trader_domain\paper_config.py:806:101
+line-too-long: Line too long (109 > 100)
+   --> src\trader_domain\paper_config.py:856:101
     |
-804 |     detached_limits = _LIMIT_FROM_VALUES(limit_values, status=status)
-805 |     detached_method = _METHOD_FROM_VALUES(method_values)
-806 |     if not _same_risk_native(limits, detached_limits) or not _same_risk_native(method, detached_method):
-    |                                                                                                     ^^^^
-807 |         raise ValueError("paper risk typed reconstruction must preserve every represented native leaf")
-808 |     controls = copy_paper_risk_controls(cast("PaperRiskControls", raw["controls"]))
-    |
-
-line-too-long: Line too long (103 > 100)
-   --> src\trader_domain\paper_config.py:807:101
-    |
-805 |     detached_method = _METHOD_FROM_VALUES(method_values)
-806 |     if not _same_risk_native(limits, detached_limits) or not _same_risk_native(method, detached_method):
-807 |         raise ValueError("paper risk typed reconstruction must preserve every represented native leaf")
-    |                                                                                                     ^^^
-808 |     controls = copy_paper_risk_controls(cast("PaperRiskControls", raw["controls"]))
-809 |     origins = tuple(
+854 |         instrument_max_age_ns=_integer(values["data.max_age_ms.instrument_spec"], minimum=1) * NS_PER_MS,
+855 |         account_max_age_ns=_integer(values["recon.account_max_age_ms"], minimum=1) * NS_PER_MS,
+856 |         execution_verdict_max_age_ns=_integer(values["exec.risk.max_verdict_age_ms"], minimum=1) * NS_PER_MS,
+    |                                                                                                     ^^^^^^^^^
+857 |         intent_ttl_ns=_integer(values["exec.intent.ttl_s"], minimum=1) * NS_PER_S,
+858 |     ))
     |
 
-line-too-long: Line too long (103 > 100)
-   --> src\trader_domain\paper_config.py:810:101
-    |
-808 |     controls = copy_paper_risk_controls(cast("PaperRiskControls", raw["controls"]))
-809 |     origins = tuple(
-810 |         copy_paper_risk_key_origin(cast("PaperRiskKeyOrigin", item)) for item in _tuple(raw["origins"])
-    |                                                                                                     ^^^
-811 |     )
-812 |     if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:
-    |
-
-line-too-long: Line too long (119 > 100)
-   --> src\trader_domain\paper_config.py:816:101
-    |
-814 |     values = {**limit_values, **method_values, **_risk_control_values(controls)}
-815 |     for origin in origins:
-816 |         if origin.source == "REGISTRY_DEFAULT" and not _risk_default_matches(values[origin.key], origin.default_value):
-    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
-817 |             raise ValueError("paper risk default selection must match its declared origin value")
-818 |     row_limits = any(origin.source == "CONFIG_ROW" for origin in origins if origin.key in LIMIT_KEYS)
-    |
-
-line-too-long: Line too long (101 > 100)
-   --> src\trader_domain\paper_config.py:818:101
-    |
-816 |         if origin.source == "REGISTRY_DEFAULT" and not _risk_default_matches(values[origin.key], origin.default_value):
-817 |             raise ValueError("paper risk default selection must match its declared origin value")
-818 |     row_limits = any(origin.source == "CONFIG_ROW" for origin in origins if origin.key in LIMIT_KEYS)
-    |                                                                                                     ^
-819 |     expected_status = LimitSetStatus.USER_SET if row_limits else LimitSetStatus.REGISTRY_DEFAULT
-820 |     if status is not expected_status:
-    |
-
-Found 14 errors (1 fixed, 13 remaining).
+Found 5 errors.

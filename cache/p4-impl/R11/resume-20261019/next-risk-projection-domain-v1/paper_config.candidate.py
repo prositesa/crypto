@@ -1,4 +1,4 @@
-"""Detached paper fee configuration values; construction establishes no source custody.
+"""Detached paper configured values; construction establishes no source custody.
 
 Pure explicit copiers validate original storage before reconstruction. Call them
 off-lock. Heavy clock/genesis/payload/activation/view copying belongs to the
@@ -588,7 +588,13 @@ def _risk_enum_tuple[E: StrEnum](
 
 def _risk_field_kind(name: str, *, method: bool = False) -> str:
     if method:
-        return "str" if name == "stats_timeframe" else "int" if name in _METHOD_INTEGER_FIELDS else "decimal"
+        return (
+            "str"
+            if name == "stats_timeframe"
+            else "int"
+            if name in _METHOD_INTEGER_FIELDS
+            else "decimal"
+        )
     if name in _LIMIT_INTEGER_FIELDS or name == "max_leverage":
         kind = "int"
     elif name == "allowed_families":
@@ -602,6 +608,7 @@ def _risk_field_kind(name: str, *, method: bool = False) -> str:
     else:
         kind = "decimal"
     return kind
+
 
 def _risk_key_shape(key: object) -> tuple[str, str]:
     name = _text(key)
@@ -639,10 +646,15 @@ def _risk_value(key: str, value: object) -> PaperRiskValue:
         result = _risk_enum_tuple(value, MarginType, (MarginType.ISOLATED, MarginType.CROSSED))
     return result
 
+
 def _risk_model_storage(
     original: object, kind: type[BaseModel], names: tuple[str, ...]
 ) -> dict[str, object]:
-    if type(original) is not kind or type(_BASE_MODEL_DICT_DESCRIPTOR) is not GetSetDescriptorType:
+    if (
+        kind not in (RiskLimitSet, RiskMethod, FamilyLimits)
+        or type(original) is not kind
+        or type(_BASE_MODEL_DICT_DESCRIPTOR) is not GetSetDescriptorType
+    ):
         raise TypeError("paper risk models require exact native classes and dictionary storage")
     raw: object = _BASE_MODEL_DICT_DESCRIPTOR.__get__(original, kind)
     if type(raw) is not dict or set(raw) != set(names):
@@ -719,8 +731,17 @@ def _same_risk_native(left: object, right: object) -> bool:
     if type(left) is not type(right):
         return False
     if left is None or type(left) in (
-        bool, int, str, Decimal, float, RiskBook, DrawdownAction,
-        ContractFamily, MarginType, LimitSetStatus, Timeframe,
+        bool,
+        int,
+        str,
+        Decimal,
+        float,
+        RiskBook,
+        DrawdownAction,
+        ContractFamily,
+        MarginType,
+        LimitSetStatus,
+        Timeframe,
     ):
         return _same_risk_scalar(left, right)
     if type(left) is tuple and type(right) is tuple:
@@ -728,6 +749,7 @@ def _same_risk_native(left: object, right: object) -> bool:
             _same_risk_native(a, b) for a, b in zip(left, right, strict=True)
         )
     return _same_risk_objects(left, right)
+
 
 def copy_paper_risk_row(original: PaperRiskRowOrigin) -> PaperRiskRowOrigin:
     """Copy finite class-H row labels without parsing historical value JSON."""
@@ -845,6 +867,25 @@ def _risk_control_values(controls: PaperRiskControls) -> dict[str, object]:
     )
 
 
+def _risk_controls_from_values(values: dict[str, object]) -> PaperRiskControls:
+    return copy_paper_risk_controls(
+        PaperRiskControls(
+            facts_max_age_ns=_integer(values["risk.guard.facts_max_age_ms"], minimum=1) * NS_PER_MS,
+            authority_margin_ns=_integer(values["risk.guard.authority_margin_ms"], minimum=0)
+            * NS_PER_MS,
+            fence_margin=_risk_decimal(values["risk.guard.fence_margin"]),
+            depth_snapshot_max_age_ns=_integer(values["data.max_age_ms.depth_snapshot"], minimum=1)
+            * NS_PER_MS,
+            instrument_max_age_ns=_integer(values["data.max_age_ms.instrument_spec"], minimum=1)
+            * NS_PER_MS,
+            account_max_age_ns=_integer(values["recon.account_max_age_ms"], minimum=1) * NS_PER_MS,
+            execution_verdict_max_age_ns=_integer(values["exec.risk.max_verdict_age_ms"], minimum=1)
+            * NS_PER_MS,
+            intent_ttl_ns=_integer(values["exec.intent.ttl_s"], minimum=1) * NS_PER_S,
+        )
+    )
+
+
 def _risk_default_matches(selected: object, default: PaperRiskValue) -> bool:
     if type(selected) is tuple and type(default) is tuple:
         return len(selected) == len(default) and all(item in default for item in selected)
@@ -891,6 +932,7 @@ def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelectio
     default_values = {origin.key: origin.default_value for origin in origins}
     _LIMIT_FROM_VALUES(default_values, status=LimitSetStatus.REGISTRY_DEFAULT)
     _METHOD_FROM_VALUES(default_values)
+    _risk_controls_from_values(default_values)
     return PaperRiskSelection(
         book=book,
         source_kind="PAPER_CONFIGURED_MODEL",

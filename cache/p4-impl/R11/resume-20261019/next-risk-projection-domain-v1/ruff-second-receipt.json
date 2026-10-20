@@ -1,0 +1,46 @@
+[
+  {
+    "candidate": "paper_config.candidate.py",
+    "step": "safe-fix",
+    "exit": 1,
+    "before": "f0bd0cf6027f7dc6ba622d354006cb2e3d2310d7344b5ba15946841793b3eb60",
+    "after": "f0bd0cf6027f7dc6ba622d354006cb2e3d2310d7344b5ba15946841793b3eb60",
+    "stderr": "line-too-long: Line too long (109 > 100)\n   --> src\\trader_domain\\paper_config.py:591:101\n    |\n589 | def _risk_field_kind(name: str, *, method: bool = False) -> str:\n590 |     if method:\n591 |         return \"str\" if name == \"stats_timeframe\" else \"int\" if name in _METHOD_INTEGER_FIELDS else \"decimal\"\n    |                                                                                                     ^^^^^^^^^\n592 |     if name in _LIMIT_INTEGER_FIELDS or name == \"max_leverage\":\n593 |         kind = \"int\"\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> src\\trader_domain\\paper_config.py:851:101\n    |\n849 |     return copy_paper_risk_controls(PaperRiskControls(\n850 |         facts_max_age_ns=_integer(values[\"risk.guard.facts_max_age_ms\"], minimum=1) * NS_PER_MS,\n851 |         authority_margin_ns=_integer(values[\"risk.guard.authority_margin_ms\"], minimum=0) * NS_PER_MS,\n    |                                                                                                     ^^\n852 |         fence_margin=_risk_decimal(values[\"risk.guard.fence_margin\"]),\n853 |         depth_snapshot_max_age_ns=_integer(values[\"data.max_age_ms.depth_snapshot\"], minimum=1) * NS_PER_MS,\n    |\n\nline-too-long: Line too long (108 > 100)\n   --> src\\trader_domain\\paper_config.py:853:101\n    |\n851 |         authority_margin_ns=_integer(values[\"risk.guard.authority_margin_ms\"], minimum=0) * NS_PER_MS,\n852 |         fence_margin=_risk_decimal(values[\"risk.guard.fence_margin\"]),\n853 |         depth_snapshot_max_age_ns=_integer(values[\"data.max_age_ms.depth_snapshot\"], minimum=1) * NS_PER_MS,\n    |                                                                                                     ^^^^^^^^\n854 |         instrument_max_age_ns=_integer(values[\"data.max_age_ms.instrument_spec\"], minimum=1) * NS_PER_MS,\n855 |         account_max_age_ns=_integer(values[\"recon.account_max_age_ms\"], minimum=1) * NS_PER_MS,\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> src\\trader_domain\\paper_config.py:854:101\n    |\n852 |         fence_margin=_risk_decimal(values[\"risk.guard.fence_margin\"]),\n853 |         depth_snapshot_max_age_ns=_integer(values[\"data.max_age_ms.depth_snapshot\"], minimum=1) * NS_PER_MS,\n854 |         instrument_max_age_ns=_integer(values[\"data.max_age_ms.instrument_spec\"], minimum=1) * NS_PER_MS,\n    |                                                                                                     ^^^^^\n855 |         account_max_age_ns=_integer(values[\"recon.account_max_age_ms\"], minimum=1) * NS_PER_MS,\n856 |         execution_verdict_max_age_ns=_integer(values[\"exec.risk.max_verdict_age_ms\"], minimum=1) * NS_PER_MS,\n    |\n\nline-too-long: Line too long (109 > 100)\n   --> src\\trader_domain\\paper_config.py:856:101\n    |\n854 |         instrument_max_age_ns=_integer(values[\"data.max_age_ms.instrument_spec\"], minimum=1) * NS_PER_MS,\n855 |         account_max_age_ns=_integer(values[\"recon.account_max_age_ms\"], minimum=1) * NS_PER_MS,\n856 |         execution_verdict_max_age_ns=_integer(values[\"exec.risk.max_verdict_age_ms\"], minimum=1) * NS_PER_MS,\n    |                                                                                                     ^^^^^^^^^\n857 |         intent_ttl_ns=_integer(values[\"exec.intent.ttl_s\"], minimum=1) * NS_PER_S,\n858 |     ))\n    |\n\nFound 5 errors.\n"
+  },
+  {
+    "candidate": "paper_config.candidate.py",
+    "step": "format",
+    "exit": 0,
+    "before": "f0bd0cf6027f7dc6ba622d354006cb2e3d2310d7344b5ba15946841793b3eb60",
+    "after": "c0778dff1194f0dc20ec9324dec8f085c32a7ea6fdcf0a14645a2e7aef83d4e2",
+    "stderr": ""
+  },
+  {
+    "candidate": "paper_config.candidate.py",
+    "step": "final-ruff",
+    "exit": 0,
+    "diagnostics": []
+  },
+  {
+    "candidate": "test_paper_config_source.candidate.py",
+    "step": "safe-fix",
+    "exit": 1,
+    "before": "e470fe2b8a27e78794b96e8796ee7a45fe20d548d2b67aa399525f1ddd292868",
+    "after": "e470fe2b8a27e78794b96e8796ee7a45fe20d548d2b67aa399525f1ddd292868",
+    "stderr": "line-too-long: Line too long (132 > 100)\n   --> tests\\unit\\risk\\test_paper_config_source.py:628:101\n    |\n628 | @pytest.mark.parametrize((\"key\", \"actor\"), [(\"risk.guard.facts_max_age_ms\", \"HUMAN\"), (\"data.max_age_ms.depth_snapshot\", \"SYSTEM\")])\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n629 | def test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor(\n630 |     key: str, actor: Literal[\"HUMAN\", \"SYSTEM\"]\n    |\n\nline-too-long: Line too long (118 > 100)\n   --> tests\\unit\\risk\\test_paper_config_source.py:634:101\n    |\n632 |     original = _risk_selection()\n633 |     row = _risk_row(key, version=1, text=str(REGISTRY_VALUES[key]), actor=actor)\n634 |     origins = tuple(replace(origin, source=\"CONFIG_ROW\", selected_version=1, history=(row,), selected_history_index=0)\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^\n635 |         if origin.key == key else origin for origin in original.origins)\n636 |     copied = copy_paper_risk_selection(replace(original, origins=origins))\n    |\n\nFound 2 errors.\n"
+  },
+  {
+    "candidate": "test_paper_config_source.candidate.py",
+    "step": "format",
+    "exit": 0,
+    "before": "e470fe2b8a27e78794b96e8796ee7a45fe20d548d2b67aa399525f1ddd292868",
+    "after": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c",
+    "stderr": ""
+  },
+  {
+    "candidate": "test_paper_config_source.candidate.py",
+    "step": "final-ruff",
+    "exit": 0,
+    "diagnostics": []
+  }
+]

@@ -264,7 +264,11 @@ _RISK_CONTROL_KEYS_NATIVE = (
 
 
 def _risk_keys_native() -> tuple[Key[object], ...]:
-    supplied = (*_keys_module.RISK_LIMIT_KEYS, *_keys_module.RISK_INV_KEYS, *_RISK_CONTROL_KEYS_NATIVE)
+    supplied = (
+        *_keys_module.RISK_LIMIT_KEYS,
+        *_keys_module.RISK_INV_KEYS,
+        *_RISK_CONTROL_KEYS_NATIVE,
+    )
     names = tuple(key.name for key in supplied)
     if len(set(names)) != len(names) or set(names) != set(PAPER_RISK_KEYS):
         raise TypeError("native risk projection requires its exact declared key set")
@@ -309,26 +313,106 @@ _NATIVE_KEY_FIELDS = tuple(
     for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, *_RISK_KEYS_NATIVE)
 )
 _NATIVE_METHOD_NAMES = (
-    (PaperRiskRowOrigin, ("__init__", "__slots__", "key", "key_class", "type_name", "value_json", "version", "ts_utc_ns", "actor_kind", "actor_role", "actor_episode_id", "rationale", "evidence_refs")),
-    (PaperRiskKeyOrigin, ("__init__", "__slots__", "key", "key_class", "type_name", "default_kind", "default_value", "registry_source", "selected_version", "source", "history", "selected_history_index")),
-    (PaperRiskControls, ("__init__", "__slots__", "facts_max_age_ns", "authority_margin_ns", "fence_margin", "depth_snapshot_max_age_ns", "instrument_max_age_ns", "account_max_age_ns", "execution_verdict_max_age_ns", "intent_ttl_ns")),
-    (PaperRiskSelection, ("__init__", "__slots__", "book", "source_kind", "configured_limits", "method", "controls", "origins")),
-    (BaseModel, ("__init__", "__dict__", "model_validate", "__getattr__", "__setattr__", "__delattr__")),
+    (
+        PaperRiskRowOrigin,
+        (
+            "__init__",
+            "__slots__",
+            "key",
+            "key_class",
+            "type_name",
+            "value_json",
+            "version",
+            "ts_utc_ns",
+            "actor_kind",
+            "actor_role",
+            "actor_episode_id",
+            "rationale",
+            "evidence_refs",
+        ),
+    ),
+    (
+        PaperRiskKeyOrigin,
+        (
+            "__init__",
+            "__slots__",
+            "key",
+            "key_class",
+            "type_name",
+            "default_kind",
+            "default_value",
+            "registry_source",
+            "selected_version",
+            "source",
+            "history",
+            "selected_history_index",
+        ),
+    ),
+    (
+        PaperRiskControls,
+        (
+            "__init__",
+            "__slots__",
+            "facts_max_age_ns",
+            "authority_margin_ns",
+            "fence_margin",
+            "depth_snapshot_max_age_ns",
+            "instrument_max_age_ns",
+            "account_max_age_ns",
+            "execution_verdict_max_age_ns",
+            "intent_ttl_ns",
+        ),
+    ),
+    (
+        PaperRiskSelection,
+        (
+            "__init__",
+            "__slots__",
+            "book",
+            "source_kind",
+            "configured_limits",
+            "method",
+            "controls",
+            "origins",
+        ),
+    ),
+    (
+        BaseModel,
+        ("__init__", "__dict__", "model_validate", "__getattr__", "__setattr__", "__delattr__"),
+    ),
     (
         RiskLimitSet,
-        ("from_values", "to_values", "_one_entry_per_family", "_no_contradiction",
-         "__pydantic_fields__", "__pydantic_validator__", "__pydantic_core_schema__",
-         "__pydantic_decorators__"),
+        (
+            "from_values",
+            "to_values",
+            "_one_entry_per_family",
+            "_no_contradiction",
+            "__pydantic_fields__",
+            "__pydantic_validator__",
+            "__pydantic_core_schema__",
+            "__pydantic_decorators__",
+        ),
     ),
     (
         RiskMethod,
-        ("from_values", "_lambda_of_the_half_life", "__pydantic_fields__",
-         "__pydantic_validator__", "__pydantic_core_schema__", "__pydantic_decorators__"),
+        (
+            "from_values",
+            "_lambda_of_the_half_life",
+            "__pydantic_fields__",
+            "__pydantic_validator__",
+            "__pydantic_core_schema__",
+            "__pydantic_decorators__",
+        ),
     ),
     (
         FamilyLimits,
-        ("_known_family", "__pydantic_fields__", "__pydantic_validator__",
-         "__pydantic_core_schema__", "__pydantic_decorators__"),
+        (
+            "_known_family",
+            "__pydantic_fields__",
+            "__pydantic_validator__",
+            "__pydantic_core_schema__",
+            "__pydantic_decorators__",
+        ),
     ),
     (
         Key,
@@ -413,7 +497,14 @@ _NATIVE_METHODS = tuple(
 _NATIVE_DISPATCH = tuple(
     (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
     for kind, _ in _NATIVE_METHOD_NAMES
-    for name in ("__getattribute__", "__getattr__", "__setattr__", "__delattr__", "__new__", "__post_init__")
+    for name in (
+        "__getattribute__",
+        "__getattr__",
+        "__setattr__",
+        "__delattr__",
+        "__new__",
+        "__post_init__",
+    )
 ) + tuple(
     (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
     for kind, names in _RISK_MODEL_FIELDS_NATIVE.items()
@@ -422,11 +513,39 @@ _NATIVE_DISPATCH = tuple(
 _NATIVE_GLOBAL_NAMES = (
     (
         _risk_limits_module.__dict__,
-        ("RiskLimitSet", "RiskMethod", "FamilyLimits", "LimitSetStatus", "LIMIT_KEYS", "METHOD_KEYS", "LIMIT_FAMILIES", "SCALAR_LIMIT_FIELDS", "FAMILY_LIMIT_NAMES", "LIMIT_PREFIX", "METHOD_PREFIX", "FAMILY_PREFIX", "_KNOWN_KEYS", "family_key", "limit_contradictions", "ewma_lambda_for", "_hourly"),
+        (
+            "RiskLimitSet",
+            "RiskMethod",
+            "FamilyLimits",
+            "LimitSetStatus",
+            "LIMIT_KEYS",
+            "METHOD_KEYS",
+            "LIMIT_FAMILIES",
+            "SCALAR_LIMIT_FIELDS",
+            "FAMILY_LIMIT_NAMES",
+            "LIMIT_PREFIX",
+            "METHOD_PREFIX",
+            "FAMILY_PREFIX",
+            "_KNOWN_KEYS",
+            "family_key",
+            "limit_contradictions",
+            "ewma_lambda_for",
+            "_hourly",
+        ),
     ),
     (
         _paper_domain_module.__dict__,
-        ("PAPER_RISK_KEYS", "PAPER_RISK_CONTROL_KEYS", "PaperRiskSelection", "PaperRiskControls", "PaperRiskKeyOrigin", "PaperRiskRowOrigin", "copy_paper_risk_selection", "same_paper_risk_selection", "copy_paper_risk_key_origin"),
+        (
+            "PAPER_RISK_KEYS",
+            "PAPER_RISK_CONTROL_KEYS",
+            "PaperRiskSelection",
+            "PaperRiskControls",
+            "PaperRiskKeyOrigin",
+            "PaperRiskRowOrigin",
+            "copy_paper_risk_selection",
+            "same_paper_risk_selection",
+            "copy_paper_risk_key_origin",
+        ),
     ),
     (_paper_config_module.__dict__, ("_OWNER_DISPATCH_NATIVE", "_OwnerDispatch")),
     (
@@ -442,7 +561,25 @@ _NATIVE_GLOBAL_NAMES = (
             "directories_within",
         ),
     ),
-    (_keys_module.__dict__, ("PAPER_FEE_MAKER_RATE", "PAPER_FEE_TAKER_RATE", "RISK_LIMIT_KEYS", "RISK_INV_KEYS", "RISK_GUARD_KEYS", "PHASE_4_KEYS", "RISK_GUARD_FACTS_MAX_AGE_MS", "RISK_GUARD_AUTHORITY_MARGIN_MS", "RISK_GUARD_FENCE_MARGIN", "DATA_MAX_AGE_DEPTH_SNAPSHOT_MS", "DATA_MAX_AGE_INSTRUMENT_SPEC_MS", "RECON_ACCOUNT_MAX_AGE_MS", "EXEC_RISK_MAX_VERDICT_AGE_MS", "EXEC_INTENT_TTL_S")),
+    (
+        _keys_module.__dict__,
+        (
+            "PAPER_FEE_MAKER_RATE",
+            "PAPER_FEE_TAKER_RATE",
+            "RISK_LIMIT_KEYS",
+            "RISK_INV_KEYS",
+            "RISK_GUARD_KEYS",
+            "PHASE_4_KEYS",
+            "RISK_GUARD_FACTS_MAX_AGE_MS",
+            "RISK_GUARD_AUTHORITY_MARGIN_MS",
+            "RISK_GUARD_FENCE_MARGIN",
+            "DATA_MAX_AGE_DEPTH_SNAPSHOT_MS",
+            "DATA_MAX_AGE_INSTRUMENT_SPEC_MS",
+            "RECON_ACCOUNT_MAX_AGE_MS",
+            "EXEC_RISK_MAX_VERDICT_AGE_MS",
+            "EXEC_INTENT_TTL_S",
+        ),
+    ),
     (
         _clock_module.__dict__,
         ("SystemClock", "ClockBracketRead", "time", "_offset_allowance_ns", "OffsetSample"),
@@ -512,10 +649,16 @@ def _risk_row_origin(row: ConfigRow, key: Key[object]) -> PaperRiskRowOrigin:
     ):
         raise PaperConfigurationUnavailable("native risk row metadata changed")
     return PaperRiskRowOrigin(
-        key=row.key, key_class="H", type_name=row.type_name, value_json=row.value_json,
-        version=row.version, ts_utc_ns=row.ts_utc_ns,
+        key=row.key,
+        key_class="H",
+        type_name=row.type_name,
+        value_json=row.value_json,
+        version=row.version,
+        ts_utc_ns=row.ts_utc_ns,
         actor_kind=cast("Literal['HUMAN', 'SYSTEM']", row.actor.kind.value),
-        actor_role=None, actor_episode_id=None, rationale=row.rationale,
+        actor_role=None,
+        actor_episode_id=None,
+        rationale=row.rationale,
         evidence_refs=tuple(item for item in row.evidence_refs),
     )
 
@@ -542,11 +685,16 @@ def _risk_origin(
     selected = next((i for i, row in enumerate(history) if row.version == version), None)
     return _COPY_RISK_ORIGIN_NATIVE(
         PaperRiskKeyOrigin(
-            key=key.name, key_class=cast("Literal['H', 'C']", key.cls.value),
-            type_name=key.type_name, default_kind="VALUE",
-            default_value=cast("PaperRiskValue", key.default.value), registry_source=key.source,
-            selected_version=version, source="REGISTRY_DEFAULT" if version == 0 else "CONFIG_ROW",
-            history=history, selected_history_index=selected,
+            key=key.name,
+            key_class=cast("Literal['H', 'C']", key.cls.value),
+            type_name=key.type_name,
+            default_kind="VALUE",
+            default_value=cast("PaperRiskValue", key.default.value),
+            registry_source=key.source,
+            selected_version=version,
+            source="REGISTRY_DEFAULT" if version == 0 else "CONFIG_ROW",
+            history=history,
+            selected_history_index=selected,
         )
     )
 
@@ -567,10 +715,12 @@ def _risk_controls(settings: Settings) -> PaperRiskControls:
         facts_max_age_ns=integer(settings, RISK_GUARD_FACTS_MAX_AGE_MS.name) * 1_000_000,
         authority_margin_ns=integer(settings, RISK_GUARD_AUTHORITY_MARGIN_MS.name) * 1_000_000,
         fence_margin=fence,
-        depth_snapshot_max_age_ns=integer(settings, DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name) * 1_000_000,
+        depth_snapshot_max_age_ns=integer(settings, DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name)
+        * 1_000_000,
         instrument_max_age_ns=integer(settings, DATA_MAX_AGE_INSTRUMENT_SPEC_MS.name) * 1_000_000,
         account_max_age_ns=integer(settings, RECON_ACCOUNT_MAX_AGE_MS.name) * 1_000_000,
-        execution_verdict_max_age_ns=integer(settings, EXEC_RISK_MAX_VERDICT_AGE_MS.name) * 1_000_000,
+        execution_verdict_max_age_ns=integer(settings, EXEC_RISK_MAX_VERDICT_AGE_MS.name)
+        * 1_000_000,
         intent_ttl_ns=integer(settings, EXEC_INTENT_TTL_S.name) * 1_000_000_000,
     )
 
@@ -583,10 +733,12 @@ def _risk_selection(
     controls = _RISK_CONTROLS_NATIVE
     limits_factory, method_factory = _LIMITS_FROM_VALUES_NATIVE, _METHOD_FROM_VALUES_NATIVE
     copy_selection = _COPY_RISK_SELECTION_NATIVE
-    if any(name not in settings.values or name not in settings.versions for name in PAPER_RISK_KEYS):
+    if any(
+        name not in settings.values or name not in settings.versions for name in PAPER_RISK_KEYS
+    ):
         raise PaperConfigurationUnavailable("native risk projection requires every original key")
     origins = tuple(origin(key, settings, rows) for key in _RISK_KEYS_NATIVE)
-    selected_limits = origins[:len(_risk_limits_module.LIMIT_KEYS)]
+    selected_limits = origins[: len(_risk_limits_module.LIMIT_KEYS)]
     status = (
         LimitSetStatus.USER_SET
         if any(item.selected_version != 0 for item in selected_limits)
@@ -596,8 +748,12 @@ def _risk_selection(
     method = method_factory(settings.values)
     return copy_selection(
         PaperRiskSelection(
-            book=book, source_kind="PAPER_CONFIGURED_MODEL", configured_limits=configured,
-            method=method, controls=controls(settings), origins=origins,
+            book=book,
+            source_kind="PAPER_CONFIGURED_MODEL",
+            configured_limits=configured,
+            method=method,
+            controls=controls(settings),
+            origins=origins,
         )
     )
 
@@ -632,8 +788,16 @@ def _risk_model_guards(
         guard = storage_for(model, type(model))
         storages.append(guard)
         for name in _RISK_MODEL_FIELDS_NATIVE[type(model)]:
-            links.append(_NativeIdentityLink(storage=guard.storage, name=name, expected=guard.storage[name]))
-            links.append(_NativeIdentityLink(storage=guard.kind.__dict__, name=name, expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT)))
+            links.append(
+                _NativeIdentityLink(storage=guard.storage, name=name, expected=guard.storage[name])
+            )
+            links.append(
+                _NativeIdentityLink(
+                    storage=guard.kind.__dict__,
+                    name=name,
+                    expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
+                )
+            )
     return tuple(storages), tuple(links)
 
 
@@ -762,7 +926,10 @@ class _NativeClockGraph:
     """Finite held identities; no public DTO creates this native call-chain."""
 
     def __init__(
-        self, bundle: BinanceClockBundle, clock: Clock, book: RiskBook,
+        self,
+        bundle: BinanceClockBundle,
+        clock: Clock,
+        book: RiskBook,
         risk_selection: PaperRiskSelection,
     ) -> None:
         if type(self) is not _NativeClockGraph or hasattr(self, "_started"):
@@ -1296,7 +1463,11 @@ _LOCAL_DISPATCH = tuple(
         "__setattr__",
         "__delattr__",
         "__new__",
-        *(("configuration_owner", "__dict__") if kind is _NativeClockGraph else ("alive", "stage", "risk_selection")),
+        *(
+            ("configuration_owner", "__dict__")
+            if kind is _NativeClockGraph
+            else ("alive", "stage", "risk_selection")
+        ),
     )
 )
 _LOCAL_FUNCTIONS = (

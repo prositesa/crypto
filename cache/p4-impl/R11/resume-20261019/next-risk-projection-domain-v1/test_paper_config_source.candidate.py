@@ -445,6 +445,7 @@ def test_risk_copy_detaches_models_families_controls_and_keeps_exact_native_leav
         "live-status",
         "missing-field",
         "extra-field",
+        "invalid-ordering",
     ],
 )
 def test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage(attack: str) -> None:
@@ -472,6 +473,8 @@ def test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage(attac
         method["ewma_lambda"] = float("nan")
     elif attack == "live-status":
         limits["status"] = LimitSetStatus.LIVE_CONFIRMED
+    elif attack == "invalid-ordering":
+        limits["initial_risk_fraction"] = D("1")
     elif attack == "missing-field":
         del limits["max_open_positions"]
     else:
@@ -620,3 +623,31 @@ def test_every_new_original_risk_record_field_is_checked_before_reconstruction()
             object.__delattr__(broken, field.name)
             with pytest.raises(BAD_GRAPH):
                 cast("Any", copier)(broken)
+
+
+@pytest.mark.parametrize(
+    ("key", "actor"),
+    [("risk.guard.facts_max_age_ms", "HUMAN"), ("data.max_age_ms.depth_snapshot", "SYSTEM")],
+)
+def test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor(
+    key: str, actor: Literal["HUMAN", "SYSTEM"]
+) -> None:
+    original = _risk_selection()
+    row = _risk_row(key, version=1, text=str(REGISTRY_VALUES[key]), actor=actor)
+    origins = tuple(
+        replace(
+            origin,
+            source="CONFIG_ROW",
+            selected_version=1,
+            history=(row,),
+            selected_history_index=0,
+        )
+        if origin.key == key
+        else origin
+        for origin in original.origins
+    )
+    copied = copy_paper_risk_selection(replace(original, origins=origins))
+    assert copied.configured_limits.status is LimitSetStatus.REGISTRY_DEFAULT
+    origin = next(origin for origin in copied.origins if origin.key == key)
+    assert origin.history[0].actor_kind == actor
+    assert origin.selected_version == 1

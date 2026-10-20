@@ -1,0 +1,968 @@
+{
+  "schema": "r11-market-source-test-migration-plan-v1",
+  "utc": "2026-10-20T01:38:17.164736+00:00",
+  "status": "FINITE_PROPOSED_16_TEST_PATHS_NOT_ADOPTED_NO_CODE_AUTHORITY",
+  "read_pins": {
+    "market-source-native-api.json": {
+      "sha256": "73fa72daff684b17179710659365f971a52b7dd69110741f95aeb636a65aadf3",
+      "bytes": 29292
+    },
+    "market-source-native-api.md": {
+      "sha256": "c3cda5f3b0235a7214d710185be384d132e516fcb2e427d472efec08880509da",
+      "bytes": 9116
+    },
+    "market-source-owner-cutset.json": {
+      "sha256": "e951758bb9bf2732667c8b6a1455c2b07d5b265feef6b31061645dbe3c5cffea",
+      "bytes": 22535
+    },
+    "market-source-constructor-consumers.json": {
+      "sha256": "86ea94a0c5fdd0c52b560455ccab35b84aad2b611fb84edb51a1c875c7fe8c2c",
+      "bytes": 71952
+    }
+  },
+  "constructor_inventory": {
+    "market_state_store": [
+      {
+        "path": "src/trader/marketdata/session.py",
+        "line": 555,
+        "end_line": 555,
+        "owner": "MarketHub.__init__",
+        "positional_args": [
+          "parts.clock",
+          "policy",
+          "self._lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(parts.clock, policy, self._lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/hubkit.py",
+        "line": 616,
+        "end_line": 616,
+        "owner": "make_rig",
+        "positional_args": [
+          "clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/support.py",
+        "line": 284,
+        "end_line": 284,
+        "owner": "make_world",
+        "positional_args": [
+          "clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/test_publisher.py",
+        "line": 309,
+        "end_line": 309,
+        "owner": "make_world",
+        "positional_args": [
+          "clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/test_reconcile.py",
+        "line": 180,
+        "end_line": 180,
+        "owner": "make_rig",
+        "positional_args": [
+          "world.clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(world.clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/test_refresh.py",
+        "line": 72,
+        "end_line": 72,
+        "owner": "make_setup",
+        "positional_args": [
+          "world.clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(world.clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_listing.py",
+        "line": 40,
+        "end_line": 40,
+        "owner": "new_store",
+        "positional_args": [
+          "clock",
+          "policy",
+          "LagMonitor(policy)"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, LagMonitor(policy))"
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_marks.py",
+        "line": 189,
+        "end_line": 189,
+        "owner": "captured_store",
+        "positional_args": [
+          "clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_tops.py",
+        "line": 264,
+        "end_line": 264,
+        "owner": "test_without_a_usable_clock_the_age_cannot_be_checked_and_the_element_is_counted",
+        "positional_args": [
+          "clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_tops.py",
+        "line": 328,
+        "end_line": 328,
+        "owner": "test_the_captured_all_book_ticker_window_is_stored_as_throttled_tops",
+        "positional_args": [
+          "clock",
+          "policy",
+          "lag"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, lag)"
+      },
+      {
+        "path": "tests/unit/marketdata/test_view.py",
+        "line": 246,
+        "end_line": 246,
+        "owner": "test_the_symbols_that_are_not_trading_are_not_scored_by_the_breadth_rule",
+        "positional_args": [
+          "clock",
+          "policy",
+          "LagMonitor(policy)"
+        ],
+        "keywords": {},
+        "literal_call": "MarketStateStore(clock, policy, LagMonitor(policy))"
+      }
+    ],
+    "hub_parts": [
+      {
+        "path": "src/trader/admin/ctl/market_real_wiring.py",
+        "line": 324,
+        "end_line": 335,
+        "owner": "BinanceMarketWiring.runtime",
+        "positional_args": [],
+        "keywords": {
+          "transport": "streams",
+          "catalog": "BinanceStreamCatalog()",
+          "decoder": "BinanceStreamDecoder()",
+          "rest": "bundle.metered_rest",
+          "clock_service": "bundle.service",
+          "clock": "clock",
+          "waiter": "waiter",
+          "jitter": "SystemJitter()",
+          "rate_sink": "BudgetRateSink(pool)",
+          "rest_pool": "rest_pool_probe(pool, clock)"
+        },
+        "literal_call": "HubParts(\n                transport=streams,\n                catalog=BinanceStreamCatalog(),\n                decoder=BinanceStreamDecoder(),\n                rest=bundle.metered_rest,\n                clock_service=bundle.service,\n                clock=clock,\n                waiter=waiter,\n                jitter=SystemJitter(),\n                rate_sink=BudgetRateSink(pool),\n                rest_pool=rest_pool_probe(pool, clock),\n            )"
+      },
+      {
+        "path": "tests/integration/marketdata/replay.py",
+        "line": 208,
+        "end_line": 219,
+        "owner": "Replay._build",
+        "positional_args": [],
+        "keywords": {
+          "transport": "transport",
+          "catalog": "BinanceStreamCatalog()",
+          "decoder": "BinanceStreamDecoder()",
+          "rest": "owned_clock.metered",
+          "clock_service": "owned_clock.service",
+          "clock": "clock",
+          "waiter": "waiter",
+          "jitter": "FixedJitter(1.0)",
+          "rate_sink": "sink",
+          "candles": "None"
+        },
+        "literal_call": "HubParts(\n            transport=transport,\n            catalog=BinanceStreamCatalog(),\n            decoder=BinanceStreamDecoder(),\n            rest=owned_clock.metered,\n            clock_service=owned_clock.service,\n            clock=clock,\n            waiter=waiter,\n            jitter=FixedJitter(1.0),\n            rate_sink=sink,\n            candles=None,\n        )"
+      },
+      {
+        "path": "tests/unit/marketdata/hubrig.py",
+        "line": 616,
+        "end_line": 628,
+        "owner": "make_hub",
+        "positional_args": [],
+        "keywords": {
+          "transport": "transport",
+          "catalog": "BinanceStreamCatalog()",
+          "decoder": "BinanceStreamDecoder()",
+          "rest": "owned_clock.metered",
+          "clock_service": "owned_clock.service",
+          "clock": "clock",
+          "waiter": "waiter",
+          "jitter": "FixedJitter(1.0)",
+          "rate_sink": "sink",
+          "candles": "candles",
+          "**": "{} if rest_pool is None else {'rest_pool': rest_pool}"
+        },
+        "literal_call": "HubParts(\n        transport=transport,\n        catalog=BinanceStreamCatalog(),\n        decoder=BinanceStreamDecoder(),\n        rest=owned_clock.metered,\n        clock_service=owned_clock.service,\n        clock=clock,\n        waiter=waiter,\n        jitter=FixedJitter(1.0),\n        rate_sink=sink,\n        candles=candles,\n        **({} if rest_pool is None else {\"rest_pool\": rest_pool}),\n    )"
+      },
+      {
+        "path": "tests/unit/marketdata/test_hub_candles.py",
+        "line": 124,
+        "end_line": 135,
+        "owner": "test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other",
+        "positional_args": [],
+        "keywords": {
+          "transport": "rig.parts.transport",
+          "catalog": "rig.parts.catalog",
+          "decoder": "rig.parts.decoder",
+          "rest": "rig.parts.rest",
+          "clock_service": "rig.parts.clock_service",
+          "clock": "rig.parts.clock",
+          "waiter": "rig.parts.waiter",
+          "jitter": "rig.parts.jitter",
+          "rate_sink": "rig.parts.rate_sink",
+          "candles": "Mine()"
+        },
+        "literal_call": "HubParts(\n        transport=rig.parts.transport,\n        catalog=rig.parts.catalog,\n        decoder=rig.parts.decoder,\n        rest=rig.parts.rest,\n        clock_service=rig.parts.clock_service,\n        clock=rig.parts.clock,\n        waiter=rig.parts.waiter,\n        jitter=rig.parts.jitter,\n        rate_sink=rig.parts.rate_sink,\n        candles=Mine(),\n    )"
+      }
+    ],
+    "store_calls": 11,
+    "store_production_calls": 1,
+    "store_test_calls": 10,
+    "store_test_files": 9,
+    "hubparts_calls": 4,
+    "hubparts_production_calls": 1,
+    "hubparts_test_calls": 3,
+    "direct_existing_test_files": 12,
+    "additional_literal_negative_hub_construction": {
+      "path": "tests/unit/marketdata/test_hub_candles.py",
+      "line": 143,
+      "call": "type(rig.hub)(parts, config)",
+      "purpose": "Preserve intended history/external-candle mutual-exclusion ValueError with valid required writer."
+    },
+    "all_other_producer_and_native_bundle_calls_in": "market-source-constructor-consumers.json"
+  },
+  "proposed_tracked_test_ownership": {
+    "existing": [
+      {
+        "path": "tests/integration/marketdata/replay.py",
+        "sha256": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.session.HubParts",
+            "line": 208,
+            "owner": "Replay._build"
+          }
+        ],
+        "proposed_change": "Supply a fresh explicit controlled Writer to diagnostic HubParts; preserve existing actual clock service and exact meter/window, transport/catalog/decoder, candle/history and virtual-time facts. This legacy fake-port composition does not claim native source authority."
+      },
+      {
+        "path": "tests/unit/marketdata/hubkit.py",
+        "sha256": "b16263b4c739c329f4b24f5e5c01e74c1fb8717e51a0abcf65bae6fa7e7ef6e8",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 616,
+            "owner": "make_rig"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      },
+      {
+        "path": "tests/unit/marketdata/hubrig.py",
+        "sha256": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.session.HubParts",
+            "line": 616,
+            "owner": "make_hub"
+          }
+        ],
+        "proposed_change": "Supply a fresh explicit controlled Writer to diagnostic HubParts; preserve existing actual clock service and exact meter/window, transport/catalog/decoder, candle/history and virtual-time facts. This legacy fake-port composition does not claim native source authority."
+      },
+      {
+        "path": "tests/unit/marketdata/support.py",
+        "sha256": "a8750264c6844e2d8ef7627b1d9c1b61e36249ba94fa9dc353c1c84e10ec37ba",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 284,
+            "owner": "make_world"
+          }
+        ],
+        "proposed_change": "Define the explicitly test-only L0 RecordingMarketSourceWriter here; pass a fresh instance to make_world Store. Keep existing clock/policy/lag/listing facts and all numerics unchanged. No admin/risk/native imports in this ubiquitous helper."
+      },
+      {
+        "path": "tests/unit/marketdata/test_hub_candles.py",
+        "sha256": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.session.HubParts",
+            "line": 124,
+            "owner": "test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other"
+          }
+        ],
+        "proposed_change": "Carry the same valid rig.parts required writer when reconstructing HubParts so the existing candle-source/history mutual-exclusion negative still reaches its intended ValueError, not a missing-collaborator TypeError."
+      },
+      {
+        "path": "tests/unit/marketdata/test_publisher.py",
+        "sha256": "9207c59b35a3858164c11d1019a72c20f8832c94a45332f310b8727c94abde36",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 309,
+            "owner": "make_world"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      },
+      {
+        "path": "tests/unit/marketdata/test_reconcile.py",
+        "sha256": "2bba82f59c42d2c657394d35e6eef8b0fe5ce35b8b35e5fc3eb30f725a9aded6",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 180,
+            "owner": "make_rig"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      },
+      {
+        "path": "tests/unit/marketdata/test_refresh.py",
+        "sha256": "0d8d229caff609e4a3bdf2a402919d1b86f02308ce207fdc0d84a2be3d0f3806",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 72,
+            "owner": "make_setup"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_listing.py",
+        "sha256": "99e2d2a3499c1a2cf5360763d4d4e91468374a909ef6f009fba37efa1363f415",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 40,
+            "owner": "new_store"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_marks.py",
+        "sha256": "dd7257b74816eb677f023f096b137dd4e11bd5d52103e97ce938c67aaf219194",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 189,
+            "owner": "captured_store"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_tops.py",
+        "sha256": "6e8b2d5d8e0463b826fa1cbfbfee214c87c79b8996301ed05dd1bfa7f5ebc60c",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 264,
+            "owner": "test_without_a_usable_clock_the_age_cannot_be_checked_and_the_element_is_counted"
+          },
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 328,
+            "owner": "test_the_captured_all_book_ticker_window_is_stored_as_throttled_tops"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      },
+      {
+        "path": "tests/unit/marketdata/test_view.py",
+        "sha256": "14164e1da33e85792343deee265545f9dd03dd6eedf4b0e99696ced213eb4d7c",
+        "constructor_sites": [
+          {
+            "target": "trader.marketdata.state.MarketStateStore",
+            "line": 246,
+            "owner": "test_the_symbols_that_are_not_trading_are_not_scored_by_the_breadth_rule"
+          }
+        ],
+        "proposed_change": "Pass a fresh explicit controlled Writer to every actual Store constructor; retain genuine prior clock/policy/lag/listing/book facts and every old decision/identity/timestamp oracle. No optional production fallback or unrelated new-source failure replaces an old negative target."
+      }
+    ],
+    "new_shared_native_fixture": {
+      "path": "tests/unit/ctl/market_source_support.py",
+      "rule": "Only actual native bundle+Hub composition, same real configured financial repo and actual parsed captured originals. No import of admin market_real_wiring in the ubiquitous legacy support; no fake source backend, copied round, raw frame install or fake authority."
+    },
+    "new_test_modules": [
+      "tests/unit/risk/test_market_source.py",
+      "tests/unit/marketdata/test_owned_source_values.py",
+      "tests/unit/ctl/test_market_source_wiring.py"
+    ],
+    "total_paths": 16,
+    "existing_support_controlled_writer": {
+      "path": "tests/unit/marketdata/support.py",
+      "rule": "Explicit L0-only test port, recording selectors/closures and returning STALE for unrelated legacy diagnostic worlds; no actual source Root or native lineage implied. No production default/bypass. Preserve all financial/data/method settings and old assertions."
+    }
+  },
+  "test_categories": [
+    {
+      "id": "MS01",
+      "owner": "tests/unit/ctl/test_market_source_wiring.py",
+      "proof": "Native SAME-world binding, no construction I/O",
+      "details": "Use the actual configured BinanceClockBundle with a real financial book and actual public parsed scripted HTTP data plus native Hub components. Assert backend/root/service/Clock/store/tracker/supervisor/book/reconcile/candle identities and one-time ready binding. Reject unbound, second bind, equal-but-distinct/foreign repo or service/Clock/Hub, and donated raw provider/frame/token before source I/O. No source-ready flag or fake report."
+    },
+    {
+      "id": "MS02",
+      "owner": "tests/unit/risk/test_market_source.py",
+      "proof": "All actual Root carries",
+      "details": "Capture actual one Root and complete all configured financial snapshots/receipts/contexts/records/H1/cash, market and clock children. Genuine financial commit, clock probe install and clock invalidate preserve latest market child. Actual source updates preserve latest financial and clock children; initial market absence is explicit. Check all four current Root constructors at memory_store923/1094/1145/1168; do not fabricate a root."
+    },
+    {
+      "id": "MS03",
+      "owner": "tests/unit/risk/test_market_source.py",
+      "proof": "Positive predecessor strict WHOLE Root CAS",
+      "details": "A real selector pulls a fixed native producer outside the same Lock. Gate before CAS; publish genuine financial winner or clock update while source candidate prepares. Candidate returns STALE with no hidden retry and no changes to the winner Root or full financial graph. Conversely real source observation publication stales an already prepared actual financial request under current conservative CAS; this is not a permission epoch per tick."
+    },
+    {
+      "id": "MS04",
+      "owner": "tests/unit/risk/test_market_source.py",
+      "proof": "Latest-root known closure and ABA",
+      "details": "Actual listing/session/link/book/proof/series/source/legacy-quality control closes on latest Root, even after genuine unrelated book publication and even for empty affected symbols. A->B->A equal outward values never revive the old predecessor. Inject a concrete later local/mirror failure and assert closure survives plus every financial/clock reference remains latest."
+    },
+    {
+      "id": "MS05",
+      "owner": "tests/unit/risk/test_market_source.py",
+      "proof": "Copy failure/lock boundary/return loss",
+      "details": "Use actual coherent copy/provider seams after source exists, never guess a serializer. Deep validation/copy and public return graphs occur outside actual same publication Lock; constant shell/predecessor/swap only inside. Before-swap failure publishes no candidate. Post-swap return-copy failure leaves the actual committed Root intact. Tests use real Lock wrappers and fail-fast callbacks rather than hanging under a bad mutant."
+    },
+    {
+      "id": "MS06",
+      "owner": "tests/unit/marketdata/test_owned_source_values.py",
+      "proof": "Full actual listing plus tracker composite",
+      "details": "Actual UniverseRefresher public response retains full Listing records/skipped/fetched-host UTC and accepted mono. Check both Store and Tracker completed outputs; never sample halfway through set_listing. Same-record read refresh preserves old quality time; true descriptor/status/add/remove change closes first. Native malformed/default-erased/extra/bool originals refuse before reconstruction. Direct standalone Store remains legal diagnostics but cannot claim full Tracker source association."
+    },
+    {
+      "id": "MS07",
+      "owner": "tests/unit/marketdata/test_owned_source_values.py",
+      "proof": "Whole schedule and selected stream groups",
+      "details": "Actual ScheduleKeeper response retains complete TradingSchedule plus actual selected/held SessionState groups and original stream-vs-schedule receipt identities. Fresh stream/schedule mismatch remains a mismatch. Governed segment/session transition closes before fallible _take/mirrors; missing schedule remains None."
+    },
+    {
+      "id": "MS08",
+      "owner": "tests/unit/marketdata/test_owned_source_values.py",
+      "proof": "Real observations, books and proofs",
+      "details": "Decode genuine captured top/mark/depth through actual Store/Synchroniser/Reconciler. Check complete immutable book view/facts/proofs/sequence/generation/connection/original receipts; no LocalOrderBook machine alias installed. An ordinary changed row shares unchanged owned private rows and does not increment governing identity; it still replaces Root and may stale work. Actual DESYNC/detach/proof mismatch/loss closes before repair."
+    },
+    {
+      "id": "MS09",
+      "owner": "tests/unit/marketdata/test_owned_source_values.py",
+      "proof": "Connections and control with no affected instruments",
+      "details": "Use actual supervisor live/lost/stopped transitions and native complete ConnectionFacts, actual generations or honest None, all ack/frame/ever-live/phase fields. Empty affected-symbol disconnect still closes. Preserve original invalidation fields/store epoch; never manufacture observation time in backend/capture."
+    },
+    {
+      "id": "MS10",
+      "owner": "tests/unit/marketdata/test_owned_source_values.py",
+      "proof": "Native closed series and nullable candles",
+      "details": "With actual native history enabled, feed actual closed and forming klines plus REST pages through CandleStore/Keeper, retaining only real closed bars, coverage/count/first/last/gaps/incomplete/facts and original observed mono or honest None. Gap/fail/abandon/source replacement closes before repair; unchanged rows share private originals. Native history=None legitimately has no native CandleStore and no bars/StageA claim. Command-local market_history539 CandleStore is not Hub lineage. External CandleFactsSource semantics await exact finite API."
+    },
+    {
+      "id": "MS11",
+      "owner": "tests/unit/marketdata/test_owned_source_values.py",
+      "proof": "Quality full/partial and pre-mirror closure",
+      "details": "Actual publisher includes every row incl EXCLUDED/LISTING_UNKNOWN with exact provisional/final/global and original pass time; since/receipt stamps remain older/nullable. Full source output is pulled only after actual local pass completes; Root STALE never resurrects old association. Direct legal partial/unknown-symbol legacy writes keep old identity/getter behavior while native complete association closes BEFORE a failing local mirror. No rollback of actual hysteresis/ask-proof history is claimed."
+    },
+    {
+      "id": "MS12",
+      "owner": "tests/unit/marketdata/test_owned_source_values.py",
+      "proof": "Honest source times/no hidden current reads",
+      "details": "Capture is detached history and makes no Clock/source/freshness/re-evaluation calls. REST listing/schedule/other raw host stamps remain HOST_UTC_UNMAPPED; legacy quality judgment_utc_ns remains None. Exchange event_ms remains distinct. No adding current offset/collection-now stamp and no fabricated corrected SymbolQuality/GlobalQuality or ENTRY certificate. Existing StageA upperceil/public source consumer remains outside this slice."
+    },
+    {
+      "id": "MS13",
+      "owner": "tests/unit/risk/test_market_source.py",
+      "proof": "Deep strict graph and aliases",
+      "details": "For each required DTO model/dataclass original, reject missing/paired-default-erased/extra/wrong-native/bool/enum/Fraction/model_copy forgeries before repair. Use fresh actual caller producer graphs. Mutate caller originals and independent outward captures, nested policies/records/books/proofs/series/quality separately; private Root and second capture stay unchanged. Do not use numeric Decimal 0E-8 as a false mismatch or normalize original wire claims."
+    },
+    {
+      "id": "MS14",
+      "owner": "tests/unit/risk/test_market_source.py",
+      "proof": "Duplicate/minimal reduction preserved",
+      "details": "Actual exact financial duplicate returns its original complete receipt before new source pull/clock/TTL, with all ledger/cash/audit unchanged. Genuine existing minimal reduce/close path works with absent market/quality sources and source pull bombs; do not build ENTRY dependencies or claim a new full admission fence."
+    },
+    {
+      "id": "MS15",
+      "owner": "tests/unit/ctl/test_market_source_wiring.py",
+      "proof": "Native runtime and legacy compatibility",
+      "details": "Exercise actual native wiring composition without donating an arbitrary backend; one existing repository, actual native hub, one meter/window/clock service and unchanged resource cleanup. Preserve MarketView exactly five methods and legacy stored verdict/global identity. Current admin real-wiring fcntl and entry pywintypes portability debt stays explicit; no stubs, hidden platform skips or source portability changes."
+    }
+  ],
+  "static_consumption_surface": {
+    "parsed_actual_python_files": 696,
+    "direct_reverse_imports": {
+      "tests/integration/marketdata/replay.py": {
+        "direct": [
+          "tests/integration/marketdata/cases.py",
+          "tests/integration/marketdata/faults.py",
+          "tests/integration/marketdata/matrix.py",
+          "tests/integration/marketdata/test_recordings.py",
+          "tests/integration/marketdata/test_replay_faults.py",
+          "tests/integration/marketdata/test_replay_no_flap.py",
+          "tests/integration/marketdata/test_replay_resume.py",
+          "tests/integration/marketdata/test_replay_throttled.py",
+          "tests/integration/risk/test_replay_gates.py"
+        ]
+      },
+      "tests/unit/marketdata/hubkit.py": {
+        "direct": [
+          "tests/integration/marketdata/replay.py",
+          "tests/integration/marketdata/replay_rest.py",
+          "tests/integration/marketdata/test_recordings.py",
+          "tests/unit/ctl/market_support.py",
+          "tests/unit/ctl/test_market_book.py",
+          "tests/unit/ctl/test_market_candles.py",
+          "tests/unit/ctl/test_market_listing_unread.py",
+          "tests/unit/marketcheck/test_runner.py",
+          "tests/unit/marketdata/bookrig.py",
+          "tests/unit/marketdata/hubrig.py",
+          "tests/unit/marketdata/test_book_hooks.py",
+          "tests/unit/marketdata/test_book_sync_hub.py",
+          "tests/unit/marketdata/test_candle_keeper.py",
+          "tests/unit/marketdata/test_history_bootstrap.py",
+          "tests/unit/marketdata/test_hub_api.py",
+          "tests/unit/marketdata/test_hub_candles.py",
+          "tests/unit/marketdata/test_hub_day.py",
+          "tests/unit/marketdata/test_hub_pool_reserve.py",
+          "tests/unit/marketdata/test_hub_startup.py",
+          "tests/unit/marketdata/test_hub_verdicts.py",
+          "tests/unit/marketdata/test_ingest.py",
+          "tests/unit/marketdata/test_link.py",
+          "tests/unit/marketdata/test_session.py",
+          "tests/unit/marketdata/test_snapshots.py",
+          "tests/unit/marketdata/test_supervisor_core.py",
+          "tests/unit/marketdata/test_supervisor_lifecycle.py",
+          "tests/unit/marketdata/test_supervisor_reconnect.py",
+          "tests/unit/marketdata/test_supervisor_rotation.py",
+          "tests/unit/marketdata/test_supervisor_watchdog.py"
+        ]
+      },
+      "tests/unit/marketdata/hubrig.py": {
+        "direct": [
+          "tests/integration/marketdata/replay.py",
+          "tests/integration/marketdata/replay_rest.py",
+          "tests/integration/marketdata/test_recordings.py",
+          "tests/unit/ctl/market_support.py",
+          "tests/unit/ctl/test_clock_hooks.py",
+          "tests/unit/ctl/test_market_book.py",
+          "tests/unit/ctl/test_market_candles.py",
+          "tests/unit/ctl/test_market_watch.py",
+          "tests/unit/marketcheck/test_runner.py",
+          "tests/unit/marketcheck/test_runner_observation.py",
+          "tests/unit/marketdata/test_clock_sync.py",
+          "tests/unit/marketdata/test_hub_api.py",
+          "tests/unit/marketdata/test_hub_candles.py",
+          "tests/unit/marketdata/test_hub_day.py",
+          "tests/unit/marketdata/test_hub_pool_reserve.py",
+          "tests/unit/marketdata/test_hub_scale.py",
+          "tests/unit/marketdata/test_hub_startup.py",
+          "tests/unit/marketdata/test_hub_throttled_grace.py",
+          "tests/unit/marketdata/test_hub_verdicts.py",
+          "tests/unit/marketdata/test_publisher.py",
+          "tests/unit/marketdata/test_reconcile.py",
+          "tests/unit/marketdata/test_refresh.py",
+          "tests/unit/marketdata/test_restmeter.py"
+        ]
+      },
+      "tests/unit/marketdata/support.py": {
+        "direct": [
+          "tests/integration/marketdata/replay.py",
+          "tests/integration/marketdata/test_recordings.py",
+          "tests/unit/ctl/test_market_commands.py",
+          "tests/unit/ctl/test_market_plan.py",
+          "tests/unit/ctl/test_market_plan_diagnostics.py",
+          "tests/unit/ctl/test_market_render.py",
+          "tests/unit/marketcheck/support.py",
+          "tests/unit/marketcheck/test_checks_hub.py",
+          "tests/unit/marketcheck/test_report.py",
+          "tests/unit/marketcheck/test_runner.py",
+          "tests/unit/marketcheck/test_runner_observation.py",
+          "tests/unit/marketdata/bookkit.py",
+          "tests/unit/marketdata/bookrig.py",
+          "tests/unit/marketdata/candlekit.py",
+          "tests/unit/marketdata/conftest.py",
+          "tests/unit/marketdata/hubkit.py",
+          "tests/unit/marketdata/hubrig.py",
+          "tests/unit/marketdata/test_book_hooks.py",
+          "tests/unit/marketdata/test_book_join_health.py",
+          "tests/unit/marketdata/test_book_sync_core.py",
+          "tests/unit/marketdata/test_book_sync_generations.py",
+          "tests/unit/marketdata/test_book_sync_replay.py",
+          "tests/unit/marketdata/test_candle_keeper.py",
+          "tests/unit/marketdata/test_candle_store_repair.py",
+          "tests/unit/marketdata/test_clock_sync.py",
+          "tests/unit/marketdata/test_events.py",
+          "tests/unit/marketdata/test_feeds.py",
+          "tests/unit/marketdata/test_history_bootstrap.py",
+          "tests/unit/marketdata/test_hub_day.py",
+          "tests/unit/marketdata/test_hub_pool_reserve.py",
+          "tests/unit/marketdata/test_hub_scale.py",
+          "tests/unit/marketdata/test_hub_startup.py",
+          "tests/unit/marketdata/test_ingest.py",
+          "tests/unit/marketdata/test_link.py",
+          "tests/unit/marketdata/test_loopmon.py",
+          "tests/unit/marketdata/test_publisher.py",
+          "tests/unit/marketdata/test_quality_publication.py",
+          "tests/unit/marketdata/test_reconcile.py",
+          "tests/unit/marketdata/test_refresh.py",
+          "tests/unit/marketdata/test_restmeter.py",
+          "tests/unit/marketdata/test_resync.py",
+          "tests/unit/marketdata/test_session.py",
+          "tests/unit/marketdata/test_settings.py",
+          "tests/unit/marketdata/test_snapshots.py",
+          "tests/unit/marketdata/test_state_books.py",
+          "tests/unit/marketdata/test_state_listing.py",
+          "tests/unit/marketdata/test_state_marks.py",
+          "tests/unit/marketdata/test_state_tops.py",
+          "tests/unit/marketdata/test_state_unproven.py",
+          "tests/unit/marketdata/test_subscriptions.py",
+          "tests/unit/marketdata/test_supervisor_core.py",
+          "tests/unit/marketdata/test_supervisor_lifecycle.py",
+          "tests/unit/marketdata/test_supervisor_reconnect.py",
+          "tests/unit/marketdata/test_supervisor_rotation.py",
+          "tests/unit/marketdata/test_supervisor_watchdog.py",
+          "tests/unit/marketdata/test_support.py",
+          "tests/unit/marketdata/test_topcheck.py",
+          "tests/unit/marketdata/test_universe.py",
+          "tests/unit/marketdata/test_view.py"
+        ]
+      },
+      "tests/unit/marketdata/test_hub_candles.py": {
+        "direct": []
+      },
+      "tests/unit/marketdata/test_publisher.py": {
+        "direct": [
+          "tests/unit/marketdata/test_quality_publication.py"
+        ]
+      },
+      "tests/unit/marketdata/test_reconcile.py": {
+        "direct": []
+      },
+      "tests/unit/marketdata/test_refresh.py": {
+        "direct": []
+      },
+      "tests/unit/marketdata/test_state_listing.py": {
+        "direct": []
+      },
+      "tests/unit/marketdata/test_state_marks.py": {
+        "direct": [
+          "tests/unit/marketdata/test_state_unproven.py"
+        ]
+      },
+      "tests/unit/marketdata/test_state_tops.py": {
+        "direct": []
+      },
+      "tests/unit/marketdata/test_view.py": {
+        "direct": []
+      }
+    },
+    "transitive_existing_test_modules": [
+      "tests/integration/marketdata/test_recordings.py",
+      "tests/integration/marketdata/test_replay_faults.py",
+      "tests/integration/marketdata/test_replay_no_flap.py",
+      "tests/integration/marketdata/test_replay_resume.py",
+      "tests/integration/marketdata/test_replay_spot_rule.py",
+      "tests/integration/marketdata/test_replay_throttled.py",
+      "tests/integration/risk/test_replay_gates.py",
+      "tests/unit/ctl/test_clock_hooks.py",
+      "tests/unit/ctl/test_market_book.py",
+      "tests/unit/ctl/test_market_bootstrap.py",
+      "tests/unit/ctl/test_market_candles.py",
+      "tests/unit/ctl/test_market_checks.py",
+      "tests/unit/ctl/test_market_commands.py",
+      "tests/unit/ctl/test_market_diagnostics_common.py",
+      "tests/unit/ctl/test_market_entry.py",
+      "tests/unit/ctl/test_market_listing_unread.py",
+      "tests/unit/ctl/test_market_plan.py",
+      "tests/unit/ctl/test_market_plan_diagnostics.py",
+      "tests/unit/ctl/test_market_render.py",
+      "tests/unit/ctl/test_market_render_observe.py",
+      "tests/unit/ctl/test_market_watch.py",
+      "tests/unit/marketcheck/test_checks_data.py",
+      "tests/unit/marketcheck/test_checks_hub.py",
+      "tests/unit/marketcheck/test_checks_listing.py",
+      "tests/unit/marketcheck/test_checks_streams.py",
+      "tests/unit/marketcheck/test_facts.py",
+      "tests/unit/marketcheck/test_gather.py",
+      "tests/unit/marketcheck/test_report.py",
+      "tests/unit/marketcheck/test_runner.py",
+      "tests/unit/marketcheck/test_runner_observation.py",
+      "tests/unit/marketcheck/test_static_rules.py",
+      "tests/unit/marketdata/test_book_hooks.py",
+      "tests/unit/marketdata/test_book_join_health.py",
+      "tests/unit/marketdata/test_book_lost_depth.py",
+      "tests/unit/marketdata/test_book_sync_core.py",
+      "tests/unit/marketdata/test_book_sync_generations.py",
+      "tests/unit/marketdata/test_book_sync_hub.py",
+      "tests/unit/marketdata/test_book_sync_replay.py",
+      "tests/unit/marketdata/test_candle_keeper.py",
+      "tests/unit/marketdata/test_candle_series.py",
+      "tests/unit/marketdata/test_candle_store_captured.py",
+      "tests/unit/marketdata/test_candle_store_repair.py",
+      "tests/unit/marketdata/test_candle_store_stream.py",
+      "tests/unit/marketdata/test_clock_sync.py",
+      "tests/unit/marketdata/test_events.py",
+      "tests/unit/marketdata/test_feeds.py",
+      "tests/unit/marketdata/test_history_bootstrap.py",
+      "tests/unit/marketdata/test_hub_api.py",
+      "tests/unit/marketdata/test_hub_candles.py",
+      "tests/unit/marketdata/test_hub_day.py",
+      "tests/unit/marketdata/test_hub_pool_reserve.py",
+      "tests/unit/marketdata/test_hub_scale.py",
+      "tests/unit/marketdata/test_hub_startup.py",
+      "tests/unit/marketdata/test_hub_throttled_grace.py",
+      "tests/unit/marketdata/test_hub_verdicts.py",
+      "tests/unit/marketdata/test_ingest.py",
+      "tests/unit/marketdata/test_link.py",
+      "tests/unit/marketdata/test_loopmon.py",
+      "tests/unit/marketdata/test_publisher.py",
+      "tests/unit/marketdata/test_quality_publication.py",
+      "tests/unit/marketdata/test_reconcile.py",
+      "tests/unit/marketdata/test_refresh.py",
+      "tests/unit/marketdata/test_restmeter.py",
+      "tests/unit/marketdata/test_resync.py",
+      "tests/unit/marketdata/test_session.py",
+      "tests/unit/marketdata/test_settings.py",
+      "tests/unit/marketdata/test_snapshots.py",
+      "tests/unit/marketdata/test_state_books.py",
+      "tests/unit/marketdata/test_state_listing.py",
+      "tests/unit/marketdata/test_state_marks.py",
+      "tests/unit/marketdata/test_state_tops.py",
+      "tests/unit/marketdata/test_state_unproven.py",
+      "tests/unit/marketdata/test_subscriptions.py",
+      "tests/unit/marketdata/test_supervisor_core.py",
+      "tests/unit/marketdata/test_supervisor_lifecycle.py",
+      "tests/unit/marketdata/test_supervisor_reconnect.py",
+      "tests/unit/marketdata/test_supervisor_rotation.py",
+      "tests/unit/marketdata/test_supervisor_watchdog.py",
+      "tests/unit/marketdata/test_support.py",
+      "tests/unit/marketdata/test_topcheck.py",
+      "tests/unit/marketdata/test_universe.py",
+      "tests/unit/marketdata/test_view.py"
+    ],
+    "transitive_existing_test_modules_count": 82,
+    "transitive_non_test_helpers": [
+      "tests/integration/marketdata/cases.py",
+      "tests/integration/marketdata/faults.py",
+      "tests/integration/marketdata/matrix.py",
+      "tests/integration/marketdata/replay.py",
+      "tests/integration/marketdata/replay_rest.py",
+      "tests/unit/ctl/market_support.py",
+      "tests/unit/marketcheck/support.py",
+      "tests/unit/marketdata/bookkit.py",
+      "tests/unit/marketdata/bookrig.py",
+      "tests/unit/marketdata/candlekit.py",
+      "tests/unit/marketdata/conftest.py",
+      "tests/unit/marketdata/hubkit.py",
+      "tests/unit/marketdata/hubrig.py",
+      "tests/unit/marketdata/support.py"
+    ],
+    "count_not_collection_or_pass": true,
+    "pytest_implicit_conftest": {
+      "path": "tests/unit/marketdata/conftest.py",
+      "required_fixture": "world -> support.make_world",
+      "conclusion": "The world fixture is already retained; do not mistake only constructor names for complete actual test consumption. Other module-level conftest imports and dynamic construction require final actual collection proof."
+    }
+  },
+  "proposed_focused_run_not_authorized": {
+    "existing_modules": [
+      "tests/integration/marketdata/test_recordings.py",
+      "tests/integration/marketdata/test_replay_backfill.py",
+      "tests/integration/marketdata/test_replay_faults.py",
+      "tests/integration/marketdata/test_replay_no_flap.py",
+      "tests/integration/marketdata/test_replay_resume.py",
+      "tests/integration/marketdata/test_replay_spot_rule.py",
+      "tests/integration/marketdata/test_replay_throttled.py",
+      "tests/integration/risk/test_replay_gates.py",
+      "tests/unit/ctl/test_clock_hooks.py",
+      "tests/unit/ctl/test_clock_service.py",
+      "tests/unit/ctl/test_market_book.py",
+      "tests/unit/ctl/test_market_bootstrap.py",
+      "tests/unit/ctl/test_market_candles.py",
+      "tests/unit/ctl/test_market_checks.py",
+      "tests/unit/ctl/test_market_commands.py",
+      "tests/unit/ctl/test_market_diagnostics_common.py",
+      "tests/unit/ctl/test_market_entry.py",
+      "tests/unit/ctl/test_market_listing_unread.py",
+      "tests/unit/ctl/test_market_loopback_hub.py",
+      "tests/unit/ctl/test_market_plan.py",
+      "tests/unit/ctl/test_market_plan_diagnostics.py",
+      "tests/unit/ctl/test_market_real_wiring.py",
+      "tests/unit/ctl/test_market_render.py",
+      "tests/unit/ctl/test_market_render_observe.py",
+      "tests/unit/ctl/test_market_watch.py",
+      "tests/unit/marketcheck/test_checks_data.py",
+      "tests/unit/marketcheck/test_checks_hub.py",
+      "tests/unit/marketcheck/test_checks_listing.py",
+      "tests/unit/marketcheck/test_checks_streams.py",
+      "tests/unit/marketcheck/test_facts.py",
+      "tests/unit/marketcheck/test_gather.py",
+      "tests/unit/marketcheck/test_report.py",
+      "tests/unit/marketcheck/test_runner.py",
+      "tests/unit/marketcheck/test_runner_observation.py",
+      "tests/unit/marketcheck/test_static_rules.py",
+      "tests/unit/marketdata/test_book_hooks.py",
+      "tests/unit/marketdata/test_book_join_health.py",
+      "tests/unit/marketdata/test_book_lost_depth.py",
+      "tests/unit/marketdata/test_book_sync_core.py",
+      "tests/unit/marketdata/test_book_sync_generations.py",
+      "tests/unit/marketdata/test_book_sync_hub.py",
+      "tests/unit/marketdata/test_book_sync_replay.py",
+      "tests/unit/marketdata/test_candle_keeper.py",
+      "tests/unit/marketdata/test_candle_series.py",
+      "tests/unit/marketdata/test_candle_store_captured.py",
+      "tests/unit/marketdata/test_candle_store_repair.py",
+      "tests/unit/marketdata/test_candle_store_stream.py",
+      "tests/unit/marketdata/test_clock_sync.py",
+      "tests/unit/marketdata/test_events.py",
+      "tests/unit/marketdata/test_feeds.py",
+      "tests/unit/marketdata/test_history_bootstrap.py",
+      "tests/unit/marketdata/test_hub_api.py",
+      "tests/unit/marketdata/test_hub_candles.py",
+      "tests/unit/marketdata/test_hub_day.py",
+      "tests/unit/marketdata/test_hub_pool_reserve.py",
+      "tests/unit/marketdata/test_hub_scale.py",
+      "tests/unit/marketdata/test_hub_startup.py",
+      "tests/unit/marketdata/test_hub_throttled_grace.py",
+      "tests/unit/marketdata/test_hub_verdicts.py",
+      "tests/unit/marketdata/test_ingest.py",
+      "tests/unit/marketdata/test_link.py",
+      "tests/unit/marketdata/test_loopmon.py",
+      "tests/unit/marketdata/test_publisher.py",
+      "tests/unit/marketdata/test_quality_publication.py",
+      "tests/unit/marketdata/test_reconcile.py",
+      "tests/unit/marketdata/test_refresh.py",
+      "tests/unit/marketdata/test_restmeter.py",
+      "tests/unit/marketdata/test_resync.py",
+      "tests/unit/marketdata/test_session.py",
+      "tests/unit/marketdata/test_settings.py",
+      "tests/unit/marketdata/test_snapshots.py",
+      "tests/unit/marketdata/test_state_books.py",
+      "tests/unit/marketdata/test_state_listing.py",
+      "tests/unit/marketdata/test_state_marks.py",
+      "tests/unit/marketdata/test_state_tops.py",
+      "tests/unit/marketdata/test_state_unproven.py",
+      "tests/unit/marketdata/test_static_rules.py",
+      "tests/unit/marketdata/test_subscriptions.py",
+      "tests/unit/marketdata/test_supervisor_core.py",
+      "tests/unit/marketdata/test_supervisor_lifecycle.py",
+      "tests/unit/marketdata/test_supervisor_reconnect.py",
+      "tests/unit/marketdata/test_supervisor_rotation.py",
+      "tests/unit/marketdata/test_supervisor_watchdog.py",
+      "tests/unit/marketdata/test_support.py",
+      "tests/unit/marketdata/test_topcheck.py",
+      "tests/unit/marketdata/test_universe.py",
+      "tests/unit/marketdata/test_view.py",
+      "tests/unit/risk/test_cash_memory.py",
+      "tests/unit/risk/test_memory_publication_capture.py",
+      "tests/unit/risk/test_memory_store.py",
+      "tests/unit/risk/test_owned_clock_source.py"
+    ],
+    "existing_module_count": 91,
+    "new_modules": [
+      "tests/unit/risk/test_market_source.py",
+      "tests/unit/marketdata/test_owned_source_values.py",
+      "tests/unit/ctl/test_market_source_wiring.py"
+    ],
+    "linux_architecture_selectors": [
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+    ],
+    "additional_scope_reason": {
+      "backfill": "Direct actual standalone CandleStore consumer missed by reverse Store/Hub constructor closure; original bar idempotency proof relevant to source hooks.",
+      "market_static": "Actual synchronous/core import tripwire omitted by helper import closure.",
+      "native_wiring": "Actual runtime builds/binds native backend and closes actual transports; broad helper closure does not import these tests.",
+      "root_and_clock": "All four Root carries change: retain actual cash, duplicate, publication capture, owned clock and native bootstrap regressions; no whole R10/kernel rerun inferred."
+    },
+    "os_scope": "Root must choose explicit actual supported subsets after static OS dependency review. Existing entry module and Vault node remain no-credit debt; current Windows SystemCA-path failures cannot be relabeled GREEN. No counts inferred or tests executed here."
+  },
+  "before_code_exact_api_choices": [
+    "Required Store/HubParts writer keyword is not named by73fa; source author plans source_writer in next finite amendment.",
+    "Exact native bundle backend factory, one-time bind method and private admin bridge module must be named before executable tests. No guessed call names or donor controller/provider shortcut.",
+    "Root/source author must settle close-before-fallible-local-mirror ordering for quality and nullable native CandleStore/externally supplied candle facts; current draft is not adopted.",
+    "Return graph/copy hooks for reentrancy and lock tests follow actual coherent implementation, not an invented model_dump serializer.",
+    "This is a complete native market VALUE/control claim only; no corrected quality/REST time convention, full69/P-prelude/common virtual accounts/current ENTRY fence is implemented."
+  ],
+  "unchanged_hook27_sha256": {
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader/admin/ctl/clock_service.py": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+    "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+    "src/trader/adapters/binance/market_client.py": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/marketdata/clock_sync.py": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+    "src/trader/marketdata/session.py": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+    "src/trader/admin/ctl/market_real_wiring.py": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+    "src/trader/admin/ctl/real_wiring.py": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b",
+    "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+    "tests/unit/binance_read/test_warm_clock_probes.py": "5d176fc04830fe6f55b774a37741dca738277e7742b8180cf7a073e2163998ca",
+    "tests/unit/binance_read/test_loopback_faults.py": "43301704af2972f760efa1cece0d726493d72711ec81011b85d0b6410b594b5d",
+    "tests/contract/transport/test_session_clock.py": "c64d7948f35965d88c2a76c5a7a0593a634ad179a1f331b737bc5175a4c1ff13",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/unit/binance_market/test_shared_budgets.py": "4038cf2f9f3a997af815a09d7e81d88539e817858f1e225e04736b26c3905fc7",
+    "tests/unit/binance_market/test_exchange_now.py": "21e3d5e6a1864b92f8ac87ccfca1d2f27877a8ab3b3e31a973f4d612b846132f",
+    "tests/unit/marketdata/hubrig.py": "bf9d650de2b9105a6bc12381edddcdfd0068a320cb7dee51b0297ef582ed1be8",
+    "tests/unit/marketdata/test_clock_sync.py": "7386ab20b7a081f58fa35edfe2837e1abc2637d6ffd1471d641c9dd4b1f629c5",
+    "tests/unit/marketdata/test_hub_candles.py": "eac9bc680571944db07e8ae5847a1a77910d7711aefa3c75c4cd447c1013243c",
+    "tests/unit/marketdata/test_hub_api.py": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+    "tests/integration/marketdata/replay.py": "81fdaa990b4c03147d627549a86702c72e6d11d256035d756a0382a4be4d9215",
+    "tests/unit/ctl/test_real_wiring.py": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+    "tests/unit/ctl/test_market_real_wiring.py": "d1d0bbee2a10b6331d0a2102cf1e46d9ce27e1472d4a6051d6b76a49bffc85ff",
+    "tests/unit/marketdata/owned_clock_support.py": "5021c61d730bb883c0967f435a875fe3fd604f62eadc1cf767a25fc83c5dabd2",
+    "tests/unit/ctl/test_clock_hooks.py": "5ba84ff6d5c58876825bebfb6ecf12f817c75376f800cb3d20123dc4c2f14b36"
+  },
+  "verification": {
+    "product_edits": 0,
+    "product_imports": 0,
+    "runtime_calls": 0,
+    "tests": 0,
+    "git_sync_router_memory_actions": 0,
+    "ast_parse_only": true,
+    "all_current_hook27_match_saved": true
+  },
+  "limitations": [
+    "Static import closure includes conservative reexport/helpers; it is not actual executed dependency/coverage proof.",
+    "Constructor AST recognizes literal imported Name/Attribute calls; explicit dynamic type(rig.hub) negative is separately recorded; no arbitrary dynamic import completeness claim.",
+    "No producer implementation or test implementation is authorized by this cache plan. Original API73fa/cutsete951 remain unchanged."
+  ]
+}

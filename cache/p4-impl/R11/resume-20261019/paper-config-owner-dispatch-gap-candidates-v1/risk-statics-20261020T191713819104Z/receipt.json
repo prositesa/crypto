@@ -1,0 +1,30 @@
+{
+  "source": {
+    "sha256": "ded15b027fc74dc564f8f172f0c18dce1af45ab08e02847bfe5bd69d27f3cf04",
+    "bytes": 56606
+  },
+  "steps": [
+    {
+      "name": "ruff-check",
+      "exit": 1,
+      "stdout": "private-member-access: Private member accessed: `_prepare`\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v1\\risk-statics-20261020T191713819104Z\\package\\trader\\risk\\paper_config.py:1320:5\n     |\n1319 | _OWNER_DISPATCH_NATIVE = _OwnerDispatch(\n1320 |     PaperConfigurationOwner._prepare,\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1321 |     PaperConfigurationOwner._publish_initial,\n1322 |     PaperConfigurationOwner._historical_result,\n     |\n\nprivate-member-access: Private member accessed: `_publish_initial`\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v1\\risk-statics-20261020T191713819104Z\\package\\trader\\risk\\paper_config.py:1321:5\n     |\n1319 | _OWNER_DISPATCH_NATIVE = _OwnerDispatch(\n1320 |     PaperConfigurationOwner._prepare,\n1321 |     PaperConfigurationOwner._publish_initial,\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1322 |     PaperConfigurationOwner._historical_result,\n1323 |     PaperConfigurationOwner._retire,\n     |\n\nprivate-member-access: Private member accessed: `_historical_result`\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v1\\risk-statics-20261020T191713819104Z\\package\\trader\\risk\\paper_config.py:1322:5\n     |\n1320 |     PaperConfigurationOwner._prepare,\n1321 |     PaperConfigurationOwner._publish_initial,\n1322 |     PaperConfigurationOwner._historical_result,\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1323 |     PaperConfigurationOwner._retire,\n1324 |     PaperConfigurationOwner._registered_in,\n     |\n\nprivate-member-access: Private member accessed: `_retire`\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v1\\risk-statics-20261020T191713819104Z\\package\\trader\\risk\\paper_config.py:1323:5\n     |\n1321 |     PaperConfigurationOwner._publish_initial,\n1322 |     PaperConfigurationOwner._historical_result,\n1323 |     PaperConfigurationOwner._retire,\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1324 |     PaperConfigurationOwner._registered_in,\n1325 |     _core_current,\n     |\n\nprivate-member-access: Private member accessed: `_registered_in`\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v1\\risk-statics-20261020T191713819104Z\\package\\trader\\risk\\paper_config.py:1324:5\n     |\n1322 |     PaperConfigurationOwner._historical_result,\n1323 |     PaperConfigurationOwner._retire,\n1324 |     PaperConfigurationOwner._registered_in,\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1325 |     _core_current,\n1326 | )\n     |\n\nFound 5 errors.\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "allPass": false,
+  "sourceEdits": 0,
+  "functionalRuns": 0,
+  "productImports": 0
+}

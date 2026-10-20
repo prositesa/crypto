@@ -1,0 +1,55 @@
+private-member-access: Private member accessed: `_prepare`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v1\risk-statics-20261020T191713819104Z\package\trader\risk\paper_config.py:1320:5
+     |
+1319 | _OWNER_DISPATCH_NATIVE = _OwnerDispatch(
+1320 |     PaperConfigurationOwner._prepare,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1321 |     PaperConfigurationOwner._publish_initial,
+1322 |     PaperConfigurationOwner._historical_result,
+     |
+
+private-member-access: Private member accessed: `_publish_initial`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v1\risk-statics-20261020T191713819104Z\package\trader\risk\paper_config.py:1321:5
+     |
+1319 | _OWNER_DISPATCH_NATIVE = _OwnerDispatch(
+1320 |     PaperConfigurationOwner._prepare,
+1321 |     PaperConfigurationOwner._publish_initial,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1322 |     PaperConfigurationOwner._historical_result,
+1323 |     PaperConfigurationOwner._retire,
+     |
+
+private-member-access: Private member accessed: `_historical_result`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v1\risk-statics-20261020T191713819104Z\package\trader\risk\paper_config.py:1322:5
+     |
+1320 |     PaperConfigurationOwner._prepare,
+1321 |     PaperConfigurationOwner._publish_initial,
+1322 |     PaperConfigurationOwner._historical_result,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1323 |     PaperConfigurationOwner._retire,
+1324 |     PaperConfigurationOwner._registered_in,
+     |
+
+private-member-access: Private member accessed: `_retire`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v1\risk-statics-20261020T191713819104Z\package\trader\risk\paper_config.py:1323:5
+     |
+1321 |     PaperConfigurationOwner._publish_initial,
+1322 |     PaperConfigurationOwner._historical_result,
+1323 |     PaperConfigurationOwner._retire,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1324 |     PaperConfigurationOwner._registered_in,
+1325 |     _core_current,
+     |
+
+private-member-access: Private member accessed: `_registered_in`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v1\risk-statics-20261020T191713819104Z\package\trader\risk\paper_config.py:1324:5
+     |
+1322 |     PaperConfigurationOwner._historical_result,
+1323 |     PaperConfigurationOwner._retire,
+1324 |     PaperConfigurationOwner._registered_in,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1325 |     _core_current,
+1326 | )
+     |
+
+Found 5 errors.

@@ -1317,11 +1317,11 @@ class PaperConfigurationOwner:
 
 
 _OWNER_DISPATCH_NATIVE = _OwnerDispatch(
-    PaperConfigurationOwner._prepare,
-    PaperConfigurationOwner._publish_initial,
-    PaperConfigurationOwner._historical_result,
-    PaperConfigurationOwner._retire,
-    PaperConfigurationOwner._registered_in,
+    PaperConfigurationOwner.__dict__["_prepare"],
+    PaperConfigurationOwner.__dict__["_publish_initial"],
+    PaperConfigurationOwner.__dict__["_historical_result"],
+    PaperConfigurationOwner.__dict__["_retire"],
+    PaperConfigurationOwner.__dict__["_registered_in"],
     _core_current,
 )
 

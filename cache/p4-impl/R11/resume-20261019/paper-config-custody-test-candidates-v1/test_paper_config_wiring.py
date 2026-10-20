@@ -110,7 +110,7 @@ def observed_bundles() -> Iterator[list[Any]]:
     created = []
     previous = sys.getprofile()
 
-    def profile(frame: Any, event: str, _argument: Any) -> None:
+    def profile(frame: Any, event: str, argument: Any) -> None:
         if event == "return" and frame.f_code is original_code:
             bundle = frame.f_locals["self"]
             assert type(bundle) is original_kind
@@ -118,6 +118,8 @@ def observed_bundles() -> Iterator[list[Any]]:
             # observer cannot donate readiness or alter any producer function.
             if vars(bundle).get("_ready") is True:
                 created.append(bundle)
+        if previous is not None:
+            previous(frame, event, argument)
 
     sys.setprofile(profile)
     try:
@@ -173,6 +175,8 @@ def _no_new_loader_or_clock_reads() -> Iterator[None]:
             and getattr(argument, "__name__", None) in {"time_ns", "monotonic_ns"}
         ):
             observed.append("native time primitive")
+        if previous is not None:
+            previous(frame, event, argument)
 
     sys.setprofile(profile)
     try:

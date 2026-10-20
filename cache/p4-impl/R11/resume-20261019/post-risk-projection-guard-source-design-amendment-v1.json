@@ -1,0 +1,448 @@
+{
+  "schema": "same-r11-guard-G1-G2-two-option-design-amendment-v1",
+  "at": "2026-10-20T22:41:46.989Z",
+  "status": "CACHE_ONLY_DESIGN_UNADOPTED_NO_CLAIM_OR_IMPLEMENTATION",
+  "basis": {
+    "proposal": {
+      "path": "post-risk-projection-next-integration-proposal-v1.json",
+      "sha256": "76af21e4ddee637c4c533520838fef7143819748e732214061580b37e71e1a55"
+    },
+    "fieldSourceMap": {
+      "path": "post-risk-projection-guard-field-source-map-v1.json",
+      "sha256": "4d69f70a058216fd6e0d0561865b780de11cbe7acbec1a09bb87f9396c574810"
+    },
+    "currentHead": "15cd63c483aa5b4d8d368351f56619fc9e5c1838",
+    "currentFullGateFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+      "bytes": 151516,
+      "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+    },
+    "currentGateAcceptance": "PENDING; this design grants no acceptance or next active claim"
+  },
+  "recommendation": {
+    "option": 1,
+    "summary": "Explicit symbolic band representation in existing CeilingView and its safe-box wire mirror; produce a genuinely owned complete initial BINANCE offline profile, then consume unchanged GR1 arithmetic.",
+    "why": "GR1 does not read band_tol_bps; representing the already adopted max(5bps,2ticks) rule preserves truth without requiring a fake instrument price. It permits a usable actual guard producer after profile/genesis ownership instead of a permanently unavailable wrapper.",
+    "nonGoal": "No G12 evaluation, full effective policy,18P completion, FeeSource freshness or ENTRY in this slice."
+  },
+  "options": [
+    {
+      "id": 1,
+      "name": "Explicit L0 and mirrored-wire band rule",
+      "shape": {
+        "newRecord": "BandToleranceRule(floor_bps: Decimal, tick_count: int), frozen slots kw-only, no defaults",
+        "field": "CeilingView.band_tol_bps: Decimal | BandToleranceRule",
+        "legacyName": "Keep serialized field name for byte compatibility; document Decimal as a declared/resolved legacy scalar and record as an unresolved symbolic rule.",
+        "structuralValidation": "Exact finite positive Decimal and exact positive int excluding bool; native initial producer requires adopted5 and2 and privately owns the exact original record.",
+        "noResolutionNow": "No min-price/tick guess, zero placeholder or universal Decimal5. A later G12 consumer must obtain actual instrument/reference association before evaluating two ticks."
+      },
+      "implementationBoundary": "Existing _plain/_build union codecs already distinguish canonical Decimal text from nested record object unambiguously. Register the same new record/type arm in both mirrors. risk_ceilings.py GR1 formulas/signatures/body need no change because band is not consumed there.",
+      "legacyAndWire": {
+        "existingBytes": "Every existing Decimal-band sample/legacy wire frame retains identical canonical bytes and decode/encode behavior. Legacy Decimal5 remains a legacy declared scalar, never evidence of universal G12.",
+        "sameRelease": "Both guard_wire and trader_safebox.wire must change together; existing structural parity must remain exact, including record registration order and union arm order.",
+        "oldReaders": "An unupgraded Decimal-only reader rejects symbolic object form. Do not claim forward interoperability or silently stringify it; no new-form LIVE/sbox rollout in this virtual-only slice.",
+        "recordRegistration": "Add BandToleranceRule in the same deterministic registration position on both sides; no trader-domain import of trader_safebox.",
+        "preserveTests": "Keep every existing sample and test ID. Add a unique BandToleranceRule sample for RECORD_TYPES coverage; do NOT add a second unnamed CeilingView into existing typename-ID parametrization because that would rename old CeilingView IDs. Add a separate named symbolic-CeilingView roundtrip case.",
+        "newChecks": "Both codecs old scalar golden bytes/new nested-rule roundtrip; strict malformed/nonfinite/float/bool-ticks/unknown-field rejection; mirror schema/parity; unchanged GR1 result for equal full views differing only in legacy scalar versus symbolic band."
+      },
+      "claimExpansionBeforeCode": {
+        "sourcePaths": [
+          "src/trader/risk/paper_guard.py (NEW)",
+          "src/trader/admin/ctl/virtual_account.py",
+          "src/trader/risk/virtual_account.py",
+          "src/trader/risk/memory_store.py",
+          "src/trader_domain/guard_wire.py",
+          "src/trader_safebox/wire.py"
+        ],
+        "testPaths": [
+          "tests/unit/risk/test_paper_guard_source.py (NEW)",
+          "tests/unit/ctl/test_paper_guard_wiring.py (NEW)",
+          "tests/safebox/test_wire_parity.py",
+          "tests/safebox/test_wire_codec.py",
+          "tests/safebox/samples.py"
+        ],
+        "explicitlyNoSourceEditNeeded": "src/trader_domain/risk_ceilings.py: retain existing GR1 code and existing inputs/signature; pure equivalence controls can live in the new common test module.",
+        "sourcePathCount": 6,
+        "testPathCount": 5
+      },
+      "tradeoff": "One explicit additive wire type plus mirrored schema/test scope, with old-frame compatibility and deliberate refusal by old readers."
+    },
+    {
+      "id": 2,
+      "name": "Initial steps/canary custody while ceilings unavailable",
+      "scope": "Original four-source/two-new-test proposal can separately own initial PaperSteps and unavailable-canary pairing from genuine private flat genesis.",
+      "availability": "CeilingSource remains explicitly unavailable; no constructed CeilingView, no GR1 GuardFacts success and no initial guard-ready assertion without actual ceilings.",
+      "usefulOutput": "An actual reusable original step/canary source with retained event/genesis provenance, not a fake successful guard producer.",
+      "whyNotRecommendedFirst": "It leaves G1/G2 and the actual GR1 producer/consumer incomplete; use only as a bounded fallback stage if root declines the explicit wire representation change.",
+      "mustNot": "Do not call an always-unavailable guard wrapper completion or fill band with5 just to reach GR1."
+    }
+  ],
+  "G1G2ResolvedFieldMapping": [
+    [
+      "values.RISK_PER_TRADE",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.10\")",
+      "Fraction of venue equity; retain configured .005 operand separately."
+    ],
+    [
+      "values.DAILY_LOSS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.20\")",
+      "Fraction per venue, not configured .02 or initial step .10."
+    ],
+    [
+      "values.DRAWDOWN_FLATTEN",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.25\")",
+      "Fraction; separate configured .10 and initial step .15."
+    ],
+    [
+      "values.DRAWDOWN_REST_S",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(86400)",
+      "Whole seconds; no invented missing native settings key or hour conversion."
+    ],
+    [
+      "values.TOTAL_LOSS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.40\")",
+      "Fraction of original summed reference capital; not RiskPolicy default provenance."
+    ],
+    [
+      "values.LEVERAGE",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(50)",
+      "Whole leverage count; configured5 remains separate."
+    ],
+    [
+      "values.LIQ_BUFFER_MULT",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(3)",
+      "Three stop distances BEYOND stop; total entry distance is4, do not store4 here."
+    ],
+    [
+      "values.FAST_DAILY_LOSS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.10\")",
+      "Ceiling, distinct from global initial fast step .02."
+    ],
+    [
+      "values.OPEN_POSITIONS",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(10)",
+      "Whole distinct venue-symbol count; configured default6 remains separate."
+    ],
+    [
+      "values.MARGIN_MODE",
+      "ADOPTED_A8_OFFLINE",
+      "MarginMode.ISOLATED",
+      "Independent ceiling; do not convert a potentially widened configured allowed_margin_types tuple. Future effective intersection may be empty."
+    ],
+    [
+      "liquidity.min_quote_volume_24h",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.min_quote_volume_24h",
+      "Quote currency volume/24h; COIN-M conversion remains an actual later market input."
+    ],
+    [
+      "liquidity.max_notional_share_of_volume_24h",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.max_notional_share_of_volume_24h",
+      "Fraction, no percent conversion."
+    ],
+    [
+      "liquidity.new_listing_cooldown_hours",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.new_listing_cooldown_hours",
+      "Exact integer hours."
+    ],
+    [
+      "liquidity.max_spread_bps",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "Each original FamilyLimits.max_spread_bps keyed by exact ContractFamily",
+      "Separate source from entry slippage despite equal default numbers."
+    ],
+    [
+      "max_slippage_bps",
+      "ADOPTED_P5_OFFLINE",
+      "CRYPTO_PERPETUAL15; QUARTERLY_DELIVERY25; TRADIFI_PERPETUAL30; COIN_M_PERPETUAL20; COIN_M_DELIVERY20",
+      "All bps; explicit five-family table, not copied spread keys or nonexistent exec.entry registrations."
+    ],
+    [
+      "allowed_families",
+      "OWNED_LOCAL_CONFIGURED_SELECTION",
+      "configured_limits.allowed_families",
+      "Detach exact native original tuple/subset/order; no UNKNOWN and no force-widening."
+    ],
+    [
+      "gap_budget_on",
+      "ADOPTED_SI_G9G_OFFLINE",
+      "True",
+      "Explicit adopted default ON; no nonexistent guard.gap_budget setting label."
+    ],
+    [
+      "f_v",
+      "ADOPTED_A8_OFFLINE_SCOPED_BINANCE",
+      "{VenueId.BINANCE: Decimal(\"0.0006\")}",
+      "Guard fee fraction, not FeeRates/paper maker/taker/observed fee. Current initial genesis is BINANCE only; current VenueId has no KRAKEN."
+    ],
+    [
+      "slippage_allowance",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.002\")",
+      "Adverse GR1 fraction; not bps and not entry cap."
+    ],
+    [
+      "m_min",
+      "ADOPTED_A8_OFFLINE",
+      "Decimal(\"0.005\")",
+      "Maintenance floor, not an actual tier bound or m_eff."
+    ],
+    [
+      "band_tol_bps",
+      "ADOPTED_SI_G12_SYMBOLIC_RULE",
+      "BandToleranceRule(floor_bps=Decimal(5), tick_count=2)",
+      "No scalar resolved before actual instrument tick and the particular G12 reference are known."
+    ],
+    [
+      "version",
+      "ORIGINAL_LOCAL_INITIAL_PROFILE_EVENT",
+      "1, local one-shot profile revision within fixed schema",
+      "Not a safe-box store revision, selected-key version or config activation coordinate; no reload/update support claimed."
+    ],
+    [
+      "sha256",
+      "DOMAIN_SEPARATED_COMPLETE_LOGICAL_OFFLINE_VALUES",
+      "SHA256(existing canonical_bytes of explicit profile value projection)",
+      "Includes symbolic band rule and every declared class-H/ceiling value; excludes own sha, event time, working limits, steps and canary. Not authentication."
+    ],
+    [
+      "as_of_ns",
+      "ORIGINAL_LOCAL_PROFILE_PUBLICATION_EVENT",
+      "Exact held SystemClock.read_bracket host_utc_ns sampled once for actual profile publication",
+      "Retain bracket and HOST_UTC_LOCAL_PUBLICATION basis; never copied genesis/row/capture time and never a fee/exchange observation."
+    ]
+  ],
+  "initialStepsAndCanary": {
+    "venueDomain": "Exactly original owned PaperAccount.venues; supported first slice exactly BINANCE, PAPER/SIMULATION.",
+    "venueSteps": "Explicit adopted initial source: risk_per_trade .005,daily_loss .10,drawdown .15,last_up_ns None. Equal WorkingLimits values are a consistency check, not provenance.",
+    "globalFast": "One GlobalSteps(fast=.02,last_up_ns=None), not one fast ladder per venue.",
+    "pending": "Explicit initial no-reset state: StepsPending(daily=None,drawdown=None) for BINANCE.",
+    "b3": "Explicit initial no-pre-reset-position B3Steps(daily_loss=.10,drawdown=.15); later higher historical/reset steps are unsupported, never reset by omission.",
+    "canary": "None with CanarySource.UNAVAILABLE and canary_other_venues None, using the already adopted virtual fallback; no copied LIVE facts or source label.",
+    "noAdvancement": "No learning, ladder increment, reset simulation or fabricated last-up event."
+  },
+  "profileOriginAndHash": {
+    "sourceKind": "OWNED_INITIAL_OFFLINE_PROFILE; never SBOX_LAST/LIVE_CONFIRMED or a hidden build_settings result for plan-only fields.",
+    "version": "One-shot local profile revision1. Schema/domain version is separately v1; any reload/profile update is outside this slice.",
+    "domain": "trader.paper.offline-ceiling-profile/v1",
+    "canonicalPayload": "Domain/schema + supported book/venue scope + all10 ceiling values + complete liquidity/five slippage table/allowed families/gap/f_v/a/m_min/symbolic band rule. Use existing strict canonical encoder and canonical enum tokens; preserve raw native copied values/origins independently.",
+    "hashExclusions": [
+      "sha256 itself",
+      "as_of_ns/publication bracket",
+      "working limits",
+      "guard steps/reset/B3 state",
+      "canary",
+      "LIVE consent"
+    ],
+    "clock": "At actual profile creation/publication, one genuine held original SystemClock.read_bracket call. Retain original bracket, host_utc_ns and explicit HOST_UTC_LOCAL_PUBLICATION basis; no current factory/time reads during capture.",
+    "threeDistinctTimes": "Profile local publication time; original PaperAccount genesis corrected as_of_ns/facts_seq; any future observed exchange fee time (currently absent). None substitutes for another."
+  },
+  "minimalStagedExecutionAfterRootAcceptance": [
+    {
+      "stage": "D0",
+      "work": "Root adopts this option1/schema/hash/time/field mapping and widens SAME claim to exact6source/5test paths before any source edit."
+    },
+    {
+      "stage": "D1",
+      "work": "Implement additive mirrored BandToleranceRule/union compatibility and strict codec controls; existing legacy bytes/IDs remain exact."
+    },
+    {
+      "stage": "D2",
+      "work": "Actual registered native invocation creates original offline ceiling profile, separate initial steps/canary and local event; bind genuine config activation/private flat genesis, not caller DTOs."
+    },
+    {
+      "stage": "D3",
+      "work": "Fixed guard owner invokes original paper_guard_snapshot on the SAME private PaperAccount and privately held complete CeilingView/steps/canary. Prepare all copies offlock; final whole-Root CAS and held operand/dispatch cutset before publication; no donor callbacks under lock."
+    },
+    {
+      "stage": "D4",
+      "work": "Finite genuine native/copy/root-race/closure controls plus authoritative gate/readback/publication. Guard producer initial-positive proves only this slice; effective configuration/evaluation/admission remain separate."
+    }
+  ],
+  "ownedCustodyAndInitialBoundary": {
+    "publication": "No generic/donated genesis positive. Existing Root7 and Book5 stay intact; add explicit guard child only within claimed _OwnedVirtual lineage and fixed private owner registry.",
+    "nativeCutset": "Hold original profile/slot/dict/Enum class/field/dispatch references before callbacks, including new symbolic rule type; reuse stateless sealed composition discipline. Do not trust a public profile hash/version or actor label.",
+    "financialScope": "Only original flat private genesis with exact original financial predecessor signature; unsupported later financial/ledger change removes current initial availability. Clock/market-only siblings preserve originals without renewing account/profile time.",
+    "capture": "Detach retained originals without current loader/registry/model factories or time. A historical receipt is not current admission; explicit close is sticky; duplicate recovery never reopens.",
+    "flatExpectedArithmetic": "With starting equity E and no positions/pending: per-venue daily headroom .10E,drawdown .15E,total .40E,global fast .02E,open_count0/open_count_max10,gap_exposure0. These are pure guard outputs, not configured risk caps or ENTRY.",
+    "unchangedDebts": [
+      "Genuine independent signing-negative after healthy genesis",
+      "Exact equal-positive ABA",
+      "Evolving virtual settlement/common ledger",
+      "Complete effective RiskConfiguration/EvaluationPolicy/BookTerms/funding/venue ages",
+      "18 actual P obligations/69-clause collector",
+      "FeeRates.as_of or fee_max_age policy",
+      "LIVE source/signing/deployment"
+    ]
+  },
+  "currentGuardOnlyDelta": {
+    "priorNative": {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72199,
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+    },
+    "currentNative": {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    "description": "e73->cc8 adds only ActorKind/KeyClass empty dispatch-table rows and literal own-value absence guards. All original native function/class bodies and G1/G2 field extraction semantics are unchanged; enum test addition preserves original assertions.",
+    "preservationReceipt": "next-risk-projection-origin-enum-repair-v1/static-20261020T215817856546Z/receipt.json",
+    "preservationReceipt_sha256": "55ff0b51804a386bb4c193e4d8109653fad6409af90a477ced1c30f21e55fbbe"
+  },
+  "sourcePins": [
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "bytes": 31086,
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44"
+    },
+    {
+      "path": "src/trader_domain/risk_ceilings.py",
+      "bytes": 44345,
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    {
+      "path": "src/trader_domain/risk_limits.py",
+      "bytes": 36183,
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "bytes": 50124,
+      "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+    },
+    {
+      "path": "src/trader_domain/virtual_account.py",
+      "bytes": 13694,
+      "sha256": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47"
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82409,
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "bytes": 11425,
+      "sha256": "9b150a55ed052bd388c58d0c32a962cb9f0c6acb138463a1ae0d02ca742cee23"
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "bytes": 133671,
+      "sha256": "d1f45747bcae2d9b73211983f8b0f1190d3dbaba6fc38404c6ffb63f2cb22ff6"
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "bytes": 182096,
+      "sha256": "0b135c1dc18b52086056d05e7c548d5c024f4e99c3f0c0436b65aa73d5d6b778"
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "bytes": 543290,
+      "sha256": "dac4bb442b5ac9d98c37393ccf5857a6c7c8825a6f8dd0c1fcbf7b2405c88c2d"
+    },
+    {
+      "path": ".cache/kr-design/PLAN.md",
+      "bytes": 411876,
+      "sha256": "ca86046416f8085f4cd62b1915a684861c1cada492d2c8a7152e19cf51607506"
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "bytes": 28780,
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c"
+    },
+    {
+      "path": "src/trader_domain/venues.py",
+      "bytes": 15768,
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc"
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "bytes": 16271,
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "bytes": 10416,
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    },
+    {
+      "path": "src/trader_safebox/wire.py",
+      "bytes": 29232,
+      "sha256": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195"
+    },
+    {
+      "path": "tests/safebox/test_wire_parity.py",
+      "bytes": 6731,
+      "sha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0"
+    },
+    {
+      "path": "tests/safebox/test_wire_codec.py",
+      "bytes": 12038,
+      "sha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce"
+    },
+    {
+      "path": "tests/safebox/samples.py",
+      "bytes": 11602,
+      "sha256": "0083abc5339872d4d913238510f0b70353a2166bf9e7c8aca13ac42ecdeb2639"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 73273,
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "bytes": 30020,
+      "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "bytes": 143124,
+      "sha256": "fdc1bbbeb942ff2182168f9764b249f170fd90c106e70d91c756a7ec3a3ba7d3"
+    }
+  ],
+  "activity": {
+    "actualSourceImplementation": 0,
+    "testsOrProductImports": 0,
+    "sharedDocsMemoryWrites": 0,
+    "claimsGitSyncOrRouterActions": 0,
+    "cacheDesignOnly": true
+  }
+}

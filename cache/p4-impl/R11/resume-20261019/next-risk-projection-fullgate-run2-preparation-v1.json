@@ -1,0 +1,129 @@
+{
+  "schema": "same-r11-enum-repaired-fullgate-run2-preparation-v1",
+  "status": "CACHE_ONLY_ROOT_REVIEW_REQUIRED_WAIT_ACTUAL_FINITE_CHECKPOINT_COMMIT_SYNC",
+  "preparer": {
+    "path": ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_fullgate_run2.py",
+    "bytes": 8309,
+    "sha256": "5e96f641bb2b5e03f23e7ca3f4851f2c8f1b3a4c37a8c556641676b76b9781d8"
+  },
+  "runner": {
+    "path": ".cache/p4-impl/R11/resume-20261019/run_next_risk_projection_fullgate_run2.py",
+    "bytes": 4931,
+    "sha256": "7380f439840ba9eca70b0c31d6db9fc30f762d643541d824d1db01e41ea3056e"
+  },
+  "preservedRunner": {
+    "path": ".cache/p4-impl/R11/resume-20261019/run_next_risk_projection_fullgate.py",
+    "bytes": 3467,
+    "sha256": "44fdcd8ee06aa8a82e0cb48b3135d4454bf03517e68ef9305ea088ea389c830b"
+  },
+  "bookkeepingGenerator": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-checkpoint-helper-v1/record_full_gate_bookkeeping.py",
+    "bytes": 4709,
+    "sha256": "6d17864cbf86bc019dd61fddcb21b2f0f008f466f6367346e0a82105a67596d0"
+  },
+  "currentActualEnumFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+    "bytes": 152468,
+    "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+  },
+  "currentActualHead": "a0a30542766e76af4155418ce32f50b1f6b52d60",
+  "currentAdoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-root-adoption-v1.json",
+    "bytes": 3701,
+    "sha256": "33d194cd4a9f0e8d3553c914f0e5126e8a37c46bc2999c38e1a9fe35de91773c"
+  },
+  "currentDiagnosticAggregate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repaired-diagnostics-root-evidence-v1.json",
+    "bytes": 12807,
+    "sha256": "c418a3f6d8538d62e09e0247c2e2e3642b76664a2078f7b1e3a55304362cc8ed"
+  },
+  "expectedFutureCheckpointPath": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-checkpoint-v1.json",
+  "actualFutureHead": null,
+  "actualFutureCheckpointSha256": null,
+  "preparerArgvPrefix": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_fullgate_run2.py"
+  ],
+  "requiredPreparerArgsAfterActualCheckpoint": {
+    "--head": null,
+    "--checkpoint-sha": null
+  },
+  "exclusiveFutureOutputs": {
+    "freeze": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+    "canonical": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-canonical945-v2.json",
+    "bookkeeping": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-to-full-bookkeeping-v1.json",
+    "plan": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2-launch-plan.json",
+    "invocation": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2-invocation.json",
+    "stdout": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2.stdout",
+    "stderr": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2.stderr",
+    "outer": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run2-outer-result.json",
+    "gateDirectory": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0002"
+  },
+  "historicalRun1RawPins": {
+    "summary.json": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/summary.json",
+      "bytes": 1853,
+      "sha256": "5ba777e8d01157b106b0636ba3f3b784256a8ec154e1a2e5abecb3c778cee271"
+    },
+    "observed-ledger.json": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/observed-ledger.json",
+      "bytes": 7678,
+      "sha256": "00e99ec34b1b91598a5c7946b54b1cc05127068cef6bd94f26b7c2212d12e145"
+    },
+    "failures.json": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/failures.json",
+      "bytes": 9308,
+      "sha256": "845e07f5acfdfbb50149a7ae9eeddbc8a2d1ff84375263752d5699911a89eaf4"
+    },
+    "tools.log": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/tools.log",
+      "bytes": 8285,
+      "sha256": "f09ddaeac9d0d0f47b134cf57034c0df539054e5af8102820b1a8f76f5e495ce"
+    },
+    "pytest-A.log": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-A.log",
+      "bytes": 52355,
+      "sha256": "ff8bd935556ad2d1e2f3a774f2d27caa6b70f5f0c52b9da64198decd06c5ba25"
+    },
+    "pytest-B.log": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-B.log",
+      "bytes": 52355,
+      "sha256": "c2010bd1a2b785a4facca595ce615a6676a7d6801817f319a66490550166a550"
+    }
+  },
+  "historicalRun1FeatureAccepted": false,
+  "knownEnumRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-known-red-v1.json",
+    "bytes": 6171,
+    "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+  },
+  "wrapperDelta": [
+    "PREFIX literalrun1->run2 exclusive newoutputs; fixed label and original gate argv/timeout unchanged",
+    "Original new-label absence guard is necessarily replaced by originallabel directory exactlyrun-0001 and run-0002 absent",
+    "Pinned historical6raw files compared before and after; no historical rewrite; new invocation supplied actual fullfreeze argv/SHA and checks actualHEAD+origin/main+all945 clean beforeafter"
+  ],
+  "requiredOrder": [
+    "Wait both actual fresh finite completed and proof readers0; root executes reviewed766checkpoint",
+    "Root commits exact native/test2+HANDOFF then normalSYNC0; actual sourcecheckpointHEAD and checkpointSHA become known",
+    "Root source-reviews and separately executes newpreparer with those actualargv",
+    "Preparer onlywrites canonical/fullfreeze/plan and does NOT run generator/gate; root reviewsoutputs then runs unchanged6d178 bookgen command",
+    "Root reviews exact8field book then runs7380 wrapper command; no source/HF/memory edits untilfullgatecomplete",
+    "Only freshactual run2 success+reviewed74e reader acceptance can enable bulk selectedpublication; old23434featurefalse neveracceptance"
+  ],
+  "sourceStatic": {
+    "preparerAst": 0,
+    "preparerUndefinedNames": 0,
+    "runnerAst": 0,
+    "runnerUndefinedNames": 0,
+    "preparerFormatAstOnly": true,
+    "runnerOriginalLayoutPreserved": true
+  },
+  "execution": {
+    "preparer": false,
+    "bookkeeping": false,
+    "wrapper": false,
+    "gate": false,
+    "sourceOrSharedWrites": false
+  }
+}

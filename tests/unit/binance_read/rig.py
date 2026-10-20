@@ -24,6 +24,8 @@ from trader.adapters.base.transport import (
     create_transport,
 )
 from trader.adapters.binance import BinanceAdapter, BinanceReadSettings, ReadCredentials
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
@@ -151,10 +153,12 @@ class LoopbackRig:
     def adapter(self, *, signed: bool = True, **overrides: Any) -> BinanceAdapter:
         """A ``BinanceAdapter`` on the fakes. Call it inside the event loop that will use it."""
         settings = self.settings(**overrides)
-        adapter = BinanceAdapter(
-            settings,
-            self.transport(settings),
-            self.clock,
+        transport = self.transport(settings)
+        bundle = BinanceClockBundle(
+            settings=settings, transport=transport, clock=self.clock,
+            budgets=default_budgets(settings, self.clock), states=(), ledgers=(),
+        )
+        adapter = bundle.new_adapter(
             credentials=credentials_for(self.private_key) if signed else None,
         )
         self.adapters.append(adapter)
@@ -229,12 +233,11 @@ class ScriptedRig:
         }
         values.update(overrides)
         settings = BinanceReadSettings(**values)
-        return BinanceAdapter(
-            settings,
-            self.transport,
-            self.clock,
-            credentials=credentials_for(self.private_key) if signed else None,
+        bundle = BinanceClockBundle(
+            settings=settings, transport=self.transport, clock=self.clock,
+            budgets=default_budgets(settings, self.clock), states=(), ledgers=(),
         )
+        return bundle.new_adapter(credentials=credentials_for(self.private_key) if signed else None)
 
 
 def scripted_rig(

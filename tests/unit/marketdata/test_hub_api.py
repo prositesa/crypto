@@ -479,13 +479,62 @@ def test_invalidate_all_makes_every_symbol_unknown_and_the_feed_is_proven_again(
 
 def test_invalidate_all_needs_a_reason() -> None:
     rig = make_hub()
+    root = rig.owned_clock.repository._capture_root()
+    epoch = rig.hub._store.epoch
     with pytest.raises(ValueError, match="reason"):
         rig.hub.invalidate_all("  ")
+    assert rig.owned_clock.repository._capture_root() is root
+    assert rig.hub._store.epoch == epoch
+    assert rig.hub.diagnostics().clock.invalidations == 0
 
 
 def test_invalidate_all_before_the_start_does_no_harm() -> None:
     rig = make_hub()
     assert rig.hub.invalidate_all("before the start") == 0
+
+
+def test_public_invalidation_publishes_clock_before_a_throwing_book_restart(monkeypatch:pytest.MonkeyPatch) -> None:
+    rig=make_hub()
+    error=RuntimeError("synthetic book restart failure")
+    async def main() -> None:
+        await rig.hold(15)
+        assert rig.owned_clock.service.estimate().usable_for_signing
+        before=rig.owned_clock.repository._capture_root()
+        def fail() -> None:raise error
+        with monkeypatch.context() as patch:
+            patch.setattr(rig.hub._sync,"restart_books",fail)
+            with pytest.raises(RuntimeError) as caught:rig.hub.invalidate_all("real valid reason")
+            assert caught.value is error
+        after=rig.owned_clock.repository._capture_root()
+        assert after is not before
+        assert after.books is before.books
+        assert after.receipts is before.receipts
+        assert rig.owned_clock.owner.capture().snapshot.invalidated
+        assert rig.owned_clock.owner.capture().snapshot.samples==()
+        assert rig.hub.diagnostics().clock.invalidations==1
+    run(rig,main)
+
+
+def test_changed_epoch_maintenance_publishes_clock_before_a_throwing_proof_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    rig=make_hub()
+    error=RuntimeError("synthetic proof reset failure")
+    async def main() -> None:
+        await rig.hold(15)
+        assert rig.owned_clock.service.estimate().usable_for_signing
+        before=rig.owned_clock.repository._capture_root()
+        rig.hub._store.invalidate_all("actual changed epoch")
+        def fail() -> None:raise error
+        with monkeypatch.context() as patch:
+            patch.setattr(rig.hub._reconciler,"reset",fail)
+            with pytest.raises(RuntimeError) as caught:rig.hub._maintain(rig.clock.monotonic_ns())
+            assert caught.value is error
+        after=rig.owned_clock.repository._capture_root()
+        assert after is not before
+        assert after.books is before.books
+        assert after.records is before.records
+        assert rig.owned_clock.owner.capture().snapshot.invalidated
+        assert rig.hub.diagnostics().clock.invalidations==1
+    run(rig,main)
 
 
 # --- the extension points of the candle keeper --------------------------------------------------

@@ -7,14 +7,15 @@ publication API. All graph validation and native callbacks run off-lock.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
-import sys
 from types import FunctionType, GetSetDescriptorType, MappingProxyType, MethodType, ModuleType
 from typing import TYPE_CHECKING, cast
 
 from trader.risk.clock_source import _copy_clock_snapshot
+from trader_domain import clock_plan as _clock_plan_module
 from trader_domain.clock import (
     NS_PER_MS,
     ClockBracketRead,
@@ -23,7 +24,6 @@ from trader_domain.clock import (
     OffsetReason,
     SystemClock,
 )
-from trader_domain import clock_plan as _clock_plan_module
 from trader_domain.clock_plan import (
     ClockDependency,
     ClockMismatch,
@@ -74,7 +74,7 @@ _NATIVE_SEAL: tuple[type[object], FunctionType] | None = None
 
 def _seal_native_composition(producer_type: type[object], validate: FunctionType) -> None:
     """One trusted native module bootstrap; no public reset or replacement path."""
-    global _NATIVE_SEAL
+    global _NATIVE_SEAL  # noqa: PLW0603 - one-shot trusted native module bootstrap
     if _NATIVE_SEAL is not None:
         raise RuntimeError("native paper configuration composition is already sealed")
     module_name = "trader.admin.ctl.virtual_account"
@@ -96,7 +96,8 @@ def _seal_native_composition(producer_type: type[object], validate: FunctionType
 def _native_validate(load: _NativePaperConfigLoad) -> None:
     seal = _NATIVE_SEAL
     if (
-        seal is None or type(load.producer) is not seal[0]
+        seal is None
+        or type(load.producer) is not seal[0]
         or type(load.validate) is not MethodType
         or load.validate.__self__ is not load.producer
         or load.validate.__func__ is not seal[1]
@@ -213,21 +214,33 @@ class _Prepared:
     signing_cap_ns: int
 
 
-type _CoreGuards = tuple[
-    tuple[dict[str, object] | MappingProxyType[str, object], str, object], ...
-]
+type _CoreGuards = tuple[tuple[dict[str, object] | MappingProxyType[str, object], str, object], ...]
 
 
 def _capture_core_guards(shells: _Shells) -> _CoreGuards:
     """Fixed owned classes/helpers only; no user class or hierarchy discovery."""
     kinds = (
-        shells.root, shells.book, shells.virtual_class,
-        PaperConfigFinalTime, PaperConfigActivation, PaperConfigCoordinate,
-        PaperConfigClosure, PaperConfigView, PaperConfigInitialResult,
-        _ConfigUnavailable, _ConfigActive, _ConfigClosed,
-        _Prepared, _PreparedAssociation, _NativeIdentityLink, _NativeStorage,
-        _NativePaperConfigLoad, _Shells, PaperConfigurationOwner,
-        ClockBracketRead, CompiledClockPlan,
+        shells.root,
+        shells.book,
+        shells.virtual_class,
+        PaperConfigFinalTime,
+        PaperConfigActivation,
+        PaperConfigCoordinate,
+        PaperConfigClosure,
+        PaperConfigView,
+        PaperConfigInitialResult,
+        _ConfigUnavailable,
+        _ConfigActive,
+        _ConfigClosed,
+        _Prepared,
+        _PreparedAssociation,
+        _NativeIdentityLink,
+        _NativeStorage,
+        _NativePaperConfigLoad,
+        _Shells,
+        PaperConfigurationOwner,
+        ClockBracketRead,
+        CompiledClockPlan,
         cast("type[object]", vars(_clock_plan_module)["_ClockPlanOperands"]),
         cast("type[object]", vars(_clock_plan_module)["_ClockSampleScalars"]),
     )
@@ -238,26 +251,67 @@ def _capture_core_guards(shells: _Shells) -> _CoreGuards:
         if type(slots) is not tuple or any(type(name) is not str for name in slots):
             raise TypeError("owned constructor slots must remain native and fixed")
         names = (
-            "__init__", "__new__", "__post_init__", "__getattribute__", "__getattr__",
-            "__setattr__", "__delattr__", "__slots__", *slots,
+            "__init__",
+            "__new__",
+            "__post_init__",
+            "__getattribute__",
+            "__getattr__",
+            "__setattr__",
+            "__delattr__",
+            "__slots__",
+            *slots,
         )
         if kind is PaperConfigurationOwner:
             names += (
-                "_repository", "_book", "_shells", "_load", "_selection",
-                "_binding_started", "_attempted", "_attempt_token", "_prepared",
-                "_core_guards", "_core_check", "_prepare", "_publish_initial",
-                "_retire", "_registered_in", "capture", "close",
+                "_repository",
+                "_book",
+                "_shells",
+                "_load",
+                "_selection",
+                "_binding_started",
+                "_attempted",
+                "_attempt_token",
+                "_prepared",
+                "_core_guards",
+                "_core_check",
+                "_prepare",
+                "_publish_initial",
+                "_retire",
+                "_registered_in",
+                "capture",
+                "close",
             )
         guards.extend((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in names)
     namespace = globals()
     helper_names = (
-        "_NATIVE_ABSENT", "_NATIVE_SEAL", "_native_validate", "_READ_BRACKET", "_CHECK_PLAN", "_COMPILE_PLAN",
-        "_PROJECT_BRACKET", "_native_current", "_core_current", "_state", "_slots",
-        "_coordinate", "_replace_books", "_install_state", "_active",
-        "_prepare_config_activation", "_copy_activation_payload", "_copy_activation",
-        "_copy_view", "PaperConfigFinalTime", "PaperConfigActivation",
-        "PaperConfigCoordinate", "PaperConfigClosure", "PaperConfigView",
-        "PaperConfigInitialResult", "_ConfigUnavailable", "_ConfigActive", "_ConfigClosed",
+        "_NATIVE_ABSENT",
+        "_NATIVE_SEAL",
+        "_native_validate",
+        "_READ_BRACKET",
+        "_CHECK_PLAN",
+        "_COMPILE_PLAN",
+        "_PROJECT_BRACKET",
+        "_native_current",
+        "_core_current",
+        "_state",
+        "_slots",
+        "_coordinate",
+        "_replace_books",
+        "_install_state",
+        "_active",
+        "_prepare_config_activation",
+        "_copy_activation_payload",
+        "_copy_activation",
+        "_copy_view",
+        "PaperConfigFinalTime",
+        "PaperConfigActivation",
+        "PaperConfigCoordinate",
+        "PaperConfigClosure",
+        "PaperConfigView",
+        "PaperConfigInitialResult",
+        "_ConfigUnavailable",
+        "_ConfigActive",
+        "_ConfigClosed",
     )
     guards.extend((namespace, name, namespace[name]) for name in helper_names)
     for kind in (shells.root, shells.book, shells.virtual_class):
@@ -323,7 +377,8 @@ def _checked_load(load: _NativePaperConfigLoad) -> None:
     raw = _record(load, _NativePaperConfigLoad)
     seal = _NATIVE_SEAL
     if (
-        seal is None or type(load.producer) is not seal[0]
+        seal is None
+        or type(load.producer) is not seal[0]
         or type(load.validate) is not MethodType
         or load.validate.__self__ is not load.producer
         or load.validate.__func__ is not seal[1]
@@ -904,7 +959,6 @@ class PaperConfigurationOwner:
                 status, old, reason = PaperConfigInitialStatus.UNAVAILABLE, None, None
         if token is None:
             return self._historical_result(base, status, old, reason)
-        load = cast("_NativePaperConfigLoad", self._load)
         try:
             prepared = _prepare_config_activation(self)
             return self._publish_initial(prepared)
@@ -1015,3 +1069,23 @@ class PaperConfigurationOwner:
             if status is PaperConfigInitialStatus.UNAVAILABLE
             else None,
         )
+
+
+def _prepare_config_activation(owner: PaperConfigurationOwner) -> _Prepared:
+    """Capture the actual predecessor inside the canonical preparation seam."""
+    token = owner._attempt_token  # noqa: SLF001 - fixed owned initial invocation
+    load = owner._load  # noqa: SLF001
+    if token is None or load is None:
+        raise PaperConfigurationUnavailable("configuration has no reserved initial attempt")
+    root = owner._repository._capture_root()  # noqa: SLF001 - capture is INSIDE this seam
+    if not owner._registered_in(root):  # noqa: SLF001
+        raise PaperConfigurationUnavailable("configuration native registration changed")
+    current = root.books[owner._book]  # noqa: SLF001
+    virtual = cast("_OwnedVirtual", current.virtual)
+    state = _state(virtual)
+    if (
+        type(state) is not _ConfigUnavailable
+        or state.reason is not PaperConfigUnavailableReason.NOT_ACTIVATED
+    ):
+        raise PaperConfigurationUnavailable("configuration initial source is no longer open")
+    return owner._prepare(root, current, virtual, load, token)  # noqa: SLF001 - genuine preparation

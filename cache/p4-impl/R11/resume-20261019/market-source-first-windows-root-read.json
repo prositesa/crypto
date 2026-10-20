@@ -1,0 +1,39 @@
+{
+  "actual_first_runtime": true,
+  "leg": "Windows3.14.6",
+  "original_receipt_sha256": "a8effd5eadef9de230438aafb6297739b46cd8ae8cf447ff8fae2f66f5048530",
+  "collected": 822,
+  "passed": 818,
+  "failed": 4,
+  "errors": 0,
+  "skipped": 0,
+  "deselected": [
+    "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+  ],
+  "case_mapping_complete": true,
+  "pins_unchanged": true,
+  "pytest_exit": 1,
+  "failures": [
+    {
+      "nodeid": "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+      "message": "AssertionError: assert Committed(rec...uplicate=True) == Committed(rec...plicate=False)\n  \n  Omitting 1 identical items, use -vv to show\n  Differing attributes:\n  ['duplicate']\n  \n  Drill down into differing attribute duplicate:\n    duplicate: True != False"
+    },
+    {
+      "nodeid": "tests/unit/marketdata/test_owned_source_values.py::test_actual_standby_book_cannot_repair_failed_current_book",
+      "message": "RuntimeError: coroutine raised StopIteration"
+    },
+    {
+      "nodeid": "tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[False]",
+      "message": "AssertionError: assert 7 == 6\n +  where 7 = len(('a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(re...e_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)), ...))"
+    },
+    {
+      "nodeid": "tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[True]",
+      "message": "AssertionError: assert 7 == 6\n +  where 7 = len(('a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(re...e_age_s=900, max_uncertainty_ms=1000, degraded_fraction=0.5, drift_bound_ppm=100), samples=(), invalidated=True)), ...))"
+    }
+  ],
+  "original_identities_complete": false,
+  "identity_field_note": "Original wrapper includes pytest_exit==0 in identities_complete. Actual RED therefore reports false; independent raw XML/collection identity is complete. Original output remains unchanged.",
+  "classification": "Observed duplicate result flag oracle; standby book fixture asks before native canary/prepare; legacy Root arity6 assertion now7 at two parameters. Diagnosis is not a repair or passing recheck.",
+  "product_edits": false,
+  "phase_acceptance": false
+}

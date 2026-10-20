@@ -1,0 +1,3 @@
+First Windows remains RED:822 executed =818PASS +4FAIL; no errors/skips and exactly the known Proactor node deselected. All822 unique XML IDs match actual collection/identity. The false identities_complete flag includes pytest exit0, while raw identity proof exists.
+
+The failures are a duplicate wrapper flag expectation, a standby request attempted before actual canary/prepare, and two old six-field Root fixture expectations after adding market. Preserve all original assertions and repair only the evidenced fixture boundaries under root ownership after the full frozen Linux leg. No repair or rerun by reviewer.

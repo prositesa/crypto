@@ -1,0 +1,87 @@
+{
+  "schema": "cache-only-minimal-discussion-dissent-static-proof-v1",
+  "at": "2026-10-20T23:37:53.712234+00:00",
+  "actualTwoBeforeAfterExact": true,
+  "productImportsOrTests": false,
+  "reproStatus": "NOT_RUN; root must run new positive dissent regression against old actual source before adopting source fix",
+  "ruff": [
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "phase": "fix",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "phase": "format",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "phase": "check",
+      "exit": 0
+    },
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "phase": "format-check",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/brain/test_ensemble.py",
+      "phase": "fix",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/brain/test_ensemble.py",
+      "phase": "format",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/brain/test_ensemble.py",
+      "phase": "check",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/brain/test_ensemble.py",
+      "phase": "format-check",
+      "exit": 0
+    }
+  ],
+  "preservation": {
+    "src/trader_domain/brain_ensemble.py": {
+      "oldTopLevelDefinitions": 51,
+      "allOldDefinitionsSourceAndASTExactExcept": [
+        "discussion_outcome"
+      ],
+      "newDefinitions": []
+    },
+    "tests/unit/brain/test_ensemble.py": {
+      "oldTopLevelDefinitions": 72,
+      "allOldDefinitionsSourceAndASTExactExcept": [],
+      "newDefinitions": [
+        "test_noncounting_portfolio_answers_change_no_legacy_outcome_byte",
+        "test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority",
+        "test_retained_portfolio_dissent_still_cannot_supply_a_missing_side_seat"
+      ]
+    }
+  },
+  "before": {
+    "src/trader_domain/brain_ensemble.py": {
+      "bytes": 55875,
+      "sha256": "c6c231a8d7f988b32a1bfee4983485ed03a0cf7002b8e4a726050bde8ef41ec8"
+    },
+    "tests/unit/brain/test_ensemble.py": {
+      "bytes": 40973,
+      "sha256": "261a9e54396edc9f84fdaaa2d246f98abf30b94b946890bd258a9d4853608ccf"
+    }
+  },
+  "candidates": {
+    "src/trader_domain/brain_ensemble.py": {
+      "bytes": 55976,
+      "sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5"
+    },
+    "tests/unit/brain/test_ensemble.py": {
+      "bytes": 44963,
+      "sha256": "35ee23f58b9ed965f03768e609d5b7221fc4653cade683c04be6f17597f91aab"
+    }
+  }
+}

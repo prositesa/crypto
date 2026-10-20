@@ -68,7 +68,12 @@ from trader_domain.brain_ensemble import (
     weights_of,
 )
 from trader_domain.brain_outputs import (
-    DecisionAction, ForecastStatus, ObjectionLevel, PlanSide, Stance, structured_view,
+    DecisionAction,
+    ForecastStatus,
+    ObjectionLevel,
+    PlanSide,
+    Stance,
+    structured_view,
 )
 from trader_domain.brain_pack import PackSession
 from trader_domain.brain_scoring import Probs
@@ -963,7 +968,6 @@ def test_a_no_decision_outcome_has_no_action() -> None:
     assert PACK.pack_ref == PACK_REF
 
 
-
 @pytest.mark.parametrize("objection", ["MATERIAL", "BLOCKING"])
 @pytest.mark.parametrize("risk_objection", ["NONE", "BLOCKING"])
 def test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority(
@@ -975,12 +979,12 @@ def test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_autho
     assert portfolio.answer is not None
     answers = [*original, portfolio]
     result = outcome(answers)
-    assert [vote.role for vote in result.votes] == [
-        Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO
-    ]
+    assert [vote.role for vote in result.votes] == [Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO]
     retained = result.votes[-1]
     assert (retained.provider, retained.account_id, retained.request_id) == (
-        portfolio.provider, portfolio.account_id, portfolio.request_id
+        portfolio.provider,
+        portfolio.account_id,
+        portfolio.request_id,
     )
     assert retained.stance is Stance.HOLD
     assert retained.objection_level is ObjectionLevel(objection)
@@ -988,7 +992,11 @@ def test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_autho
     assert result.view()["votes"][-1] == retained.view()
     assert result.sha256() != baseline.sha256()
     assert (result.kind, result.action, result.source, result.final, result.veto) == (
-        baseline.kind, baseline.action, baseline.source, baseline.final, baseline.veto
+        baseline.kind,
+        baseline.action,
+        baseline.source,
+        baseline.final,
+        baseline.veto,
     )
     for permuted in (list(reversed(answers)), answers[2:] + answers[:2], [portfolio, *original]):
         assert view_bytes(outcome(permuted)) == view_bytes(result)
@@ -1034,7 +1042,8 @@ def test_retained_portfolio_dissent_still_cannot_supply_a_missing_side_seat(
     risk_objection: str,
 ) -> None:
     answers = [
-        answer for answer in full_quorum(risk_objection=risk_objection)
+        answer
+        for answer in full_quorum(risk_objection=risk_objection)
         if answer.role not in {Role.BULL, Role.BEAR}
     ]
     answers.append(role_answer(Role.PORTFOLIO, P.GROK_CLI, advice("PORTFOLIO", "HOLD", "BLOCKING")))
@@ -1042,5 +1051,9 @@ def test_retained_portfolio_dissent_still_cannot_supply_a_missing_side_seat(
     assert result.kind is OutcomeKind.NO_DECISION
     assert result.reason is NoDecisionReason.AI_UNAVAILABLE
     assert (result.action, result.source, result.final, result.votes, result.veto) == (
-        None, None, None, (), None
+        None,
+        None,
+        None,
+        (),
+        None,
     )

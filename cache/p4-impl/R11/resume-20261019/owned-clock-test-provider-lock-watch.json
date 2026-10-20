@@ -1,0 +1,16 @@
+{
+  "status": "DEFERRED_FAIL_FAST_ROBUSTNESS_NOTE_NOT_CURRENT_CORRECTNESS_BLOCKER",
+  "frozen_readiness_sha256": "6de4d236700c7322df1039636bcfff88cf70f135a2fb72f05bc98ee0e03af9f6",
+  "frozen_test_sha256": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+  "frozen_memory_sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+  "observation": "The explicit clock/source guard assignments in the estimate test occur after its successful install. Estimate does not call the source. Do not claim that this guard is exercised by a subsequent successful probe in the frozen test.",
+  "existing_release_proof": [
+    "A genuine controller probe coroutine is suspended at the actual configured async source, while a genuine financial commit completes using the SAME publication Lock; successful completion observes that no lock is retained across the await.",
+    "Actual memory7638 source and root AST review show _capture_root releases before _prober.probe_once_async and show no enclosing publication critical section across the provider.",
+    "Actual result-copy hooks assert off-lock construction, and invalidation separately tests the allowed native latest-root shell under lock."
+  ],
+  "possible_later_improvement": "A guarded callback on every successful/suspended probe provider could fail immediately for a future bad hold-across-await mutant instead of relying on bounded whole-run failure. Root deferred this redundant fail-fast improvement to later actual round/writer controls; it justifies neither a current edit nor a repeated completed check.",
+  "root_disposition": "First Windows was already running at the frozen pins. Keep all four tests frozen; no new test/runtime iteration for this watch. Report actual correctness or fixture failures separately if found.",
+  "runtime_credit_here": false,
+  "product_or_test_edits_after_freeze": false
+}

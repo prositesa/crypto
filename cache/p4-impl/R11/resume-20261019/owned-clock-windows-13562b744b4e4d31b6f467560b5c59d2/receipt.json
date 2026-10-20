@@ -1,0 +1,46 @@
+{
+  "schema": "owned-clock-windows-focused-v1",
+  "utc": "2026-10-19T23:56:41.255878+00:00",
+  "helper_sha256": "662e94789da19890db19d484f65bff6c188b0e2ae1a7d55cd694d5899f2fc618",
+  "before": {
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "tests/unit/risk/test_owned_clock_source.py": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90"
+  },
+  "pins_sha256": "6c552580a2faaeccc7b1e0918174d407f1902bdb62ed98011b7d821efae64ca2",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "pycache_prefix=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2\\fresh-cache",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2\\child.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2",
+    "{\"src/trader/risk/clock_source.py\": \"6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4\", \"src/trader/risk/memory_store.py\": \"7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028\", \"tests/unit/risk/test_owned_clock_source.py\": \"d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd\", \"tests/unit/risk/test_memory_store.py\": \"f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355\", \"tests/unit/risk/test_cash_memory.py\": \"bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147\", \"tests/unit/risk/test_memory_publication_capture.py\": \"38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90\"}",
+    "{\"trader.risk.clock_source\": \"src/trader/risk/clock_source.py\", \"trader.risk.memory_store\": \"src/trader/risk/memory_store.py\"}",
+    "[\"tests/unit/risk/test_owned_clock_source.py\", \"tests/unit/risk/test_memory_store.py\", \"tests/unit/risk/test_cash_memory.py\", \"tests/unit/risk/test_memory_publication_capture.py\"]"
+  ],
+  "scope": "Internal owned clock root/controller;2actual production origins+4test modules, exact1known Proactor infra deselection recorded, no phase acceptance",
+  "exit": 0,
+  "after": {
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "tests/unit/risk/test_owned_clock_source.py": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90"
+  },
+  "unchanged": true,
+  "expected_deselection": "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+  "counts": {
+    "tests": 171,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "identities_complete": true,
+  "passed": true
+}

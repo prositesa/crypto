@@ -1,0 +1,90 @@
+{
+  "schema": "same-r11-initial-guard-claim-execution-template-v1",
+  "status": "ACTUAL_G0_INPUTS_READY_ROOT_SOURCE_REVIEW_AND_EXCLUSIVE_EXECUTION_REQUIRED",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-claim-helper-v1/record_claim_final.py",
+    "bytes": 20147,
+    "sha256": "8185ce9cc6d303e7b99dccc31aed1caebbd9559c938165bae5a8f22672315e9b"
+  },
+  "canonicalRootDesignAdoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-adoption-v1.json",
+    "bytes": 8552,
+    "sha256": "2ecc60e5dd7a5e479acd754c6384f8d755424d6948da6f65563fc0a153d8dd3f"
+  },
+  "priorG0FinalCurrentProof": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-final-current-publication-proof-v2.json",
+    "bytes": 15154,
+    "sha256": "379fc94081753ef73bce15e1694b3ea0042b7b8d629ea1f47616e2ef85cafb62"
+  },
+  "expectedCurrentHead": "b6200c7addb15f724aa930b785e75698ecde3824",
+  "expectedShared": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/docs/HANDOFF.md",
+      "bytes": 275672,
+      "sha256": "c9af8fda84999603cf108dd71ed7e5c15426783d997f4a4310f820ea422fc80e"
+    },
+    {
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md",
+      "bytes": 156302,
+      "sha256": "632229eac0619bcf2f0c380ca19a3d996a405f7e2ddf06b7275d9d694353fbc4"
+    },
+    {
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_ai-trader-desktop.md",
+      "bytes": 212720,
+      "sha256": "9de84710c86c1358393dc823b07a6608198dbef4dbbb06b61058d81ae2e382e5"
+    }
+  ],
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-claim-helper-v1/record_claim_final.py",
+    "--current-head",
+    "b6200c7addb15f724aa930b785e75698ecde3824",
+    "--final-proof-sha",
+    "379fc94081753ef73bce15e1694b3ea0042b7b8d629ea1f47616e2ef85cafb62",
+    "--self-sha",
+    "8185ce9cc6d303e7b99dccc31aed1caebbd9559c938165bae5a8f22672315e9b",
+    "--expected-handoff-sha",
+    "c9af8fda84999603cf108dd71ed7e5c15426783d997f4a4310f820ea422fc80e",
+    "--expected-memory-index-sha",
+    "632229eac0619bcf2f0c380ca19a3d996a405f7e2ddf06b7275d9d694353fbc4",
+    "--expected-project-note-sha",
+    "9de84710c86c1358393dc823b07a6608198dbef4dbbb06b61058d81ae2e382e5"
+  ],
+  "sourcePaths": [
+    "src/trader/risk/paper_guard.py",
+    "src/trader/admin/ctl/virtual_account.py",
+    "src/trader/risk/virtual_account.py",
+    "src/trader/risk/memory_store.py",
+    "src/trader_domain/guard_wire.py",
+    "src/trader_safebox/wire.py"
+  ],
+  "testPaths": [
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/ctl/test_paper_guard_wiring.py",
+    "tests/safebox/test_wire_parity.py",
+    "tests/safebox/test_wire_codec.py",
+    "tests/safebox/samples.py"
+  ],
+  "expectedExisting": 8,
+  "expectedNewAbsent": 3,
+  "outputReceiptPath": ".cache/p4-impl/R11/resume-20261019/next-guard-source-active-claim-v1.json",
+  "requiredPostExecution": "Root commit THIS same claim+normalSYNC0 before any product11writes; cachecandidate review/adoption is later. ExistingG0note kept historical; newclaim notalreadycovered bypriorfinalproof.",
+  "old982Helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/record_next_risk_enum_repair_claim.py",
+    "bytes": 6415,
+    "sha256": "982f5e44f7cc93d2fbbe8591e6342f25eca64d48d567593c93449f8086ab3e59"
+  },
+  "static": {
+    "format": 0,
+    "ast": 0,
+    "undefinedNames": 0,
+    "originalAtomic": {
+      "exclusiveAndAtomicSharedFunctionsAstExact": true
+    }
+  },
+  "sourceOrSharedFilesWritten": false,
+  "helperExecuted": false,
+  "productImports": false,
+  "testsRun": false
+}

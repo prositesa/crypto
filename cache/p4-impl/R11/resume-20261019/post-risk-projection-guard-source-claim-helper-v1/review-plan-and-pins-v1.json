@@ -1,0 +1,50 @@
+{
+  "schema": "same-r11-initial-guard-claim-helper-review-plan-v1",
+  "status": "SOURCE_ONLY_UNEXECUTED_PENDING_ROOT_AND_INDEPENDENT_REVIEW",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-claim-helper-v1/record_claim_final.py",
+    "bytes": 20147,
+    "sha256": "8185ce9cc6d303e7b99dccc31aed1caebbd9559c938165bae5a8f22672315e9b"
+  },
+  "inputTemplate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-claim-helper-v1/actual-input-template-v1.json",
+    "bytes": 3702,
+    "sha256": "4d4605eaa050a0cfc4a09b9119155f35237fcdcb7d45a9c5c7ee49e522a87e33"
+  },
+  "rootDesign": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-adoption-v1.json",
+    "bytes": 8552,
+    "sha256": "2ecc60e5dd7a5e479acd754c6384f8d755424d6948da6f65563fc0a153d8dd3f"
+  },
+  "priorG0FinalCurrentProof": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-final-current-publication-proof-v2.json",
+    "bytes": 15154,
+    "sha256": "379fc94081753ef73bce15e1694b3ea0042b7b8d629ea1f47616e2ef85cafb62"
+  },
+  "scope": "Only futureactiveSAMEclaim exact6source/5test; no productwrites byhelper. Root2ecc carries24origins,closednewrule/legacycompat/hash/localevent/unsupportedclock/Root7/Book5/offlock/history clarifications.",
+  "earlyDraftNotConsumed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-claim-helper-v1/claim-contract-v1.json",
+    "sha256": "acf209d198d920f1fa1412c97358a36df42a11b45456127bd6ed87d4068572a4",
+    "status": "Pre-root-adoption preparatorydraft preservedonly; noauthorityandNOTloadedbyhelper"
+  },
+  "checks": [
+    "Actual379finalproof16 exactlymaincurrentHEAD, all16currentbytes and233724 metadata; no leftoverPending proof accepted",
+    "ActualG0c1ed/afa/1d2f/d4ef +sixlowercasebulkproofrefs allExactactualmain15cd; recompute actualcounts/coverage, preservepriorvscurrentHFepochs",
+    "CurrentcleanHEAD==origin/main andHF-onlycommitteddrift sinceacceptedgate15cd; no arbitraryfileinventory",
+    "Exactrootadopted6source5test8existingpreimages3newabsent anddesign1246/peerb647 artifacts",
+    "All3sharedexpectedhashes tiedactualfinalproof/99checkpoint; all3backups+manifest verified beforewrite; rereadallimmediately, per-targetatomicbefore/after checks/progress/failuremanualrecovery, no rollbackovernewwriter",
+    "NewNow/board/SAME2note preservespriorG0publicationtext; newclaimcommit+SYNC required beforeproducts"
+  ],
+  "sourceStatic": {
+    "format": 0,
+    "ast": 0,
+    "undefinedNames": 0,
+    "originalAtomic": {
+      "exclusiveAndAtomicSharedFunctionsAstExact": true
+    }
+  },
+  "helperExecuted": false,
+  "sourceOrSharedFilesWritten": false,
+  "productImports": false,
+  "testsRun": false
+}

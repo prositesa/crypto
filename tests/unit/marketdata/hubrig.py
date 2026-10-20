@@ -34,6 +34,7 @@ from tests.unit.marketdata.hubkit import (
     target_of,
 )
 from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.marketdata.history import HistorySettings
@@ -43,7 +44,6 @@ from trader.marketdata.subscriptions import ConnectionKey
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
-    ClockOffsetEstimator,
     ClockOffsetPolicy,
     ManualClock,
 )
@@ -460,7 +460,7 @@ class HubRig:
     transport: LoggingTransport
     events: list[str]
     rest: FakeMarketRest
-    estimator: ClockOffsetEstimator
+    owned_clock: OwnedTestClock
     hub: MarketHub
     settings: MarketSettings
     policy: QualityPolicy
@@ -611,14 +611,14 @@ def make_hub(
     for key in ALL_KEYS:
         transport.endpoint(target_of(key))
     rest = FakeMarketRest(clock, waiter, round_trip_ns=round(round_trip_s * S), universe=universe)
-    estimator = ClockOffsetEstimator(clock, ClockOffsetPolicy())
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
     sink = RecordingSink()
     parts = HubParts(
         transport=transport,
         catalog=BinanceStreamCatalog(),
         decoder=BinanceStreamDecoder(),
-        rest=rest,
-        estimator=estimator,
+        rest=owned_clock.metered,
+        clock_service=owned_clock.service,
         clock=clock,
         waiter=waiter,
         jitter=FixedJitter(1.0),
@@ -634,7 +634,7 @@ def make_hub(
         transport=transport,
         events=events,
         rest=rest,
-        estimator=estimator,
+        owned_clock=owned_clock,
         hub=MarketHub(parts, config),
         settings=settings,
         policy=policy,

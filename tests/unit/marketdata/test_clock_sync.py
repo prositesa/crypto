@@ -13,6 +13,7 @@ import pytest
 
 from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
 from tests.unit.marketdata.support import make_policy, run_async
+from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
 from trader.marketdata.clock_sync import (
     RETRY_INITIAL_NS,
     RETRY_MAX_NS,
@@ -23,7 +24,6 @@ from trader.marketdata.loopmon import LagMonitor
 from trader_domain.clock import (
     MAX_CONSECUTIVE_FAILURES,
     NS_PER_MS,
-    ClockOffsetEstimator,
     ClockOffsetPolicy,
     OffsetReason,
     TimeSourceError,
@@ -38,7 +38,7 @@ PROBE_INTERVAL_S = 60
 @dataclass
 class Keeper:
     world: RestWorld
-    estimator: ClockOffsetEstimator
+    owned: OwnedTestClock
     lag: LagMonitor
     sync: ClockSync
 
@@ -66,17 +66,16 @@ def make_keeper(
 ) -> Keeper:
     world = make_rest_world(round_trip_s=round_trip_s)
     world.rest.offset_ns = offset_ms * MS
-    estimator = ClockOffsetEstimator(world.clock, policy or ClockOffsetPolicy())
+    owned = owned_test_clock(world.rest, world.clock, policy or ClockOffsetPolicy())
     lag = LagMonitor(make_policy())
     sync = ClockSync(
-        estimator,
-        world.rest,
+        owned.service,
         lag,
         world.clock,
         world.waiter,
         probe_interval_s=PROBE_INTERVAL_S,
     )
-    return Keeper(world, estimator, lag, sync)
+    return Keeper(world, owned, lag, sync)
 
 
 def error(fault: MarketRestFault) -> MarketRestError:
@@ -358,7 +357,7 @@ def test_measure_now_runs_a_round_whatever_the_schedule_says() -> None:
 
     async def main() -> None:
         report = await drive(keeper.world.driver, keeper.sync.measure_now(), 0.1)
-        assert report.accepted == ClockOffsetPolicy().sample_count
+        assert report.installed == ClockOffsetPolicy().sample_count
         assert keeper.usable()
 
     run_async(main())
@@ -366,12 +365,11 @@ def test_measure_now_runs_a_round_whatever_the_schedule_says() -> None:
 
 def test_the_probe_interval_is_a_positive_int() -> None:
     world = make_rest_world(0.0)
-    estimator = ClockOffsetEstimator(world.clock, ClockOffsetPolicy())
+    owned = owned_test_clock(world.rest, world.clock, ClockOffsetPolicy())
     for bad in (0, -1, 1.5, True):
         with pytest.raises(ValueError, match="probe_interval_s"):
             ClockSync(
-                estimator,
-                world.rest,
+                owned.service,
                 LagMonitor(make_policy()),
                 world.clock,
                 world.waiter,

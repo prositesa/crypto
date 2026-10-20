@@ -11,6 +11,34 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T04:54:36.293548+00:00 ACTIVE SAME R11 genesis finite runtime GREEN; publication next.
+- ACTIVE SAME R11 VirtualAccount finite runtime checkpoint 2026-10-20T04:54:36.293548+00:00; win-naji/main/Codex01a15413.
+  Source5/test4 implementation and static/read review closed; actual corrected
+  Windows342PASS99.75s (1 exact old Proactor deselection) and Linux379PASS135.96s,
+  zeroFAIL/ERROR/SKIP. Linux adds31 actual nativefactory cases,5architecture checks
+  and the1 old Win debt case; exact342 shared IDs+37 Linux extras proved.
+  First attempts remain INFRA/RED with0 functional cases: unused hubrig AUX was
+  wrongly required at collection. Original raw packets/681+5e0 wrappers/reviews
+  preserved. Cache-only repair removed that unused AUX/pin ONLY; source5/test4
+  unchanged. Corrected helpers66e4/0c7e, review1380, second940freeze84536828
+  receipt8bc42d50. Actual root evidence7ba0e2e5: all940 before/after/current EXACT
+  at its timestamp,930 protected inputs,48/59 external pins and35/43 actual source
+  origins+5 actual auxiliaries. Owned Linux image/PTH/UID1000/Cmd/mounts/stopped
+  PID0/noOOM/exit0/exactID cleanup verified. Reader's own old-label assumption
+  failure is preserved separately; fixed reader uses exact pinned helper LABEL,
+  without test rerun or product change. Baseline constructor reentry RED is now
+  covered by actual failfast/noreset tests on both OS. Whole old finance AST/CAS
+  and41other clock function bytes remain exact under declared changes.
+  Ready finite code9+thisHANDOFF commit and normalSYNC/publication; this is NOT
+  fullR11 acceptance. NEXT publish exact source/evidence/SAME2 memory, then claim
+  the next4source+newtest actual native risk-instrument read hook on sameRoot.
+  That next API remains CACHE ONLY pending final root/peer adoption; it keeps
+  original HOST_UTC_UNMAPPED and real distinct read/budget, not a donated DTO.
+  Guard/day/rest/HWM/settlement/outcome lifecycle, effectiveconfig/qualityUTC,
+  full69 incl18P/preludes/compiler/mandatoryENTRY/recheck/durability/gate+mutations
+  remain unfinished. No routerdeploy/newLIVE authority. Same claim stays ACTIVE;
+  continue until actual user cap, with existing Claude memory files only.
+
 CURRENT 2026-10-20T04:22:22.239111+00:00 ACTIVE SAME R11 genesis implementation; no runtime yet.
 - ACTIVE SAME R11 VirtualAccount implementation checkpoint 2026-10-20T04:22:22.239111+00:00; win-naji/main/Codex01a15413.
   Claim fa4be53e normalSYNC0 and root adoption a81b882f preceded all product edits.

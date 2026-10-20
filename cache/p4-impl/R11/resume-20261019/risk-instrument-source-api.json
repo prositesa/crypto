@@ -1,6 +1,6 @@
 {
   "status": "FINITE_CACHE_PROPOSAL_NOT_ADOPTED_NO_CODE_AUTHORIZATION",
-  "utc": "2026-10-20T04:53:20.358111+00:00",
+  "utc": "2026-10-20T04:54:11.359347+00:00",
   "purpose": "Own the distinct existing actual Binance risk-filter read on the existing market child, without a generic collector, new HTTP operation, fake typed completion or current ENTRY grant.",
   "source_paths": [
     "src/trader_domain/market_source.py",
@@ -53,7 +53,8 @@
     "closed_patch": "NEW private _RiskListingUpdate(value: OwnedRiskListing) in the fixed update union/copy registry. _changed replaces only value.listing.venue. Strict copy registry supports exact InstrumentRiskListing and InstrumentRiskSpec declared native graphs BEFORE reconstruction/default repair.",
     "family": "Append _SourceFamily.RISK_LISTING; all old ten enum members retain names/semantics. Keys are exactly (venue.value,) for BINANCE USD-M or COIN-M; unsupported segment rejected by the ORIGINAL existing _local/_venue validation before a begin/control/request.",
     "control": "Append MarketControlKind.RISK_LISTING_REFRESH. Its cause is the actual native refresh beginning, not a claim that the exchange changed filters. Each bound read deliberately closes its own metadata association during refresh; failed/cancelled refresh stays conservatively closed. This explicit conservative availability choice requires parent adoption before implementation.",
-    "transient": "Client creates ONE _SourceOperations(self) in __init__ and a private transient actual (invocation, parsed_listing) slot used only during its successful terminal. It is not a retained public cache. Nested transient restoration/clearing must not erase an outer live slot or create authority. Ended/aborted/stale results cannot be resubmitted."
+    "transient": "Client creates ONE _SourceOperations(self) in __init__ and a private transient actual (invocation, parsed_listing) slot used only during its successful terminal. It is not a retained public cache. Nested transient restoration/clearing must not erase an outer live slot or create authority. Ended/aborted/stale results cannot be resubmitted.",
+    "captured_operations_compatibility": "Capture operations = self._source_operations ONCE before begin and use that SAME object for begin/complete/abort/end throughout the actual method, including after await. Old unbound/prebind __init__ remains legal and can replace self._source_operations during an older unbound request; that request must finish on its original ops, with no native lineage or lookup into the new ops slots. No new API field/restriction is introduced."
   },
   "native_binding": [
     "Extend BinanceMarketSource._registry with EXACT self._bundle.market and its actual _source_operations once; operations._owner IS that client and sink binds once to this source. Initial _bind receives the complete actual operations tuple; client operation active during bind refuses. An earlier unbound read is not imported retrospectively: risk_listings starts empty.",
@@ -72,7 +73,7 @@
     {
       "step": 2,
       "event": "Actual invocation begin BEFORE _get",
-      "rule": "Actual client calls own ops._begin(RISK_LISTING,(venue.value,),fixedcallsite,control=RISK_LISTING_REFRESH). Bridge first recognizes exact registered client/ops/callsite/native segment, then performs latest-root bounded _close under the SAME publication lock, carrying other fields and clearing current quality as existing _close does. This returned post-close Root is the predecessor BEFORE HTTP/parser/getter/copy callbacks. Only AFTER that recognized close, validate fixed collaborators and exact bound fetch/_get/_rows/_whole/raw ReadClient.get identities before _get. Validation failure leaves the actual risk scope closed even though general Ops._begin only marks/ends on sink failure. Unbound original client has no sink/Root publication and keeps old standalone semantics."
+      "rule": "Actual client calls own ops._begin(RISK_LISTING,(venue.value,),fixedcallsite,control=RISK_LISTING_REFRESH). Bridge first recognizes exact registered client/ops/callsite/native segment, then performs latest-root bounded _close under the SAME publication lock, carrying other fields and clearing current quality as existing _close does. This returned post-close Root is the predecessor BEFORE HTTP/parser/getter/copy callbacks. Only AFTER that recognized close, validate fixed collaborators and exact bound fetch/_get/_rows/_whole/raw ReadClient.get identities before _get. Validation failure leaves the actual risk scope closed even though general Ops._begin only marks/ends on sink failure. Unbound original client has no sink/Root publication and keeps old standalone semantics. Capture operations = self._source_operations ONCE before begin and use that SAME object for begin/complete/abort/end throughout the actual method, including after await. Old unbound/prebind __init__ remains legal and can replace self._source_operations during an older unbound request; that request must finish on its original ops, with no native lineage or lookup into the new ops slots. No new API field/restriction is introduced."
     },
     {
       "step": 3,
@@ -92,7 +93,7 @@
     {
       "step": 6,
       "event": "End/return",
-      "rule": "Always clear/restore transient scope and _end in finally. Preserve original public return listing on successful read even when native install was STALE; typed return is not publication authority. No currentness flag added to that DTO."
+      "rule": "Always clear/restore transient scope and _end in finally. Preserve original public return listing on successful read even when native install was STALE; typed return is not publication authority. No currentness flag added to that DTO. Always use the captured original operations local; never reread a replacement self._source_operations after await."
     }
   ],
   "outcome_semantics": {
@@ -138,7 +139,8 @@
     "Real parsed risk read plus a delegated original final controller strict-copy hook that substitutes raw.get or client._whole AFTER bridge copy checks: fixed final offlock validator must reject before CAS, leave scope closed and no positive install, and clear ephemeral held entry. Do not use a donated Root/completion/typed result.",
     "A delegated real last candidate/map allocation callback that changes held transient identity or a concrete collaborator is likewise detected by the final check, not only early bridge validation. Assert exact held-slot IS checks, no healing/fresh recapture, and all actual winner leaves preserved.",
     "Observe the SAME actual publication lock: final native validation executes after all candidate/copy work and outside lock; under lock remains identity-only CAS. Legacy families do not invoke the new validator. Narrow private protocol does not require changed old controlled Writer fixtures.",
-    "Success, STALE, cancellation, structural failure and nested actual attempts leave _risk_validation_slots empty for ended invocations; an inner entry cannot erase or replace the held outer entry or revive a consumed attempt."
+    "Success, STALE, cancellation, structural failure and nested actual attempts leave _risk_validation_slots empty for ended invocations; an inner entry cannot erase or replace the held outer entry or revive a consumed attempt.",
+    "An actual unbound read suspended in its real transport may encounter legal prebind constructor reentry: its original invocation finishes on captured original operations without leaked active slots/KeyError/native publication, and the new unbound client remains usable. This preserves the explicit old behavior rather than widening the bound-only guard."
   ],
   "actual_source_references": {
     "existing_client": "src/trader/adapters/binance/market_client.py:428",
@@ -266,6 +268,7 @@
     "under_lock": "The current old identity/completion validity/owner/originalRoot CAS checks ONLY. Do not move native validation, method lookup, clocks, copies or provider calls under Lock. A genuine governing publication while waiting still makes CAS STALE.",
     "native_held_identity": "BinanceMarketSource owns ephemeral _risk_validation_slots: dict[_ProducerInvocation, object]. At actual RISK_LISTING _source_complete entry, capture the actual registered client transient slot reference and store it keyed by THAT actual invocation BEFORE the first leaf copy or update preparation. Enclose updates/staging/consume in try/finally and pop this exact entry on success/STALE/raise. Nested invocations use distinct identity keys; no retained history/leak or mutation of an outer entry.",
     "native_validator": "BinanceMarketSource._source_validate(invocation) -> None is a fixed pure validation method. Require the expected held entry exists, actual client current transient slot IS that held slot, slot invocation IS invocation, own current registered operations/producer identity, and the complete fixed native collaborator + concrete method set (fetch_instrument_risk/_get/_rows/_whole/raw ReadClient.get). Check actual unsigned raw._signer is None and EXACT budget key sets/object identities, not mapping identity/equality. No HTTP/time/source read, parser, graph clone, new projection, healing/rebase or fresh transient lookup accepted as authority.",
-    "failure": "Validation error propagates out of native consume, finally removes held entry, Ops._complete abort closes only its actual risk scope over latest Root. No positive install; already existing historical leaf is preserved as inspection. No retry or substitute current slot/Root. General Ops behavior is unchanged."
+    "failure": "Validation error propagates out of native consume, finally removes held entry, Ops._complete abort closes only its actual risk scope over latest Root. No positive install; already existing historical leaf is preserved as inspection. No retry or substitute current slot/Root. General Ops behavior is unchanged.",
+    "final_finite_compatibility_note": "Capture operations = self._source_operations ONCE before begin and use that SAME object for begin/complete/abort/end throughout the actual method, including after await. Old unbound/prebind __init__ remains legal and can replace self._source_operations during an older unbound request; that request must finish on its original ops, with no native lineage or lookup into the new ops slots. No new API field/restriction is introduced."
   }
 }

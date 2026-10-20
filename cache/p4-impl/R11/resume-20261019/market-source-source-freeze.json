@@ -1,0 +1,47 @@
+{
+  "utc": "2026-10-20T02:54:01.435904+00:00",
+  "status": "SOURCE_FROZEN_RUNTIME_PENDING",
+  "source_pins": {
+    "src/trader/marketdata/state.py": "b5aeba983e470726f3cf39ca2b288c0a79be1403eb5e5114fba5381cb826ef04",
+    "src/trader/marketdata/publisher.py": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/universe.py": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/supervisor.py": "d71cd476658b008f0beed78b02eefbeb536eeced33ecd5d17ead6fa69087fb62",
+    "src/trader/marketdata/book_sync.py": "cae28a3d612f2a1a2396674e8108a3671beae645f6914c88cebec83edf7a59a0",
+    "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/marketdata/candle_keeper.py": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+    "src/trader/admin/ctl/market_source.py": "5100db5ee05e6c79b1caa6ac529b40dfd9af8f82160d134e1a6f9464832e616b",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+  },
+  "static_receipt": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-final-comment-repair\\receipt.json",
+  "static_receipt_sha256": "254661536798e66c427806e0640aa63074b7b70b9c9302176f9e9b008ade6b93",
+  "mypy_comment_only_preimage": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-source-history\\final-comment-preimage\\market_source.py",
+    "sha256": "32ccd02060f3b4ccafe3f79c2dbb70cb42944723ed30488386c9262126edc9dc",
+    "AST_equal": true,
+    "mypy_receipt": "market-source-statics-repaired/receipt.json"
+  },
+  "first_draft_history": "market-source-source-history/first-syntax-valid/proof.json",
+  "first_actual_static_RED": "market-source-statics-first.json",
+  "actual_formatter_static_RED": "market-source-statics-repaired/receipt.json",
+  "callsite_table": "_CALLSITES = MappingProxyType(\n    {\n        \"MarketStateStore.set_listing\": (MarketStateStore, _SourceFamily.LISTING, \"listing\", False),\n        \"MarketStateStore.apply_book_top\": (\n            MarketStateStore,\n            _SourceFamily.INSTRUMENT,\n            \"symbol\",\n            True,\n        ),\n        \"MarketStateStore._apply_one_mark\": (\n            MarketStateStore,\n            _SourceFamily.INSTRUMENT,\n            \"symbol\",\n            True,\n        ),\n        \"MarketStateStore.apply_session\": (\n            MarketStateStore,\n            _SourceFamily.SESSION,\n            \"session\",\n            True,\n        ),\n        \"MarketStateStore.set_kline_handler\": (\n            MarketStateStore,\n            _SourceFamily.CANDLE_BINDING,\n            \"handler\",\n            True,\n        ),\n        \"MarketStateStore.attach_book\": (MarketStateStore, _SourceFamily.BOOK, \"symbol\", False),\n        \"MarketStateStore.detach_book\": (MarketStateStore, _SourceFamily.BOOK, \"symbol\", False),\n        \"MarketStateStore.mark_connection_down\": (\n            MarketStateStore,\n            _SourceFamily.CONNECTION,\n            \"symbol\",\n            False,\n        ),\n        \"MarketStateStore.invalidate_all\": (\n            MarketStateStore,\n            _SourceFamily.INSTRUMENT,\n            \"all\",\n            False,\n        ),\n        \"MarketStateStore._begin_quality_pass\": (\n            MarketStateStore,\n            _SourceFamily.QUALITY,\n            \"pass\",\n            True,\n        ),\n        \"MarketStateStore.publish_verdicts\": (\n            MarketStateStore,\n            _SourceFamily.QUALITY,\n            \"pass\",\n            False,\n        ),\n        \"VerdictPublisher.reset\": (VerdictPublisher, _SourceFamily.QUALITY, \"pass\", False),\n        \"VerdictPublisher.forget\": (VerdictPublisher, _SourceFamily.QUALITY, \"pass\", False),\n        \"MarketHub.set_candle_source\": (MarketHub, _SourceFamily.CANDLE_BINDING, \"source\", True),\n        \"UniverseTracker.update\": (UniverseTracker, _SourceFamily.LISTING, \"listing\", False),\n        \"UniverseTracker.watch\": (UniverseTracker, _SourceFamily.LISTING, \"watch\", True),\n        \"UniverseTracker.unwatch\": (UniverseTracker, _SourceFamily.LISTING, \"watch\", True),\n        \"UniverseRefresher.read_once\": (UniverseRefresher, _SourceFamily.LISTING, \"listing\", True),\n        \"ScheduleKeeper.read_once\": (ScheduleKeeper, _SourceFamily.SCHEDULE, \"schedule\", True),\n        \"_LinkRunner._after_failure\": (\n            ConnectionSupervisor,\n            _SourceFamily.CONNECTION,\n            \"symbol\",\n            False,\n        ),\n        \"_LinkRunner._shutdown\": (ConnectionSupervisor, _SourceFamily.CONNECTION, \"symbol\", False),\n        \"_LinkRunner._on_listed\": (ConnectionSupervisor, _SourceFamily.CONNECTION, \"symbol\", True),\n        \"_LinkRunner._read_frame\": (ConnectionSupervisor, _SourceFamily.CONNECTION, \"symbol\", True),\n        \"BookSynchroniser._remove_symbol\": (BookSynchroniser, _SourceFamily.BOOK, \"symbol\", False),\n        \"BookSynchroniser._drop_link\": (BookSynchroniser, _SourceFamily.BOOK, \"all\", False),\n        \"BookSynchroniser._finish_build\": (BookSynchroniser, _SourceFamily.BOOK, \"symbol\", True),\n        \"BookSynchroniser._schedule_rebuild\": (\n            BookSynchroniser,\n            _SourceFamily.BOOK,\n            \"symbol\",\n            False,\n        ),\n        \"BookSynchroniser._pull_book\": (BookSynchroniser, _SourceFamily.BOOK, \"symbol\", False),\n        \"BookSynchroniser._apply_serving\": (BookSynchroniser, _SourceFamily.BOOK, \"symbol\", True),\n        \"Reconciler.forget\": (Reconciler, _SourceFamily.PROOF, \"all\", False),\n        \"Reconciler.reset\": (Reconciler, _SourceFamily.PROOF, \"all\", False),\n        \"Reconciler.ask_proof\": (Reconciler, _SourceFamily.PROOF, \"host\", False),\n        \"Reconciler._take_row\": (Reconciler, _SourceFamily.PROOF, \"proof\", True),\n        \"CandleStore.track\": (CandleStore, _SourceFamily.SERIES, \"symbol_frames\", False),\n        \"CandleStore.untrack\": (CandleStore, _SourceFamily.SERIES, \"symbol_frames\", False),\n        \"CandleStore._take_closed\": (CandleStore, _SourceFamily.SERIES, \"series\", True),\n        \"CandleStore.add_history\": (CandleStore, _SourceFamily.SERIES, \"series\", True),\n        \"CandleStore.request_recheck\": (CandleStore, _SourceFamily.SERIES, \"all\", False),\n        \"CandleStore.complete\": (CandleStore, _SourceFamily.SERIES, \"series\", True),\n        \"CandleStore.fail\": (CandleStore, _SourceFamily.SERIES, \"series\", False),\n        \"CandleStore.abandon\": (CandleStore, _SourceFamily.SERIES, \"series\", False),\n    }\n)",
+  "repairs": [
+    "Full native collaborator identity validation and exact class/family/key/callsite/positive-terminal table replaces prefix acceptance.",
+    "Actual listing removal emits per-key instrument/book/series deletion patches, preserving unrelated immutable rows.",
+    "Current native active BOOK entry and native current LIVE connection are required at completion, with actual terminal references checked around output copies; standby work grants no repair.",
+    "Native book transition receipt and facts evaluation times are retained separately from last verification; no collection-now stamp.",
+    "PROOF current standing only completes; queued/noncurrent work closes. Actual new request closes host namespace (venue,*), matching (venue,symbol) repair; pending/read-only query is unchanged.",
+    "Series terminal retains actual changed aggregate frame keys produced by original aggregation; unchanged coarse graphs are not recopied. Only invoking scope is repaired.",
+    "Schedule governing comparison ignores fetched_utc_ns; full original raw observation remains retained.",
+    "Private bridge invocation/control metadata prunes ended/aborted entries on next actual operation."
+  ],
+  "limits": [
+    "No runtime or product import/test executed by this source owner; root owns bounded runtime.",
+    "Original legacy quality corrected judgment UTC remains unavailable; no ENTRY/source freshness/complete R11/durability grant.",
+    "Schedule child SESSION publication may stale first changed schedule. A later actual unchanged read repairs only where original held-session freshness path skips new child publication. Empty/unrepresented groups can remain conservatively closed; no rebase/hidden retry.",
+    "Native standby handover or link-listed work affected by other actual family writes may remain closed until a later real completed native transition.",
+    "Private source operations are native in-process bookkeeping, not public caller DTO or token authority."
+  ]
+}

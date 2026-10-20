@@ -1,0 +1,3 @@
+Prepared runner source read closed: Windows `3945651c` (23modules/50pins), Linux `4b55edde` (98selectors/95modules/124pins). Both decoded children, scope correspondence, source origins, retained readonly .pth, image/isolation and owner cleanup were read. The Linux exact-case amendment closes the former count-only identity gap; both finite selected scopes have no test classes.
+
+No runtime or imports by reviewer. Final source/test external freeze and root execution remain required. The Windows Proactor singleton and prior unsupported entry-module debt retain their exact limited coverage semantics; no phase or ENTRY acceptance.

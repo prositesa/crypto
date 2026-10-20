@@ -51,7 +51,9 @@ from trader.adapters.base.transport import (
     TransportKind,
     create_transport,
 )
-from trader.adapters.binance import BinanceAdapter, BinanceReadSettings, ReadCredentials
+from trader.adapters.binance import BinanceReadSettings, ReadCredentials
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
 from trader.admin.vault.errors import KeyNotFoundError, KeyRecordCorruptError
 from trader.admin.vault.keypairs import KeyManager
@@ -261,7 +263,15 @@ class BinanceWiring:
         settings = self._settings.model_copy(
             update={"spot_origin": None, "coin_m_origin": None, "clock_policy": policy}
         )
-        return BinanceAdapter(settings, self._transport(settings, self._scrubber()), self._clock)
+        bundle = BinanceClockBundle(
+            settings=settings,
+            transport=self._transport(settings, self._scrubber()),
+            clock=self._clock,
+            budgets=default_budgets(settings, self._clock),
+            states=(),
+            ledgers=(),
+        )
+        return bundle.new_adapter(credentials=None)
 
     def read_adapter(self, label: str) -> ExchangeAdapter:
         """An adapter that signs reads with the read key ``label``. Not yet connected.
@@ -283,7 +293,15 @@ class BinanceWiring:
             signing_key=Base64SigningKey(signer), api_key=Secret(info.api_key_id)
         )
         transport = self._transport(self._settings, self._scrubber(info.api_key_id))
-        return BinanceAdapter(self._settings, transport, self._clock, credentials=credentials)
+        bundle = BinanceClockBundle(
+            settings=self._settings,
+            transport=transport,
+            clock=self._clock,
+            budgets=default_budgets(self._settings, self._clock),
+            states=(),
+            ledgers=(),
+        )
+        return bundle.new_adapter(credentials=credentials)
 
     # -- the Store -----------------------------------------------------------------------------
 

@@ -45,7 +45,7 @@ its close time is in the future). The client cuts it with ``candles.drop_forming
 exchange time read BEFORE the request was sent (a bar that closed after that moment may have been
 formed when the exchange built the answer, so it is held back; the caller asks again), and the
 uncertainty of that estimate. The exchange time comes from an injected source
-(``ExchangeNowSource``; ``exchange_now_from_estimator`` builds one from the clock estimator). A
+(``ExchangeNowSource``; ``exchange_now_from_owned`` builds one from the clock estimator). A
 source that cannot tell makes the call fail BEFORE anything is sent (``BUDGET_REFUSED``, the closest
 word of the vocabulary: nothing was sent, retry later).
 
@@ -98,11 +98,11 @@ from trader.adapters.binance.parse_market_rest import (
 )
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.candles import drop_forming_bar, parse_timeframe
+from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
     Clock,
-    ClockOffsetEstimator,
     ClockOffsetUnavailableError,
 )
 from trader_domain.contract_family import ContractVenue
@@ -186,15 +186,15 @@ type ExchangeNowSource = Callable[[], ExchangeNow]
 """Reads the exchange clock now; raises ``ClockOffsetUnavailableError`` when it cannot be told."""
 
 
-def exchange_now_from_estimator(clock: Clock, estimator: ClockOffsetEstimator) -> ExchangeNowSource:
-    """An ``ExchangeNowSource`` over the clock estimator (the one the rest of the program uses).
+def exchange_now_from_owned(clock: Clock, reader: OwnedExchangeTime) -> ExchangeNowSource:
+    """An ``ExchangeNowSource`` over the owned clock reader (the one the rest of the program uses).
 
     The returned function raises ``ClockOffsetUnavailableError`` when the estimator has no usable
     sample (never measured, invalidated, stale, or the uncertainty is at its cap).
     """
 
     def read() -> ExchangeNow:
-        estimate = estimator.estimate()
+        estimate = reader.estimate()
         if (
             not estimate.usable_for_signing
             or estimate.offset_ns is None
@@ -310,7 +310,7 @@ class BinanceMarketClient:
     ``read_client`` is a ``ReadClient`` built with the SHARED budgets and without a signer (these
     reads are unsigned); ``budgets`` is the very mapping the read client and the adapter use, so
     that the wait of a refusal can be told; ``clock`` stamps the answers; ``exchange_now`` tells the
-    exchange time for the klines (``exchange_now_from_estimator``).
+    exchange time for the klines (``exchange_now_from_owned``).
     """
 
     def __init__(
@@ -591,5 +591,5 @@ __all__ = [
     "ExchangeNow",
     "ExchangeNowSource",
     "MarketReadDiagnostics",
-    "exchange_now_from_estimator",
+    "exchange_now_from_owned",
 ]

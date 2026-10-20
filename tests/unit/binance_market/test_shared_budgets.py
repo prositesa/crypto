@@ -28,6 +28,7 @@ from trader.adapters.binance import BinanceAdapter
 from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.budget import Lane, WeightBudget
 from trader.adapters.binance.endpoints import HostKind
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_ports import MarketRestError, MarketRestFault
@@ -217,9 +218,13 @@ def test_a_missing_used_weight_header_is_counted() -> None:
 # --- the adapter's constructor -----------------------------------------------------------------
 
 
-def test_the_adapter_builds_its_own_budgets_when_it_is_given_none() -> None:
+def test_explicit_native_default_budgets_form_an_independent_complete_pool() -> None:
     rig = scripted_market()
-    alone = BinanceAdapter(rig.settings, rig.scripted, rig.clock)
+    bundle = BinanceClockBundle(
+        settings=rig.settings, transport=rig.scripted, clock=rig.clock,
+        budgets=default_budgets(rig.settings,rig.clock), states=(),ledgers=(),
+    )
+    alone = bundle.new_adapter(credentials=None)
     snapshots = alone.budget_snapshots()
     assert set(snapshots) == set(HostKind)
     serve_time(rig)
@@ -229,10 +234,16 @@ def test_the_adapter_builds_its_own_budgets_when_it_is_given_none() -> None:
     assert rig.used() == 0  # and it is not the pool of the rig
 
 
-def test_the_budgets_argument_is_keyword_only_and_optional() -> None:
-    parameter = inspect.signature(BinanceAdapter.__init__).parameters["budgets"]
-    assert parameter.kind is inspect.Parameter.KEYWORD_ONLY
-    assert parameter.default is None
+def test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit() -> None:
+    signature = inspect.signature(BinanceAdapter.__init__)
+    for name in ("read_client", "clock_service"):
+        parameter = signature.parameters[name]
+        assert parameter.kind is inspect.Parameter.KEYWORD_ONLY
+        assert parameter.default is inspect.Parameter.empty
+    assert "budgets" not in signature.parameters
+    credentials = inspect.signature(BinanceClockBundle.new_adapter).parameters["credentials"]
+    assert credentials.kind is inspect.Parameter.KEYWORD_ONLY
+    assert credentials.default is inspect.Parameter.empty
 
 
 def test_the_public_surface_of_the_adapter_did_not_grow() -> None:
@@ -246,7 +257,11 @@ def test_budgets_that_lack_a_host_are_refused() -> None:
     for missing in HostKind:
         partial = {host: budget for host, budget in full.items() if host is not missing}
         with pytest.raises(ValueError, match="every host kind"):
-            BinanceAdapter(rig.settings, rig.scripted, rig.clock, budgets=partial)
+            BinanceClockBundle(
+                settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+                budgets=partial,states=(),ledgers=(),
+            )
+        assert rig.scripted.requests == []
 
 
 def test_budgets_in_which_coin_m_has_a_pool_of_its_own_are_refused() -> None:
@@ -255,7 +270,11 @@ def test_budgets_in_which_coin_m_has_a_pool_of_its_own_are_refused() -> None:
     full = dict(default_budgets(rig.settings, rig.clock))
     full[HostKind.COIN_M] = WeightBudget(rig.clock, limit_per_minute=2400, non_protect_fraction=0.5)
     with pytest.raises(ValueError, match="one weight pool"):
-        BinanceAdapter(rig.settings, rig.scripted, rig.clock, budgets=full)
+        BinanceClockBundle(
+            settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+            budgets=full,states=(),ledgers=(),
+        )
+    assert rig.scripted.requests == []
 
 
 def test_the_adapter_keeps_the_budgets_it_was_given_even_if_the_caller_changes_the_mapping() -> (
@@ -263,6 +282,10 @@ def test_the_adapter_keeps_the_budgets_it_was_given_even_if_the_caller_changes_t
 ):
     rig = scripted_market()
     given = dict(default_budgets(rig.settings, rig.clock))
-    adapter = BinanceAdapter(rig.settings, rig.scripted, rig.clock, budgets=given)
+    bundle = BinanceClockBundle(
+        settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+        budgets=given,states=(),ledgers=(),
+    )
+    adapter = bundle.new_adapter(credentials=None)
     given.clear()
     assert set(adapter.budget_snapshots()) == set(HostKind)

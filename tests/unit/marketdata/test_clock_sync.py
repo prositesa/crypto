@@ -13,6 +13,7 @@ import pytest
 
 from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
 from tests.unit.marketdata.support import make_policy, run_async
+from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
 from trader.marketdata.clock_sync import (
     RETRY_INITIAL_NS,
     RETRY_MAX_NS,
@@ -23,12 +24,12 @@ from trader.marketdata.loopmon import LagMonitor
 from trader_domain.clock import (
     MAX_CONSECUTIVE_FAILURES,
     NS_PER_MS,
-    ClockOffsetEstimator,
     ClockOffsetPolicy,
     OffsetReason,
     TimeSourceError,
 )
 from trader_domain.market_ports import MarketRestError, MarketRestFault
+from trader_domain.clock_service import OwnedRoundStop
 
 MS = NS_PER_MS
 OFFSET_MS = 150
@@ -38,7 +39,7 @@ PROBE_INTERVAL_S = 60
 @dataclass
 class Keeper:
     world: RestWorld
-    estimator: ClockOffsetEstimator
+    owned: OwnedTestClock
     lag: LagMonitor
     sync: ClockSync
 
@@ -66,17 +67,16 @@ def make_keeper(
 ) -> Keeper:
     world = make_rest_world(round_trip_s=round_trip_s)
     world.rest.offset_ns = offset_ms * MS
-    estimator = ClockOffsetEstimator(world.clock, policy or ClockOffsetPolicy())
+    owned = owned_test_clock(world.rest, world.clock, policy or ClockOffsetPolicy())
     lag = LagMonitor(make_policy())
     sync = ClockSync(
-        estimator,
-        world.rest,
+        owned.service,
         lag,
         world.clock,
         world.waiter,
         probe_interval_s=PROBE_INTERVAL_S,
     )
-    return Keeper(world, estimator, lag, sync)
+    return Keeper(world, owned, lag, sync)
 
 
 def error(fault: MarketRestFault) -> MarketRestError:
@@ -358,7 +358,7 @@ def test_measure_now_runs_a_round_whatever_the_schedule_says() -> None:
 
     async def main() -> None:
         report = await drive(keeper.world.driver, keeper.sync.measure_now(), 0.1)
-        assert report.accepted == ClockOffsetPolicy().sample_count
+        assert report.installed == ClockOffsetPolicy().sample_count
         assert keeper.usable()
 
     run_async(main())
@@ -366,14 +366,117 @@ def test_measure_now_runs_a_round_whatever_the_schedule_says() -> None:
 
 def test_the_probe_interval_is_a_positive_int() -> None:
     world = make_rest_world(0.0)
-    estimator = ClockOffsetEstimator(world.clock, ClockOffsetPolicy())
+    owned = owned_test_clock(world.rest, world.clock, ClockOffsetPolicy())
     for bad in (0, -1, 1.5, True):
         with pytest.raises(ValueError, match="probe_interval_s"):
             ClockSync(
-                estimator,
-                world.rest,
+                owned.service,
                 LagMonitor(make_policy()),
                 world.clock,
                 world.waiter,
                 probe_interval_s=bad,  # type: ignore[arg-type]
             )
+
+
+def test_actual_single_stale_has_completion_backoff_and_only_stale_credit(monkeypatch:pytest.MonkeyPatch) -> None:
+    keeper = make_keeper()
+    response_times:list[int] = []
+    original = keeper.world.rest.fetch_server_time
+
+    async def stale_time() -> int:
+        value = await original()
+        response_times.append(keeper.world.clock.monotonic_ns())
+        keeper.owned.service.invalidate()
+        return value
+
+    async def main() -> None:
+        start = keeper.world.clock.monotonic_ns()
+        await keeper.step_at(0,start)
+        first_round = keeper.sync.last_round_mono_ns
+        before = keeper.sync.counters
+        await keeper.world.driver.seconds(PROBE_INTERVAL_S)
+        keeper.world.rest.round_trip_ns =7*S
+        monkeypatch.setattr(keeper.world.rest,"fetch_server_time",stale_time)
+        await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),8)
+        completion = response_times[-1]
+        after =keeper.sync.counters
+        assert after.probes ==before.probes+1
+        assert after.stale_candidates ==1
+        assert after.samples_accepted ==before.samples_accepted
+        assert after.probe_failures ==before.probe_failures
+        assert after.probes_rejected ==before.probes_rejected
+        assert keeper.sync.last_round_mono_ns ==first_round
+        assert keeper.sync._next_attempt_ns ==completion+5*S
+        calls=keeper.calls
+        keeper.world.rest.round_trip_ns =0
+        await keeper.world.driver.advance(completion+5*S-1-keeper.world.clock.monotonic_ns())
+        await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+        assert keeper.calls ==calls
+        await keeper.world.driver.advance(1)
+        await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+        assert keeper.calls ==calls+1
+    run_async(main())
+
+
+def test_real_round_install_then_stale_keeps_history_credit_without_success_timestamp(monkeypatch:pytest.MonkeyPatch) -> None:
+    keeper =make_keeper(policy=ClockOffsetPolicy(sample_count=3))
+    original=keeper.world.rest.fetch_server_time
+    calls=0
+
+    async def second_stale() -> int:
+        nonlocal calls
+        value=await original()
+        calls+=1
+        if calls==2:keeper.owned.service.invalidate()
+        return value
+
+    monkeypatch.setattr(keeper.world.rest,"fetch_server_time",second_stale)
+    async def main() -> None:
+        report=await drive(keeper.world.driver,keeper.sync.measure_now(),0.1)
+        assert (report.attempted,report.installed,report.stale_candidates,report.failed,report.rejected)==(2,1,1,0,0)
+        assert report.stop is OwnedRoundStop.OWNER_CHANGED
+        assert keeper.sync.last_round_mono_ns is None
+        assert keeper.sync.counters.samples_accepted ==1
+        assert keeper.sync.counters.stale_candidates ==1
+        assert keeper.sync.counters.rounds_without_sample ==0
+        assert keeper.sync._next_attempt_ns ==keeper.world.clock.monotonic_ns()+5*S
+        assert keeper.owned.owner.capture().snapshot.invalidated
+    run_async(main())
+
+
+def test_actual_repeated_stale_uses_capped_backoff_not_network_failure(monkeypatch:pytest.MonkeyPatch) -> None:
+    keeper=make_keeper(policy=ClockOffsetPolicy(sample_count=1))
+    original=keeper.world.rest.fetch_server_time
+    async def stale() -> int:
+        value=await original()
+        keeper.owned.service.invalidate()
+        return value
+    monkeypatch.setattr(keeper.world.rest,"fetch_server_time",stale)
+    async def main() -> None:
+        for seconds in (5,10,20,40,60,60):
+            now=keeper.world.clock.monotonic_ns()
+            await drive(keeper.world.driver,keeper.sync.step(now),0.1)
+            assert keeper.sync._next_attempt_ns==now+seconds*S
+            await keeper.world.driver.advance(seconds*S)
+        assert keeper.sync.counters.stale_candidates==6
+        assert keeper.sync.counters.samples_accepted==0
+        assert keeper.sync.counters.probe_failures==0
+        monkeypatch.setattr(keeper.world.rest,"fetch_server_time",original)
+        await drive(keeper.world.driver,keeper.sync.step(keeper.world.clock.monotonic_ns()),0.1)
+        assert keeper.sync.counters.samples_accepted==1
+        assert keeper.sync._failures==0
+    run_async(main())
+
+
+def test_clock_owner_invalidation_survives_failing_lag_mirror(monkeypatch:pytest.MonkeyPatch) -> None:
+    keeper=make_keeper()
+    async def initial() -> None:
+        await keeper.step_at(0,keeper.world.clock.monotonic_ns())
+    run_async(initial())
+    error=RuntimeError("synthetic lag mirror failure")
+    def fail(_estimate:object) -> None:raise error
+    monkeypatch.setattr(keeper.lag,"set_estimate",fail)
+    with pytest.raises(RuntimeError) as caught:keeper.sync.invalidate()
+    assert caught.value is error
+    assert keeper.owned.owner.capture().snapshot.invalidated
+    assert keeper.owned.owner.capture().snapshot.samples==()

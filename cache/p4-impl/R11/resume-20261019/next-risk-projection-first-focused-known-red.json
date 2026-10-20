@@ -1,0 +1,30 @@
+{
+  "schema": "same-r11-next-risk-projection-first-focused-known-red-v1",
+  "at": "2026-10-20T21:09:45.857Z",
+  "freeze_sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+  "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "outerExit": 1,
+  "rawResult": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-linux-v1-result.json",
+    "sha256": "0cc78721fbc282f6c80360b5dca9402e4c7336e4e137e470d2d1d4d029d0bdf5"
+  },
+  "summary": {
+    "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-FOCUSED/run-0001/summary.json",
+    "sha256": "fe6be060aef270aa5a22e4d83a46ff3015ffdebaf44ae6234139389364cb64e6"
+  },
+  "actualOutcome": {
+    "passed": 540,
+    "failed": 1
+  },
+  "failure": "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[model-validate]",
+  "cause": "New test replaces BaseModel.model_validate globally; retained RISK copier avoids it but existing ClockOffsetPolicy historical copier still calls shared BaseModel validator. Root requires risk-model factory independence, no unrelated global clock-copy redesign.",
+  "authorizedTestOnlyCorrection": "Target risk_limits._Limits.model_validate classmethod instead, same existing newtestID and all no-donor/history assertions; positive global BaseModel beforebundle guard test retained.",
+  "all945BeforeAfterExact": true,
+  "sourceReadSeparateGap": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v1/direct-validator-gap-source-read.json",
+    "sha256": "2471908a0a6f1fe429ddef519f969fde22e0390542dad5fc42aa656aaa98ac0a"
+  },
+  "featureAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false
+}

@@ -60,7 +60,13 @@ from trader_domain.paper_config import (
     copy_paper_risk_selection,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_limits import LIMIT_KEYS, LimitOrdering, LimitSetStatus, RiskLimitSet, RiskMethod
+from trader_domain.risk_limits import (
+    LIMIT_KEYS,
+    LimitOrdering,
+    LimitSetStatus,
+    RiskLimitSet,
+    RiskMethod,
+)
 
 if TYPE_CHECKING:
     from trader.config.rows import ConfigRow
@@ -1434,8 +1440,11 @@ def _donate_risk_factory_or_helper(
     elif target == "fraction-constructor":
         mutation.setattr(risk_limits_module, "Fraction", donated)
     elif target in (
-        "family-known-property", "family-value-property", "ordering-rule-property",
-        "ordering-smaller-property", "ordering-larger-property",
+        "family-known-property",
+        "family-value-property",
+        "ordering-rule-property",
+        "ordering-smaller-property",
+        "ordering-larger-property",
     ):
         _donate_direct_validator_field(mutation, target, donated)
     elif target == "ewma-helper":
@@ -1658,7 +1667,12 @@ def test_historical_risk_capture_close_duplicate_do_not_call_current_source_fact
         elif target == "method-factory":
             mutation.setattr(RiskMethod, "from_values", classmethod(donated))
         elif target == "model-validate":
-            mutation.setattr(BaseModel, "model_validate", classmethod(donated))
+            mutation.setattr(
+                risk_limits_module._Limits,
+                "model_validate",
+                classmethod(donated),
+                raising=False,
+            )
         elif target == "projector":
             mutation.setattr(native, "_RISK_SELECTION_NATIVE", donated)
         else:

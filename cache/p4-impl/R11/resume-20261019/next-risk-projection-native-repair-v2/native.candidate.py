@@ -9,7 +9,14 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
-from types import FunctionType, GetSetDescriptorType, MappingProxyType, MemberDescriptorType, MethodType, ModuleType
+from types import (
+    FunctionType,
+    GetSetDescriptorType,
+    MappingProxyType,
+    MemberDescriptorType,
+    MethodType,
+    ModuleType,
+)
 from typing import Literal, cast
 
 from pydantic import BaseModel
@@ -325,7 +332,7 @@ _NATIVE_ORDERING_FIELDS = tuple(
     (
         ordering,
         tuple(
-            (LimitOrdering.__dict__[name], LimitOrdering.__dict__[name].__get__(ordering, LimitOrdering))
+            (LimitOrdering.__dict__[name], object.__getattribute__(ordering, name))
             for name in ("rule", "smaller", "larger")
         ),
     )
@@ -559,10 +566,7 @@ _NATIVE_DISPATCH = (
             *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
         )
     )
-)
-_NATIVE_DISPATCH += (
-    (ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),
-)
+) + ((ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),)
 _NATIVE_GLOBAL_NAMES = (
     (
         _risk_limits_module.__dict__,

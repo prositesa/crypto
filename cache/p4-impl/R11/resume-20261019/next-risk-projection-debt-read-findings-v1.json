@@ -1,0 +1,24 @@
+{
+  "schema": "same-r11-existing-clock-coverage-debt-read-findings-v1",
+  "status": "PAUSED_AT_READ_FINDINGS_ROOT_STEERED_TO_ACTUAL_SOURCE_PROPERTY_GAP",
+  "sources": [
+    "docs/HANDOFF.md:81,108,147,173,248",
+    "paper-config-custody-implementation-api-v5.md:224-226",
+    "paper-config-custody-test-strategy-v2.json:independentSigningNegative/abaCaution",
+    "tests/unit/risk/test_owned_clock_source.py:705-729",
+    "src/trader/risk/memory_store.py:1196-1239",
+    "src/trader/admin/ctl/virtual_account.py:1392-1421,1739-1769",
+    "tests/unit/ctl/test_paper_config_wiring.py:577-606"
+  ],
+  "findings": [
+    "Existing bad-initial-probe test explicitly fails genesis; does not discharge independent signing-negative after healthygenesis.",
+    "Existing exact clock ABA returns to empty invalidatedA; not signing-positiveA.",
+    "Current clock owner publishes actual append-window samples with fresh anchors, or clears to invalidated. There is no supported import/restore of a healthy history. Do not fabricate equalpositiveA through rawRoot/sample restoration.",
+    "Current public factory awaits real materialize but then registers/activates synchronously with no await after healthygenesis. No cross-loop/thread reprobe or no-op production asyncwrapper may be counted.",
+    "A test-only staged ORIGINAL nativeproducer pipeline could create realcopy/load/bundle/probe/genesis+register, same-loop invalidate+await delayedactualrefresh, then heldoriginalactivate on latestactualroot; would need explicit bounded root disposition and matchedhealthy control. It would be owner integration, not full publicfactory end-to-end coverage.",
+    "Genuine positive operational A->B->A-prime through measured probes can cover recovery/current-root replacement, but fullsnapshot A-prime has freshanchors and is not exactvalueABA. ExactpositiveABA debt must remain unless a supported positivevalue reversal exists."
+  ],
+  "plans_implemented": false,
+  "product_imports_or_tests_or_source_edits": false,
+  "followup": "Resume only on root direction after source-property defect and currentfeature evidence are resolved."
+}

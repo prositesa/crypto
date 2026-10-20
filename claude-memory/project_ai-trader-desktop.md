@@ -11,6 +11,18 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T03:16:49.343722+00:00 ACTIVE pre-runtime readiness.
+- ACTIVE pre-runtime freeze readiness: producer12 final0ef7ee63 (bridge4e1c2b11),
+  root3 unchanged94e2/ea7f/28d0 and finaltest16 readiness51eaf963 are source-read
+  closed by final living review8a32d409/8b85cbf9. No functional run yet. Current
+  registered-runner identity is checked before/after copying; native removal control
+  records STALE synchronously before cleanup, with no fake completion/Root donor.
+  Earlier manually summed legacy totals were wrong; mechanical baseline totals are
+  347 definitions and904 assertions across12 unchanged legacy test/support files.
+  The earlier review metadata and original source/test REDs are preserved honestly.
+  NEXT rootfreeze full933 inputs, first reviewed Linux/Windows component checks;
+  preserve results/fix concrete failures. FullR11/ENTRY/deploy remain incomplete.
+
 CURRENT 2026-10-20T03:01:49.089645+00:00 ACTIVE native-market review; supersedes older status.
   No functional run yet for this component; no deploy, no ENTRY/fullR11 acceptance.
   Root3 strict original/fence code unchanged: 94e2b96e/ea7fe628/28d04be6,
@@ -27,7 +39,7 @@ CURRENT 2026-10-20T03:01:49.089645+00:00 ACTIVE native-market review; supersedes
   Test16 first/a56b candidates and initial static REDs preserved. Added actual parsed
   PROOF and real current/standby CONNECTION/BOOK terminals plus real changed/unchanged
   schedule controls; final statics/freeze pending. Old12 test/support source read:
-  447 definitions and1004 assertions AST-exact after only writer-constructor keywords.
+  347 definitions and904 assertions AST-exact after only writer-constructor keywords.
   Public frame remains historical inspection: invalidation metadata/epoch can lag
   until actual quality terminal. Changed schedule SESSION child can stale the parent;
   only a later actual unchanged read with the native held-session fast path repairs.

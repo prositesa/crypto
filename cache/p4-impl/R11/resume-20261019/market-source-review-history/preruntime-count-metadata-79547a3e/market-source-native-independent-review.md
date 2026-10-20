@@ -1,0 +1,7 @@
+Final pre-runtime read closed for the claimed15 source and16 test files; all31 current hashes verified. Final producer receipt `0ef7ee63` and test readiness `51eaf963` are pinned in JSON. No unresolved source/test blocker.
+
+The native callsite/operation lineage, same-root fences, strict copies, actual current/standby terminals and handover were read. CONNECTION captures before ingest/switch callbacks and checks actual registered runner identity around copies. BOOK generation changes close broadly and grant no broad repair. Final tests move row assertions after genuine canary publication and measure removed-runner refusal before cancellation cleanup;447 original definitions/classes and1004 assertions in12 migrated files remain AST-exact after only constructor writer keyword removal.
+
+Windows23modules/50pins and Linux98selectors/95modules/124pins, their decoded children, exact XML identity, retained .pth, owner cleanup and freezer were reviewed. Root still must capture933 canonical inputs and execute focused legs. No runtime, collection or PASS credit is claimed here.
+
+Frame values are historical inspection; private Root/fences govern association. Changed Schedule composites and source transitions may remain conservatively closed, and invalidation metadata can lag until a real quality terminal. Mandatory source-aware ENTRY, complete temporal/prelude/account integration and fullR11 remain incomplete. Original design pair is byte-exact in `market-source-review-history/design-e6e829d5/`.

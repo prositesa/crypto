@@ -266,10 +266,60 @@
     ],
     "old12_migration_independent_AST_proof": {
       "files": 12,
-      "old_top_level_definitions_and_classes": 447,
-      "old_assertions": 1004,
+      "old_top_level_definitions_and_classes": 347,
+      "old_assertions": 904,
       "exact": true,
-      "only_normalization": "Remove source_writer keyword only from exact HubParts/MarketStateStore calls; no other calls or old assertions normalized."
+      "only_normalization": "Remove source_writer keyword only from exact HubParts/MarketStateStore calls; no other calls or old assertions normalized.",
+      "per_file_counts": {
+        "tests/integration/marketdata/replay.py": {
+          "old_definitions_classes": 5,
+          "old_assertions": 4
+        },
+        "tests/unit/marketdata/hubkit.py": {
+          "old_definitions_classes": 21,
+          "old_assertions": 0
+        },
+        "tests/unit/marketdata/hubrig.py": {
+          "old_definitions_classes": 21,
+          "old_assertions": 2
+        },
+        "tests/unit/marketdata/support.py": {
+          "old_definitions_classes": 17,
+          "old_assertions": 0
+        },
+        "tests/unit/marketdata/test_hub_candles.py": {
+          "old_definitions_classes": 15,
+          "old_assertions": 82
+        },
+        "tests/unit/marketdata/test_publisher.py": {
+          "old_definitions_classes": 78,
+          "old_assertions": 209
+        },
+        "tests/unit/marketdata/test_reconcile.py": {
+          "old_definitions_classes": 75,
+          "old_assertions": 235
+        },
+        "tests/unit/marketdata/test_refresh.py": {
+          "old_definitions_classes": 32,
+          "old_assertions": 99
+        },
+        "tests/unit/marketdata/test_state_listing.py": {
+          "old_definitions_classes": 9,
+          "old_assertions": 39
+        },
+        "tests/unit/marketdata/test_state_marks.py": {
+          "old_definitions_classes": 27,
+          "old_assertions": 82
+        },
+        "tests/unit/marketdata/test_state_tops.py": {
+          "old_definitions_classes": 27,
+          "old_assertions": 95
+        },
+        "tests/unit/marketdata/test_view.py": {
+          "old_definitions_classes": 20,
+          "old_assertions": 57
+        }
+      }
     },
     "author_statics": "Final16 Ruff/format/normal strict mypy evidence PASS, with affected-file final PASS and comment-only AST proof explicitly scoped; first static RED retained. This is not runtime PASS.",
     "runtime_tests": 0
@@ -285,5 +335,14 @@
     "unique_XML_exact_collected_ID_equality_both_legs": true,
     "root_execution_after_final_external_freeze_only": true
   },
-  "unresolved_source_or_test_blockers": []
+  "unresolved_source_or_test_blockers": [],
+  "review_metadata_correction": {
+    "utc": "2026-10-20T03:15:51.686693+00:00",
+    "reason": "Reviewer manual addition was100 too high for both aggregate totals; actual per-file AST results remained exact. Recomputed mechanically from preserved original12 baselines.",
+    "before_json_sha256": "79547a3e06f21b7e091f20d12779b3fb8db4c310bb48181b80505b040e9aec3b",
+    "before_md_sha256": "a8698825d319cf686e04ea290c28088c84f10a411e3ae72de547ae6a83ac58f9",
+    "history": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-review-history\\preruntime-count-metadata-79547a3e",
+    "product_or_test_change": false,
+    "test_execution": false
+  }
 }

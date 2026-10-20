@@ -1,0 +1,60 @@
+{
+  "schema": "same-r11-initial-guard-source-root-api-freeze-v1",
+  "at": "2026-10-20T23:30:52.456Z",
+  "head": "ce13201c75d08d22ef4b1371c501d69038cc62aa",
+  "origin": "ce13201c75d08d22ef4b1371c501d69038cc62aa",
+  "workingTreeClean": true,
+  "normalSyncObservedExit": 0,
+  "scopeAmendment": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-scope-amendment-v1.json",
+    "bytes": 5618,
+    "sha256": "2f22c25cb8023cedbeba58820fa2a8190502381de9b7cd41a91c1fc7ae8824c5"
+  },
+  "amended945Freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-claim-freeze-v2.json",
+    "bytes": 154146,
+    "sha256": "5d55ef267d21795cc66749b26be9a3cefef6b567ca207c27a18ae29286091f1f"
+  },
+  "adoptedApi": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+    "bytes": 19522,
+    "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e"
+  },
+  "priorApiDraft": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v1.json",
+    "bytes": 18224,
+    "sha256": "2f944bc2afee2d98e12d6aefb5604be39006577f08dbfffd2b2ea39bfa2eedff"
+  },
+  "rootReviewedFullV1AndEveryV2Delta": true,
+  "corrections": [
+    "Optional configuration_activation only actual unsupportedManual/structural clock branch paired profileNone; positiveexactSystemClock requires sameprivateACTIVE activation",
+    "Reservebeforecallbacks means novel owneractivation preparation; native one-shot original loader/profilecreation precedesregister and grantsno authoritythroughDTOalone",
+    "Single held original bracket is HOST_UTC_LOCAL_PROFILE_CREATION offlock, not exactCAS instant; facts originaltimestamps retained"
+  ],
+  "scope": {
+    "sourcePaths": [
+      "src/trader/risk/paper_guard.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "src/trader/risk/virtual_account.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_safebox/wire.py",
+      "src/trader/risk/paper_config.py"
+    ],
+    "testPaths": [
+      "tests/unit/risk/test_paper_guard_source.py",
+      "tests/unit/ctl/test_paper_guard_wiring.py",
+      "tests/safebox/test_wire_parity.py",
+      "tests/safebox/test_wire_codec.py",
+      "tests/safebox/samples.py"
+    ],
+    "existingCount": 9,
+    "newAbsentCount": 3
+  },
+  "candidateImplementationAuthorized": true,
+  "actualAdoptionRequiresRootSourceReview": true,
+  "actualProductSourceWritten": false,
+  "guardImplementationAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false
+}

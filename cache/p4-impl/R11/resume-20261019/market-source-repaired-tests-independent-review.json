@@ -1,0 +1,110 @@
+{
+  "schema": "market-source-repaired-tests-independent-review-v1",
+  "utc": "2026-10-20T03:44:56.183115+00:00",
+  "status": "FINAL_SOURCE15_TEST17_READ_CLOSED_NO_UNRESOLVED_BLOCKER_RUNTIME_PENDING",
+  "readiness": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-runtime-repair-readiness.json",
+    "sha256": "cd1d76c0fd222ead0d58ab23f22ce09fc668bbbbf57564c09b6ffe64f5adb0e5"
+  },
+  "adoption": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-first-runtime-repair-adoption.json",
+    "sha256": "e2b175a0e21965e72908e42d7e28c028fe548104b4791715c1fef4d735c02f25"
+  },
+  "current32": {
+    "src/trader_domain/market_source.py": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+    "src/trader/risk/market_source.py": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/publisher.py": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/universe.py": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/supervisor.py": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf",
+    "src/trader/marketdata/book_sync.py": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+    "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/marketdata/candle_keeper.py": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+    "src/trader/admin/ctl/market_source.py": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+    "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8",
+    "tests/integration/marketdata/replay.py": "f4cbf2927490bb307dfe84dd25e17ff76dae2f46b85a0efdf10822634d1bbd79",
+    "tests/unit/marketdata/hubkit.py": "debd3ee8fe0a1551d47075fac86d2240e7d2811ca8f0da30befa00486f778b28",
+    "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+    "tests/unit/marketdata/support.py": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe",
+    "tests/unit/marketdata/test_hub_candles.py": "2364989b3caefe960310dac0e5bebe390715aa7e2cecc7a57579e4865772b02b",
+    "tests/unit/marketdata/test_publisher.py": "8a6ef225fd4db0c5b4b555a6fa1a042e44ece1477219d4f37df494168930796d",
+    "tests/unit/marketdata/test_reconcile.py": "415de07a171e2c24f1cb0a90a60e3667a31fdc7e6c67e6826901d7b0b768e14d",
+    "tests/unit/marketdata/test_refresh.py": "fe2bd11c1f367242e45c106aaac204a75a1f2da2d702d1191183164e55d20a00",
+    "tests/unit/marketdata/test_state_listing.py": "b382c8260df65eacdc284474f6f97f21e20d7f0ba8163b6f7d450fd0673ddd77",
+    "tests/unit/marketdata/test_state_marks.py": "56ca1584c128d8ea0ae7654fa41d54a63a226ed4fbf0170a8b0df11a74dea647",
+    "tests/unit/marketdata/test_state_tops.py": "9dfd127ab60ed0c7b79a2f981c5736f9a3c0d33312186e99b5c344a96b9247bf",
+    "tests/unit/marketdata/test_view.py": "b8c26f1beb1a36dbe0b687bc8f3b86ddcdc3a0170eb2e28543ed91c24a4917d3",
+    "tests/unit/ctl/market_source_support.py": "eda71b05629b356fb0826526177fa5add16ed5098bdc83551188822732e9ab76",
+    "tests/unit/risk/test_market_source.py": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+    "tests/unit/marketdata/test_owned_source_values.py": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e",
+    "tests/unit/ctl/test_market_source_wiring.py": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec",
+    "tests/unit/risk/test_owned_clock_source.py": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee"
+  },
+  "source15_exact_first_runtime": true,
+  "test17_hashes_match_actual_readiness": true,
+  "three_canonical_tests_byte_exact_reviewed_cache_candidates": {
+    "tests/unit/risk/test_market_source.py": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9",
+    "tests/unit/marketdata/test_owned_source_values.py": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e",
+    "tests/unit/risk/test_owned_clock_source.py": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee"
+  },
+  "other14_test_files_exact_first_runtime": true,
+  "clock_preservation": {
+    "old_sha256": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "current_sha256": "a7a3ad83b2efc7f9d9d767febeaa419cfe9fb0a0e6318a5c84c1c137178d34ee",
+    "old_module_AST_exact_after_only_two_declared_reversals": true,
+    "old_assertions": 173,
+    "current_assertions": 174
+  },
+  "static_evidence": {
+    "two_files": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-two-test-repair-statics.json",
+      "sha256": "e69f6e1afc3865faffd666d136afd8dd03110fbaae7a353fd4852322e73c966e"
+    },
+    "two_raw_outputs_hash_verified": true,
+    "clock": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-clock-repair-statics-14c6ce9413e442f0b6c1e02f4c85faa8\\result.json",
+      "sha256": "95588f8e0e1d16548e60695512af94f75fea78a27e71f7a7020a74c13b88ab8b"
+    },
+    "clock_outputs_read": true,
+    "scope": "Actual Ruff/check,format/check and mypy no-incremental passed for three changed tests. Recorder two files explicitly --strict; root clock inherits strict=true from unchanged pyproject. Other14 reuse unchanged prior checkpoint.",
+    "reviewer_reran_tools": false
+  },
+  "canonical933": {
+    "observed_utc": "2026-10-20T03:44:56.183115+00:00",
+    "count": 933,
+    "original_freeze_sha256": "885752f6902c5566ac80abd3a149ac9661259f562f2ca26f1ce99f84861907d3",
+    "changed_since_first_runtime": [
+      "docs/HANDOFF.md",
+      "tests/unit/marketdata/test_owned_source_values.py",
+      "tests/unit/risk/test_market_source.py",
+      "tests/unit/risk/test_owned_clock_source.py"
+    ],
+    "only_three_tests_and_root_claim_HANDOFF_changed": true
+  },
+  "prior_reviews": {
+    "candidate_and_runner": "dc16bc18358a58384a918d913543a011c339a8ef3509a5b153e719f15dff29d0",
+    "second_freezer": "95aae6d9ffd57e569813219b24dd5e3245c27f2c82ce798efe952f79536cbb4d"
+  },
+  "runtime_status": {
+    "original_windows": {
+      "passed": 818,
+      "failed": 4,
+      "status": "RED_RETAINED"
+    },
+    "original_linux": {
+      "passed": 2891,
+      "failed": 4,
+      "status": "RED_RETAINED"
+    },
+    "repaired_tests_run_by_reviewer": 0,
+    "new_repair_functional_pass_claimed": false
+  },
+  "scope_limits": [
+    "Only test repair inputs/source preservation are closed; root owns final SECOND freeze and first repair runs.",
+    "No source implementation change, arbitrary readiness inference, all69 certificate, ENTRY authority, durability, deployment or complete R11 acceptance."
+  ]
+}

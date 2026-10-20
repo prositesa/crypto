@@ -63,6 +63,7 @@ from trader_domain.outcomes import ClassifiedOutcome, ExchangeReadError, Outcome
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.risk_state import RiskState
 from trader_domain.venues import VenueId
+from trader_domain.virtual_account import VirtualAccountConfig
 
 
 def _settings(original: BinanceReadSettings) -> BinanceReadSettings:
@@ -395,6 +396,7 @@ class BinanceClockBundle:
         budgets: Mapping[HostKind, WeightBudget],
         states: tuple[RiskState, ...],
         ledgers: tuple[ReservationLedger, ...],
+        pending_virtual: tuple[VirtualAccountConfig, ...] = (),
     ) -> None:
         if hasattr(self, "_ready"):
             raise RuntimeError("clock bundle cannot be reinitialized")
@@ -417,6 +419,7 @@ class BinanceClockBundle:
         repository = MemoryRiskRepository(
             states=states,
             ledgers=ledgers,
+            pending_virtual=pending_virtual,
             clock_config=OwnedClockConfig(
                 source=VenueId.BINANCE,
                 policy=self._settings.clock_policy,

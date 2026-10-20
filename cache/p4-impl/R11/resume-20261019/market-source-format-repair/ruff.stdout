@@ -1,0 +1,6548 @@
+[
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 60,
+      "row": 23
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import TYPE_CHECKING, Protocol, cast",
+          "end_location": {
+            "column": 49,
+            "row": 10
+          },
+          "location": {
+            "column": 1,
+            "row": 10
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 24
+          },
+          "location": {
+            "column": 1,
+            "row": 23
+          }
+        },
+        {
+          "content": "    from trader.risk.market_source import OwnedMarketController\n",
+          "end_location": {
+            "column": 1,
+            "row": 66
+          },
+          "location": {
+            "column": 1,
+            "row": 66
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 39,
+      "row": 23
+    },
+    "message": "Move application import `trader.risk.market_source.OwnedMarketController` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 23,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  },
+  {
+    "cell": null,
+    "code": "PLR0911",
+    "end_location": {
+      "column": 17,
+      "row": 185
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 185
+    },
+    "message": "Too many return statements (8 > 6)",
+    "name": "too-many-return-statements",
+    "noqa_row": 185,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-return-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 29,
+      "row": 201
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 201
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 201,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 26,
+      "row": 204
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 204
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 204,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 29,
+      "row": 209
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 209
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 209,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 29,
+      "row": 211
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 211
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 211,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 47,
+      "row": 212
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 46,
+      "row": 212
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 212,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 221
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 221
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 221,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 222
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 222
+    },
+    "message": "Private member accessed: `_quality_source_invocation`",
+    "name": "private-member-access",
+    "noqa_row": 222,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 52,
+      "row": 224
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 224
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 224,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 233
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 233
+    },
+    "message": "Private member accessed: `_require_ready`",
+    "name": "private-member-access",
+    "noqa_row": 233,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 254
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 254
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 254,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 258
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 258
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 258,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 56,
+      "row": 258
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 44,
+      "row": 258
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 258,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 67,
+      "row": 258
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 58,
+      "row": 258
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 258,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 56,
+      "row": 259
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 43,
+      "row": 259
+    },
+    "message": "Private member accessed: `_universe`",
+    "name": "private-member-access",
+    "noqa_row": 259,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 71,
+      "row": 259
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 58,
+      "row": 259
+    },
+    "message": "Private member accessed: `_schedule`",
+    "name": "private-member-access",
+    "noqa_row": 259,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 88,
+      "row": 259
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 73,
+      "row": 259
+    },
+    "message": "Private member accessed: `_reconciler`",
+    "name": "private-member-access",
+    "noqa_row": 259,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 260
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 260
+    },
+    "message": "Private member accessed: `_publisher`",
+    "name": "private-member-access",
+    "noqa_row": 260,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 59,
+      "row": 260
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 44,
+      "row": 260
+    },
+    "message": "Private member accessed: `_supervisor`",
+    "name": "private-member-access",
+    "noqa_row": 260,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 66,
+      "row": 260
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 44,
+      "row": 260
+    },
+    "message": "Private member accessed: `_parts`",
+    "name": "private-member-access",
+    "noqa_row": 260,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 262
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 262
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 262,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 263
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 263
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 263,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 264
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 264
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 264,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 264
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 264
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 264,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 265
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 265
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 265,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 265
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 265
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 265,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 266
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 266
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 266,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 267
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 267
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 267,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 267
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 267
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 267,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 268
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 268
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 268,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 39,
+      "row": 268
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 268
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 268,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 269
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 269
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 269,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 270
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 270
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 270,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 270
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 270
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 270,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 271
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 271
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 271,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 34,
+      "row": 272
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 272
+    },
+    "message": "Private member accessed: `_listings`",
+    "name": "private-member-access",
+    "noqa_row": 272,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 273
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 273
+    },
+    "message": "Private member accessed: `_books`",
+    "name": "private-member-access",
+    "noqa_row": 273,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 274
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 274
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 274,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 274
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 274
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 274,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 275
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 275
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 275,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 275
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 275
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 275,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 276
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 276
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 276,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 277
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 277
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 277,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 278
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 278
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 278,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 278
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 278
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 278,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 279
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 279
+    },
+    "message": "Private member accessed: `_policy`",
+    "name": "private-member-access",
+    "noqa_row": 279,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 279
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 279
+    },
+    "message": "Private member accessed: `_policy`",
+    "name": "private-member-access",
+    "noqa_row": 279,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 280
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 280
+    },
+    "message": "Private member accessed: `_books`",
+    "name": "private-member-access",
+    "noqa_row": 280,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 280
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 280
+    },
+    "message": "Private member accessed: `_books`",
+    "name": "private-member-access",
+    "noqa_row": 280,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 281
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 281
+    },
+    "message": "Private member accessed: `_links`",
+    "name": "private-member-access",
+    "noqa_row": 281,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 47,
+      "row": 281
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 281
+    },
+    "message": "Private member accessed: `_supervisor`",
+    "name": "private-member-access",
+    "noqa_row": 281,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 282
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 282
+    },
+    "message": "Private member accessed: `_rtt`",
+    "name": "private-member-access",
+    "noqa_row": 282,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 283
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 283
+    },
+    "message": "Private member accessed: `_lag`",
+    "name": "private-member-access",
+    "noqa_row": 283,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 283
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 283
+    },
+    "message": "Private member accessed: `_lag`",
+    "name": "private-member-access",
+    "noqa_row": 283,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 284
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 284
+    },
+    "message": "Private member accessed: `_loop_lag`",
+    "name": "private-member-access",
+    "noqa_row": 284,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 284
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 284
+    },
+    "message": "Private member accessed: `_loop_lag`",
+    "name": "private-member-access",
+    "noqa_row": 284,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 286
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 286
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 286,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 287
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 29,
+      "row": 287
+    },
+    "message": "Private member accessed: `_catalog`",
+    "name": "private-member-access",
+    "noqa_row": 287,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 49,
+      "row": 288
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 288
+    },
+    "message": "Private member accessed: `_link_listeners`",
+    "name": "private-member-access",
+    "noqa_row": 288,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 24,
+      "row": 289
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 289
+    },
+    "message": "Private member accessed: `_books`",
+    "name": "private-member-access",
+    "noqa_row": 289,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 289
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 289
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 289,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 292
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 292
+    },
+    "message": "Private member accessed: `_hook`",
+    "name": "private-member-access",
+    "noqa_row": 292,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 57,
+      "row": 292
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 36,
+      "row": 292
+    },
+    "message": "Private member accessed: `_on_listing`",
+    "name": "private-member-access",
+    "noqa_row": 292,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 293
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 293
+    },
+    "message": "Private member accessed: `_estimate`",
+    "name": "private-member-access",
+    "noqa_row": 293,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 293
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 293
+    },
+    "message": "Private member accessed: `_estimate`",
+    "name": "private-member-access",
+    "noqa_row": 293,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 294
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 294
+    },
+    "message": "Private member accessed: `_proofs`",
+    "name": "private-member-access",
+    "noqa_row": 294,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 34,
+      "row": 295
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 295
+    },
+    "message": "Private member accessed: `_ask_proof`",
+    "name": "private-member-access",
+    "noqa_row": 295,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 296
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 296
+    },
+    "message": "Private member accessed: `_estimate`",
+    "name": "private-member-access",
+    "noqa_row": 296,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 59,
+      "row": 296
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 40,
+      "row": 296
+    },
+    "message": "Private member accessed: `_estimate`",
+    "name": "private-member-access",
+    "noqa_row": 296,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 297
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 297
+    },
+    "message": "Private member accessed: `_resume`",
+    "name": "private-member-access",
+    "noqa_row": 297,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 63,
+      "row": 297
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 38,
+      "row": 297
+    },
+    "message": "Private member accessed: `_resume_pending`",
+    "name": "private-member-access",
+    "noqa_row": 297,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 298
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 298
+    },
+    "message": "Private member accessed: `_watched`",
+    "name": "private-member-access",
+    "noqa_row": 298,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 64,
+      "row": 298
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 298
+    },
+    "message": "Private member accessed: `_watched_source`",
+    "name": "private-member-access",
+    "noqa_row": 298,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 299
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 299
+    },
+    "message": "Private member accessed: `_candles`",
+    "name": "private-member-access",
+    "noqa_row": 299,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 63,
+      "row": 299
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 299
+    },
+    "message": "Private member accessed: `_candle_source`",
+    "name": "private-member-access",
+    "noqa_row": 299,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 23,
+      "row": 313
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 313
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 313,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 314
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 314
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 314,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 26,
+      "row": 315
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 315
+    },
+    "message": "Private member accessed: `_universe`",
+    "name": "private-member-access",
+    "noqa_row": 315,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 26,
+      "row": 316
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 316
+    },
+    "message": "Private member accessed: `_schedule`",
+    "name": "private-member-access",
+    "noqa_row": 316,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 317
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 317
+    },
+    "message": "Private member accessed: `_supervisor`",
+    "name": "private-member-access",
+    "noqa_row": 317,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 22,
+      "row": 318
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 318
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 318,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 319
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 319
+    },
+    "message": "Private member accessed: `_reconciler`",
+    "name": "private-member-access",
+    "noqa_row": 319,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 320
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 320
+    },
+    "message": "Private member accessed: `_publisher`",
+    "name": "private-member-access",
+    "noqa_row": 320,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 335
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 335
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 335,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 39,
+      "row": 337
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 337
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 337,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 338
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 338
+    },
+    "message": "Private member accessed: `_candle_keeper`",
+    "name": "private-member-access",
+    "noqa_row": 338,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 341
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 341
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 341,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 64,
+      "row": 341
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 46,
+      "row": 341
+    },
+    "message": "Private member accessed: `_candle_keeper`",
+    "name": "private-member-access",
+    "noqa_row": 341,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 342
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 342
+    },
+    "message": "Private member accessed: `_candle_keeper`",
+    "name": "private-member-access",
+    "noqa_row": 342,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 72,
+      "row": 344
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 344
+    },
+    "message": "Private member accessed: `_source_operations`",
+    "name": "private-member-access",
+    "noqa_row": 344,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TC006",
+    "end_location": {
+      "column": 42,
+      "row": 344
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\"_Producer\"",
+          "end_location": {
+            "column": 42,
+            "row": 344
+          },
+          "location": {
+            "column": 33,
+            "row": 344
+          }
+        }
+      ],
+      "message": "Add quotes"
+    },
+    "location": {
+      "column": 33,
+      "row": 344
+    },
+    "message": "Add quotes to type expression in `typing.cast()`",
+    "name": "runtime-cast-value",
+    "noqa_row": 344,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/runtime-cast-value"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 76,
+      "row": 346
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 60,
+      "row": 346
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 346,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 348
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 348
+    },
+    "message": "Private member accessed: `_sink`",
+    "name": "private-member-access",
+    "noqa_row": 348,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 349
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 349
+    },
+    "message": "Private member accessed: `_bind`",
+    "name": "private-member-access",
+    "noqa_row": 349,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 350
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 350
+    },
+    "message": "Private member accessed: `_sink`",
+    "name": "private-member-access",
+    "noqa_row": 350,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 363
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 363
+    },
+    "message": "Private member accessed: `_clock_service`",
+    "name": "private-member-access",
+    "noqa_row": 363,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 364
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 364
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 364,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 26,
+      "row": 365
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 365
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 365,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 53,
+      "row": 365
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 34,
+      "row": 365
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 365,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 26,
+      "row": 366
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 366
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 366,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 366
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 366
+    },
+    "message": "Private member accessed: `_source_writer`",
+    "name": "private-member-access",
+    "noqa_row": 366,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 374
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 374
+    },
+    "message": "Private member accessed: `_capture`",
+    "name": "private-member-access",
+    "noqa_row": 374,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 375
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 375
+    },
+    "message": "Private member accessed: `_revision`",
+    "name": "private-member-access",
+    "noqa_row": 375,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 376
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 376
+    },
+    "message": "Private member accessed: `_active`",
+    "name": "private-member-access",
+    "noqa_row": 376,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 50,
+      "row": 379
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 379
+    },
+    "message": "Private member accessed: `_revision`",
+    "name": "private-member-access",
+    "noqa_row": 379,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 380
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 380
+    },
+    "message": "Private member accessed: `_active`",
+    "name": "private-member-access",
+    "noqa_row": 380,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 31,
+      "row": 383
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 383
+    },
+    "message": "Private member accessed: `_bind`",
+    "name": "private-member-access",
+    "noqa_row": 383,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 24,
+      "row": 393
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 393
+    },
+    "message": "Private member accessed: `_candles`",
+    "name": "private-member-access",
+    "noqa_row": 393,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 395
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 395
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 395,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 53,
+      "row": 395
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 41,
+      "row": 395
+    },
+    "message": "Private member accessed: `_candles`",
+    "name": "private-member-access",
+    "noqa_row": 395,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 78,
+      "row": 395
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 61,
+      "row": 395
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 395,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 397
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 397
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 397,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 62,
+      "row": 397
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 44,
+      "row": 397
+    },
+    "message": "Private member accessed: `_candle_keeper`",
+    "name": "private-member-access",
+    "noqa_row": 397,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 401
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 401
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 401,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 402
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 402
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 402,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 402
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 36,
+      "row": 402
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 402,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 29,
+      "row": 403
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 403
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 403,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 47,
+      "row": 403
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 403
+    },
+    "message": "Private member accessed: `_clock`",
+    "name": "private-member-access",
+    "noqa_row": 403,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 404
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 404
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 404,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 404
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 36,
+      "row": 404
+    },
+    "message": "Private member accessed: `_rest`",
+    "name": "private-member-access",
+    "noqa_row": 404,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 405
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 405
+    },
+    "message": "Private member accessed: `_exchange`",
+    "name": "private-member-access",
+    "noqa_row": 405,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 72,
+      "row": 405
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 405
+    },
+    "message": "Private member accessed: `_exchange_now`",
+    "name": "private-member-access",
+    "noqa_row": 405,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 406
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 406
+    },
+    "message": "Private member accessed: `_exchange`",
+    "name": "private-member-access",
+    "noqa_row": 406,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 73,
+      "row": 406
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 50,
+      "row": 406
+    },
+    "message": "Private member accessed: `_exchange_now`",
+    "name": "private-member-access",
+    "noqa_row": 406,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 407
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 407
+    },
+    "message": "Private member accessed: `_owned_kline_handler`",
+    "name": "private-member-access",
+    "noqa_row": 407,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 26,
+      "row": 408
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 408
+    },
+    "message": "Private member accessed: `_store`",
+    "name": "private-member-access",
+    "noqa_row": 408,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 408
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 408
+    },
+    "message": "Private member accessed: `_kline_handler`",
+    "name": "private-member-access",
+    "noqa_row": 408,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 73,
+      "row": 408
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 408
+    },
+    "message": "Private member accessed: `_owned_kline_handler`",
+    "name": "private-member-access",
+    "noqa_row": 408,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 419
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 419
+    },
+    "message": "Private member accessed: `_source_points`",
+    "name": "private-member-access",
+    "noqa_row": 419,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 26,
+      "row": 435
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 435
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 435,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 435
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 435
+    },
+    "message": "Private member accessed: `_active_entry`",
+    "name": "private-member-access",
+    "noqa_row": 435,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 52,
+      "row": 442
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 43,
+      "row": 442
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 442,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 28,
+      "row": 443
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 443
+    },
+    "message": "Private member accessed: `_reconciler`",
+    "name": "private-member-access",
+    "noqa_row": 443,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 34,
+      "row": 453
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 453
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 453,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 54,
+      "row": 475
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 475
+    },
+    "message": "Private member accessed: `_supervisor`",
+    "name": "private-member-access",
+    "noqa_row": 475,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 478
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 478
+    },
+    "message": "Private member accessed: `_runners`",
+    "name": "private-member-access",
+    "noqa_row": 478,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 479
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 479
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 479,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 49,
+      "row": 495
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 495
+    },
+    "message": "Private member accessed: `_source_session_streams`",
+    "name": "private-member-access",
+    "noqa_row": 495,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 73,
+      "row": 498
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 51,
+      "row": 498
+    },
+    "message": "Private member accessed: `_source_sessions`",
+    "name": "private-member-access",
+    "noqa_row": 498,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 502
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 502
+    },
+    "message": "Private member accessed: `_schedule`",
+    "name": "private-member-access",
+    "noqa_row": 502,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 49,
+      "row": 503
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 503
+    },
+    "message": "Private member accessed: `_source_schedule`",
+    "name": "private-member-access",
+    "noqa_row": 503,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 79,
+      "row": 503
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 51,
+      "row": 503
+    },
+    "message": "Private member accessed: `_source_schedule_mono`",
+    "name": "private-member-access",
+    "noqa_row": 503,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 509
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 509
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 509,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 70,
+      "row": 510
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 510
+    },
+    "message": "Private member accessed: `_fetched_mono`",
+    "name": "private-member-access",
+    "noqa_row": 510,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 66,
+      "row": 515
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 44,
+      "row": 515
+    },
+    "message": "Private member accessed: `_records`",
+    "name": "private-member-access",
+    "noqa_row": 515,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 84,
+      "row": 532
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 67,
+      "row": 532
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 532,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 535
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 535
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 535,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 539
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 539
+    },
+    "message": "Private member accessed: `_quality`",
+    "name": "private-member-access",
+    "noqa_row": 539,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 24,
+      "row": 553
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 553
+    },
+    "message": "Private member accessed: `_policy`",
+    "name": "private-member-access",
+    "noqa_row": 553,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 554
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 554
+    },
+    "message": "Private member accessed: `_publisher`",
+    "name": "private-member-access",
+    "noqa_row": 554,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 40,
+      "row": 554
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 554
+    },
+    "message": "Private member accessed: `_book_policy`",
+    "name": "private-member-access",
+    "noqa_row": 554,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 561
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 561
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 561,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 68,
+      "row": 573
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 40,
+      "row": 573
+    },
+    "message": "Private member accessed: `_owner`",
+    "name": "private-member-access",
+    "noqa_row": 573,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 47,
+      "row": 599
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 599
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 599,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 607
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 607
+    },
+    "message": "Private member accessed: `_close`",
+    "name": "private-member-access",
+    "noqa_row": 607,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 608
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 608
+    },
+    "message": "Private member accessed: `_capture`",
+    "name": "private-member-access",
+    "noqa_row": 608,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 32,
+      "row": 615
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 615
+    },
+    "message": "Private member accessed: `_close`",
+    "name": "private-member-access",
+    "noqa_row": 615,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 63,
+      "row": 619
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 34,
+      "row": 619
+    },
+    "message": "Private member accessed: `_tracker`",
+    "name": "private-member-access",
+    "noqa_row": 619,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "PERF401",
+    "end_location": {
+      "column": 78,
+      "row": 626
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "rows.extend(_InstrumentUpdate(key, self._instrument(key.symbol)) for key in current)",
+          "end_location": {
+            "column": 78,
+            "row": 626
+          },
+          "location": {
+            "column": 9,
+            "row": 625
+          }
+        }
+      ],
+      "message": "Replace for loop with list.extend"
+    },
+    "location": {
+      "column": 13,
+      "row": 626
+    },
+    "message": "Use `list.extend` to create a transformed list",
+    "name": "manual-list-comprehension",
+    "noqa_row": 626,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/manual-list-comprehension"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 54,
+      "row": 662
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 662
+    },
+    "message": "Private member accessed: `_supervisor`",
+    "name": "private-member-access",
+    "noqa_row": 662,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 49,
+      "row": 663
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 663
+    },
+    "message": "Private member accessed: `_source_connection`",
+    "name": "private-member-access",
+    "noqa_row": 663,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 63,
+      "row": 667
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 48,
+      "row": 667
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 667,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 670
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 670
+    },
+    "message": "Private member accessed: `_current`",
+    "name": "private-member-access",
+    "noqa_row": 670,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 78,
+      "row": 670
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 670
+    },
+    "message": "Private member accessed: `_source_connection`",
+    "name": "private-member-access",
+    "noqa_row": 670,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 42,
+      "row": 680
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 680
+    },
+    "message": "Private member accessed: `_sync`",
+    "name": "private-member-access",
+    "noqa_row": 680,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 681
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 681
+    },
+    "message": "Private member accessed: `_source_entry`",
+    "name": "private-member-access",
+    "noqa_row": 681,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 34,
+      "row": 686
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 686
+    },
+    "message": "Private member accessed: `_active_entry`",
+    "name": "private-member-access",
+    "noqa_row": 686,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 690
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 690
+    },
+    "message": "Private member accessed: `_source_entry`",
+    "name": "private-member-access",
+    "noqa_row": 690,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 65,
+      "row": 690
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 47,
+      "row": 690
+    },
+    "message": "Private member accessed: `_active_entry`",
+    "name": "private-member-access",
+    "noqa_row": 690,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 51,
+      "row": 707
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 707
+    },
+    "message": "Private member accessed: `_candle_store`",
+    "name": "private-member-access",
+    "noqa_row": 707,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 76,
+      "row": 708
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 47,
+      "row": 708
+    },
+    "message": "Private member accessed: `_source_series_terminal`",
+    "name": "private-member-access",
+    "noqa_row": 708,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 716
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 29,
+      "row": 716
+    },
+    "message": "Private member accessed: `_source_series_terminal`",
+    "name": "private-member-access",
+    "noqa_row": 716,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 725
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 725
+    },
+    "message": "Private member accessed: `_quality_candidate`",
+    "name": "private-member-access",
+    "noqa_row": 725,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 65,
+      "row": 726
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 726
+    },
+    "message": "Private member accessed: `_quality_source_invocation`",
+    "name": "private-member-access",
+    "noqa_row": 726,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 55,
+      "row": 775
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 775
+    },
+    "message": "Private member accessed: `_stage`",
+    "name": "private-member-access",
+    "noqa_row": 775,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 782
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 21,
+      "row": 782
+    },
+    "message": "Private member accessed: `_claim`",
+    "name": "private-member-access",
+    "noqa_row": 782,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 785
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 785
+    },
+    "message": "Private member accessed: `_publish`",
+    "name": "private-member-access",
+    "noqa_row": 785,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 62,
+      "row": 829
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 829
+    },
+    "message": "Private member accessed: `_quality_source_invocation`",
+    "name": "private-member-access",
+    "noqa_row": 829,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 36,
+      "row": 838
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 838
+    },
+    "message": "Private member accessed: `_close`",
+    "name": "private-member-access",
+    "noqa_row": 838,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "RUF023",
+    "end_location": {
+      "column": 6,
+      "row": 476
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "(\n        \"ahead\",\n        \"build\",\n        \"generation\",\n        \"ignored_streak\",\n        \"last_refresh_check_ns\",\n        \"last_refresh_ns\",\n        \"limited_until_ns\",\n        \"rebuild_at_ns\",\n        \"rebuild_reason\",\n        \"seeded_ignored\",\n        \"seeded_since_ns\",\n        \"serving\",\n        \"source_facts_ns\",\n        \"source_receipt_ns\",\n        \"target\",\n        \"topcheck\",\n        \"verified_ns\",\n    )",
+          "end_location": {
+            "column": 6,
+            "row": 476
+          },
+          "location": {
+            "column": 17,
+            "row": 458
+          }
+        }
+      ],
+      "message": "Apply a natural sort to `_Entry.__slots__`"
+    },
+    "location": {
+      "column": 17,
+      "row": 458
+    },
+    "message": "`_Entry.__slots__` is not sorted",
+    "name": "unsorted-dunder-slots",
+    "noqa_row": 458,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-slots"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 623
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 623
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 623,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 638
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 638
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 638,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 641
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 641
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 641,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 687
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 687
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 687,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 698
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 698
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 698,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 701
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 701
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 701,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 828
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 828
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 828,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 834
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 834
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 834,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 865
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 865
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 865,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 868
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 868
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 868,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 898
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 898
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 898,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 939
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 939
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 939,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 942
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 942
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 942,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 960
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 960
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 960,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 978
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 978
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 978,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 981
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 981
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 981,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 1021
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 1021
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 1021,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 1049
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1049
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 1049,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 1052
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1052
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 1052,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 423
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 423
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 423,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 82,
+      "row": 431
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 431
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 431,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 65,
+      "row": 438
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 438
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 438,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 449
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 449
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 449,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 452
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 452
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 452,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 456
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 456
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 456,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 465
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 465
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 465,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 468
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 468
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 468,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 651
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 651
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 651,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 657
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 657
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 657,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 677
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 677
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 677,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 681
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 681
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 681,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 783
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 783
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 783,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 25,
+      "row": 803
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 803
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 803,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 805
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 805
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 805,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 809
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 809
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 809,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 843
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 843
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 843,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 26,
+      "row": 861
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 861
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 861,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 863
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 863
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 863,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 866
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 866
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 866,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 1018
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 1018
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 1018,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 38,
+      "row": 1050
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1050
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 1050,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 1052
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1052
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 1052,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 1056
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1056
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 1056,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 1134
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 1134
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 1134,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 1148
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1148
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 1148,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 1151
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1151
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 1151,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 1155
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 1155
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 1155,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 1166
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1166
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 1166,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 1169
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1169
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 1169,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 328
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 328
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 328,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 340
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 340
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 340,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 343
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 343
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 343,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 347
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 347
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 347,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 360
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 360
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 360,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 363
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 363
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 363,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 478
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 478
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 478,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 490
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 490
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 490,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 493
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 493
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 493,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 497
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 497
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 497,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 511
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 511
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 511,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 514
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 514
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 514,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 542
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 542
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 542,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 24,
+      "row": 552
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 552
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 552,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 554
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 554
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 554,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 557
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 557
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 557,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 662
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 662
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 662,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 50,
+      "row": 681
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 681
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 681,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 47,
+      "row": 683
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 683
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 683,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 686
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 686
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 686,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 689
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 689
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 689,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 182
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 182
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 182,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 187
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 187
+    },
+    "message": "Private member accessed: `_listing_changed`",
+    "name": "private-member-access",
+    "noqa_row": 187,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 197
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 197
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 197,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 198
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 198
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 198,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 24,
+      "row": 200
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 200
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 200,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 202
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 202
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 202,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 205
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 205
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 205,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 285
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 285
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 285,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 310
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 310
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 310,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 24,
+      "row": 311
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 311
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 311,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 313
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 313
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 313,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 316
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 316
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 316,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 909
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 909
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 909,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 917
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 917
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 917,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 919
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 919
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 919,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 922
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 922
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 922,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 68,
+      "row": 294
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 294
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 294,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 323
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 323
+    },
+    "message": "Private member accessed: `_bind`",
+    "name": "private-member-access",
+    "noqa_row": 323,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 360
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 360
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 360,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 403
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 403
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 403,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 406
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 406
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 406,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 559
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 559
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 559,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 594
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 594
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 594,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 39,
+      "row": 595
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 595
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 595,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 597
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 597
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 597,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 600
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 600
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 600,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 636
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 636
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 636,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 662
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 662
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 662,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 52,
+      "row": 663
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 663
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 663,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 665
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 665
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 665,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 668
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 668
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 668,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 676
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 676
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 676,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 695
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 695
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 695,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 698
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 698
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 698,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 701
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 701
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 701,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 705
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 705
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 705,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 713
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 713
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 713,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 715
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 715
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 715,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 718
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 718
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 718,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 774
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 774
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 774,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 28,
+      "row": 785
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 785
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 785,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 787
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 787
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 787,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 790
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 790
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 790,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 794
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 794
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 794,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 28,
+      "row": 808
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 808
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 808,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 810
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 810
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 810,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 813
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 813
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 813,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 852
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 852
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 852,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 864
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 864
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 864,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 867
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 867
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 867,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 907
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 907
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 907,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 929
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 929
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 929,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 932
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 932
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 932,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 52,
+      "row": 951
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 22,
+      "row": 951
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 951,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 961
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 961
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 961,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 962
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 962
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 962,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 39,
+      "row": 967
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 967
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 967,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 968
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 968
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 968,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 971
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 971
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 971,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 996
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 996
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 996,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 1006
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1006
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 1006,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 1009
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1009
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 1009,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 60,
+      "row": 534
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 534
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 534,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 556
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 556
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 556,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 559
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 559
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 559,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 60,
+      "row": 590
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 590
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 590,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 606
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 606
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 606,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 609
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 609
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 609,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 64,
+      "row": 750
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 32,
+      "row": 750
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 750,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 49,
+      "row": 761
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 761
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 761,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 47,
+      "row": 764
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 764
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 764,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 779
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 779
+    },
+    "message": "Private member accessed: `_source_connection`",
+    "name": "private-member-access",
+    "noqa_row": 779,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 33,
+      "row": 780
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 780
+    },
+    "message": "Private member accessed: `_source_connection`",
+    "name": "private-member-access",
+    "noqa_row": 780,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 48,
+      "row": 782
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 782
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 782,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 784
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 784
+    },
+    "message": "Private member accessed: `_source_connection`",
+    "name": "private-member-access",
+    "noqa_row": 784,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 60,
+      "row": 788
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 788
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 788,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 805
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 805
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 805,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 808
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 808
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 808,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 297
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 297
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 297,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 336
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 336
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 336,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 339
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 339
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 339,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 461
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 461
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 461,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 486
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 486
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 486,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 495
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 495
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 495,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 498
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 498
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 498,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 58,
+      "row": 502
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 502
+    },
+    "message": "Private member accessed: `_begin`",
+    "name": "private-member-access",
+    "noqa_row": 502,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 46,
+      "row": 512
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 512
+    },
+    "message": "Private member accessed: `_complete`",
+    "name": "private-member-access",
+    "noqa_row": 512,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 43,
+      "row": 515
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 515
+    },
+    "message": "Private member accessed: `_abort`",
+    "name": "private-member-access",
+    "noqa_row": 515,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 518
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 518
+    },
+    "message": "Private member accessed: `_end`",
+    "name": "private-member-access",
+    "noqa_row": 518,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  }
+]

@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader.risk.market_source.OwnedMarketController` into a type-checking block
+  --> src\trader\admin\ctl\market_source.py:23:39
+   |
+21 | from trader.marketdata.supervisor import ConnectionSupervisor
+22 | from trader.marketdata.universe import UniverseTracker
+23 | from trader.risk.market_source import OwnedMarketController
+   |                                       ^^^^^^^^^^^^^^^^^^^^^
+24 | from trader_domain.candles import TIMEFRAMES, Timeframe
+25 | from trader_domain.contract_family import ContractVenue
+   |
+help: Move into type-checking block
+
+Found 12 errors (11 fixed, 1 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,43 @@
+{
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--output-format",
+    "json",
+    "src/trader/marketdata/state.py",
+    "src/trader/marketdata/publisher.py",
+    "src/trader/marketdata/session.py",
+    "src/trader/marketdata/universe.py",
+    "src/trader/marketdata/refresh.py",
+    "src/trader/marketdata/supervisor.py",
+    "src/trader/marketdata/book_sync.py",
+    "src/trader/marketdata/reconcile.py",
+    "src/trader/marketdata/candle_store.py",
+    "src/trader/marketdata/candle_keeper.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/admin/ctl/market_real_wiring.py"
+  ],
+  "exit": 1,
+  "diagnostics": {
+    "I001": 1,
+    "SLF001": 317,
+    "TRY301": 2,
+    "TRY300": 11
+  },
+  "annotations": {
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\market_source.py": 127,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\book_sync.py": 19,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\candle_store.py": 30,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\publisher.py": 6,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\reconcile.py": 15,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\refresh.py": 12,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\session.py": 4,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\state.py": 46,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\supervisor.py": 16,
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\marketdata\\universe.py": 11
+  },
+  "runtime": false
+}

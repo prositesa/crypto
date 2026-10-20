@@ -112,6 +112,9 @@ old = "CLAIMactualclockhooks router11sources/recorder16testpaths ONLY afterclaim
 new = "Actualclockhooks source11c1fec/test16e45 implemented; Linuxoriginal3459PASS1packagingFAIL+targeted1PASS/unique3460covered; Windowsoriginal2779PASS83CAFAIL(all83LinuxPASS), originalsREDretained.926freeze/beforeafter/currentexact/root" + args.evidence_hash[:8] + "; first2OSimportfailures+entrymodule/VaultnodeUNVERIFIED, all27pathsFROZEN. NEXTcompleteMarketSourceFrame/nativeproducerownership; fullENTRYauthoritystillmissing."
 assert plain.count(old) == 1
 plain = plain.replace(old, new, 1)
+summary = "  أُضيفت حزمة إنشاء مصدر الوقت الثابت وجلساته والتوقيع؛93 اختبارًا على Windows و98 على Linux نجحت. توصيل المسارات الحالية بها هو التالي.\n"
+assert plain.count(summary) == 1
+plain = plain.replace(summary, summary + "  وُصّلت المسارات الفعلية بمصدر الوقت:3459 نجاحًا على Linux ثم نجاح إعادة حالة واحدة بعد إصلاح بيئة الفحص؛على Windows2779 نجاحًا و83 فشلًا بسبب CA، وهي ناجحة على Linux. التقارير الأصلية الفاشلة محفوظة وR11 غير مكتملة.\n", 1)
 up = ROOT / ".cache/kr-design/harden-scripts/router-resume-20261019/update_memory.py"
 ub = up.read_bytes()
 prior = json.loads((HERE / "shared-memory-inplace-runtime-clock-hooks-claim.json").read_bytes())

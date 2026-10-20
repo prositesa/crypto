@@ -57,7 +57,10 @@ def function_rows(data: bytes) -> dict[str, dict[str, str]]:
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     start = min([child.lineno, *(d.lineno for d in child.decorator_list)])
                     source = "".join(lines[start - 1 : child.end_lineno])
-                    rows[name] = {"ast": ast.dump(child, include_attributes=False), "source": source}
+                    rows[name] = {
+                        "ast": ast.dump(child, include_attributes=False),
+                        "source": source,
+                    }
                 walk(child, name + ".")
             else:
                 walk(child, prefix)
@@ -81,9 +84,7 @@ def preservation(before: bytes, after: bytes) -> dict[str, object]:
 
 
 def current_head(root: Path) -> str:
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, check=True
-    )
+    result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, check=True)
     return result.stdout.decode("ascii").strip()
 
 
@@ -147,38 +148,80 @@ def main() -> int:
             ("ruff-format", ["format", "--check"]),
         ):
             command = [
-                python, "-I", "-m", "ruff", *options, "--config", str(root / "pyproject.toml"),
-                "--stdin-filename", str(root / canonical), "-",
+                python,
+                "-I",
+                "-m",
+                "ruff",
+                *options,
+                "--config",
+                str(root / "pyproject.toml"),
+                "--stdin-filename",
+                str(root / canonical),
+                "-",
             ]
-            result = subprocess.run(command, input=snapshots[canonical], capture_output=True, cwd=root)
+            result = subprocess.run(
+                command, input=snapshots[canonical], capture_output=True, cwd=root
+            )
             prefix = f"{index}-{name}"
             (output / f"{prefix}.stdout").write_bytes(result.stdout)
             (output / f"{prefix}.stderr").write_bytes(result.stderr)
-            checks.append({"name": prefix, "command": command, "exit": result.returncode,
-                           "stdout_sha256": digest(result.stdout), "stderr_sha256": digest(result.stderr)})
+            checks.append(
+                {
+                    "name": prefix,
+                    "command": command,
+                    "exit": result.returncode,
+                    "stdout_sha256": digest(result.stdout),
+                    "stderr_sha256": digest(result.stderr),
+                }
+            )
     command = [
-        python, "-I", "-m", "mypy", "--strict", "--follow-imports=silent", "--config-file",
-        str(root / "pyproject.toml"), "--cache-dir", str(output / "mypy-cache"), *TARGETS,
+        python,
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--config-file",
+        str(root / "pyproject.toml"),
+        "--cache-dir",
+        str(output / "mypy-cache"),
+        *TARGETS,
     ]
     result = subprocess.run(command, capture_output=True, cwd=root)
     (output / "strict-target-mypy.stdout").write_bytes(result.stdout)
     (output / "strict-target-mypy.stderr").write_bytes(result.stderr)
-    checks.append({"name": "strict-target-mypy", "command": command, "exit": result.returncode,
-                   "stdout_sha256": digest(result.stdout), "stderr_sha256": digest(result.stderr)})
+    checks.append(
+        {
+            "name": "strict-target-mypy",
+            "command": command,
+            "exit": result.returncode,
+            "stdout_sha256": digest(result.stdout),
+            "stderr_sha256": digest(result.stderr),
+        }
+    )
     unchanged = all(local_path(root, key).read_bytes() == value for key, value in snapshots.items())
     records_unchanged = all(
         pinned_json(root, plan[key]) is not None for key in ("adoption", "claim", "epoch")
     )
-    passed = (unchanged and records_unchanged and current_head(root) == plan["expected_head"]
-              and (root / "pyproject.toml").read_bytes() == config
-              and all(row["exit"] == 0 for row in checks))
+    passed = (
+        unchanged
+        and records_unchanged
+        and current_head(root) == plan["expected_head"]
+        and (root / "pyproject.toml").read_bytes() == config
+        and all(row["exit"] == 0 for row in checks)
+    )
     receipt = {
         "schema": "same-r11-next-risk-projection-actual-five-static-result-v1",
-        "plan_sha256": args.plan_sha256, "head": plan["expected_head"],
-        "claim_head": plan["claim_head"], "before_checks": before_checks, "checks": checks,
-        "actual_five_unchanged": unchanged, "pass": passed,
+        "plan_sha256": args.plan_sha256,
+        "head": plan["expected_head"],
+        "claim_head": plan["claim_head"],
+        "before_checks": before_checks,
+        "checks": checks,
+        "actual_five_unchanged": unchanged,
+        "pass": passed,
         "scope": "Exact five target statics only. Imported-only errors are not a full gate verdict.",
-        "functional_tests_executed": False, "full_gate_or_feature_acceptance": False,
+        "functional_tests_executed": False,
+        "full_gate_or_feature_acceptance": False,
     }
     (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"pass": passed, "receipt": str(output / "receipt.json")}))

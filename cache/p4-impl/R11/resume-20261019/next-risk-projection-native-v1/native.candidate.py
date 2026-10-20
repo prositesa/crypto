@@ -79,6 +79,7 @@ from trader.risk.virtual_account import (
 )
 from trader_domain.clock import Clock, ClockOffsetEstimator, SystemClock
 from trader_domain.clock_service import ClockRefreshResult
+from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import (
     PAPER_RISK_CONTROL_KEYS,
     PAPER_RISK_KEYS,
@@ -320,6 +321,7 @@ _NATIVE_KEY_FIELDS = tuple(
     for key in (PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE, *_RISK_KEYS_NATIVE)
 )
 _NATIVE_METHOD_NAMES = (
+    (ContractFamily, ("is_known",)),
     (_Limits, ("model_config",)),
     (
         _RiskSlotSnapshot,
@@ -570,6 +572,8 @@ _NATIVE_GLOBAL_NAMES = (
             "_hourly",
             "Timeframe",
             "Decimal",
+            "Fraction",
+            "ContractFamily",
             "_LAMBDA_CONTEXT",
             "_ONE",
             "_HALF",
@@ -1651,6 +1655,7 @@ _LOCAL_FUNCTIONS = (
     ("RiskMethod", RiskMethod),
     ("FamilyLimits", FamilyLimits),
     ("_Limits", _Limits),
+    ("ContractFamily", ContractFamily),
     ("LimitSetStatus", LimitSetStatus),
     ("PAPER_RISK_CONTROL_KEYS", PAPER_RISK_CONTROL_KEYS),
     ("PAPER_RISK_KEYS", PAPER_RISK_KEYS),

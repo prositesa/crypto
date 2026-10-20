@@ -6,7 +6,7 @@ No fcntl stub/implicit Windows skip and no fake successful source/clock authorit
 
 import asyncio
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
@@ -49,6 +49,7 @@ from trader_domain.clock import (
     SystemClock,
 )
 from trader_domain.clock_plan import ClockDependency, check_clock_plan, compile_clock_plan
+from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import (
     PAPER_RISK_KEYS,
     PaperConfigAvailability,
@@ -1393,6 +1394,39 @@ def test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_project
     assert not transport.closed
 
 
+def _donate_risk_factory_or_helper(
+    mutation: pytest.MonkeyPatch, target: str, donated: Callable[..., Any]
+) -> None:
+    if target == "limits-factory":
+        mutation.setattr(RiskLimitSet, "from_values", classmethod(donated))
+    elif target == "method-factory":
+        mutation.setattr(RiskMethod, "from_values", classmethod(donated))
+    elif target == "model-validate":
+        mutation.setattr(BaseModel, "model_validate", classmethod(donated))
+    elif target == "intermediate-model-validate":
+        mutation.setattr(
+            risk_limits_module._Limits,
+            "model_validate",
+            classmethod(donated),
+            raising=False,
+        )
+    elif target == "intermediate-field-shadow":
+        mutation.setattr(
+            risk_limits_module._Limits,
+            "max_open_positions",
+            property(donated),
+            raising=False,
+        )
+    elif target == "fraction-constructor":
+        mutation.setattr(risk_limits_module, "Fraction", donated)
+    elif target == "family-known-property":
+        mutation.setattr(ContractFamily, "is_known", property(donated))
+    elif target == "ewma-helper":
+        mutation.setattr(risk_limits_module, "ewma_lambda_for", donated)
+    else:
+        mutation.setattr(paper_domain, "_risk_decimal", donated)
+
+
 @pytest.mark.parametrize(
     "target",
     [
@@ -1403,6 +1437,8 @@ def test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_project
         "domain-copier-helper",
         "intermediate-model-validate",
         "intermediate-field-shadow",
+        "fraction-constructor",
+        "family-known-property",
     ],
 )
 def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
@@ -1424,30 +1460,7 @@ def test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper(
 
         def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
             if event == "return" and frame.f_code is code:
-                if target == "limits-factory":
-                    mutation.setattr(RiskLimitSet, "from_values", classmethod(donated))
-                elif target == "method-factory":
-                    mutation.setattr(RiskMethod, "from_values", classmethod(donated))
-                elif target == "model-validate":
-                    mutation.setattr(BaseModel, "model_validate", classmethod(donated))
-                elif target == "intermediate-model-validate":
-                    mutation.setattr(
-                        risk_limits_module._Limits,
-                        "model_validate",
-                        classmethod(donated),
-                        raising=False,
-                    )
-                elif target == "intermediate-field-shadow":
-                    mutation.setattr(
-                        risk_limits_module._Limits,
-                        "max_open_positions",
-                        property(donated),
-                        raising=False,
-                    )
-                elif target == "ewma-helper":
-                    mutation.setattr(risk_limits_module, "ewma_lambda_for", donated)
-                else:
-                    mutation.setattr(paper_domain, "_risk_decimal", donated)
+                _donate_risk_factory_or_helper(mutation, target, donated)
                 changed.append(target)
             if previous is not None:
                 previous(frame, event, argument)

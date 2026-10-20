@@ -1,0 +1,30 @@
+{
+  "schema": "same-r11-next-risk-projection-preparer-input-format-source-review-v1",
+  "status": "INPUT_INTEGRATION_REPAIR_BEFORE_ANY_PREPARER_OR_MAKER_EXECUTION",
+  "rootDiagnosis": "Original canonical945 input used full metadata rows; unchanged proven maker requires flat name-to-SHA values. Root preserves original metadata canonical/freeze/application and will version corrected input wrappers; source945 unchanged.",
+  "preserved": {
+    "preparerV2": {
+      "path": "prepare_next_risk_projection_finite_v2.py",
+      "sha256": "a68a246d9839dee1caee1e815e476cc287694f34a046aa7100bdb45b6018420a"
+    },
+    "invocationV2": {
+      "path": "next-risk-projection-finite-generation-invocation-v2.json",
+      "sha256": "be11ee03c43b88678b91d8b8b33a3d95f986feb1c48b5c592c3ec4df581c48bb"
+    }
+  },
+  "replacement": {
+    "path": "prepare_next_risk_projection_finite_v3.py",
+    "sha256": "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8",
+    "bytes": 15087,
+    "delta": "Only fixed FREEZE_NAME/CANONICAL_NAME/APPLICATION_NAME -v2 filenames; canonicalFile assertion already derives canonical name."
+  },
+  "executed": {
+    "preparer": false,
+    "maker": false,
+    "launcher": false,
+    "productImports": false,
+    "tests": false,
+    "compileV3": false
+  },
+  "currentProofOrPassClaim": false
+}

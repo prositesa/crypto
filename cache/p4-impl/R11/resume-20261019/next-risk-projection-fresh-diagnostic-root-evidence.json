@@ -1,0 +1,58 @@
+{
+  "schema": "same-r11-next-risk-fresh-dispatch-root-evidence-v1",
+  "at": "2026-10-20T20:59:01.290Z",
+  "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "knownRedSha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnose_owner_dispatch.py",
+    "sha256": "8cf2baf3c88f7ec31be07448d8e5c5b8c0e23eb32013d04a0e82fc32909d3cce"
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+    "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+  },
+  "finiteMetadataAmendment": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical-metadata-amendment.json",
+    "sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775",
+    "source945MapExactlyEqual": true
+  },
+  "outerExecution": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnostic.execution-receipt.json",
+    "sha256": "dbd369cd558c4adaca3722ad404a05ff2fdafc4ddb522dadc724dde75f1a6604",
+    "exit_code": 0
+  },
+  "gate": {
+    "label": "R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH",
+    "verdict": "GREEN",
+    "summary": {
+      "path": ".cache/linux-gate/R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH/run-0001/summary.json",
+      "sha256": "4acd0504bde48e41acbd874e8a5169d3a92e75bb4dd26335e7c69f226c3a3e36"
+    },
+    "runLog": {
+      "path": ".cache/linux-gate/R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH/run-0001/run.log",
+      "sha256": "2b238cba9438415fbe734c9e4f3a64a78136aba70b9c7f52e8e47292e90f7ce2"
+    }
+  },
+  "diagnostic": {
+    "schema": "same-r11-owner-dispatch-repaired-explicit-freeze-v2",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "freeze": "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+    "freeze_sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d",
+    "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+    "native_sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282",
+    "all945SourceAndRuntimeBeforeAfterExact": true,
+    "control_availability": "ACTIVE",
+    "attack_outcome": "REJECTED",
+    "configuration_availability": null,
+    "root_registration": false,
+    "fake_activation_calls": 0,
+    "actual_control_http_requests": 1,
+    "actual_attack_http_requests": 1,
+    "transport_closed": false,
+    "no_source_or_test_edits": true
+  },
+  "sourceOrTestEdits": false,
+  "finiteProjectionTestsAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-generation-invocation-v3",
+  "status": "UNEXECUTED_REQUIRES_ROOT_INVOKE_AFTER_INDEPENDENT_REVIEW",
+  "scope": "Generation invokes unchanged maker only, never launcher/tests/product imports.",
+  "generator": {
+    "path": ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite_v3.py",
+    "sha256": "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8",
+    "bytes": 15087
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite_v3.py",
+    "--freeze-sha",
+    "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+    "--canonical-sha",
+    "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70",
+    "--adoption-sha",
+    "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150",
+    "--application-sha",
+    "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111",
+    "--self-sha",
+    "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8"
+  ],
+  "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "expectedGenerated": {
+    "inputs": [
+      "next-risk-projection-runtime-inputs-v1/windows-inputs.json",
+      "next-risk-projection-runtime-inputs-v1/linux-inputs.json"
+    ],
+    "config": "next-risk-projection-finite-config-v1.json",
+    "commands": "next-risk-projection-finite-commands-v1.json",
+    "receipt": "next-risk-projection-finite-preparation-v1.json",
+    "label": "R11-PAPER-RISK-PROJECTION-FOCUSED",
+    "windowsTemp": ".cache/pcrpw1",
+    "windowsPycache": ".cache/pcrpw1-pyc",
+    "rawLogs": [
+      "next-risk-projection-finite-windows-v1.stdout",
+      "next-risk-projection-finite-windows-v1.stderr",
+      "next-risk-projection-finite-linux-v1.stdout",
+      "next-risk-projection-finite-linux-v1.stderr"
+    ],
+    "linuxRoot": "-c /work/pyproject.toml --rootdir=/work"
+  },
+  "rootPreconditionsReported": {
+    "canonical5StaticsReceiptSha256": "cddc057a7d2302dc62ff5f020ba9dc7824f0c8d2d2115a5a1e6aab9ade91409f",
+    "wholeSourceHYGSoleCaseReceiptSha256": "9cffa8d22cec342bec14ff21932b4fcf37f48ad913855ff5ed88093cec01baa2",
+    "actual945BeforeAfterExact": true,
+    "provenance": "Root message; root reviews source evidence before invocation."
+  },
+  "syntaxOnly": {
+    "v3CompileExecuted": false,
+    "priorV2PyCompileExit": 0,
+    "sourceDelta": "Only three JSON filename literals from compiled v2; independent peer review required, no v3 execution."
+  },
+  "executed": {
+    "generator": false,
+    "maker": false,
+    "launcher": false,
+    "productImports": false,
+    "tests": false
+  },
+  "supersedes": {
+    "path": "next-risk-projection-finite-generation-invocation-v2.json",
+    "sha256": "be11ee03c43b88678b91d8b8b33a3d95f986feb1c48b5c592c3ec4df581c48bb",
+    "reason": "Root fixed unsupported full-metadata canonical input before any preparation; preserved old canonical/freeze/application. V3 only points at versioned flat canonical and linked metadata."
+  },
+  "metadataInputPins": {
+    "next-risk-projection-actual-freeze-v2.json": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+    "next-risk-projection-canonical945-v2.json": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70",
+    "next-risk-projection-application-receipt-v2.json": "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111"
+  },
+  "metadataCompatibility": {
+    "flat945LowerHexDigests": true,
+    "preservedF954FilesMapExact": true,
+    "newFreezeApplicationReferencesExact": true,
+    "actual5AndFiveModelOriginFilesExact": [
+      {
+        "path": "src/trader/risk/paper_config.py",
+        "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+        "bytes": 65784
+      },
+      {
+        "path": "src/trader_domain/paper_config.py",
+        "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+        "bytes": 47289
+      },
+      {
+        "path": "src/trader/admin/ctl/virtual_account.py",
+        "sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282",
+        "bytes": 70789
+      },
+      {
+        "path": "tests/unit/risk/test_paper_config_source.py",
+        "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c",
+        "bytes": 24779
+      },
+      {
+        "path": "tests/unit/ctl/test_paper_config_wiring.py",
+        "sha256": "5f8611a2e7e472bd6138444efbf39d2b448e1b7138686afe505573bc6d1aec3c",
+        "bytes": 68982
+      },
+      {
+        "path": "src/trader_domain/risk_limits.py",
+        "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+        "bytes": 36183
+      },
+      {
+        "path": "src/trader_domain/contract_family.py",
+        "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c",
+        "bytes": 28780
+      },
+      {
+        "path": "src/trader_domain/exchange_models.py",
+        "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+        "bytes": 29605
+      },
+      {
+        "path": "src/trader/config/keys.py",
+        "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd",
+        "bytes": 82409
+      },
+      {
+        "path": "src/trader/config/registry.py",
+        "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238",
+        "bytes": 22449
+      }
+    ],
+    "all945CurrentRereadByThisCheck": false
+  }
+}

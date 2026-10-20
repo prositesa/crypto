@@ -1,0 +1,45 @@
+{
+  "schema": "same-r11-next-risk-projection-preparer-v3-independent-input-review",
+  "scope": "READ_ONLY_NO_PREPARER_MAKER_OR_TEST_EXECUTION",
+  "helper": {
+    "path": "prepare_next_risk_projection_finite_v3.py",
+    "bytes": 15087,
+    "sha256": "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8"
+  },
+  "exact_delta": "Only FREEZE_NAME/CANONICAL_NAME/APPLICATION_NAME changed from reviewed v2 to versioned -v2 JSON names; exclusive stdout/stderr remains.",
+  "actual_inputs": [
+    {
+      "name": "next-risk-projection-actual-freeze-v2.json",
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    {
+      "name": "next-risk-projection-canonical945-v2.json",
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    {
+      "name": "next-risk-projection-application-receipt-v2.json",
+      "sha256": "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111"
+    }
+  ],
+  "flat_native_945_hash_values": true,
+  "old_fullmetadata_and_new_945_source_maps_exact": true,
+  "original_f954_preserved": true,
+  "v1_review_limit": "Source-only v1/v2 review missed actual original canonical values being metadata objects. Original helper would fail closed before maker; no helper was executed. New flat canonical compatibility verified here explicitly.",
+  "verdict": "SOURCE_AND_ACTUAL_INPUT_FORMAT_CLEAR_FOR_ROOT_AUTHORIZED_PREPARATION",
+  "execution_argument_plan": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite_v3.py",
+    "--freeze-sha",
+    "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+    "--canonical-sha",
+    "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70",
+    "--adoption-sha",
+    "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150",
+    "--application-sha",
+    "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111",
+    "--self-sha",
+    "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8"
+  ],
+  "remaining_prerequisites": "Root retains actual statics/HYG and exclusive-output checks at invocation; successful generation/actual finite outcome not claimed."
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-preparation-v1",
+  "scope": "Cache inputs/config generation only, never product import, test collection or launch.",
+  "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "all945BeforeAfterExact": true,
+  "inputs": {
+    "next-risk-projection-runtime-inputs-v1/windows-inputs.json": "455564b4a0261ef85c9cfebf9f29cb8daf3cc8397510ea7ef4b50f5688c8d88d",
+    "next-risk-projection-runtime-inputs-v1/linux-inputs.json": "9d9dad5a246a3781ef8c7ee8b644d40e4c59d43671b2a11368a85126a5cc841f"
+  },
+  "source5": {
+    "src/trader/risk/paper_config.py": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+    "src/trader_domain/paper_config.py": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+    "src/trader/admin/ctl/virtual_account.py": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282",
+    "tests/unit/risk/test_paper_config_source.py": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c",
+    "tests/unit/ctl/test_paper_config_wiring.py": "5f8611a2e7e472bd6138444efbf39d2b448e1b7138686afe505573bc6d1aec3c"
+  },
+  "originFiles": {
+    "trader_domain.risk_limits": {
+      "path": "src/trader_domain/risk_limits.py",
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+    },
+    "trader_domain.contract_family": {
+      "path": "src/trader_domain/contract_family.py",
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c"
+    },
+    "trader_domain.exchange_models": {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader.config.keys": {
+      "path": "src/trader/config/keys.py",
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+    },
+    "trader.config.registry": {
+      "path": "src/trader/config/registry.py",
+      "sha256": "45b8bcda5e545bacdbe85d550022a1e1f26d4aa9f81da76ec649e788b77f9238"
+    }
+  },
+  "inputPins": {
+    "paper-config-runtime-proof-candidate-v2/paper_config_proof.py": "f72ccb9c67a21f9f23facc70f7057a296ca414d3a606145afa93c97cfddecc0f",
+    "paper-config-runtime-proof-candidate-v2/make_inputs.py": "1289afef8968f20571fdcefe92fbe70bdf3a5eba8ab8db9dd2af8a381517e668",
+    "paper-config-runtime-proof-candidate-v2/read_proof.py": "8605c28f0c4a9e52a477202ffcae55c9bf49acafb6a8bc9aee9f91483f6212e0",
+    "run_paper_config_dispatch_finite.py": "403138c2e39e2e19a79a139a3411eefa8198b19f224258d0aa3582198b6e21b1",
+    "next-risk-projection-runtime-plan-v1.json": "f5e5b5cdcf6ad6a4a990b5f5aede3add9d4d7402fc62aed2d1b8aacdf1c49aee",
+    "next-risk-projection-runtime-commands-v1.json": "c6a25420e5553da0f86c4d75b460ed34fd1b87b6136ed3a518f9b4a8e281cbf1",
+    "next-risk-projection-runtime-final-cache-pins-v1.json": "ed2e3025d7f56a4411b449c79dab4a9d9da08c9339cb15483ccac027b5b92262",
+    "next-risk-projection-runtime-static-selectors-v2.json": "1b2ab08d54138611ff518e20c76eaec27fe4b90269288ecd3f626d4f9d429b76",
+    "next-risk-projection-actual-freeze-v2.json": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21",
+    "next-risk-projection-canonical945-v2.json": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70",
+    "next-risk-projection-root-adoption.json": "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150",
+    "next-risk-projection-application-receipt-v2.json": "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111",
+    "prepare_next_risk_projection_finite_v3.py": "8c0bbcf6abf2ce6f2ae6c8f1e569fb23cf5398d3ca2448c50e4a548165a903d8"
+  },
+  "maker": {
+    "command": [
+      "C:\\Python314\\python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-runtime-proof-candidate-v2\\make_inputs.py",
+      "--canonical",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-canonical945-v2.json",
+      "--canonical-sha",
+      "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70",
+      "--plan",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-runtime-plan-v1.json",
+      "--plan-sha",
+      "f5e5b5cdcf6ad6a4a990b5f5aede3add9d4d7402fc62aed2d1b8aacdf1c49aee",
+      "--out",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-runtime-inputs-v1"
+    ],
+    "exit": 0,
+    "stdout_sha256": "3a34b19fac16e678e2fca0688ec2baa9536a297b78329b602b049ddeb4745314",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "config": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-config-v1.json",
+    "sha256": "27fa571b1462db926b351c4e812c0d421c5d85f0f9bc0874509c8342ec38b35f"
+  },
+  "commands": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-commands-v1.json",
+    "sha256": "896846ee657a160626e1e42956333feacdab0ffa5c4b0b5062c83136d0bb4bbe"
+  },
+  "inputsAndHelpersUnchanged": true,
+  "generatedInputsUnchanged": true,
+  "productImported": false,
+  "testsCollected": false,
+  "testsRun": false,
+  "launcherRun": false,
+  "requiresRootCanonical5StaticsAndHYGBeforeInvocation": true,
+  "requiresOuterExitGateAndReadbackBeforeAnyAcceptance": true
+}

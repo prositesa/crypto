@@ -1,0 +1,59 @@
+{
+  "at": "2026-10-20T18:16:22.848Z",
+  "claim": "f080700c2e38834b60a6c24805c1f75776023745",
+  "sourceFiles": [
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "sha256": "2d24213c7e1980bcd6befdbb8a9d8934889ac66cb66309368fc653178d695793"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "sha256": "44f21ec2b60358aa334b0af060b001117abb1defc1482a2c965e7301117f63be"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "sha256": "a0e342399ea9041607d87600bdcc904efcf28c679b378618f420450d36811d5e"
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "sha256": "0fe9132519eb12083c79a311df6ae5ae9011853f4ebcf91378baff17bd3d65d3"
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "sha256": "684874b95a676e4bb93d9b19eb8dc6b79ccb479537a9c70bf64415addfc4e3a4"
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "sha256": "5e6cba654c33cb2d14366c55abd5a12ca8f95859731fa93a8355111715534359"
+    }
+  ],
+  "results": [
+    {
+      "name": "ruff-check",
+      "exit": 0,
+      "stdoutSha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0,
+      "stdoutSha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 1,
+      "stdoutSha256": "74fdf56617c00b53586a1d39264493f7e2c9a2823f146e5b9e30d74d9647a0e3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "functionalTestsRun": false
+}

@@ -638,7 +638,12 @@ _GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
         "_clock",
         "_window",
     ),
-    MemoryRiskRepository: ("_publication", "_clock_controller", "_virtual_accounts", "_paper_configurations"),
+    MemoryRiskRepository: (
+        "_publication",
+        "_clock_controller",
+        "_virtual_accounts",
+        "_paper_configurations",
+    ),
     OwnedClockController: (
         "_repository",
         "_source",

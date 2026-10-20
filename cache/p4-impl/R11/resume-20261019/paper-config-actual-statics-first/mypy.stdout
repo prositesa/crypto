@@ -1,0 +1,34 @@
+src\trader\risk\memory_store.py:991: error: No overload variant of "get" of "MappingProxyType" matches argument type "RiskBook"  [call-overload]
+src\trader\risk\memory_store.py:991: note: Possible overload variants:
+src\trader\risk\memory_store.py:991: note:     def get(self, Literal[RiskBook.PAPER, RiskBook.SIMULATION], /) -> PaperConfigurationOwner | None
+src\trader\risk\memory_store.py:991: note:     def get(self, Literal[RiskBook.PAPER, RiskBook.SIMULATION], PaperConfigurationOwner, /) -> PaperConfigurationOwner
+src\trader\risk\memory_store.py:991: note:     def [_T2] get(self, Literal[RiskBook.PAPER, RiskBook.SIMULATION], _T2, /) -> PaperConfigurationOwner | _T2
+tests\unit\risk\test_paper_config_source.py:195: error: Argument "actor_kind" to "replace" of "PaperConfigRowOrigin" has incompatible type "Literal['AI']"; expected "Literal['HUMAN', 'SYSTEM']"  [arg-type]
+tests\unit\risk\test_paper_config_source.py:195: error: Argument "actor_role" to "replace" of "PaperConfigRowOrigin" has incompatible type "str"; expected "None"  [arg-type]
+tests\unit\risk\test_paper_config_source.py:195: error: Argument "actor_episode_id" to "replace" of "PaperConfigRowOrigin" has incompatible type "str"; expected "None"  [arg-type]
+tests\unit\risk\test_paper_config_source.py:198: error: Argument "evidence_refs" to "replace" of "PaperConfigRowOrigin" has incompatible type "list[str]"; expected "tuple[str, ...]"  [arg-type]
+src\trader\admin\ctl\virtual_account.py:324: error: Module "trader_domain.clock" does not explicitly export attribute "time"  [attr-defined]
+src\trader\admin\ctl\virtual_account.py:363: error: Incompatible types in assignment (expression has type "type[_NativeClockGraph] | type[_NativePaperConfiguration]", variable has type "type[Key[T@Key]] | type[DefaultSpec[T@DefaultSpec]] | type[BinanceClockBundle] | type[_BinanceClockService] | type[_Provider] | <12 more items>")  [assignment]
+src\trader\admin\ctl\virtual_account.py:393: error: Argument "type_name" to "PaperConfigRowOrigin" has incompatible type "str"; expected "Literal['decimal']"  [arg-type]
+src\trader\admin\ctl\virtual_account.py:539: error: "Callable[[], None]" has no attribute "__self__"  [attr-defined]
+src\trader\admin\ctl\virtual_account.py:540: error: "Callable[[], None]" has no attribute "__func__"  [attr-defined]
+src\trader\admin\ctl\virtual_account.py:576: error: Incompatible types in assignment (expression has type "tuple[BinanceClockBundle, MemoryRiskRepository, ... <11 more items>]", variable has type "tuple[BinanceClockBundle, MemoryRiskRepository, ... <10 more items>]")  [assignment]
+src\trader\admin\ctl\virtual_account.py:616: error: "object" has no attribute "__get__"; maybe "__eq__" or "__ne__"?  [attr-defined]
+src\trader\admin\ctl\virtual_account.py:619: error: Incompatible types in assignment (expression has type "_NativeIdentityLink", variable has type "_NativeStorage")  [assignment]
+src\trader\admin\ctl\virtual_account.py:620: error: "_NativeStorage" has no attribute "name"  [attr-defined]
+src\trader\admin\ctl\virtual_account.py:620: error: "_NativeStorage" has no attribute "expected"  [attr-defined]
+tests\unit\ctl\test_virtual_account_wiring.py:68: error: Argument 2 has incompatible type "str"; expected "Literal['call', 'return', 'c_call', 'c_return', 'c_exception']"  [arg-type]
+tests\unit\ctl\test_virtual_account_wiring.py:325: error: Argument 2 has incompatible type "str"; expected "Literal['call', 'return', 'c_call', 'c_return', 'c_exception']"  [arg-type]
+tests\unit\ctl\test_paper_config_wiring.py:99: error: Missing named argument "futures_origin" for "BinanceReadSettings"  [call-arg]
+tests\unit\ctl\test_paper_config_wiring.py:99: note: "BinanceReadSettings" defined in "trader.adapters.binance.settings"
+tests\unit\ctl\test_paper_config_wiring.py:108: error: Module "trader.admin.ctl.virtual_account" does not explicitly export attribute "BinanceClockBundle"  [attr-defined]
+tests\unit\ctl\test_paper_config_wiring.py:122: error: Argument 2 has incompatible type "str"; expected "Literal['call', 'return', 'c_call', 'c_return', 'c_exception']"  [arg-type]
+tests\unit\ctl\test_paper_config_wiring.py:179: error: Argument 2 has incompatible type "str"; expected "Literal['call', 'return', 'c_call', 'c_return', 'c_exception']"  [arg-type]
+tests\unit\ctl\test_paper_config_wiring.py:256: error: Incompatible types in assignment (expression has type "tuple[ConfigRow, ConfigRow]", variable has type "tuple[ConfigRow]")  [assignment]
+tests\unit\ctl\test_paper_config_wiring.py:263: error: Incompatible types in assignment (expression has type "tuple[ConfigRow, ConfigRow]", variable has type "tuple[ConfigRow]")  [assignment]
+tests\unit\ctl\test_paper_config_wiring.py:284: error: Missing named argument "futures_origin" for "BinanceReadSettings"  [call-arg]
+tests\unit\ctl\test_paper_config_wiring.py:284: note: "BinanceReadSettings" defined in "trader.adapters.binance.settings"
+tests\unit\ctl\test_paper_config_wiring.py:291: error: Item "None" of "PaperConfigurationOwner | None" has no attribute "capture"  [union-attr]
+tests\unit\ctl\test_paper_config_wiring.py:486: error: Need type annotation for "entered" (hint: "entered: list[<type>] = ...")  [var-annotated]
+tests\unit\ctl\test_paper_config_wiring.py:635: error: Argument 2 has incompatible type "str"; expected "Literal['call', 'return', 'c_call', 'c_return', 'c_exception']"  [arg-type]
+Found 27 errors in 5 files (checked 8 source files)

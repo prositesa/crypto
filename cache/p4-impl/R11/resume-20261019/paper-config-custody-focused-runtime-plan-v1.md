@@ -1,0 +1,19 @@
+# Paper configuration custody: finite runtime plan
+
+CACHE_ONLY_PLAN_COMMANDS_NOT_EXECUTED_NO_TEST_COUNTS
+
+Reuse the prior virtual-account selectors plus the two new custody modules. Keep both new and old native account wiring Linux-only. The exact Windows deselection is `tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection`.
+
+Linux payload (authoritative leg A):
+```text
+C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg A --label R11-PAPER-CONFIG-FOCUSED -- tests/unit/risk/test_paper_config_source.py tests/unit/ctl/test_paper_config_wiring.py tests/unit/risk/test_virtual_account.py tests/unit/risk/test_owned_account_source.py tests/unit/ctl/test_virtual_account_wiring.py tests/unit/risk/test_memory_store.py tests/unit/risk/test_cash_memory.py tests/unit/risk/test_memory_publication_capture.py tests/unit/risk/test_owned_clock_source.py tests/unit/ctl/test_clock_service.py tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree
+```
+
+Windows payload (project venv; short basetemp):
+```text
+C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -B -m pytest -q -p no:cacheprovider --basetemp=.cache/pcw1 --junitxml=.cache/p4-impl/R11/resume-20261019/paper-config-custody-windows.xml --deselect=tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection tests/unit/risk/test_paper_config_source.py tests/unit/risk/test_virtual_account.py tests/unit/risk/test_owned_account_source.py tests/unit/risk/test_memory_store.py tests/unit/risk/test_cash_memory.py tests/unit/risk/test_memory_publication_capture.py tests/unit/risk/test_owned_clock_source.py tests/unit/ctl/test_clock_service.py tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull
+```
+
+Run only after root adoption and final actual-byte945 freeze. Reuse old freeze/origin/collection/readback callbacks with the explicit deltas in the JSON. The old wrappers have hardcoded940/941 counts and /repo imports and must not be executed unchanged. The authoritative gate imports its snapshot under /work, prunes .cache, and removes /scratch. A supplemental proof must be retained through stdout if the old complete collection/import-origin evidence is required.
+
+No tests or imports were executed. Actual counts remain unknown.

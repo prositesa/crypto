@@ -1,0 +1,27 @@
+{
+  "schema": "same-r11-next-risk-projection-diagnostic-independent-source-review-v1",
+  "scope": "READ_ONLY_SOURCE_REVIEW_NO_HELPER_EXECUTION_NO_RUNTIME_TESTS",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnose_owner_dispatch.py",
+    "bytes": 4257,
+    "sha256": "8cf2baf3c88f7ec31be07448d8e5c5b8c0e23eb32013d04a0e82fc32909d3cce"
+  },
+  "actual_freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+    "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+  },
+  "verdict": "SOURCE_CLEAR_IN_EXPLICIT_CURRENT_FREEZE_SCOPE",
+  "findings": [],
+  "basis": [
+    "Pinned explicit945 freeze is checked for both /src and /work before actual imports and after class/transport restoration. Three required repaired paths are exact new adopted bytes.",
+    "Healthy control and hostile callback use distinct actual transports/clock/client instances and separate asyncio.run invocations, avoiding unsupported cross-loop reuse.",
+    "The actual HTTP seam installs a class activation donor; successful diagnosis requires genuine control ACTIVE, rejected attack, zero donor calls, exactly one actual HTTP request per composition and borrowed transport left open.",
+    "Temporary Python class/transport substitutions are restored in finally; source/test files are never written. Unexpected exceptions fail the run, rather than becoming accepted rejection.",
+    "Original raw diagnostic and known RED remain independent immutable historical evidence; no original proof/raw script is replaced."
+  ],
+  "limits": [
+    "Source review only; no actual outcome is inferred before run.",
+    "The counterexample is owner dispatch regression, not a complete risk projection/GuardFacts/FeeSource/ENTRY integration test.",
+    "Current exact945/new helper pin and raw diagnostic log/summary need binding by the future full-gate reader; prior942 evidence cannot stand in for changed current risk/native source."
+  ]
+}

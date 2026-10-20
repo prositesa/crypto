@@ -1,0 +1,22 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-preparer-v2-independent-source-review",
+  "scope": "READ_ONLY_SOURCE_DELTA_REVIEW_NO_EXECUTION",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite_v2.py",
+    "bytes": 15078,
+    "sha256": "a68a246d9839dee1caee1e815e476cc287694f34a046aa7100bdb45b6018420a"
+  },
+  "supersedes_execution_review": {
+    "path": "next-risk-projection-finite-preparer-publication-review.json",
+    "sha256": "9a6c8fd0cb854c819c16fa7bae6ce7aa733b09b8a778e26a37b4030d3e817a47"
+  },
+  "original_helper_preserved": {
+    "path": "prepare_next_risk_projection_finite.py",
+    "sha256": "c674d2b9932ae17b0bdd202df81535baab919d82cc1818281e6f5b4db7289ad8"
+  },
+  "exact_only_delta": "MAKER_STDOUT/MAKER_STDERR write_bytes replaced by exclusive xb opens plus stream.write; all other source bytes identical",
+  "verdict": "SOURCE_CLEAR_FOR_ROOT_AUTHORIZED_PREPARATION_ONLY",
+  "findings": [],
+  "no_generator_product_tests_or_launcher_execution": true,
+  "scope_limit": "All v1 review prerequisites/limits still apply. Exclusive writes fail closed on an intervening path creation instead of overwriting evidence."
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "same-r11-next-risk-owner-dispatch-strong-diagnostic-command-plan-v1",
+  "status": "READY_FOR_ROOT_EXPLICIT_EXECUTION_ONLY_UNEXECUTED",
+  "root_adoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption.json",
+    "sha256": "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150",
+    "bytes": 14591
+  },
+  "application": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt.json",
+    "sha256": "27b0af841aca6b069c35b2331d9565fcf94d1df87706d46c3978fb5442e74628",
+    "bytes": 2418
+  },
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+    "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d",
+    "bytes": 151591
+  },
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnose_owner_dispatch.py",
+    "sha256": "8cf2baf3c88f7ec31be07448d8e5c5b8c0e23eb32013d04a0e82fc32909d3cce",
+    "bytes": 4257
+  },
+  "source_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/source-review-and-pins.json",
+    "sha256": "153fdd0e0712cc6198717091d9ed1dd00ce05ecb97c32683c9791d38a51624fb",
+    "bytes": 2298
+  },
+  "peer_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/publication-source-review.json",
+    "sha256": "6f8f006a920ef7d260792be07d90b9c237634546e968996f2e166c08b05b827d",
+    "bytes": 2038
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "run",
+    "--label",
+    "R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnose_owner_dispatch.py",
+    "--freeze",
+    "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+    "--freeze-sha256",
+    "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+  ],
+  "cwd": "C:/Users/NSDAA/CRYPTO",
+  "exclusive_label": "R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH",
+  "expected_first_gate_directory": ".cache/linux-gate/R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH/run-0001",
+  "gate_label_did_not_exist_at_preparation": true,
+  "outer_stdout_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnostic.outer.stdout",
+  "outer_stderr_new_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnostic.outer.stderr",
+  "required_readback": [
+    "outerexit0; no automatic retry on RED",
+    "summaryverdictGREEN; snapshot/install/run exits0",
+    "exactone OWNER-DISPATCH-DIAGNOSTIC marker",
+    "markerfreezeSHAf954+nativeorigin/work/src and dedb81sha",
+    "controlACTIVE;attackREJECTED;fake0;rootregistrationfalse",
+    "actualHTTPcontrol1/attack1;borrowedtransportopen",
+    "all945 /src+/work beforeafterexact",
+    "rawsummary/run.log/outerstdout+stderr/receipt pinned before any freshness claim"
+  ],
+  "coverage_limits": [
+    "Fresh regression for named owner dispatch only; no independent postgenesis signing-negative credit",
+    "No legitimate positiveABA/currentFeeSource/currentENTRY/wholeR11 acceptance",
+    "Earlier diagnostic22ea/942 remains historical, no rewrite"
+  ],
+  "executed": false,
+  "product_import_or_test_execution_by_preparation": false
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-preparer-independent-source-review-v1",
+  "scope": "SOURCE_READ_ONLY_NO_HELPER_OR_PRODUCT_EXECUTION",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite.py",
+    "bytes": 15006,
+    "sha256": "c674d2b9932ae17b0bdd202df81535baab919d82cc1818281e6f5b4db7289ad8"
+  },
+  "verdict": "SOURCE_CLEAR_FOR_EXPLICIT_ROOT_AUTHORIZED_INPUT_CONFIG_PREPARATION",
+  "findings": [],
+  "verified_boundaries": [
+    "Only subprocesses are read-only git queries and the exact pinned existing inputs-only maker. No pytest, launcher, diagnostic, product imports, router, network or tracked-file writes occur in this helper.",
+    "Explicit self/freeze/canonical/adoption/application pins bind actual new five paths; HEAD and origin/main must equal claim8c80, tracked diff exactly those five and all945 bytes exact. All runtime model origins are rooted in canonical inventory.",
+    "Existing plugin/maker/reader/launcher/plan/command/final-pins/static-selector bytes are hard pinned; generated Windows/Linux input structures must equal exact expected plan/canonical/plugin/origin/selectors/deselection objects.",
+    "All named v1 outputs/temp directories must be absent before maker. Preparation does no deletion/cleanup/retry replacement; a maker failure preserves output and requires a versioned retry.",
+    "Generated config/commands/receipt use exclusive new-file opens. Source945 and immutable inputs/helpers are rechecked after maker; emission does not launch generated commands.",
+    "Root actual statics/HYG are explicit external execution prerequisites; the helper receipt does not establish them or grant runtime acceptance."
+  ],
+  "limitations": [
+    "No helper executed during review; successful preparation/output existence is not inferred.",
+    "Runtime fresh W/L/readback/diagnostic/full gate and current/HF epoch provenance remain separate mandatory acceptance inputs.",
+    "Source preparation at claim8c80 preserves original uncommitted exact-five applied epoch; later checkpoint/HF epoch cannot be silently relabeled as this original945 run.",
+    "Whole R11/ENTRY/FeeSource remain incomplete."
+  ]
+}

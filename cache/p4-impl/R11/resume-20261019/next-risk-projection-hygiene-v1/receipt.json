@@ -1,0 +1,28 @@
+{
+  "schema": "next-risk-actual-source-hygiene-v1",
+  "at": "2026-10-20T20:55:10.790Z",
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=.cache/.pytest_cache/next-risk-hygiene-v1",
+    "--junitxml=C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-hygiene-v1/tests.xml",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "exit_code": 0,
+  "freeze_sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d",
+  "all945BeforeAfterExact": true,
+  "stdout": {
+    "sha256": "653fa46a47cba84f104b9eb04b3e237f635739d278487f5136ac966ad21fd23b",
+    "bytes": 100
+  },
+  "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

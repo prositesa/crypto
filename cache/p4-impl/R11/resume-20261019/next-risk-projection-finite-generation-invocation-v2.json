@@ -1,0 +1,69 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-generation-invocation-v2",
+  "status": "UNEXECUTED_REQUIRES_ROOT_INVOKE_AFTER_INDEPENDENT_REVIEW",
+  "scope": "Generation invokes unchanged maker only, never launcher/tests/product imports.",
+  "generator": {
+    "path": ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite_v2.py",
+    "sha256": "a68a246d9839dee1caee1e815e476cc287694f34a046aa7100bdb45b6018420a",
+    "bytes": 15078
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache/p4-impl/R11/resume-20261019/prepare_next_risk_projection_finite_v2.py",
+    "--freeze-sha",
+    "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d",
+    "--canonical-sha",
+    "8b47eb5f5c8ab7194cb65bda9562683db740c5ee7247faa0e17cf17572dc5e3c",
+    "--adoption-sha",
+    "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150",
+    "--application-sha",
+    "27b0af841aca6b069c35b2331d9565fcf94d1df87706d46c3978fb5442e74628",
+    "--self-sha",
+    "a68a246d9839dee1caee1e815e476cc287694f34a046aa7100bdb45b6018420a"
+  ],
+  "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "expectedGenerated": {
+    "inputs": [
+      "next-risk-projection-runtime-inputs-v1/windows-inputs.json",
+      "next-risk-projection-runtime-inputs-v1/linux-inputs.json"
+    ],
+    "config": "next-risk-projection-finite-config-v1.json",
+    "commands": "next-risk-projection-finite-commands-v1.json",
+    "receipt": "next-risk-projection-finite-preparation-v1.json",
+    "label": "R11-PAPER-RISK-PROJECTION-FOCUSED",
+    "windowsTemp": ".cache/pcrpw1",
+    "windowsPycache": ".cache/pcrpw1-pyc",
+    "rawLogs": [
+      "next-risk-projection-finite-windows-v1.stdout",
+      "next-risk-projection-finite-windows-v1.stderr",
+      "next-risk-projection-finite-linux-v1.stdout",
+      "next-risk-projection-finite-linux-v1.stderr"
+    ],
+    "linuxRoot": "-c /work/pyproject.toml --rootdir=/work"
+  },
+  "rootPreconditionsReported": {
+    "canonical5StaticsReceiptSha256": "cddc057a7d2302dc62ff5f020ba9dc7824f0c8d2d2115a5a1e6aab9ade91409f",
+    "wholeSourceHYGSoleCaseReceiptSha256": "9cffa8d22cec342bec14ff21932b4fcf37f48ad913855ff5ed88093cec01baa2",
+    "actual945BeforeAfterExact": true,
+    "provenance": "Root message; root reviews source evidence before invocation."
+  },
+  "syntaxOnly": {
+    "pyCompileExit": 0,
+    "helperExecuted": false,
+    "productImported": false,
+    "priorInlineQuoteFailureRetainedIn": "next-risk-projection-finite-generation-invocation-v1.json"
+  },
+  "executed": {
+    "generator": false,
+    "maker": false,
+    "launcher": false,
+    "productImports": false,
+    "tests": false
+  },
+  "supersedes": {
+    "path": "next-risk-projection-finite-generation-invocation-v1.json",
+    "sha256": "675a13f281c666348db0c11a3be868c81a79d9a4bcfbb29f3546204f4b095f35",
+    "reason": "Preserve old helper and invocation; v2 makes maker stdout/stderr writes exclusive."
+  }
+}

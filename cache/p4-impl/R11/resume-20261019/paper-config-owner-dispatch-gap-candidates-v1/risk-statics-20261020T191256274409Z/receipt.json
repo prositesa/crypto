@@ -1,0 +1,30 @@
+{
+  "source": {
+    "sha256": "26aba9f28ed7e4764c9943e7abc07bf9e38623380654baf3e3219e7a6a777aba",
+    "bytes": 56252
+  },
+  "steps": [
+    {
+      "name": "ruff-check",
+      "exit": 1,
+      "stdout": "too-many-branches: Too many branches (14 > 12)\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v1\\risk-statics-20261020T191256274409Z\\package\\trader\\risk\\paper_config.py:1135:9\n     |\n1133 |                     )\n1134 |\n1135 |     def _activate_initial_native(self) -> PaperConfigInitialResult:\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^\n1136 |         repository = self._repository\n1137 |         core_check, control_guards = self._core_check, self._control_guards\n     |\n\ncomplex-structure: `_activate_initial_native` is too complex (13 > 12)\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v1\\risk-statics-20261020T191256274409Z\\package\\trader\\risk\\paper_config.py:1135:9\n     |\n1133 |                     )\n1134 |\n1135 |     def _activate_initial_native(self) -> PaperConfigInitialResult:\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^\n1136 |         repository = self._repository\n1137 |         core_check, control_guards = self._core_check, self._control_guards\n     |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "allPass": false,
+  "sourceEdits": 0,
+  "functionalRuns": 0,
+  "productImports": 0
+}

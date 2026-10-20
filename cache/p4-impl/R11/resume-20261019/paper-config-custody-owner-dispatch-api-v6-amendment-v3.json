@@ -1,0 +1,120 @@
+{
+  "schema": 3,
+  "status": "UNADOPTED_CACHE_ONLY_API_V6_AMENDMENT_RISK_CANDIDATE_PENDING",
+  "created_utc": "2026-10-20T19:13:18.703Z",
+  "same_task": "Existing R11 custody scope; three previously claimed existing paths only",
+  "prior_api": {
+    "path": "paper-config-custody-implementation-api-v5.md",
+    "sha256": "ca5ec05b1a3211e063b3307e7fbca6f98d44f4977888f3c8fe442ed706020e86"
+  },
+  "reason": {
+    "source_review": "Current native table omits PaperConfigurationOwner. Graph pins owner registry map pointer but omits actual config-owner storage/stable fields/method shadows; factory dynamically dispatches original registration/activation and trusts .status.",
+    "parent_reported_actual_red": "R11-PAPER-CONFIG-OWNER-DISPATCH-DIAG/run-0001: real healthy control ACTIVE; real HTTP transport callback changed class activate to donor; donor ran once; factory returned Runtime while registered root remained UNAVAILABLE. Root preserved source945 before/after exact/native969bde3.",
+    "evidence_status": "Actual diagnostic run owned by root; this subagent source-reviewed the exact path independently and executed no product or diagnostic code. Prior finite-clear statement is superseded by this concrete gap."
+  },
+  "scope": {
+    "paths": [
+      "src/trader/risk/paper_config.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ],
+    "new_paths": 0,
+    "unclaimed_product_edits": 0,
+    "source945_frozen_now": true
+  },
+  "native_contract": {
+    "class_cutset": "Pin original PaperConfigurationOwner class constructor, builtin __dict__ descriptor, full actual helper methods used by initial activation/control inspection and dispatch __getattribute__/__getattr__/__setattr__/__delattr__/__new__. Include method-shadow absence in the actual owner raw dict.",
+    "fixed_owner": "Private _NativeClockGraph now receives actual producer RiskBook. Before first probe/transport callback, retain exact repository._paper_configurations[book] of exact PaperConfigurationOwner and verify original owner._repository IS repository plus _book IS book. Do not enumerate arbitrary registry values.",
+    "stable_fields": [
+      "_repository",
+      "_book",
+      "_shells",
+      "_core_guards",
+      "_control_guards",
+      "_core_check",
+      "_dispatch"
+    ],
+    "mutable_values_not_frozen": [
+      "_load",
+      "_binding",
+      "_selection",
+      "_binding_started",
+      "_attempted",
+      "_attempt_token",
+      "_prepared"
+    ],
+    "raw_storage": "Include actual fixed owner _NativeStorage and six fixed literal fields/class-descriptor absence in existing graph. Include actual Graph native storage with only configuration_owner pointer and original Graph class absence/builtin __dict__ descriptor; graph.links/storages remain allowed to finalize at native terminal.",
+    "factory": "Capture held original unbound register_native and activate_initial_native function locals before constructing source/copying supplied data/transport callbacks. Use Graph-retained actual owner; require current registry lookup IS same owner. Invoke held originals, not owner dynamic attribute dispatch. Capture original composition validator before callbacks and call held original after register and activation; a returned status alone is never sufficient evidence to ignore substitution.",
+    "positive_publication": "All new native identities become original link/storage rows retained independently in existing _NativeBinding, rechecked offlock and under publication lock before final U. No caller DTO, class/callback donation or private copy record substitutes for actual invocation.",
+    "graph_helper_dispatch": "Actual Graph is part of native raw-storage cutset. Its instance method-shadow loop must include both fixed _NATIVE_METHODS and _LOCAL_METHODS, so a Graph.validate instance donor is not omitted. Retain original _VALIDATE_GRAPH_NATIVE function alias and pin it in local globals; invoke held original validation in Graph constructor/producer validation and retain before actual transport in _materialize. Require exact Graph type; never use graph.validate dynamic dispatch after user callbacks."
+  },
+  "risk_contract_pending": {
+    "state": "Exact interface settled with peer, source candidate pending independent read/pin",
+    "owner_field": "_dispatch: private frozen slots _OwnerDispatch, required at original owner construction before callbacks",
+    "dispatch_fields": [
+      "prepare: original unbound PaperConfigurationOwner._prepare",
+      "publish: original unbound PaperConfigurationOwner._publish_initial",
+      "historical: original unbound PaperConfigurationOwner._historical_result",
+      "retire: original unbound PaperConfigurationOwner._retire",
+      "registered: original unbound PaperConfigurationOwner._registered_in"
+    ],
+    "record_rule": "One stable original pointer, no mutable lifecycle flags in this record. Private arbitrary rewrites of held guard/call records remain outside the same finite trusted composition model; owner field/class/method substitutions remain in scope.",
+    "novel_activation": "Retain original dispatch/core checker/core guards/binding checker+binding before invoking preparation seam. Canonical free preparation checks core+original binding before invoking held original registered/prepare. After preparation returns, original activation rechecks held core/binding BEFORE invoking held publish. Cleanup and historical responses invoke held retire/historical, not self.dynamic helper lookups.",
+    "all_registration_checks": "Original capture/close/retire/activate/free preparation use held registered function, not a newly shadowed owner method. Exact root/state semantics unchanged.",
+    "control_vs_positive": "Positive class guards pin register/activate/historical and original helper methods. Control guards cover _OwnerDispatch constructor/slots/dispatch record fields and stable owner field descriptors, without new current native/source/clock requirements. Holding original helpers must preserve duplicate-first even after helper class/instance shadows.",
+    "ordering": "Guard native class field/dispatch descriptors before looking up potentially shadowed stable owner fields; use same actual raw storage and original guard functions rather than caller descriptors. Heavy graph validation remains OFFLOCK; final step only existing bounded cutset checks/held originals.",
+    "not_sufficient": "A post-activation validator alone cannot prevent a self-restoring helper donor from executing or forging status. Held internal path is required, and the new tests explicitly exercise self-restoring donors.",
+    "held_record_storage": "Frozen _Shells also retains the exact constructor-created _OwnerDispatch record; owner._dispatch is the seventh stable convenience pointer. After CONTROL guard passes, controls use original self._shells.dispatch, not a caller-replaced owner._dispatch. Novel source path additionally requires current owner._dispatch IS original record.",
+    "original_reference_precision": "Five retained helper refs must be original implementation functions, not donated current class attributes merely snapshotted after an earlier loader/copy callback. Retain original references at module composition or explicitly compare ctor-captured refs to originals; no new generic metadata registry."
+  },
+  "candidate_v1": {
+    "preserved": true,
+    "directory": "paper-config-owner-dispatch-gap-candidates-v1"
+  },
+  "controls": {
+    "transport_entry_substitution": 4,
+    "stable_owner_storage_fields": 8,
+    "initial_helper_class_instance_self_restoring_donor": 10,
+    "historical_duplicate_zero_source_time": 5,
+    "existing_assertions": "Original test body bytes remain present; additions extend current new native module only. Case counts are proposed parametrized controls, not executed tests.",
+    "execution": "UNEXECUTED by this subagent: no functional, diagnostic or product runtime. Target static tooling not yet run.",
+    "graph_instance_validate_self_restoring_transport_donor": 1,
+    "total_proposed_new_parametrized_cases": 28
+  },
+  "acceptance": "Root must finish/preserve historical source945 gate, review/adopt exact three-source/test bytes after claim+sync as applicable, run actual diagnostic regression/focused controls then new authoritative full gate. Historical GREEN cannot override the preserved genuine diagnostic RED. Do not declare finite-clear before all concrete substitutions are resolved.",
+  "unchanged": [
+    "No FeeSource/fee age/current exchange timestamp/ENTRY grant",
+    "Same Root7/Book5 and one native initial terminal/attempt",
+    "Exact SystemClock original primitive, independent exact signing ns guard, offlock heavy copies and bounded final shells",
+    "Manual/structural old genesis support, explicit config UNAVAILABLE, sticky close/no reload",
+    "Same native actual loader/bundle/genesis ownership and immutable composition/binding lineage"
+  ],
+  "activity": {
+    "actual_source_test_docs_memory_edits": 0,
+    "functional_runs": 0,
+    "network_router_actions": 0
+  },
+  "predecessor": {
+    "path": "paper-config-custody-owner-dispatch-api-v6-amendment-v2.json",
+    "sha256": "6f926ea4f614d21111229c430978484ae531bad794616ca06a9953cf00c1a460",
+    "preserved": true
+  },
+  "candidate_v2": {
+    "preserved": true,
+    "directory": "paper-config-owner-dispatch-gap-candidates-v2"
+  },
+  "candidate_v3": {
+    "directory": "paper-config-owner-dispatch-gap-candidates-v3",
+    "native": {
+      "name": "native.candidate.py",
+      "bytes": 46380,
+      "sha256": "961ea8d1202e8238fdc3bc6b43370e796b57bc3bde2ef47dda410a7a2563db9e"
+    },
+    "test": {
+      "name": "native-test.candidate.py",
+      "bytes": 39551,
+      "sha256": "8aa04fa6c16fb9db1c00d9e4886a0c8b3289bff3ec92008603e0ec2c9a54502f"
+    },
+    "risk": "Peer cache-only candidate pending freeze"
+  }
+}

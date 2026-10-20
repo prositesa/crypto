@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "status": "CACHE_ONLY_UNEXECUTED_PENDING_RISK_FREEZE",
+  "created_utc": "2026-10-20T19:13:18.704Z",
+  "native": {
+    "name": "native.candidate.py",
+    "bytes": 46380,
+    "sha256": "961ea8d1202e8238fdc3bc6b43370e796b57bc3bde2ef47dda410a7a2563db9e"
+  },
+  "test": {
+    "name": "native-test.candidate.py",
+    "bytes": 39551,
+    "sha256": "8aa04fa6c16fb9db1c00d9e4886a0c8b3289bff3ec92008603e0ec2c9a54502f"
+  },
+  "amendment": {
+    "path": "paper-config-custody-owner-dispatch-api-v6-amendment-v3.json",
+    "bytes": 9904,
+    "sha256": "13d1f277ba5b3046324254dc42736dbeae99508b31e9705eecf13f2ddd4a878c"
+  },
+  "text_checks": {
+    "no_dynamic_graph_validate_calls": true,
+    "owner_state_mutable_fields_excluded_from_stable_tuple": true,
+    "full_existing_native_test_body_retained": true
+  },
+  "actual_edits": 0,
+  "product_runs": 0,
+  "target_statics": "NOT_RUN",
+  "actual_frozen8": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf",
+      "exact": true
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f",
+      "exact": true
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 43999,
+      "sha256": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa",
+      "exact": true
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "bytes": 13321,
+      "sha256": "81882571740a183df09bf98e188ea56ee2d967c0f68808049a3239addf3d87f8",
+      "exact": true
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "bytes": 15340,
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435",
+      "exact": true
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 52983,
+      "sha256": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468",
+      "exact": true
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "bytes": 11185,
+      "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e",
+      "exact": true
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 30795,
+      "sha256": "a57e729ec55a3ec07ad7bc1ba03d6fe127c0c0dff91611ad1645e59cf6510317",
+      "exact": true
+    }
+  ]
+}

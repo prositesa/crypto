@@ -1,0 +1,23 @@
+too-many-branches: Too many branches (14 > 12)
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v1\risk-statics-20261020T191256274409Z\package\trader\risk\paper_config.py:1135:9
+     |
+1133 |                     )
+1134 |
+1135 |     def _activate_initial_native(self) -> PaperConfigInitialResult:
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^
+1136 |         repository = self._repository
+1137 |         core_check, control_guards = self._core_check, self._control_guards
+     |
+
+complex-structure: `_activate_initial_native` is too complex (13 > 12)
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v1\risk-statics-20261020T191256274409Z\package\trader\risk\paper_config.py:1135:9
+     |
+1133 |                     )
+1134 |
+1135 |     def _activate_initial_native(self) -> PaperConfigInitialResult:
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^
+1136 |         repository = self._repository
+1137 |         core_check, control_guards = self._core_check, self._control_guards
+     |
+
+Found 2 errors.

@@ -1,6 +1,6 @@
 {
-  "status": "COHERENT_OWNED16_CANDIDATE_FROZEN_PENDING_ROOT_AND_PEER_SOURCE_READ_NO_RUNTIME",
-  "utc": "2026-10-20T02:42:02.892487+00:00",
+  "status": "FINAL_OWNED16_TESTS_FROZEN_FOR_ROOT_PEER_READ_NO_FUNCTIONAL_RUN",
+  "utc": "2026-10-20T03:03:27.983564+00:00",
   "api_sha256": "4d7ea915300aac6e06b80ed268971ea4b04ecb9a2cbc4c8e76bc6a7fb9446337",
   "files": {
     "tests/integration/marketdata/replay.py": {
@@ -64,8 +64,8 @@
       "first_sha256": "3c10596ba85cdfda34f55d0692220c0f804b53a0e0dc64e1d81ad519377aa6b5"
     },
     "tests/unit/ctl/market_source_support.py": {
-      "sha256": "602608657ff23d43cfe1dcd3d54aee3d75308af7cd9770659bcb14ee77dc9517",
-      "bytes": 6017,
+      "sha256": "eda71b05629b356fb0826526177fa5add16ed5098bdc83551188822732e9ab76",
+      "bytes": 7436,
       "first_sha256": "fdc33a70ecf04c5b0c3025fb96c268c4d778dedbd2b44d0ccf5928c4f23837bc"
     },
     "tests/unit/risk/test_market_source.py": {
@@ -74,8 +74,8 @@
       "first_sha256": "53b3bb07219b8e14078ae13eaf6dfd68806aa0136609293aafb95d47182f3759"
     },
     "tests/unit/marketdata/test_owned_source_values.py": {
-      "sha256": "5ebab48507b291835c0ed9bb6f80cbaf869f850f414f0e7989a08b9b14d7369b",
-      "bytes": 18705,
+      "sha256": "9e7ff456518ae00ecdb6fd3f67c47b11a84358f16cbcb474bcd575e3be00d6f8",
+      "bytes": 33955,
       "first_sha256": "d615219260cbcf0ba770d0c36d412e97832f8ef188e1267a247ea52fce71dcb4"
     },
     "tests/unit/ctl/test_market_source_wiring.py": {
@@ -85,19 +85,19 @@
     }
   },
   "checks": {
-    "ruff-candidate": {
+    "ruff-final2": {
       "exit": 0,
-      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-ruff-candidate.log",
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-ruff-final2.log",
       "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
     },
-    "format-candidate": {
+    "format-final2": {
       "exit": 0,
-      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-format-candidate.log",
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-format-final2.log",
       "sha256": "ff48816299c0229eee091029455819afe09b19b5aa20c598a0be2a61d4635da3"
     },
-    "mypy-candidate": {
+    "mypy-final": {
       "exit": 0,
-      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-mypy-candidate.log",
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-mypy-final.log",
       "sha256": "2ea17864b2fae3692d354a40d996a3e5e904fbb9b766aa2ba1f83ab52a36747d"
     }
   },
@@ -197,9 +197,75 @@
   "product_imports_or_fixture_calls": 0,
   "old_oracle_changes": 0,
   "limitations": [
-    "Source author still completing source; final source-seam read required.",
-    "No full ENTRY/source-time/prelude/durable acceptance.",
-    "Current bridge has no positive broad BOOK completion; do not fabricate wildcard authority.",
-    "This is static proof, not pytest collection or PASS."
+    "No functional PASS or collection credit. Native fixtures have not executed yet.",
+    "Current source-driven market originals do not implement mandatory ENTRY/full69/P-prelude/current-state/durability/source authentication.",
+    "Native scripted stream packets are explicitly modeled; HTTP market data use genuine captured bodies/subsets.",
+    "Initial unfiltered static REDs and exact candidate bytes are retained; mypy PASS is reused only across proven comment-only AST identity."
+  ],
+  "mypy_comment_only_delta_proof": "market-source-tests-final-comment-proof.json",
+  "first_additions_history": "market-source-test-history/first-native-proof-connection-additions/manifest.json",
+  "additional_actual_red": [
+    "market-source-tests-ruff-additions-first.log",
+    "market-source-tests-format-additions-first.log",
+    "market-source-tests-mypy-additions-first.log"
+  ],
+  "module_level_test_functions_not_collection": {
+    "tests/unit/risk/test_market_source.py": [
+      "test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+      "test_public_inspection_and_fresh_getters_cannot_mint_an_operation_completion",
+      "test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+      "test_source_publication_stales_actual_inflight_financial_root_preparation",
+      "test_ordinary_point_shares_unmodified_owned_rows_without_new_governing_identity",
+      "test_actual_repeated_quality_and_unrelated_points_cannot_repair_a_closed_book",
+      "test_return_copy_failure_does_not_undo_a_real_installed_source_point",
+      "test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+      "test_copy_failure_before_source_swap_never_installs_the_candidate",
+      "test_every_public_frame_field_is_required_even_when_its_value_is_nullable",
+      "test_original_policy_fields_are_checked_before_default_repair",
+      "test_original_listing_graph_is_not_silently_repaired",
+      "test_caller_and_two_outward_captures_have_independent_nested_originals",
+      "test_mutating_the_actual_local_producer_graph_does_not_rewrite_owned_history",
+      "test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields",
+      "test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull"
+    ],
+    "tests/unit/marketdata/test_owned_source_values.py": [
+      "test_actual_http_listing_composite_retains_every_original_and_unmapped_host_time",
+      "test_watch_admission_changes_only_actual_watched_point_without_renewing_listing",
+      "test_late_replan_failure_does_not_rename_watch_as_a_fresh_listing",
+      "test_complete_schedule_and_actual_stream_session_keep_distinct_receipts",
+      "test_actual_top_and_mark_keep_complete_native_snapshot_and_original_receipt",
+      "test_changed_schedule_closes_then_a_real_unchanged_read_repairs_its_own_scope",
+      "test_empty_affected_connection_still_closes_native_quality",
+      "test_actual_captured_depth_joins_a_measured_request_and_retains_full_book_originals",
+      "test_closed_native_stream_series_excludes_forming_bar_and_preserves_all_coverage",
+      "test_actual_reconciler_current_read_publishes_real_proof_without_inventing_a_book",
+      "test_noncurrent_rest_row_is_queued_but_cannot_repair_its_native_proof_fence",
+      "test_actual_current_and_standby_cannot_launder_old_live_facts",
+      "test_actual_standby_book_cannot_repair_failed_current_book",
+      "test_quality_contains_actual_complete_rows_even_when_verdicts_are_not_green",
+      "test_native_stale_and_local_association_are_independent_during_genuine_financial_race",
+      "test_native_quality_is_closed_before_the_first_clock_callback_and_failure",
+      "test_history_capture_is_detached_and_does_not_read_or_rejudge_current_time",
+      "test_native_candle_binding_requires_exact_original_source_and_retained_handler",
+      "test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror",
+      "test_nested_same_key_terminal_is_not_a_fallback_completion"
+    ],
+    "tests/unit/ctl/test_market_source_wiring.py": [
+      "test_actual_fixed_world_binds_once_without_request_or_stream_start",
+      "test_factory_and_initial_bind_do_not_measure_or_restamp_sources",
+      "test_hub_and_store_require_an_explicit_writer_without_a_production_default",
+      "test_a_caller_cannot_donate_a_backend_or_public_frame",
+      "test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication",
+      "test_native_history_constructor_can_install_its_handler_before_bind",
+      "test_legal_external_candle_port_is_diagnostic_not_owned_history",
+      "test_diagnostic_writer_is_explicit_fresh_and_never_native_authority"
+    ]
+  },
+  "preserved_a56_readiness": "market-source-test-history/pre-native-proof-connection-a56b/market-source-tests-readiness.json",
+  "new_proofs": [
+    "Actual Reconciler current parsed top proof and genuinely queued noncurrent successor behind PROOF fence.",
+    "Actual supervisor/current frame, real native replacement factory + scripted ACK/LIST; standby cannot repair current connection.",
+    "Actual standby synchroniser build behind failed current detach with retained favorable getter; matching native canary drives real generation handover/control.",
+    "Changed schedule followed by actual same-session read with all6 captured session groups and unchanged original receipt times."
   ]
 }

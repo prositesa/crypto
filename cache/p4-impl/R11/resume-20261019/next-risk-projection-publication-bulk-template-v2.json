@@ -1,0 +1,286 @@
+{
+  "schema": "same-r11-risk-projection-bulk5866-publication-template-v2",
+  "status": "CACHE_PREPARATION_ONLY_NOT_PUBLICATION_ACCEPTANCE",
+  "mainHead": "586659c266d63133ecf1373b62e784654d696980",
+  "stage": "BULK_AFTER_GREEN_GATE_AND_ACTUAL_READER_BEFORE_FINAL_LATE_CHECKPOINT",
+  "maxPathsEach": 64,
+  "maxPackets": 5,
+  "existingUniquePaths": 283,
+  "existingOnlyInputs": [
+    {
+      "name": "next-risk-projection-publication-bulk-part-A-input-v2.json",
+      "bytes": 17535,
+      "sha256": "b1fb8b31785c8b59b504bf4f1bf2d29e08cd8a565f594d8b8aff5610829dcca3",
+      "count": 64
+    },
+    {
+      "name": "next-risk-projection-publication-bulk-part-B-input-v2.json",
+      "bytes": 19757,
+      "sha256": "f8ba7b75f7a34df310a96759367a34e14e3580c07014146d4f5b9dfec71cb14f",
+      "count": 64
+    },
+    {
+      "name": "next-risk-projection-publication-bulk-part-C-input-v2.json",
+      "bytes": 19009,
+      "sha256": "b67af751077bc4a3bdef6b3ffbaa13199dce77ff2520d30cf53701ff277311f3",
+      "count": 64
+    },
+    {
+      "name": "next-risk-projection-publication-bulk-part-D-input-v2.json",
+      "bytes": 18353,
+      "sha256": "8003ecc284ef0463d1a7f2ba62e97adbe723bbc11e26d2113534c816c9cf39b9",
+      "count": 64
+    },
+    {
+      "name": "next-risk-projection-publication-bulk-part-E-input-v2.json",
+      "bytes": 8119,
+      "sha256": "655f7129356dfe16e6ff23393da64476ebe4bdaa4975d0b150785d978f294efc",
+      "count": 27
+    }
+  ],
+  "futureBulkSlots": [
+    {
+      "role": "authoritative-completed-gate-summary.json",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/summary.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/summary.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "authoritative-completed-gate-observed-ledger.json",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/observed-ledger.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/observed-ledger.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "authoritative-completed-gate-failures.json",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/failures.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/failures.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "authoritative-completed-gate-pytest-A.log",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-A.log",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-A.log"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "authoritative-completed-gate-pytest-B.log",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-B.log",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/pytest-B.log"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "authoritative-completed-gate-tools.log",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/tools.log",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/tools.log"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "full-gate-outer-result",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1-outer-result.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1-outer-result.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "full-gate-outer-stdout",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1.stdout",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1.stdout"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "full-gate-outer-stderr",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1.stderr",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1.stderr"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": false,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "reader-actual-evidence-input",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-actual-evidence-v1.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-actual-evidence-v1.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": true,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "reader-execution-result",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-execution-v1.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-execution-v1.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": true,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "reader-stdout",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v1.stdout",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v1.stdout"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": true,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "reader-stderr",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v1.stderr",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v1.stderr"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": true,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "reader-accepted-receipt",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-acceptance-v1.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-acceptance-v1.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": true,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    },
+    {
+      "role": "independent-completed-gate-review",
+      "status": "FUTURE_NOT_VERIFIER_INPUT",
+      "proposedEntry": {
+        "localPath": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-independent-review-v1.json",
+        "referenceKind": "sync-state",
+        "gitPath": "cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-independent-review-v1.json"
+      },
+      "sha256": null,
+      "bytes": null,
+      "rootMustConfirmOutputName": true,
+      "contentFrozenOrExistenceClaim": false,
+      "releaseOnlyAfter": "Completed authoritative gate plus successful actual reader/root acceptance; freeze exact bytes then create a new input version."
+    }
+  ],
+  "reservedIncludingFuture": 298,
+  "futurePacking": {
+    "part": "E",
+    "current": 27,
+    "pending": 15,
+    "whenMaterialized": 42,
+    "spareAcrossFivePackets": 22
+  },
+  "currentContentRoles": {
+    "source5": "Current committed5866 bytes.",
+    "HANDOFF": "Current finite checkpoint E819; later final HF content reserved final-small only.",
+    "SAME2": "Current SAME existing memory files from finite checkpoint; later final contents reserved final-small only."
+  },
+  "notes": [
+    "All157 prior existing rows preserved;126 explicit nonduplicate repair/RED/runtime/current-freeze/helper/proposal paths added.",
+    "First Linux540PASS/1FAIL, stopped first Windows with no PASS, and source-property RED evidence remain separate historical epochs.",
+    "The15 future slots are deliberately excluded from plain current inputs even when a running partial log path exists.",
+    "Current plain inputs can be finalized with completed gate/reader files in a NEW version after parent acceptance; preparation hashes are observations, not final publication bindings.",
+    "Prior171 publication is referenced only by its root summary/three proofs and baseline acceptance, not re-listed.",
+    "Do not run publication verifier until root has completed gate/reader and synchronized selected bytes."
+  ],
+  "finalSmallTemplate": {
+    "name": "next-risk-projection-publication-final-small-template-v2.json",
+    "bytes": 10920,
+    "sha256": "f058775be9ada95c43c77f559b66b743eeb9eee4f21e6b8eada184d33acd6e6d"
+  },
+  "executed": {
+    "verifier": false,
+    "sync": false,
+    "tests": false,
+    "productImports": false,
+    "trackedWrites": false
+  }
+}

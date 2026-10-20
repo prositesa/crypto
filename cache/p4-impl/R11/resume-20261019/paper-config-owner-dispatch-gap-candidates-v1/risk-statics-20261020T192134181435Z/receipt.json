@@ -1,0 +1,30 @@
+{
+  "source": {
+    "sha256": "f95572902a838f8e7287adc1a54f29864a4e7f87d22614558e31beddede322a4",
+    "bytes": 57187
+  },
+  "steps": [
+    {
+      "name": "ruff-check",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "allPass": true,
+  "sourceEdits": 0,
+  "functionalRuns": 0,
+  "productImports": 0
+}

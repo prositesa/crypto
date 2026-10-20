@@ -1,0 +1,78 @@
+{
+  "schema": "r11-runtime-clock-hooks-linux-isolated-import-diagnosis-v1",
+  "observed_utc": "2026-10-20T01:36:50.495538+00:00",
+  "status": "ACTUAL_LINUX_RED_ONE_ISOLATED_CHILD_PACKAGING_FAILURE_NO_RERUN",
+  "folder": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-linux-b810662173e44600b445061311cf8d56",
+  "raw_sha256": {
+    "receipt.json": "4112186883c937b81d6460c8410f520f65eafedc69086d45c3eea250e79bdefb",
+    "tests.xml": "8d5766aae3e5d0c448b5a20571fc454cf005a842fa58113dc3f98477311d6fa4",
+    "imports.json": "a4ee50ad96d2724f6a6ad54a1e6707640f430b2514feaa677ea60d901501a249",
+    "run.log": "a830999d2e1b50275c64e547876c319c6fc049b8111a372d1154f8af48132872",
+    "request.json": "8f1bb4ed79a17dd919887748db53998b770967249ee1a4fd33be158171c919d2",
+    "container.json": "bb7341b08ebf0980659ba7981f1c34beab722eefd856aaea51622774ff03f56e"
+  },
+  "counts": {
+    "tests": 3460,
+    "passed": 3459,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 1
+  },
+  "failed_nodeid": "tests/unit/marketdata/test_hub_startup.py::test_the_hub_needs_no_ctl_code_to_run",
+  "failure": {
+    "message": "AssertionError: Traceback (most recent call last):\n    File \"<string>\", line 2, in <module>\n      import trader.marketdata.session\n  ModuleNotFoundError: No module named 'trader'\n  \nassert 1 == 0\n +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import sys\\nimport trader.marketdata.session\\nprint(*[name...tring>\", line 2, in <module>\\n    import trader.marketdata.session\\nModuleNotFoundError: No module named \\'trader\\'\\n').returncode",
+    "traceback_sha256": "bb19bc5970eb049285e4ea0666febbecf2e778e68a7e562dadaa7ff662c55c1c",
+    "site": "tests/unit/marketdata/test_hub_startup.py:519",
+    "actual_child": "/opt/venv/bin/python -I -c <original test program>",
+    "cause": "Fresh isolated child has no installed project path; -I ignores current-directory/PYTHONPATH entries and does not inherit parent sys.path injection. Import fails before trader.marketdata.session loads.",
+    "original_assertion_preserved": "Original child must import real marketdata.session and print no trader.admin modules. No ctl leak conclusion can be drawn from this failed child."
+  },
+  "unchanged_original_test": {
+    "path": "tests/unit/marketdata/test_hub_startup.py",
+    "sha256": "07da8c2d39fa077fcc296568c5adb48f4c85f4f69ab591cf29237c4af6a48817",
+    "equal_original924_baseline": true
+  },
+  "all926_before_after_current_exact": true,
+  "all926_observation_utc": "2026-10-20T01:36:50.495538+00:00",
+  "canonical_freeze_sha256": "74aace33498255e918e5df2479625c067cedd39df99a0780b3ed59ec1e526cec",
+  "actual_source_proof": {
+    "external_pins": 91,
+    "production_origins": 17,
+    "auxiliary_origins": 5,
+    "test_module_origins": 69,
+    "all_exact": true,
+    "pytest_exit": 1,
+    "xml_unique3460_equals_collection_and_first_actualLinuxcollection": true
+  },
+  "same_windows_node": {
+    "xml_sha256": "0b4d922679fe36ebf3dd6540faced2b36caac806fade6106b34076b62fca30f7",
+    "nodeid": "tests/unit/marketdata/test_hub_startup.py::test_the_hub_needs_no_ctl_code_to_run",
+    "actual_outcome": "PASS",
+    "seconds": "0.819",
+    "scope": "A real Windows PASS of the same unchanged node, not Linux PASS credit and not a separately logged fresh-child module-origin proof."
+  },
+  "windows83_ca_crossproof": {
+    "diagnosis_sha256": "4a5a906f373e25ec788a79d4c69cdf36f9125dd6adbab592ccb84b161c8e8941",
+    "all83_exact_windows_failed_ids_have_successful_original_linux_xml_rows": true,
+    "linux_pass_count_for_those83": 83,
+    "windows_failure_credit_remains": 0
+  },
+  "bounded_recheck_prerequisite": {
+    "target_only": "tests/unit/marketdata/test_hub_startup.py::test_the_hub_needs_no_ctl_code_to_run",
+    "unchanged3459_not_rerun": true,
+    "proposed_packaging_only": "A root-created project-cache .pth containing exactly /repo/src plus newline, mounted READONLY into actual fixed-venv site-packages, can make the isolated child import the same read-only repo without changing test/source code or disabling -I.",
+    "required_helper_review": [
+      "Exact bytes/hash of .pth and exact actual mount Source/Destination/RO must be proven. No executable import statement, sys.path monkeypatch, stub, dependency install, image change or /etc write.",
+      "Keep fixed image/native interpreter/user/networknone/ROrepo/freshcache/gate500 and actual target module/source origins.",
+      "One-node XML and collection set must equal this exact target; no prior3459 rerun or hidden test skip.",
+      "Retain original3460 RED packet unchanged; combine original3459 PASS and separately actual targeted1 PASS explicitly if successful, never relabel original full packet GREEN.",
+      "Do not assert all5 fixture auxiliaries naturally execute in a one-node recheck without checking actual postcollection scope; use an honestly measured required origin set."
+    ]
+  },
+  "scope_limits": [
+    "No product/test/helper edits, imports, subprocess test execution, Docker or Git by reviewer.",
+    "Root separately reviews/runs any targeted packaging recheck; no recheck PASS inferred here.",
+    "Original Windows remains2779 actualPASS83 actualFAIL; entry module/Vault-node OS debt and wholeR11/currentENTRY/source authority remain unaccepted."
+  ]
+}

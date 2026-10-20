@@ -40,6 +40,12 @@ from trader.risk.clock_source import (
 )
 from trader.risk.market_source import OwnedMarketController, _OwnedMarket
 from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.virtual_account import (
+    VirtualAccount,
+    VirtualGenesisUnavailable,
+    _OwnedVirtual,
+    _PendingVirtual,
+)
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ClockOffsetEstimator, ClockOffsetSnapshot, OffsetEstimate
 from trader_domain.exchange_models import PositionDirection
@@ -75,6 +81,7 @@ from trader_domain.risk_reservations import (
 from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import check_record
 from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
 
 type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
 type RequestKey = tuple[RiskBook, str]
@@ -239,6 +246,7 @@ class _Book:
     states: tuple[RiskState, ...]
     ledger: ReservationLedger
     cash_holds: tuple[_CashHold, ...]
+    virtual: _PendingVirtual | _OwnedVirtual | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -903,11 +911,19 @@ class MemoryRiskRepository:
         states: tuple[RiskState, ...],
         ledgers: tuple[ReservationLedger, ...],
         clock_config: OwnedClockConfig,
+        pending_virtual: tuple[VirtualAccountConfig, ...] = (),
     ) -> None:
         """Configure explicit scopes and one ledger per book; never invent history."""
+        if hasattr(self, "_root"):
+            raise InvalidCommit("an existing memory repository cannot be reinitialized")
         configured = _copy_clock_config(clock_config)
         _tuple(states)
         _tuple(ledgers)
+        _tuple(pending_virtual)
+        declarations = tuple(copy_virtual_account_config(value) for value in pending_virtual)
+        pending = {value.book: _PendingVirtual(value) for value in declarations}
+        if len(pending) != len(declarations):
+            raise InvalidCommit("one virtual genesis declaration per book")
         copied = tuple(_state(state) for state in states)
         books: dict[RiskBook, _Book] = {}
         if len({(state.book, state.scope) for state in copied}) != len(copied):
@@ -917,10 +933,14 @@ class MemoryRiskRepository:
             if ledger.book in books:
                 raise InvalidCommit("one ledger per configured book")
             scoped = tuple(state for state in copied if state.book is ledger.book)
-            if not scoped:
+            virtual = pending.get(ledger.book)
+            if virtual is not None:
+                if scoped or ledger.revision != 0 or ledger.items:
+                    raise InvalidCommit("a pending virtual book requires an empty original ledger")
+            elif not scoped:
                 raise InvalidCommit("configured ledger needs explicit scope state")
-            books[ledger.book] = _Book(0, scoped, ledger, ())
-        if {state.book for state in copied} != set(books):
+            books[ledger.book] = _Book(0, scoped, ledger, (), virtual)
+        if {state.book for state in copied} | set(pending) != set(books):
             raise InvalidCommit("every state needs its explicit book ledger")
         self._root = _Root(
             GENESIS_HASH,
@@ -938,6 +958,9 @@ class MemoryRiskRepository:
         self._admissions = {book: AdmissionLock() for book in books}
         self._clock_controller = OwnedClockController(self, configured)
         self._market_controller = OwnedMarketController(self)
+        self._virtual_accounts = MappingProxyType(
+            {book: VirtualAccount(self, book) for book in pending}
+        )
 
     def clock_source(self) -> "OwnedClockController":
         """Return this repository's one fixed internal clock controller."""
@@ -946,6 +969,12 @@ class MemoryRiskRepository:
     def market_source(self) -> OwnedMarketController:
         """Return the same repository's one fixed native market controller."""
         return self._market_controller
+
+    def virtual_account(self, book: RiskBook) -> VirtualAccount | None:
+        """Read the fixed ephemeral owner of an explicitly declared book, if any."""
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        return self._virtual_accounts.get(book)
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""
@@ -1029,6 +1058,11 @@ class MemoryRiskRepository:
         current = self._current(base, key[0])
         if expected != current:
             return Stale(current)
+        if (
+            isinstance(base.books[key[0]].virtual, _PendingVirtual)
+            and _model(GateAnswer, unit.answer).verdict.effect is IntentEffect.RISK_INCREASING
+        ):
+            raise VirtualGenesisUnavailable("the virtual account has not been initialized")
         candidate, returned = self._prepare(base, unit, request, key, content, expected)
         with self._publication:
             latest = self._root
@@ -1088,7 +1122,7 @@ class MemoryRiskRepository:
         # performs no model construction that could fail after publication.
         returned = Committed(_receipt(receipt), duplicate=False)
         books, receipts, contexts = dict(base.books), dict(base.receipts), dict(base.contexts)
-        books[key[0]] = _Book(after.revision, states, ledger, holds)
+        books[key[0]] = _Book(after.revision, states, ledger, holds, book.virtual)
         receipts[key] = receipt
         if binding is not None:
             if binding.record_hash in contexts:

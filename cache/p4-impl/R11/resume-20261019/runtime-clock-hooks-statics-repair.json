@@ -1,0 +1,108 @@
+{
+  "utc": "2026-10-20T00:57:02.270002+00:00",
+  "scope": "OWNED11_REPAIR_STATICS_ONLY_NO_RUNTIME",
+  "before": {
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader/admin/ctl/clock_service.py": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+    "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+    "src/trader/adapters/binance/market_client.py": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/marketdata/clock_sync.py": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+    "src/trader/marketdata/session.py": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+    "src/trader/admin/ctl/market_real_wiring.py": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+    "src/trader/admin/ctl/real_wiring.py": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 0,
+      "stdout": "11 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hooks-mypy-repair",
+        "src/trader_domain/clock_service.py",
+        "src/trader/admin/ctl/clock_service.py",
+        "src/trader/adapters/binance/client.py",
+        "src/trader/adapters/base/transport/signing.py",
+        "src/trader/adapters/binance/adapter.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/marketdata/restmeter.py",
+        "src/trader/marketdata/clock_sync.py",
+        "src/trader/marketdata/session.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/real_wiring.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 11 source files\n",
+      "stderr": ""
+    }
+  },
+  "after": {
+    "src/trader_domain/clock_service.py": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+    "src/trader/admin/ctl/clock_service.py": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+    "src/trader/adapters/binance/client.py": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625",
+    "src/trader/adapters/base/transport/signing.py": "8a2ebc9e0eb5a45440796a7f3d89fefa13d1c2197caf0ba80859d4582e605f8e",
+    "src/trader/adapters/binance/adapter.py": "4d2031b1ef692fecbb7191b620542b57cb36e2a7d06eb82d366d37e6ece5acb7",
+    "src/trader/adapters/binance/market_client.py": "dd737b6d61fc4a35c01127b372cd4a7b96f8692f85eae0090d08a667ab562dca",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/marketdata/clock_sync.py": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c",
+    "src/trader/marketdata/session.py": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+    "src/trader/admin/ctl/market_real_wiring.py": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+    "src/trader/admin/ctl/real_wiring.py": "e41bbbb0ea722c9a3be0f57b760f6e5029487988e538adaa25166de6c550814b"
+  },
+  "source_unchanged": true
+}

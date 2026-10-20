@@ -1,0 +1,30 @@
+{
+  "schema": "r11-clock-hooks-pre-runtime-root-resolutions-v1",
+  "claim_commit": "0529dcd3dc6891bfa46481eff502d2e119f43268",
+  "adoption_sha256": "95910354ce405028f514ad63eed7f15220b85735042bf7cf4557734e62a45923",
+  "runtime_before_findings": "NONE; actual first source syntax draft and first static RED preserved",
+  "findings": [
+    {
+      "id": "HOOK-SOURCE-01",
+      "finder": "root",
+      "fact": "First wiring draft yields bundle.metered_rest as public MarketRuntime.rest, while original actual clients/tests require the BinanceMarketClient facade and the adopted plan explicitly preserves that facade.",
+      "resolution": "MarketRuntime.rest=bundle.market; HubParts.rest=bundle.metered_rest. One native bundle/service/window, no second wrapper."
+    },
+    {
+      "id": "HOOK-SOURCE-02",
+      "finder": "venues_review",
+      "fact": "STALE sets next_attempt=completion+5 and honest last_measure=completion, but old normal60s due condition suppresses actual HTTP at +5 if a genuine competing financial BOOK publication retained a usable old clock and previous successful-round stamp. Mixed stale round has the same masking risk. Invalidation-only or initial-round(None) tests do not discriminate this.",
+      "resolution": "One private ordinary scheduling field _stale_retry:Literal['round','probe']|None. Init/invalidate clears. START of actual round/probe clears. Actual round OWNER_CHANGED sets round; single STALE sets probe. Existing next_attempt gate remains. Pending round forces full round despite recent usable history; ordinary need for full round (no prior success, unusable or resync due) still outranks pending probe; otherwise pending probe bypasses ordinary probe interval. Actual completion/start timestamps and original physical-error/rejection anchors stay truthful and unchanged. A later physical error follows original semantics after pending cleared; no busy-loop or source authority flag.",
+      "controls": "Genuine preexisting successful round, then real BOOK root commit during actual HTTP await without invalidation; retain usable clock history and financial bytes. Single long await and mixed installed+STALE must issue real retry exactly completion+5, not earlier; cap5/10/20/40/60 and genuine recovery. No fake enum/report."
+    },
+    {
+      "id": "HOOK-SOURCE-03",
+      "finder": "router_tests",
+      "fact": "Existing public_adapter model_copy overrides can refill erased original spot_origin or sample_count before strict native bundle validation.",
+      "resolution": "Use existing effective_binance_clock_settings on COMPLETE ORIGINAL read settings and original policy before diagnostic overrides; read_adapter also validates original through that helper BEFORE transport creation. Use validated local settings for transport/budgets/bundle. No extra duplicate field validator in adapter/client and no risk/admin import from adapters.",
+      "controls": "Paired original field erasure fails before transport rather than being hidden by public-only origins or explicit sample_count overrides; valid original defaults and explicit diagnostic overrides keep their actual values."
+    }
+  ],
+  "scope": "Normal concrete bug repairs within the SAME11source/16test claim and desired API behavior. Original API/plan/history remain immutable; no new prerequisite framework or product thresholds.",
+  "limits": "Source findings and authorized repair directions only; no runtime verdict, currentENTRY, all-source association or fullR11 acceptance."
+}

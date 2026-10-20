@@ -5,5 +5,15 @@
   "finding": "First native market wiring yielded MeteredRest as MarketRuntime.rest, changing the old BinanceMarketClient diagnostics facade contract. No product runtime/test RED was observed.",
   "repair": "Yield actual bundle.market and separately pass SAME bundle.metered_rest to HubParts. No second meter/window.",
   "first_statics": "runtime-clock-hooks-statics-first.json",
-  "non_change": "ReadClient guard remains exact native classes + actual stored settings/transport/handler/signer-source identities; no duplicate validator/framework."
+  "non_change": "ReadClient guard remains exact native classes + actual stored settings/transport/handler/signer-source identities; no duplicate validator/framework.",
+  "additional_source_findings": [
+    {
+      "finding": "Actual usable-history STALE updated last_measure, so ordinary60s probe condition suppressed the intended5s retry. Found by source review BEFORE runtime.",
+      "repair": "Root-adopted one private round/probe/None pending state, cleared at each real attempt and invalidate. Pendinground forces round, normal requiredround outranks pendingprobe, pendingprobe bypasses normal60s interval after actual next_attempt gate. New stalecompletion anchor retained; laterphysicalerror followsoldsemantics."
+    },
+    {
+      "finding": "Diagnostic public model_copy could refill malformed ORIGINAL spot/coin or sample_count before strict native bundle.",
+      "repair": "Validate/detach original through existing effective settings helper BEFORE diagnostic overrides; read_adapter validates original BEFORE transport and uses validated local settings throughout. No client framework."
+    }
+  ]
 }

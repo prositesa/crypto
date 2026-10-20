@@ -1,0 +1,41 @@
+{
+  "utc": "2026-10-20T00:00:10.548321+00:00",
+  "eight_config_only_calls": 8,
+  "files": {
+    "test_memory_store.py": {
+      "before": "4fab804fc3bdb62b527de5609a019b09460d8bffc1e75d7ce3c72a0aed90c541",
+      "after": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+      "constructor_calls": 6,
+      "all_preexisting_top_level_functions_and_classes_AST_exact_after_only_config_keyword_removed": true,
+      "preexisting_nodes": 43,
+      "only_new_nodes": [
+        [
+          "ClassDef",
+          "_NoClockProbe"
+        ],
+        [
+          "FunctionDef",
+          "_clock_config"
+        ]
+      ]
+    },
+    "test_cash_memory.py": {
+      "before": "a4d5e84a904ad4d3712ff725a4a83673b391a4f39e9e8df7af3e366205a20e5c",
+      "after": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+      "constructor_calls": 1,
+      "all_preexisting_top_level_functions_and_classes_AST_exact_after_only_config_keyword_removed": true,
+      "preexisting_nodes": 19,
+      "only_new_nodes": []
+    },
+    "test_memory_publication_capture.py": {
+      "before": "fe6943363a4ef22ddcda0cb2c6584cf18fee93cf481a348a561987e823070cd5",
+      "after": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+      "constructor_calls": 1,
+      "all_preexisting_top_level_functions_and_classes_AST_exact_after_only_config_keyword_removed": true,
+      "preexisting_nodes": 10,
+      "only_new_nodes": []
+    }
+  },
+  "economic_fixture_changes": false,
+  "runtime_calls": 0
+}

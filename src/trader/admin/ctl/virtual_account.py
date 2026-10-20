@@ -6,7 +6,7 @@ Borrowed transport and clock lifetime remain with the caller on every failure.
 """
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from types import FunctionType, GetSetDescriptorType, MappingProxyType, MethodType, ModuleType
@@ -17,6 +17,7 @@ from pydantic import BaseModel
 import trader.admin.ctl.clock_service as _clock_service_module
 import trader.config.keys as _keys_module
 import trader.config.settings as _settings_module
+import trader.risk.paper_config as _paper_config_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
 from trader.adapters.base.transport import HttpTransport
@@ -44,6 +45,7 @@ from trader.marketdata.restmeter import MeteredRest
 from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
 from trader.risk.paper_config import (
     _NATIVE_ABSENT,
+    _OWNER_DISPATCH_NATIVE,
     PaperConfigInitialStatus,
     PaperConfigurationOwner,
     PaperConfigurationUnavailable,
@@ -51,6 +53,7 @@ from trader.risk.paper_config import (
     _NativeIdentityLink,
     _NativePaperConfigLoad,
     _NativeStorage,
+    _OwnerDispatch,
 )
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -272,6 +275,36 @@ _NATIVE_METHOD_NAMES = (
     (_clock_service_module._OwnedExchangeTime, ("__init__", "estimate")),  # noqa: SLF001 - fixed native custody binding
     (_clock_service_module._InvalidationCell, ("__init__", "bind", "invalidate")),  # noqa: SLF001 - fixed native custody binding
     (MemoryRiskRepository, ("__init__", "_capture_root", "clock_source", "virtual_account")),
+    (
+        PaperConfigurationOwner,
+        (
+            "__init__",
+            "__dict__",
+            "_registered_in",
+            "_register_native",
+            "capture",
+            "close",
+            "reload",
+            "_prepare",
+            "_historical_result",
+            "_retire",
+            "_activate_initial_native",
+            "_publish_initial",
+        ),
+    ),
+    (
+        _OwnerDispatch,
+        (
+            "__init__",
+            "__slots__",
+            "prepare",
+            "publish",
+            "historical",
+            "retire",
+            "registered",
+            "core",
+        ),
+    ),
     (OwnedClockController, ("__init__", "probe_once", "invalidate")),
     (
         ClockOffsetEstimator,
@@ -303,6 +336,7 @@ _NATIVE_DISPATCH = tuple(
     for name in ("__getattribute__", "__getattr__", "__setattr__", "__delattr__", "__new__")
 )
 _NATIVE_GLOBAL_NAMES = (
+    (_paper_config_module.__dict__, ("_OWNER_DISPATCH_NATIVE", "_OwnerDispatch")),
     (
         _settings_module.__dict__,
         (
@@ -476,10 +510,19 @@ def _native_storage(obj: object) -> _NativeStorage:
     return _NativeStorage(owner=obj, kind=kind, descriptor=descriptor, storage=storage)
 
 
+def _fixed_configuration_owner(
+    bundle: BinanceClockBundle, book: RiskBook
+) -> PaperConfigurationOwner:
+    owner = bundle.repository._paper_configurations[book]  # noqa: SLF001 - fixed native owner registry
+    if type(owner) is not PaperConfigurationOwner:
+        raise PaperConfigurationUnavailable("native configuration owner was replaced")
+    return owner
+
+
 class _NativeClockGraph:
     """Finite held identities; no public DTO creates this native call-chain."""
 
-    def __init__(self, bundle: BinanceClockBundle, clock: Clock) -> None:
+    def __init__(self, bundle: BinanceClockBundle, clock: Clock, book: RiskBook) -> None:
         if type(self) is not _NativeClockGraph or hasattr(self, "_started"):
             raise RuntimeError("native clock graph cannot be reinitialized")
         self._started = True
@@ -487,6 +530,8 @@ class _NativeClockGraph:
         if type(bundle) is not BinanceClockBundle:
             raise PaperConfigurationUnavailable("native clock bundle was replaced")
         owner = bundle.repository.clock_source()
+        configuration_owner = _fixed_configuration_owner(bundle, book)
+        self.configuration_owner = configuration_owner
         service = bundle._service  # noqa: SLF001 - fixed native custody binding
         provider = service._provider  # noqa: SLF001 - fixed native custody binding
         sync = provider._sync  # noqa: SLF001 - fixed native custody binding
@@ -508,6 +553,9 @@ class _NativeClockGraph:
             (bundle, "_clock", clock),
             (owner, "_clock", clock),
             (owner, "_repository", bundle.repository),
+            (configuration_owner, "_repository", bundle.repository),
+            (configuration_owner, "_book", book),
+            (configuration_owner, "_dispatch", _OWNER_DISPATCH_NATIVE),
             (owner, "_source", VenueId.BINANCE),
             (owner, "_time_source", provider),
             (owner._prober, "_clock", clock),  # noqa: SLF001 - fixed native custody binding
@@ -566,6 +614,8 @@ class _NativeClockGraph:
             for name, expected in _LOCAL_FUNCTIONS
         )
         objects: tuple[object, ...] = (
+            self,
+            configuration_owner,
             bundle,
             bundle.repository,
             owner,
@@ -601,7 +651,7 @@ class _NativeClockGraph:
                 )
                 for name in names
             )
-            for method_kind, method_name, _ in _NATIVE_METHODS:
+            for method_kind, method_name, _ in (*_NATIVE_METHODS, *_LOCAL_METHODS):
                 if kind is method_kind:
                     if method_name in storage:
                         raise PaperConfigurationUnavailable("native instance method shadowed")
@@ -613,7 +663,7 @@ class _NativeClockGraph:
         self.owner = owner
         self.links = tuple(links)
         self.storages = tuple(storages)
-        self.validate()
+        _VALIDATE_GRAPH_NATIVE(self)
 
     def validate(self) -> None:
         _original_native_functions()
@@ -634,6 +684,16 @@ class _NativeClockGraph:
 
 
 _GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
+    _NativeClockGraph: ("configuration_owner",),
+    PaperConfigurationOwner: (
+        "_repository",
+        "_book",
+        "_shells",
+        "_core_guards",
+        "_control_guards",
+        "_core_check",
+        "_dispatch",
+    ),
     BinanceClockBundle: (
         "_ready",
         "_repository",
@@ -693,6 +753,9 @@ _GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
 }
 
 
+_VALIDATE_GRAPH_NATIVE = _NativeClockGraph.validate
+_REGISTER_PAPER_NATIVE = PaperConfigurationOwner._register_native  # noqa: SLF001 - original native operation
+_ACTIVATE_PAPER_NATIVE = PaperConfigurationOwner._activate_initial_native  # noqa: SLF001 - original native operation
 _COPY_BOOTSTRAP_NATIVE = _copy_bootstrap
 _COPY_ROW_NATIVE = _copy_row
 _BUILD_SETTINGS_NATIVE = build_settings
@@ -754,7 +817,7 @@ class _NativePaperConfiguration:
             pending_virtual=(config,),
         )
         self.bundle = bundle
-        self.graph = _NativeClockGraph(bundle, clock)
+        self.graph = _NativeClockGraph(bundle, clock, self.book)
         self.stage = "BUNDLED"
         return bundle
 
@@ -763,15 +826,16 @@ class _NativePaperConfiguration:
     ) -> None:
         # Probe and genesis can operate only on THIS invocation's own bundle.
         # No bundle, receipt, Settings or completion DTO is an input.
+        validate_graph = _VALIDATE_GRAPH_NATIVE
         bundle = self._build_bundle(transport, clock, budgets)
         self.stage = "PROBING"
         refreshed = await bundle.service.refresh_once()
         if refreshed is not ClockRefreshResult.INSTALLED:
             raise VirtualGenesisUnavailable("the actual initial clock probe did not install")
         graph = self.graph
-        if graph is None:
+        if graph is None or type(graph) is not _NativeClockGraph:
             raise PaperConfigurationUnavailable("native clock graph is incomplete")
-        graph.validate()
+        validate_graph(graph)
         account = bundle.repository.virtual_account(self.book)
         if account is None:
             raise VirtualGenesisUnavailable("native composition has no fixed pending account owner")
@@ -862,11 +926,13 @@ class _NativePaperConfiguration:
         return binding
 
     def validate(self, binding: _NativePaperConfigLoad | None = None) -> None:
+        validate_graph = _VALIDATE_GRAPH_NATIVE
         _original_native_functions()
         if (
             not self.alive
             or self.stage != "COMPLETE"
             or self.graph is None
+            or type(self.graph) is not _NativeClockGraph
             or self.bundle is None
             or self.account is None
             or self.result is None
@@ -876,7 +942,7 @@ class _NativePaperConfiguration:
             raise PaperConfigurationUnavailable(
                 "native configuration invocation incomplete or ended"
             )
-        self.graph.validate()
+        validate_graph(self.graph)
         if binding is not None:
             if type(binding) is not _NativePaperConfigLoad or binding is not self._binding:
                 raise PaperConfigurationUnavailable("native configuration binding is not original")
@@ -912,9 +978,40 @@ class _NativePaperConfiguration:
         self.stage = "ENDED"
 
 
+def _make_native_finalizer(
+    kind: type[_NativePaperConfiguration], descriptor: object
+) -> Callable[[_NativePaperConfiguration], Callable[[], None]]:
+    """Hold the original native storage primitive before any runtime callback."""
+    if type(descriptor) is not GetSetDescriptorType or descriptor.__objclass__ is not kind:
+        raise TypeError("native finalizer requires the original source storage descriptor")
+
+    def bind(source: _NativePaperConfiguration) -> Callable[[], None]:
+        if type(source) is not kind:
+            raise TypeError("native finalizer requires its exact original source")
+        raw: object = descriptor.__get__(source, kind)
+        if type(raw) is not dict:
+            raise TypeError("native finalizer requires exact native source storage")
+        storage: dict[str, object] = raw
+
+        def finish() -> None:
+            if type(source) is not kind:
+                raise TypeError("native finalizer source identity changed")
+            storage["alive"] = False
+            storage["stage"] = "ENDED"
+
+        return finish
+
+    return bind
+
+
 # Immutable trusted composition metadata; its identity belongs to this module.
 _NATIVE_COMPOSITION = _make_native_composition(
     _NativePaperConfiguration, _NativePaperConfiguration.__dict__["validate"]
+)
+
+
+_FINISH_PAPER_NATIVE = _make_native_finalizer(
+    _NativePaperConfiguration, _NativePaperConfiguration.__dict__["__dict__"]
 )
 
 
@@ -940,9 +1037,26 @@ _LOCAL_METHODS = tuple(
 _LOCAL_DISPATCH = tuple(
     (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
     for kind in (_NativeClockGraph, _NativePaperConfiguration)
-    for name in ("__getattribute__", "__getattr__", "__setattr__", "__delattr__", "__new__")
+    for name in (
+        "__getattribute__",
+        "__getattr__",
+        "__setattr__",
+        "__delattr__",
+        "__new__",
+        *(("configuration_owner", "__dict__") if kind is _NativeClockGraph else ("alive", "stage")),
+    )
 )
 _LOCAL_FUNCTIONS = (
+    ("_fixed_configuration_owner", _fixed_configuration_owner),
+    ("_make_native_finalizer", _make_native_finalizer),
+    ("_FINISH_PAPER_NATIVE", _FINISH_PAPER_NATIVE),
+    ("_OWNER_DISPATCH_NATIVE", _OWNER_DISPATCH_NATIVE),
+    ("_OwnerDispatch", _OwnerDispatch),
+    ("_paper_config_module", _paper_config_module),
+    ("_VALIDATE_GRAPH_NATIVE", _VALIDATE_GRAPH_NATIVE),
+    ("_REGISTER_PAPER_NATIVE", _REGISTER_PAPER_NATIVE),
+    ("_ACTIVATE_PAPER_NATIVE", _ACTIVATE_PAPER_NATIVE),
+    ("PaperConfigurationOwner", PaperConfigurationOwner),
     ("_NATIVE_COMPOSITION", _NATIVE_COMPOSITION),
     ("_COPY_BOOTSTRAP_NATIVE", _COPY_BOOTSTRAP_NATIVE),
     ("_COPY_ROW_NATIVE", _COPY_ROW_NATIVE),
@@ -991,7 +1105,12 @@ async def build_virtual_account_runtime(
         raise ValueError("native flat genesis supports PAPER and SIMULATION only")
     if type(rows) is not tuple:
         raise TypeError("original configuration rows must be a native tuple")
+    register_native = _REGISTER_PAPER_NATIVE
+    activate_native = _ACTIVATE_PAPER_NATIVE
+    validate_native = _NATIVE_COMPOSITION.validate
+    bind_finalizer = _FINISH_PAPER_NATIVE
     source = _NativePaperConfiguration(bootstrap, rows, book)
+    finish_native = bind_finalizer(source)
     try:
         await source._materialize(transport, clock, budgets)  # noqa: SLF001 - fixed native custody operation
         bundle, account, result, graph = source.bundle, source.account, source.result, source.graph
@@ -1005,9 +1124,14 @@ async def build_virtual_account_runtime(
             raise PaperConfigurationUnavailable(
                 "actual native configuration composition is incomplete"
             )
-        owner = bundle.repository._paper_configurations[book]  # noqa: SLF001 - fixed owner registry
-        owner._register_native(source._binding_record())  # noqa: SLF001 - actual native binding
-        activated = owner._activate_initial_native()  # noqa: SLF001 - original fixed owner
+        owner = graph.configuration_owner
+        if owner is not bundle.repository._paper_configurations[book]:  # noqa: SLF001 - same fixed owner
+            raise PaperConfigurationUnavailable("native configuration owner association changed")
+        binding = source._binding_record()  # noqa: SLF001 - actual native binding
+        register_native(owner, binding)
+        validate_native(source, binding)
+        activated = activate_native(owner)
+        validate_native(source, binding)
         if type(clock) is SystemClock and activated.status not in (
             PaperConfigInitialStatus.INSTALLED,
             PaperConfigInitialStatus.ORIGINAL_DUPLICATE,
@@ -1015,4 +1139,4 @@ async def build_virtual_account_runtime(
             raise PaperConfigurationUnavailable("native configured model activation unavailable")
         return VirtualAccountRuntime(clock_bundle=bundle, account=account, genesis=result.receipt)
     finally:
-        source.finish()
+        finish_native()

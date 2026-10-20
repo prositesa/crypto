@@ -1,0 +1,54 @@
+{
+  "source_pins": {
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "5175d4f859ec38e94367c48e9d62a1f0ae75d37843cda50cbff00992924f3f4b",
+    "src/trader/admin/ctl/clock_service.py": "45c652d70a97bb3a6adeb59da57e9149a8c05caaca27e7d9314715713dbb8f90"
+  },
+  "checks": [
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "all_passed": true,
+  "source_unchanged": true,
+  "runtime": false,
+  "product_imports": false
+}

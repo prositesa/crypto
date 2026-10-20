@@ -1,0 +1,11 @@
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+  --> src\trader_domain\virtual_account.py:39:9
+   |
+37 |     parts = value.as_tuple()
+38 |     if not isinstance(parts.exponent, int):
+39 |         raise ValueError("virtual starting capital must have a finite exponent")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 |     return Decimal((parts.sign, parts.digits, parts.exponent))
+   |
+
+Found 1 error.

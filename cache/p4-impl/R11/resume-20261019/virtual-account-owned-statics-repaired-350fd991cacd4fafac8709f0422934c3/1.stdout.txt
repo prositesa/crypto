@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader_domain.risk_inputs.AccountState` into a type-checking block
+  --> src\trader\risk\virtual_account.py:19:39
+   |
+17 |     OffsetBracketObservation,
+18 | )
+19 | from trader_domain.risk_inputs import AccountState
+   |                                       ^^^^^^^^^^^^
+20 | from trader_domain.risk_intent import RiskBook
+21 | from trader_domain.risk_ports import RiskStoreError
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

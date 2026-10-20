@@ -1,0 +1,71 @@
+{
+  "before_format": {
+    "src/trader/risk/virtual_account.py": "bf916694bc8dec0a46e577d8af15e01111efb484d90467202defd4735f68af0c",
+    "src/trader/admin/ctl/virtual_account.py": "5175d4f859ec38e94367c48e9d62a1f0ae75d37843cda50cbff00992924f3f4b",
+    "src/trader/admin/ctl/clock_service.py": "45c652d70a97bb3a6adeb59da57e9149a8c05caaca27e7d9314715713dbb8f90"
+  },
+  "source_pins": {
+    "src/trader/risk/virtual_account.py": "bf916694bc8dec0a46e577d8af15e01111efb484d90467202defd4735f68af0c",
+    "src/trader/admin/ctl/virtual_account.py": "5175d4f859ec38e94367c48e9d62a1f0ae75d37843cda50cbff00992924f3f4b",
+    "src/trader/admin/ctl/clock_service.py": "45c652d70a97bb3a6adeb59da57e9149a8c05caaca27e7d9314715713dbb8f90"
+  },
+  "checks": [
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit": 1
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "src/trader/risk/virtual_account.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "src/trader/admin/ctl/clock_service.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "all_passed": false,
+  "runtime": false,
+  "product_imports": false
+}

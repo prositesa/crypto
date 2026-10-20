@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from types import MappingProxyType, MethodType
 from typing import TYPE_CHECKING, Protocol, cast
 
+from trader.adapters.binance.client import ReadClient
+from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.marketdata.book_sync import BookSynchroniser
 from trader.marketdata.candle_keeper import CandleKeeper
@@ -38,6 +40,7 @@ from trader_domain.market_source import (
     OwnedInstrument,
     OwnedInvalidation,
     OwnedListing,
+    OwnedRiskListing,
     OwnedSchedule,
     OwnedSeries,
     OwnedSession,
@@ -50,6 +53,7 @@ from trader_domain.market_source import (
     _MarketUpdate,
     _ProducerInvocation,
     _QualityUpdate,
+    _RiskListingUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
     _SeriesUpdate,
@@ -59,6 +63,7 @@ from trader_domain.market_source import (
 )
 from trader_domain.order_book import BookState
 from trader_domain.quality_publication import copy_quality_pass
+from trader_domain.risk_inputs import InstrumentRiskListing
 from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId
 
 if TYPE_CHECKING:
@@ -180,6 +185,12 @@ _CALLSITES = MappingProxyType(
         "CandleStore.complete": (CandleStore, _SourceFamily.SERIES, "series", True),
         "CandleStore.fail": (CandleStore, _SourceFamily.SERIES, "series", False),
         "CandleStore.abandon": (CandleStore, _SourceFamily.SERIES, "series", False),
+        "BinanceMarketClient.fetch_instrument_risk": (
+            BinanceMarketClient,
+            _SourceFamily.RISK_LISTING,
+            "risk_listing",
+            True,
+        ),
     }
 )
 
@@ -205,6 +216,7 @@ def _scope_valid(shape: str, key: tuple[str, ...]) -> bool:
         "host": pair and key[0] in venues and key[1] == "*",
         "proof": pair and key[0] in venues and key[1] != "*",
         "series": pair and key[1] in {tf.value for tf in TIMEFRAMES},
+        "risk_listing": len(key) == 1 and key[0] in venues,
     }
     return dynamic.get(shape, False)
 
@@ -236,6 +248,12 @@ class BinanceMarketSource:
         self._operations: tuple[_SourceOperations, ...] = ()
         self._invocations: list[_ProducerInvocation] = []
         self._controls: dict[int, MarketControlKind | None] = {}
+        self._risk_client = bundle.market
+        self._risk_operations = self._risk_client._source_operations  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._risk_exchange_now = self._risk_client._exchange_now  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._risk_validation_slots: dict[
+            _ProducerInvocation, tuple[_ProducerInvocation, InstrumentRiskListing]
+        ] = {}
 
     @property
     def writer(self) -> MarketSourceWriter:
@@ -249,6 +267,74 @@ class BinanceMarketSource:
         if self._hub is None:
             raise RuntimeError("native market producer is not bound")
         return self._hub._store  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    def _check_risk_client(self) -> None:
+        """Inspect the fixed actual native read path, without invoking a read."""
+        client, bundle = self._risk_client, self._bundle
+        raw = bundle._raw_client  # noqa: SLF001 - fixed native producer/controller private protocol
+        if (
+            type(client) is not BinanceMarketClient
+            or client is not bundle.market
+            or type(raw) is not ReadClient
+            or client._client is not raw  # noqa: SLF001 - fixed native producer/controller private protocol
+            or client._clock is not bundle._clock  # noqa: SLF001 - fixed native producer/controller private protocol
+            or client._exchange_now is not self._risk_exchange_now  # noqa: SLF001 - fixed native producer/controller private protocol
+            or client._source_operations is not self._risk_operations  # noqa: SLF001 - fixed native producer/controller private protocol
+            or self._risk_operations._owner is not client  # noqa: SLF001 - fixed native producer/controller private protocol
+            or self._risk_operations._sink is not self  # noqa: SLF001 - fixed native producer/controller private protocol
+            or raw._signer is not None  # noqa: SLF001 - fixed native producer/controller private protocol
+        ):
+            raise ValueError("the actual native risk read graph was replaced")
+        expected_budgets = bundle._budgets  # noqa: SLF001 - fixed native producer/controller private protocol
+        for budgets in (client._budgets, raw.budgets):  # noqa: SLF001 - fixed native producer/controller private protocol
+            if set(budgets) != set(expected_budgets) or any(
+                budgets[host] is not expected_budgets[host] for host in expected_budgets
+            ):
+                raise ValueError("risk reads must charge the actual native budget objects")
+        ReadClient.require_clock_binding(
+            raw,
+            settings=bundle._settings,  # noqa: SLF001 - fixed native producer/controller private protocol
+            transport=bundle._transport,  # noqa: SLF001 - fixed native producer/controller private protocol
+            on_clock_refused=bundle._handler,  # noqa: SLF001 - fixed native producer/controller private protocol
+            time_source=bundle.exchange_time,
+        )
+        methods = (
+            (client.fetch_instrument_risk, client, BinanceMarketClient.fetch_instrument_risk),
+            (client._get, client, BinanceMarketClient._get),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (client._rows, client, BinanceMarketClient._rows),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (client._whole, client, BinanceMarketClient._whole),  # noqa: SLF001 - fixed native producer/controller private protocol
+            (raw.get, raw, ReadClient.get),
+        )
+        if any(not _bound(actual, owner, function) for actual, owner, function in methods):
+            raise ValueError("the actual native risk producer method was replaced")
+
+    def _check_risk_terminal(
+        self,
+        invocation: _ProducerInvocation,
+        terminal: object,
+    ) -> tuple[_ProducerInvocation, InstrumentRiskListing]:
+        self._registered(invocation)
+        self._check_risk_client()
+        if (
+            invocation.family is not _SourceFamily.RISK_LISTING
+            or invocation.operations is not self._risk_operations
+            or not self._risk_operations._current(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            or type(terminal) is not tuple
+            or len(terminal) != 2  # noqa: PLR2004 - exact private pair arity
+            or terminal[0] is not invocation
+            or type(terminal[1]) is not InstrumentRiskListing
+            or self._risk_client._risk_source_terminal is not terminal  # noqa: SLF001 - fixed native producer/controller private protocol
+            or type(vars(terminal[1]).get("venue")) is not ContractVenue
+            or terminal[1].venue not in BINANCE_SEGMENTS
+            or invocation.key != (terminal[1].venue.value,)
+        ):
+            raise ValueError("the actual parsed risk terminal is no longer current")
+        return cast("tuple[_ProducerInvocation, InstrumentRiskListing]", terminal)
+
+    def _source_validate(self, invocation: _ProducerInvocation) -> None:
+        """Final fixed native check after the controller's last graph preparation."""
+        terminal = self._risk_validation_slots.get(invocation)
+        self._check_risk_terminal(invocation, terminal)
 
     def _check_links(self, hub: MarketHub) -> None:
         """Validate native collaborator identities, never a copied equality/token."""
@@ -315,6 +401,7 @@ class BinanceMarketSource:
             hub._sync,  # noqa: SLF001 - fixed native producer/controller private protocol
             hub._reconciler,  # noqa: SLF001 - fixed native producer/controller private protocol
             hub._publisher,  # noqa: SLF001 - fixed native producer/controller private protocol
+            self._risk_client,
         )
         kinds = (
             MarketHub,
@@ -326,6 +413,7 @@ class BinanceMarketSource:
             BookSynchroniser,
             Reconciler,
             VerdictPublisher,
+            BinanceMarketClient,
         )
         if any(type(value) is not kind for value, kind in zip(producers, kinds, strict=True)):
             raise TypeError("native market producer classes must be exact")
@@ -364,6 +452,7 @@ class BinanceMarketSource:
         ):
             raise ValueError("native market and clock must share their actual world")
         operations = self._registry(hub)
+        self._check_risk_client()
         self._check_links(hub)
         self._attempted = True
         self._hub = hub
@@ -581,6 +670,17 @@ class BinanceMarketSource:
             or not _scope_valid(row[2], invocation.key)
         ):
             raise ValueError("source callsite does not belong to its actual producer")
+        if invocation.family is _SourceFamily.RISK_LISTING:
+            slot = self._risk_operations._slots.get((invocation.family, invocation.key))  # noqa: SLF001 - fixed native producer/controller private protocol
+            if (
+                type(invocation) is not _ProducerInvocation
+                or invocation.operations is not self._risk_operations
+                or invocation.owner is not self._risk_client
+                or invocation.ended
+                or slot is None
+                or not any(active is invocation for active in slot.active)
+            ):
+                raise ValueError("only an actual active native risk invocation is registered")
 
     def _source_begin(
         self, invocation: _ProducerInvocation, control: MarketControlKind | None
@@ -588,6 +688,11 @@ class BinanceMarketSource:
         if not self._ready:
             return None
         self._registered(invocation)
+        if (
+            invocation.family is _SourceFamily.RISK_LISTING
+            and control is not MarketControlKind.RISK_LISTING_REFRESH
+        ):
+            raise ValueError("an actual risk read begins with its fixed refresh close")
         self._invocations = [row for row in self._invocations if not row.ended and not row.aborted]
         self._controls = {id(row): self._controls[id(row)] for row in self._invocations}
         for parent in reversed(self._invocations):
@@ -604,7 +709,10 @@ class BinanceMarketSource:
         self._invocations.append(invocation)
         self._controls[id(invocation)] = control
         if control is not None:
-            return self._controller._close(self, invocation.family, invocation.key, control)  # noqa: SLF001 - fixed native producer/controller private protocol
+            expected = self._controller._close(self, invocation.family, invocation.key, control)  # noqa: SLF001 - fixed native producer/controller private protocol
+            if invocation.family is _SourceFamily.RISK_LISTING:
+                self._check_risk_client()
+            return expected
         return self._controller._capture()  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _source_abort(self, invocation: _ProducerInvocation) -> None:
@@ -757,6 +865,28 @@ class BinanceMarketSource:
             )
         return tuple(rows)
 
+    def _risk_listing_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+        terminal = self._risk_validation_slots.get(invocation)
+        terminal = self._check_risk_terminal(invocation, terminal)
+        value = OwnedRiskListing(
+            listing=terminal[1], read_time_basis=OriginalTimeBasis.HOST_UTC_UNMAPPED
+        )
+        self._check_risk_terminal(invocation, terminal)
+        return (_RiskListingUpdate(value),)
+
+    def _complete_risk_listing(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus:
+        terminal = self._check_risk_terminal(invocation, self._risk_client._risk_source_terminal)  # noqa: SLF001 - fixed native producer/controller private protocol
+        if invocation in self._risk_validation_slots:
+            raise ValueError("an actual risk terminal is already being consumed")
+        self._risk_validation_slots[invocation] = terminal
+        try:
+            updates = self._updates(invocation)
+            if invocation.operations._stage(invocation, updates) is None:  # noqa: SLF001 - fixed native producer/controller private protocol
+                return MarketSourcePublishStatus.STALE
+            return self._consume(invocation.operations, invocation.family, invocation.key)
+        finally:
+            self._risk_validation_slots.pop(invocation, None)
+
     def _updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
         if not _CALLSITES[invocation.callsite][3]:
             return ()
@@ -771,6 +901,7 @@ class BinanceMarketSource:
             _SourceFamily.SERIES: self._series_updates,
             _SourceFamily.CANDLE_BINDING: self._binding_updates,
             _SourceFamily.QUALITY: self._quality_updates,
+            _SourceFamily.RISK_LISTING: self._risk_listing_updates,
         }
         return capture[invocation.family](invocation)
 
@@ -778,6 +909,8 @@ class BinanceMarketSource:
         if not self._ready:
             return MarketSourcePublishStatus.STALE
         self._registered(invocation)
+        if invocation.family is _SourceFamily.RISK_LISTING:
+            return self._complete_risk_listing(invocation)
         updates = self._updates(invocation)
         if not updates or invocation.operations._stage(invocation, updates) is None:  # noqa: SLF001 - fixed native producer/controller private protocol
             return MarketSourcePublishStatus.STALE

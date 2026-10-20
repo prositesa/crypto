@@ -1,0 +1,68 @@
+{
+  "schema": "same-r11-paper-config-root-finite-runtime-evidence-v1",
+  "at": "2026-10-20T18:45:42.219Z",
+  "beforeLateHandoffBookkeeping": true,
+  "claim": "f080700c2e38834b60a6c24805c1f75776023745",
+  "canonical945Sha256": "a7e25248b28b8114c858b7ddc2f1d3f5a8600ce1cc0500de825792d7fb591c87",
+  "sourceFreezeSha256": "792e967087f8895d037d32f758b174052237ecac93c62eff797673999f036fac",
+  "rootPreruntimeReviewSha256": "c784c7f66df79de046ed4f1528cb4a002486f77c1c5ccab4bfe2b739707880d6",
+  "all945BeforeAfterCurrentExact": true,
+  "protectedOld": 937,
+  "oldFunctionsByteExactExceptDeclared": 54,
+  "windows": {
+    "passed": 363,
+    "deselected": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "outerExit": 0,
+    "receiptSha256": "c533ffc980b9e50c0b9604f981c5e5e598a7fb28028c1f6ec3d44c2dd661968d",
+    "actualProductionOrigins": 37,
+    "actualAuxOrigins": 6,
+    "hypothesis": {
+      "max_examples": 100,
+      "derandomize": false,
+      "database_none": false,
+      "deadline_none": true
+    },
+    "seconds": 289.69,
+    "newCommonCases": 21
+  },
+  "linux": {
+    "passed": 430,
+    "deselected": [],
+    "outerExit": 0,
+    "gateVerdict": "GREEN",
+    "gateSummarySha256": "04b90c747e7bf629b9b2fded369f14e63625dcb34487dfa8419dec4fe15bfbdb",
+    "receiptSha256": "b692c70915efd2b2b3260aafca189735b9f0b4cd3543571ebd82ab2797d42daf",
+    "actualProductionOrigins": 45,
+    "actualAuxOrigins": 7,
+    "hypothesis": {
+      "max_examples": 100,
+      "derandomize": false,
+      "database_none": false,
+      "deadline_none": true
+    },
+    "pytestSeconds": 129.38,
+    "totalPytestStepSeconds": 161
+  },
+  "crossOS": {
+    "windows": 363,
+    "linux": 430,
+    "shared": 363,
+    "extraLinux": 67,
+    "missingWindows": [],
+    "linuxNewNative": 30,
+    "linuxOldNative": 31,
+    "linuxArch": 5,
+    "oldKnownWindowsDeselectedIncludedInLinux": true,
+    "all945CurrentExact": true
+  },
+  "firstLinux": "run-0001 INFRA/RED before functional execution: rootdir/src from separate custom pathoption. Exact original raw stdout+summary+missingreport preserved; v2explicit/workroot/config+equalsoption harness only repair. No source changes/rerunWindows.",
+  "source": "5source/3tests frozen exactly as actual sourceFreeze",
+  "scope": "Finite local paper configured-model custody and affected siblings only. Full authoritative gate NEXT; wholeR11/ENTRY/FeeSource/current effectiveconfig remain incomplete.",
+  "debts": [
+    "Genuine independent signing-negative after healthy nativegenesis on SAMEeventloop",
+    "Genuine supported positiveABA",
+    "Dedicated load.clock/producer/validate recordfield negative cases not separately exercised; originalrefs and finalchecks independentlyreviewed"
+  ]
+}

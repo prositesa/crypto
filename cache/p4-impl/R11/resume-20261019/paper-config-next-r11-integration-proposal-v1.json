@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "status": "UNADOPTED_CACHE_ONLY_PROPOSAL",
+  "same_task": "R11 in the existing canonical checkout and claim lane",
+  "created_utc": "2026-10-20T18:46:29.141Z",
+  "prerequisite": "Finish current frozen custody focused checks, authoritative gate, checkpoint and continuity publication; root must make a new same-task finite scope claim and normal sync before any implementation.",
+  "recommendation": {
+    "name": "Original configured risk selection on the existing native model activation",
+    "outcome": "The actual one-shot native loader invocation also produces the existing typed configured hard-limit numbers, RiskMethod and separately named registered control values; these remain local configured-model evidence in the existing historical activation.",
+    "why_first": "There is no application RiskMethod.from_values or RiskLimitSet.from_values callsite. The native producer already owns one genuine full build_settings result, raw-row copies, its own capital/genesis and exact binding. Reusing that invocation is a concrete missing R11 prerequisite and avoids inventing effective guard inputs.",
+    "not_completion": [
+      "Full effective RiskConfiguration",
+      "CeilingSource or GuardFactsSource authority",
+      "FeeSource or exchange observed fee as-of",
+      "Authenticated human or store history",
+      "RiskPolicy or EvaluationPolicy assembled from defaults",
+      "P01-P18 invocation trace",
+      "ENTRY/recheck or all R11 acceptance"
+    ]
+  },
+  "current_accepted_or_frozen": {
+    "custody_status": "Current source freeze is under actual finite verification; this proposal does not relabel it accepted before root gate.",
+    "root_shape": "SAME Root7/Book5; current owned virtual child retains configuration state. Pending/generic genesis has no public configuration authority.",
+    "native_lineage": "One actual copied Bootstrap/row tuple and build_settings result owns both seed capital/genesis and maker/taker configured model; immutable composition record and independent original binding snapshot.",
+    "historical_meaning": "LOCAL_CONFIG_EFFECT activation is historical, surviving later clock/market/financial publications until sticky close. Capture is no-read; reload unsupported; FeeSource remains closed.",
+    "current_fee_origin_types": "PaperConfigRowOrigin/PaperConfigKeyOrigin are intentionally restricted to fee keys, H/decimal/VALUE. Do not repurpose these records to pretend class-C/tuple/enum/int settings are decimal fees."
+  },
+  "source_findings": [
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "lines": [
+        704,
+        726,
+        729,
+        746,
+        778,
+        847,
+        864,
+        976
+      ],
+      "fact": "Actual native producer owns loader, original rows, fee selection, bundle and genuine genesis; its retained Settings is the next real producer seam."
+    },
+    {
+      "path": "src/trader_domain/risk_limits.py",
+      "lines": [
+        107,
+        316,
+        759,
+        783
+      ],
+      "fact": "Existing typed factories require all declared LIMIT_KEYS and METHOD_KEYS, reject unknown members of their namespaces, validate ranges and cross-field consistency; method derives EWMA from the loaded half-life. No application factory caller exists."
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "lines": [
+        96,
+        109,
+        156
+      ],
+      "fact": "CeilingSource, GuardFactsSource and FeeSource remain ports; no corresponding native producer/callsite is established by fee custody."
+    },
+    {
+      "path": "src/trader_domain/risk_ceilings.py",
+      "lines": [
+        702,
+        733,
+        1010,
+        1055
+      ],
+      "fact": "paper_guard_snapshot requires actual PaperAccount plus CeilingView, PaperSteps and explicit canary source. No application caller exists. Existing owned flat genesis supplies a genuine initial PaperAccount but no current evolving settlement or own ceiling/step/canary owner."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "fact": "EvaluationPolicy requires non-configuration evidence such as BookTerms, funding, guard and ceiling, live stage, venue terms, gate outcomes and original source records. GatePolicy None age limits intentionally remain unknown/closed."
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "fact": "RiskPolicy defaults are not a current effective-config reader. Working limits, original observation histories and actual state-prelude invocation remain separate missing integration."
+    },
+    {
+      "path": "src/trader_domain/risk_replay.py",
+      "fact": "Replay restores previously stored methods/policies; it is not a native current configuration source."
+    }
+  ],
+  "proposed_claim": {
+    "sources": [
+      "src/trader_domain/paper_config.py",
+      "src/trader/risk/paper_config.py",
+      "src/trader/admin/ctl/virtual_account.py"
+    ],
+    "tests": [
+      "tests/unit/risk/test_paper_config_source.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ],
+    "source_count": 3,
+    "test_count": 2,
+    "total_product_paths": 5,
+    "unchanged_shape": "No additional Root or Book field, no new repository owner map, no change to pending/generic genesis authority, no old test fixture edit expected.",
+    "claim_caveat": "This is a proposed scope only. If an actual source dependency needs another path, root must amend claim before that edit; no silent scope expansion."
+  },
+  "proposed_api_delta": {
+    "domain": {
+      "new_records": [
+        "PaperRiskSelection",
+        "PaperRiskControls",
+        "PaperRiskRowOrigin",
+        "PaperRiskKeyOrigin"
+      ],
+      "PaperRiskSelection": [
+        "book: RiskBook",
+        "source_kind: literal PAPER_CONFIGURED_MODEL",
+        "configured_limits: existing RiskLimitSet",
+        "method: existing RiskMethod",
+        "controls: PaperRiskControls",
+        "origins: finite tuple ordered by the declared selected key list"
+      ],
+      "PaperRiskControls": [
+        "facts_max_age_ns from risk.guard.facts_max_age_ms",
+        "authority_margin_ns from risk.guard.authority_margin_ms",
+        "fence_margin from risk.guard.fence_margin",
+        "depth_snapshot_max_age_ns from data.max_age_ms.depth_snapshot",
+        "instrument_max_age_ns from data.max_age_ms.instrument_spec",
+        "account_max_age_ns from recon.account_max_age_ms",
+        "execution_verdict_max_age_ns from exec.risk.max_verdict_age_ms",
+        "intent_ttl_ns from exec.intent.ttl_s"
+      ],
+      "no_implicit_composition": "Keep method.verdict_max_age_ms separately in RiskMethod; do not choose a min/max or equate it to the execution age. Do not invent BookTerms.max_price_age_ns, fee/operating/bracket/schedule/integrity age thresholds or a complete GatePolicy.",
+      "origins": "New neutral finite schema admits actual declared class/type/default value kinds; privately retain actual Key/annotation/default/flags/check identity for the finite selection. Class-C nonrestrictable method constants have registry origins only: actual loader forbids every row. Limit/guard row labels remain unverified metadata; no author authentication.",
+      "payload": "Add one required risk_selection field to PaperConfigActivationPayload while preserving selection:PaperFeeSelection and all current fee semantics. Public DTO construction remains non-authority.",
+      "copy": "Explicit exact-field copying and existing typed model validation entirely OFFLOCK. Native numeric type/exponent/tuple/enum identity and no aliasing must be tested. No DTO constructor post-init traversal under final lock."
+    },
+    "native": {
+      "producer": "Immediately after its actual held build_settings and fee selection, _NativePaperConfiguration creates and retains a proposed _risk_selection(settings, copied_rows, book) result. This helper is private projection, not an independently authoritative public loader.",
+      "factories": "Call held original RiskMethod.from_values(actual retained settings.values) and RiskLimitSet.from_values(actual retained settings.values,status=...). No second build_settings, no external Settings argument, no donated method/limit model as completion.",
+      "limit_status_rule": "REGISTRY_DEFAULT exactly when every selected LIMIT_KEYS version is zero; USER_SET when at least one selected limit key is from a loader-accepted HUMAN-labelled row. This is the existing LimitSetStatus provenance label for local supplied configuration, never authenticated human authorization. LIVE_CONFIRMED is never minted. Preserve every key origin so USER_SET cannot imply all numbers were explicitly supplied.",
+      "rows": "Reuse actual loader metadata rules and latest-only JSON parsing. Do not parse historical value_json merely to build provenance; valid unrelated inputs remain full-loader validated and malformed unrelated rows still abort the invocation.",
+      "binding": "Add exactly the original risk_selection pointer to native terminal links and binding record, validate it against producer-held original, pin original model factory/record/copier identities and fixed key descriptors. Required load fields become twelve; existing eleven frozen meanings are unchanged.",
+      "compatibility": "Original public factory signature/order/borrowed ownership and Runtime three-field constructor stay intact. Existing Manual/structural native genesis succeeds with UNAVAILABLE unsupported-clock config; exact SystemClock activation failure raises honestly."
+    },
+    "risk": {
+      "owner": "Existing initial activation installs the fee and risk selection as ONE configured-model payload at the same predecessor root and one final clock bracket. No second successful activation or independent post-genesis public registration.",
+      "cutset": "Extend the private immutable _NativeBinding snapshot with the independently retained original risk_selection field and fixed key/factory cutset. Never trust the live load pointer/table after callbacks. Reject donated/replaced selection before final read/CAS.",
+      "publication": "Both heavy private/public selections are detached offlock, all Pydantic model validation/callbacks and history traversal offlock. Preserve duplicate-first and single attempt, sticky close, root-carried failure reason, final exact signer guard match[2]<cap_ns and tiny bounded final shells.",
+      "capture": "Returns existing historical activation plus same-root current coordinate with zero loader, guard, clock or registry reads. No current-effective-config or ENTRY availability claim.",
+      "failure": "Missing/invalid selected field, factory substitution, key annotation/default mutation, selection/record/table substitution or changed predecessor fails closed before install and retires original attempt per existing owner behavior; prior genuine loader/probe/genesis side effects remain honest. Reload is still unsupported."
+    }
+  },
+  "acceptance_controls": {
+    "both_os_common": [
+      "Declared selected key set is exactly LIMIT_KEYS plus METHOD_KEYS plus the eight named control keys; no missing/extra/unknown namespace member silently accepted. This does not claim all PHASE_4_KEYS have application consumers.",
+      "Strict copy boundaries for class-C method constants, class-H numeric/enum/tuple limits and integer controls; Decimal representation preserved, detached heavy owner/public leaves, rejected malformed records do not mutate root.",
+      "Pure model from_values validation and cross-field contradiction/unknown-family failures reuse existing meaningful model tests where exact frozen evidence already covers them; add integration-specific mapping and omission controls, not mirror tests.",
+      "Generic or donated Settings/method/limit/receipt cannot create public source authority. Existing public Runtime constructor remains nullable lookup."
+    ],
+    "linux_native": [
+      "Actual original native loader -> original RiskMethod/RiskLimitSet factories -> same genuine genesis -> same activation. Assert all selected values and originals, not merely an expected digest.",
+      "Valid default, limit override and mixed default/row inputs; USER_SET is metadata only and never LIVE_CONFIRMED. A class-C method row is rejected by the actual loader before source completion.",
+      "Invalid unrelated supplied row aborts whole loader; malformed historical JSON with legal metadata and valid selected latest row remains accepted unchanged.",
+      "Actual loader/factory identities and fixed original Key annotation/default/source/flags guarded; real transport/copy callback substitutions fail without executing donated callbacks. Genuine post-preparation selection pointer substitution fails by independent retained snapshot.",
+      "Pre-install real sibling root publication or actual close prevents install; post-install real clock/market/financial publication preserves old activation. Duplicate after close returns old receipt, capture stays CLOSED, no fresh reads or reopen.",
+      "Frozen previous fee-only custody semantics and old native helper/assertions are preserved; same-loop genuine probe, no subclass/patch clock positive authority, no cross-loop transport reuse."
+    ],
+    "checks_after_claim": "Run target Ruff/format/mypy/architecture plus meaningful actual both-OS focused integration, preserve all first RED receipts, then authoritative full gate and mutation/review evidence as root requires. This proposal runs none."
+  },
+  "guard_followup_dependency": {
+    "smallest_actual_missing_guard_producer": "An owned PAPER/SIMULATION CeilingView+PaperSteps source and explicit original canary custody must exist before a trustworthy application paper_guard_snapshot call can be made. Caller-supplied DTOs with hashes or relabelled configured limits are not that source.",
+    "guard_callsite": "A future same-root collector may call paper_guard_snapshot from the actual owned PaperAccount and those original own-ceiling/step/canary records, retain GuardOrigin and unchanged original as-of, then bind original guard facts/ceiling/step lineage to the full source batch. It must not use current host time to renew flat genesis or old canary facts.",
+    "effective_limits": "Only the later guard/effective configuration composition may combine owned ceiling values, configured class-H numbers, core working limits and actual steps under amendment 8. Projected configured limits alone are not effective limits.",
+    "blocked_by": [
+      "No actual owned CeilingView producer in application source",
+      "No actual current PaperSteps/ladders or their mutation lifecycle",
+      "No original CanarySource/canary owner callsite for this virtual book",
+      "No evolving virtual account/fill/fee/funding/pending settlement lifecycle",
+      "No complete actual evaluation source collector/P01-P18 original invocation trace"
+    ],
+    "fee": "Current fee activation remains LOCAL_CONFIG_EFFECT with exchange_rate_observed_at_utc_ns=None. A future FeeSource needs its own specified observation/configured-model as-of/age semantics; this proposal supplies neither a threshold nor a fabricated exchange timestamp."
+  },
+  "traceability": [
+    {
+      "requirement": "M10/M25 plus later user-owned ceilings amendment and rules precedence",
+      "application": "Keep hard-limit numbers and original class/actor metadata, no AI change/no authorization fabricated, no LIVE_CONFIRMED."
+    },
+    {
+      "requirement": "M55/M73/M81",
+      "application": "Original configuration completeness and fail-closed missing inputs; no fabricated facts/currentness or secrets."
+    },
+    {
+      "requirement": "M76, adopted Phase 4 plan R11/K8 and amendment 8",
+      "application": "Real configured PAPER model and actual key consumers are prerequisites; keep ceilings/guard/working steps distinct and report remaining producer gaps."
+    },
+    {
+      "requirement": "M84/M85 and adopted R11 source-read contract rev4",
+      "application": "Finite testable claim, reuse exact prior evidence, same predecessor/source root, private original lineage and guarded final bracket. No partial profile is complete ENTRY."
+    }
+  ],
+  "remaining_debts": [
+    "Current custody focused/full gate is owned and still pending at proposal creation.",
+    "Genuine same-loop post-genesis independent high-uncertainty signing-negative integration remains explicit debt; no production seam added solely for it.",
+    "Positive valid-clock ABA reversal not established by invalidated-clock scenarios.",
+    "Dedicated post-preparation clock/producer/validate load-field substitution cases are not all separate runtime cases; existing source snapshot guard review is not a substitute for claiming those tests.",
+    "Guard/effective limits/working state/preludes/quality original UTC/mandatory ENTRY/recheck/durability and full R11 remain incomplete."
+  ],
+  "activity": {
+    "source_test_docs_memory_edits": 0,
+    "functional_runs": 0,
+    "network_router_actions": 0,
+    "cache_only": true
+  },
+  "input_pin_count": 27,
+  "input_pin_file": "paper-config-next-r11-integration-proposal-v1-pins.json"
+}

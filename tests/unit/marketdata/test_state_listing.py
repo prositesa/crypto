@@ -7,6 +7,7 @@ once: every symbol must land in one of the four user families, none in UNKNOWN.
 from tests.unit.domain.market_support import make_coin_m_record, make_record
 from tests.unit.domain.quality_support import make_global, symbol_verdict
 from tests.unit.marketdata.support import (
+    RecordingMarketSourceWriter,
     eth_record,
     full_universe,
     listing_of,
@@ -37,7 +38,7 @@ NOW_FAMILIES = {
 def new_store() -> MarketStateStore:
     clock = make_clock()
     policy = make_policy()
-    return MarketStateStore(clock, policy, LagMonitor(policy))
+    return MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
 
 
 def test_the_first_listing_adds_every_symbol_with_an_empty_snapshot() -> None:

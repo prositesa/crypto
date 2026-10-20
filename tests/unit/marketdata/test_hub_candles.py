@@ -132,7 +132,8 @@ def test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_ot
         jitter=rig.parts.jitter,
         rate_sink=rig.parts.rate_sink,
         candles=Mine(),
-    )
+        source_writer=rig.parts.source_writer,
+            )
     config = HubConfig(
         settings=rig.settings,
         policy=rig.policy,

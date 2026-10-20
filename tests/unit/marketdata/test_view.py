@@ -15,6 +15,7 @@ import pytest
 from tests.unit.domain.market_support import make_record
 from tests.unit.domain.quality_support import make_global, symbol_verdict
 from tests.unit.marketdata.support import (
+    RecordingMarketSourceWriter,
     S,
     World,
     full_universe,
@@ -243,7 +244,7 @@ def test_a_verdict_is_immutable() -> None:
 def test_the_symbols_that_are_not_trading_are_not_scored_by_the_breadth_rule() -> None:
     clock = make_clock()
     policy = make_policy()
-    store = MarketStateStore(clock, policy, LagMonitor(policy))
+    store = MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
     for listing in full_universe():
         store.set_listing(listing)
     now = clock.monotonic_ns()

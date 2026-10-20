@@ -1,0 +1,84 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\paper_config.py:962:101
+    |
+962 | def _retained_risk_metadata(original: object, kind: type[BaseModel], names: tuple[str, ...]) -> None:
+    |                                                                                                     ^
+963 |     for descriptor in (
+964 |         _BASE_MODEL_FIELDS_SET_DESCRIPTOR,
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> src\trader_domain\paper_config.py:971:101
+    |
+969 |             raise TypeError("retained risk models require original native metadata slots")
+970 |     fields_set: object = _BASE_MODEL_FIELDS_SET_DESCRIPTOR.__get__(original, kind)
+971 |     if type(fields_set) is not set or any(type(name) is not str for name in fields_set) or fields_set != set(names):
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+972 |         raise ValueError("retained risk model field-set metadata must remain complete")
+973 |     if _BASE_MODEL_EXTRA_DESCRIPTOR.__get__(original, kind) is not None or _BASE_MODEL_PRIVATE_DESCRIPTOR.__get__(original, kind) is …
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> src\trader_domain\paper_config.py:973:101
+    |
+971 | … not str for name in fields_set) or fields_set != set(names):
+972 | … metadata must remain complete")
+973 | …ind) is not None or _BASE_MODEL_PRIVATE_DESCRIPTOR.__get__(original, kind) is not None:
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+974 | …extra or private data")
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader_domain\paper_config.py:986:101
+    |
+984 |             raise TypeError("retained risk derived floats must remain native and finite")
+985 |         copied = original
+986 |     elif type(original) in (RiskBook, DrawdownAction, ContractFamily, MarginType, LimitSetStatus, Timeframe):
+    |                                                                                                     ^^^^^^^^^
+987 |         copied = original
+988 |     elif type(original) is tuple:
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader_domain\paper_config.py:997:101
+    |
+997 | def _clone_retained_risk_model(original: object, kind: type[BaseModel], names: tuple[str, ...]) -> BaseModel:
+    |                                                                                                     ^^^^^^^^^
+998 |     """Raw detach only: caller has already established owned validated historical evidence."""
+999 |     raw = _risk_model_storage(original, kind, names)
+    |
+
+line-too-long: Line too long (116 > 100)
+    --> src\trader_domain\paper_config.py:1027:101
+     |
+1025 |     _risk_method_values(method)
+1026 |     controls = copy_paper_risk_controls(cast("PaperRiskControls", raw["controls"]))
+1027 |     origins = tuple(copy_paper_risk_key_origin(cast("PaperRiskKeyOrigin", item)) for item in _tuple(raw["origins"]))
+     |                                                                                                     ^^^^^^^^^^^^^^^^
+1028 |     if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:
+1029 |         raise ValueError("retained risk selection keeps the complete original key order")
+     |
+
+line-too-long: Line too long (118 > 100)
+    --> src\trader_domain\paper_config.py:1032:101
+     |
+1030 |     copied = PaperRiskSelection(
+1031 |         book=book, source_kind="PAPER_CONFIGURED_MODEL",
+1032 |         configured_limits=cast("RiskLimitSet", _clone_retained_risk_model(limits, RiskLimitSet, _LIMIT_MODEL_FIELDS)),
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^
+1033 |         method=cast("RiskMethod", _clone_retained_risk_model(method, RiskMethod, _METHOD_MODEL_FIELDS)),
+1034 |         controls=controls, origins=origins,
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader_domain\paper_config.py:1033:101
+     |
+1031 |         book=book, source_kind="PAPER_CONFIGURED_MODEL",
+1032 |         configured_limits=cast("RiskLimitSet", _clone_retained_risk_model(limits, RiskLimitSet, _LIMIT_MODEL_FIELDS)),
+1033 |         method=cast("RiskMethod", _clone_retained_risk_model(method, RiskMethod, _METHOD_MODEL_FIELDS)),
+     |                                                                                                     ^^^^
+1034 |         controls=controls, origins=origins,
+1035 |     )
+     |
+
+Found 8 errors.

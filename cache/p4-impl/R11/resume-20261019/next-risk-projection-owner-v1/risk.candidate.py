@@ -55,6 +55,7 @@ from trader_domain.paper_config import (
     PaperRiskKeyOrigin,
     PaperRiskRowOrigin,
     PaperRiskSelection,
+    _copy_retained_paper_risk_selection,
     copy_paper_config_coordinate,
     copy_paper_config_final_time,
     copy_paper_fee_selection,
@@ -507,6 +508,10 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "_COMPILE_PLAN",
             "_PROJECT_BRACKET",
             "_prepare_config_activation",
+            "_copy_payload",
+            "_make_payload_copier",
+            "_make_activation_copier",
+            "_copy_retained_paper_risk_selection",
             "_copy_activation_payload",
             "_copy_activation",
             "_copy_view",
@@ -762,12 +767,13 @@ def _binding_current(binding: _NativeBinding) -> bool:
     return True
 
 
-def _copy_activation_payload(
+def _copy_payload(
     original: PaperConfigActivationPayload,
+    risk_copier: Callable[[PaperRiskSelection], PaperRiskSelection],
 ) -> PaperConfigActivationPayload:
     raw = _record(original, PaperConfigActivationPayload)
     selection = copy_paper_fee_selection(cast("PaperFeeSelection", raw["selection"]))
-    risk_selection = copy_paper_risk_selection(cast("PaperRiskSelection", raw["risk_selection"]))
+    risk_selection = risk_copier(cast("PaperRiskSelection", raw["risk_selection"]))
     genesis = copy_virtual_genesis(original.genesis)
     seed = copy_virtual_account_config(
         VirtualAccountConfig(
@@ -848,39 +854,80 @@ def _copy_activation_payload(
     )
 
 
-def _copy_activation(original: PaperConfigActivation) -> PaperConfigActivation:
-    raw = _record(original, PaperConfigActivation)
-    payload = _copy_activation_payload(cast("PaperConfigActivationPayload", raw["payload"]))
-    final = copy_paper_config_final_time(cast("PaperConfigFinalTime", raw["final_time"]))
-    if final.activation_utc_ns != final.host_utc_ns + payload.selected_offset_ns:
-        raise ValueError("paper configuration activation retains actual UTC plus original offset")
-    plan = _COMPILE_PLAN(
-        payload.clock_snapshot,
-        reference=payload.preparation_read,
-        dependency=ClockDependency.SELECTED_BRANCH,
-    )
-    match = _CHECK_PLAN(
-        plan,
-        reading=ClockBracketRead(
-            monotonic_before_ns=final.monotonic_before_ns,
-            host_utc_ns=final.host_utc_ns,
-            monotonic_after_ns=final.monotonic_after_ns,
-        ),
-    )
-    if isinstance(match, ClockMismatch) or match != (
-        final.activation_utc_ns,
-        final.uncertainty_before_ns,
-        final.uncertainty_after_ns,
-        final.corrected_ms,
-        final.upper_uncertainty_ms,
-        final.usable_membership_stable,
-    ):
-        raise ValueError(
-            "paper configuration final evidence differs from its original scalar result"
+def _make_payload_copier(
+    copy_payload: Callable[
+        [PaperConfigActivationPayload, Callable[[PaperRiskSelection], PaperRiskSelection]],
+        PaperConfigActivationPayload,
+    ],
+    risk_copier: Callable[[PaperRiskSelection], PaperRiskSelection],
+) -> Callable[[PaperConfigActivationPayload], PaperConfigActivationPayload]:
+    """Choose held originals while preserving the initial one-argument copy seam."""
+
+    def copy_activation_payload(
+        original: PaperConfigActivationPayload,
+    ) -> PaperConfigActivationPayload:
+        return copy_payload(original, risk_copier)
+
+    return copy_activation_payload
+
+
+_copy_activation_payload = _make_payload_copier(_copy_payload, copy_paper_risk_selection)
+
+
+def _make_activation_copier(
+    copy_payload: Callable[
+        [PaperConfigActivationPayload, Callable[[PaperRiskSelection], PaperRiskSelection]],
+        PaperConfigActivationPayload,
+    ],
+    retained_risk_copier: Callable[[PaperRiskSelection], PaperRiskSelection],
+) -> Callable[[PaperConfigActivation], PaperConfigActivation]:
+    """Hold raw historical risk detachment separately from current model factories."""
+
+    def copy_activation(original: PaperConfigActivation) -> PaperConfigActivation:
+        raw = _record(original, PaperConfigActivation)
+        payload = copy_payload(
+            cast("PaperConfigActivationPayload", raw["payload"]), retained_risk_copier
         )
-    if final.uncertainty_after_ns >= payload.clock_snapshot.policy.max_uncertainty_ms * NS_PER_MS:
-        raise ValueError("paper configuration original final bracket was not signing usable")
-    return PaperConfigActivation(payload=payload, final_time=final)
+        final = copy_paper_config_final_time(cast("PaperConfigFinalTime", raw["final_time"]))
+        if final.activation_utc_ns != final.host_utc_ns + payload.selected_offset_ns:
+            raise ValueError(
+                "paper configuration activation retains actual UTC plus original offset"
+            )
+        plan = _COMPILE_PLAN(
+            payload.clock_snapshot,
+            reference=payload.preparation_read,
+            dependency=ClockDependency.SELECTED_BRANCH,
+        )
+        match = _CHECK_PLAN(
+            plan,
+            reading=ClockBracketRead(
+                monotonic_before_ns=final.monotonic_before_ns,
+                host_utc_ns=final.host_utc_ns,
+                monotonic_after_ns=final.monotonic_after_ns,
+            ),
+        )
+        if isinstance(match, ClockMismatch) or match != (
+            final.activation_utc_ns,
+            final.uncertainty_before_ns,
+            final.uncertainty_after_ns,
+            final.corrected_ms,
+            final.upper_uncertainty_ms,
+            final.usable_membership_stable,
+        ):
+            raise ValueError(
+                "paper configuration final evidence differs from its original scalar result"
+            )
+        if (
+            final.uncertainty_after_ns
+            >= payload.clock_snapshot.policy.max_uncertainty_ms * NS_PER_MS
+        ):
+            raise ValueError("paper configuration original final bracket was not signing usable")
+        return PaperConfigActivation(payload=payload, final_time=final)
+
+    return copy_activation
+
+
+_copy_activation = _make_activation_copier(_copy_payload, _copy_retained_paper_risk_selection)
 
 
 def _copy_view(original: PaperConfigView) -> PaperConfigView:

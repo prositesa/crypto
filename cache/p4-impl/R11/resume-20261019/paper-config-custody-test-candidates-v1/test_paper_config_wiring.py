@@ -6,7 +6,6 @@ No fcntl stub/implicit Windows skip and no fake successful source/clock authorit
 
 import asyncio
 import sys
-import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -30,7 +29,7 @@ from trader.config.settings import build_settings
 from trader.risk import paper_config as custody
 from trader.risk.memory_store import Committed
 from trader.risk.paper_config import PaperConfigInitialStatus, PaperConfigurationUnavailable
-from trader_domain.clock import NS_PER_MS, ClockOffsetState, OffsetReason, SystemClock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetState, OffsetReason, SystemClock
 from trader_domain.clock_plan import ClockDependency, check_clock_plan, compile_clock_plan
 from trader_domain.paper_config import (
     PaperConfigAvailability,
@@ -60,9 +59,15 @@ class NativeTimeTransport:
         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
         self.requests.append(request)
         self.deadlines.append(deadlines)
-        start = SystemClock.monotonic_ns(self.clock)
-        while SystemClock.monotonic_ns(self.clock) - start < self.minimum_rtt_ns:
-            await asyncio.sleep(0.005)
+        if self.minimum_rtt_ns:
+            elapsed = asyncio.Event()
+            handle = asyncio.get_running_loop().call_later(
+                self.minimum_rtt_ns / NS_PER_S, elapsed.set
+            )
+            try:
+                await elapsed.wait()
+            finally:
+                handle.cancel()
         server_ms = SystemClock.now_utc_ns(self.clock) // NS_PER_MS + self.offset_ms
         return response({"serverTime": server_ms})
 
@@ -70,13 +75,18 @@ class NativeTimeTransport:
         self.closed = True
 
 
-def _args(*, rows: tuple[Any, ...] = (), book: RiskBook = RiskBook.PAPER,
-          offset_ms: int = 0) -> tuple[dict[str, Any], NativeTimeTransport]:
+def _args(
+    *, rows: tuple[Any, ...] = (), book: RiskBook = RiskBook.PAPER, offset_ms: int = 0
+) -> tuple[dict[str, Any], NativeTimeTransport]:
     clock = SystemClock()
     transport = NativeTimeTransport(clock, offset_ms=offset_ms)
     args = {
-        "bootstrap": valid_bootstrap(), "rows": rows, "transport": transport,
-        "clock": clock, "budgets": default_budgets(BinanceReadSettings(), clock), "book": book,
+        "bootstrap": valid_bootstrap(),
+        "rows": rows,
+        "transport": transport,
+        "clock": clock,
+        "budgets": default_budgets(BinanceReadSettings(), clock),
+        "book": book,
     }
     return args, transport
 
@@ -106,7 +116,7 @@ def observed_bundles() -> Iterator[list[Any]]:
 
 
 def _root(repository: Any) -> Any:
-    return repository._capture_root()  # noqa: SLF001 - inspect actual same-root native publication
+    return repository._capture_root()
 
 
 def _publish_actual_reducing_audit(repository: Any) -> Committed:
@@ -120,7 +130,8 @@ def _publish_actual_reducing_audit(repository: Any) -> Committed:
     assert unit.state_updates == ()
     assert unit.reservation_spec is None
     result = repository.commit(unit)
-    assert isinstance(result, Committed) and not result.duplicate
+    assert isinstance(result, Committed)
+    assert not result.duplicate
     return result
 
 
@@ -128,15 +139,22 @@ def _publish_actual_reducing_audit(repository: Any) -> Committed:
 def _no_new_loader_or_clock_reads() -> Iterator[None]:
     """Observe original functions; no clock/provider replacement creates authority."""
     observed = []
-    codes = {build_settings.__code__, SystemClock.read_bracket.__code__,
-             SystemClock.now_utc_ns.__code__, SystemClock.monotonic_ns.__code__}
-    primitives = (time.time_ns, time.monotonic_ns)
+    codes = {
+        build_settings.__code__,
+        SystemClock.read_bracket.__code__,
+        SystemClock.now_utc_ns.__code__,
+        SystemClock.monotonic_ns.__code__,
+    }
     previous = sys.getprofile()
 
     def profile(frame: Any, event: str, argument: Any) -> None:
         if event == "call" and frame.f_code in codes:
             observed.append(frame.f_code.co_name)
-        elif event == "c_call" and any(argument is item for item in primitives):
+        elif (
+            event == "c_call"
+            and getattr(argument, "__module__", None) == "time"
+            and getattr(argument, "__name__", None) in {"time_ns", "monotonic_ns"}
+        ):
             observed.append("native time primitive")
 
     sys.setprofile(profile)
@@ -148,7 +166,7 @@ def _no_new_loader_or_clock_reads() -> Iterator[None]:
 
 
 @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
-def test_genuine_default_activation_retains_actual_clock_and_local_model_origins(book: RiskBook) -> None:
+def test_default_activation_retains_actual_clock_and_model_origins(book: RiskBook) -> None:
     args, transport = _args(book=book)
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
     repository = runtime.clock_bundle.repository
@@ -164,8 +182,10 @@ def test_genuine_default_activation_retains_actual_clock_and_local_model_origins
     assert selection.maker_rate.as_tuple() == D("0.0002").as_tuple()
     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
     for origin in (selection.maker_origin, selection.taker_origin):
-        assert origin.source == "REGISTRY_DEFAULT" and origin.selected_version == 0
-        assert origin.history == () and origin.selected_history_index is None
+        assert origin.source == "REGISTRY_DEFAULT"
+        assert origin.selected_version == 0
+        assert origin.history == ()
+        assert origin.selected_history_index is None
     final = activation.final_time
     assert final.monotonic_before_ns <= final.monotonic_after_ns
     assert final.activation_utc_ns == final.host_utc_ns + activation.payload.selected_offset_ns
@@ -178,8 +198,14 @@ def test_genuine_default_activation_retains_actual_clock_and_local_model_origins
 
 def test_real_loader_preserves_old_json_history_and_selects_latest_rate_independently() -> None:
     older = row(PAPER_FEE_MAKER_RATE, "  older text is not JSON; retain literally  ", actor=HUMAN)
-    latest = row(PAPER_FEE_MAKER_RATE, '"0.0012500"', version=2, actor=SYSTEM,
-                 rationale="  supplied metadata  ", evidence_refs=("source:literal",))
+    latest = row(
+        PAPER_FEE_MAKER_RATE,
+        '"0.0012500"',
+        version=2,
+        actor=SYSTEM,
+        rationale="  supplied metadata  ",
+        evidence_refs=("source:literal",),
+    )
     args, _transport = _args(rows=(latest, older))
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
     activation = runtime.configuration.capture().activation
@@ -188,9 +214,13 @@ def test_real_loader_preserves_old_json_history_and_selects_latest_rate_independ
     assert selection.maker_rate.as_tuple() == D("0.0012500").as_tuple()
     assert selection.taker_rate.as_tuple() == D("0.0005").as_tuple()
     origin = selection.maker_origin
-    assert origin.source == "CONFIG_ROW" and origin.selected_version == latest.version
+    assert origin.source == "CONFIG_ROW"
+    assert origin.selected_version == latest.version
     assert origin.selected_history_index == 0
-    assert tuple(record.value_json for record in origin.history) == (latest.value_json, older.value_json)
+    assert tuple(record.value_json for record in origin.history) == (
+        latest.value_json,
+        older.value_json,
+    )
     assert origin.history[0].actor_kind == "SYSTEM"
     assert origin.history[0].rationale == latest.rationale
     assert origin.history[0].evidence_refs == latest.evidence_refs
@@ -202,13 +232,17 @@ def test_whole_genuine_loader_failure_cannot_fallback_or_activate(attack: str) -
     if attack == "selected-json":
         rows = (row(PAPER_FEE_MAKER_RATE, "bad selected JSON"),)
     elif attack == "old-actor":
-        rows = (row(PAPER_FEE_MAKER_RATE, '"0.001"', actor=GOVERNOR),
-                row(PAPER_FEE_MAKER_RATE, '"0.002"', version=2))
+        rows = (
+            row(PAPER_FEE_MAKER_RATE, '"0.001"', actor=GOVERNOR),
+            row(PAPER_FEE_MAKER_RATE, '"0.002"', version=2),
+        )
     elif attack == "gap":
         rows = (row(PAPER_FEE_TAKER_RATE, '"0.001"', version=2),)
     else:
-        rows = (row(PAPER_FEE_MAKER_RATE, '"0.001"'),
-                row(PAPER_FEE_TAKER_RATE, '"0.002"', name="unregistered.unrelated"))
+        rows = (
+            row(PAPER_FEE_MAKER_RATE, '"0.001"'),
+            row(PAPER_FEE_TAKER_RATE, '"0.002"', name="unregistered.unrelated"),
+        )
     args, transport = _args(rows=rows)
     with pytest.raises(ConfigError):
         asyncio.run(native.build_virtual_account_runtime(**args))
@@ -216,14 +250,20 @@ def test_whole_genuine_loader_failure_cannot_fallback_or_activate(attack: str) -
     assert not transport.closed
 
 
-def test_legacy_manual_native_genesis_still_succeeds_with_registered_unavailable_configuration() -> None:
+def test_manual_native_genesis_succeeds_with_unavailable_configuration() -> None:
     clock = GenesisClock()
     transport = ScriptedTransport(clock)
     transport.respond_time()
-    runtime = asyncio.run(native.build_virtual_account_runtime(
-        bootstrap=valid_bootstrap(), rows=(), transport=transport, clock=clock,
-        budgets=default_budgets(BinanceReadSettings(), clock), book=RiskBook.PAPER,
-    ))
+    runtime = asyncio.run(
+        native.build_virtual_account_runtime(
+            bootstrap=valid_bootstrap(),
+            rows=(),
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(BinanceReadSettings(), clock),
+            book=RiskBook.PAPER,
+        )
+    )
     assert runtime.account.capture() == runtime.genesis
     owner = runtime.clock_bundle.repository.paper_configuration(RiskBook.PAPER)
     assert owner is runtime.configuration
@@ -235,11 +275,13 @@ def test_legacy_manual_native_genesis_still_succeeds_with_registered_unavailable
 
 @pytest.mark.parametrize("race", ["clock", "financial", "close"])
 def test_genuine_publication_after_preparation_keeps_winner_and_never_rebases(
-    race: str, monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
+    race: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
     created = observed_bundles
-    original = custody._prepare_config_activation  # noqa: SLF001 - bounded preparation observation seam
+    original = custody._prepare_config_activation
     winners = []
 
     def prepare(owner: Any) -> Any:
@@ -282,7 +324,7 @@ def test_class_primitive_substitution_after_preparation_is_rejected_before_call(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     args, _transport = _args()
-    original = custody._prepare_config_activation  # noqa: SLF001 - bounded negative seam
+    original = custody._prepare_config_activation
     called = []
 
     def substituted(_clock: SystemClock) -> Any:
@@ -300,7 +342,7 @@ def test_class_primitive_substitution_after_preparation_is_rejected_before_call(
     assert called == []
 
 
-def test_capture_duplicate_close_and_reload_never_renew_original_time_or_inspect_reload_values() -> None:
+def test_capture_duplicate_close_reload_never_renew_time_or_inspect_values() -> None:
     args, transport = _args()
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
     owner = runtime.configuration
@@ -312,14 +354,17 @@ def test_capture_duplicate_close_and_reload_never_renew_original_time_or_inspect
             raise AssertionError("unsupported reload inspected supplied object")
 
     with _no_new_loader_or_clock_reads():
-        duplicate = owner._activate_initial_native()  # noqa: SLF001 - exact original historical retry
+        duplicate = owner._activate_initial_native()
         assert duplicate.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
         assert duplicate.activation == original
         closed = owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
         again = owner.close(PaperConfigCloseReason.SOURCE_LOST)
         assert again.closure == closed.closure
-        assert owner.reload(NoInspection(), payload=NoInspection()) is PaperConfigReloadStatus.UNSUPPORTED
-        after_close = owner._activate_initial_native()  # noqa: SLF001 - original duplicate cannot reopen
+        assert (
+            owner.reload(NoInspection(), payload=NoInspection())
+            is PaperConfigReloadStatus.UNSUPPORTED
+        )
+        after_close = owner._activate_initial_native()
         assert after_close.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
         assert after_close.activation == original
         assert owner.capture().availability is PaperConfigAvailability.CLOSED
@@ -350,7 +395,8 @@ def test_outward_activation_mutation_cannot_change_owned_selection_or_final_evid
     runtime = asyncio.run(native.build_virtual_account_runtime(**args))
     original = runtime.configuration.capture().activation
     outward = runtime.configuration.capture().activation
-    assert original is not None and outward is not None
+    assert original is not None
+    assert outward is not None
     object.__setattr__(outward.payload.selection, "maker_rate", D("1"))
     object.__setattr__(outward.final_time, "activation_utc_ns", 0)
     assert runtime.configuration.capture().activation == original
@@ -369,11 +415,12 @@ def test_genuine_no_trade_alarm_can_date_local_custody_without_entry_health() ->
 
 
 def test_real_stable_clock_match_without_signing_cannot_activate(
-    monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
     created = observed_bundles
-    original = custody._prepare_config_activation  # noqa: SLF001 - before-capture negative observation seam
+    original = custody._prepare_config_activation
     checked = []
 
     def prepare(owner: Any) -> Any:
@@ -395,7 +442,9 @@ def test_real_stable_clock_match_without_signing_cannot_activate(
         )
         assert not observation.before.estimate.usable_for_signing
         assert not observation.after.estimate.usable_for_signing
-        plan = compile_clock_plan(snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH)
+        plan = compile_clock_plan(
+            snapshot, reference=reading, dependency=ClockDependency.SELECTED_BRANCH
+        )
         match = check_clock_plan(plan, reading=reading)
         assert isinstance(match, tuple)
         assert match[2] >= cap
@@ -417,22 +466,22 @@ def test_lost_caller_response_recovers_only_original_installed_activation(
     args, transport = _args()
     created = observed_bundles
 
-    class LostCallerResponse(Exception):
+    class LostCallerResponseError(Exception):
         pass
 
     def invoke_and_discard_response() -> None:
         # Honest caller-side lost response simulation: all native work actually
         # completed. No fabricated successful terminal or installation is used.
         asyncio.run(native.build_virtual_account_runtime(**args))
-        raise LostCallerResponse
+        raise LostCallerResponseError
 
-    with pytest.raises(LostCallerResponse):
+    with pytest.raises(LostCallerResponseError):
         invoke_and_discard_response()
     owner = created[0].repository.paper_configuration(RiskBook.PAPER)
     original = owner.capture().activation
     requests = tuple(transport.requests)
     with _no_new_loader_or_clock_reads():
-        recovered = owner._activate_initial_native()  # noqa: SLF001 - exact original recovery
+        recovered = owner._activate_initial_native()
     assert recovered.status is PaperConfigInitialStatus.ORIGINAL_DUPLICATE
     assert recovered.activation == original
     assert tuple(transport.requests) == requests
@@ -442,7 +491,9 @@ def test_old_runtime_dto_constructor_does_not_create_loader_registration() -> No
     world = pending_world()
     committed = world.initialize()
     runtime = native.VirtualAccountRuntime(
-        clock_bundle=world.bundle, account=world.owner, genesis=committed.receipt,
+        clock_bundle=world.bundle,
+        account=world.owner,
+        genesis=committed.receipt,
     )
     assert runtime.configuration is None
     assert runtime.configuration_view is None
@@ -452,14 +503,14 @@ def test_concurrent_initial_loser_reads_nothing_and_cannot_retire_original_winne
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     args, _transport = _args()
-    original = custody._prepare_config_activation  # noqa: SLF001 - real reserved-attempt observation
+    original = custody._prepare_config_activation
     entered = []
 
     def prepare(owner: Any) -> Any:
         assert entered == [], "concurrent loser entered expensive/source preparation"
         entered.append(owner)
         with _no_new_loader_or_clock_reads():
-            loser = owner._activate_initial_native()  # noqa: SLF001 - same original invocation race
+            loser = owner._activate_initial_native()
         assert loser.status is PaperConfigInitialStatus.UNAVAILABLE
         assert loser.unavailable_reason is PaperConfigUnavailableReason.NOT_ACTIVATED
         return original(owner)
@@ -471,19 +522,20 @@ def test_concurrent_initial_loser_reads_nothing_and_cannot_retire_original_winne
 
 
 def test_actual_pre_swap_payload_copy_exception_retires_attempt_without_erasing_genesis(
-    monkeypatch: pytest.MonkeyPatch, observed_bundles: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
 ) -> None:
     args, transport = _args()
     created = observed_bundles
 
-    class CopyFailure(Exception):
+    class CopyFailureError(Exception):
         pass
 
     def fail_copy(_original: Any) -> Any:
-        raise CopyFailure
+        raise CopyFailureError
 
     monkeypatch.setattr(custody, "_copy_activation_payload", fail_copy)
-    with pytest.raises(CopyFailure):
+    with pytest.raises(CopyFailureError):
         asyncio.run(native.build_virtual_account_runtime(**args))
     repository = created[0].repository
     assert repository.virtual_account(RiskBook.PAPER).capture() is not None
@@ -503,15 +555,15 @@ def test_close_return_copy_failure_cannot_reopen_actual_published_closure(
     owner = runtime.configuration
     original = owner.capture().activation
 
-    class CloseCopyFailure(Exception):
+    class CloseCopyFailureError(Exception):
         pass
 
     def fail_copy(_original: Any) -> Any:
-        raise CloseCopyFailure
+        raise CloseCopyFailureError
 
     with monkeypatch.context() as patch:
         patch.setattr(custody, "_copy_view", fail_copy)
-        with pytest.raises(CloseCopyFailure), _no_new_loader_or_clock_reads():
+        with pytest.raises(CloseCopyFailureError), _no_new_loader_or_clock_reads():
             owner.close(PaperConfigCloseReason.SOURCE_CHANGED)
     closed = owner.capture()
     assert closed.availability is PaperConfigAvailability.CLOSED

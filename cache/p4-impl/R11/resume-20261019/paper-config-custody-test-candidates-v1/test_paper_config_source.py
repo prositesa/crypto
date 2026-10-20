@@ -32,7 +32,9 @@ TAKER: Final = "paper.fee.taker_rate"
 BAD_GRAPH = (TypeError, ValueError, AttributeError)
 
 
-def _origin(key: Literal["paper.fee.maker_rate", "paper.fee.taker_rate"], default: Decimal) -> PaperConfigKeyOrigin:
+def _origin(
+    key: Literal["paper.fee.maker_rate", "paper.fee.taker_rate"], default: Decimal
+) -> PaperConfigKeyOrigin:
     return PaperConfigKeyOrigin(
         key=key,
         key_class="H",
@@ -95,8 +97,11 @@ def test_rate_copy_refuses_non_native_nonfinite_or_outside_registry_range(bad: A
 
 def test_native_inclusive_rate_endpoints_do_not_get_quantized_or_inferred() -> None:
     original = replace(
-        _selection(), maker_rate=D("0.000"), taker_rate=D("1.000"),
-        maker_origin=_origin(MAKER, D("0.000")), taker_origin=_origin(TAKER, D("1.000")),
+        _selection(),
+        maker_rate=D("0.000"),
+        taker_rate=D("1.000"),
+        maker_origin=_origin(MAKER, D("0.000")),
+        taker_origin=_origin(TAKER, D("1.000")),
     )
     copied = copy_paper_fee_selection(original)
     assert copied.maker_rate.as_tuple() == D("0.000").as_tuple()
@@ -124,25 +129,43 @@ def test_origins_keep_original_history_order_and_old_json_without_reparsing() ->
     assert older.value_json != "outward mutation"
 
 
-@pytest.mark.parametrize("attack", ["wrong-key", "default-history", "gap", "duplicate", "wrong-selected-index"])
+@pytest.mark.parametrize(
+    "attack", ["wrong-key", "default-history", "gap", "duplicate", "wrong-selected-index"]
+)
 def test_origin_copy_refuses_inconsistent_selection_history(attack: str) -> None:
     original = _origin(MAKER, D("0.0002"))
     first = _row(version=1, value='"0.001"')
     latest = _row(version=2, value='"0.002"')
     if attack == "wrong-key":
-        updates = {"source": "CONFIG_ROW", "selected_version": 1,
-                   "history": (replace(first, key=TAKER),), "selected_history_index": 0}
+        updates = {
+            "source": "CONFIG_ROW",
+            "selected_version": 1,
+            "history": (replace(first, key=TAKER),),
+            "selected_history_index": 0,
+        }
     elif attack == "default-history":
         updates = {"history": (first,)}
     elif attack == "gap":
-        updates = {"source": "CONFIG_ROW", "selected_version": 2,
-                   "history": (latest,), "selected_history_index": 0}
+        updates = {
+            "source": "CONFIG_ROW",
+            "selected_version": 2,
+            "history": (latest,),
+            "selected_history_index": 0,
+        }
     elif attack == "duplicate":
-        updates = {"source": "CONFIG_ROW", "selected_version": 1,
-                   "history": (first, first), "selected_history_index": 0}
+        updates = {
+            "source": "CONFIG_ROW",
+            "selected_version": 1,
+            "history": (first, first),
+            "selected_history_index": 0,
+        }
     else:
-        updates = {"source": "CONFIG_ROW", "selected_version": 2,
-                   "history": (first, latest), "selected_history_index": 0}
+        updates = {
+            "source": "CONFIG_ROW",
+            "selected_version": 2,
+            "history": (first, latest),
+            "selected_history_index": 0,
+        }
     for name, value in updates.items():
         object.__setattr__(original, name, value)
     with pytest.raises(BAD_GRAPH):
@@ -155,14 +178,19 @@ def test_every_required_original_selection_field_is_checked_before_reconstructio
         object.__delattr__(original, field.name)
         with pytest.raises(BAD_GRAPH):
             copy_paper_fee_selection(original)
-    assert all(value.default is Parameter.empty for value in signature(PaperFeeSelection).parameters.values())
+    assert all(
+        value.default is Parameter.empty
+        for value in signature(PaperFeeSelection).parameters.values()
+    )
 
 
 def test_row_actor_metadata_is_strict_but_never_claims_authenticated_human_authority() -> None:
     original = _row(version=1, value="old non-JSON is permitted inspection history")
     assert copy_paper_config_row(original).actor_kind == "HUMAN"
     with pytest.raises(BAD_GRAPH):
-        copy_paper_config_row(replace(original, actor_kind="AI", actor_role="RISK_GOVERNOR", actor_episode_id="ep"))
+        copy_paper_config_row(
+            replace(original, actor_kind="AI", actor_role="RISK_GOVERNOR", actor_episode_id="ep")
+        )
     with pytest.raises(BAD_GRAPH):
         copy_paper_config_row(replace(original, evidence_refs=["not-a-native-tuple"]))
 
@@ -175,7 +203,7 @@ def test_coordinate_requires_native_book_revision_and_lowercase_sha256() -> None
             copy_paper_config_coordinate(bad)
 
 
-def test_final_leaf_copy_preserves_inspection_scalar_units_and_refuses_erased_original_field() -> None:
+def test_final_leaf_copy_keeps_inspection_scalars_and_refuses_missing_field() -> None:
     original = PaperConfigFinalTime(
         monotonic_before_ns=10,
         host_utc_ns=2_000_000,
@@ -188,13 +216,14 @@ def test_final_leaf_copy_preserves_inspection_scalar_units_and_refuses_erased_or
         usable_membership_stable=True,
     )
     copied = copy_paper_config_final_time(original)
-    assert copied == original and copied is not original
+    assert copied == original
+    assert copied is not original
     object.__delattr__(original, "host_utc_ns")
     with pytest.raises(BAD_GRAPH):
         copy_paper_config_final_time(original)
 
 
-def test_generic_pending_and_genuine_generic_genesis_have_no_registered_configuration_owner() -> None:
+def test_generic_pending_and_genesis_have_no_registered_configuration_owner() -> None:
     world = pending_world()
     assert world.repo.paper_configuration(RiskBook.PAPER) is None
     world.initialize()

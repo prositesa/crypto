@@ -1,0 +1,31 @@
+error-suffix-on-exception-name: Exception name `LostCallerResponse` should be named with an Error suffix
+   --> tests\unit\ctl\test_paper_config_wiring.py:469:11
+    |
+467 |     created = observed_bundles
+468 |
+469 |     class LostCallerResponse(Exception):
+    |           ^^^^^^^^^^^^^^^^^^
+470 |         pass
+    |
+
+error-suffix-on-exception-name: Exception name `CopyFailure` should be named with an Error suffix
+   --> tests\unit\ctl\test_paper_config_wiring.py:531:11
+    |
+529 |     created = observed_bundles
+530 |
+531 |     class CopyFailure(Exception):
+    |           ^^^^^^^^^^^
+532 |         pass
+    |
+
+error-suffix-on-exception-name: Exception name `CloseCopyFailure` should be named with an Error suffix
+   --> tests\unit\ctl\test_paper_config_wiring.py:558:11
+    |
+556 |     original = owner.capture().activation
+557 |
+558 |     class CloseCopyFailure(Exception):
+    |           ^^^^^^^^^^^^^^^^
+559 |         pass
+    |
+
+Found 3 errors.

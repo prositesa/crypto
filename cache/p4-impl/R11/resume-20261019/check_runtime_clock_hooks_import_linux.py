@@ -111,7 +111,7 @@ def linux(expected: dict[str, str], folder: Path, owner_run_id: str, log: object
                IMAGE, "/opt/venv/bin/python", "-I", "-B", "-X",
                "pycache_prefix=/tmp/runtime-clock-hooks-pycache", "-c", child, json.dumps(expected), json.dumps(TESTS), json.dumps(AUXILIARY)]
     write_new(folder / "request.json", {"command": command, "owner_run_id": owner_run_id,
-              "image": IMAGE, "scope": "Focused R11 actual clock-hook migration, affected fixture/runtime modules plus five architecture controls;926inputs; no source freshness or full gate or phase acceptance"})
+              "image": IMAGE, "scope": "ONE original fresh-process no-ctl import node; fixed runtime plus readonly real source-path installation;926inputs; prior RED retained, no phase acceptance"})
     try:
         created = captured(command)
     except subprocess.TimeoutExpired:
@@ -187,11 +187,12 @@ def main() -> int:
     except Exception as exc:
         after = None;pins_unchanged = False
         error = {"type":type(exc).__name__,"message":str(exc)}
-    complete = bool(result.get("complete")) and error is None and before==after and pins_unchanged
+    site_unchanged = sha(SITE_FILE.read_bytes()) == SITE_SHA256
+    complete = bool(result.get("complete")) and error is None and before==after and pins_unchanged and site_unchanged
     receipt = {"schema":"clock-hooks-import-packaging-recheck-v1","scope":"ONE unchanged Linux fresh-process import node after observed packaging failure; no original RED relabel or phase acceptance",
                "started_utc":started,"finished_utc":datetime.now(timezone.utc).isoformat(),
                "helper_sha256":sha(Path(__file__).read_bytes()),"expected":expected,"tests":TESTS,
-               "site_path_file":str(SITE_FILE),"site_path_sha256":SITE_SHA256,"site_file_unchanged":sha(SITE_FILE.read_bytes())==SITE_SHA256,
+               "site_path_file":str(SITE_FILE),"site_path_sha256":SITE_SHA256,"site_file_unchanged":site_unchanged,
                "expected_deselection":[],"pins_file_sha256":sha(pin_bytes),"pins_file_unchanged":pins_unchanged,
                "hashes_before":before,"hashes_after":after,"watched_count":len(before),
                "files_unchanged":before==after,"error":error,"result":result,

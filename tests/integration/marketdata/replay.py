@@ -56,9 +56,9 @@ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.marketdata.session import HubConfig, HubDiagnostics, HubParts, MarketHub
 from trader.marketdata.subscriptions import ConnectionKey
+from tests.unit.marketdata.owned_clock_support import owned_test_clock
 from trader_domain.clock import (
     NS_PER_MS,
-    ClockOffsetEstimator,
     ClockOffsetPolicy,
     ManualClock,
 )
@@ -203,14 +203,14 @@ class Replay:
         for key in ALL_KEYS:
             transport.endpoint(target_of(key))
         rest = ReplayRest(clock, waiter, recording)
-        estimator = ClockOffsetEstimator(clock, ClockOffsetPolicy())
+        owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
         sink = RecordingSink()
         parts = HubParts(
             transport=transport,
             catalog=BinanceStreamCatalog(),
             decoder=BinanceStreamDecoder(),
-            rest=rest,
-            estimator=estimator,
+            rest=owned_clock.metered,
+            clock_service=owned_clock.service,
             clock=clock,
             waiter=waiter,
             jitter=FixedJitter(1.0),
@@ -225,7 +225,7 @@ class Replay:
             transport=transport,
             events=events,
             rest=rest,
-            estimator=estimator,
+            owned_clock=owned_clock,
             hub=MarketHub(parts, config),
             settings=settings,
             policy=policy,

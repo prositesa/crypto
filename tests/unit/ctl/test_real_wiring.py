@@ -30,6 +30,8 @@ from tests.unit.vault.support import FaultyVault, canary
 from trader.adapters.base import ExchangeAdapter, prove_read_only
 from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
 from trader.adapters.binance.endpoints import HostKind
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.admin.ctl.real_wiring import (
     PRODUCTION_COIN_M_ORIGIN,
     PRODUCTION_FUTURES_ORIGIN,
@@ -400,9 +402,11 @@ def test_a_configured_value_changes_what_the_adapter_signs_and_spends() -> None:
     settings = production_settings(config).model_copy(
         update={"futures_origin": SCRIPTED_ORIGIN, "spot_origin": SCRIPTED_SPOT_ORIGIN}
     )
-    adapter = BinanceAdapter(
-        settings, rig.transport, rig.clock, credentials=credentials_for(rig.private_key)
+    bundle = BinanceClockBundle(
+        settings=settings, transport=rig.transport, clock=rig.clock,
+        budgets=default_budgets(settings, rig.clock), states=(), ledgers=(),
     )
+    adapter = bundle.new_adapter(credentials=credentials_for(rig.private_key))
 
     async def scenario() -> None:
         await adapter.server_time_offset()
@@ -412,6 +416,29 @@ def test_a_configured_value_changes_what_the_adapter_signs_and_spends() -> None:
     asyncio.run(scenario())
     assert query_of(rig.transport.requests[-1])["recvWindow"] == "7000"
     assert adapter.budget_snapshots()[HostKind.FUTURES].cap_non_protect == 600  # 2400 x 0.25
+
+
+@pytest.mark.parametrize("entry",["public","read"])
+@pytest.mark.parametrize("erased",["spot_origin","sample_count"])
+def test_original_settings_cannot_be_repaired_by_public_diagnostic_replacement_before_resource(
+    monkeypatch:pytest.MonkeyPatch,entry:str,erased:str,
+) -> None:
+    vault=InMemoryVault()
+    keys=KeyManager(vault,new_clock())
+    wiring=_wiring(vault,keys)
+    original=wiring._settings if erased=="spot_origin" else wiring._settings.clock_policy
+    original.__dict__.pop(erased)
+    original.__pydantic_fields_set__.discard(erased)
+    called:list[str]=[]
+    def forbidden(*_args:object,**_kwargs:object) -> object:
+        called.append("resource")
+        raise AssertionError("invalid original must precede resource/key lookup")
+    monkeypatch.setattr(wiring,"_transport",forbidden)
+    monkeypatch.setattr(wiring,"read_key",forbidden)
+    with pytest.raises((TypeError,ValueError)):
+        if entry=="public":wiring.public_adapter(clock_samples=1)
+        else:wiring.read_adapter("unused-valid-label")
+    assert called==[]
 
 
 def test_registry_defaults_refuse_a_key_that_has_no_default_value() -> None:

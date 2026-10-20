@@ -1,0 +1,107 @@
+{
+  "schema": "same-r11-gate-reader-v4-post-completion-argument-plan-v1",
+  "status": "CACHE_ONLY_SOURCE_AND_INPUTS_REVIEWED_READER_NEVER_EXECUTED_GATE_PENDING",
+  "reader": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-full-gate-reader-v4\\read_full_gate_final.py",
+    "bytes": 24996,
+    "sha256": "e269f8200e868dc79548dd1efbe552c16121e5c78445c48c6301e4ab16d8269b"
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-full-gate-reader-v4\\read_full_gate_final.py",
+    "--mode",
+    "accept",
+    "--freeze",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-full-gate-freeze.json",
+    "--freeze-sha",
+    "acc859465956201d3629924eda02a00f4a23f8d2be06988ad6bc11ffbd2e2990",
+    "--finite-windows",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-windows-readback-v1\\proof.json",
+    "--finite-windows-sha",
+    "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a",
+    "--finite-linux",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-linux-readback-v3\\proof.json",
+    "--finite-linux-sha",
+    "eed2a7b42e6e1c419b37617cb9562f0a2836c7985330b7b4e4e06fce9640037b",
+    "--known-red",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-known-red.json",
+    "--known-red-sha",
+    "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb",
+    "--windows-amendment",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-windows-test-amendment.json",
+    "--windows-amendment-sha",
+    "ad815d3152a5282cac806ec5efdf68e4fab93f5fd8e24ebbb0b23848bef50fab",
+    "--finite-bookkeeping",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-finite-handoff-bookkeeping.json",
+    "--finite-bookkeeping-sha",
+    "25be8306b65f9a9480429083ff1cc1a6e1f96f9bcd6e018aa82eb46a6bd65d2f",
+    "--gate-dir",
+    ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002",
+    "--regression",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-regression-acceptance-input.json",
+    "--regression-sha",
+    "21181492f266ef0611f7b8f9737c0ebc6563d962b97b06f3e608c56254894a96",
+    "--out",
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-fullgate-acceptance-v4.json"
+  ],
+  "workingDirectory": "C:\\Users\\NSDAA\\CRYPTO",
+  "gate_directory": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002",
+  "gate_head": "8d36ea75b2ca950b2347ff0ed47fef746d491abc",
+  "validated_input_refs": {
+    "freeze": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-full-gate-freeze.json",
+      "sha256": "acc859465956201d3629924eda02a00f4a23f8d2be06988ad6bc11ffbd2e2990"
+    },
+    "finite-windows": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-windows-readback-v1\\proof.json",
+      "sha256": "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a"
+    },
+    "finite-linux": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-linux-readback-v3\\proof.json",
+      "sha256": "eed2a7b42e6e1c419b37617cb9562f0a2836c7985330b7b4e4e06fce9640037b"
+    },
+    "known-red": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-known-red.json",
+      "sha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb"
+    },
+    "windows-amendment": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-windows-test-amendment.json",
+      "sha256": "ad815d3152a5282cac806ec5efdf68e4fab93f5fd8e24ebbb0b23848bef50fab"
+    },
+    "finite-bookkeeping": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-finite-handoff-bookkeeping.json",
+      "sha256": "25be8306b65f9a9480429083ff1cc1a6e1f96f9bcd6e018aa82eb46a6bd65d2f"
+    }
+  },
+  "regression": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-regression-acceptance-input.json",
+    "sha256": "21181492f266ef0611f7b8f9737c0ebc6563d962b97b06f3e608c56254894a96"
+  },
+  "input_preflight": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-full-gate-reader-v4\\input-preflight-review.json",
+    "sha256": "aa6bf0042f70a07828f9bfee75083fdf79b2510a963b783959f55bdcf56d477d"
+  },
+  "before_execution_required": [
+    "Root source review/peer review of final e269 reader",
+    "Actual authoritative fullgate run2 completed, outerexit0, summaryGREEN/no findings; no execution while files in flight",
+    "Current945/head/clean same pinned8d freeze; source/test edits stay frozen",
+    "Fresh exclusive output path; never rewrite old W/L proofs/XML/maps or old historical receipts"
+  ],
+  "truthful_epochs": [
+    "Windows original363/all945 past-run bytes remain old75f; exactly943 match current after explicit unselected native-testbody+HF deltas",
+    "Linux fresh472/all945 past-run bytes remain finald4; exactly944 match current after only lateHF delta",
+    "Recordedmap/selector/ID absence plus pinned directreference audit/body AST/otherfunc bytes; no full sys.modules/import-history claim",
+    "Original diagnostic945 on981 bound to same current2prod and unchanged_args/module metadata, not a current945 diagnostic claim"
+  ],
+  "featureAccepted": false,
+  "fullR11Accepted": false,
+  "entryAccepted": false,
+  "new_gate_raw_hashes": "PENDING_ACTUAL_COMPLETION_NO_PREDICTION",
+  "reviewer_actions": {
+    "readerExecution": false,
+    "productImportsOrTests": false,
+    "gitSyncNetwork": false,
+    "actualSourceWrites": false
+  }
+}

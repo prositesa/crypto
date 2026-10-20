@@ -36,6 +36,7 @@ from trader_domain.risk_limits import (
 
 from trader_domain.clock import (
     NS_PER_MS,
+    NS_PER_S,
     ClockBracketRead,
     ClockOffsetSnapshot,
     ClockOffsetState,
@@ -176,7 +177,7 @@ _RISK_DURATION_FIELDS: Final = (
     ("instrument_max_age_ns", NS_PER_MS, 1),
     ("account_max_age_ns", NS_PER_MS, 1),
     ("execution_verdict_max_age_ns", NS_PER_MS, 1),
-    ("intent_ttl_ns", 1_000_000_000, 1),
+    ("intent_ttl_ns", NS_PER_S, 1),
 )
 
 
@@ -540,3 +541,295 @@ def copy_paper_config_final_time(original: PaperConfigFinalTime) -> PaperConfigF
         upper_uncertainty_ms=upper_ms,
         usable_membership_stable=stable,
     )
+
+
+def _risk_decimal(value: object) -> Decimal:
+    if type(value) is not Decimal or not value.is_finite():
+        raise TypeError("paper risk numbers require exact native finite Decimal")
+    parts = value.as_tuple()
+    if type(parts.exponent) is not int:
+        raise TypeError("paper risk decimal exponent must remain native")
+    return Decimal((parts.sign, parts.digits, parts.exponent))
+
+
+def _risk_enum_tuple[E: StrEnum](value: object, kind: type[E], allowed: tuple[E, ...]) -> tuple[E, ...]:
+    items = _tuple(value)
+    if not items or any(type(item) is not kind for item in items):
+        raise TypeError("paper risk lists require a native tuple of exact enum members")
+    if len(set(items)) != len(items) or any(item not in allowed for item in items):
+        raise ValueError("paper risk lists require distinct supported members")
+    return tuple(cast("E", item) for item in items)
+
+
+def _risk_field_kind(name: str, *, method: bool = False) -> str:
+    if method:
+        if name == "stats_timeframe":
+            return "str"
+        return "int" if name in _METHOD_INTEGER_FIELDS else "decimal"
+    if name in _LIMIT_INTEGER_FIELDS or name == "max_leverage":
+        return "int"
+    if name == "allowed_families":
+        return "list[enum:ContractFamily]"
+    if name == "allowed_margin_types":
+        return "list[enum:MarginType]"
+    if name == "drawdown_breach_action":
+        return "enum:DrawdownAction"
+    if name == "tradfi_closed_session_entries":
+        return "bool"
+    return "decimal"
+
+
+def _risk_key_shape(key: object) -> tuple[str, str]:
+    name = _text(key)
+    if name in LIMIT_KEYS:
+        return "H", _risk_field_kind(name.rsplit(".", 1)[-1])
+    if name in METHOD_KEYS:
+        return "C", _risk_field_kind(METHOD_KEYS[name], method=True)
+    if name in PAPER_RISK_CONTROL_KEYS:
+        return "H", "decimal" if name == "risk.guard.fence_margin" else "int"
+    raise ValueError("paper risk origins require the exact finite selected key set")
+
+
+def _risk_value(key: str, value: object) -> PaperRiskValue:
+    _, kind = _risk_key_shape(key)
+    if kind == "decimal":
+        return _risk_decimal(value)
+    if kind == "int":
+        return _integer(value, minimum=0)
+    if kind == "bool":
+        if type(value) is not bool:
+            raise TypeError("paper risk flags require exact native bool")
+        return value
+    if kind == "str":
+        if type(value) is not str or value != "1h":
+            raise TypeError("paper risk method retains its original native 1h text")
+        return value
+    if kind == "enum:DrawdownAction":
+        if type(value) is not DrawdownAction:
+            raise TypeError("paper risk action requires its exact native enum")
+        return value
+    if kind == "list[enum:ContractFamily]":
+        return _risk_enum_tuple(value, ContractFamily, LIMIT_FAMILIES)
+    return _risk_enum_tuple(value, MarginType, (MarginType.ISOLATED, MarginType.CROSSED))
+
+
+def _risk_model_storage(
+    original: object, kind: type[BaseModel], names: tuple[str, ...]
+) -> dict[str, object]:
+    if type(original) is not kind or type(_BASE_MODEL_DICT_DESCRIPTOR) is not GetSetDescriptorType:
+        raise TypeError("paper risk models require exact native classes and dictionary storage")
+    raw: object = _BASE_MODEL_DICT_DESCRIPTOR.__get__(original, kind)
+    if type(raw) is not dict or set(raw) != set(names):
+        raise ValueError("paper risk original model fields must remain complete and exact")
+    return cast("dict[str, object]", raw)
+
+
+def _risk_limit_values(original: RiskLimitSet) -> tuple[dict[str, object], LimitSetStatus]:
+    raw = _risk_model_storage(original, RiskLimitSet, _LIMIT_MODEL_FIELDS)
+    status = raw["status"]
+    if type(status) is not LimitSetStatus or status not in (
+        LimitSetStatus.REGISTRY_DEFAULT, LimitSetStatus.USER_SET
+    ):
+        raise ValueError("paper configured hard limits cannot mint LIVE confirmation")
+    values = {
+        LIMIT_PREFIX + name: _risk_value(LIMIT_PREFIX + name, raw[name])
+        for name in SCALAR_LIMIT_FIELDS
+    }
+    families = _tuple(raw["families"])
+    if len(families) != len(LIMIT_FAMILIES):
+        raise ValueError("paper risk model requires every declared family")
+    for family, entry in zip(LIMIT_FAMILIES, families, strict=True):
+        fields = _risk_model_storage(entry, FamilyLimits, _FAMILY_MODEL_FIELDS)
+        if type(fields["family"]) is not ContractFamily or fields["family"] is not family:
+            raise ValueError("paper risk families retain their canonical typed order")
+        for name in FAMILY_LIMIT_NAMES:
+            key = family_key(family, name)
+            values[key] = _risk_value(key, fields[name])
+    return values, status
+
+
+def _risk_method_values(original: RiskMethod) -> dict[str, object]:
+    raw = _risk_model_storage(original, RiskMethod, _METHOD_MODEL_FIELDS)
+    if type(raw["stats_timeframe"]) is not Timeframe or raw["stats_timeframe"] is not Timeframe.H1:
+        raise TypeError("paper risk typed timeframe remains exact native H1")
+    decay = raw["ewma_lambda"]
+    if type(decay) is not float or not isfinite(decay):
+        raise TypeError("paper risk derived EWMA requires exact native finite float")
+    return {
+        key: _risk_value(key, "1h" if name == "stats_timeframe" else raw[name])
+        for key, name in METHOD_KEYS.items()
+    }
+
+
+def _same_risk_native(left: object, right: object) -> bool:
+    if type(left) is not type(right):
+        return False
+    if left is None:
+        return True
+    if type(left) in (bool, int, str):
+        return bool(left == right)
+    if type(left) is Decimal and type(right) is Decimal:
+        return left.is_finite() and right.is_finite() and left.as_tuple() == right.as_tuple()
+    if type(left) is float and type(right) is float:
+        return isfinite(left) and isfinite(right) and left.hex() == right.hex()
+    if type(left) in (RiskBook, DrawdownAction, ContractFamily, MarginType, LimitSetStatus, Timeframe):
+        return left is right
+    if type(left) is tuple and type(right) is tuple:
+        return len(left) == len(right) and all(
+            _same_risk_native(a, b) for a, b in zip(left, right, strict=True)
+        )
+    model_names = (
+        (RiskLimitSet, _LIMIT_MODEL_FIELDS),
+        (RiskMethod, _METHOD_MODEL_FIELDS),
+        (FamilyLimits, _FAMILY_MODEL_FIELDS),
+    )
+    for kind, names in model_names:
+        if type(left) is kind:
+            mine, theirs = _risk_model_storage(left, kind, names), _risk_model_storage(right, kind, names)
+            return all(_same_risk_native(mine[name], theirs[name]) for name in names)
+    for record in (PaperRiskSelection, PaperRiskControls, PaperRiskKeyOrigin, PaperRiskRowOrigin):
+        if type(left) is record:
+            mine, theirs = _storage(left, record), _storage(right, record)
+            return all(_same_risk_native(value, theirs[name]) for name, value in mine.items())
+    raise TypeError("paper risk equality supports only its finite native field shapes")
+
+
+def copy_paper_risk_row(original: PaperRiskRowOrigin) -> PaperRiskRowOrigin:
+    """Copy finite class-H row labels without parsing historical value JSON."""
+    raw = _storage(original, PaperRiskRowOrigin)
+    key = _text(raw["key"])
+    cls, kind = _risk_key_shape(key)
+    if cls != "H" or _text(raw["key_class"]) != cls or _text(raw["type_name"]) != kind:
+        raise ValueError("paper risk rows retain their exact class-H key shape")
+    actor = _actor_kind(raw["actor_kind"])
+    if (key in LIMIT_KEYS or key.startswith("risk.guard.")) and actor != "HUMAN":
+        raise ValueError("hard-limit and guard rows retain HUMAN-only declared metadata")
+    _none(raw["actor_role"])
+    _none(raw["actor_episode_id"])
+    rationale = raw["rationale"]
+    return PaperRiskRowOrigin(
+        key=key, key_class="H", type_name=kind, value_json=_text(raw["value_json"]),
+        version=_integer(raw["version"], minimum=1),
+        ts_utc_ns=_integer(raw["ts_utc_ns"], minimum=0), actor_kind=actor,
+        actor_role=None, actor_episode_id=None,
+        rationale=None if rationale is None else _text(rationale),
+        evidence_refs=tuple(_text(item, nonempty=True) for item in _tuple(raw["evidence_refs"])),
+    )
+
+
+def copy_paper_risk_key_origin(original: PaperRiskKeyOrigin) -> PaperRiskKeyOrigin:
+    """Detach finite key metadata; neutral values cannot authenticate registry lineage."""
+    raw = _storage(original, PaperRiskKeyOrigin)
+    key = _text(raw["key"])
+    cls, kind = _risk_key_shape(key)
+    if _text(raw["key_class"]) != cls or _text(raw["type_name"]) != kind:
+        raise ValueError("paper risk origin class/type must match its finite key")
+    source, version = _origin_source(raw["source"]), _integer(raw["selected_version"], minimum=0)
+    history = tuple(
+        copy_paper_risk_row(cast("PaperRiskRowOrigin", item)) for item in _tuple(raw["history"])
+    )
+    if any(row.key != key for row in history):
+        raise ValueError("paper risk history belongs to its exact selected key")
+    selected = raw["selected_history_index"]
+    if source == "REGISTRY_DEFAULT":
+        if version != 0 or history or selected is not None:
+            raise ValueError("paper risk default has version0 and no row history")
+        index = None
+    else:
+        index = _integer(selected, minimum=0)
+        if (
+            cls == "C" or not history
+            or sorted(row.version for row in history) != list(range(1, len(history) + 1))
+            or version != len(history) or index >= len(history)
+            or history[index].version != version
+        ):
+            raise ValueError("paper risk selected row must retain its complete actual history")
+    return PaperRiskKeyOrigin(
+        key=key, key_class=cast('Literal["H", "C"]', cls), type_name=kind,
+        default_kind=_default_kind(raw["default_kind"]), default_value=_risk_value(key, raw["default_value"]),
+        registry_source=_text(raw["registry_source"]), selected_version=version, source=source,
+        history=history, selected_history_index=index,
+    )
+
+
+def copy_paper_risk_controls(original: PaperRiskControls) -> PaperRiskControls:
+    """Copy declared duration units exactly; never infer observed freshness or policy."""
+    raw = _storage(original, PaperRiskControls)
+    for name, unit, minimum in _RISK_DURATION_FIELDS:
+        value = _integer(raw[name], minimum=minimum * unit)
+        if value % unit or value // unit > _MAX_JSON_INTEGER:
+            raise ValueError("paper risk durations retain whole original units within I-JSON")
+    margin = _risk_decimal(raw["fence_margin"])
+    if not Decimal(0) <= margin < Decimal(1):
+        raise ValueError("paper risk fence margin is a fraction in [0,1)")
+    if cast("int", raw["depth_snapshot_max_age_ns"]) > cast("int", raw["execution_verdict_max_age_ns"]):
+        raise ValueError("depth snapshot age cannot exceed execution verdict age")
+    return PaperRiskControls(
+        facts_max_age_ns=cast("int", raw["facts_max_age_ns"]),
+        authority_margin_ns=cast("int", raw["authority_margin_ns"]), fence_margin=margin,
+        depth_snapshot_max_age_ns=cast("int", raw["depth_snapshot_max_age_ns"]),
+        instrument_max_age_ns=cast("int", raw["instrument_max_age_ns"]),
+        account_max_age_ns=cast("int", raw["account_max_age_ns"]),
+        execution_verdict_max_age_ns=cast("int", raw["execution_verdict_max_age_ns"]),
+        intent_ttl_ns=cast("int", raw["intent_ttl_ns"]),
+    )
+
+
+def _risk_control_values(controls: PaperRiskControls) -> dict[str, object]:
+    return dict(zip(PAPER_RISK_CONTROL_KEYS, (
+        controls.facts_max_age_ns // NS_PER_MS,
+        controls.authority_margin_ns // NS_PER_MS, controls.fence_margin,
+        controls.depth_snapshot_max_age_ns // NS_PER_MS,
+        controls.instrument_max_age_ns // NS_PER_MS,
+        controls.account_max_age_ns // NS_PER_MS,
+        controls.execution_verdict_max_age_ns // NS_PER_MS,
+        controls.intent_ttl_ns // NS_PER_S,
+    ), strict=True))
+
+
+def _risk_default_matches(selected: object, default: PaperRiskValue) -> bool:
+    if type(selected) is tuple and type(default) is tuple:
+        return len(selected) == len(default) and all(item in default for item in selected)
+    return _same_risk_native(selected, default)
+
+
+def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelection:
+    """Detach strict configured values using held factories; establish no loader custody."""
+    raw = _storage(original, PaperRiskSelection)
+    book = _book(raw["book"])
+    if _text(raw["source_kind"]) != "PAPER_CONFIGURED_MODEL":
+        raise ValueError("paper risk selection retains configured-model basis only")
+    limits = cast("RiskLimitSet", raw["configured_limits"])
+    method = cast("RiskMethod", raw["method"])
+    limit_values, status = _risk_limit_values(limits)
+    method_values = _risk_method_values(method)
+    detached_limits = _LIMIT_FROM_VALUES(limit_values, status=status)
+    detached_method = _METHOD_FROM_VALUES(method_values)
+    if not _same_risk_native(limits, detached_limits) or not _same_risk_native(method, detached_method):
+        raise ValueError("paper risk typed reconstruction must preserve every represented native leaf")
+    controls = copy_paper_risk_controls(cast("PaperRiskControls", raw["controls"]))
+    origins = tuple(
+        copy_paper_risk_key_origin(cast("PaperRiskKeyOrigin", item)) for item in _tuple(raw["origins"])
+    )
+    if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:
+        raise ValueError("paper risk origins require the complete exact declared key order")
+    values = {**limit_values, **method_values, **_risk_control_values(controls)}
+    for origin in origins:
+        if origin.source == "REGISTRY_DEFAULT" and not _risk_default_matches(values[origin.key], origin.default_value):
+            raise ValueError("paper risk default selection must match its declared origin value")
+    row_limits = any(origin.source == "CONFIG_ROW" for origin in origins if origin.key in LIMIT_KEYS)
+    expected_status = LimitSetStatus.USER_SET if row_limits else LimitSetStatus.REGISTRY_DEFAULT
+    if status is not expected_status:
+        raise ValueError("configured limit status must retain its declared local row provenance")
+    default_values = {origin.key: origin.default_value for origin in origins}
+    _LIMIT_FROM_VALUES(default_values, status=LimitSetStatus.REGISTRY_DEFAULT)
+    _METHOD_FROM_VALUES(default_values)
+    return PaperRiskSelection(
+        book=book, source_kind="PAPER_CONFIGURED_MODEL", configured_limits=detached_limits,
+        method=detached_method, controls=controls, origins=origins,
+    )
+
+
+def same_paper_risk_selection(left: PaperRiskSelection, right: PaperRiskSelection) -> bool:
+    """Compare validated exact native representations OFFLOCK, never BaseModel equality."""
+    return _same_risk_native(copy_paper_risk_selection(left), copy_paper_risk_selection(right))

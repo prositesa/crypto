@@ -1,0 +1,328 @@
+{
+  "schema": "actual-preupgrade-wire-goldens-and-collection-v1",
+  "head": "d5ea762dde5e38af351b38a46b2de4171c5e0478",
+  "claimFreeze_sha256": "f70e3488b41d02f365a98d64794b2ab7ba33914c05a81bd8ab72c41748f3fe7c",
+  "input_sha256": "6adb87e76d3de35902629e814bd80be54b882bbe90c3799169886e5501e6a550",
+  "interpreter": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+  "productionModuleOrigins": {
+    "trader_safebox.codes": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_safebox\\codes.py",
+      "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+    },
+    "trader_safebox.wire": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_safebox\\wire.py",
+      "sha256": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195"
+    },
+    "trader_domain.clock": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.exchange_models": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.contract_family": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\contract_family.py",
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c"
+    },
+    "trader_domain.canonical_json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.venues": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\venues.py",
+      "sha256": "99bd0d70d436f4f3e3cc14ad3a078113e4c31cd93eca7efe8ebb947307beb0cc"
+    },
+    "trader_domain.guard_wire": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\guard_wire.py",
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44"
+    },
+    "tests.safebox.samples": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\safebox\\samples.py",
+      "sha256": "0083abc5339872d4d913238510f0b70353a2166bf9e7c8aca13ac42ecdeb2639"
+    },
+    "tests.safebox.test_wire_codec": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\safebox\\test_wire_codec.py",
+      "sha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce"
+    },
+    "tests.safebox.test_wire_parity": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\safebox\\test_wire_parity.py",
+      "sha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0"
+    },
+    "trader_domain.order_book": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.market_models": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.candles": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.market_quality": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.risk_codes": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_codes.py",
+      "sha256": "91dc0a6ba7b930a4439284601d765784c129d77bd43561fa43f066115f7ead9f"
+    },
+    "trader_domain.risk_intent": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_intent.py",
+      "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+    },
+    "trader_domain.risk_records": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_limits": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_limits.py",
+      "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    "trader_domain.risk_ceilings": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\risk_ceilings.py",
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    }
+  },
+  "testOrigins": {
+    "tests/safebox/test_wire_codec.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\safebox\\test_wire_codec.py",
+      "sha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce"
+    },
+    "tests/safebox/test_wire_parity.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\safebox\\test_wire_parity.py",
+      "sha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0"
+    }
+  },
+  "legacyBandType": "exact original Decimal",
+  "legacyRuleAbsent": true,
+  "goldens": [
+    {
+      "index": 0,
+      "record": "CeilingView",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\000-CeilingView.json",
+      "bytes": 792,
+      "sha256": "405cc4a812527b328b1a7c4271438e193072e0853f0eb1b20f81a3343eccc968"
+    },
+    {
+      "index": 1,
+      "record": "GuardFacts",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\001-GuardFacts.json",
+      "bytes": 3001,
+      "sha256": "aabe4bc9252184837a6c80f457ea36b653e7a587b013e0f58513607f193a870d"
+    },
+    {
+      "index": 2,
+      "record": "WriteRequest",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\002-WriteRequest.json",
+      "bytes": 778,
+      "sha256": "bca2ceb58ba27f2d5f36c8746d319d2234c32d27ab4d404f7d6cf509baf4cd9f"
+    },
+    {
+      "index": 3,
+      "record": "WriteRequest",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\003-WriteRequest.json",
+      "bytes": 161,
+      "sha256": "6e5238ea484117e7a663854bdf8dd359abaac3b63bc1322607b8381185ab97e3"
+    },
+    {
+      "index": 4,
+      "record": "GateOutcome",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\004-GateOutcome.json",
+      "bytes": 206,
+      "sha256": "45e54717d05965406297ee0c496302f35697fdb3bd5f6ec8b21f866b23444093"
+    },
+    {
+      "index": 5,
+      "record": "GateOutcome",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\005-GateOutcome.json",
+      "bytes": 157,
+      "sha256": "bf8114d8da0ce9b791fcde5eb302550ed78b6665f41e977564ee566c8fb113e4"
+    },
+    {
+      "index": 6,
+      "record": "GateOutcome",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\006-GateOutcome.json",
+      "bytes": 175,
+      "sha256": "2526bb743d00a586f96aa75fb95c235222eb0370d8abbf90952fa77fa9c861bf"
+    },
+    {
+      "index": 7,
+      "record": "GateOutcome",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\007-GateOutcome.json",
+      "bytes": 110,
+      "sha256": "18675bdeba308656d00cbea05e1407572c2ee6b02391ea3716d96417f766194d"
+    },
+    {
+      "index": 8,
+      "record": "GateOutcome",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\008-GateOutcome.json",
+      "bytes": 106,
+      "sha256": "f104c9221fb1a4c76cc37e080705ecfd47024b9985c588353b7a3028a03b421e"
+    },
+    {
+      "index": 9,
+      "record": "AuthorityStatementV1",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\009-AuthorityStatementV1.json",
+      "bytes": 234,
+      "sha256": "d7dfa9ee6876dc6d5dc347e7f3cb1d2123e71cf81a9bd9f6d73b559098687c09"
+    },
+    {
+      "index": 10,
+      "record": "AttestFrame",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\010-AttestFrame.json",
+      "bytes": 572,
+      "sha256": "335636e2be9c2c8e29c9d00ea20d91b355d10de6f1fbdc9aea19079fc238bc6f"
+    },
+    {
+      "index": 11,
+      "record": "LadderStep",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\011-LadderStep.json",
+      "bytes": 59,
+      "sha256": "a1fefa791ace8be3714d8cfcdffc3cd3f174f284fa9c4c5f83742bfda9097ea4"
+    },
+    {
+      "index": 12,
+      "record": "LadderStep",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\012-LadderStep.json",
+      "bytes": 48,
+      "sha256": "b8b15caa72f66d601025854d41703fa8645b04496baa29fd1526743667e1058a"
+    },
+    {
+      "index": 13,
+      "record": "VenueGuardFacts",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\013-VenueGuardFacts.json",
+      "bytes": 1151,
+      "sha256": "f44afed3ed6ef8d5e636466d85911f646db26fc8096b2fd9a1da0aa03eacbc9c"
+    },
+    {
+      "index": 14,
+      "record": "VenueSwitch",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\014-VenueSwitch.json",
+      "bytes": 80,
+      "sha256": "d72f71342d62f7da359e0263205d4553c455d6701678a4aa475e8b034b786874"
+    },
+    {
+      "index": 15,
+      "record": "VenueSteps",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\015-VenueSteps.json",
+      "bytes": 81,
+      "sha256": "c67083764d6243671fb6723796137a3846485ecebc6d645db7057d182c85480c"
+    },
+    {
+      "index": 16,
+      "record": "StepsPending",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\016-StepsPending.json",
+      "bytes": 32,
+      "sha256": "f043e07dc41878680179b98d0de952e97caa1d1e2c760c7b68883ea1ded31640"
+    },
+    {
+      "index": 17,
+      "record": "B3Steps",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\017-B3Steps.json",
+      "bytes": 38,
+      "sha256": "30f90b880552c245f2d9f3dfd274b9d1756641bcf1cbfce7961b98750092393d"
+    },
+    {
+      "index": 18,
+      "record": "PositionFact",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\018-PositionFact.json",
+      "bytes": 120,
+      "sha256": "11649e0e1e47547fb9a30f15b36cbba1f8ceb7c67a6f74ea5837e4f9d3b472af"
+    },
+    {
+      "index": 19,
+      "record": "CanaryFacts",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\019-CanaryFacts.json",
+      "bytes": 98,
+      "sha256": "27f2313a8028a6624ae59e6acf52ee668c8864fb46ae36d8ffd0f884e8e124b2"
+    },
+    {
+      "index": 20,
+      "record": "GlobalSteps",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\020-GlobalSteps.json",
+      "bytes": 48,
+      "sha256": "b04f3b32efe23dfe12edb380d896703bf64c3b4fec635b80ee75b968ed621ae4"
+    },
+    {
+      "index": 21,
+      "record": "HumanResume",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\021-HumanResume.json",
+      "bytes": 109,
+      "sha256": "efc80ef497e3775e0beb9d50985134e8aa4f497ced4e0a562f7464a2c3b60043"
+    },
+    {
+      "index": 22,
+      "record": "RegisteredAuthority",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\022-RegisteredAuthority.json",
+      "bytes": 187,
+      "sha256": "28f9de8baf26386b91a534d99790c9502c40e0a5792ae7f66501e5ac9b89bbad"
+    },
+    {
+      "index": 23,
+      "record": "ReleaseSuspect",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\023-ReleaseSuspect.json",
+      "bytes": 65,
+      "sha256": "3096cec3ac2ce98fbdb29979c9addd9ecd34f704736000e8b2f7e5e2b87588eb"
+    },
+    {
+      "index": 24,
+      "record": "LiquidityLimits",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\024-LiquidityLimits.json",
+      "bytes": 178,
+      "sha256": "505f1f7944980cf6ca17b2db00271cd35a961b7139844a9477fbd9e8d791b7db"
+    },
+    {
+      "index": 25,
+      "record": "GateEnvelope",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\025-GateEnvelope.json",
+      "bytes": 554,
+      "sha256": "aae05d11b4abaf9c9a3d36cca58f4b21724e14e2e6a0be1892fcf7a0d65309e6"
+    },
+    {
+      "index": 26,
+      "record": "SentAnswer",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\026-SentAnswer.json",
+      "bytes": 108,
+      "sha256": "d4ad3f7b6e7c7d5fe73306cc255cc9ed9438ddb4ce01fa75356d5e32b39b5f6a"
+    },
+    {
+      "index": 27,
+      "record": "GateRefusal",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-guard-source-wire-v1\\legacy-goldens\\027-GateRefusal.json",
+      "bytes": 56,
+      "sha256": "c366e3aa2563e65eb8a30904ac80f2fcc0ec810b5c30df1834af57df8b95772c"
+    }
+  ],
+  "goldenIndex_sha256": "4f1d6b367af6a330eaa3ad4e3d45be5827d7e1120b67f47efb42d4dcab07a499",
+  "collected": 200,
+  "collectedIDs_sha256": "6afb079475d31c55177924c75ef79c3e8ed6e98d72a6b344466aeface3cd9508",
+  "collectionCommand": [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m",
+    "not probes and not soak",
+    "--collect-only",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-c",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--rootdir=C:\\Users\\NSDAA\\CRYPTO",
+    "tests/safebox/test_wire_codec.py",
+    "tests/safebox/test_wire_parity.py"
+  ],
+  "collectionExit": 0,
+  "executedTestReports": [],
+  "actual945BeforeAfterExact": true,
+  "candidateModulesImported": false,
+  "runtimeTestsRun": false
+}

@@ -11,6 +11,32 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T05:06:13.332939+00:00 ACTIVE SAME R11 risk-instrument source claimed; no code yet.
+- ACTIVE SAME R11 native risk-instrument source claim 2026-10-20T05:06:13.332939+00:00; win-naji/main/Codex01a15413.
+  Previous flat VirtualAccount committed/pushed 4a21c60c, normalSYNC0/no conflicts;
+  Windows342/Linux379 finiteGREEN7ba0e2e5, first0caseINFRA028c retained. Exact
+  selected publication virtual-account-4a21c60c-publication.json e5125e1d4ca1 verified on main+
+  sync-state incl SAME2 Claude memory and real raw/source/history evidence.
+  NEW finite4existing source+1newtest claim; baseline940/new1 ->941 runtime inputs.
+  Root owns domain/risk market_source.py; router_tests owns native bridge and
+  actual existing market_client.py hook; recorder owns new native focused test.
+  Final API2bdda693/peer9cf5432a source-read adopted only after this claim commit,
+  normalSYNC and rootadoption. No product/test edits for this new source yet.
+  Chosen actual fetch_instrument_risk stays one existing unsigned read/charge/
+  parser/host-time observation. Distinct listing read remains separate; no DTO
+  donation, extra meter/time probe, retry/rebase or corrected-UTC restamp.
+  New bounded risk leaf on SAME _MarketRows/Root7, historical capture, actual
+  client terminal/ops, explicit refresh-close before binding validation, sticky
+  failure/cancel/STALE and bound-only constructor failfast. Capture ops once;
+  final native held-slot validation after ALL controller copy/alloc OFFLOCK,
+  immediately before old sameLock CAS; legacy Writer/families stay unchanged.
+  NEXT rootadopt940baseline then exact4source/1test implementation+focused real
+  controls/statics/source review/freeze/bothOS checks. Flat9/ledger economics/
+  original parsers and public read signature remain exact. QualityUTC/config/
+  guard/lifecycle/full69 incl18P/preludes/compiler/ENTRY/recheck/durability/fullR11
+  gate+mutations remain unfinished. No routerdeploy/newLIVE authority. Continue
+  until actual user cap; SAME shared notes/files, no provider lane/checkout.
+
 CURRENT 2026-10-20T04:54:36.293548+00:00 ACTIVE SAME R11 genesis finite runtime GREEN; publication next.
 - ACTIVE SAME R11 VirtualAccount finite runtime checkpoint 2026-10-20T04:54:36.293548+00:00; win-naji/main/Codex01a15413.
   Source5/test4 implementation and static/read review closed; actual corrected

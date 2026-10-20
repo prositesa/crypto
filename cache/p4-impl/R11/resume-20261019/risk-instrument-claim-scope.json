@@ -1,0 +1,36 @@
+{
+  "utc": "2026-10-20T05:06:13.332939+00:00",
+  "same_R11_claim": true,
+  "completed_genesis_head": "4a21c60c49a2768bc54bb10d1ff86dd782c260d1",
+  "publication": {
+    "path": "virtual-account-4a21c60c-publication.json",
+    "sha256": "e5125e1d4ca171c7c8eba84d0a322e5be41aae6edb27319f60eae1d017a87760"
+  },
+  "api_sha256": "2bdda6936106177eb073bc3f7ad6a44fcd176a69b650460560a7256f6e252325",
+  "review_sha256": "9cf5432a37a0833d077041807857a6f331a93bfc4d9910561e9aae5f31e04cb2",
+  "source_paths": [
+    "src/trader_domain/market_source.py",
+    "src/trader/risk/market_source.py",
+    "src/trader/admin/ctl/market_source.py",
+    "src/trader/adapters/binance/market_client.py"
+  ],
+  "test_paths": [
+    "tests/unit/ctl/test_risk_instrument_source.py"
+  ],
+  "new_paths": [
+    "tests/unit/ctl/test_risk_instrument_source.py"
+  ],
+  "source_owners": {
+    "root": [
+      "src/trader_domain/market_source.py",
+      "src/trader/risk/market_source.py"
+    ],
+    "router_tests": [
+      "src/trader/admin/ctl/market_source.py",
+      "src/trader/adapters/binance/market_client.py"
+    ]
+  },
+  "test_owner": "recorder_review",
+  "baseline_tracked": 940,
+  "phase_acceptance": false
+}

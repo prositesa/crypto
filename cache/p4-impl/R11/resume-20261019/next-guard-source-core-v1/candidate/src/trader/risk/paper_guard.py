@@ -409,9 +409,9 @@ def _make_profile_builder() -> Callable[
                 for family, token in zip(families, family_tokens, strict=True)
             },
             "allowed_families": tuple(
-                token
-                for family, token in zip(families, family_tokens, strict=True)
-                if family in allowed
+                next(token for family, token in zip(families, family_tokens, strict=True)
+                     if family is selected_family)
+                for selected_family in allowed
             ),
             "gap_budget_on": True,
             "f_v": {"BINANCE": decimal(".0006")},
@@ -1032,6 +1032,10 @@ def _install_state(
     )
 
 
+def _initial_financial_current(root: _Root, book: _Book, receipt: VirtualGenesisReceipt) -> bool:
+    return root.head == receipt.after.audit_head and book.revision == receipt.after.revision
+
+
 def _financial_anchor(root: _Root, book: _Book) -> _FinancialAnchor:
     return _FinancialAnchor(root.head, book.revision, book.states, book.ledger, book.cash_holds)
 
@@ -1189,7 +1193,8 @@ class PaperGuardOwner:
         binding = _checked_load(load)
         _native_validate(binding)
         if (
-            load.genesis is not virtual.receipt
+            not _initial_financial_current(base, current, virtual.receipt)
+            or load.genesis is not virtual.receipt
             or load.configuration_load is not virtual.config.registration
             or load.clock is not repository._clock_controller._clock  # noqa: SLF001 - fixed same-root owned integration
             or load.risk_selection.book is not self._book
@@ -1306,7 +1311,8 @@ class PaperGuardOwner:
         profile = binding.profile
         configuration = virtual.config
         if (
-            type(binding.clock) is not SystemClock
+            not _initial_financial_current(root, current, virtual.receipt)
+            or type(binding.clock) is not SystemClock
             or profile is None
             or type(configuration) is not _ConfigActive
             or load.configuration_activation is not configuration.activation
@@ -1665,6 +1671,7 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
             "_capture_profile_slots",
             "_PROFILE_SLOTS_CURRENT",
             "_financial_anchor",
+            "_initial_financial_current",
             "_prepare_guard_activation",
             "_copy_guard_activation_payload",
             "_LOAD_FIELDS",

@@ -118,6 +118,12 @@ from trader_domain.market_models import (
     safe_sample,
 )
 from trader_domain.market_ports import MarketRestError, MarketRestFault
+from trader_domain.market_source import (
+    MarketControlKind,
+    _ProducerInvocation,
+    _SourceFamily,
+    _SourceOperations,
+)
 from trader_domain.order_book import DepthSnapshot
 from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass
 from trader_domain.risk_inputs import InstrumentRiskListing
@@ -328,6 +334,9 @@ class BinanceMarketClient:
                 F5): with different objects a 429 would be seen by one and not by the other, and a
                 ban that follows a local refusal would be reported as a throttle.
         """
+        previous_operations = vars(self).get("_source_operations")
+        if type(previous_operations) is _SourceOperations and previous_operations._sink is not None:  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise RuntimeError("a bound native market client cannot be reinitialized")
         if set(budgets) != set(read_client.budgets) or any(
             budgets[host] is not read_client.budgets[host] for host in budgets
         ):
@@ -340,6 +349,8 @@ class BinanceMarketClient:
         self._rejected_rows = 0
         self._faults: dict[MarketRestFault, int] = {}
         self._samples: list[str] = []
+        self._source_operations = _SourceOperations(self)
+        self._risk_source_terminal: tuple[_ProducerInvocation, InstrumentRiskListing] | None = None
 
     # -- the port ----------------------------------------------------------------------------
 
@@ -434,9 +445,56 @@ class BinanceMarketClient:
         counted in the diagnostics.
         """
         endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
-        payload = await self._get(endpoint)
-        fetched_utc_ns = self._clock.now_utc_ns()
-        return self._rows(endpoint, lambda: parse_instrument_risk(venue, payload, fetched_utc_ns))
+        operations = self._source_operations
+        invocation = operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.RISK_LISTING,
+            (venue.value,),
+            "BinanceMarketClient.fetch_instrument_risk",
+            MarketControlKind.RISK_LISTING_REFRESH,
+        )
+        previous_terminal = self._risk_source_terminal
+        terminal = None
+        try:
+            payload = await self._get(endpoint)
+            fetched_utc_ns = self._clock.now_utc_ns()
+            listing = self._rows(
+                endpoint, lambda: parse_instrument_risk(venue, payload, fetched_utc_ns)
+            )
+            terminal = (invocation, listing)
+            self._risk_source_terminal = terminal
+            operations._complete(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+        except BaseException:
+            operations._abort(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        else:
+            return listing
+        finally:
+            current_terminal = self._risk_source_terminal
+            if (
+                current_terminal is terminal
+                or not self._live_risk_terminal(current_terminal)
+                or (current_terminal is not None and current_terminal[0] is invocation)
+            ):
+                self._risk_source_terminal = (
+                    previous_terminal
+                    if previous_terminal is not None
+                    and previous_terminal[0] is not invocation
+                    and self._live_risk_terminal(previous_terminal)
+                    else None
+                )
+            operations._end(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+
+    def _live_risk_terminal(self, terminal: object) -> bool:
+        """Keep only another actual live same-client invocation during unwind."""
+        if type(terminal) is not tuple or len(terminal) != 2:  # noqa: PLR2004 - native pair
+            return False
+        invocation = terminal[0]
+        return (
+            type(invocation) is _ProducerInvocation
+            and invocation.owner is self
+            and type(invocation.operations) is _SourceOperations
+            and invocation.operations._current(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+        )
 
     # -- what the reads noticed ----------------------------------------------------------------
 

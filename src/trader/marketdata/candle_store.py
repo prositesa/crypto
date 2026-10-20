@@ -56,6 +56,7 @@ from typing import Final
 from trader.marketdata.candle_series import GapState, PackedSeries, sync_gap_states
 from trader.marketdata.health import SampleTally
 from trader.marketdata.state import Receipt
+from trader_domain.market_source import MarketControlKind, _ProducerInvocation, _SourceFamily, _SourceOperations
 from trader_domain.candles import (
     PAGE_LIMIT,
     TIMEFRAMES,
@@ -387,6 +388,9 @@ class CandleStore:
 
     def __init__(self, clock: Clock, settings: CandleSettings, exchange: ExchangeClock) -> None:
         """Create an empty store; ``exchange`` tells the exchange time (None: not usable)."""
+        self._source_operations = _SourceOperations(self)
+        self._source_aggregate_changes: list[set[Timeframe]] = []
+        self._source_series_terminal: tuple[_ProducerInvocation, tuple[Timeframe, ...]] | None = None
         self._clock = clock
         self._settings = settings
         self._exchange = exchange
@@ -409,26 +413,46 @@ class CandleStore:
         if type(symbol) is not str or not symbol:
             raise ValueError("a tracked symbol is a non-empty text")
         tick: object = tick_size
-        if not (isinstance(tick, Decimal) and tick.is_finite() and tick > 0):
-            raise ValueError("tick_size must be a finite Decimal above zero")
-        known = self._symbols.get(symbol)
-        if known is not None:
-            known.tick_size = tick_size
-            known.venue = venue
-            return
-        if len(self._symbols) >= MAX_TRACKED_SYMBOLS:
-            raise ValueError("too many symbols are tracked")
-        frames = {
-            timeframe: _Frame(
-                PackedSeries(symbol, timeframe, series_capacity(timeframe, self._settings.min_days))
-            )
-            for timeframe in TIMEFRAMES
-        }
-        self._symbols[symbol] = _Sym(symbol, venue, tick_size, frames)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, (symbol, "*"), "CandleStore.track",
+            control=MarketControlKind.SERIES_UNAVAILABLE,
+        )
+        try:
+            if not (isinstance(tick, Decimal) and tick.is_finite() and tick > 0):
+                raise ValueError("tick_size must be a finite Decimal above zero")
+            known = self._symbols.get(symbol)
+            if known is not None:
+                known.tick_size = tick_size
+                known.venue = venue
+                return
+            if len(self._symbols) >= MAX_TRACKED_SYMBOLS:
+                raise ValueError("too many symbols are tracked")
+            frames = {
+                timeframe: _Frame(
+                    PackedSeries(symbol, timeframe, series_capacity(timeframe, self._settings.min_days))
+                )
+                for timeframe in TIMEFRAMES
+            }
+            self._symbols[symbol] = _Sym(symbol, venue, tick_size, frames)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def untrack(self, symbol: str) -> bool:
         """Stop keeping candles for ``symbol`` and drop them; False when it was not tracked."""
-        return self._symbols.pop(symbol, None) is not None
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, (symbol, "*"), "CandleStore.untrack",
+            control=MarketControlKind.SERIES_UNAVAILABLE,
+        )
+        try:
+            return self._symbols.pop(symbol, None) is not None
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     @property
     def tracked(self) -> tuple[str, ...]:
@@ -604,18 +628,42 @@ class CandleStore:
         if current is None or candle.open_time_ms >= current.open_time_ms:
             frame.forming = candle
 
+    def _complete_source_series(
+        self, invocation: _ProducerInvocation, changed: set[Timeframe]
+    ) -> None:
+        frames = changed | {Timeframe(invocation.key[1])}
+        previous = self._source_series_terminal
+        self._source_series_terminal = (invocation, tuple(tf for tf in TIMEFRAMES if tf in frames))
+        try:
+            self._source_operations._complete(invocation)
+        finally:
+            self._source_series_terminal = previous
+
     def _take_closed(self, sym: _Sym, frame: _Frame, candle: Candle, mono_ns: int) -> None:
         """A closed bar of a live source: put it, find holes, aggregate, schedule the comparison."""
-        kind = self._put(sym, frame, candle)
-        if kind not in (PutKind.ADDED, PutKind.REPLACED):
-            return
-        self._sync_gaps(frame, mono_ns)
-        if candle.timeframe is Timeframe.M1:
-            self._aggregate_from(
-                sym, candle.open_time_ms, mono_ns, refresh=kind is PutKind.REPLACED
-            )
-        if kind is PutKind.ADDED:
-            self._after_live_add(frame, candle)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, (candle.symbol, candle.timeframe.value), "CandleStore._take_closed",
+        )
+        source_changes: set[Timeframe] = set()
+        self._source_aggregate_changes.append(source_changes)
+        try:
+            kind = self._put(sym, frame, candle)
+            if kind not in (PutKind.ADDED, PutKind.REPLACED):
+                return
+            self._sync_gaps(frame, mono_ns)
+            if candle.timeframe is Timeframe.M1:
+                self._aggregate_from(
+                    sym, candle.open_time_ms, mono_ns, refresh=kind is PutKind.REPLACED
+                )
+            if kind is PutKind.ADDED:
+                self._after_live_add(frame, candle)
+            self._complete_source_series(source_operation, source_changes)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_aggregate_changes.pop()
+            self._source_operations._end(source_operation)
 
     # -- putting one closed bar ---------------------------------------------------------------
 
@@ -689,7 +737,11 @@ class CandleStore:
                 continue
             built = aggregate_candles(minutes.candles(start, start + count), timeframe)
             for candle in built.candles:
-                if self._put(sym, frame, candle) is PutKind.ADDED:
+                aggregate_outcome = self._put(sym, frame, candle)
+                if aggregate_outcome in (PutKind.ADDED, PutKind.REPLACED):
+                    for source_changes in self._source_aggregate_changes:
+                        source_changes.add(timeframe)
+                if aggregate_outcome is PutKind.ADDED:
                     self._counters.aggregated += 1
                     self._sync_gaps(frame, mono_ns)
                     self._after_live_add(frame, candle)
@@ -713,18 +765,31 @@ class CandleStore:
         sym = self._symbols.get(symbol)
         if sym is None:
             raise ValueError("track the symbol before adding history")
-        _check_block(symbol, timeframe, candles)
-        if not candles:
-            return HistoryMerge()
-        frame = sym.frames[timeframe]
-        first = frame.series.first_open
-        if first is None or candles[-1].open_time_ms < first:
-            merge = self._prepend(frame, candles)
-        else:
-            merge = self._merge_block(sym, frame, candles)
-        self._counters.history_added += merge.added
-        self._sync_gaps(frame, self._clock.monotonic_ns())
-        return merge
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, (symbol, timeframe.value), "CandleStore.add_history",
+        )
+        source_changes: set[Timeframe] = set()
+        self._source_aggregate_changes.append(source_changes)
+        try:
+            _check_block(symbol, timeframe, candles)
+            if not candles:
+                return HistoryMerge()
+            frame = sym.frames[timeframe]
+            first = frame.series.first_open
+            if first is None or candles[-1].open_time_ms < first:
+                merge = self._prepend(frame, candles)
+            else:
+                merge = self._merge_block(sym, frame, candles)
+            self._counters.history_added += merge.added
+            self._sync_gaps(frame, self._clock.monotonic_ns())
+            self._complete_source_series(source_operation, source_changes)
+            return merge
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_aggregate_changes.pop()
+            self._source_operations._end(source_operation)
 
     def _prepend(self, frame: _Frame, candles: Sequence[Candle]) -> HistoryMerge:
         series = frame.series
@@ -758,18 +823,28 @@ class CandleStore:
         Until the read is applied, the frames of the symbol show a pending back-fill (M§66: never
         assume what happened while disconnected). Returns how many tracked symbols were marked.
         """
-        now = self._clock.monotonic_ns()
-        marked = 0
-        for name in symbols:
-            sym = self._symbols.get(name)
-            if sym is None:
-                continue
-            marked += 1
-            if sym.recheck_since_ns is None:
-                sym.recheck_since_ns = now
-                sym.recheck_retry = _Retry()
-                self._counters.rechecks += 1
-        return marked
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, ("*",), "CandleStore.request_recheck",
+            control=MarketControlKind.SERIES_UNAVAILABLE,
+        )
+        try:
+            now = self._clock.monotonic_ns()
+            marked = 0
+            for name in symbols:
+                sym = self._symbols.get(name)
+                if sym is None:
+                    continue
+                marked += 1
+                if sym.recheck_since_ns is None:
+                    sym.recheck_since_ns = now
+                    sym.recheck_retry = _Retry()
+                    self._counters.rechecks += 1
+            return marked
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     # -- the reads the store wants ------------------------------------------------------------
 
@@ -921,30 +996,43 @@ class CandleStore:
 
     def complete(self, task: FetchTask, page: KlinePage) -> TaskResult:
         """Apply the answer to a read: merge its bars and settle what the read was about."""
-        sym = self._symbols.get(task.symbol)
-        if sym is None:
-            return TaskResult.DROPPED
-        sym.in_flight.pop(task.timeframe, None)
-        frame = sym.frames[task.timeframe]
-        candles = self._page_candles(task, page)
-        if candles is None:
-            self._counters.bad_pages += 1
-            self._fail_kind(sym, frame, task, None)
-            return TaskResult.DROPPED
-        mono = self._clock.monotonic_ns()
-        outcomes = {candle.open_time_ms: self._put(sym, frame, candle) for candle in candles}
-        self._sync_gaps(frame, mono)
-        if task.timeframe is Timeframe.M1:
-            for candle in candles:
-                kind = outcomes[candle.open_time_ms]
-                if kind in (PutKind.ADDED, PutKind.REPLACED):
-                    self._aggregate_from(
-                        sym, candle.open_time_ms, mono, refresh=kind is PutKind.REPLACED
-                    )
-        frame.retries.pop(task.kind, None)
-        self._counters.tasks_done += 1
-        self._settle(sym, frame, task, outcomes)
-        return TaskResult.APPLIED
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.complete",
+        )
+        source_changes: set[Timeframe] = set()
+        self._source_aggregate_changes.append(source_changes)
+        try:
+            sym = self._symbols.get(task.symbol)
+            if sym is None:
+                return TaskResult.DROPPED
+            sym.in_flight.pop(task.timeframe, None)
+            frame = sym.frames[task.timeframe]
+            candles = self._page_candles(task, page)
+            if candles is None:
+                self._counters.bad_pages += 1
+                self._fail_kind(sym, frame, task, None)
+                return TaskResult.DROPPED
+            mono = self._clock.monotonic_ns()
+            outcomes = {candle.open_time_ms: self._put(sym, frame, candle) for candle in candles}
+            self._sync_gaps(frame, mono)
+            if task.timeframe is Timeframe.M1:
+                for candle in candles:
+                    kind = outcomes[candle.open_time_ms]
+                    if kind in (PutKind.ADDED, PutKind.REPLACED):
+                        self._aggregate_from(
+                            sym, candle.open_time_ms, mono, refresh=kind is PutKind.REPLACED
+                        )
+            frame.retries.pop(task.kind, None)
+            self._counters.tasks_done += 1
+            self._settle(sym, frame, task, outcomes)
+            self._complete_source_series(source_operation, source_changes)
+            return TaskResult.APPLIED
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_aggregate_changes.pop()
+            self._source_operations._end(source_operation)
 
     def _page_candles(self, task: FetchTask, page: KlinePage) -> list[Candle] | None:
         """The closed REST bars of an answer; None when the answer is for another series."""
@@ -1022,18 +1110,38 @@ class CandleStore:
         The read is tried again after a wait (2 s doubling to 30 s, or what the answer names),
         except when the exchange rejected the request: that is not repeated.
         """
-        sym = self._symbols.get(task.symbol)
-        if sym is None:
-            return
-        sym.in_flight.pop(task.timeframe, None)
-        self._counters.tasks_failed += 1
-        self._fail_kind(sym, sym.frames[task.timeframe], task, error)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.fail",
+            control=MarketControlKind.SERIES_UNAVAILABLE,
+        )
+        try:
+            sym = self._symbols.get(task.symbol)
+            if sym is None:
+                return
+            sym.in_flight.pop(task.timeframe, None)
+            self._counters.tasks_failed += 1
+            self._fail_kind(sym, sym.frames[task.timeframe], task, error)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def abandon(self, task: FetchTask) -> None:
         """A read was cancelled before it had an answer: free its slot, change nothing else."""
-        sym = self._symbols.get(task.symbol)
-        if sym is not None:
-            sym.in_flight.pop(task.timeframe, None)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.SERIES, (task.symbol, task.timeframe.value), "CandleStore.abandon",
+            control=MarketControlKind.SERIES_UNAVAILABLE,
+        )
+        try:
+            sym = self._symbols.get(task.symbol)
+            if sym is not None:
+                sym.in_flight.pop(task.timeframe, None)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def _fail_kind(
         self, sym: _Sym, frame: _Frame, task: FetchTask, error: MarketRestError | None

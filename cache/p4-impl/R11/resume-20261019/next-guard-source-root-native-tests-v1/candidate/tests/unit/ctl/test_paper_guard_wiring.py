@@ -1,0 +1,465 @@
+"""Actual Linux native-source controls for the initial owned offline guard.
+
+No fake loader, clock observation or DTO grants positive producer authority.
+"""
+
+import asyncio
+import inspect
+import sys
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from decimal import Decimal
+from types import FrameType, FunctionType
+from typing import Any
+
+import pytest
+
+import trader_domain.guard_wire as wire
+import trader_domain.risk_ceilings as gr1
+from tests.unit.binance_read.scripted import ScriptedTransport
+from tests.unit.config.support import HUMAN, row, valid_bootstrap
+from tests.unit.ctl import test_paper_config_wiring as prior
+from tests.unit.ctl.virtual_account_support import GenesisClock
+from trader.adapters.binance import BinanceReadSettings
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl import virtual_account as native
+from trader.config import keys
+from trader.risk import paper_guard as guard
+from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractFamily
+from trader_domain.paper_config import PaperConfigAvailability, PaperConfigCloseReason
+from trader_domain.risk_inputs import CanarySource, GuardSource
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_limits import RiskLimitSet
+from trader_domain.risk_records import content_hash
+from trader_domain.venues import VenueId
+
+D = Decimal
+observed_bundles = prior.observed_bundles
+
+
+@contextmanager
+def _on_return(
+    function: Callable[..., Any], callback: Callable[[FrameType, Any], None]
+) -> Iterator[None]:
+    """Use the original function's real return, without replacing its dispatch identity."""
+    assert isinstance(function, FunctionType)
+    original_code = function.__code__
+    previous = sys.getprofile()
+
+    def observe(frame: FrameType, event: str, argument: Any) -> None:
+        if event == "return" and frame.f_code is original_code:
+            callback(frame, argument)
+        if previous is not None:
+            previous(frame, event, argument)
+
+    sys.setprofile(observe)
+    try:
+        yield
+    finally:
+        sys.setprofile(previous)
+
+
+def _owner(runtime: native.VirtualAccountRuntime) -> guard.PaperGuardOwner:
+    owner = runtime.guard
+    assert owner is not None
+    return owner
+
+
+def _logical_hash(profile: guard.PaperGuardProfile, book: RiskBook) -> str:
+    """An independent complete public-value projection of the declared local hash schema."""
+    view = profile.ceilings
+    band = view.band_tol_bps
+    assert isinstance(band, wire.BandToleranceRule)
+    return content_hash(
+        {
+            "domain": "trader.paper.offline-ceiling-profile/v1",
+            "book": book.value,
+            "venues": ("BINANCE",),
+            "values": {
+                key.value: value.value if isinstance(value, wire.MarginMode) else value
+                for key, value in view.values.items()
+            },
+            "liquidity": {
+                "min_quote_volume_24h": view.liquidity.min_quote_volume_24h,
+                "max_notional_share_of_volume_24h": view.liquidity.max_notional_share_of_volume_24h,
+                "new_listing_cooldown_hours": view.liquidity.new_listing_cooldown_hours,
+                "max_spread_bps": {
+                    key.value: value for key, value in view.liquidity.max_spread_bps.items()
+                },
+            },
+            "max_slippage_bps": {key.value: value for key, value in view.max_slippage_bps.items()},
+            "allowed_families": tuple(value.value for value in view.allowed_families),
+            "gap_budget_on": view.gap_budget_on,
+            "f_v": {key.value: value for key, value in view.f_v.items()},
+            "slippage_allowance": view.slippage_allowance,
+            "m_min": view.m_min,
+            "band_tol_bps": {
+                "min_bps": band.min_bps,
+                "min_ticks": band.min_ticks,
+            },
+        }
+    )
+
+
+def _assert_profile_contract(
+    profile: guard.PaperGuardProfile, selected: RiskLimitSet, book: RiskBook
+) -> None:
+    ceilings, steps = profile.ceilings, profile.steps
+    assert ceilings.values == {
+        wire.CeilingKey.RISK_PER_TRADE: D(".10"),
+        wire.CeilingKey.DAILY_LOSS: D(".20"),
+        wire.CeilingKey.DRAWDOWN_FLATTEN: D(".25"),
+        wire.CeilingKey.DRAWDOWN_REST_S: D(86400),
+        wire.CeilingKey.TOTAL_LOSS: D(".40"),
+        wire.CeilingKey.LEVERAGE: D(50),
+        wire.CeilingKey.LIQ_BUFFER_MULT: D(3),
+        wire.CeilingKey.FAST_DAILY_LOSS: D(".10"),
+        wire.CeilingKey.OPEN_POSITIONS: D(10),
+        wire.CeilingKey.MARGIN_MODE: wire.MarginMode.ISOLATED,
+    }
+    assert selected.max_risk_per_trade_fraction == D(".005")
+    assert selected.daily_loss_fraction == D(".02")
+    assert selected.max_leverage == 5
+    assert selected.max_open_positions == 6
+    assert ceilings.liquidity.min_quote_volume_24h == selected.min_quote_volume_24h
+    assert (
+        ceilings.liquidity.max_notional_share_of_volume_24h
+        == selected.max_notional_share_of_volume_24h
+    )
+    assert ceilings.liquidity.new_listing_cooldown_hours == selected.new_listing_cooldown_hours
+    assert ceilings.liquidity.max_spread_bps == {
+        item.family: item.max_spread_bps for item in selected.families
+    }
+    assert ceilings.allowed_families == selected.allowed_families
+    assert ceilings.max_slippage_bps == {
+        ContractFamily.CRYPTO_PERPETUAL: D(15),
+        ContractFamily.QUARTERLY_DELIVERY: D(25),
+        ContractFamily.TRADIFI_PERPETUAL: D(30),
+        ContractFamily.COIN_M_PERPETUAL: D(20),
+        ContractFamily.COIN_M_DELIVERY: D(20),
+    }
+    assert ceilings.f_v == {VenueId.BINANCE: D(".0006")}
+    assert (ceilings.slippage_allowance, ceilings.m_min, ceilings.gap_budget_on) == (
+        D(".002"),
+        D(".005"),
+        True,
+    )
+    assert type(ceilings.band_tol_bps) is wire.BandToleranceRule
+    assert (ceilings.band_tol_bps.min_bps, ceilings.band_tol_bps.min_ticks) == (D(5), 2)
+    assert (ceilings.version, profile.hash_domain) == (1, "trader.paper.offline-ceiling-profile/v1")
+    assert ceilings.sha256 == _logical_hash(profile, book)
+    event = profile.event
+    assert event.basis == "HOST_UTC_LOCAL_PROFILE_CREATION"
+    assert 0 <= event.monotonic_before_ns <= event.monotonic_after_ns
+    assert ceilings.as_of_ns == event.host_utc_ns > 0
+    assert profile.canary is profile.canary_other_venues is None
+    assert profile.canary_source is CanarySource.UNAVAILABLE
+    step = steps.venues[VenueId.BINANCE]
+    assert (step.risk_per_trade, step.daily_loss, step.drawdown, step.last_up_ns) == (
+        D(".005"),
+        D(".10"),
+        D(".15"),
+        None,
+    )
+    assert (steps.fast.fast, steps.fast.last_up_ns) == (D(".02"), None)
+    assert (steps.pending[VenueId.BINANCE].daily, steps.pending[VenueId.BINANCE].drawdown) == (
+        None,
+        None,
+    )
+    assert (steps.b3[VenueId.BINANCE].daily_loss, steps.b3[VenueId.BINANCE].drawdown) == (
+        D(".10"),
+        D(".15"),
+    )
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+def test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time(
+    book: RiskBook,
+) -> None:
+    args, transport = prior._args(book=book)
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner = _owner(runtime)
+    current = owner.capture()
+    assert current.availability is guard.PaperGuardAvailability.ACTIVE
+    assert current.reason is None
+    assert current.closure is None
+    activation = current.activation
+    assert activation is not None
+    payload, profile = activation.payload, activation.payload.profile
+    ceilings, steps, facts = profile.ceilings, profile.steps, payload.facts
+    _assert_profile_contract(
+        profile, payload.configuration.payload.risk_selection.configured_limits, book
+    )
+    original_account = payload.genesis.genesis.paper_account
+    assert (facts.as_of_ns, facts.facts_seq) == (
+        original_account.as_of_ns,
+        original_account.facts_seq,
+    )
+    assert facts.ceiling_set_sha256 == ceilings.sha256
+    assert facts.open_count == 0
+    assert facts.open_count_max == 10
+    assert facts.live_on is False
+    assert facts.consent_id is None
+    venue = facts.venues[VenueId.BINANCE]
+    reference = original_account.venues[0].reference_capital_usd
+    assert venue.equity_guard_usd == reference
+    assert venue.open_at_risk_usd == 0
+    assert venue.pending_entries == 0
+    assert venue.headroom_daily_usd == D(".10") * reference
+    assert venue.headroom_drawdown_usd == D(".15") * reference
+    assert facts.headroom_total_usd == D(".40") * reference
+    assert facts.headroom_fast_total_usd == D(".02") * reference
+    assert payload.origin.book is book
+    assert payload.origin.source is GuardSource.VIRTUAL_ACCOUNT
+    assert payload.origin.canary_source is CanarySource.UNAVAILABLE
+    assert payload.origin.virtual_account_hash is not None
+    assert owner.ceilings() == ceilings
+    assert owner.facts() == facts
+    assert runtime.guard_view == current
+    assert len(transport.requests) == 1
+    assert transport.closed is False
+
+
+def test_actual_local_hash_excludes_event_and_working_caps_but_includes_selected_liquidity() -> (
+    None
+):
+    rows = (
+        (),
+        (row(keys.RISK_MAX_RISK_PER_TRADE_FRACTION, '"0.006"', actor=HUMAN),),
+        (row(keys.RISK_NEW_LISTING_COOLDOWN_HOURS, "91", actor=HUMAN),),
+    )
+    profiles = []
+    for selected_rows in rows:
+        args, _transport = prior._args(rows=selected_rows)
+        runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+        activation = _owner(runtime).capture().activation
+        assert activation is not None
+        profiles.append(activation.payload.profile)
+    assert profiles[0].ceilings.sha256 == profiles[1].ceilings.sha256
+    assert profiles[0].ceilings.sha256 != profiles[2].ceilings.sha256
+    assert all(p.ceilings.sha256 == _logical_hash(p, RiskBook.PAPER) for p in profiles)
+
+
+def test_old_runtime_signature_and_actual_manual_clock_do_not_fabricate_guard_time() -> None:
+    assert tuple(inspect.signature(native.VirtualAccountRuntime).parameters) == (
+        "clock_bundle",
+        "account",
+        "genesis",
+    )
+    clock = GenesisClock()
+    transport = ScriptedTransport(clock)
+    transport.respond_time()
+    runtime = asyncio.run(
+        native.build_virtual_account_runtime(
+            bootstrap=valid_bootstrap(),
+            rows=(),
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(
+                BinanceReadSettings(futures_origin="https://genesis.example.invalid"), clock
+            ),
+            book=RiskBook.PAPER,
+        )
+    )
+    assert runtime.account.capture() == runtime.genesis
+    configuration = runtime.configuration_view
+    assert configuration is not None
+    assert configuration.availability is PaperConfigAvailability.UNAVAILABLE
+    owner = _owner(runtime)
+    current = owner.capture()
+    assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
+    assert current.reason is guard.PaperGuardUnavailableReason.UNSUPPORTED_CLOCK
+    assert current.activation is current.closure is None
+    with pytest.raises(guard.PaperGuardUnavailable):
+        owner.ceilings()
+    with pytest.raises(guard.PaperGuardUnavailable):
+        owner.facts()
+
+
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "rule_binding",
+        "rule_postinit",
+        "ceiling_enum_value",
+        "profile_builder",
+        "gr1_builder",
+        "canary_enum_value",
+        "clock_read",
+    ],
+)
+def test_real_loader_return_cannot_donate_guard_implementation_before_callbacks(
+    attack: str,
+    observed_bundles: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, transport = prior._args()
+    injected, donors = [], []
+
+    def donor(*_args: Any, **_kwargs: Any) -> Any:
+        donors.append(attack)
+        raise AssertionError("changed guard primitive was invoked")
+
+    def inject(_frame: FrameType, _returned: Any) -> None:
+        injected.append(attack)
+        if attack == "rule_binding":
+            monkeypatch.setattr(wire, "BandToleranceRule", donor)
+        elif attack == "rule_postinit":
+            monkeypatch.setattr(wire.BandToleranceRule, "__post_init__", donor)
+        elif attack == "ceiling_enum_value":
+            monkeypatch.setattr(wire.CeilingKey, "value", property(donor), raising=False)
+        elif attack == "profile_builder":
+            monkeypatch.setattr(guard, "_build_initial_profile", donor)
+        elif attack == "gr1_builder":
+            monkeypatch.setattr(gr1, "paper_guard_snapshot", donor)
+        elif attack == "canary_enum_value":
+            monkeypatch.setattr(CanarySource, "value", property(donor), raising=False)
+        else:
+            monkeypatch.setattr(SystemClock, "read_bracket", donor)
+
+    with (
+        _on_return(native.build_settings, inject),
+        pytest.raises((PaperConfigurationUnavailable, guard.PaperGuardUnavailable)),
+    ):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert injected == [attack]
+    assert donors == []
+    assert observed_bundles == []
+    assert transport.requests == []
+    assert transport.closed is False
+
+
+@pytest.mark.parametrize("race", ["clock", "financial", "config_close"])
+def test_actual_publication_after_guard_prepare_preserves_the_winner_and_refuses_rebase(
+    race: str,
+    observed_bundles: list[Any],
+) -> None:
+    args, transport = prior._args()
+    observed = []
+
+    def publish(frame: FrameType, _prepared: Any) -> None:
+        owner = frame.f_locals["owner"]
+        repository = owner._repository
+        if race == "clock":
+            repository.clock_source().invalidate()
+        elif race == "financial":
+            prior._publish_actual_reducing_audit(repository)
+        else:
+            configuration = repository.paper_configuration(RiskBook.PAPER)
+            assert configuration is not None
+            configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
+        observed.append(repository._capture_root())
+
+    with (
+        _on_return(guard._prepare_guard_activation, publish),
+        pytest.raises(guard.PaperGuardUnavailable),
+    ):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert len(observed) == len(observed_bundles) == 1
+    repository = observed_bundles[0].repository
+    latest, winner = repository._capture_root(), observed[0]
+    assert latest.head == winner.head
+    assert latest.books[RiskBook.PAPER].revision == winner.books[RiskBook.PAPER].revision
+    assert latest.clock is winner.clock
+    assert latest.books[RiskBook.PAPER].states is winner.books[RiskBook.PAPER].states
+    assert (
+        latest.books[RiskBook.PAPER].virtual.config is winner.books[RiskBook.PAPER].virtual.config
+    )
+    owner = repository.paper_guard(RiskBook.PAPER)
+    assert owner is not None
+    current = owner.capture()
+    assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
+    assert current.activation is None
+    assert len(transport.requests) == 1
+    assert transport.closed is False
+
+
+def test_actual_financial_commit_before_guard_registration_cannot_reanchor_flat_history(
+    observed_bundles: list[Any],
+) -> None:
+    args, _transport = prior._args()
+    published = []
+
+    def mutate(frame: FrameType, _profile: Any) -> None:
+        # The builder's caller is the actual native source method, never a donated source.
+        caller = frame.f_back
+        assert caller is not None
+        source = caller.f_locals["self"]
+        assert type(source) is native._NativePaperConfiguration
+        published.append(prior._publish_actual_reducing_audit(source.bundle.repository))
+
+    with (
+        _on_return(guard._build_initial_profile, mutate),
+        pytest.raises(guard.PaperGuardUnavailable),
+    ):
+        asyncio.run(native.build_virtual_account_runtime(**args))
+    assert len(published) == len(observed_bundles) == 1
+    repository = observed_bundles[0].repository
+    owner = repository.paper_guard(RiskBook.PAPER)
+    assert owner is None or owner.capture().availability is guard.PaperGuardAvailability.UNAVAILABLE
+    genesis_owner = repository.virtual_account(RiskBook.PAPER)
+    assert genesis_owner is not None
+    assert genesis_owner.capture() is not None
+
+
+def test_current_financial_and_config_changes_fail_closed_without_erasing_history() -> None:
+    args, _transport = prior._args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner, repository = _owner(runtime), runtime.clock_bundle.repository
+    original = owner.capture().activation
+    assert original is not None
+    with prior._no_new_loader_or_clock_reads():
+        repository.clock_source().invalidate()
+        assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE
+        prior._publish_actual_reducing_audit(repository)
+        current = owner.capture()
+        assert current.availability is guard.PaperGuardAvailability.UNAVAILABLE
+        assert current.reason is guard.PaperGuardUnavailableReason.FINANCIAL_PREDECESSOR_CHANGED
+        assert current.activation == original
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.facts()
+        configuration = runtime.configuration
+        assert configuration is not None
+        configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
+        assert owner.capture().activation == original
+        assert repository._capture_root().books[RiskBook.PAPER].virtual.guard is not None
+
+
+def test_historical_duplicate_and_sticky_close_use_no_current_source_or_factory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    args, _transport = prior._args()
+    runtime = asyncio.run(native.build_virtual_account_runtime(**args))
+    owner = _owner(runtime)
+    original = owner.capture().activation
+    called = []
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        called.append("current factory")
+        raise AssertionError("historical guard consulted a current factory")
+
+    class NoInspection:
+        def __getattribute__(self, _name: str) -> Any:
+            raise AssertionError("unsupported reload inspected argument")
+
+    monkeypatch.setattr(guard, "_build_initial_profile", forbidden)
+    monkeypatch.setattr(gr1, "paper_guard_snapshot", forbidden)
+    with prior._no_new_loader_or_clock_reads():
+        assert owner.capture().activation == original
+        duplicate = owner._activate_initial_native()
+        assert duplicate.status is guard.PaperGuardInitialStatus.ORIGINAL_DUPLICATE
+        assert duplicate.activation == original
+        closed = owner.close(guard.PaperGuardCloseReason.CALLER_CLOSED)
+        assert owner.close(guard.PaperGuardCloseReason.CALLER_CLOSED).closure == closed.closure
+        assert (
+            owner.reload(NoInspection(), payload=NoInspection())
+            is guard.PaperGuardReloadStatus.UNSUPPORTED
+        )
+        after = owner._activate_initial_native()
+        assert after.status is guard.PaperGuardInitialStatus.ORIGINAL_DUPLICATE
+        assert after.activation == original
+        assert owner.capture().availability is guard.PaperGuardAvailability.CLOSED
+        assert owner.capture().activation == original
+    assert called == []

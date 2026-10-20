@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-20T23:56:39.986Z",
+  "fixExit": 1,
+  "fixStderr": "unused-variable: Local variable `steps` is assigned to but never used\n   --> tests\\unit\\ctl\\test_paper_guard_wiring.py:191:15\n    |\n189 |     assert activation is not None\n190 |     payload, profile = activation.payload, activation.payload.profile\n191 |     ceilings, steps, facts = profile.ceilings, profile.steps, payload.facts\n    |               ^^^^^\n192 |     _assert_profile_contract(\n193 |         profile, payload.configuration.payload.risk_selection.configured_limits, book\n    |\nhelp: Remove assignment to unused variable `steps`\n\nFound 17 errors (16 fixed, 1 remaining).\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+  "check": {
+    "exitCode": 1,
+    "stdout": "unused-variable: Local variable `steps` is assigned to but never used\n   --> tests\\unit\\ctl\\test_paper_guard_wiring.py:191:15\n    |\n189 |     assert activation is not None\n190 |     payload, profile = activation.payload, activation.payload.profile\n191 |     ceilings, steps, facts = profile.ceilings, profile.steps, payload.facts\n    |               ^^^^^\n192 |     _assert_profile_contract(\n193 |         profile, payload.configuration.payload.risk_selection.configured_limits, book\n    |\nhelp: Remove assignment to unused variable `steps`\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  "productImportsOrTests": false
+}

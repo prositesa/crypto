@@ -19,7 +19,7 @@ from trader.risk.memory_store import InvalidCommit
 from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.clock import ManualClock, SystemClock
 from trader_domain.contract_family import ContractFamily
-from trader_domain.guard_wire import BandToleranceRule, CeilingKey, MarginMode
+from trader_domain.guard_wire import BandToleranceRule, CeilingKey
 from trader_domain.risk_ceilings import paper_guard_snapshot
 from trader_domain.risk_inputs import CanarySource, GuardSource
 from trader_domain.risk_intent import RiskBook
@@ -66,8 +66,7 @@ def _logical(profile: guard.PaperGuardProfile, book: RiskBook) -> dict[str, obje
             "max_notional_share_of_volume_24h": ceilings.liquidity.max_notional_share_of_volume_24h,
             "new_listing_cooldown_hours": ceilings.liquidity.new_listing_cooldown_hours,
             "max_spread_bps": {
-                token: ceilings.liquidity.max_spread_bps[family]
-                for family, token in FAMILY_TOKENS
+                token: ceilings.liquidity.max_spread_bps[family] for family, token in FAMILY_TOKENS
             },
         },
         "max_slippage_bps": {
@@ -94,74 +93,18 @@ def test_guard_records_have_required_original_fields_without_authority_defaults(
         guard.PaperGuardInitialResult,
     )
     for kind in kinds:
-        assert kind.__dataclass_params__.frozen
+        assert cast("Any", kind).__dataclass_params__.frozen
         assert all(item.default is Parameter.empty for item in signature(kind).parameters.values())
         assert "__dict__" not in vars(kind)
     assert tuple(item.name for item in fields(guard.PaperGuardProfile)) == (
-        "ceilings", "steps", "canary", "canary_source", "canary_other_venues", "event", "hash_domain"
+        "ceilings",
+        "steps",
+        "canary",
+        "canary_source",
+        "canary_other_venues",
+        "event",
+        "hash_domain",
     )
-
-
-def test_actual_direct_profile_has_complete_offline_policy_and_local_event_not_genesis_time() -> None:
-    selection = _risk_selection()
-    profile = guard._build_initial_profile(selection, RiskBook.PAPER, SystemClock())
-    ceilings = profile.ceilings
-    assert ceilings.values == {
-        CeilingKey.RISK_PER_TRADE: D(".10"),
-        CeilingKey.DAILY_LOSS: D(".20"),
-        CeilingKey.DRAWDOWN_FLATTEN: D(".25"),
-        CeilingKey.DRAWDOWN_REST_S: D(86400),
-        CeilingKey.TOTAL_LOSS: D(".40"),
-        CeilingKey.LEVERAGE: D(50),
-        CeilingKey.LIQ_BUFFER_MULT: D(3),
-        CeilingKey.FAST_DAILY_LOSS: D(".10"),
-        CeilingKey.OPEN_POSITIONS: D(10),
-        CeilingKey.MARGIN_MODE: MarginMode.ISOLATED,
-    }
-    configured = selection.configured_limits
-    assert ceilings.liquidity.min_quote_volume_24h == configured.min_quote_volume_24h
-    assert ceilings.liquidity.max_notional_share_of_volume_24h == configured.max_notional_share_of_volume_24h
-    assert ceilings.liquidity.new_listing_cooldown_hours == configured.new_listing_cooldown_hours
-    assert ceilings.liquidity.max_spread_bps == {
-        entry.family: entry.max_spread_bps for entry in configured.families
-    }
-    assert ceilings.allowed_families == configured.allowed_families
-    assert ceilings.max_slippage_bps == dict(
-        zip((family for family, _ in FAMILY_TOKENS), map(D, (15, 25, 30, 20, 20)), strict=True)
-    )
-    assert ceilings.f_v == {VenueId.BINANCE: D(".0006")}
-    assert (ceilings.gap_budget_on, ceilings.slippage_allowance, ceilings.m_min) == (
-        True, D(".002"), D(".005")
-    )
-    assert ceilings.band_tol_bps == BandToleranceRule(min_bps=D(5), min_ticks=2)
-    assert (ceilings.version, profile.hash_domain) == (1, DOMAIN)
-    assert ceilings.sha256 == content_hash(_logical(profile, RiskBook.PAPER))
-    assert profile.event.basis == "HOST_UTC_LOCAL_PROFILE_CREATION"
-    assert all(
-        type(value) is int for value in (
-            profile.event.monotonic_before_ns,
-            profile.event.host_utc_ns,
-            profile.event.monotonic_after_ns,
-        )
-    )
-    assert profile.event.monotonic_before_ns <= profile.event.monotonic_after_ns
-    assert ceilings.as_of_ns == profile.event.host_utc_ns
-    assert profile.steps.venues[VenueId.BINANCE].risk_per_trade == D(".005")
-    assert profile.steps.venues[VenueId.BINANCE].daily_loss == D(".10")
-    assert profile.steps.venues[VenueId.BINANCE].drawdown == D(".15")
-    assert profile.steps.venues[VenueId.BINANCE].last_up_ns is None
-    assert (profile.steps.fast.fast, profile.steps.fast.last_up_ns) == (D(".02"), None)
-    assert profile.steps.pending[VenueId.BINANCE].daily is None
-    assert profile.steps.pending[VenueId.BINANCE].drawdown is None
-    assert profile.steps.b3[VenueId.BINANCE].daily_loss == D(".10")
-    assert profile.steps.b3[VenueId.BINANCE].drawdown == D(".15")
-    assert (profile.canary, profile.canary_source, profile.canary_other_venues) == (
-        None, CanarySource.UNAVAILABLE, None
-    )
-    with pytest.raises(TypeError):
-        cast("Any", ceilings.values)[CeilingKey.LEVERAGE] = D(1)
-    object.__setattr__(ceilings.liquidity, "min_quote_volume_24h", D(1))
-    assert configured.min_quote_volume_24h != D(1)
 
 
 def test_complete_hash_is_time_independent_scope_bound_and_order_sensitive_at_dto_level() -> None:
@@ -176,9 +119,12 @@ def test_complete_hash_is_time_independent_scope_bound_and_order_sensitive_at_dt
     assert simulation.ceilings.sha256 == content_hash(_logical(simulation, RiskBook.SIMULATION))
     # This is an untrusted DTO projection control, NOT a claim that native config
     # produces two orders: RiskLimitSet canonicalizes the actual configured tuple.
-    reordered = replace(first, ceilings=replace(
-        first.ceilings, allowed_families=tuple(reversed(first.ceilings.allowed_families))
-    ))
+    reordered = replace(
+        first,
+        ceilings=replace(
+            first.ceilings, allowed_families=tuple(reversed(first.ceilings.allowed_families))
+        ),
+    )
     assert set(reordered.ceilings.allowed_families) == set(first.ceilings.allowed_families)
     assert _logical(reordered, RiskBook.PAPER) != _logical(first, RiskBook.PAPER)
     assert content_hash(_logical(reordered, RiskBook.PAPER)) != first.ceilings.sha256
@@ -203,12 +149,20 @@ def test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic
         book=RiskBook.PAPER, starting_equity_usd=D(10_000), as_of_utc_ns=123
     ).paper_account
     facts, origin = paper_guard_snapshot(
-        account, profile.ceilings, profile.steps, profile.canary,
-        canary_source=profile.canary_source, canary_other_venues=profile.canary_other_venues,
+        account,
+        profile.ceilings,
+        profile.steps,
+        profile.canary,
+        canary_source=profile.canary_source,
+        canary_other_venues=profile.canary_other_venues,
     )
     legacy, legacy_origin = paper_guard_snapshot(
-        account, replace(profile.ceilings, band_tol_bps=D(5)), profile.steps, None,
-        canary_source=CanarySource.UNAVAILABLE, canary_other_venues=None,
+        account,
+        replace(profile.ceilings, band_tol_bps=D(5)),
+        profile.steps,
+        None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
     )
     assert facts == legacy
     assert origin == legacy_origin
@@ -217,7 +171,9 @@ def test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic
     assert facts.facts_seq == account.facts_seq
     assert (facts.live_on, facts.open_count, facts.open_count_max) == (False, 0, 10)
     assert (facts.gap_exposure_usd, facts.headroom_total_usd, facts.headroom_fast_total_usd) == (
-        D(0), D(4000), D(200)
+        D(0),
+        D(4000),
+        D(200),
     )
     venue = facts.venues[VenueId.BINANCE]
     assert (venue.headroom_daily_usd, venue.headroom_drawdown_usd) == (D(1000), D(1500))
@@ -271,33 +227,58 @@ def test_direct_guard_registration_rejects_fake_bound_graph_before_any_callback(
     producer = FakeProducer()
     storage = vars(producer)
     links = (
-        config_custody._NativeIdentityLink(storage=storage, name="invocation", expected=producer.invocation),
-        config_custody._NativeIdentityLink(storage=storage, name="terminal", expected=producer.terminal),
+        config_custody._NativeIdentityLink(
+            storage=storage, name="invocation", expected=producer.invocation
+        ),
+        config_custody._NativeIdentityLink(
+            storage=storage, name="terminal", expected=producer.terminal
+        ),
     )
-    storages = (config_custody._NativeStorage(
-        owner=producer, kind=FakeProducer, descriptor=vars(FakeProducer)["__dict__"], storage=storage
-    ),)
+    storages = (
+        config_custody._NativeStorage(
+            owner=producer,
+            kind=FakeProducer,
+            descriptor=vars(FakeProducer)["__dict__"],
+            storage=storage,
+        ),
+    )
     configuration = config_custody._NativePaperConfigLoad(
         composition=config_custody._NativeCompositionSeal(
-            producer_type=FakeProducer, validate=vars(FakeProducer)["validate"],
+            producer_type=FakeProducer,
+            validate=vars(FakeProducer)["validate"],
             dict_descriptor=vars(FakeProducer)["__dict__"],
         ),
-        producer=producer, invocation=producer.invocation, terminal=producer.terminal,
-        loader_result=object(), genesis=virtual.receipt, selection=_selection(),
-        risk_selection=selected, clock=repository._clock_controller._clock,
-        validate=producer.validate, identity_links=links, identity_storages=storages,
+        producer=producer,
+        invocation=producer.invocation,
+        terminal=producer.terminal,
+        loader_result=object(),
+        genesis=virtual.receipt,
+        selection=_selection(),
+        risk_selection=selected,
+        clock=repository._clock_controller._clock,
+        validate=producer.validate,
+        identity_links=links,
+        identity_storages=storages,
     )
     producer._binding = configuration
     load = guard._NativePaperGuardLoad(
         composition=guard._NativeGuardCompositionSeal(
-            producer_type=FakeProducer, validate=vars(FakeProducer)["validate_guard"],
+            producer_type=FakeProducer,
+            validate=vars(FakeProducer)["validate_guard"],
             dict_descriptor=vars(FakeProducer)["__dict__"],
         ),
-        producer=producer, invocation=producer.invocation, terminal=producer.terminal,
-        configuration_load=configuration, configuration_activation=None,
-        genesis=virtual.receipt, risk_selection=selected, profile=None,
-        clock=repository._clock_controller._clock, validate=producer.validate_guard,
-        identity_links=links, identity_storages=storages,
+        producer=producer,
+        invocation=producer.invocation,
+        terminal=producer.terminal,
+        configuration_load=configuration,
+        configuration_activation=None,
+        genesis=virtual.receipt,
+        risk_selection=selected,
+        profile=None,
+        clock=repository._clock_controller._clock,
+        validate=producer.validate_guard,
+        identity_links=links,
+        identity_storages=storages,
     )
     producer._guard_binding = load
     with pytest.raises((TypeError, guard.PaperGuardUnavailable)):
@@ -306,3 +287,26 @@ def test_direct_guard_registration_rejects_fake_bound_graph_before_any_callback(
     assert repository._capture_root() is base
     assert repository.paper_guard(RiskBook.PAPER) is None
     assert repository.paper_configuration(RiskBook.PAPER) is None
+
+
+
+def test_public_view_copy_detaches_coordinates_and_refuses_missing_original_slots() -> None:
+    """Inspection-copy validity is separate from native owner registration."""
+    original = guard.PaperGuardView(
+        availability=guard.PaperGuardAvailability.UNAVAILABLE,
+        reason=guard.PaperGuardUnavailableReason.NOT_ACTIVATED,
+        coordinate=guard.PaperGuardCoordinate(book=RiskBook.PAPER, revision=0, audit_head="a" * 64),
+        activation=None,
+        closure=None,
+    )
+    copied = guard._copy_guard_view(original)
+    assert copied == original
+    assert copied is not original
+    assert copied.coordinate is not original.coordinate
+    object.__setattr__(copied.coordinate, "revision", 99)
+    assert original.coordinate.revision == 0
+    for field in fields(guard.PaperGuardView):
+        incomplete = replace(original)
+        object.__delattr__(incomplete, field.name)
+        with pytest.raises(BAD_GRAPH):
+            guard._copy_guard_view(incomplete)

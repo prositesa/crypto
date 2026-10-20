@@ -90,6 +90,26 @@ records = (
     + [("_guard_wire_module", n) for n in wire_names]
     + [("_risk_ceilings_module", n) for n in ceiling_names]
 )
+private_records = {
+    name: "_GuardNative" + name.removeprefix("_")
+    for module, name in records
+    if module == "_paper_guard_module" and name.startswith("_")
+}
+replace(
+    "    _NativeIdentityLink,\n",
+    "    _ConfigActive,\n    _ConfigUnavailable,\n    _NativeIdentityLink,\n",
+)
+replace(
+    "from trader.risk.paper_guard import (\n",
+    "from trader.risk.paper_guard import (\n"
+    + "".join(f"    {name} as {alias},\n" for name, alias in private_records.items()),
+)
+replace(
+    "from trader_domain.risk_intent import RiskBook\n",
+    "from trader_domain.risk_ceilings import _PaperAmounts\n"
+    "from trader_domain.risk_inputs import _Input as _GuardInput\n"
+    "from trader_domain.risk_intent import RiskBook\n",
+)
 enum_rows = (
     ("_guard_wire_module", "CeilingKey"), ("_guard_wire_module", "MarginMode"),
     ("_guard_wire_module", "PermissionState"), ("_guard_wire_module", "VenueSwitchState"),
@@ -101,7 +121,10 @@ enum_rows = (
     ("_paper_guard_module", "PaperGuardCloseReason"),
     ("_paper_guard_module", "PaperGuardReloadStatus"),
 )
-record_literal = "\n".join(f"    {module}.{name}," for module, name in records)
+record_literal = "\n".join(
+    f"    {private_records[name] if module == '_paper_guard_module' and name in private_records else '_PaperAmounts' if name == '_PaperAmounts' else f'{module}.{name}'},"
+    for module, name in records
+)
 enum_literal = "\n".join(f"    {module}.{name}," for module, name in enum_rows)
 guard_tables = f'''
 _GUARD_RECORD_KINDS = (
@@ -129,7 +152,7 @@ _GUARD_METHOD_NAMES = (
         ("__init__", "model_config", "__pydantic_fields__", "__pydantic_validator__",
          "__pydantic_core_schema__", "__pydantic_decorators__"),
     ),
-    (_risk_inputs_module._Input, ("model_config",)),
+    (_GuardInput, ("model_config",)),
 )
 '''
 replace("_NATIVE_METHOD_NAMES = (\n", guard_tables + "\n_NATIVE_METHOD_NAMES = (\n    *_GUARD_METHOD_NAMES,\n")
@@ -141,7 +164,7 @@ replace(
     "    for name in (\"value\", \"__hash__\", \"__eq__\")\n"
     ") + tuple(\n"
     "    (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))\n"
-    "    for kind in (_risk_inputs_module.GuardOrigin, _risk_inputs_module._Input)\n"
+    "    for kind in (_risk_inputs_module.GuardOrigin, _GuardInput)\n"
     "    for name in (\"model_validate\", \"__init__\", \"book\", \"source\",\n"
     "                 \"virtual_account_hash\", \"canary_source\", \"canary_other_venues\")\n"
     ") + (\n    (ContractFamily, \"value\",",
@@ -240,7 +263,46 @@ replace(
 )
 replace(
     "class _NativePaperConfiguration:\n",
-    "def _hold_guard_operation[**P, R](operation: Callable[P, R]) -> Callable[P, R]:\n"
+    '''def _validate_guard_links(
+    source: "_NativePaperConfiguration", binding: _NativePaperGuardLoad
+) -> None:
+    graph = source.graph
+    if graph is None:
+        raise PaperGuardUnavailable("native guard graph is incomplete")
+    expected_links = graph.links
+    if (
+        type(binding.identity_links) is not tuple
+        or len(binding.identity_links) != len(expected_links) + 5
+        or any(
+            a is not b
+            for a, b in zip(binding.identity_links[:len(expected_links)], expected_links, strict=True)
+        )
+    ):
+        raise PaperGuardUnavailable("native guard cutset changed")
+    storage = _native_storage(source)
+    suffix = (
+        (storage.storage, "_guard_profile", source._guard_profile),
+        (storage.storage, "_guard_binding_record", _NATIVE_ABSENT),
+        (storage.storage, "validate_guard", _NATIVE_ABSENT),
+        (storage.kind.__dict__, "_guard_binding", _NATIVE_ABSENT),
+        (storage.kind.__dict__, "_guard_profile", _NATIVE_ABSENT),
+    )
+    for link, (owner, name, expected) in zip(binding.identity_links[-5:], suffix, strict=True):
+        if (
+            type(link) is not _NativeIdentityLink or link.storage is not owner
+            or type(link.name) is not str or link.name != name or link.expected is not expected
+        ):
+            raise PaperGuardUnavailable("native guard cutset fields changed")
+    for link in binding.identity_links:
+        if link.storage.get(link.name, _NATIVE_ABSENT) is not link.expected:
+            raise PaperGuardUnavailable("native guard source link changed")
+
+
+_VALIDATE_GUARD_LINKS_NATIVE = _validate_guard_links
+
+
+def _hold_guard_operation[**P, R](operation: Callable[P, R]) -> Callable[P, R]:
+'''
     "    \"\"\"Run the held pre-callback guard before reading any native source field.\"\"\"\n"
     "    check = _original_native_functions\n\n"
     "    def held(*args: P.args, **kwargs: P.kwargs) -> R:\n"
@@ -283,7 +345,7 @@ new_methods = '''
         clock = self.bundle._clock  # noqa: SLF001 - original native clock
         if type(clock) is SystemClock:
             if (
-                type(configuration) is not _paper_config_module._ConfigActive
+                type(configuration) is not _ConfigActive
                 or configuration.registration is not configuration_load
             ):
                 raise PaperGuardUnavailable("native guard needs its private active configuration")
@@ -291,10 +353,11 @@ new_methods = '''
             profile = build_profile(self.risk_selection, self.book, clock)
             check()
             validate_configuration(self, configuration_load)
+            check()
             if self.bundle.repository._capture_root() is not root:  # noqa: SLF001 - same initial predecessor
                 raise PaperGuardUnavailable("native guard profile predecessor changed")
         elif (
-            type(configuration) is not _paper_config_module._ConfigUnavailable
+            type(configuration) is not _ConfigUnavailable
             or configuration.registration is not configuration_load
             or configuration.reason is not _paper_domain_module.PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
         ):
@@ -333,11 +396,14 @@ new_methods = '''
 
     @_hold_guard_operation
     def validate_guard(self, binding: _NativePaperGuardLoad | None = None) -> None:
+        check = _original_native_functions
         validate_configuration = _NATIVE_COMPOSITION.validate
+        validate_links = _VALIDATE_GUARD_LINKS_NATIVE
         configuration_load = self._binding
         if configuration_load is None or self.bundle is None or self.graph is None:
             raise PaperGuardUnavailable("native guard configuration is incomplete")
         validate_configuration(self, configuration_load)
+        check()
         if binding is None:
             return
         if type(binding) is not _NativePaperGuardLoad or binding is not self._guard_binding:
@@ -359,30 +425,7 @@ new_methods = '''
             or validator.__func__ is not _NativePaperConfiguration.__dict__["validate_guard"]
         ):
             raise PaperGuardUnavailable("native guard binding fields changed")
-        expected_links = self.graph.links
-        if (
-            type(binding.identity_links) is not tuple
-            or len(binding.identity_links) != len(expected_links) + 5
-            or any(a is not b for a, b in zip(binding.identity_links, expected_links))
-        ):
-            raise PaperGuardUnavailable("native guard cutset changed")
-        storage = _native_storage(self)
-        suffix = (
-            (storage.storage, "_guard_profile", self._guard_profile),
-            (storage.storage, "_guard_binding_record", _NATIVE_ABSENT),
-            (storage.storage, "validate_guard", _NATIVE_ABSENT),
-            (storage.kind.__dict__, "_guard_binding", _NATIVE_ABSENT),
-            (storage.kind.__dict__, "_guard_profile", _NATIVE_ABSENT),
-        )
-        for link, (owner, name, expected) in zip(binding.identity_links[-5:], suffix, strict=True):
-            if (
-                type(link) is not _NativeIdentityLink or link.storage is not owner
-                or type(link.name) is not str or link.name != name or link.expected is not expected
-            ):
-                raise PaperGuardUnavailable("native guard cutset fields changed")
-        for link in binding.identity_links:
-            if link.storage.get(link.name, _NATIVE_ABSENT) is not link.expected:
-                raise PaperGuardUnavailable("native guard source link changed")
+        validate_links(self, binding)
         root = self.bundle.repository._capture_root()  # noqa: SLF001 - original private state
         virtual = root.books[self.book].virtual
         if (
@@ -394,14 +437,14 @@ new_methods = '''
         configuration = virtual.configuration
         if type(binding.clock) is SystemClock:
             if (
-                type(configuration) is not _paper_config_module._ConfigActive
+                type(configuration) is not _ConfigActive
                 or configuration.registration is not configuration_load
                 or binding.configuration_activation is not configuration.activation
                 or type(binding.profile) is not PaperGuardProfile
             ):
                 raise PaperGuardUnavailable("native guard private configuration changed")
         elif (
-            type(configuration) is not _paper_config_module._ConfigUnavailable
+            type(configuration) is not _ConfigUnavailable
             or configuration.registration is not configuration_load
             or configuration.reason is not _paper_domain_module.PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
             or binding.configuration_activation is not None
@@ -433,6 +476,7 @@ replace(
 )
 local_names = (
     "_fixed_guard_owner", "_hold_guard_operation", "_NATIVE_GUARD_COMPOSITION",
+    "_validate_guard_links", "_VALIDATE_GUARD_LINKS_NATIVE",
     "_BIND_GUARD_NATIVE", "_REGISTER_GUARD_NATIVE", "_ACTIVATE_GUARD_NATIVE",
     "_CAPTURE_GUARD_NATIVE", "_BUILD_GUARD_PROFILE_NATIVE", "_GUARD_DISPATCH_NATIVE",
     "_GUARD_RECORD_KINDS", "_GUARD_ENUM_KINDS", "_GUARD_METHOD_NAMES",
@@ -478,8 +522,18 @@ replace(
 )
 replace(
     "    This makes no current fee-tier, full RiskConfiguration, guard or ENTRY claim.\n",
-    "    This retains one initial local guard profile, with no fee-tier, full RiskConfiguration or ENTRY claim.\n",
+    "    This retains one initial local guard profile, with no fee-tier,\n"
+    "    full RiskConfiguration or ENTRY claim.\n",
 )
+
+source = source.replace("_paper_guard_module._GuardActive", private_records["_GuardActive"])
+# Preserve the original import meaning while putting the new imports in lexical order.
+imports = ast.parse(source).body
+plain_imports = [node for node in imports if isinstance(node, ast.Import)]
+lines = source.splitlines(keepends=True)
+start, end = plain_imports[1].lineno - 1, plain_imports[-1].end_lineno
+lines[start:end] = sorted(lines[start:end])
+source = "".join(lines)
 
 ast.parse(source)
 DEST.parent.mkdir(parents=True, exist_ok=True)

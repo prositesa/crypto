@@ -1,0 +1,110 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 2,
+      "row": 156
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import json\nfrom collections.abc import Callable, Mapping\nfrom dataclasses import dataclass\nfrom decimal import Decimal\nfrom types import (\n    FunctionType,\n    GetSetDescriptorType,\n    MappingProxyType,\n    MemberDescriptorType,\n    MethodType,\n    ModuleType,\n)\nfrom typing import Literal, cast\n\nfrom pydantic import BaseModel\n\nimport trader.admin.ctl.clock_service as _clock_service_module\nimport trader.config.keys as _keys_module\nimport trader.config.settings as _settings_module\nimport trader.risk.paper_config as _paper_config_module\nimport trader.risk.paper_guard as _paper_guard_module\nimport trader_domain.canonical_json as _canonical_json_module\nimport trader_domain.clock as _clock_module\nimport trader_domain.clock_plan as _clock_plan_module\nimport trader_domain.guard_wire as _guard_wire_module\nimport trader_domain.paper_config as _paper_domain_module\nimport trader_domain.risk_ceilings as _risk_ceilings_module\nimport trader_domain.risk_inputs as _risk_inputs_module\nimport trader_domain.risk_limits as _risk_limits_module\nimport trader_domain.risk_records as _risk_records_module\nfrom trader.adapters.base.transport import HttpTransport\nfrom trader.adapters.binance.budget import WeightBudget\nfrom trader.adapters.binance.client import ReadClient\nfrom trader.adapters.binance.endpoints import HostKind\nfrom trader.adapters.binance.market_client import BinanceMarketClient\nfrom trader.admin.ctl.clock_service import BinanceClockBundle\nfrom trader.admin.ctl.market_real_wiring import production_read_settings\nfrom trader.config.bootstrap import (\n    BootstrapConfig,\n    DashboardSection,\n    IpcSection,\n    PathsSection,\n    ReleaseSection,\n    parse_bootstrap,\n)\nfrom trader.config.keys import (\n    DATA_MAX_AGE_DEPTH_SNAPSHOT_MS,\n    DATA_MAX_AGE_INSTRUMENT_SPEC_MS,\n    EXEC_INTENT_TTL_S,\n    EXEC_RISK_MAX_VERDICT_AGE_MS,\n    PAPER_FEE_MAKER_RATE,\n    PAPER_FEE_TAKER_RATE,\n    PAPER_STARTING_EQUITY_USD,\n    RECON_ACCOUNT_MAX_AGE_MS,\n    RISK_GUARD_AUTHORITY_MARGIN_MS,\n    RISK_GUARD_FACTS_MAX_AGE_MS,\n    RISK_GUARD_FENCE_MARGIN,\n)\nfrom trader.config.registry import DefaultKind, DefaultSpec, Key\nfrom trader.config.rows import ActorRef, ConfigRow\nfrom trader.config.settings import Settings, build_settings\nfrom trader.config.vocab import ActorKind, IpcKind, KeyClass\nfrom trader.marketdata.clock_sync import RestTimeSource\nfrom trader.marketdata.restmeter import MeteredRest\nfrom trader.risk.memory_store import MemoryRiskRepository, OwnedClockController\nfrom trader.risk.paper_config import (\n    _NATIVE_ABSENT,\n    _OWNER_DISPATCH_NATIVE,\n    PaperConfigInitialStatus,\n    PaperConfigurationOwner,\n    PaperConfigurationUnavailable,\n    _ConfigActive,\n    _ConfigUnavailable,\n    _make_native_composition,\n    _NativeIdentityLink,\n    _NativePaperConfigLoad,\n    _NativeStorage,\n    _OwnerDispatch,\n    _RiskSlotSnapshot,\n)\nfrom trader.risk.paper_guard import (\n    _GUARD_DISPATCH_NATIVE,\n    PaperGuardAvailability,\n    PaperGuardInitialStatus,\n    PaperGuardOwner,\n    PaperGuardProfile,\n    PaperGuardUnavailable,\n    PaperGuardView,\n    _build_initial_profile,\n    _make_native_guard_composition,\n    _NativePaperGuardLoad,\n)\nfrom trader.risk.paper_guard import (\n    _FinancialAnchor as _GuardNativeFinancialAnchor,\n)\nfrom trader.risk.paper_guard import (\n    _GuardActive as _GuardNativeGuardActive,\n)\nfrom trader.risk.paper_guard import (\n    _GuardClosed as _GuardNativeGuardClosed,\n)\nfrom trader.risk.paper_guard import (\n    _GuardDispatch as _GuardNativeGuardDispatch,\n)\nfrom trader.risk.paper_guard import (\n    _GuardUnavailable as _GuardNativeGuardUnavailable,\n)\nfrom trader.risk.paper_guard import (\n    _HistoricalCopies as _GuardNativeHistoricalCopies,\n)\nfrom trader.risk.paper_guard import (\n    _NativeBinding as _GuardNativeNativeBinding,\n)\nfrom trader.risk.paper_guard import (\n    _NativeGuardCompositionSeal as _GuardNativeNativeGuardCompositionSeal,\n)\nfrom trader.risk.paper_guard import (\n    _NativePaperGuardLoad as _GuardNativeNativePaperGuardLoad,\n)\nfrom trader.risk.paper_guard import (\n    _Prepared as _GuardNativePrepared,\n)\nfrom trader.risk.paper_guard import (\n    _PreparedAssociation as _GuardNativePreparedAssociation,\n)\nfrom trader.risk.paper_guard import (\n    _Shells as _GuardNativeShells,\n)\nfrom trader.risk.virtual_account import (\n    VirtualAccount,\n    VirtualGenesisCommitted,\n    VirtualGenesisReceipt,\n    VirtualGenesisUnavailable,\n    _OwnedVirtual,\n)\nfrom trader_domain.clock import Clock, ClockOffsetEstimator, SystemClock\nfrom trader_domain.clock_service import ClockRefreshResult\nfrom trader_domain.contract_family import ContractFamily\nfrom trader_domain.paper_config import (\n    PAPER_RISK_CONTROL_KEYS,\n    PAPER_RISK_KEYS,\n    PaperConfigKeyOrigin,\n    PaperConfigRowOrigin,\n    PaperConfigView,\n    PaperFeeSelection,\n    PaperRiskControls,\n    PaperRiskKeyOrigin,\n    PaperRiskRowOrigin,\n    PaperRiskSelection,\n    PaperRiskValue,\n    copy_paper_fee_selection,\n    copy_paper_risk_key_origin,\n    copy_paper_risk_selection,\n    same_paper_risk_selection,\n)\nfrom trader_domain.risk_ceilings import _PaperAmounts\nfrom trader_domain.risk_inputs import _Input as _GuardInput\nfrom trader_domain.risk_intent import RiskBook\nfrom trader_domain.risk_limits import (\n    FamilyLimits,\n    LimitOrdering,\n    LimitSetStatus,\n    RiskLimitSet,\n    RiskMethod,\n    _Limits,\n)\nfrom trader_domain.risk_reservations import ReservationLedger\nfrom trader_domain.venues import VenueId\nfrom trader_domain.virtual_account import (\n    VirtualAccountConfig,\n    VirtualSeedOrigin,\n    copy_virtual_account_config,\n)\n\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 159
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 23,
+      "row": 2056
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 2056
+    },
+    "message": "`validate_guard` is too complex (14 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 2056,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 23,
+      "row": 2056
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 2056
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 2056,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "B905",
+    "end_location": {
+      "column": 86,
+      "row": 2087
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ", strict=False",
+          "end_location": {
+            "column": 85,
+            "row": 2087
+          },
+          "location": {
+            "column": 85,
+            "row": 2087
+          }
+        }
+      ],
+      "message": "Add explicit value for parameter `strict=`"
+    },
+    "location": {
+      "column": 43,
+      "row": 2087
+    },
+    "message": "`zip()` without an explicit `strict=` parameter",
+    "name": "zip-without-explicit-strict",
+    "noqa_row": 2087,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-without-explicit-strict"
+  }
+]

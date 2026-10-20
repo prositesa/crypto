@@ -26,15 +26,15 @@ import trader.config.keys as _keys_module
 import trader.config.settings as _settings_module
 import trader.risk.paper_config as _paper_config_module
 import trader.risk.paper_guard as _paper_guard_module
-import trader_domain.guard_wire as _guard_wire_module
-import trader_domain.risk_ceilings as _risk_ceilings_module
-import trader_domain.risk_inputs as _risk_inputs_module
-import trader_domain.risk_records as _risk_records_module
 import trader_domain.canonical_json as _canonical_json_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
+import trader_domain.guard_wire as _guard_wire_module
 import trader_domain.paper_config as _paper_domain_module
+import trader_domain.risk_ceilings as _risk_ceilings_module
+import trader_domain.risk_inputs as _risk_inputs_module
 import trader_domain.risk_limits as _risk_limits_module
+import trader_domain.risk_records as _risk_records_module
 from trader.adapters.base.transport import HttpTransport
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.client import ReadClient
@@ -76,6 +76,8 @@ from trader.risk.paper_config import (
     PaperConfigInitialStatus,
     PaperConfigurationOwner,
     PaperConfigurationUnavailable,
+    _ConfigActive,
+    _ConfigUnavailable,
     _make_native_composition,
     _NativeIdentityLink,
     _NativePaperConfigLoad,
@@ -84,16 +86,52 @@ from trader.risk.paper_config import (
     _RiskSlotSnapshot,
 )
 from trader.risk.paper_guard import (
+    _GUARD_DISPATCH_NATIVE,
     PaperGuardAvailability,
     PaperGuardInitialStatus,
     PaperGuardOwner,
     PaperGuardProfile,
     PaperGuardUnavailable,
     PaperGuardView,
-    _GUARD_DISPATCH_NATIVE,
-    _NativePaperGuardLoad,
     _build_initial_profile,
     _make_native_guard_composition,
+    _NativePaperGuardLoad,
+)
+from trader.risk.paper_guard import (
+    _FinancialAnchor as _GuardNativeFinancialAnchor,
+)
+from trader.risk.paper_guard import (
+    _GuardActive as _GuardNativeGuardActive,
+)
+from trader.risk.paper_guard import (
+    _GuardClosed as _GuardNativeGuardClosed,
+)
+from trader.risk.paper_guard import (
+    _GuardDispatch as _GuardNativeGuardDispatch,
+)
+from trader.risk.paper_guard import (
+    _GuardUnavailable as _GuardNativeGuardUnavailable,
+)
+from trader.risk.paper_guard import (
+    _HistoricalCopies as _GuardNativeHistoricalCopies,
+)
+from trader.risk.paper_guard import (
+    _NativeBinding as _GuardNativeNativeBinding,
+)
+from trader.risk.paper_guard import (
+    _NativeGuardCompositionSeal as _GuardNativeNativeGuardCompositionSeal,
+)
+from trader.risk.paper_guard import (
+    _NativePaperGuardLoad as _GuardNativeNativePaperGuardLoad,
+)
+from trader.risk.paper_guard import (
+    _Prepared as _GuardNativePrepared,
+)
+from trader.risk.paper_guard import (
+    _PreparedAssociation as _GuardNativePreparedAssociation,
+)
+from trader.risk.paper_guard import (
+    _Shells as _GuardNativeShells,
 )
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -122,6 +160,8 @@ from trader_domain.paper_config import (
     copy_paper_risk_selection,
     same_paper_risk_selection,
 )
+from trader_domain.risk_ceilings import _PaperAmounts
+from trader_domain.risk_inputs import _Input as _GuardInput
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
     FamilyLimits,
@@ -375,18 +415,18 @@ _GUARD_RECORD_KINDS = (
     _paper_guard_module.PaperGuardClosure,
     _paper_guard_module.PaperGuardView,
     _paper_guard_module.PaperGuardInitialResult,
-    _paper_guard_module._NativeGuardCompositionSeal,
-    _paper_guard_module._NativePaperGuardLoad,
-    _paper_guard_module._GuardUnavailable,
-    _paper_guard_module._FinancialAnchor,
-    _paper_guard_module._PreparedAssociation,
-    _paper_guard_module._GuardActive,
-    _paper_guard_module._GuardClosed,
-    _paper_guard_module._NativeBinding,
-    _paper_guard_module._GuardDispatch,
-    _paper_guard_module._HistoricalCopies,
-    _paper_guard_module._Shells,
-    _paper_guard_module._Prepared,
+    _GuardNativeNativeGuardCompositionSeal,
+    _GuardNativeNativePaperGuardLoad,
+    _GuardNativeGuardUnavailable,
+    _GuardNativeFinancialAnchor,
+    _GuardNativePreparedAssociation,
+    _GuardNativeGuardActive,
+    _GuardNativeGuardClosed,
+    _GuardNativeNativeBinding,
+    _GuardNativeGuardDispatch,
+    _GuardNativeHistoricalCopies,
+    _GuardNativeShells,
+    _GuardNativePrepared,
     _guard_wire_module.BandToleranceRule,
     _guard_wire_module.LiquidityLimits,
     _guard_wire_module.CeilingView,
@@ -404,7 +444,7 @@ _GUARD_RECORD_KINDS = (
     _risk_ceilings_module.PaperVenueAccount,
     _risk_ceilings_module.PaperAccount,
     _risk_ceilings_module.PaperSteps,
-    _risk_ceilings_module._PaperAmounts,
+    _PaperAmounts,
     _risk_ceilings_module.FenceLeg,
     _risk_ceilings_module.FenceRiskCase,
     _risk_ceilings_module.FenceRiskResult,
@@ -434,17 +474,34 @@ _GUARD_METHOD_NAMES = (
     (
         PaperGuardOwner,
         (
-            "__init__", "__dict__", "_registered_in", "_register_native", "capture",
-            "ceilings", "facts", "close", "reload", "_prepare", "_historical_result",
-            "_retire", "_activate_initial_native", "_publish_initial",
+            "__init__",
+            "__dict__",
+            "_registered_in",
+            "_register_native",
+            "capture",
+            "ceilings",
+            "facts",
+            "close",
+            "reload",
+            "_prepare",
+            "_historical_result",
+            "_retire",
+            "_activate_initial_native",
+            "_publish_initial",
         ),
     ),
     (
         _risk_inputs_module.GuardOrigin,
-        ("__init__", "model_config", "__pydantic_fields__", "__pydantic_validator__",
-         "__pydantic_core_schema__", "__pydantic_decorators__"),
+        (
+            "__init__",
+            "model_config",
+            "__pydantic_fields__",
+            "__pydantic_validator__",
+            "__pydantic_core_schema__",
+            "__pydantic_decorators__",
+        ),
     ),
-    (_risk_inputs_module._Input, ("model_config",)),
+    (_GuardInput, ("model_config",)),
 )
 
 _NATIVE_METHOD_NAMES = (
@@ -653,52 +710,233 @@ _NATIVE_METHODS = tuple(
     (kind, name, kind.__dict__[name]) for kind, names in _NATIVE_METHOD_NAMES for name in names
 )
 _NATIVE_DISPATCH = (
-    tuple(
-        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-        for kind, _ in _NATIVE_METHOD_NAMES
-        for name in (
-            "__getattribute__",
-            "__getattr__",
-            "__setattr__",
-            "__delattr__",
-            "__new__",
-            "__post_init__",
+    (
+        tuple(
+            (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
+            for kind, _ in _NATIVE_METHOD_NAMES
+            for name in (
+                "__getattribute__",
+                "__getattr__",
+                "__setattr__",
+                "__delattr__",
+                "__new__",
+                "__post_init__",
+            )
+        )
+        + tuple(
+            (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
+            for kind, names in _RISK_MODEL_FIELDS_NATIVE.items()
+            for name in ("model_validate", "__init__", *names)
+        )
+        + tuple(
+            (_Limits, name, _Limits.__dict__.get(name, _NATIVE_ABSENT))
+            for name in (
+                "model_validate",
+                "__init__",
+                *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
+            )
         )
     )
     + tuple(
         (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-        for kind, names in _RISK_MODEL_FIELDS_NATIVE.items()
-        for name in ("model_validate", "__init__", *names)
+        for kind in _GUARD_ENUM_KINDS
+        for name in ("value", "__hash__", "__eq__")
     )
     + tuple(
-        (_Limits, name, _Limits.__dict__.get(name, _NATIVE_ABSENT))
+        (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
+        for kind in (_risk_inputs_module.GuardOrigin, _GuardInput)
         for name in (
             "model_validate",
             "__init__",
-            *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
+            "book",
+            "source",
+            "virtual_account_hash",
+            "canary_source",
+            "canary_other_venues",
         )
     )
-) + tuple(
-    (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-    for kind in _GUARD_ENUM_KINDS
-    for name in ("value", "__hash__", "__eq__")
-) + tuple(
-    (kind, name, kind.__dict__.get(name, _NATIVE_ABSENT))
-    for kind in (_risk_inputs_module.GuardOrigin, _risk_inputs_module._Input)
-    for name in ("model_validate", "__init__", "book", "source",
-                 "virtual_account_hash", "canary_source", "canary_other_venues")
-) + (
-    (ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),
-    (ActorKind, "value", _NATIVE_ABSENT),
-    (KeyClass, "value", _NATIVE_ABSENT),
+    + (
+        (ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),
+        (ActorKind, "value", _NATIVE_ABSENT),
+        (KeyClass, "value", _NATIVE_ABSENT),
+    )
 )
 _NATIVE_GLOBAL_NAMES = (
-    (_paper_guard_module.__dict__, ('PaperGuardOwner', '_GUARD_DISPATCH_NATIVE', '_HISTORICAL_COPIES_NATIVE', '_build_initial_profile', '_make_profile_builder', '_make_retained_copier', '_make_typed_copier', '_make_native_guard_composition', '_native_composition_descriptor', '_checked_composition', '_checked_load', '_binding_current', '_native_validate', '_core_current', '_capture_core_guards', '_record', '_state', '_current_reason', '_prepare_guard_activation', '_copy_guard_activation_payload', '_copy_guard_activation', '_copy_guard_view', '_READ_BRACKET', '_PAPER_GUARD_SNAPSHOT', '_LOAD_FIELDS', '_LOAD_DESCRIPTORS', '_RAW_COPY', '_COPY_DECIMAL', '_LEAF_COPY', 'PaperRiskSelection', 'copy_paper_risk_selection', 'SystemClock', 'PaperAccount', 'PaperSteps', 'paper_guard_snapshot', 'GuardOrigin', 'content_hash', 'ContractFamily', 'RiskBook', 'VenueId', 'Decimal', 'MappingProxyType', 'PaperGuardCoordinate', 'PaperGuardEvent', 'PaperGuardProfile', 'PaperGuardActivationPayload', 'PaperGuardActivation', 'PaperGuardClosure', 'PaperGuardView', 'PaperGuardInitialResult', '_NativeGuardCompositionSeal', '_NativePaperGuardLoad', '_GuardUnavailable', '_FinancialAnchor', '_PreparedAssociation', '_GuardActive', '_GuardClosed', '_NativeBinding', '_GuardDispatch', '_HistoricalCopies', '_Shells', '_Prepared')),
-    (_guard_wire_module.__dict__, ('BandToleranceRule', 'LiquidityLimits', 'CeilingView', 'VenueSteps', 'GlobalSteps', 'StepsPending', 'B3Steps', 'PositionFact', 'CanaryFacts', 'VenueGuardFacts', 'GuardFacts', 'CeilingKey', 'MarginMode', 'PermissionState', 'VenueSwitchState', '_BAND_MIN_BPS', '_BAND_MIN_TICKS')),
-    (_risk_ceilings_module.__dict__, ('PaperPool', 'PaperPosition', 'PaperPendingEntry', 'PaperVenueAccount', 'PaperAccount', 'PaperSteps', '_PaperAmounts', 'FenceLeg', 'FenceRiskCase', 'FenceRiskResult', 'FenceFundingCase', 'FenceFundingResult', '_ceiling_fraction', '_coin_pool_k', '_decimal', '_money', '_next_funding', '_nonnegative', '_paper_amounts', '_paper_collateral_stop', '_paper_projection', '_paper_venue_facts', '_pending_n', '_pending_w', '_require_type', '_share', '_side', 'paper_guard_facts', 'paper_guard_snapshot', 'CeilingView', 'CeilingKey', 'GuardFacts', 'VenueGuardFacts', 'GuardOrigin', 'GuardSource', 'CanarySource', 'CanaryOtherVenues', 'RiskBook', 'VenueId', 'Decimal', 'MappingProxyType')),
-    (_risk_inputs_module.__dict__, ('GuardOrigin', '_Input', 'GuardSource', 'CanarySource', 'CanaryOtherVenues', 'RiskBook', 'BaseModel', '_label')),
-    (_risk_records_module.__dict__, ('content_hash', 'plain', 'canonical_sha256', '_plain_object', 'Decimal', 'Enum', 'BaseModel', 'Mapping', 'Sequence')),
-    (_canonical_json_module.__dict__, ('canonical_sha256', 'canonical_bytes', '_plain', '_scalar', '_decimal', '_text', 'Decimal', 'Mapping')),
+    (
+        _paper_guard_module.__dict__,
+        (
+            "PaperGuardOwner",
+            "_GUARD_DISPATCH_NATIVE",
+            "_HISTORICAL_COPIES_NATIVE",
+            "_build_initial_profile",
+            "_make_profile_builder",
+            "_make_retained_copier",
+            "_make_typed_copier",
+            "_make_native_guard_composition",
+            "_native_composition_descriptor",
+            "_checked_composition",
+            "_checked_load",
+            "_binding_current",
+            "_native_validate",
+            "_core_current",
+            "_capture_core_guards",
+            "_record",
+            "_state",
+            "_current_reason",
+            "_prepare_guard_activation",
+            "_copy_guard_activation_payload",
+            "_copy_guard_activation",
+            "_copy_guard_view",
+            "_READ_BRACKET",
+            "_PAPER_GUARD_SNAPSHOT",
+            "_LOAD_FIELDS",
+            "_LOAD_DESCRIPTORS",
+            "_RAW_COPY",
+            "_COPY_DECIMAL",
+            "_LEAF_COPY",
+            "PaperRiskSelection",
+            "copy_paper_risk_selection",
+            "SystemClock",
+            "PaperAccount",
+            "PaperSteps",
+            "paper_guard_snapshot",
+            "GuardOrigin",
+            "content_hash",
+            "ContractFamily",
+            "RiskBook",
+            "VenueId",
+            "Decimal",
+            "MappingProxyType",
+            "PaperGuardCoordinate",
+            "PaperGuardEvent",
+            "PaperGuardProfile",
+            "PaperGuardActivationPayload",
+            "PaperGuardActivation",
+            "PaperGuardClosure",
+            "PaperGuardView",
+            "PaperGuardInitialResult",
+            "_NativeGuardCompositionSeal",
+            "_NativePaperGuardLoad",
+            "_GuardUnavailable",
+            "_FinancialAnchor",
+            "_PreparedAssociation",
+            "_GuardActive",
+            "_GuardClosed",
+            "_NativeBinding",
+            "_GuardDispatch",
+            "_HistoricalCopies",
+            "_Shells",
+            "_Prepared",
+        ),
+    ),
+    (
+        _guard_wire_module.__dict__,
+        (
+            "BandToleranceRule",
+            "LiquidityLimits",
+            "CeilingView",
+            "VenueSteps",
+            "GlobalSteps",
+            "StepsPending",
+            "B3Steps",
+            "PositionFact",
+            "CanaryFacts",
+            "VenueGuardFacts",
+            "GuardFacts",
+            "CeilingKey",
+            "MarginMode",
+            "PermissionState",
+            "VenueSwitchState",
+            "_BAND_MIN_BPS",
+            "_BAND_MIN_TICKS",
+        ),
+    ),
+    (
+        _risk_ceilings_module.__dict__,
+        (
+            "PaperPool",
+            "PaperPosition",
+            "PaperPendingEntry",
+            "PaperVenueAccount",
+            "PaperAccount",
+            "PaperSteps",
+            "_PaperAmounts",
+            "FenceLeg",
+            "FenceRiskCase",
+            "FenceRiskResult",
+            "FenceFundingCase",
+            "FenceFundingResult",
+            "_ceiling_fraction",
+            "_coin_pool_k",
+            "_decimal",
+            "_money",
+            "_next_funding",
+            "_nonnegative",
+            "_paper_amounts",
+            "_paper_collateral_stop",
+            "_paper_projection",
+            "_paper_venue_facts",
+            "_pending_n",
+            "_pending_w",
+            "_require_type",
+            "_share",
+            "_side",
+            "paper_guard_facts",
+            "paper_guard_snapshot",
+            "CeilingView",
+            "CeilingKey",
+            "GuardFacts",
+            "VenueGuardFacts",
+            "GuardOrigin",
+            "GuardSource",
+            "CanarySource",
+            "CanaryOtherVenues",
+            "RiskBook",
+            "VenueId",
+            "Decimal",
+            "MappingProxyType",
+        ),
+    ),
+    (
+        _risk_inputs_module.__dict__,
+        (
+            "GuardOrigin",
+            "_Input",
+            "GuardSource",
+            "CanarySource",
+            "CanaryOtherVenues",
+            "RiskBook",
+            "BaseModel",
+            "_label",
+        ),
+    ),
+    (
+        _risk_records_module.__dict__,
+        (
+            "content_hash",
+            "plain",
+            "canonical_sha256",
+            "_plain_object",
+            "Decimal",
+            "Enum",
+            "BaseModel",
+            "Mapping",
+            "Sequence",
+        ),
+    ),
+    (
+        _canonical_json_module.__dict__,
+        (
+            "canonical_sha256",
+            "canonical_bytes",
+            "_plain",
+            "_scalar",
+            "_decimal",
+            "_text",
+            "Decimal",
+            "Mapping",
+        ),
+    ),
     (
         _risk_limits_module.__dict__,
         (
@@ -1437,8 +1675,13 @@ _GRAPH_FIELDS: dict[type, tuple[str, ...]] = {
         "_dispatch",
     ),
     PaperGuardOwner: (
-        "_repository", "_book", "_shells", "_core_guards",
-        "_control_guards", "_core_check", "_dispatch",
+        "_repository",
+        "_book",
+        "_shells",
+        "_core_guards",
+        "_control_guards",
+        "_core_check",
+        "_dispatch",
     ),
     BinanceClockBundle: (
         "_ready",
@@ -1510,6 +1753,49 @@ _BUILD_GUARD_PROFILE_NATIVE = _build_initial_profile
 _COPY_BOOTSTRAP_NATIVE = _copy_bootstrap
 _COPY_ROW_NATIVE = _copy_row
 _BUILD_SETTINGS_NATIVE = build_settings
+
+
+def _validate_guard_links(
+    source: "_NativePaperConfiguration", binding: _NativePaperGuardLoad
+) -> None:
+    graph = source.graph
+    if graph is None:
+        raise PaperGuardUnavailable("native guard graph is incomplete")
+    expected_links = graph.links
+    if (
+        type(binding.identity_links) is not tuple
+        or len(binding.identity_links) != len(expected_links) + 5
+        or any(
+            a is not b
+            for a, b in zip(
+                binding.identity_links[: len(expected_links)], expected_links, strict=True
+            )
+        )
+    ):
+        raise PaperGuardUnavailable("native guard cutset changed")
+    storage = _native_storage(source)
+    suffix = (
+        (storage.storage, "_guard_profile", source._guard_profile),
+        (storage.storage, "_guard_binding_record", _NATIVE_ABSENT),
+        (storage.storage, "validate_guard", _NATIVE_ABSENT),
+        (storage.kind.__dict__, "_guard_binding", _NATIVE_ABSENT),
+        (storage.kind.__dict__, "_guard_profile", _NATIVE_ABSENT),
+    )
+    for link, (owner, name, expected) in zip(binding.identity_links[-5:], suffix, strict=True):
+        if (
+            type(link) is not _NativeIdentityLink
+            or link.storage is not owner
+            or type(link.name) is not str
+            or link.name != name
+            or link.expected is not expected
+        ):
+            raise PaperGuardUnavailable("native guard cutset fields changed")
+    for link in binding.identity_links:
+        if link.storage.get(link.name, _NATIVE_ABSENT) is not link.expected:
+            raise PaperGuardUnavailable("native guard source link changed")
+
+
+_VALIDATE_GUARD_LINKS_NATIVE = _validate_guard_links
 
 
 def _hold_guard_operation[**P, R](operation: Callable[P, R]) -> Callable[P, R]:
@@ -1747,7 +2033,6 @@ class _NativePaperConfiguration:
         if selected != self.selection or any(a.as_tuple() != b.as_tuple() for a, b in pairs):
             raise PaperConfigurationUnavailable("native selected configured model changed")
 
-
     @_hold_guard_operation
     def _guard_binding_record(self) -> _NativePaperGuardLoad:
         check = _original_native_functions
@@ -1763,7 +2048,8 @@ class _NativePaperConfiguration:
         root = self.bundle.repository._capture_root()  # noqa: SLF001 - original owned genesis
         virtual = root.books[self.book].virtual
         if (
-            type(virtual) is not _OwnedVirtual or virtual.receipt is not self.genesis
+            type(virtual) is not _OwnedVirtual
+            or virtual.receipt is not self.genesis
             or root.head != virtual.receipt.after.audit_head
             or root.books[self.book].revision != virtual.receipt.after.revision
         ):
@@ -1774,7 +2060,7 @@ class _NativePaperConfiguration:
         clock = self.bundle._clock  # noqa: SLF001 - original native clock
         if type(clock) is SystemClock:
             if (
-                type(configuration) is not _paper_config_module._ConfigActive
+                type(configuration) is not _ConfigActive
                 or configuration.registration is not configuration_load
             ):
                 raise PaperGuardUnavailable("native guard needs its private active configuration")
@@ -1782,14 +2068,18 @@ class _NativePaperConfiguration:
             profile = build_profile(self.risk_selection, self.book, clock)
             check()
             validate_configuration(self, configuration_load)
+            check()
             if self.bundle.repository._capture_root() is not root:  # noqa: SLF001 - same initial predecessor
                 raise PaperGuardUnavailable("native guard profile predecessor changed")
         elif (
-            type(configuration) is not _paper_config_module._ConfigUnavailable
+            type(configuration) is not _ConfigUnavailable
             or configuration.registration is not configuration_load
-            or configuration.reason is not _paper_domain_module.PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
+            or configuration.reason
+            is not _paper_domain_module.PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
         ):
-            raise PaperGuardUnavailable("unsupported guard clock needs original unavailable configuration")
+            raise PaperGuardUnavailable(
+                "unsupported guard clock needs original unavailable configuration"
+            )
         self._guard_profile = profile
         guard = _native_storage(self)
         methods = ("_guard_binding_record", "validate_guard")
@@ -1804,7 +2094,8 @@ class _NativePaperConfiguration:
             ),
             *tuple(
                 _NativeIdentityLink(
-                    storage=guard.kind.__dict__, name=name,
+                    storage=guard.kind.__dict__,
+                    name=name,
                     expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
                 )
                 for name in ("_guard_binding", "_guard_profile")
@@ -1812,10 +2103,17 @@ class _NativePaperConfiguration:
         )
         binding = _NativePaperGuardLoad(
             composition=_NATIVE_GUARD_COMPOSITION,
-            producer=self, invocation=self.invocation, terminal=self.terminal,
-            configuration_load=configuration_load, configuration_activation=activation,
-            genesis=virtual.receipt, risk_selection=self.risk_selection, profile=profile,
-            clock=clock, validate=self.validate_guard, identity_links=links,
+            producer=self,
+            invocation=self.invocation,
+            terminal=self.terminal,
+            configuration_load=configuration_load,
+            configuration_activation=activation,
+            genesis=virtual.receipt,
+            risk_selection=self.risk_selection,
+            profile=profile,
+            clock=clock,
+            validate=self.validate_guard,
+            identity_links=links,
             identity_storages=self.graph.storages,
         )
         self._guard_binding = binding
@@ -1824,11 +2122,14 @@ class _NativePaperConfiguration:
 
     @_hold_guard_operation
     def validate_guard(self, binding: _NativePaperGuardLoad | None = None) -> None:
+        check = _original_native_functions
         validate_configuration = _NATIVE_COMPOSITION.validate
+        validate_links = _VALIDATE_GUARD_LINKS_NATIVE
         configuration_load = self._binding
         if configuration_load is None or self.bundle is None or self.graph is None:
             raise PaperGuardUnavailable("native guard configuration is incomplete")
         validate_configuration(self, configuration_load)
+        check()
         if binding is None:
             return
         if type(binding) is not _NativePaperGuardLoad or binding is not self._guard_binding:
@@ -1850,34 +2151,12 @@ class _NativePaperConfiguration:
             or validator.__func__ is not _NativePaperConfiguration.__dict__["validate_guard"]
         ):
             raise PaperGuardUnavailable("native guard binding fields changed")
-        expected_links = self.graph.links
-        if (
-            type(binding.identity_links) is not tuple
-            or len(binding.identity_links) != len(expected_links) + 5
-            or any(a is not b for a, b in zip(binding.identity_links, expected_links))
-        ):
-            raise PaperGuardUnavailable("native guard cutset changed")
-        storage = _native_storage(self)
-        suffix = (
-            (storage.storage, "_guard_profile", self._guard_profile),
-            (storage.storage, "_guard_binding_record", _NATIVE_ABSENT),
-            (storage.storage, "validate_guard", _NATIVE_ABSENT),
-            (storage.kind.__dict__, "_guard_binding", _NATIVE_ABSENT),
-            (storage.kind.__dict__, "_guard_profile", _NATIVE_ABSENT),
-        )
-        for link, (owner, name, expected) in zip(binding.identity_links[-5:], suffix, strict=True):
-            if (
-                type(link) is not _NativeIdentityLink or link.storage is not owner
-                or type(link.name) is not str or link.name != name or link.expected is not expected
-            ):
-                raise PaperGuardUnavailable("native guard cutset fields changed")
-        for link in binding.identity_links:
-            if link.storage.get(link.name, _NATIVE_ABSENT) is not link.expected:
-                raise PaperGuardUnavailable("native guard source link changed")
+        validate_links(self, binding)
         root = self.bundle.repository._capture_root()  # noqa: SLF001 - original private state
         virtual = root.books[self.book].virtual
         if (
-            type(virtual) is not _OwnedVirtual or virtual.receipt is not self.genesis
+            type(virtual) is not _OwnedVirtual
+            or virtual.receipt is not self.genesis
             or root.head != virtual.receipt.after.audit_head
             or root.books[self.book].revision != virtual.receipt.after.revision
         ):
@@ -1885,16 +2164,17 @@ class _NativePaperConfiguration:
         configuration = virtual.configuration
         if type(binding.clock) is SystemClock:
             if (
-                type(configuration) is not _paper_config_module._ConfigActive
+                type(configuration) is not _ConfigActive
                 or configuration.registration is not configuration_load
                 or binding.configuration_activation is not configuration.activation
                 or type(binding.profile) is not PaperGuardProfile
             ):
                 raise PaperGuardUnavailable("native guard private configuration changed")
         elif (
-            type(configuration) is not _paper_config_module._ConfigUnavailable
+            type(configuration) is not _ConfigUnavailable
             or configuration.registration is not configuration_load
-            or configuration.reason is not _paper_domain_module.PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
+            or configuration.reason
+            is not _paper_domain_module.PaperConfigUnavailableReason.UNSUPPORTED_CLOCK
             or binding.configuration_activation is not None
             or binding.profile is not None
         ):
@@ -1986,33 +2266,35 @@ _LOCAL_DISPATCH = tuple(
     )
 )
 _LOCAL_FUNCTIONS = (
-    ('_fixed_guard_owner', _fixed_guard_owner),
-    ('_hold_guard_operation', _hold_guard_operation),
-    ('_NATIVE_GUARD_COMPOSITION', _NATIVE_GUARD_COMPOSITION),
-    ('_BIND_GUARD_NATIVE', _BIND_GUARD_NATIVE),
-    ('_REGISTER_GUARD_NATIVE', _REGISTER_GUARD_NATIVE),
-    ('_ACTIVATE_GUARD_NATIVE', _ACTIVATE_GUARD_NATIVE),
-    ('_CAPTURE_GUARD_NATIVE', _CAPTURE_GUARD_NATIVE),
-    ('_BUILD_GUARD_PROFILE_NATIVE', _BUILD_GUARD_PROFILE_NATIVE),
-    ('_GUARD_DISPATCH_NATIVE', _GUARD_DISPATCH_NATIVE),
-    ('_GUARD_RECORD_KINDS', _GUARD_RECORD_KINDS),
-    ('_GUARD_ENUM_KINDS', _GUARD_ENUM_KINDS),
-    ('_GUARD_METHOD_NAMES', _GUARD_METHOD_NAMES),
-    ('PaperGuardOwner', PaperGuardOwner),
-    ('PaperGuardProfile', PaperGuardProfile),
-    ('PaperGuardView', PaperGuardView),
-    ('PaperGuardAvailability', PaperGuardAvailability),
-    ('PaperGuardInitialStatus', PaperGuardInitialStatus),
-    ('PaperGuardUnavailable', PaperGuardUnavailable),
-    ('_NativePaperGuardLoad', _NativePaperGuardLoad),
-    ('_build_initial_profile', _build_initial_profile),
-    ('_make_native_guard_composition', _make_native_guard_composition),
-    ('_paper_guard_module', _paper_guard_module),
-    ('_guard_wire_module', _guard_wire_module),
-    ('_risk_ceilings_module', _risk_ceilings_module),
-    ('_risk_inputs_module', _risk_inputs_module),
-    ('_risk_records_module', _risk_records_module),
-    ('_canonical_json_module', _canonical_json_module),
+    ("_fixed_guard_owner", _fixed_guard_owner),
+    ("_hold_guard_operation", _hold_guard_operation),
+    ("_NATIVE_GUARD_COMPOSITION", _NATIVE_GUARD_COMPOSITION),
+    ("_validate_guard_links", _validate_guard_links),
+    ("_VALIDATE_GUARD_LINKS_NATIVE", _VALIDATE_GUARD_LINKS_NATIVE),
+    ("_BIND_GUARD_NATIVE", _BIND_GUARD_NATIVE),
+    ("_REGISTER_GUARD_NATIVE", _REGISTER_GUARD_NATIVE),
+    ("_ACTIVATE_GUARD_NATIVE", _ACTIVATE_GUARD_NATIVE),
+    ("_CAPTURE_GUARD_NATIVE", _CAPTURE_GUARD_NATIVE),
+    ("_BUILD_GUARD_PROFILE_NATIVE", _BUILD_GUARD_PROFILE_NATIVE),
+    ("_GUARD_DISPATCH_NATIVE", _GUARD_DISPATCH_NATIVE),
+    ("_GUARD_RECORD_KINDS", _GUARD_RECORD_KINDS),
+    ("_GUARD_ENUM_KINDS", _GUARD_ENUM_KINDS),
+    ("_GUARD_METHOD_NAMES", _GUARD_METHOD_NAMES),
+    ("PaperGuardOwner", PaperGuardOwner),
+    ("PaperGuardProfile", PaperGuardProfile),
+    ("PaperGuardView", PaperGuardView),
+    ("PaperGuardAvailability", PaperGuardAvailability),
+    ("PaperGuardInitialStatus", PaperGuardInitialStatus),
+    ("PaperGuardUnavailable", PaperGuardUnavailable),
+    ("_NativePaperGuardLoad", _NativePaperGuardLoad),
+    ("_build_initial_profile", _build_initial_profile),
+    ("_make_native_guard_composition", _make_native_guard_composition),
+    ("_paper_guard_module", _paper_guard_module),
+    ("_guard_wire_module", _guard_wire_module),
+    ("_risk_ceilings_module", _risk_ceilings_module),
+    ("_risk_inputs_module", _risk_inputs_module),
+    ("_risk_records_module", _risk_records_module),
+    ("_canonical_json_module", _canonical_json_module),
     ("_original_ordering_fields", _original_ordering_fields),
     ("_NATIVE_ORDERING_FIELDS", _NATIVE_ORDERING_FIELDS),
     ("LimitOrdering", LimitOrdering),
@@ -2117,7 +2399,8 @@ async def build_virtual_account_runtime(
 ) -> VirtualAccountRuntime:
     """Load full native settings, seed one book and retain configured-model custody.
 
-    This retains one initial local guard profile, with no fee-tier, full RiskConfiguration or ENTRY claim.
+    This retains one initial local guard profile, with no fee-tier,
+    full RiskConfiguration or ENTRY claim.
     The borrowed transport/clock/budgets remain caller-owned on every failure.
     """
     if type(book) is not RiskBook or book not in (RiskBook.PAPER, RiskBook.SIMULATION):
@@ -2172,9 +2455,13 @@ async def build_virtual_account_runtime(
             virtual = root.books[book].virtual
             if (
                 type(virtual) is not _OwnedVirtual
-                or type(virtual.guard) is not _paper_guard_module._GuardActive
+                or type(virtual.guard) is not _GuardNativeGuardActive
                 or virtual.guard.registration is not guard_binding
-                or guard_result.status not in (PaperGuardInitialStatus.INSTALLED, PaperGuardInitialStatus.ORIGINAL_DUPLICATE)
+                or guard_result.status
+                not in (
+                    PaperGuardInitialStatus.INSTALLED,
+                    PaperGuardInitialStatus.ORIGINAL_DUPLICATE,
+                )
                 or capture_guard(guard_owner).availability is not PaperGuardAvailability.ACTIVE
             ):
                 raise PaperGuardUnavailable("native guard activation unavailable")

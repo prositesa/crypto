@@ -409,8 +409,11 @@ def _make_profile_builder() -> Callable[
                 for family, token in zip(families, family_tokens, strict=True)
             },
             "allowed_families": tuple(
-                next(token for family, token in zip(families, family_tokens, strict=True)
-                     if family is selected_family)
+                next(
+                    token
+                    for family, token in zip(families, family_tokens, strict=True)
+                    if family is selected_family
+                )
                 for selected_family in allowed
             ),
             "gap_budget_on": True,
@@ -558,8 +561,12 @@ def _make_retained_copier() -> Callable[[object], object]:
 
     def copy_record(value: object, kind: type[object]) -> object:
         result = allocate(kind)
-        for _, slot in slots[kind]:
-            slot.__set__(result, clone(slot.__get__(value, kind)))
+        try:
+            values = tuple((slot, slot.__get__(value, kind)) for _, slot in slots[kind])
+        except AttributeError as exc:
+            raise ValueError("retained guard native record fields are incomplete") from exc
+        for slot, original in values:
+            slot.__set__(result, clone(original))
         return result
 
     def copy_model(value: object, kind: type[object]) -> object:
@@ -1597,6 +1604,8 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
             _NativeGuardCompositionSeal,
             _NativePaperGuardLoad,
             _NativeBinding,
+            VirtualGenesisReceipt,
+            AdmissionStamp,
             _NativeIdentityLink,
             _NativeStorage,
             _RiskSlotSnapshot,

@@ -1,0 +1,35 @@
+{
+  "schema": "guard-common-cache-static-v1",
+  "at": "2026-10-20T23:55:25.354289+00:00",
+  "candidate_sha256": "23ff22b4440dd4d49adf69ab67237b6108b7e9587550321308d0a0ea4a1dc493",
+  "bytes": 15494,
+  "ruff": [
+    {
+      "phase": "format",
+      "exit": 0
+    },
+    {
+      "phase": "check",
+      "exit": 0
+    },
+    {
+      "phase": "format-check",
+      "exit": 0
+    }
+  ],
+  "python314ASTParse": true,
+  "noLinuxOnlyNativeTestImport": true,
+  "actualNewTestStillAbsent": true,
+  "productImportsTestsOrCollection": false,
+  "testFunctions": [
+    "test_guard_records_have_required_original_fields_without_authority_defaults",
+    "test_actual_direct_profile_has_complete_offline_policy_and_local_event_not_genesis_time",
+    "test_complete_hash_is_time_independent_scope_bound_and_order_sensitive_at_dto_level",
+    "test_direct_profile_refuses_unsupported_or_non_native_book",
+    "test_manual_clock_cannot_be_relabelled_as_local_profile_creation_authority",
+    "test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic",
+    "test_generic_pending_genesis_public_dto_and_hash_never_register_guard_authority",
+    "test_direct_guard_registration_rejects_fake_bound_graph_before_any_callback"
+  ],
+  "mypy": "DEFERRED until root frozen combined canonical candidate mirror"
+}

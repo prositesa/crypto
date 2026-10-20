@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+OWNER-DISPATCH-DIAGNOSTIC {"schema": "same-r11-owner-dispatch-genuine-native-counterexample-v1", "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]", "native_origin": "/work/src/trader/admin/ctl/virtual_account.py", "native_sha256": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa", "all945SourceAndRuntimeBeforeAfterExact": true, "control_availability": "ACTIVE", "attack_outcome": "RETURNED_RUNTIME", "configuration_availability": "UNAVAILABLE", "root_registration": true, "fake_activation_calls": 1, "actual_control_http_requests": 1, "actual_attack_http_requests": 1, "transport_closed": false, "no_source_or_test_edits": true}
+Traceback (most recent call last):
+  File "/src/.cache/p4-impl/R11/resume-20261019/diagnose_paper_config_owner_dispatch.py", line 42, in <module>
+    assert outcome=='REJECTED' and not called,'Untrusted owner activation dispatch ran and could return an unactivated native runtime'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Untrusted owner activation dispatch ran and could return an unactivated native runtime
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-20T19:01:20.965465+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 100300, "steps": {"snapshot": {"exit": 0, "seconds": 6.2, "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}", "files": 946, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "run": {"exit": 1, "seconds": 8.8, "tail": ""}}}

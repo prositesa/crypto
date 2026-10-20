@@ -1,0 +1,32 @@
+{
+ "label": "R11-PAPER-CONFIG-OWNER-DISPATCH-DIAG",
+ "head": "320b60cd56db5f55142aba3cf87b514921d52ae4",
+ "verdict": "RED",
+ "findings": [
+  "step run failed with exit 1"
+ ],
+ "started_utc": "2026-10-20T19:01:20.965465+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 100300,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.2,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "run": {
+   "exit": 1,
+   "seconds": 8.8,
+   "tail": ""
+  }
+ }
+}

@@ -31,6 +31,7 @@ from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.config.errors import ConfigError
 from trader.config.keys import PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE
 from trader.config.settings import build_settings
+from trader.config.vocab import ActorKind, KeyClass
 from trader.risk import paper_config as custody
 from trader.risk.memory_store import Committed
 from trader.risk.paper_config import (
@@ -1780,6 +1781,59 @@ def test_actual_loader_return_ordering_record_mutation_rejects_before_factories(
         object.__setattr__(ordering, field, original)
     assert changed == [field]
     assert object.__getattribute__(ordering, field) is original
+    assert observed_bundles == []
+    assert transport.requests == []
+    assert not transport.closed
+
+
+@pytest.mark.parametrize("kind", [ActorKind, KeyClass], ids=["actor-kind", "key-class"])
+@pytest.mark.parametrize("field", ["value", "__getattribute__"])
+def test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata(
+    kind: type[ActorKind] | type[KeyClass],
+    field: str,
+    monkeypatch: pytest.MonkeyPatch,
+    observed_bundles: list[Any],
+) -> None:
+    rows = (
+        row(
+            config_keys.RISK_MAX_OPEN_POSITIONS,
+            str(config_keys.RISK_MAX_OPEN_POSITIONS.default.value),
+            actor=HUMAN,
+        ),
+        row(config_keys.EXEC_INTENT_TTL_S, "90", actor=SYSTEM),
+    )
+    args, transport = _args(rows=rows)
+    code = native._BUILD_SETTINGS_NATIVE.__code__
+    previous = sys.getprofile()
+    changed: list[str] = []
+    called: list[bool] = []
+
+    with monkeypatch.context() as mutation:
+
+        def donated(member: object, name: str = "value") -> object:
+            called.append(True)
+            mutation.undo()
+            return object.__getattribute__(member, name)
+
+        def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+            if event == "return" and frame.f_code is code:
+                replacement = property(donated) if field == "value" else donated
+                mutation.setattr(kind, field, replacement, raising=False)
+                changed.append(field)
+            if previous is not None:
+                previous(frame, event, argument)
+
+        sys.setprofile(observe)
+        try:
+            with pytest.raises(
+                PaperConfigurationUnavailable,
+                match="native configuration implementation changed",
+            ):
+                asyncio.run(native.build_virtual_account_runtime(**args))
+        finally:
+            sys.setprofile(previous)
+    assert changed == [field]
+    assert called == []
     assert observed_bundles == []
     assert transport.requests == []
     assert not transport.closed

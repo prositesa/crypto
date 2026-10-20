@@ -1,0 +1,85 @@
+{
+  "schema": "same-r11-paper-config-full-gate-reader-peer-review-v1",
+  "status": "READ_ONLY_REVIEW_REQUIRES_BOUNDED_READER_BINDING_FIXES",
+  "reviewedHelper": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/read_paper_config_full_gate.py",
+    "bytes": 4205,
+    "sha256": "9f840d7d375c6327c8a0386faa9e909c5eed0d4d7c0e2bb69970f394d78284d4"
+  },
+  "inputs": {
+    "fullGateFreeze": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-full-gate-freeze.json",
+      "bytes": 151320,
+      "sha256": "cacdfa7fd49af7c823293ca6ca27990ba9408098cf1a5321f5d663b21185d453"
+    },
+    "finiteRuntimeEvidence": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-root-finite-runtime-evidence.json",
+      "bytes": 2793,
+      "sha256": "18ef34b217dbccbf5b38a6ca9b7d3e2501cb55f7a8850e9f38cd382582ea2b24"
+    },
+    "historicalSourceFreeze": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-actual-freeze.json",
+      "bytes": 152395,
+      "sha256": "792e967087f8895d037d32f758b174052237ecac93c62eff797673999f036fac"
+    },
+    "priorSummary": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/linux-gate/SYNC-OPENAI-BOUNDARY/run-0002/summary.json",
+      "bytes": 1843,
+      "sha256": "4cb9f63a959134eaa7afbaeeeb18f817e43099e1bc9b09e4f7200e2f70cdd0ee"
+    }
+  },
+  "soundChecks": [
+    "Exactly945 frozen paths read as regular nonalias files; bytes and SHA preserved, current HEAD fixed320b60cd and clean status/complete tracked path set.",
+    "Actual source8 current records compared with historical adopted freeze.",
+    "Actual current pytest result markers exactlyone per leg, setup+install exits0, expected known-failure exit1/report exit1 and exact aggregate count equality.",
+    "Finite delta sum51; other prior counts unchanged; tools actual error array matches prior6 exactly.",
+    "No test or product import in reader; exclusive cache receipt output."
+  ],
+  "findings": [
+    {
+      "id": "FGR1",
+      "status": "OPEN_AT_9f840d7d",
+      "issue": "Receipt copies ledger SHA and hashes ledger/failure artifacts without binding their content/header to current frozen inputs and actual reports.",
+      "boundedFix": "Assert current/prior ledger SHA equals frozen current scripts/linux_ledger.json; baseline SHA and current lock hashes match prior/freeze. Parse observed-ledger/failures and check current head/label/run plus unchanged ledger rows/actual report failure signatures."
+    },
+    {
+      "id": "FGR2",
+      "status": "OPEN_AT_9f840d7d",
+      "issue": "Counts-only leg comparison cannot independently establish that every known failed/collect identity/fingerprint and skip reason stayed unchanged.",
+      "boundedFix": "Compare sorted(id,kind,fingerprint) and skip maps to prior raw respective leg; tie current failures.json signatures including leg to actual current reports. Preserve counts; never substitute count ceilings."
+    },
+    {
+      "id": "FGR3",
+      "status": "OPEN_AT_9f840d7d",
+      "issue": "Logs/summary are parsed, then reread later solely for receipt hashes; concurrent replacement could hash different bytes than those validated.",
+      "boundedFix": "Save raw bytes once for every parsed artifact, hash those exact bytes, then require files unchanged immediately before exclusive output."
+    },
+    {
+      "id": "FGR4",
+      "status": "OPEN_AT_9f840d7d",
+      "issue": "Expected baseline23265, component deltas21/30, exact tool step set and mypy exit1 are presently implied instead of checked individually.",
+      "boundedFix": "Pin verified prior summary SHA/counts and finite components; require tool step set equal prior, expected mypy exit1 and all others0."
+    }
+  ],
+  "expectedOnly": {
+    "priorEachLeg": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23265,
+      "skipped": 115
+    },
+    "newCommon": 21,
+    "newNative": 30,
+    "additionalPassesEachLeg": 51,
+    "expectedPassedEachLeg": 23316,
+    "actualFullGateOutcome": "PENDING; this review did not execute reader or inspect a completed current summary."
+  },
+  "reviewerActions": {
+    "sourceTestDocsMemoryEdits": 0,
+    "helperExecution": 0,
+    "git": 0,
+    "tests": 0,
+    "productImports": 0
+  },
+  "next": "Root may repair only cache reader guards, have the delta reviewed, and execute only after actual full gate completion. No source change or functional rerun requested."
+}

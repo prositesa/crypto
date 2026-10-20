@@ -1,0 +1,99 @@
+{
+  "status": "READ_ONLY_V2_SEMANTIC_AMENDMENT_CLEAR_FOR_ROOT_DESIGN_ADOPTION_ONLY",
+  "originalProposal": {
+    "sha256": "7a5c078cf39ba8e312479f69a782b6051fb6f6ea8d331e82e00c8d755abcd712",
+    "pinsSha256": "ac0d2534c587e50abd4d799b02970daac34833ee9be891ebb509dd07c9ba6b94",
+    "scope": "Reviewed original requested v1; sole old-pin mismatch is deliberate later HANDOFF bookkeeping, not product source drift."
+  },
+  "recommendedProposal": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-next-r11-integration-proposal-v2.json",
+    "sha256": "80365d0ba362391790478b771a58f087e8d889f09eed9e779f84345c41c12ebf",
+    "pinsSha256": "e2d90edc1b6836934db5fd1c849a7d10efe8d0138954a94c40963de32277be17",
+    "all30CurrentExact": true
+  },
+  "statusDerivation": {
+    "decision": "Existing USER_SET enum can describe locally declared loader-accepted HUMAN-labelled limit-row provenance; it cannot authenticate a human or grant effective/live authority. No new status key or status-only action exists.",
+    "sources": [
+      ".cache/p4-design/PLAN.md:R1 lines419-425,468 and D23 lines223-225",
+      ".cache/p4-design/PLAN.md:R2 lines549-560 only declares enum/factories, not an explicit selection algorithm",
+      ".cache/p4-design/PLAN.md:R12 lines1185-1188 explicitly marks limits-file overlays USER_SET",
+      "src/trader_domain/risk_limits.py:107-117,316-339,386-392",
+      "src/trader/config/registry.py:222-237",
+      "src/trader/config/settings.py:104-129,169-213,224-259"
+    ],
+    "rules": [
+      "Use complete exact original native Settings values AND direct versions[name], plus original copied row history; no missing-version fallback via version_of.",
+      "All selected LIMIT_KEYS at version0 with no supplied history => REGISTRY_DEFAULT. Any positive selected limit version => USER_SET only with all historical limit actors accepted HUMAN by actual canonical loader. Equal/default-returning numerical values do not erase provenance.",
+      "AI or SYSTEM historical/current limit rows fail actual canonical loader; selected HUMAN cannot sanitize earlier invalid actors. Custom/replaced registry is unsupported positive composition, never relabelled default.",
+      "SYSTEM/HUMAN data/recon/exec-only controls or HUMAN guard-only overrides do not change configured_limits.status; retain each origin. Guard limits remain HUMAN-only; other five H controls may accept SYSTEM.",
+      "Never mint LIVE_CONFIRMED; public to_record/from_record hashes are integrity only and donate no native actor/source/completion authority."
+    ]
+  },
+  "eightControls": [
+    {
+      "field": "facts_max_age_ns",
+      "key": "risk.guard.facts_max_age_ms",
+      "conversion": "exact native positive int ms * 1000000"
+    },
+    {
+      "field": "authority_margin_ns",
+      "key": "risk.guard.authority_margin_ms",
+      "conversion": "exact native NONNEGATIVE int ms * 1000000; retain zero"
+    },
+    {
+      "field": "fence_margin",
+      "key": "risk.guard.fence_margin",
+      "conversion": "native finite Decimal [0,1), preserve as_tuple unchanged"
+    },
+    {
+      "field": "depth_snapshot_max_age_ns",
+      "key": "data.max_age_ms.depth_snapshot",
+      "conversion": "exact native positive int ms * 1000000"
+    },
+    {
+      "field": "instrument_max_age_ns",
+      "key": "data.max_age_ms.instrument_spec",
+      "conversion": "exact native positive int ms * 1000000"
+    },
+    {
+      "field": "account_max_age_ns",
+      "key": "recon.account_max_age_ms",
+      "conversion": "exact native positive int ms * 1000000"
+    },
+    {
+      "field": "execution_verdict_max_age_ns",
+      "key": "exec.risk.max_verdict_age_ms",
+      "conversion": "exact native positive int ms * 1000000; default5000ms"
+    },
+    {
+      "field": "intent_ttl_ns",
+      "key": "exec.intent.ttl_s",
+      "conversion": "exact native positive int seconds * 1000000000"
+    }
+  ],
+  "methodDistinction": {
+    "method": "risk.inv.verdict_max_age_ms default3000ms, used by existing evaluator quality freshness at892-904",
+    "execution": "exec.risk.max_verdict_age_ms default5000ms, proposed separate control; existing EvaluationPolicy.verdict_max_age_ns stamps valid_until at2680/2733/2789/2848",
+    "rule": "Do not merge, min/max, equate or silently compose an EvaluationPolicy; projection does not choose absent policy/source facts."
+  },
+  "originSchema": {
+    "selection": "Finite declared LIMIT_KEYS + METHOD_KEYS + exact8 controls; no generic config codec or PHASE4-all-consumer claim. Exact DTO field API still must be reviewed before source claim/implementation.",
+    "defaults": "Every selected shipped key has VALUE default; refuse unexpected kinds. C method keys are registry-only/version0/empty history.",
+    "rawShapes": [
+      "native bool",
+      "native int excluding bool",
+      "finite Decimal with original representation",
+      "DrawdownAction",
+      "tuple of exact ContractFamily",
+      "tuple of exact MarginType",
+      "native str literal1h for registry risk.inv.stats_timeframe"
+    ],
+    "typedProjection": "Retain original raw registry string1h in origin; existing RiskMethod may form Timeframe and derived ewma_lambda float. EWMA is not an extra selected registry key, and source Decimal is not replaced by projected float.",
+    "privateIdentity": "Hold original finite Key, annotation, default object/kind/value, flags/check/source refs; displayed strings/DTOs are not source authority.",
+    "history": "Every original metadata row retained in input order; original loader checks all actors/classes/types and parses latest JSON only. Do not reparse older JSON for origin construction."
+  },
+  "scope": "Cache-only next design. Current320 full gate remains primary; no implementation/new claim before current acceptance+continuity sync. Same proposed3source/2test paths only. FeeSource/current ENTRY/ceiling/guard/effectiveconfig/qualityUTC/lifecycle/preludes/compiler/recheck/durability/fullR11 remain incomplete. Independent post-genesis signer-negative and genuine positive ABA debt stays explicit.",
+  "sourceTestDocMemoryEdits": 0,
+  "functionalRuns": 0,
+  "network": 0
+}

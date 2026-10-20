@@ -7,7 +7,6 @@ Public records and hashes carry inspection values, never native completion.
 from __future__ import annotations
 
 import sys
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import Enum, StrEnum
@@ -32,19 +31,16 @@ from trader.risk.paper_config import (
     _NativeIdentityLink,
     _NativePaperConfigLoad,
     _NativeStorage,
-    _RiskSlotSnapshot,
     _risk_slots_current,
+    _RiskSlotSnapshot,
 )
 from trader.risk.virtual_account import VirtualGenesisReceipt, _OwnedVirtual
 from trader_domain import clock as _clock_module
 from trader_domain import guard_wire as _wire_module
 from trader_domain import paper_config as _config_module
 from trader_domain import risk_ceilings as _ceilings_module
-from trader_domain import risk_inputs as _inputs_module
-from trader_domain import risk_limits as _limits_module
-from trader_domain import risk_records as _records_module
 from trader_domain import virtual_account as _virtual_module
-from trader_domain.clock import ClockBracketRead, ClockOffsetPolicy, SystemClock
+from trader_domain.clock import ClockOffsetPolicy, SystemClock
 from trader_domain.contract_family import ContractFamily
 from trader_domain.guard_wire import (
     B3Steps,
@@ -75,13 +71,17 @@ from trader_domain.risk_records import content_hash
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+
     from trader_domain.clock import Clock
 
 _NATIVE_ABSENT = object()
 _READ_BRACKET = SystemClock.read_bracket
 _PAPER_GUARD_SNAPSHOT = paper_guard_snapshot
 _BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER, RiskBook.LIVE)
-_PROFILE_DOMAIN: Literal["trader.paper.offline-ceiling-profile/v1"] = "trader.paper.offline-ceiling-profile/v1"
+_PROFILE_DOMAIN: Literal["trader.paper.offline-ceiling-profile/v1"] = (
+    "trader.paper.offline-ceiling-profile/v1"
+)
 _EVENT_BASIS: Literal["HOST_UTC_LOCAL_PROFILE_CREATION"] = "HOST_UTC_LOCAL_PROFILE_CREATION"
 _GUARD_OWNER_FIELDS = (
     "_repository",
@@ -263,7 +263,9 @@ def _checked_composition(load: _NativePaperGuardLoad) -> _NativeGuardComposition
         raise TypeError("guard composition requires its exact original immutable seal")
     descriptor = _native_composition_descriptor(seal.producer_type, seal.validate)
     module = sys.modules.get("trader.admin.ctl.virtual_account")
-    canonical: object = None if type(module) is not ModuleType else vars(module).get("_NATIVE_GUARD_COMPOSITION")
+    canonical: object = (
+        None if type(module) is not ModuleType else vars(module).get("_NATIVE_GUARD_COMPOSITION")
+    )
     if (
         type(module) is not ModuleType
         or canonical is not seal
@@ -367,10 +369,7 @@ def _make_profile_builder() -> Callable[
         )
         caps = proxy(dict(zip(cap_keys, values, strict=True)))
         spreads = proxy(
-            {
-                entry.family: copy_decimal(entry.max_spread_bps)
-                for entry in configured.families
-            }
+            {entry.family: copy_decimal(entry.max_spread_bps) for entry in configured.families}
         )
         slippage = proxy(
             dict(
@@ -384,8 +383,8 @@ def _make_profile_builder() -> Callable[
         allowed = tuple(configured.allowed_families)
         liquidity = liquidity_kind(
             min_quote_volume_24h=copy_decimal(configured.min_quote_volume_24h),
-            max_notional_share_of_volume_24h=decimal(
-                configured.max_notional_share_of_volume_24h.as_tuple()
+            max_notional_share_of_volume_24h=copy_decimal(
+                configured.max_notional_share_of_volume_24h
             ),
             new_listing_cooldown_hours=configured.new_listing_cooldown_hours,
             max_spread_bps=spreads,
@@ -507,8 +506,9 @@ _LEAF_COPY = _make_leaf_copier()
 def _record_descriptors(kind: type[object]) -> tuple[tuple[str, MemberDescriptorType], ...]:
     if not is_dataclass(kind):
         raise TypeError("retained guard records must be original dataclasses")
-    return tuple((field.name, cast("MemberDescriptorType", vars(kind)[field.name]))
-                 for field in fields(kind))
+    return tuple(
+        (field.name, cast("MemberDescriptorType", vars(kind)[field.name])) for field in fields(kind)
+    )
 
 
 def _make_retained_copier() -> Callable[[object], object]:
@@ -518,20 +518,40 @@ def _make_retained_copier() -> Callable[[object], object]:
     copies invoke no current constructor, model factory, registry, GR1 or clock.
     """
     record_kinds: tuple[type[object], ...] = (
-        PaperGuardCoordinate, PaperGuardEvent, PaperGuardProfile,
-        PaperGuardActivationPayload, PaperGuardActivation, PaperGuardClosure,
-        PaperGuardView, PaperGuardInitialResult, AdmissionStamp, RiskScope,
-        VirtualGenesisReceipt, _virtual_module.VirtualGenesis,
-        _virtual_module.VirtualSeedOrigin, PaperAccount, PaperSteps,
-        _ceilings_module.PaperVenueAccount, _ceilings_module.PaperPool,
-        *_RETAINED_CLOCK_RECORDS, *_RETAINED_CONFIG_RECORDS,
+        PaperGuardCoordinate,
+        PaperGuardEvent,
+        PaperGuardProfile,
+        PaperGuardActivationPayload,
+        PaperGuardActivation,
+        PaperGuardClosure,
+        PaperGuardView,
+        PaperGuardInitialResult,
+        AdmissionStamp,
+        RiskScope,
+        VirtualGenesisReceipt,
+        _virtual_module.VirtualGenesis,
+        _virtual_module.VirtualSeedOrigin,
+        PaperAccount,
+        PaperSteps,
+        _ceilings_module.PaperVenueAccount,
+        _ceilings_module.PaperPool,
+        *_RETAINED_CLOCK_RECORDS,
+        *_RETAINED_CONFIG_RECORDS,
         *_RETAINED_WIRE_RECORDS,
     )
-    models = (*cast("tuple[type[BaseModel], ...]", vars(_virtual_module)["_FLAT_MODELS"]),
-              RiskLimitSet, RiskMethod, FamilyLimits, ClockOffsetPolicy, GuardOrigin)
+    models: tuple[type[BaseModel], ...] = (
+        *cast("tuple[type[BaseModel], ...]", vars(_virtual_module)["_FLAT_MODELS"]),
+        RiskLimitSet,
+        RiskMethod,
+        FamilyLimits,
+        ClockOffsetPolicy,
+        GuardOrigin,
+    )
     allocate, descriptor = object.__new__, BaseModel.__dict__["__dict__"]
-    metadata = tuple(BaseModel.__dict__[name] for name in (
-        "__pydantic_fields_set__", "__pydantic_extra__", "__pydantic_private__"))
+    metadata = tuple(
+        BaseModel.__dict__[name]
+        for name in ("__pydantic_fields_set__", "__pydantic_extra__", "__pydantic_private__")
+    )
     slots = {kind: _record_descriptors(kind) for kind in record_kinds}
     model_fields = {kind: tuple(kind.model_fields) for kind in models}
     proxy, leaf_copy, typed = MappingProxyType, _LEAF_COPY, cast
@@ -545,7 +565,11 @@ def _make_retained_copier() -> Callable[[object], object]:
     def copy_model(value: object, kind: type[object]) -> object:
         source: object = descriptor.__get__(value, kind)
         names = model_fields[typed("type[BaseModel]", kind)]
-        if type(source) is not dict or set(source) != set(names) or any(type(name) is not str for name in source):
+        if (
+            type(source) is not dict
+            or set(source) != set(names)
+            or any(type(name) is not str for name in source)
+        ):
             raise ValueError("retained guard model fields must be complete and exact")
         result = allocate(kind)
         descriptor.__set__(result, {name: clone(source[name]) for name in names})
@@ -562,7 +586,12 @@ def _make_retained_copier() -> Callable[[object], object]:
         elif kind is tuple:
             result = tuple(clone(item) for item in typed("tuple[object, ...]", value))
         elif kind in (dict, proxy):
-            result = proxy({clone(key): clone(item) for key, item in typed("Mapping[object, object]", value).items()})
+            result = proxy(
+                {
+                    clone(key): clone(item)
+                    for key, item in typed("Mapping[object, object]", value).items()
+                }
+            )
         elif kind in (set, frozenset):
             result = kind(clone(item) for item in typed("set[object]", value))
         else:
@@ -768,7 +797,7 @@ _LOAD_DESCRIPTORS = tuple(
 def _record[T](original: T, kind: type[T]) -> dict[str, object]:
     if type(original) is not kind or not is_dataclass(original) or isinstance(original, type):
         raise TypeError("guard evidence requires exact native record types")
-    names = tuple(field.name for field in fields(kind))
+    names = tuple(field.name for field in fields(original))
     if vars(kind).get("__slots__") != names:
         raise TypeError("guard evidence requires exact native slots")
     try:
@@ -780,8 +809,18 @@ def _record[T](original: T, kind: type[T]) -> dict[str, object]:
 def _capture_profile_slots(profile: PaperGuardProfile | None) -> tuple[_RiskSlotSnapshot, ...]:
     """Retain only fixed original profile/step/event C slots, entirely off-lock."""
     rows: list[_RiskSlotSnapshot] = []
-    kinds = (PaperGuardProfile, PaperGuardEvent, CeilingView, LiquidityLimits,
-             BandToleranceRule, PaperSteps, VenueSteps, StepsPending, B3Steps, GlobalSteps)
+    kinds = (
+        PaperGuardProfile,
+        PaperGuardEvent,
+        CeilingView,
+        LiquidityLimits,
+        BandToleranceRule,
+        PaperSteps,
+        VenueSteps,
+        StepsPending,
+        B3Steps,
+        GlobalSteps,
+    )
 
     def visit(value: object) -> None:
         kind = type(value)
@@ -1006,10 +1045,7 @@ def _current_reason(
     if type(configuration) is _ConfigClosed:
         return PaperGuardUnavailableReason.CONFIG_CLOSED
     association = active.prepared_association
-    if (
-        type(configuration) is not _ConfigActive
-        or configuration is not association.configuration
-    ):
+    if type(configuration) is not _ConfigActive or configuration is not association.configuration:
         return PaperGuardUnavailableReason.CONFIG_UNAVAILABLE
     anchor = association.anchor
     if (
@@ -1102,7 +1138,7 @@ class PaperGuardOwner:
         if (
             type(book) is not RiskBook
             or book not in (RiskBook.PAPER, RiskBook.SIMULATION)
-            or book not in repository._virtual_accounts
+            or book not in repository._virtual_accounts  # noqa: SLF001 - fixed same-root owned integration
         ):
             raise TypeError("initial guard requires the actual configured virtual owner")
         if not _core_current(_POSITIVE_IMPORT_GUARDS):
@@ -1138,11 +1174,11 @@ class PaperGuardOwner:
         self, core: Callable[[_CoreGuards], bool], load: _NativePaperGuardLoad
     ) -> None:
         repository, guards = self._repository, self._core_guards
-        with repository._publication:
+        with repository._publication:  # noqa: SLF001 - fixed same-root owned integration
             if not core(guards) or self._binding_started or self._load is not None:
                 raise PaperGuardUnavailable("initial guard native registration is one-shot")
             self._binding_started = True
-            base = repository._root
+            base = repository._root  # noqa: SLF001 - fixed same-root owned integration
             current = base.books[self._book]
             virtual = current.virtual
             if (
@@ -1155,7 +1191,7 @@ class PaperGuardOwner:
         if (
             load.genesis is not virtual.receipt
             or load.configuration_load is not virtual.config.registration
-            or load.clock is not repository._clock_controller._clock
+            or load.clock is not repository._clock_controller._clock  # noqa: SLF001 - fixed same-root owned integration
             or load.risk_selection.book is not self._book
         ):
             raise PaperGuardUnavailable("initial guard source belongs to another original owner")
@@ -1184,17 +1220,17 @@ class PaperGuardOwner:
             self._shells, base, self._book, _GuardUnavailable(reason, load), _slots(base)
         )
         _native_validate(binding)
-        with repository._publication:
-            if not core(guards) or repository._root is not base or not _binding_current(binding):
+        with repository._publication:  # noqa: SLF001 - fixed same-root owned integration
+            if not core(guards) or repository._root is not base or not _binding_current(binding):  # noqa: SLF001 - fixed same-root owned integration
                 raise PaperGuardUnavailable("initial guard registration is stale")
             self._load, self._binding = load, binding
-            repository._root = candidate
+            repository._root = candidate  # noqa: SLF001 - fixed same-root owned integration
 
     @_hold_owner_core
     def capture(self, core: Callable[[_CoreGuards], bool]) -> PaperGuardView:
         if not core(self._control_guards):
             raise PaperGuardUnavailable("initial guard control constructors changed")
-        root = self._repository._capture_root()
+        root = self._repository._capture_root()  # noqa: SLF001 - fixed same-root owned integration
         if not self._shells.dispatch.registered(self, root):
             raise PaperGuardUnavailable("initial guard has no actual native registration")
         return self._shells.copies.view(_view(root, self._book))
@@ -1203,7 +1239,7 @@ class PaperGuardOwner:
     def ceilings(self, core: Callable[[_CoreGuards], bool]) -> CeilingView:
         if not core(self._control_guards):
             raise PaperGuardUnavailable("initial guard control constructors changed")
-        root = self._repository._capture_root()
+        root = self._repository._capture_root()  # noqa: SLF001 - fixed same-root owned integration
         if not self._shells.dispatch.registered(self, root):
             raise PaperGuardUnavailable("initial guard has no native ceiling source")
         view = _view(root, self._book)
@@ -1217,7 +1253,7 @@ class PaperGuardOwner:
     def facts(self, core: Callable[[_CoreGuards], bool]) -> GuardFacts:
         if not core(self._control_guards):
             raise PaperGuardUnavailable("initial guard control constructors changed")
-        root = self._repository._capture_root()
+        root = self._repository._capture_root()  # noqa: SLF001 - fixed same-root owned integration
         if not self._shells.dispatch.registered(self, root):
             raise PaperGuardUnavailable("initial guard has no native facts source")
         view = _view(root, self._book)
@@ -1232,10 +1268,10 @@ class PaperGuardOwner:
         if type(reason) is not PaperGuardCloseReason:
             raise TypeError("initial guard closure needs its original exact native reason")
         repository, guards = self._repository, self._control_guards
-        with repository._publication:
+        with repository._publication:  # noqa: SLF001 - fixed same-root owned integration
             if not core(guards):
                 raise PaperGuardUnavailable("initial guard control constructors changed")
-            root = repository._root
+            root = repository._root  # noqa: SLF001 - fixed same-root owned integration
             if not self._shells.dispatch.registered(self, root):
                 raise PaperGuardUnavailable("initial guard closure requires native registration")
             state = _state(cast("_OwnedVirtual", root.books[self._book].virtual))
@@ -1247,7 +1283,7 @@ class PaperGuardOwner:
                     PaperGuardClosure(reason=reason, coordinate=_coordinate(root, self._book)),
                 )
                 root = _install_state(self._shells, root, self._book, closed, _slots(root))
-                repository._root = root
+                repository._root = root  # noqa: SLF001 - fixed same-root owned integration
         return self._shells.copies.view(_view(root, self._book))
 
     def reload(self, *_args: object, **_kwargs: object) -> PaperGuardReloadStatus:
@@ -1332,10 +1368,10 @@ class PaperGuardOwner:
     @_hold_owner_core
     def _retire(self, core: Callable[[_CoreGuards], bool], token: object) -> None:
         repository = self._repository
-        with repository._publication:
+        with repository._publication:  # noqa: SLF001 - fixed same-root owned integration
             if not core(self._control_guards) or self._attempt_token is not token:
                 return
-            root = repository._root
+            root = repository._root  # noqa: SLF001 - fixed same-root owned integration
             if not self._shells.dispatch.registered(self, root):
                 return
             state = _state(cast("_OwnedVirtual", root.books[self._book].virtual))
@@ -1346,7 +1382,7 @@ class PaperGuardOwner:
                 failed = _GuardUnavailable(
                     PaperGuardUnavailableReason.ATTEMPT_FAILED, state.registration
                 )
-                repository._root = _install_state(
+                repository._root = _install_state(  # noqa: SLF001 - fixed same-root owned integration
                     self._shells, root, self._book, failed, _slots(root)
                 )
 
@@ -1356,11 +1392,11 @@ class PaperGuardOwner:
     ) -> PaperGuardInitialResult:
         repository = self._repository
         token: object | None = None
-        with repository._publication:
+        with repository._publication:  # noqa: SLF001 - fixed same-root owned integration
             if not core(self._control_guards):
                 raise PaperGuardUnavailable("initial guard control constructors changed")
             dispatch = self._shells.dispatch
-            root = repository._root
+            root = repository._root  # noqa: SLF001 - fixed same-root owned integration
             if not dispatch.registered(self, root):
                 raise PaperGuardUnavailable("initial guard activation requires native registration")
             state = _state(cast("_OwnedVirtual", root.books[self._book].virtual))
@@ -1373,7 +1409,9 @@ class PaperGuardOwner:
                 )
             elif type(state) is _GuardClosed:
                 status, activation, reason = PaperGuardInitialStatus.CLOSED, None, None
-            elif type(state) is _GuardUnavailable and (state.reason is PaperGuardUnavailableReason.UNSUPPORTED_CLOCK or self._attempted):
+            elif type(state) is _GuardUnavailable and (
+                state.reason is PaperGuardUnavailableReason.UNSUPPORTED_CLOCK or self._attempted
+            ):
                 status, activation, reason = PaperGuardInitialStatus.UNAVAILABLE, None, state.reason
             else:
                 status, activation, reason = None, None, None
@@ -1414,10 +1452,10 @@ class PaperGuardOwner:
         repository = self._repository
         association = prepared.association
         dispatch = self._shells.dispatch
-        with repository._publication:
+        with repository._publication:  # noqa: SLF001 - fixed same-root owned integration
             if not core(self._core_guards):
                 raise PaperGuardUnavailable("initial guard original constructors changed")
-            root = repository._root
+            root = repository._root  # noqa: SLF001 - fixed same-root owned integration
             virtual = cast("_OwnedVirtual", root.books[self._book].virtual)
             state = _state(virtual)
             historical = _active(state)
@@ -1467,7 +1505,7 @@ class PaperGuardOwner:
                 )
                 active = _GuardActive(association.registration, private, association)
                 candidate = _install_state(self._shells, root, self._book, active, prepared.slots)
-                repository._root = candidate
+                repository._root = candidate  # noqa: SLF001 - fixed same-root owned integration
                 return returned
         return dispatch.historical(self, root, status, activation, reason)
 
@@ -1481,16 +1519,16 @@ def _make_prepare_guard_activation() -> Callable[[PaperGuardOwner], _Prepared]:
     )
 
     def prepare(owner: PaperGuardOwner) -> _Prepared:
-        if not preflight(owner) or not check(owner._core_guards):
+        if not preflight(owner) or not check(owner._core_guards):  # noqa: SLF001 - fixed same-root owned integration
             raise PaperGuardUnavailable("initial guard preparation native storage changed")
-        binding = owner._binding
-        if owner._dispatch is not dispatch or binding is None or not binding_current(binding):
+        binding = owner._binding  # noqa: SLF001 - fixed same-root owned integration
+        if owner._dispatch is not dispatch or binding is None or not binding_current(binding):  # noqa: SLF001 - fixed same-root owned integration
             raise PaperGuardUnavailable("initial guard preparation native binding changed")
-        repository = owner._repository
-        root = repository._capture_root()
-        current = root.books[owner._book]
+        repository = owner._repository  # noqa: SLF001 - fixed same-root owned integration
+        root = repository._capture_root()  # noqa: SLF001 - fixed same-root owned integration
+        current = root.books[owner._book]  # noqa: SLF001 - fixed same-root owned integration
         virtual = current.virtual
-        load, token = owner._load, owner._attempt_token
+        load, token = owner._load, owner._attempt_token  # noqa: SLF001 - fixed same-root owned integration
         if (
             type(virtual) is not _OwnedVirtual
             or load is None
@@ -1499,7 +1537,7 @@ def _make_prepare_guard_activation() -> Callable[[PaperGuardOwner], _Prepared]:
         ):
             raise PaperGuardUnavailable("initial guard preparation has no owned registration")
         prepared = dispatch.prepare(owner, root, current, virtual, load, token)
-        owner._prepared = prepared
+        owner._prepared = prepared  # noqa: SLF001 - fixed same-root owned integration
         return prepared
 
     return prepare
@@ -1632,7 +1670,6 @@ def _capture_import_guards(*, positive: bool) -> _CoreGuards:
             "_LOAD_FIELDS",
             "_LOAD_DESCRIPTORS",
             "_PAPER_GUARD_SNAPSHOT",
-
         )
         if positive
         else ()

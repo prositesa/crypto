@@ -53,7 +53,9 @@ def regular(path):
 
 def saved(path, digest=None):
     path = regular(path)
-    raw = SAVED.setdefault(path, path.read_bytes())
+    if path not in SAVED:
+        SAVED[path] = path.read_bytes()
+    raw = SAVED[path]
     if digest is not None and sha(raw) != digest:
         raise ValueError("explicit input SHA differs: " + str(path))
     return raw
@@ -134,6 +136,17 @@ def finite_proof(path, digest, freeze):
         proof[key] for key in ("inputs_unchanged", "canonical_unchanged", "plugin_unchanged")
     ):
         raise ValueError("finite immutable input proof failed")
+    runtime = proof["runtime_root"].replace("\\", "/").rstrip("/")
+    for group in ("production", "auxiliary", "test_modules"):
+        for imported in proof[group].values():
+            origin = imported["path"].replace("\\", "/")
+            if not origin.startswith(runtime + "/"):
+                raise ValueError("finite import does not belong to actual runtime root")
+            relative = origin[len(runtime) + 1 :]
+            if imported["sha256"] != freeze["files"][relative]["sha256"]:
+                raise ValueError("finite actual import bytes differ from current freeze")
+    if not any(node.startswith(COMMON) for node in ids):
+        raise ValueError("finite common module has no actual cases")
     return proof
 
 
@@ -148,6 +161,7 @@ def main():
     parser.add_argument("--regression-sha")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+    own_raw = saved(Path(__file__))
     baseline = document(HERE / "baseline-pins.json", BASELINE_PINS_SHA)
     old_raw = {
         name: saved(ROOT / baseline["directory"] / name, pin["sha256"])
@@ -194,6 +208,8 @@ def main():
     common_l = {node for node in linux["collected"] if node.startswith(COMMON)}
     native = {node for node in linux["collected"] if node.startswith(NATIVE)}
     assert common_w == common_l and common_w and native
+    debt = "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    assert windows["deselected"] == [debt] and linux["deselected"] == []
     assert not any(node.startswith(NATIVE) for node in windows["collected"])
     additional = len(common_w) + len(native)
     for leg in ("pytest-A", "pytest-B"):
@@ -286,7 +302,7 @@ def main():
         "wholeR11Accepted": False,
         "entryAccepted": False,
         "head": freeze["head"],
-        "helper_sha256": sha(Path(__file__).read_bytes()),
+        "helper_sha256": sha(own_raw),
         "freeze_sha256": args.freeze_sha,
         "knownRedSha256": args.known_red_sha,
         "counts": gate["counts"],

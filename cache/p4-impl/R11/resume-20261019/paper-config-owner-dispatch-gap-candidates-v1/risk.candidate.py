@@ -282,6 +282,7 @@ class _OwnerDispatch:
     ]
     retire: Callable[[PaperConfigurationOwner, object], None]
     registered: Callable[[PaperConfigurationOwner, _Root], bool]
+    core: Callable[[_CoreGuards], bool]
 
 
 @dataclass(frozen=True, slots=True)
@@ -410,6 +411,7 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
         "_ConfigActive",
         "_ConfigClosed",
         "_OwnerDispatch",
+        "_OWNER_DISPATCH_NATIVE",
     )
     if positive:
         helper_names += (
@@ -420,6 +422,7 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
             "_binding_current",
             "_NativeBinding",
             "_native_validate",
+            "_check_owner_dispatch",
             "_READ_BRACKET",
             "_CHECK_PLAN",
             "_COMPILE_PLAN",
@@ -444,6 +447,24 @@ def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
 def _core_current(guards: _CoreGuards) -> bool:
     """Native tuple/dictionary reads only, before touching guarded record fields."""
     return all(storage.get(name, _NATIVE_ABSENT) is expected for storage, name, expected in guards)
+
+
+def _check_owner_dispatch(
+    owner: PaperConfigurationOwner,
+    dispatch: _OwnerDispatch,
+    binding: _NativeBinding | None,
+    core_check: Callable[[_CoreGuards], bool],
+    guards: _CoreGuards,
+) -> None:
+    """Reject changed positive dispatch before touching a collaborator method."""
+    if (
+        not core_check(guards)
+        or owner._dispatch is not dispatch  # noqa: SLF001 - native immutable call references
+        or binding is None
+        or owner._binding is not binding  # noqa: SLF001 - independently retained cutset
+        or not _binding_current(binding)
+    ):
+        raise PaperConfigurationUnavailable("native configuration dispatch changed")
 
 
 def _record[T](original: T, kind: type[T]) -> dict[str, object]:
@@ -852,13 +873,7 @@ class PaperConfigurationOwner:
         constructor = cast(
             "Callable[[VirtualGenesisReceipt, _ConfigState], _OwnedVirtual]", _OwnedVirtual
         )
-        self._dispatch = _OwnerDispatch(
-            PaperConfigurationOwner._prepare,
-            PaperConfigurationOwner._publish_initial,
-            PaperConfigurationOwner._historical_result,
-            PaperConfigurationOwner._retire,
-            PaperConfigurationOwner._registered_in,
-        )
+        self._dispatch = _OWNER_DISPATCH_NATIVE
         self._shells = _Shells(
             _Root, _Book, constructor, _OwnedVirtual, _copy_receipt, self._dispatch
         )
@@ -869,7 +884,7 @@ class PaperConfigurationOwner:
         self._attempted = False
         self._attempt_token: object | None = None
         self._prepared: _Prepared | None = None
-        self._core_check = _core_current
+        self._core_check = self._dispatch.core
         self._core_guards = _capture_core_guards(self._shells, positive=True)
         self._control_guards = _capture_core_guards(self._shells, positive=False)
 
@@ -934,7 +949,7 @@ class PaperConfigurationOwner:
 
     def capture(self) -> PaperConfigView:
         root = self._repository._capture_root()  # noqa: SLF001 - same-lock pointer only
-        if not self._core_check(self._control_guards):
+        if not _OWNER_DISPATCH_NATIVE.core(self._control_guards):
             raise PaperConfigurationUnavailable("owned configuration constructors changed")
         dispatch = self._shells.dispatch
         if not dispatch.registered(self, root):
@@ -966,7 +981,7 @@ class PaperConfigurationOwner:
         if type(reason) is not PaperConfigCloseReason:
             raise TypeError("paper configuration close requires its fixed native reason")
         repository = self._repository
-        core_check, guards = self._core_check, self._control_guards
+        core_check, guards = _OWNER_DISPATCH_NATIVE.core, self._control_guards
         with repository._publication:  # noqa: SLF001 - latest-root control, never stale-drop
             if not core_check(guards):
                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
@@ -1105,7 +1120,7 @@ class PaperConfigurationOwner:
 
     def _retire(self, token: object) -> None:
         repository = self._repository
-        core_check, guards = self._core_check, self._control_guards
+        core_check, guards = _OWNER_DISPATCH_NATIVE.core, self._control_guards
         with repository._publication:  # noqa: SLF001 - retire only this actual attempt
             if not core_check(guards):
                 # A changed native constructor cannot safely publish a new
@@ -1134,8 +1149,8 @@ class PaperConfigurationOwner:
 
     def _activate_initial_native(self) -> PaperConfigInitialResult:
         repository = self._repository
-        core_check, control_guards = self._core_check, self._control_guards
-        core_guards, binding_check = self._core_guards, _binding_current
+        core_check, control_guards = _OWNER_DISPATCH_NATIVE.core, self._control_guards
+        core_guards, dispatch_check = self._core_guards, _check_owner_dispatch
         prepare_activation = _prepare_config_activation
         token: object | None = None
         binding: _NativeBinding | None = None
@@ -1182,22 +1197,9 @@ class PaperConfigurationOwner:
         if token is None:
             return dispatch.historical(self, base, status, old, reason)
         try:
-            if (
-                not core_check(core_guards)
-                or self._dispatch is not dispatch
-                or binding is None
-                or self._binding is not binding
-                or not binding_check(binding)
-            ):
-                raise PaperConfigurationUnavailable("native configuration dispatch changed")
+            dispatch_check(self, dispatch, binding, core_check, core_guards)
             prepared = prepare_activation(self)
-            if (
-                not core_check(core_guards)
-                or self._dispatch is not dispatch
-                or self._binding is not binding
-                or not binding_check(binding)
-            ):
-                raise PaperConfigurationUnavailable("native configuration dispatch changed")
+            dispatch_check(self, dispatch, binding, core_check, core_guards)
             return dispatch.publish(self, prepared)
         except (TypeError, ValueError, RuntimeError, AttributeError):
             dispatch.retire(self, token)
@@ -1303,7 +1305,7 @@ class PaperConfigurationOwner:
                     )
                     repository._root = candidate  # noqa: SLF001 - sole positive linearization
                     return returned
-        return self._shells.dispatch.historical(
+        return _OWNER_DISPATCH_NATIVE.historical(
             self,
             latest,
             status,
@@ -1314,15 +1316,25 @@ class PaperConfigurationOwner:
         )
 
 
+_OWNER_DISPATCH_NATIVE = _OwnerDispatch(
+    PaperConfigurationOwner._prepare,
+    PaperConfigurationOwner._publish_initial,
+    PaperConfigurationOwner._historical_result,
+    PaperConfigurationOwner._retire,
+    PaperConfigurationOwner._registered_in,
+    _core_current,
+)
+
+
 def _prepare_config_activation(owner: PaperConfigurationOwner) -> _Prepared:
     """Capture the actual predecessor inside the canonical preparation seam."""
-    if not owner._core_check(owner._core_guards):  # noqa: SLF001 - before helper dispatch
+    dispatch = _OWNER_DISPATCH_NATIVE
+    if not dispatch.core(owner._core_guards):  # noqa: SLF001 - before helper dispatch
         raise PaperConfigurationUnavailable("owned configuration constructors changed")
     binding = owner._binding  # noqa: SLF001 - independently retained original cutset
     if binding is None or not _binding_current(binding):
         raise PaperConfigurationUnavailable("native configuration dispatch changed")
-    dispatch = owner._shells.dispatch  # noqa: SLF001 - constructor-held originals
-    if owner._dispatch is not dispatch:  # noqa: SLF001
+    if owner._dispatch is not dispatch or owner._shells.dispatch is not dispatch:  # noqa: SLF001
         raise PaperConfigurationUnavailable("native configuration dispatch changed")
     token = owner._attempt_token  # noqa: SLF001 - fixed owned initial invocation
     load = owner._load  # noqa: SLF001

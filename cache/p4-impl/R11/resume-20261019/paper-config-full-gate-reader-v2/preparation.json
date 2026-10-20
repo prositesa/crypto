@@ -1,0 +1,75 @@
+{
+  "schema": "r11-paper-config-full-gate-reader-v2-preparation",
+  "status": "CACHE_ONLY_CANDIDATE_NOT_EXECUTED_OR_ADOPTED",
+  "helper": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-full-gate-reader-v2/read_full_gate.py",
+    "bytes": 15314,
+    "sha256": "11bb22a26779caf68e8dbc15b8b4d6f9af83dff303773ea0a067ebd0ba9efbc2"
+  },
+  "baseline": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-full-gate-reader-v2/baseline-pins.json",
+    "bytes": 5560,
+    "sha256": "64a6f995325852942741f507fa6d6da95fcb5b4a797bf93fdb7bf685767220ca"
+  },
+  "originalReader": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/read_paper_config_full_gate.py",
+    "bytes": 4205,
+    "sha256": "9f840d7d375c6327c8a0386faa9e909c5eed0d4d7c0e2bb69970f394d78284d4"
+  },
+  "originalReaderPreservedExact": true,
+  "knownRed": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-known-red.json",
+    "bytes": 2328,
+    "sha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb"
+  },
+  "historicalCommand": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-full-gate-reader-v2/read_full_gate.py",
+    "--mode",
+    "historical",
+    "--freeze",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-full-gate-freeze.json",
+    "--freeze-sha",
+    "cacdfa7fd49af7c823293ca6ca27990ba9408098cf1a5321f5d663b21185d453",
+    "--gate-dir",
+    ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0001",
+    "--finite-windows",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-windows-readback-v1/proof.json",
+    "--finite-windows-sha",
+    "e4db8b1949d5eb36f1abe9ad525e74f17cf4a88ae4bfb374d989e4a6530018a0",
+    "--finite-linux",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-linux-readback-v2/proof.json",
+    "--finite-linux-sha",
+    "be743686e9f2ac6f8d1ddda370fd43a672f609fadf88c024d15e495c01889217",
+    "--known-red",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-known-red.json",
+    "--known-red-sha",
+    "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb",
+    "--out",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-fullgate320-historical-review-v2.json"
+  ],
+  "historicalCommandCondition": "Run only after root confirms actual320 fullgate run has completed GREEN and current945 are still the frozen320 bytes. Receipt ALWAYS featureAccepted:false. Successful historical verification is not feature acceptance.",
+  "futureAcceptContract": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-full-gate-reader-v2/regression-contract-template.json",
+    "bytes": 1057,
+    "sha256": "11036d47fdcf0c816cdb1ce2aa0dc27b250a469055d62faa51f920e99a8dee4f"
+  },
+  "acceptModeCondition": "Requires fresh actual pinned post-fix finite proofs, different source-fix bytes for risk/native/newnative-test, a new head, and pinned regression record tying novel actually-passed native cases to all inputs. Current320 and old proof cannot be accepted by this branch. No post-fix case counts predicted.",
+  "provenance": [
+    "Single saved raw bytes for every parsed input/log, hashes computed from exact validated bytes, final reread equality for every cached input including helper.",
+    "Full tracked945 inventory + HEAD+cleanstatus both before and after; actual source8 tied to actual finite packet bytes/imports.",
+    "Pinned maintenance raw6 baseline, ledger/failure signatures/skip reasons and exact known6 mypy/step exits; current ledger/locks/image/baseline/header bindings.",
+    "New common/native pass delta derives from actual full finite XML/collection/phase identities; no hardcoded post-fix new counts.",
+    "Current source known-RED head explicitly separated from ledger-only GREEN history. No fullR11/ENTRY/FeeSource acceptance."
+  ],
+  "checks": {
+    "ruffFormatSyntaxParse": "PASS new source parsed/formatted only",
+    "helperExecution": false,
+    "tests": false,
+    "productImports": false,
+    "git": false,
+    "sourceTestDocsMemoryEdits": false
+  },
+  "pending": "Root/peer source-only reader review; no actual gate report result or helper pass claimed by preparation."
+}

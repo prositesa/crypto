@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "CLOSED_NO_DESIGN_BLOCKER_FOR_EXACT_ADDITIVE_V2_SCOPE_ROOT_ADOPTION_STILL_REQUIRED",
-  "utc": "2026-10-20T00:16:45.583820+00:00",
+  "status": "SOURCE_READ_CLOSED_NO_BLOCKER_TEST_AND_RUNTIME_REVIEW_PENDING",
+  "utc": "2026-10-20T00:25:57.394057+00:00",
   "reviewer": "/root/venues_review",
   "contract": {
     "json": "runtime-clock-bootstrap-api-v2.json",
@@ -234,5 +234,84 @@
     "docker_network_git_sync_router_hf_memory": false,
     "cache_review_pair_only": true
   },
-  "history": "Original380d/649d and first-v2 snapshots remain owned by author unchanged; this reviewer did not rewrite those contracts."
+  "history": "Original380d/649d and first-v2 snapshots remain owned by author unchanged; this reviewer did not rewrite those contracts.",
+  "root_adoption": {
+    "path": "runtime-clock-bootstrap-root-adoption.json",
+    "sha256": "e520a67bfe0aab842a00d17c3dc3869ecce2aeefb83eb9c9b205c7262b612b4e"
+  },
+  "source_review": {
+    "observed_utc": "2026-10-20T00:25:57.394057+00:00",
+    "status": "CLOSED_NO_SOURCE_BLOCKER",
+    "sources": {
+      "src/trader_domain/clock_service.py": {
+        "sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+        "bytes": 5188
+      },
+      "src/trader/admin/ctl/clock_service.py": {
+        "sha256": "e5edeaee7a0ea5b002581e70d978eda787bf7936a37dddf7574af6ac6d0c32af",
+        "bytes": 19603
+      }
+    },
+    "source_freeze": {
+      "path": "runtime-clock-bootstrap-source-freeze.json",
+      "sha256": "429e71ffeedbd0a3d0feffd84c61d41b385125f49bc583d1633d74d128ce96de"
+    },
+    "all21_old_pins_independently_rehashed": true,
+    "original_first_admin_sha256": "3019544b18b3e8c9174000df8a1ae827bc214d31a822ef0b6473f0d70e7341ac",
+    "final_delta": "Missing WeightBudget import, removed unused MappingProxyType, native local type annotation, equivalent collapsed branch and formatting; full first and final source read.",
+    "actual_author_statics": {
+      "first_red": "cc033335ececfe7e5e873ccd3fb4f9d9d547ea9e088fca1df0a96ab229264696",
+      "final_three_pass": "66f366b545914ddbbcc93dba18179c1443086ecf767d74914e14a3318310ea4e",
+      "reviewer_did_not_execute": true
+    },
+    "checks": [
+      {
+        "refs": [
+          "src/trader_domain/clock_service.py:32",
+          "src/trader_domain/clock_service.py:59"
+        ],
+        "finding": "Exact native complete OffsetEstimate and attempt partition detached; no core imports, raw sample or app publication result leaks through L0."
+      },
+      {
+        "refs": [
+          "src/trader/admin/ctl/clock_service.py:63",
+          "src/trader/admin/ctl/clock_service.py:355"
+        ],
+        "finding": "Native original setting/policy checks precede clone; typed HostKind keys checked before old helper. Own literal-BINANCE repository/controller, single raw client/window/meter, once binding and ready barrier; no construction time/network/session operation."
+      },
+      {
+        "refs": [
+          "src/trader/admin/ctl/clock_service.py:143",
+          "src/trader/admin/ctl/clock_service.py:264",
+          "src/trader/admin/ctl/clock_service.py:329"
+        ],
+        "finding": "Active operation installed immediately after lease before fallible/callback-capable setup. Same-task nested/inherited-child operations fail before lease and source reads; current-task and incomplete context checked before actual provider I/O. Cancellation/close errors unwind token and measurement lease; invalidation bypasses measurement lease."
+      },
+      {
+        "refs": [
+          "src/trader/admin/ctl/clock_service.py:284",
+          "src/trader/admin/ctl/clock_service.py:311"
+        ],
+        "finding": "Actual round precedence matches adopted root disposition. Rejection retains failure streak; real installed resets; stale ends without credit/rebase. Existing _TimeProbe/RestTimeSource behavior reused; warm-up/session path remains separate from quality RTT and last-error rule counts measured stale as candidate."
+      },
+      {
+        "refs": [
+          "src/trader/admin/ctl/clock_service.py:189",
+          "src/trader/admin/ctl/clock_service.py:407",
+          "src/trader/admin/ctl/clock_service.py:485"
+        ],
+        "finding": "Mono/UTC estimate and later UTC read semantics preserved; market combined floor and native signing uncertainty subtraction remain distinct from future Hub split-floor consumers. Explicit signed client is distinct, same owner/budgets/transport; no transport ownership or secret lookup/signing in factory."
+      }
+    ],
+    "limits": [
+      "This is source inspection, not executed lifecycle or test evidence. New test module not yet frozen/read.",
+      "Original runtime consumers/ClockSync/Hub/admin entrypoints and full source-owner/ENTRY/phase authority remain unchanged and incomplete."
+    ]
+  },
+  "runner_review": {
+    "json": "runtime-clock-bootstrap-runner-review.json",
+    "sha256": "20f9db7ec6003b44bef1455e9e6b74c440c330f589d397b8cc359ef1568297a8",
+    "markdown": "runtime-clock-bootstrap-runner-review.md",
+    "md_sha256": "27a80e84a51d88f89ca2533620d0d08000f585255c571191b09124b555364a44"
+  }
 }

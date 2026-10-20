@@ -1,0 +1,101 @@
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\ctl\test_risk_instrument_source.py:90:101
+   |
+89 | def _same_children(world: NativeWorld, expected: tuple[object, ...]) -> None:
+90 |     assert all(left is right for left, right in zip(_financial_children(world), expected, strict=True))
+   |                                                                                                     ^^^
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:118:101
+    |
+116 |     assert request.headers == ()
+117 |     assert request.origin == (
+118 |         world.bundle._settings.futures_origin if venue is USD else world.bundle._settings.coin_m_origin
+    |                                                                                                     ^^^
+119 |     )
+120 |     host = HostKind.FUTURES if venue is USD else HostKind.COIN_M
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:419:101
+    |
+419 | …missing", "bool", "tuple", "enum", "decimal", "extra", "private", "nested-missing"])
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+420 | …_is_not_repaired(
+421 | …
+    |
+
+line-too-long: Line too long (160 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:503:101
+    |
+502 | …
+503 | …)), budgets=ForbiddenBudgets(), clock=cast("Any", object()), exchange_now=cast("Any", object()))
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+504 | …
+505 | …
+    |
+
+line-too-long: Line too long (141 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:545:101
+    |
+543 | …
+544 | …
+545 | …ient, budgets=client._budgets, clock=client._clock, exchange_now=client._exchange_now)
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+546 | …rations
+547 | …
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:597:101
+    |
+597 | @pytest.mark.parametrize("change", ["signer", "budget-object", "budget-keys", "clock", "exchange-now"])
+    |                                                                                                     ^^^
+598 | def test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open(
+599 |     monkeypatch: pytest.MonkeyPatch, change: str,
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:612:101
+    |
+610 |             budgets = dict(world.bundle.market._budgets)
+611 |             if change == "budget-object":
+612 |                 budgets[HostKind.FUTURES] = WeightBudget(world.clock, limit_per_minute=2400, non_protect_fraction=0.9)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+613 |             else:
+614 |                 del budgets[HostKind.FUTURES]
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:656:101
+    |
+654 |             return
+655 |         assert world.source._risk_validation_slots
+656 |         assert repo._publication.acquire(blocking=False), "candidate work ran under publication lock"
+    |                                                                                                     ^
+657 |         repo._publication.release()
+658 |         visits.append(change)
+    |
+
+line-too-long: Line too long (146 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:687:101
+    |
+686 | …
+687 | …if stage == "last-copy" else "_OwnedMarket", copy if stage == "last-copy" else candidate)
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+688 | …eError)):
+689 | …
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:710:101
+    |
+708 |         assert world.bundle.repository._publication.acquire(blocking=False)
+709 |         world.bundle.repository._publication.release()
+710 |         assert world.source._risk_validation_slots.get(invocation) is world.bundle.market._risk_source_terminal
+    |                                                                                                     ^^^^^^^^^^^
+711 |         visits.append(invocation)
+712 |         original(invocation)
+    |
+
+Found 33 errors (23 fixed, 10 remaining).

@@ -1,0 +1,510 @@
+--- first-syntax-valid
++++ tests/unit/ctl/test_risk_instrument_source.py
+@@ -25,13 +25,15 @@
+ from trader.adapters.binance.market_client import BinanceMarketClient
+ from trader.risk import market_source as owner_module
+ from trader.risk.market_source import _market_blocked
+-from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
++from trader_domain.clock import NS_PER_MS, ManualClock
+ from trader_domain.contract_family import ContractVenue, QuantityUnit
+ from trader_domain.market_ports import MarketRestError, MarketRestFault
+ from trader_domain.market_source import (
++    MarketControlKind,
+     MarketSourcePublishStatus,
+     OriginalTimeBasis,
+     OwnedRiskListing,
++    _ProducerInvocation,
+     _RiskListingUpdate,
+     _SourceFamily,
+ )
+@@ -85,7 +87,9 @@
+ 
+ 
+ def _same_children(world: NativeWorld, expected: tuple[object, ...]) -> None:
+-    assert all(left is right for left, right in zip(_financial_children(world), expected, strict=True))
++    assert all(
++        left is right for left, right in zip(_financial_children(world), expected, strict=True)
++    )
+ 
+ 
+ @pytest.mark.parametrize("venue", [USD, COIN])
+@@ -102,7 +106,8 @@
+     held = _history(world, venue)
+     assert returned == held.listing
+     assert returned is not held.listing
+-    assert returned.specs and returned.specs[0] is not held.listing.specs[0]
++    assert returned.specs
++    assert returned.specs[0] is not held.listing.specs[0]
+     assert held.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
+     assert returned.as_of_utc_ns == before + NS_PER_MS
+     assert all(item.as_of_utc_ns == returned.as_of_utc_ns for item in returned.specs)
+@@ -112,11 +117,14 @@
+     assert request.query == ()
+     assert request.headers == ()
+     assert request.origin == (
+-        world.bundle._settings.futures_origin if venue is USD else world.bundle._settings.coin_m_origin
++        world.bundle._settings.futures_origin
++        if venue is USD
++        else world.bundle._settings.coin_m_origin
+     )
+     host = HostKind.FUTURES if venue is USD else HostKind.COIN_M
+     assert world.bundle._budgets[host].snapshot().own_in_window == 1
+-    assert meter is world.bundle.metered_rest and meter.samples == 0
++    assert meter is world.bundle.metered_rest
++    assert meter.samples == 0
+     assert world.bundle.repository._capture_root().clock is original_clock
+     assert not _blocked(world, venue)
+     actual = returned.spec(BTC if venue is USD else "BTCUSD_PERP")
+@@ -178,7 +186,8 @@
+     assert len(world.http.requests) == before + 1
+     # The genuine quality publication wins the original Root CAS; this read
+     # still returns its ordinary result but cannot rebase its native terminal.
+-    assert _history(world) == old and _blocked(world)
++    assert _history(world) == old
++    assert _blocked(world)
+     assert world.source.writer.publish_listing(USD) is MarketSourcePublishStatus.STALE
+     assert _blocked(world)
+     _read(world)
+@@ -207,8 +216,11 @@
+         assert caught.value.fault is MarketRestFault.SERVER_ERROR
+     elif failure == "parse":
+         assert caught.value.fault is MarketRestFault.UNREADABLE
++    else:
++        assert caught.value.fault is MarketRestFault.BANNED
+     assert len(world.http.requests) == requests + (failure != "budget")
+-    assert _history(world) == old and _blocked(world)
++    assert _history(world) == old
++    assert _blocked(world)
+     _same_children(world, children)
+     _ended(world)
+     _serve(world)
+@@ -238,7 +250,8 @@
+         world.http.hold = None
+ 
+     run_async(scenario())
+-    assert _history(world) == old and _blocked(world)
++    assert _history(world) == old
++    assert _blocked(world)
+     _ended(world)
+     _read(world)
+     assert not _blocked(world)
+@@ -258,7 +271,7 @@
+         if winner == "financial":
+             world.financial_commit()
+         elif winner == "clock":
+-            world.bundle.service.invalidate("risk-fixture-clock-winner")
++            world.bundle.service.invalidate()
+         else:
+             world.hub._publisher.run_pass()
+         expected.append(_financial_children(world))
+@@ -268,11 +281,13 @@
+     world.http.on(_path(USD), answer)
+     before = len(world.http.requests)
+     returned = _read(world)
+-    assert len(expected) == 1 and len(world.http.requests) == before + 1
++    assert len(expected) == 1
++    assert len(world.http.requests) == before + 1
+     assert returned.as_of_utc_ns > old.listing.as_of_utc_ns
+     _same_children(world, expected[0])
+     assert world.finance() == snapshots[0]
+-    assert _history(world) == old and _blocked(world)
++    assert _history(world) == old
++    assert _blocked(world)
+     _ended(world)
+     _serve(world)
+     _read(world)
+@@ -286,7 +301,7 @@
+     _serve(world)
+     _read(world)
+     old = _history(world)
+-    original = owner_module._copy_market_value
++    original = cast("Any", owner_module)._copy_market_value
+     winner: list[tuple[object, ...]] = []
+     snapshots: list[tuple[object, ...]] = []
+ 
+@@ -304,7 +319,8 @@
+     assert len(winner) == 1
+     _same_children(world, winner[0])
+     assert world.finance() == snapshots[0]
+-    assert _history(world) == old and _blocked(world)
++    assert _history(world) == old
++    assert _blocked(world)
+     _ended(world)
+ 
+ 
+@@ -317,36 +333,21 @@
+     async def scenario() -> None:
+         world.http.arrived.clear()
+         world.http.hold = asyncio.Event()
++        gate = world.http.hold
+         first = asyncio.create_task(world.bundle.market.fetch_instrument_risk(USD))
+         await world.http.arrived.wait()
+         world.http.hold = None
+         second = await world.bundle.market.fetch_instrument_risk(USD)
+-        assert second.specs and _blocked(world)
++        assert second.specs
++        assert _blocked(world)
+         # First send is still suspended on its actual original Event object.
+-        held = first
+-        assert not held.done()
+-        # Release the original transport wait without replacing a source slot.
+-        # The original Event remains held by ScriptedTransport.send's await.
+-        wait = cast("asyncio.Event", first_wait[0])
+-        wait.set()
++        assert not first.done()
++        gate.set()
+         assert (await first).specs
+ 
+-    first_wait: list[asyncio.Event] = []
+-
+-    async def with_original_wait() -> None:
+-        # A real Event is captured before the transport enters its await.
+-        original_send = world.http.send
+-
+-        async def send(*args: Any, **kwargs: Any) -> Any:
+-            if world.http.hold is not None and not first_wait:
+-                first_wait.append(world.http.hold)
+-            return await original_send(*args, **kwargs)
+-
+-        world.http.send = send  # type: ignore[method-assign]
+-        await scenario()
+-
+-    run_async(with_original_wait())
+-    assert _history(world) == old and _blocked(world)
++    run_async(scenario())
++    assert _history(world) == old
++    assert _blocked(world)
+     _ended(world)
+     _read(world)
+     assert not _blocked(world)
+@@ -387,8 +388,8 @@
+     returned = _read(world)
+     first, second = _history(world), _history(world)
+     expected_tick = second.listing.specs[0].tick
+-    returned.specs[0].__dict__["tick"] = Decimal("999")
+-    first.listing.specs[0].__dict__["tick"] = Decimal("888")
++    returned.specs[0].__dict__["tick"] = Decimal(999)
++    first.listing.specs[0].__dict__["tick"] = Decimal(888)
+     first.listing.__dict__["as_of_utc_ns"] = 0
+     assert second.listing.specs[0].tick == expected_tick
+     assert _history(world) == second
+@@ -419,15 +420,29 @@
+         world.source.reader.capture_risk_listing(bad)
+ 
+ 
+-@pytest.mark.parametrize("bad", ["missing", "paired-missing", "bool", "tuple", "enum", "decimal", "extra", "private", "nested-missing"])
++@pytest.mark.parametrize(
++    "bad",
++    [
++        "missing",
++        "paired-missing",
++        "bool",
++        "tuple",
++        "enum",
++        "decimal",
++        "extra",
++        "private",
++        "nested-missing",
++    ],
++)
+ def test_malformed_original_graph_from_actual_parser_is_not_repaired(
+-    monkeypatch: pytest.MonkeyPatch, bad: str,
+-) -> None:
+-    world = native_world()
+-    _serve(world)
+-    _read(world)
+-    old = _history(world)
+-    original = client_module.parse_instrument_risk
++    monkeypatch: pytest.MonkeyPatch,
++    bad: str,
++) -> None:
++    world = native_world()
++    _serve(world)
++    _read(world)
++    old = _history(world)
++    original = cast("Any", client_module).parse_instrument_risk
+ 
+     def corrupt(*args: Any, **kwargs: Any) -> Any:
+         parsed = original(*args, **kwargs)
+@@ -456,11 +471,16 @@
+         patch.setattr(client_module, "parse_instrument_risk", corrupt)
+         with pytest.raises((TypeError, ValueError)):
+             _read(world)
+-    assert _history(world) == old and _blocked(world)
+-    _ended(world)
+-
+-
+-@pytest.mark.parametrize("basis", [None, "HOST_UTC_UNMAPPED", True])
++    assert _history(world) == old
++    assert _blocked(world)
++    _ended(world)
++
++
++class ForeignBasis(StrEnum):
++    HOST = "HOST_UTC_UNMAPPED"
++
++
++@pytest.mark.parametrize("basis", [None, "HOST_UTC_UNMAPPED", True, ForeignBasis.HOST])
+ def test_direct_leaf_is_strict_structural_data_and_not_a_public_publish_path(basis: Any) -> None:
+     world = native_world()
+     _serve(world)
+@@ -469,7 +489,8 @@
+         OwnedRiskListing(listing=listing, read_time_basis=basis)
+     assert "publish_risk_listing" not in dir(world.source.writer)
+     assert list(inspect.signature(BinanceMarketClient.fetch_instrument_risk).parameters) == [
+-        "self", "venue",
++        "self",
++        "venue",
+     ]
+ 
+ 
+@@ -498,13 +519,44 @@
+             raise AssertionError("bound constructor touched its new arguments")
+ 
+     with pytest.raises(RuntimeError, match="bound"):
+-        client.__init__(cast("Any", object()), budgets=ForbiddenBudgets(), clock=cast("Any", object()), exchange_now=cast("Any", object()))
++        BinanceMarketClient.__init__(
++            client,
++            cast("Any", object()),
++            budgets=ForbiddenBudgets(),
++            clock=cast("Any", object()),
++            exchange_now=cast("Any", object()),
++        )
+     assert callbacks == []
+     assert vars(client).keys() == state.keys()
+     assert all(vars(client)[name] is value for name, value in state.items())
+     assert client.diagnostics() == diagnostics
+     assert world.bundle.repository._capture_root() is root
+-    assert _history(world) == old and not _blocked(world)
++    assert _history(world) == old
++    assert not _blocked(world)
++
++
++def test_fabricated_invocation_cannot_close_a_scope_or_mint_an_actual_terminal() -> None:
++    world = native_world()
++    _serve(world)
++    _read(world)
++    client = world.bundle.market
++    operations = client._source_operations
++    root = world.bundle.repository._capture_root()
++    requests = len(world.http.requests)
++    fake = _ProducerInvocation(
++        operations,
++        client,
++        _SourceFamily.RISK_LISTING,
++        (USD.value,),
++        "BinanceMarketClient.fetch_instrument_risk",
++        operations._revision,
++    )
++    with pytest.raises((TypeError, ValueError, RuntimeError)):
++        world.source._source_begin(fake, MarketControlKind.RISK_LISTING_REFRESH)
++    assert world.bundle.repository._capture_root() is root
++    assert len(world.http.requests) == requests
++    assert not _blocked(world)
++    _ended(world)
+ 
+ 
+ def test_unbound_read_suspended_during_legal_reinit_finishes_on_its_original_operations() -> None:
+@@ -519,7 +571,13 @@
+         pending = asyncio.create_task(client.fetch_instrument_risk(USD))
+         await world.http.arrived.wait()
+         assert old_operations._active == 1
+-        client.__init__(client._client, budgets=client._budgets, clock=client._clock, exchange_now=client._exchange_now)
++        BinanceMarketClient.__init__(
++            client,
++            client._client,
++            budgets=client._budgets,
++            clock=client._clock,
++            exchange_now=client._exchange_now,
++        )
+         assert client._source_operations is not old_operations
+         gate.set()
+         assert (await pending).specs
+@@ -542,9 +600,13 @@
+     assert not _blocked(other)
+ 
+ 
+-@pytest.mark.parametrize("method", ["fetch_instrument_risk", "_get", "_rows", "_whole", "raw_get"])
++@pytest.mark.parametrize(
++    "method",
++    ["fetch_instrument_risk", "_get", "_rows", "_whole", "raw_get", "class_whole", "class_raw_get"],
++)
+ def test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute(
+-    monkeypatch: pytest.MonkeyPatch, method: str,
++    monkeypatch: pytest.MonkeyPatch,
++    method: str,
+ ) -> None:
+     world = native_world()
+     _serve(world)
+@@ -557,22 +619,85 @@
+         calls.append(method)
+         raise AssertionError("replaced method reached")
+ 
+-    target = world.bundle._raw_client if method == "raw_get" else world.bundle.market
+-    field = "get" if method == "raw_get" else method
++    target: Any
++    if method in {"raw_get", "class_raw_get"}:
++        target = (
++            type(world.bundle._raw_client)
++            if method == "class_raw_get"
++            else world.bundle._raw_client
++        )
++        field = "get"
++    elif method == "class_whole":
++        target, field = BinanceMarketClient, "_whole"
++    else:
++        target, field = world.bundle.market, method
+     count = len(world.http.requests)
+     with monkeypatch.context() as patch:
+         patch.setattr(target, field, substitute)
+         with pytest.raises((TypeError, ValueError, RuntimeError)):
+             run_async(original_read(USD))
+-    assert calls == [] and len(world.http.requests) == count
+-    assert _history(world) == old and _blocked(world)
+-    _ended(world)
++    assert calls == []
++    assert len(world.http.requests) == count
++    assert _history(world) == old
++    assert _blocked(world)
++    _ended(world)
++
++
++@pytest.mark.parametrize(
++    "change", ["signer", "budget-object", "budget-keys", "clock", "exchange-now"]
++)
++def test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open(
++    monkeypatch: pytest.MonkeyPatch,
++    change: str,
++) -> None:
++    world = native_world()
++    _serve(world)
++    _read(world)
++    old = _history(world)
++    count = len(world.http.requests)
++    with monkeypatch.context() as patch:
++        if change == "signer":
++            patch.setattr(world.bundle._raw_client, "_signer", object())
++        elif change.startswith("budget"):
++            budgets = dict(world.bundle.market._budgets)
++            if change == "budget-object":
++                budgets[HostKind.FUTURES] = WeightBudget(
++                    world.clock, limit_per_minute=2400, non_protect_fraction=0.9
++                )
++            else:
++                del budgets[HostKind.FUTURES]
++            patch.setattr(world.bundle.market, "_budgets", budgets)
++        elif change == "clock":
++            patch.setattr(world.bundle.market, "_clock", ManualClock(world.clock.now_utc_ns()))
++        else:
++            patch.setattr(world.bundle.market, "_exchange_now", lambda: None)
++        with pytest.raises((TypeError, ValueError, RuntimeError)):
++            _read(world)
++    assert len(world.http.requests) == count
++    assert _history(world) == old
++    assert _blocked(world)
++    _ended(world)
++
++
++def test_identical_budget_objects_in_a_new_mapping_are_still_the_same_charge_path() -> None:
++    world = native_world()
++    _serve(world)
++    before = world.bundle.market._budgets
++    world.bundle.market._budgets = dict(before)
++    assert world.bundle.market._budgets is not before
++    assert _read(world).specs
++    assert not _blocked(world)
++    assert world.bundle._budgets[HostKind.FUTURES].snapshot().own_in_window == 1
+ 
+ 
+ @pytest.mark.parametrize("stage", ["last-copy", "candidate-allocation"])
+-@pytest.mark.parametrize("change", ["raw_get", "_whole", "equal-terminal"])
++@pytest.mark.parametrize(
++    "change", ["raw_get", "_whole", "equal-terminal", "class_whole", "class_raw_get"]
++)
+ def test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution(
+-    monkeypatch: pytest.MonkeyPatch, stage: str, change: str,
++    monkeypatch: pytest.MonkeyPatch,
++    stage: str,
++    change: str,
+ ) -> None:
+     world = native_world()
+     _serve(world)
+@@ -586,21 +711,33 @@
+         if visits:
+             return
+         assert world.source._risk_validation_slots
+-        assert repo._publication.acquire(blocking=False), "candidate work ran under publication lock"
++        assert repo._publication.acquire(blocking=False), (
++            "candidate work ran under publication lock"
++        )
+         repo._publication.release()
+         visits.append(change)
+         if change == "equal-terminal":
+             terminal = world.bundle.market._risk_source_terminal
+             assert terminal is not None
+-            replacement = tuple([terminal[0], terminal[1]])
+-            assert replacement == terminal and replacement is not terminal
++            replacement = (terminal[0], terminal[1])
++            assert replacement == terminal
++            assert replacement is not terminal
+             world.bundle.market._risk_source_terminal = cast("Any", replacement)
+         else:
+-            target = world.bundle._raw_client if change == "raw_get" else world.bundle.market
+-            field = "get" if change == "raw_get" else "_whole"
+-            monkeypatch.setattr(target, field, lambda *_args, **_kwargs: None)
+-
+-    original_copy = owner_module._copy_market_value
++            target: Any
++            if change in {"raw_get", "class_raw_get"}:
++                target = (
++                    type(world.bundle._raw_client)
++                    if change == "class_raw_get"
++                    else world.bundle._raw_client
++                )
++                field = "get"
++            else:
++                target = BinanceMarketClient if change == "class_whole" else world.bundle.market
++                field = "_whole"
++            patch.setattr(target, field, lambda *_args, **_kwargs: None)
++
++    original_copy = cast("Any", owner_module)._copy_market_value
+     original_candidate = owner_module._OwnedMarket
+ 
+     def copy(value: Any, kind: Any) -> Any:
+@@ -616,14 +753,20 @@
+         return result
+ 
+     with monkeypatch.context() as patch:
+-        patch.setattr(owner_module, "_copy_market_value" if stage == "last-copy" else "_OwnedMarket", copy if stage == "last-copy" else candidate)
++        patch.setattr(
++            owner_module,
++            "_copy_market_value" if stage == "last-copy" else "_OwnedMarket",
++            copy if stage == "last-copy" else candidate,
++        )
+         with pytest.raises((TypeError, ValueError, RuntimeError)):
+             _read(world)
+     assert visits == [change]
+-    assert _history(world) == old and _blocked(world)
++    assert _history(world) == old
++    assert _blocked(world)
+     _same_children(world, children)
+-    assert world.source._risk_validation_slots == {}
+-    assert world.bundle.market._source_operations._active == 0
++    _ended(world)
++    _read(world)
++    assert not _blocked(world)
+ 
+ 
+ def test_final_native_validator_is_outside_same_lock_and_legacy_families_do_not_call_it(
+@@ -637,7 +780,10 @@
+     def validate(invocation: Any) -> None:
+         assert world.bundle.repository._publication.acquire(blocking=False)
+         world.bundle.repository._publication.release()
+-        assert world.source._risk_validation_slots.get(invocation) is world.bundle.market._risk_source_terminal
++        assert (
++            world.source._risk_validation_slots.get(invocation)
++            is world.bundle.market._risk_source_terminal
++        )
+         visits.append(invocation)
+         original(invocation)
+ 

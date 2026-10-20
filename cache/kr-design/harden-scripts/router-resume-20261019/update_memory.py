@@ -7,6 +7,33 @@ MEMORY = Path("C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory")
 NOTE = """LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T05:18:48.628013+00:00 ACTIVE SAME R11 native risk-instrument implementation, functional unverified.
+- ACTIVE SAME R11 native risk-instrument implementation 2026-10-20T05:18:48.628013+00:00; win-naji/main/Codex01a15413.
+  Claim49586e67 committed/pushed normalSYNC0 and actual rootadoptiond058d801
+  preceded all new product/test edits. VirtualAccount4a21c60c publication269/269
+  exact e5125e1d verified incl SAME2 notes; actual342Win/379Linux finiteGREEN
+  and original0caseINFRA remain separate retained evidence.
+  Root2 source implemented: domainff22f47d/risked9fce77; Ruff/checkformat/strict
+  mypy GREEN693a54c9. Firstformat-onlyREDbfe5 retained. Whole old AST exact
+  after declared new leaf/map/protocol/finalOFFLOCK additions, plus34+14 other
+  old function bytes exact a7b5e93e; Root7/publicFrame/finance/genesis9 unchanged.
+  Native2 source and newtest1 written, OWNERS STILL REVIEWING/REPAIRING; first
+  syntaxvalid sourcea869/c71 and testdd0f preserved, real static REDs retained
+  (native05af/test2bee etc). No native-risk functional execution yet.
+  Review fixes: actual active risk-invocation membership before trusted close,
+  strict native venue before projection, ended/substituted terminal cleanup;
+  native author now retains concrete read-function identities to catch CLASS
+  and instance replacement after callbacks. Newtests use actual parsed reads,
+  budget/HTTP/cancel/Root races and delegated finalcopy/candidatealloc controls.
+  NEXT finish native2/test1 statics+preservation and independent fullsource
+  review, pin final source4/test1 and reviewed runners/freezer, then actual
+  bothOS focused runs. Candidate wrappers53/55 external pins,32 production+
+  8 genuine imported AUX,941canonical/protected935; case counts UNKNOWN.
+  No current InstrumentSource/qualityUTC/fee-config/guard/lifecycle/full69incl
+  18P/preludes/compiler/ENTRY/recheck/durability/fullR11gate+mutations accepted.
+  No routerdeploy/newLIVE authority. Keep SAME claim active, continue until
+  actual user cap; existing shared Claude files only, no new task lane.
+
 CURRENT 2026-10-20T05:06:13.332939+00:00 ACTIVE SAME R11 risk-instrument source claimed; no code yet.
 - ACTIVE SAME R11 native risk-instrument source claim 2026-10-20T05:06:13.332939+00:00; win-naji/main/Codex01a15413.
   Previous flat VirtualAccount committed/pushed 4a21c60c, normalSYNC0/no conflicts;

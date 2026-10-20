@@ -1,0 +1,17 @@
+collection-literal-concatenation: Consider iterable unpacking instead of concatenation
+   --> src\trader\admin\ctl\market_source.py:309:19
+    |
+307 |               time_source=bundle.exchange_time,
+308 |           )
+309 |           methods = tuple(
+    |  ___________________^
+310 | |             (getattr(client, name), client, function) for name, function in self._risk_methods
+311 | |         ) + ((raw.get, raw, self._risk_raw_get),)
+    | |_________________________________________________^
+312 |           if any(not _bound(actual, owner, function) for actual, owner, function in methods):
+313 |               raise ValueError("the actual native risk producer method was replaced")
+    |
+help: Replace with iterable unpacking
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

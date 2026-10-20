@@ -1,0 +1,94 @@
+{
+  "schema": "same-r11-enum-repaired-fullgate-acceptance-publication-draft-v1",
+  "status": "PENDING_ACTUAL_CONTEXT_NO_EXECUTION_OR_ACCEPTANCE",
+  "helper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-fullgate-publication-checkpoint-helper-v1/record_acceptance_publication_checkpoint.pending-context.py",
+    "bytes": 21941,
+    "sha256": "75941f26b21a0924c244df0521be97b4c31d0907474c8ba71c402a2ba339759d"
+  },
+  "preservedOldHelper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-publication-checkpoint-helper-v2/record_acceptance_publication_checkpoint_final.py",
+    "bytes": 20964,
+    "sha256": "0e6f5a6ecaedce2e50c204661efb7db8c2e36106a1852c785a320476cfea0351"
+  },
+  "oldHelperMustRemainUnexecuted": true,
+  "rootCurrentSource": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+    "bytes": 152468,
+    "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+  },
+  "currentThreeDiagnostics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repaired-diagnostics-root-evidence-v1.json",
+    "bytes": 12807,
+    "sha256": "c418a3f6d8538d62e09e0247c2e2e3642b76664a2078f7b1e3a55304362cc8ed"
+  },
+  "requiredReviewedReader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/read_full_gate.py",
+    "bytes": 47302,
+    "sha256": "74e8209d480c88be37b138e33981b967ff1fd8d3b5df56bf31920036149e18b4"
+  },
+  "readerReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v3/independent-source-review-v1.json",
+    "bytes": 9283,
+    "sha256": "6f2f99fa534e7c4f6be7a213deba9016682e910b108508fabc05d6ba51bb28af"
+  },
+  "unresolvedLiterals": {
+    "EXPECTED_HEAD": null,
+    "FREEZE_SHA": null,
+    "FINITE_SHA": null
+  },
+  "knownFixedFuturePaths": {
+    "fullFreeze": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+    "finiteCheckpoint": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-finite-checkpoint-v1.json",
+    "checkpointReceipt": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-fullgate-publication-checkpoint-v1.json",
+    "finalSmallProof": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-final-current-publication-proof-v2.json"
+  },
+  "requiredFinalization": "After actual finitecheckpoint+commit+SYNC and generatedactualrun2 fullfreeze, ROOT saves NEW finalhelper by ONLY replacing three UNRESOLVED assignment literals with actualHEAD/fullfreezeSHA/finitecheckpointSHA; preserve pending draft and source-review newpins. Explicit guard refuses pendingcontext execution.",
+  "sequence": [
+    "Fresh successful W/Lfinite+three diagnostics, finitecheckpoint/commit/SYNC, source945fullfreeze andrun2 authoritative gate+reviewed74ereader actual successful receipt",
+    "Root/scanner build explicit selected manifests against repairedactualgate source5/cache including acceptance and finite checkpointHF/SAME2; execute reviewed verifier and aggregate actualproofrefs/counts from actualobjects",
+    "Root executes finalizedcombined acceptance+bulkpublication checkpoint once; all3currentHF/SAME2 afterhashes tied actualfinitecheckpoint, back upall3 beforewrites and preserve immediate expectedrereads",
+    "Root commits lateHF+normalSYNC0 then actualfinalsmallproof at newv2 path of currentHF/SAME2/source5/bulkproofs+summary+checkpoint; only after successfulallExactresult proceed to DESIGNONLYnextreview"
+  ],
+  "flags": {
+    "bulkSelectedPublicationComplete": "True only for preceding exact gateHEAD/priorfiniteHF/SAME2 snapshot",
+    "currentLateBookkeepingPublicationProof": "PendingAtWrite with explicit finalsmallproofv2 path; neverclaimthiscurrententrycoveredbypriorbulk",
+    "wholeR11Accepted": false,
+    "entryAccepted": false,
+    "current18PRiskConfigurationAccepted": false,
+    "feeSourceAccepted": false
+  },
+  "static": {
+    "ast": 0,
+    "undefinedNames": 0,
+    "format": 0,
+    "retained": {
+      "retainedFunctionsAstExact": [
+        "sha",
+        "regular",
+        "project_input",
+        "git",
+        "current_freeze",
+        "write_exclusive",
+        "atomic_shared",
+        "validate_bulk_publication"
+      ]
+    }
+  },
+  "bulkSchemaTemplate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-fullgate-publication-checkpoint-helper-v1/bulk-summary-schema-template-v1.json",
+    "bytes": 744,
+    "sha256": "d42fbd0194b334bde582d2b06fa8d73d04e4fb91183eb3e12f31801736d359d4"
+  },
+  "nextDesign": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-next-integration-proposal-v1.json",
+    "bytes": 16045,
+    "sha256": "76af21e4ddee637c4c533520838fef7143819748e732214061580b37e71e1a55"
+  },
+  "nextScope": "DESIGNONLY/UNCLAIMED; complete offlineCeilingView G1/G2 sources +separate originalPaperSteps/canary profile before anynewclaim; no invented defaults/feeasof/full18P",
+  "helperExecuted": false,
+  "sharedFilesWritten": false,
+  "sourceEdited": false,
+  "productImports": false,
+  "functionalTests": false
+}

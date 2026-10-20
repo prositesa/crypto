@@ -1,0 +1,38 @@
+{
+  "schema": "market-source-repair-freezer-independent-review-v1",
+  "utc": "2026-10-20T03:42:43.836298+00:00",
+  "status": "READ_CLOSED_NO_CONCRETE_BLOCKER_PENDING_ACTUAL_REPAIRED_TEST_READINESS",
+  "helper": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\freeze_market_source_repairs.py",
+    "sha256": "0f464dc579ae34b510a7668a7a5c6a96808240e6a77dfad91aa8a313a1602b9b",
+    "full_read": true,
+    "executed_by_reviewer": false
+  },
+  "preparation": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-repair-freezer-preparation\\receipt.json",
+    "sha256": "7961c44f66f091dfb4df1b0094fe8126498ed5d517be702ae18e8b12ac387ae0"
+  },
+  "unchanged_original_functions_AST": [
+    "sha",
+    "write_new",
+    "assignment"
+  ],
+  "verified_invariants": [
+    "Explicit pinned repair-adoption artifact with fixed name, independently pinned17-file readiness and explicit root/peer reviews are required before writes.",
+    "Exact15-source,17-test,7-new scopes; firstsource and originaladoption equality; disjointsource/tests; newfiles subset of claimedpaths.",
+    "Full933 inventory plus exact926 trackedbaseline, regularpaths, no unexpectednew/removal; only three declared repairedtests andHANDOFF may differ from first runtime freeze.",
+    "Root3+producer12 source pins must equal first runtime source15 exactly; all source15+test17 hashes must equal current inventory.",
+    "Exact wrapper hashes and three complete selectedmodules; production24/23,auxiliary4, externalLinux31/Windows30.",
+    "Copies32 reviewedsource/test files with per-copy hash proof, writes separate immutable30/31 pinsets and rehashes all933 before finalreceipt.",
+    "No product imports/tests, no existing evidence replacement, fresh UUIDexclusive output folder, phase_acceptanceFalse."
+  ],
+  "requirements_before_root_execution": [
+    "Actual claim commit/sync/adoption remains root-owned.",
+    "Reviewer will verify final repaired17-file readiness and actual static evidence/current32 separately; freezer read clearance does not manufacture those results.",
+    "OriginalWindows818PASS4FAIL andLinux2891PASS4FAIL stayRED; original failures and successful cases retain independent evidence."
+  ],
+  "limits": [
+    "No helper executed by reviewer; no source/test/HANDOFF/Git/sharedmemory/runtime changes.",
+    "No functional pass, complete temporal certificate, ENTRY authority, durability or fullR11 acceptance."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "hyg4-structural-arity-static-proof-v1",
+  "scope": "Cache-only preparation; no product imports, no tests, and no actual source mutation.",
+  "patch": {
+    "bytes": 3164,
+    "sha256": "2e4e3e12c95259e533ba58c1d0f1f4952ccec37da436ae295dfd742524518681"
+  },
+  "files": [
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "constant": "_RISK_TERMINAL_ARITY",
+      "constantValue": 2,
+      "uses": 1,
+      "syntaxParsed": true,
+      "wholeModuleAstExactAfterDeclaredInliningAndImportRemoval": true,
+      "slfNoqaLinesExact": 6,
+      "removedPlr2004Suppressions": 1,
+      "actualSourceStillExactBefore": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "constant": "_RISK_TERMINAL_ARITY",
+      "constantValue": 2,
+      "uses": 1,
+      "syntaxParsed": true,
+      "wholeModuleAstExactAfterDeclaredInliningAndImportRemoval": true,
+      "slfNoqaLinesExact": 153,
+      "removedPlr2004Suppressions": 1,
+      "actualSourceStillExactBefore": true
+    },
+    {
+      "path": "src/trader_domain/market_source.py",
+      "constant": "_VARIADIC_TUPLE_ANNOTATION_ARITY",
+      "constantValue": 2,
+      "uses": 1,
+      "syntaxParsed": true,
+      "wholeModuleAstExactAfterDeclaredInliningAndImportRemoval": true,
+      "slfNoqaLinesExact": 4,
+      "removedPlr2004Suppressions": 1,
+      "actualSourceStillExactBefore": true
+    }
+  ],
+  "allStaticAssertionsPass": true,
+  "behaviorLimit": "AST preservation with declared new Final constants inlined; executable behavior and authoritative gate remain unrun.",
+  "structuralMeaning": {
+    "_RISK_TERMINAL_ARITY": "Exactly the private (producer invocation, parsed InstrumentRiskListing) pair.",
+    "_VARIADIC_TUPLE_ANNOTATION_ARITY": "Exactly the two typing arguments in tuple[T, ...]: the item type and Ellipsis. This does not limit tuple value length."
+  },
+  "economicLimitsChanged": false,
+  "requiresBeforeApply": "Root widens the existing claim, commits, runs normalSYNC, and records root adoption before applying."
+}

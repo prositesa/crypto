@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+.....F.................................................................. [ 42%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+...................................................................F.... [ 85%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+________________ test_no_code_rule_is_silenced_with_noqa_in_src ________________
+
+    def test_no_code_rule_is_silenced_with_noqa_in_src() -> None:
+        findings: list[Violation] = []
+        for path in SRC_CODE:
+            findings += scan_suppressions(path.read_text(encoding="utf-8"), label_of(path))
+>       assert _render(findings) == []
+E       AssertionError: assert ['src/trader/adapters/binance/market_client.py:489 [HYG-4] noqa PLR2004', 'src/trader/admin/ctl/market_source.py:328 [HYG-4] noqa PLR2004', 'src/trader_domain/market_source.py:122 [HYG-4] noqa PLR2004'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/adapters/binance/market_client.py:489 [HYG-4] noqa PLR2004'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/binance/market_client.py:489 [HYG-4] noqa PLR2004',
+E         +     'src/trader/admin/ctl/market_source.py:328 [HYG-4] noqa PLR2004',
+E         +     'src/trader_domain/market_source.py:122 [HYG-4] noqa PLR2004',
+E         + ]
+
+tests/architecture/test_tripwires.py:403: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src
+2 failed, 502 passed in 63.49s (0:01:03)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-20T17:00:49.094948+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 112240, "steps": {"snapshot": {"exit": 0, "seconds": 10.3, "tail": "{\"files\": 942, \"directories\": 113, \"skipped\": 0}", "files": 942, "directories": 113, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 65.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 502}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src", "kind": "failed", "fingerprint": "70831c22cfef837ef7c9408b05e2080f08a43a409d9654214d96c3b26068afd9", "lines": ["E       AssertionError: assert ['src/trader/adapters/binance/market_client.py:N [HYG-4] noqa PLR2004', 'src/trader/admin/ctl/market_source.py:N [HYG-4] noqa PLR2004', 'src/trader_domain/market_source.py:N [HYG-4] noqa PLR2004'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/adapters/binance/market_client.py:N [HYG-4] noqa PLR2004'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/adapters/binance/market_client.py:N [HYG-4] noqa PLR2004',", "E         +     'src/trader/admin/ctl/market_source.py:N [HYG-4] noqa PLR2004',", "E         +     'src/trader_domain/market_source.py:N [HYG-4] noqa PLR2004',", "E         + ]"]}], "skips": {}}}}}

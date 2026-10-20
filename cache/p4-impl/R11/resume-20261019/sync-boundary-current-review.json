@@ -1,0 +1,30 @@
+{
+  "claim": "1a9b1f76",
+  "checkpoint": "c6e2b6d7",
+  "sourceHash": "d622a2ed877910ebfcaac225b1e0a9e4fd054e7276e04402fa44be6048b8bbc7",
+  "policy": "OpenAI prefix must start outside ASCII letters/digits/underscore; hyphen remains a positive delimiter. This deliberately retains more detection than the historical proposal including hyphen in the forbidden predecessor set.",
+  "sharedScrubPolicy": "Same boundary applies to redaction. Standalone legacy/project positives, scrub, quoted/unquoted assignments and UTF16 controls pass; no allowlist or other regex/assignment/codec change.",
+  "review": "Independent sync_fix_audit/read-only: no blocker; old AST+202 source and132 test function bytes exact.",
+  "checks": {
+    "windowsNewUniqueCases": 16,
+    "linuxFocused": {
+      "label": "SYNC-BOUNDARY-FOCUSED",
+      "run": "run-0001",
+      "leg": "A",
+      "passed": 174,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "seconds": 26.9
+    },
+    "fullGate": "INFRA/run-0001 unexpectedEOF at52percent. Never accepted as GREEN. mypy9oldR11errors awaiting claimed repairs."
+  },
+  "watchRestart": {
+    "before": 2,
+    "after": 1,
+    "existingTask": "CRYPTO sync",
+    "newPid": 24900,
+    "definitionChanged": false,
+    "reason": "Both old processes predated patch; restarted only while verified foreground sync PID21796 held lock."
+  }
+}

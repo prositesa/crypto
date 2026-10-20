@@ -1,0 +1,40 @@
+{
+  "status": "CACHE_ONLY_NOT_APPLIED_NO_CHECKS_RUN",
+  "utc": "20261020T170149722543Z",
+  "claim": "c6e2b6d7",
+  "sourceEdits": 0,
+  "productImports": 0,
+  "checksRun": 0,
+  "requiresBeforeApply": "Normal SYNC exit0 and root source adoption; reread both originals and compare beforeSha256.",
+  "patch": {
+    "path": ".cache/p4-impl/R11/resume-20261019/sync-gate-type-repair.patch",
+    "sha256": "81b51bfcf4a9753adeb3c1721aa2edea451450ed76f6bf0126cfafe1dfc8eaaf",
+    "bytes": 3616
+  },
+  "changes": [
+    {
+      "path": "tests/unit/risk/test_r11_context_v2.py",
+      "beforeSha256": "b18d94cbe658b1de30ade6d626100b4b61f4f59ff9fb79d2c51bf8437e8e4ebf",
+      "afterSha256": "0e46924d07ad4571fe93b19812214a2d4075e4840e7231141a09e2a3336e04a1",
+      "beforeBytes": 24373,
+      "afterBytes": 24441,
+      "original": ".cache/p4-impl/R11/resume-20261019/sync-gate-type-repair-preparation-20261020T170149722543Z/original-test_r11_context_v2.py",
+      "candidate": ".cache/p4-impl/R11/resume-20261019/sync-gate-type-repair-preparation-20261020T170149722543Z/candidate-test_r11_context_v2.py",
+      "replacementCount": 2,
+      "rationale": "Annotate deliberately nullable supplier originals; keep every None/malformed/negative-sequence branch and citation assertion unchanged."
+    },
+    {
+      "path": "tests/unit/risk/test_reservation_factory.py",
+      "beforeSha256": "d08e97f6687ab219eeacdba8d738fcbb1f2f240933959301a864741929a7fe30",
+      "afterSha256": "1d25e740e76fa55147547c06bff4e29b4e80d5c767e54c1652a159bd746597c2",
+      "beforeBytes": 21574,
+      "afterBytes": 21902,
+      "original": ".cache/p4-impl/R11/resume-20261019/sync-gate-type-repair-preparation-20261020T170149722543Z/original-test_reservation_factory.py",
+      "candidate": ".cache/p4-impl/R11/resume-20261019/sync-gate-type-repair-preparation-20261020T170149722543Z/candidate-test_reservation_factory.py",
+      "replacementCount": 7,
+      "rationale": "Assert real positive fixture prerequisites before Fraction; retain the negative bytearray test via static-only cast with runtime value unchanged."
+    }
+  ],
+  "preservedEarlierCandidates": [],
+  "logic": "Original test conditions and assertions remain. New assertions explicitly narrow existing successful fixture prerequisites; cast does no conversion and leaves the intended invalid runtime bytearray intact."
+}

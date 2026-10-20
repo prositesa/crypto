@@ -1,0 +1,78 @@
+--- a/src/trader/adapters/binance/market_client.py
++++ b/src/trader/adapters/binance/market_client.py
+@@ -141,6 +141,7 @@
+ """Engineering bound, no document id: the wait suggested when the exchange clock cannot be told.
+ The estimator needs a measuring round (``/fapi/v1/time``); one second is a lower bound."""
+ 
++_RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
+ _RULE_PARTS_WITH_REASON: Final = 3
+ _TRANSPORT_PREFIX: Final = "transport:"
+ _RULE_BAN: Final = f"{RULE_BUDGET_PREFIX}{RefusalReason.BAN_ACTIVE.value}"
+@@ -486,7 +487,7 @@
+ 
+     def _live_risk_terminal(self, terminal: object) -> bool:
+         """Keep only another actual live same-client invocation during unwind."""
+-        if type(terminal) is not tuple or len(terminal) != 2:  # noqa: PLR2004 - native pair
++        if type(terminal) is not tuple or len(terminal) != _RISK_TERMINAL_ARITY:
+             return False
+         invocation = terminal[0]
+         return (
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -7,7 +7,7 @@
+ 
+ from dataclasses import dataclass
+ from types import MappingProxyType, MethodType
+-from typing import TYPE_CHECKING, Protocol, cast
++from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ from trader.adapters.binance.client import ReadClient
+ from trader.adapters.binance.market_client import BinanceMarketClient
+@@ -73,6 +73,9 @@
+     from trader.risk.memory_store import _Root
+ 
+ 
++_RISK_TERMINAL_ARITY: Final = 2  # Native terminal: invocation and parsed listing.
++
++
+ class _Producer(Protocol):
+     _source_operations: _SourceOperations
+ 
+@@ -325,7 +328,7 @@
+             or invocation.operations is not self._risk_operations
+             or not self._risk_operations._current(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+             or type(terminal) is not tuple
+-            or len(terminal) != 2  # noqa: PLR2004 - exact private pair arity
++            or len(terminal) != _RISK_TERMINAL_ARITY
+             or terminal[0] is not invocation
+             or type(terminal[1]) is not InstrumentRiskListing
+             or type(vars(terminal[1]).get("venue")) is not ContractVenue
+--- a/src/trader_domain/market_source.py
++++ b/src/trader_domain/market_source.py
+@@ -13,6 +13,7 @@
+ from typing import (
+     TYPE_CHECKING,
+     Annotated,
++    Final,
+     Literal,
+     Protocol,
+     TypeAliasType,
+@@ -60,6 +61,9 @@
+     from collections.abc import Callable
+ 
+ 
++_VARIADIC_TUPLE_ANNOTATION_ARITY: Final = 2  # tuple[T, ...]: type and Ellipsis.
++
++
+ class OriginalTimeBasis(StrEnum):
+     """The actual clock coordinate of current REST fetched timestamps."""
+ 
+@@ -119,7 +123,7 @@
+     if origin is tuple:
+         if type(value) is not tuple:
+             raise TypeError("an exact original tuple is required")
+-        if len(args) == 2 and args[1] is Ellipsis:  # noqa: PLR2004
++        if len(args) == _VARIADIC_TUPLE_ANNOTATION_ARITY and args[1] is Ellipsis:
+             return tuple(_typed(item, args[0]) for item in value)
+         if len(value) != len(args):
+             raise ValueError("an original tuple has the wrong arity")

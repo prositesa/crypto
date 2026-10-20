@@ -1,0 +1,81 @@
+--- a/tests/unit/risk/test_r11_context_v2.py
++++ b/tests/unit/risk/test_r11_context_v2.py
+@@ -18,7 +18,7 @@
+ from trader_domain import risk_replay
+ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
+ from trader_domain.contract_family import ContractFamily
+-from trader_domain.guard_wire import encode
++from trader_domain.guard_wire import CeilingView, GuardFacts, encode
+ from trader_domain.risk_evaluate import evaluate
+ from trader_domain.risk_ports import GateAnswer
+ from trader_domain.risk_records import (
+@@ -195,7 +195,8 @@
+     ceiling, guard = case[5].ceiling, case[5].guard
+     assert ceiling is not None
+     assert guard is not None
+-    original_ceiling, original_guard = ceiling, guard
++    original_ceiling: CeilingView | None = ceiling
++    original_guard: GuardFacts | None = guard
+     policy = case[5]
+     if source == "missing-ceiling":
+         original_ceiling = None
+--- a/tests/unit/risk/test_reservation_factory.py
++++ b/tests/unit/risk/test_reservation_factory.py
+@@ -5,7 +5,7 @@
+ from dataclasses import replace
+ from decimal import Context, Decimal, localcontext
+ from fractions import Fraction
+-from typing import Any, Final
++from typing import Any, Final, cast
+ 
+ import pytest
+ 
+@@ -245,12 +245,14 @@
+     context, answer = _bundle(case)
+     approval = answer.approval
+     assert approval is not None, answer.verdict.reason_codes
++    assert approval.entry_price is not None
+     source = case[1].instrument(approval.key)
+     assert source is not None
+     q, price = Fraction(approval.quantity), Fraction(approval.entry_price)
+     numerator = q * price
+     if unit == "inverse":
+         assert source.quantity_unit is QuantityUnit.CONTRACT_INVERSE
++        assert source.contract_size is not None
+         numerator = q * Fraction(source.contract_size) / price
+     elif unit == "linear-contract":
+         assert source.quantity_unit is QuantityUnit.CONTRACT_LINEAR
+@@ -287,6 +289,7 @@
+     assert approval is not None
+     original = _produce(context).original
+     assert original.direction is PositionDirection.SHORT
++    assert approval.entry_price is not None
+     expected = _ceil_money(
+         Fraction(approval.quantity) * Fraction(approval.entry_price) / approval.target_leverage
+     )
+@@ -325,6 +328,7 @@
+     stress_budget = equity * Fraction(case[2].max_position_stress_fraction)
+     move = Fraction(case[4].stress_moves[("BTC", PositionDirection.LONG)])
+     # ISOLATED stress is min(N*move,N/L), with this genuine fixture's zero closing fee.
++    assert case[0].entry_price is not None
+     price = Fraction(case[0].entry_price)
+     per_unit_stress = price * min(move, Fraction(1, family.max_leverage))
+     expected_quantity = stress_budget / per_unit_stress
+@@ -399,6 +403,7 @@
+ def test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context() -> None:
+     context, answer = _bundle(_case(unit="linear-contract"))
+     assert answer.approval is not None
++    assert answer.approval.entry_price is not None
+     independent_margin = _ceil_money(
+         Fraction(answer.approval.quantity)
+         * Fraction(".01")
+@@ -529,7 +534,8 @@
+     RiskCheckRecord.from_json(record).verify()
+     with pytest.raises(ReservationInputError, match="canonical context bytes"):
+         reservation_spec_from_context(
+-            bytearray(data),
++            # Intentional invalid input: cast preserves the runtime bytearray.
++            cast(bytes, bytearray(data)),
+             expected_context_hash=context.context_hash,
+             expected_release_sha256=_RELEASE,
+             expected_record_bytes=record,

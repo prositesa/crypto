@@ -2,14 +2,15 @@
   "status": "FINITE_READ_ONLY_TEST_MIGRATION_PLAN_PENDING_ROOT_CLAIM_AND_ADOPTION",
   "api": {
     "json": {
-      "sha256": "7452026f50fec1695247a278093c5d5d92661e38e4c8a7ad621ddddd606945b5",
-      "bytes": 28801
+      "sha256": "127d1c7d42b780023325e51b552af6035f95e4b3c4c3c9eecf1b8e1a4e48343e",
+      "bytes": 31591
     },
     "md": {
-      "sha256": "b22b6173eefed14ce333e1d28abcab25c8e763b823bed441d91efab65a22c87c",
-      "bytes": 7128
+      "sha256": "9cd4ca0b3617a5d5e981f3694a216aa26fa8dbd8e73152167e6fb88ebbba6d36",
+      "bytes": 8929
     },
-    "history_364c": "historical first draft remains in runtime-clock-hooks-history; superseded only for explicit invalidation placement"
+    "history_364c": "historical first draft remains in runtime-clock-hooks-history; superseded only for explicit invalidation placement",
+    "history_7452": "Exact prior plan b5daa/26cd preserved under runtime-clock-hooks-test-plan-history; final127d/9cd4 adopts source policy precedence and literal reader separation."
   },
   "constructor_inventory": {
     "path": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-constructor-inventory.json",
@@ -621,7 +622,7 @@
         "eight helper calls:38-128"
       ],
       "change": "Rename actual helper and use real owned scripted HTTP measurements/reader for unavailable, normal offset, invalidation, stale age, cap and large-offset cases. Read retained policy through service.policy and invalidate through actual owner/service.",
-      "preserve": "Sum-floor and ceil retain independent integer oracles; no normalization to old Hub split-floor. Reach desired measurable uncertainty u>=500000 with actual RTT=2*u-1000000, scripted half delays and unchanged quantization. Exact 1ns width is impossible for actual probes; see explicit remaining decision below. No raw sample record or candidate injection."
+      "preserve": "Actual measurable widths and cap/large-offset/staleness use genuine owned HTTP probes. Root separately adopted literal1ns ONLY as explicitly untrusted readonly L0 arithmetic-port unit; neither raw sample donation nor runtime authority. Sum-floor and ceil independent integer oracles remain exact."
     },
     {
       "id": "HM09",
@@ -647,7 +648,7 @@
         "public/read native contexts:196-290",
         "new bundle tests:existing93 actual cases"
       ],
-      "change": "Keep original standalone public/read/market context lifetimes and configuration/signing assertions. Add explicit native service/client/handler/window identity and required new_adapter credentials tests only after source adoption.",
+      "change": "Keep original standalone public/read/market context lifetimes and configuration/signing assertions. Add explicit native service/client/handler/window identity and required new_adapter credentials tests only after source adoption. Market wiring tests additionally validate BOTH original policies before either transport factory, preserve configpolicy precedence on valid differences, and preserve all nonpolicy settings.",
       "preserve": "No constructor HTTP/start, one native meter/window shared by time+Hub, one stable bound-method callback object across raw/signed/adapter, no key read/sign during guards. Actual old per-context finally order and idempotent adapter.close remain; no fictitious combined financial runtime ownership."
     }
   ],
@@ -701,16 +702,24 @@
       "id": "HC10",
       "name": "complete native lifecycle/config/error preservation",
       "oracle": "Current adapter connect conditional calibration/idempotence, retry after failed connect, old unknown clock/parser errors, raw server time, signing receipt stamping, warm session reconnection/last_error and both transports preserve their literal targets. No optional estimator/legacy mode/transport re-creation to satisfy fixtures."
-    }
-  ],
-  "remaining_root_choice": [
+    },
     {
-      "id": "HC08-1ns",
-      "fact": "Actual server resolution1000000ns implies probe uncertainty>=500000ns. Old helper literal1ns was raw estimator.record arithmetic, not producible measurement.",
-      "proposal": "Keep actual owned measurable boundaries/minimum. Preserve exact literal1ns as explicitly untrusted read-only OwnedExchangeTime arithmetic stub ONLY if root adopts this isolated mathematical test; never import it into repo/prober or claim source authority.",
-      "status": "root choice requested; no implementation done"
+      "id": "HC11",
+      "name": "original policy precedence before transport",
+      "oracle": {
+        "id": "HC11-policy",
+        "rule": "Existing MarketConfig.clock_policy wins valid differences. Pure effective_binance_clock_settings validates ORIGINAL read settings INCLUDING original nested policy and ORIGINAL config policy BEFORE any effective reconstruction and BEFORE BOTH HTTP/stream transport factories.",
+        "controls": [
+          "Valid-but-different original policies: actual configured sample count/alarm/resync win; every nonpolicy read field is unchanged; runtime construction makes no request.",
+          "Paired __dict__+fields_set erasure of defaulted field on ORIGINAL read.clock_policy rejected, even though effective replacement could hide it.",
+          "Same paired erasure on ORIGINAL config.clock_policy rejected; normal default-created complete policies accepted without requiring full fields_set.",
+          "Original readsettings default-field erasure/extra and native int-bool or degraded_fraction Fraction corruption on either policy rejected.",
+          "Patch BOTH actual transport factories to count/bomb: every malformed-original negative reaches the pure validation error first, zero transport creations. Do not catch only an unrelated downstream exception."
+        ]
+      }
     }
   ],
+  "remaining_root_choice": [],
   "execution_plan": {
     "state": "UNRUN_NO_PRODUCT_IMPORTS_NO_TRACKED_EDITS",
     "before_runtime": "Next exact claim+normal sync+finite API adoption and frozen source/test peer/root read. Preserve original test/helper bytes before migration and actual static failures.",
@@ -728,12 +737,124 @@
       "tests/unit/ctl/test_market_real_wiring.py",
       "tests/contract/transport/test_session_clock.py"
     ],
-    "fixture_consumers": "Rigs/rest_support/HubRig/replay are shared helpers: author exact reverse-import test consumer list via AST/rg before final runtime inventory, not just30call sites; run affected packages/integration closure once as root chooses. No new user/default/skip or old independent catalog repeats.",
-    "architecture": "Changed11 actual source cutset needs real-tree import contracts+existing clock/scope/side-effect tripwires; marketdata/adapter imports L0 only. Static/new architecture verdicts remain unrun here."
+    "fixture_consumers": "Exact literal reverse-import closure is in companion JSON, with all test pins and graph edges. Root chooses one composed affected run after final freeze. This static module list is not a collected test count or full dynamic source authority.",
+    "architecture": "Changed11 actual source cutset needs real-tree import contracts+existing clock/scope/side-effect tripwires; marketdata/adapter imports L0 only. Static/new architecture verdicts remain unrun here.",
+    "literal_consumers": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\runtime-clock-hooks-test-consumers.json",
+      "sha256": "e39be2c95bf54aed0823d1ade0630991b0fd52aea03a3c7c1c57da4bca2f97e2",
+      "bytes": 122558,
+      "helper_test_module_count": 62,
+      "source_test_module_count": 120,
+      "all_test_module_count": 120
+    }
   },
   "limits": [
     "No source authority/full writer closure/ENTRY/quality UTC/full69+P01-P18 compiler/durable/dispatch/shutdown approval follows.",
     "Controlled production-component fixture is not native bootstrap authority; closed identity needs actual native wiring tests.",
     "No product math/threshold/config default changed; all plan references are read-only proposals."
+  ],
+  "proposed_exact_tracked_test_ownership": [
+    "tests/unit/binance_read/rig.py",
+    "tests/unit/binance_read/test_warm_clock_probes.py",
+    "tests/unit/binance_read/test_loopback_faults.py",
+    "tests/contract/transport/test_session_clock.py",
+    "tests/unit/binance_market/rest_support.py",
+    "tests/unit/binance_market/test_shared_budgets.py",
+    "tests/unit/binance_market/test_exchange_now.py",
+    "tests/unit/marketdata/hubrig.py",
+    "tests/unit/marketdata/test_clock_sync.py",
+    "tests/unit/marketdata/test_hub_candles.py",
+    "tests/unit/marketdata/test_hub_api.py",
+    "tests/integration/marketdata/replay.py",
+    "tests/unit/ctl/test_real_wiring.py",
+    "tests/unit/ctl/test_market_real_wiring.py",
+    "tests/unit/marketdata/owned_clock_support.py",
+    "tests/unit/ctl/test_clock_hooks.py"
+  ],
+  "new_files": [
+    "tests/unit/marketdata/owned_clock_support.py",
+    "tests/unit/ctl/test_clock_hooks.py"
+  ],
+  "existing_path_pins_before_claim": {
+    "tests/unit/binance_read/rig.py": {
+      "sha256": "071f774d1b6299a50ced15f178e161b8c6c1efb6d40a3e2e42efaa2b5420e854",
+      "bytes": 9484
+    },
+    "tests/unit/binance_read/test_warm_clock_probes.py": {
+      "sha256": "293ff2f966c58b1ffb82cb55945968a0fd63e3af9aa92dd8cb45e92f2b08cc45",
+      "bytes": 15637
+    },
+    "tests/unit/binance_read/test_loopback_faults.py": {
+      "sha256": "753e284206ce28cc2ffc22b6fa2a8521d6945cde32946cd0aa83f3e2b30d1998",
+      "bytes": 12200
+    },
+    "tests/contract/transport/test_session_clock.py": {
+      "sha256": "5c737f35b2fbda26b82cb41f2d3fbe965bc290b23f6ca5cafea3abeceac375a4",
+      "bytes": 5290
+    },
+    "tests/unit/binance_market/rest_support.py": {
+      "sha256": "576cc53eff2157c82211bc23f61aa07e6f722a317193ecd59cb6bc7b0397a23a",
+      "bytes": 7480
+    },
+    "tests/unit/binance_market/test_shared_budgets.py": {
+      "sha256": "bf45bbc85928d60c1996563b00d933c6cac1321df2b973c9d95090930c498777",
+      "bytes": 12097
+    },
+    "tests/unit/binance_market/test_exchange_now.py": {
+      "sha256": "36e85d7093c0478bf1016ad61d65a3081ebcf9cd0bc117ffbb6dab3032ba97a2",
+      "bytes": 5238
+    },
+    "tests/unit/marketdata/hubrig.py": {
+      "sha256": "a6d3e17fc01c03b9a8c8e213ac77af4189b61104124b7aa0b0db38870b3064d8",
+      "bytes": 25265
+    },
+    "tests/unit/marketdata/test_clock_sync.py": {
+      "sha256": "e1a19828aeb66d728c76858358c3f9b5f7c5ef37e849f12c54e764dab8a8f762",
+      "bytes": 13489
+    },
+    "tests/unit/marketdata/test_hub_candles.py": {
+      "sha256": "d57751595531ba6d351c57e9c412fed7c385f805386a017168a865617994531f",
+      "bytes": 16234
+    },
+    "tests/unit/marketdata/test_hub_api.py": {
+      "sha256": "13b176a8069c92464d31b87075370f7ef597de32143189e99316417296e4a3f9",
+      "bytes": 23549
+    },
+    "tests/integration/marketdata/replay.py": {
+      "sha256": "d0c9b2601a7047d3441a443e4f49dbda29a2dc7d7e0745399aa216367773dbac",
+      "bytes": 14443
+    },
+    "tests/unit/ctl/test_real_wiring.py": {
+      "sha256": "d4b839aa2cf4dba97a039c0f07239fc93769eb839d5f9fc591e469ce0648c91c",
+      "bytes": 16144
+    },
+    "tests/unit/ctl/test_market_real_wiring.py": {
+      "sha256": "6dd4c63d1f40ea69f2d3f87e77ecae1da85eacd352fa535fe961b525de810f2c",
+      "bytes": 25831
+    }
+  },
+  "unchanged_accepted_current_test": {
+    "path": "tests/unit/ctl/test_clock_service.py",
+    "sha256": "af664b5b3a4f15abd57198cefac506addda8bf848a99a1cfdb14c9192a687d4a",
+    "bytes": 40372,
+    "rule": "No edit required for this migration; may execute as affected changed-source regression, not a repeat without change."
+  },
+  "adopted_root_choices": [
+    {
+      "id": "HC08-1ns",
+      "rule": "Retain literal1ns ONLY as explicitly UNTRUSTED readonly L0 arithmetic reader stub. Never donate raw sample/import/candidate into an owner, never claim authority.",
+      "actual_owner": "Separate genuine probe cases retain Q-1/Q/Q+1/147Q-1 and actualminimum500000\u21921ms using RTT=2u-Q; no producer/prober monkeypatch."
+    },
+    {
+      "id": "HC11-policy",
+      "rule": "Existing MarketConfig.clock_policy wins valid differences. Pure effective_binance_clock_settings validates ORIGINAL read settings INCLUDING original nested policy and ORIGINAL config policy BEFORE any effective reconstruction and BEFORE BOTH HTTP/stream transport factories.",
+      "controls": [
+        "Valid-but-different original policies: actual configured sample count/alarm/resync win; every nonpolicy read field is unchanged; runtime construction makes no request.",
+        "Paired __dict__+fields_set erasure of defaulted field on ORIGINAL read.clock_policy rejected, even though effective replacement could hide it.",
+        "Same paired erasure on ORIGINAL config.clock_policy rejected; normal default-created complete policies accepted without requiring full fields_set.",
+        "Original readsettings default-field erasure/extra and native int-bool or degraded_fraction Fraction corruption on either policy rejected.",
+        "Patch BOTH actual transport factories to count/bomb: every malformed-original negative reaches the pure validation error first, zero transport creations. Do not catch only an unrelated downstream exception."
+      ]
+    }
   ]
 }

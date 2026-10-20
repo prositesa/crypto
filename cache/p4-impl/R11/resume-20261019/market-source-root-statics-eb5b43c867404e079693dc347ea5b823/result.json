@@ -1,0 +1,56 @@
+{
+  "utc": "2026-10-20T02:18:05.346908+00:00",
+  "paths": {
+    "src/trader_domain/market_source.py": "acd14948f70fac22d92fe2cb746cd9305451a6f6a3242b51713669e617878631",
+    "src/trader/risk/market_source.py": "7a33ffeb6221d7433a4467e5fb6edff8f58c9e798ef39a5c4d4d98b7553b705b",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 1,
+      "output": "typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\n  --> src\\trader_domain\\market_source.py:8:29\n   |\n 6 | \"\"\"\n 7 |\n 8 | from collections.abc import Callable\n   |                             ^^^^^^^^\n 9 | from dataclasses import dataclass, field, fields, is_dataclass\n10 | from decimal import Decimal\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 0,
+      "output": "3 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 1,
+      "output": "src\\trader_domain\\market_source.py:225: error: Right operand of \"or\" is never evaluated  [unreachable]\r\nsrc\\trader_domain\\market_source.py:227: error: Statement is unreachable  [unreachable]\r\nFound 2 errors in 1 file (checked 3 source files)\r\n"
+    }
+  ],
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "all_passed": false
+}

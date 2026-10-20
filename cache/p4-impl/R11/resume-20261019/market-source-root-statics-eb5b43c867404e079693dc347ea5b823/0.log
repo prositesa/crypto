@@ -1,0 +1,14 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> src\trader_domain\market_source.py:8:29
+   |
+ 6 | """
+ 7 |
+ 8 | from collections.abc import Callable
+   |                             ^^^^^^^^
+ 9 | from dataclasses import dataclass, field, fields, is_dataclass
+10 | from decimal import Decimal
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,274 @@
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\risk\market_source.py:133:5
+    |
+133 | def _changed(rows: _MarketRows, update: _MarketUpdate) -> _MarketRows:  # noqa: C901, PLR0911
+    |     ^^^^^^^^
+134 |     """Copy only changed rows/maps off-lock, sharing all already-owned leaves."""
+135 |     if type(update) is _ListingUpdate:
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\risk\market_source.py:136:101
+    |
+134 |     """Copy only changed rows/maps off-lock, sharing all already-owned leaves."""
+135 |     if type(update) is _ListingUpdate:
+136 |         return replace(rows, listings=_row_change(rows.listings, update.value.listing.venue, update.value))
+    |                                                                                                     ^^^^^^^
+137 |     if type(update) is _ScheduleUpdate:
+138 |         return replace(rows, schedule=update.value)
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> src\trader\risk\market_source.py:152:101
+    |
+150 |         return replace(rows, books=_row_change(rows.books, update.key, update.value))
+151 |     if type(update) is _SeriesUpdate:
+152 |         if update.value is not None and (update.value.key, update.value.timeframe) != (update.key, update.timeframe):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+153 |             raise ValueError("series original belongs to another native key/timeframe")
+154 |         return replace(rows, series=_row_change(rows.series, (update.key, update.timeframe), update.value))
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\risk\market_source.py:154:101
+    |
+152 |         if update.value is not None and (update.value.key, update.value.timeframe) != (update.key, update.timeframe):
+153 |             raise ValueError("series original belongs to another native key/timeframe")
+154 |         return replace(rows, series=_row_change(rows.series, (update.key, update.timeframe), update.value))
+    |                                                                                                     ^^^^^^^
+155 |     if type(update) is _WatchUpdate:
+156 |         return replace(rows, watched=update.value)
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> src\trader\risk\market_source.py:160:101
+    |
+158 |         return replace(rows, series_source=update.value)
+159 |     if type(update) is _QualityUpdate:
+160 |         return replace(rows, quality=update.publication, legacy_verdicts=update.verdicts, legacy_global=update.global_verdict)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+161 |     if type(update) is _InvalidationUpdate:
+162 |         return replace(rows, last_invalidation=update.value, store_epoch=update.store_epoch)
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\market_source.py:180:9
+    |
+179 |     def __init__(self, repository: "MemoryRiskRepository") -> None:
+180 |         from trader.risk.memory_store import MemoryRiskRepository
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+181 |
+182 |         if type(repository) is not MemoryRiskRepository or hasattr(repository, "_market_controller"):
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\risk\market_source.py:182:101
+    |
+180 |         from trader.risk.memory_store import MemoryRiskRepository
+181 |
+182 |         if type(repository) is not MemoryRiskRepository or hasattr(repository, "_market_controller"):
+    |                                                                                                     ^
+183 |             raise TypeError("the repository constructs its one fixed market controller")
+184 |         self._repository = repository
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\market_source.py:199:9
+    |
+197 |         operations: tuple[_SourceOperations, ...],
+198 |     ) -> None:
+199 |         from trader.risk.memory_store import _Root
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 |
+201 |         if self._owner is not None or type(expected_root) is not _Root:
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\market_source.py:229:9
+    |
+227 |         self, owner: object, family: _SourceFamily, key: tuple[str, ...], kind: MarketControlKind,
+228 |     ) -> "_Root":
+229 |         from trader.risk.memory_store import _Root
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+230 |
+231 |         if self._owner is None:
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> src\trader\risk\market_source.py:233:101
+    |
+231 |         if self._owner is None:
+232 |             return self._capture()
+233 |         if owner is not self._owner or type(family) is not _SourceFamily or type(kind) is not MarketControlKind:
+    |                                                                                                     ^^^^^^^^^^^^
+234 |             raise TypeError("only the fixed native owner can close a source scope")
+235 |         if type(key) is not tuple or not key or any(type(item) is not str for item in key):
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader\risk\market_source.py:253:65
+    |
+251 |             )
+252 |             closed = _OwnedMarket(
+253 |                 object(), rows, _MarketFence(family, key, kind, True, market.fences),
+    |                                                                 ^^^^
+254 |             )
+255 |             result = _Root(
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\market_source.py:265:9
+    |
+263 |         self, owner: object, expected_root: object, delta: _MarketDelta,
+264 |     ) -> MarketSourcePublishStatus:
+265 |         from trader.risk.memory_store import _Root
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+266 |
+267 |         if owner is not self._owner or self._owner is None or type(expected_root) is not _Root:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\risk\market_source.py:276:101
+    |
+274 |         if (
+275 |             operations not in self._operations or not operations._valid(completed)  # noqa: SLF001
+276 |             or invocation.expected_root is not expected_root or delta.updates is not completed.updates
+    |                                                                                                     ^^
+277 |             or type(delta.updates) is not tuple
+278 |         ):
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader\risk\market_source.py:288:72
+    |
+286 |             rows = _changed(rows, owned)
+287 |         # Only the actual matching family/key can resolve its own closure.
+288 |         fences = _MarketFence(invocation.family, invocation.key, None, False, market.fences)
+    |                                                                        ^^^^^
+289 |         governing = market.governing
+290 |         if _market_blocked(market, invocation.family, invocation.key) or invocation.family is _SourceFamily.QUALITY:
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> src\trader\risk\market_source.py:290:101
+    |
+288 |         fences = _MarketFence(invocation.family, invocation.key, None, False, market.fences)
+289 |         governing = market.governing
+290 |         if _market_blocked(market, invocation.family, invocation.key) or invocation.family is _SourceFamily.QUALITY:
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+291 |             governing = object()
+292 |         candidate = _Root(
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader_domain\market_source.py:135:5
+    |
+135 | def _clone(value: object) -> object:  # noqa: C901, PLR0911
+    |     ^^^^^^
+136 |     kind = type(value)
+137 |     if value is None or kind in (str, int, bool):
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> src\trader_domain\market_source.py:140:29
+    |
+138 |         return value
+139 |     if kind is Decimal:
+140 |         return Decimal(cast(Decimal, value).as_tuple())
+    |                             ^^^^^^^
+141 |     if kind is float:
+142 |         if not isfinite(cast(float, value)):
+    |
+help: Add quotes
+    |
+139 |     if kind is Decimal:
+    -         return Decimal(cast(Decimal, value).as_tuple())
+140 +         return Decimal(cast("Decimal", value).as_tuple())
+141 |     if kind is float:
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> src\trader_domain\market_source.py:142:30
+    |
+140 |         return Decimal(cast(Decimal, value).as_tuple())
+141 |     if kind is float:
+142 |         if not isfinite(cast(float, value)):
+    |                              ^^^^^
+143 |             raise ValueError("a native scalar cannot be NaN or infinite")
+144 |         return value
+    |
+help: Add quotes
+    |
+141 |     if kind is float:
+    -         if not isfinite(cast(float, value)):
+142 +         if not isfinite(cast("float", value)):
+143 |             raise ValueError("a native scalar cannot be NaN or infinite")
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> src\trader_domain\market_source.py:176:21
+    |
+174 |         except AttributeError as exc:
+175 |             raise ValueError("an original declared dataclass field is missing") from exc
+176 |         return cast(Callable[..., object], kind)(**raw)
+    |                     ^^^^^^^^^^^^^^^^^^^^^
+177 |     raise TypeError("unsupported original market value")
+    |
+help: Add quotes
+    |
+175 |             raise ValueError("an original declared dataclass field is missing") from exc
+    -         return cast(Callable[..., object], kind)(**raw)
+176 +         return cast("Callable[..., object]", kind)(**raw)
+177 |     raise TypeError("unsupported original market value")
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> src\trader_domain\market_source.py:183:17
+    |
+181 |     if type(value) is not kind:
+182 |         raise TypeError(f"an exact {kind.__name__} is required")
+183 |     return cast(T, _clone(value))
+    |                 ^
+help: Add quotes
+    |
+182 |         raise TypeError(f"an exact {kind.__name__} is required")
+    -     return cast(T, _clone(value))
+183 +     return cast("T", _clone(value))
+184 |
+    |
+
+private-member-access: Private member accessed: `_source_begin`
+   --> src\trader_domain\market_source.py:478:44
+    |
+476 |         try:
+477 |             if self._sink is not None:
+478 |                 invocation.expected_root = self._sink._source_begin(invocation, control)
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+479 |         except BaseException:
+480 |             invocation.aborted = True
+    |
+
+private-member-access: Private member accessed: `_source_complete`
+   --> src\trader_domain\market_source.py:538:22
+    |
+536 |             return MarketSourcePublishStatus.STALE
+537 |         try:
+538 |             result = self._sink._source_complete(invocation)
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+539 |         except BaseException:
+540 |             self._abort(invocation)
+    |
+
+private-member-access: Private member accessed: `_source_abort`
+   --> src\trader_domain\market_source.py:556:13
+    |
+554 |         slot.pending = None
+555 |         if self._sink is not None:
+556 |             self._sink._source_abort(invocation)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^
+557 |
+558 |     def _end(self, invocation: _ProducerInvocation) -> None:
+    |
+
+Found 23 errors.
+[*] 4 fixable with the `--fix` option.

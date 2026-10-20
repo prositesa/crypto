@@ -1,0 +1,330 @@
+unformatted: File would be reformatted
+   --> src\trader\risk\market_source.py:103:22
+    |
+102 |     return _MarketRows(
+    -         owned.source, owned.quality_policy, owned.book_policy,
+    -         _unique(tuple((row.listing.venue, row) for row in owned.listings)), owned.schedule,
+103 +         owned.source,
+104 +         owned.quality_policy,
+105 +         owned.book_policy,
+106 +         _unique(tuple((row.listing.venue, row) for row in owned.listings)),
+107 +         owned.schedule,
+108 |         _unique(tuple((_key(row), row) for row in owned.instruments)),
+109 |         _unique(tuple((row.name, row) for row in owned.connections)),
+110 |         _unique(tuple((row.key, row) for row in owned.books)),
+111 |         _unique(tuple(((row.key, row.timeframe), row) for row in owned.series)),
+    -         owned.watched, owned.quality, owned.legacy_verdicts, owned.legacy_global,
+    -         owned.last_invalidation, owned.store_epoch, owned.series_source,
+112 +         owned.watched,
+113 +         owned.quality,
+114 +         owned.legacy_verdicts,
+115 +         owned.legacy_global,
+116 +         owned.last_invalidation,
+117 +         owned.store_epoch,
+118 +         owned.series_source,
+119 |     )
+--------------------------------------------------------------------------------
+123 |     return MarketSourceFrame(
+    -         rows.source, rows.quality_policy, rows.book_policy, tuple(rows.listings.values()),
+    -         rows.schedule, tuple(rows.instruments.values()), tuple(rows.connections.values()),
+    -         tuple(rows.books.values()), tuple(rows.series.values()), rows.watched, rows.quality,
+    -         rows.legacy_verdicts, rows.legacy_global, rows.last_invalidation, rows.store_epoch,
+124 +         rows.source,
+125 +         rows.quality_policy,
+126 +         rows.book_policy,
+127 +         tuple(rows.listings.values()),
+128 +         rows.schedule,
+129 +         tuple(rows.instruments.values()),
+130 +         tuple(rows.connections.values()),
+131 +         tuple(rows.books.values()),
+132 +         tuple(rows.series.values()),
+133 +         rows.watched,
+134 +         rows.quality,
+135 +         rows.legacy_verdicts,
+136 +         rows.legacy_global,
+137 +         rows.last_invalidation,
+138 +         rows.store_epoch,
+139 |         rows.series_source,
+--------------------------------------------------------------------------------
+154 |     if type(update) is _ListingUpdate:
+    -         return replace(rows, listings=_row_change(rows.listings, update.value.listing.venue, update.value))
+155 +         return replace(
+156 +             rows, listings=_row_change(rows.listings, update.value.listing.venue, update.value)
+157 +         )
+158 |     if type(update) is _ScheduleUpdate:
+--------------------------------------------------------------------------------
+172 |     if type(update) is _SeriesUpdate:
+    -         if update.value is not None and (update.value.key, update.value.timeframe) != (update.key, update.timeframe):
+173 +         if update.value is not None and (update.value.key, update.value.timeframe) != (
+174 +             update.key,
+175 +             update.timeframe,
+176 +         ):
+177 |             raise ValueError("series original belongs to another native key/timeframe")
+    -         return replace(rows, series=_row_change(rows.series, (update.key, update.timeframe), update.value))
+178 +         return replace(
+179 +             rows, series=_row_change(rows.series, (update.key, update.timeframe), update.value)
+180 +         )
+181 |     if type(update) is _WatchUpdate:
+--------------------------------------------------------------------------------
+185 |     if type(update) is _QualityUpdate:
+    -         return replace(rows, quality=update.publication, legacy_verdicts=update.verdicts, legacy_global=update.global_verdict)
+186 +         return replace(
+187 +             rows,
+188 +             quality=update.publication,
+189 +             legacy_verdicts=update.verdicts,
+190 +             legacy_global=update.global_verdict,
+191 +         )
+192 |     if type(update) is _InvalidationUpdate:
+--------------------------------------------------------------------------------
+212 |
+    -         if type(repository) is not MemoryRiskRepository or hasattr(repository, "_market_controller"):
+213 +         if type(repository) is not MemoryRiskRepository or hasattr(
+214 +             repository, "_market_controller"
+215 +         ):
+216 |             raise TypeError("the repository constructs its one fixed market controller")
+--------------------------------------------------------------------------------
+228 |     def _bind(
+    -         self, owner: object, expected_root: object, frame: MarketSourceFrame,
+229 +         self,
+230 +         owner: object,
+231 +         expected_root: object,
+232 +         frame: MarketSourceFrame,
+233 |         operations: tuple[_SourceOperations, ...],
+--------------------------------------------------------------------------------
+249 |         candidate = _Root(
+    -             expected_root.head, expected_root.books, expected_root.receipts,
+    -             expected_root.contexts, expected_root.records, expected_root.clock,
+250 +             expected_root.head,
+251 +             expected_root.books,
+252 +             expected_root.receipts,
+253 +             expected_root.contexts,
+254 +             expected_root.records,
+255 +             expected_root.clock,
+256 |             _OwnedMarket(object(), rows, None),
+--------------------------------------------------------------------------------
+266 |     def _close(
+    -         self, owner: object, family: _SourceFamily, key: tuple[str, ...], kind: MarketControlKind,
+267 +         self,
+268 +         owner: object,
+269 +         family: _SourceFamily,
+270 +         key: tuple[str, ...],
+271 +         kind: MarketControlKind,
+272 |     ) -> "_Root":
+--------------------------------------------------------------------------------
+276 |             return self._capture()
+    -         if owner is not self._owner or type(family) is not _SourceFamily or type(kind) is not MarketControlKind:
+277 +         if (
+278 +             owner is not self._owner
+279 +             or type(family) is not _SourceFamily
+280 +             or type(kind) is not MarketControlKind
+281 +         ):
+282 |             raise TypeError("only the fixed native owner can close a source scope")
+--------------------------------------------------------------------------------
+294 |             rows = _MarketRows(
+    -                 old.source, old.quality_policy, old.book_policy, old.listings, old.schedule,
+    -                 old.instruments, old.connections, old.books, old.series, old.watched, None,
+    -                 old.legacy_verdicts, old.legacy_global, old.last_invalidation, old.store_epoch,
+295 +                 old.source,
+296 +                 old.quality_policy,
+297 +                 old.book_policy,
+298 +                 old.listings,
+299 +                 old.schedule,
+300 +                 old.instruments,
+301 +                 old.connections,
+302 +                 old.books,
+303 +                 old.series,
+304 +                 old.watched,
+305 +                 None,
+306 +                 old.legacy_verdicts,
+307 +                 old.legacy_global,
+308 +                 old.last_invalidation,
+309 +                 old.store_epoch,
+310 |                 old.series_source,
+311 |             )
+312 |             closed = _OwnedMarket(
+    -                 object(), rows, _MarketFence(family, key, kind, True, market.fences),
+313 +                 object(),
+314 +                 rows,
+315 +                 _MarketFence(family, key, kind, True, market.fences),
+316 |             )
+317 |             result = _Root(
+    -                 latest.head, latest.books, latest.receipts, latest.contexts,
+    -                 latest.records, latest.clock, closed,
+318 +                 latest.head,
+319 +                 latest.books,
+320 +                 latest.receipts,
+321 +                 latest.contexts,
+322 +                 latest.records,
+323 +                 latest.clock,
+324 +                 closed,
+325 |             )
+--------------------------------------------------------------------------------
+329 |     def _publish(
+    -         self, owner: object, expected_root: object, delta: _MarketDelta,
+330 +         self,
+331 +         owner: object,
+332 +         expected_root: object,
+333 +         delta: _MarketDelta,
+334 |     ) -> MarketSourcePublishStatus:
+--------------------------------------------------------------------------------
+344 |         if (
+    -             operations not in self._operations or not operations._valid(completed)  # noqa: SLF001
+    -             or invocation.expected_root is not expected_root or delta.updates is not completed.updates
+345 +             operations not in self._operations
+346 +             or not operations._valid(completed)  # noqa: SLF001
+347 +             or invocation.expected_root is not expected_root
+348 +             or delta.updates is not completed.updates
+349 |             or type(delta.updates) is not tuple
+--------------------------------------------------------------------------------
+361 |         governing = market.governing
+    -         if _market_blocked(market, invocation.family, invocation.key) or invocation.family is _SourceFamily.QUALITY:
+362 +         if (
+363 +             _market_blocked(market, invocation.family, invocation.key)
+364 +             or invocation.family is _SourceFamily.QUALITY
+365 +         ):
+366 |             governing = object()
+367 |         candidate = _Root(
+    -             expected_root.head, expected_root.books, expected_root.receipts,
+    -             expected_root.contexts, expected_root.records, expected_root.clock,
+368 +             expected_root.head,
+369 +             expected_root.books,
+370 +             expected_root.receipts,
+371 +             expected_root.contexts,
+372 +             expected_root.records,
+373 +             expected_root.clock,
+374 |             _OwnedMarket(governing, rows, fences),
+    |
+
+unformatted: File would be reformatted
+    --> src\trader\risk\memory_store.py:1180:29
+     |
+1179 |             repository._root = _Root(  # noqa: SLF001 - same-root controller
+     -                 latest.head, latest.books, latest.receipts, latest.contexts, latest.records, owned,
+1180 +                 latest.head,
+1181 +                 latest.books,
+1182 +                 latest.receipts,
+1183 +                 latest.contexts,
+1184 +                 latest.records,
+1185 +                 owned,
+1186 |                 latest.market,
+     |
+
+unformatted: File would be reformatted
+   --> src\trader_domain\market_source.py:159:21
+    |
+158 |         if kind not in (
+    -             BookTop, MarkPriceTick, SessionState, SymbolSnapshot, TradingSchedule,
+    -             ConnectionFacts, BookView, BookFacts, RestProof, Candle, CandleGap,
+    -             SeriesFacts, InstrumentKey, OwnedListing, OwnedSchedule, OwnedSession,
+    -             OwnedInstrument, OwnedConnection, OwnedBook, OwnedSeries, OwnedInvalidation,
+    -             MarketSourceFrame, _ListingUpdate, _ScheduleUpdate, _InstrumentUpdate,
+    -             _ConnectionUpdate, _BookUpdate, _SeriesUpdate, _WatchUpdate,
+    -             _SeriesBindingUpdate, _QualityUpdate, _InvalidationUpdate,
+159 +             BookTop,
+160 +             MarkPriceTick,
+161 +             SessionState,
+162 +             SymbolSnapshot,
+163 +             TradingSchedule,
+164 +             ConnectionFacts,
+165 +             BookView,
+166 +             BookFacts,
+167 +             RestProof,
+168 +             Candle,
+169 +             CandleGap,
+170 +             SeriesFacts,
+171 +             InstrumentKey,
+172 +             OwnedListing,
+173 +             OwnedSchedule,
+174 +             OwnedSession,
+175 +             OwnedInstrument,
+176 +             OwnedConnection,
+177 +             OwnedBook,
+178 +             OwnedSeries,
+179 +             OwnedInvalidation,
+180 +             MarketSourceFrame,
+181 +             _ListingUpdate,
+182 +             _ScheduleUpdate,
+183 +             _InstrumentUpdate,
+184 +             _ConnectionUpdate,
+185 +             _BookUpdate,
+186 +             _SeriesUpdate,
+187 +             _WatchUpdate,
+188 +             _SeriesBindingUpdate,
+189 +             _QualityUpdate,
+190 +             _InvalidationUpdate,
+191 |         ):
+--------------------------------------------------------------------------------
+343 |
+    -     def _source_complete(
+    -         self, invocation: "_ProducerInvocation"
+    -     ) -> MarketSourcePublishStatus: ...
+344 +     def _source_complete(self, invocation: "_ProducerInvocation") -> MarketSourcePublishStatus: ...
+345 |
+--------------------------------------------------------------------------------
+433 | type _MarketUpdate = (
+    -     _ListingUpdate | _ScheduleUpdate | _InstrumentUpdate | _ConnectionUpdate | _BookUpdate
+    -     | _SeriesUpdate | _WatchUpdate | _SeriesBindingUpdate | _QualityUpdate | _InvalidationUpdate
+434 +     _ListingUpdate
+435 +     | _ScheduleUpdate
+436 +     | _InstrumentUpdate
+437 +     | _ConnectionUpdate
+438 +     | _BookUpdate
+439 +     | _SeriesUpdate
+440 +     | _WatchUpdate
+441 +     | _SeriesBindingUpdate
+442 +     | _QualityUpdate
+443 +     | _InvalidationUpdate
+444 | )
+--------------------------------------------------------------------------------
+490 |     def _begin(
+    -         self, family: _SourceFamily, key: tuple[str, ...], callsite: str,
+491 +         self,
+492 +         family: _SourceFamily,
+493 +         key: tuple[str, ...],
+494 +         callsite: str,
+495 |         control: MarketControlKind | None = None,
+496 |     ) -> _ProducerInvocation:
+497 |         if (
+    -             type(family) is not _SourceFamily or type(key) is not tuple
+    -             or not key or any(type(item) is not str for item in key)
+    -             or type(callsite) is not str or not callsite
+498 +             type(family) is not _SourceFamily
+499 +             or type(key) is not tuple
+500 +             or not key
+501 +             or any(type(item) is not str for item in key)
+502 +             or type(callsite) is not str
+503 +             or not callsite
+504 |             or (control is not None and type(control) is not MarketControlKind)
+--------------------------------------------------------------------------------
+525 |         return (
+    -             invocation.operations is self and invocation.owner is self._owner
+    -             and not invocation.ended and not invocation.aborted and slot is not None
+    -             and slot.revision == invocation.revision and len(slot.active) == 1
+526 +             invocation.operations is self
+527 +             and invocation.owner is self._owner
+528 +             and not invocation.ended
+529 +             and not invocation.aborted
+530 +             and slot is not None
+531 +             and slot.revision == invocation.revision
+532 +             and len(slot.active) == 1
+533 |             and slot.active[0] is invocation
+--------------------------------------------------------------------------------
+547 |
+    -     def _claim(
+    -         self, family: _SourceFamily, key: tuple[str, ...]
+    -     ) -> _ProducerCompletion | None:
+548 +     def _claim(self, family: _SourceFamily, key: tuple[str, ...]) -> _ProducerCompletion | None:
+549 |         slot = self._slots.get((family, key))
+--------------------------------------------------------------------------------
+559 |         return (
+    -             type(completed) is _ProducerCompletion and self._current(invocation)
+    -             and completed.claimed and slot is not None and slot.pending is completed
+560 +             type(completed) is _ProducerCompletion
+561 +             and self._current(invocation)
+562 +             and completed.claimed
+563 +             and slot is not None
+564 +             and slot.pending is completed
+565 |         )
+    |
+
+3 files would be reformatted

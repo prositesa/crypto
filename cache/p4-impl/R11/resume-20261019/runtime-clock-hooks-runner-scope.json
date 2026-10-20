@@ -101,13 +101,23 @@
   ],
   "outputs": {
     "check_runtime_clock_hooks_windows.py": {
-      "sha256": "cb3a643cd66349e7d3ef26102041aae0dddf39a9d72126ac7583e0d71127c5c0",
-      "bytes": 12537
+      "sha256": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
+      "bytes": 13478
     },
     "check_runtime_clock_hooks_linux.py": {
-      "sha256": "f5b78d86b253ebb90930ea55c1cff201e964786620932b12c94299f2ff07ddfc",
-      "bytes": 22294
+      "sha256": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
+      "bytes": 23667
     }
   },
-  "selection": "All62 literal fixture consumers plus direct affected modules/new controls and signing boundary units. Broader120 static source closure includes unchanged transport/stream internals; those are not all rerun for additive guards with preserved old bodies. No collected case count or full gate inferred."
+  "selection": "All62 literal fixture consumers plus direct affected modules/new controls and signing boundary units. Broader120 static source closure includes unchanged transport/stream internals; those are not all rerun for additive guards with preserved old bodies. No collected case count or full gate inferred.",
+  "auxiliary": {
+    "tests.unit.binance_read.rig": "tests/unit/binance_read/rig.py",
+    "tests.unit.binance_market.rest_support": "tests/unit/binance_market/rest_support.py",
+    "tests.unit.marketdata.hubrig": "tests/unit/marketdata/hubrig.py",
+    "tests.integration.marketdata.replay": "tests/integration/marketdata/replay.py",
+    "tests.unit.marketdata.owned_clock_support": "tests/unit/marketdata/owned_clock_support.py"
+  },
+  "linux_expected_deselection": [
+    "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault"
+  ]
 }

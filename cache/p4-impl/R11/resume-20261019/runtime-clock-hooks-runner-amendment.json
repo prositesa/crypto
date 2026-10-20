@@ -1,0 +1,23 @@
+{
+  "findings": [
+    "Exact existing Windows-API-only node retained on Windows, explicitly deselected on Linux; no blanket allowed skips.",
+    "Actual postcollection loaded origins and external hashes for all5 fixture helpers, no preimport/test-module masquerade."
+  ],
+  "runtime_before_amendment": "NONE; source-read infrastructure fix before first invocation",
+  "outputs": {
+    "check_runtime_clock_hooks_windows.py": {
+      "sha256": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
+      "bytes": 13478
+    },
+    "check_runtime_clock_hooks_linux.py": {
+      "sha256": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
+      "bytes": 23667
+    }
+  },
+  "preserved_originals": {
+    "check_runtime_clock_hooks_windows.py": "cb3a643cd66349e7d3ef26102041aae0dddf39a9d72126ac7583e0d71127c5c0",
+    "check_runtime_clock_hooks_linux.py": "f5b78d86b253ebb90930ea55c1cff201e964786620932b12c94299f2ff07ddfc",
+    "runtime-clock-hooks-runner-scope.json": "cca35a772bfcba750355f615b552e09233e5cbb195dc974367e962517416973f",
+    "prepare_runtime_clock_hooks_runners.py": "61bf18516ec6e47239aeaaf1eb410db0abec0f58ac121fb5d6694537d3dd7bab"
+  }
+}

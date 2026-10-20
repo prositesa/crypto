@@ -1,0 +1,27 @@
+{
+  "schema": "actual-authoritative-gate-outer-result-v1",
+  "at": "2026-10-20T22:03:55.360278+00:00",
+  "head": "586659c266d63133ecf1373b62e784654d696980",
+  "freeze_sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf",
+  "exit_code": 0,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "scripts/linux_gate.py",
+    "gate",
+    "--label",
+    "R11-PAPER-RISK-PROJECTION"
+  ],
+  "all945BeforeAfterExact": true,
+  "output": "gate R11-PAPER-RISK-PROJECTION: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001\r\nstarted tools\r\nstarted pytest-A\r\nstarted pytest-B\r\n  note: owner order not checked: 'R11-PAPER-RISK-PROJECTION' is not a task label (L<n>)\r\nGREEN R11-PAPER-RISK-PROJECTION: ledger-exact (16 pytest, 4 mypy, 2 skip entries); pytest-B {'collect': 3, 'failed': 5, 'passed': 23434, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 5, 'passed': 23434, 'skipped': 115}; .cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001\r\n",
+  "stdout": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run1.stdout",
+    "sha256": "a9a5edb23b7351d41929883c369026d0084a5a259961b5e05bd211b327329ff7",
+    "bytes": 548
+  },
+  "stderr": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run1.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

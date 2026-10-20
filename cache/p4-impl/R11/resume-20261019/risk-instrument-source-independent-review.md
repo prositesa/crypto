@@ -1,0 +1,7 @@
+Finite API2bdda693/a7728cdb full read closed without a concrete blocker at 2026-10-20T04:59:59.993340+00:00; all14 source/evidence pins and all9 genesis paths are exact. No source/test implementation, imports or functional runtime was performed.
+
+The internal actual risk-fetch terminal is the smallest coherent provenance seam. Recognized scope closes before callback-capable checks/request, original operations remain captured across await, and the actual terminal slot is held before copy. The fixed risk-only final offlock validator must run after all candidate preparation immediately before originalRoot CAS. STALE consumes the attempt and may create a conservative latest shell while preserving winner leaves. Bound constructor reentry refuses before callbacks; existing unbound reentry/read behavior remains.
+
+Full one-segment replacement retains the other segment and original host timestamps. Separate native listing and risk reads remain two actual charges/observations. Historical capture is explicit HOST_UTC_UNMAPPED custody, never current InstrumentSource or ENTRY authority. Implementation watches in JSON require genuine late-copy/allocation races, exact methods/budgets/unsigned raw client, held-slot cleanup and preservation of every old market-row carry.
+
+Four source paths and one proposed new test module only; root must claim/sync/adopt before implementation. Fees/brackets/configuration/guard/quality UTC/complete temporal compiler/admission/durability remain unfinished.

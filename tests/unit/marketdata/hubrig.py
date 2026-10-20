@@ -34,7 +34,7 @@ from tests.unit.marketdata.hubkit import (
     target_of,
 )
 from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
-from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.marketdata.history import HistorySettings
@@ -625,7 +625,8 @@ def make_hub(
         rate_sink=sink,
         candles=candles,
         **({} if rest_pool is None else {"rest_pool": rest_pool}),
-    )
+        source_writer=RecordingMarketSourceWriter(),
+            )
     config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=history)
     return HubRig(
         clock=clock,

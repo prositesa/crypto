@@ -16,7 +16,7 @@ import pytest
 
 from tests.unit.domain.market_support import captured_listing
 from tests.unit.marketdata.hubrig import ASK_QTY, BID_QTY, ask_of, bid_of, mark_of
-from tests.unit.marketdata.support import estimate, make_clock, make_policy, make_settings
+from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_clock, make_policy, make_settings
 from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
 from trader.marketdata.publisher import (
     PUBLISH_PERIOD_NS,
@@ -306,7 +306,7 @@ def make_world(
     lag = LagMonitor(policy)
     if usable_clock:
         lag.set_estimate(estimate())
-    store = MarketStateStore(clock, policy, lag)
+    store = MarketStateStore(clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     tracker = UniverseTracker(settings, max_watched=25)
     names = (*TRADING, SETTLING)
     for label in ("fapi", "dapi"):

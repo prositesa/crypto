@@ -1,0 +1,209 @@
+{
+  "schema": "virtual-account-focused-runner-proposal-v1",
+  "utc": "2026-10-20T04:11:09.339318+00:00",
+  "status": "CACHE_ONLY_FINITE_PROPOSAL_NOT_EXECUTED_OR_RUNTIME_AUTHORITY",
+  "api_sha256": "65ac6afc8c5958cbdf77b2628461a375f7b2c61f8c4c8886a6895fc55207f34f",
+  "adoption_sha256": "a81b882ff8d8bfb0ed885401f2a8be8a4dbcd033bea2e3cec600968df29e7f09",
+  "selection": {
+    "new_linux_modules": [
+      "tests/unit/risk/test_virtual_account.py",
+      "tests/unit/risk/test_owned_account_source.py",
+      "tests/unit/ctl/test_virtual_account_wiring.py"
+    ],
+    "new_windows_modules": [
+      "tests/unit/risk/test_virtual_account.py",
+      "tests/unit/risk/test_owned_account_source.py"
+    ],
+    "whole_affected_old_modules": [
+      "tests/unit/risk/test_memory_store.py",
+      "tests/unit/risk/test_cash_memory.py",
+      "tests/unit/risk/test_memory_publication_capture.py",
+      "tests/unit/risk/test_owned_clock_source.py",
+      "tests/unit/ctl/test_clock_service.py"
+    ],
+    "old_market_exact_sibling_nodes": [
+      "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+      "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+      "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+      "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+      "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull"
+    ],
+    "linux_architecture_exact_nodes": [
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+    ],
+    "windows_exact_deselected_nodes": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "linux_deselected_nodes": [],
+    "runtime_skips_allowed": [],
+    "prior_observed_old_module_cases": {
+      "tests/unit/risk/test_memory_store.py": 55,
+      "tests/unit/risk/test_cash_memory.py": 23,
+      "tests/unit/risk/test_memory_publication_capture.py": 18,
+      "tests/unit/risk/test_owned_clock_source.py": 76,
+      "tests/unit/ctl/test_clock_service.py": 93
+    },
+    "new_collected_counts": "UNKNOWN; must measure actual collection, not infer from function counts or claim pre-run PASS.",
+    "rationale": [
+      "Whole memory/cash/capture modules check changed constructor/_Book lifecycle, exact financial CAS/duplication/H-once and lock/copy behavior.",
+      "Owned-clock module checks sibling-root preservation and noreset compatibility; ClockService module checks changed native bundle optional pending forwarding/default behavior.",
+      "Five reciprocal financial/clock/market publication tests exercise actual sameRoot sibling preservation and duplicate/minimal-reduction bypass.",
+      "No repeat full95-module market suite, standalone clock plan/snapshot, StageA, purecash/D4/R10 catalogue or unrelated transport/store internals."
+    ]
+  },
+  "os_boundary": {
+    "native_new_wiring_linux_only": true,
+    "actual_static_import_witnesses": [
+      "src/trader/admin/ctl/market_real_wiring.py:60 imports real_wiring",
+      "src/trader/admin/ctl/real_wiring.py:57/71 imports wiring/Store",
+      "src/trader/store/connection.py:47 imports writer_lock",
+      "src/trader/store/writer_lock.py:68 imports fcntl unconditionally"
+    ],
+    "unchanged_writer_lock_sha256": "980138545d9234c1b074bdbc9384cd3cd12f36326aa679c3a89cbaa185d92e14",
+    "shared_fixture_requirement": "NEW tests/unit/ctl/virtual_account_support must not eagerly force native admin.virtual_account/market_real_wiring into Windows pure/owned modules. Native-only imports may stay with native wiring tests. Inspect final AST/import cut before constructing supported Windows pins.",
+    "no_workarounds": [
+      "No fcntl stubs, product platform fixes, blanket skips, copied settings producer or fake native factory report.",
+      "Do not claim Windows coverage for omitted native wiring module; Linux is its actual focused execution.",
+      "Retain old Windows Proactor, fcntl, Vault/pywintypes and CA debt as historical scope, not newly passed."
+    ]
+  },
+  "proposed_origin_maps": {
+    "windows": {
+      "trader_domain.market_source": "src/trader_domain/market_source.py",
+      "trader.risk.market_source": "src/trader/risk/market_source.py",
+      "trader.risk.memory_store": "src/trader/risk/memory_store.py",
+      "trader.marketdata.state": "src/trader/marketdata/state.py",
+      "trader.marketdata.publisher": "src/trader/marketdata/publisher.py",
+      "trader.marketdata.session": "src/trader/marketdata/session.py",
+      "trader.marketdata.universe": "src/trader/marketdata/universe.py",
+      "trader.marketdata.refresh": "src/trader/marketdata/refresh.py",
+      "trader.marketdata.supervisor": "src/trader/marketdata/supervisor.py",
+      "trader.marketdata.book_sync": "src/trader/marketdata/book_sync.py",
+      "trader.marketdata.reconcile": "src/trader/marketdata/reconcile.py",
+      "trader.marketdata.candle_store": "src/trader/marketdata/candle_store.py",
+      "trader.marketdata.candle_keeper": "src/trader/marketdata/candle_keeper.py",
+      "trader.admin.ctl.market_source": "src/trader/admin/ctl/market_source.py",
+      "trader.admin.ctl.clock_service": "src/trader/admin/ctl/clock_service.py",
+      "trader_domain.clock_service": "src/trader_domain/clock_service.py",
+      "trader.risk.clock_source": "src/trader/risk/clock_source.py",
+      "trader_domain.clock": "src/trader_domain/clock.py",
+      "trader_domain.quality_publication": "src/trader_domain/quality_publication.py",
+      "trader_domain.market_models": "src/trader_domain/market_models.py",
+      "trader_domain.market_quality": "src/trader_domain/market_quality.py",
+      "trader_domain.order_book": "src/trader_domain/order_book.py",
+      "trader_domain.candles": "src/trader_domain/candles.py",
+      "trader_domain.virtual_account": "src/trader_domain/virtual_account.py",
+      "trader.risk.virtual_account": "src/trader/risk/virtual_account.py",
+      "trader_domain.risk_inputs": "src/trader_domain/risk_inputs.py",
+      "trader_domain.risk_ceilings": "src/trader_domain/risk_ceilings.py",
+      "trader_domain.risk_state": "src/trader_domain/risk_state.py",
+      "trader_domain.risk_book": "src/trader_domain/risk_book.py",
+      "trader_domain.risk_money": "src/trader_domain/risk_money.py",
+      "trader_domain.risk_reservations": "src/trader_domain/risk_reservations.py",
+      "trader_domain.risk_replay": "src/trader_domain/risk_replay.py",
+      "trader_domain.clock_plan": "src/trader_domain/clock_plan.py",
+      "trader.risk.cash": "src/trader/risk/cash.py",
+      "trader.risk.reservations": "src/trader/risk/reservations.py"
+    },
+    "linux": {
+      "trader_domain.market_source": "src/trader_domain/market_source.py",
+      "trader.risk.market_source": "src/trader/risk/market_source.py",
+      "trader.risk.memory_store": "src/trader/risk/memory_store.py",
+      "trader.marketdata.state": "src/trader/marketdata/state.py",
+      "trader.marketdata.publisher": "src/trader/marketdata/publisher.py",
+      "trader.marketdata.session": "src/trader/marketdata/session.py",
+      "trader.marketdata.universe": "src/trader/marketdata/universe.py",
+      "trader.marketdata.refresh": "src/trader/marketdata/refresh.py",
+      "trader.marketdata.supervisor": "src/trader/marketdata/supervisor.py",
+      "trader.marketdata.book_sync": "src/trader/marketdata/book_sync.py",
+      "trader.marketdata.reconcile": "src/trader/marketdata/reconcile.py",
+      "trader.marketdata.candle_store": "src/trader/marketdata/candle_store.py",
+      "trader.marketdata.candle_keeper": "src/trader/marketdata/candle_keeper.py",
+      "trader.admin.ctl.market_source": "src/trader/admin/ctl/market_source.py",
+      "trader.admin.ctl.market_real_wiring": "src/trader/admin/ctl/market_real_wiring.py",
+      "trader.admin.ctl.clock_service": "src/trader/admin/ctl/clock_service.py",
+      "trader_domain.clock_service": "src/trader_domain/clock_service.py",
+      "trader.risk.clock_source": "src/trader/risk/clock_source.py",
+      "trader_domain.clock": "src/trader_domain/clock.py",
+      "trader_domain.quality_publication": "src/trader_domain/quality_publication.py",
+      "trader_domain.market_models": "src/trader_domain/market_models.py",
+      "trader_domain.market_quality": "src/trader_domain/market_quality.py",
+      "trader_domain.order_book": "src/trader_domain/order_book.py",
+      "trader_domain.candles": "src/trader_domain/candles.py",
+      "trader_domain.virtual_account": "src/trader_domain/virtual_account.py",
+      "trader.risk.virtual_account": "src/trader/risk/virtual_account.py",
+      "trader_domain.risk_inputs": "src/trader_domain/risk_inputs.py",
+      "trader_domain.risk_ceilings": "src/trader_domain/risk_ceilings.py",
+      "trader_domain.risk_state": "src/trader_domain/risk_state.py",
+      "trader_domain.risk_book": "src/trader_domain/risk_book.py",
+      "trader_domain.risk_money": "src/trader_domain/risk_money.py",
+      "trader_domain.risk_reservations": "src/trader_domain/risk_reservations.py",
+      "trader_domain.risk_replay": "src/trader_domain/risk_replay.py",
+      "trader_domain.clock_plan": "src/trader_domain/clock_plan.py",
+      "trader.risk.cash": "src/trader/risk/cash.py",
+      "trader.risk.reservations": "src/trader/risk/reservations.py",
+      "trader.admin.ctl.virtual_account": "src/trader/admin/ctl/virtual_account.py",
+      "trader.admin.ctl.real_wiring": "src/trader/admin/ctl/real_wiring.py",
+      "trader.config.settings": "src/trader/config/settings.py",
+      "trader.config.rows": "src/trader/config/rows.py",
+      "trader.config.bootstrap": "src/trader/config/bootstrap.py",
+      "trader.config.keys": "src/trader/config/keys.py",
+      "trader.config.registry": "src/trader/config/registry.py"
+    },
+    "counts": {
+      "windows": 35,
+      "linux": 43
+    },
+    "status": "Finite proposed actual-origin preimports; root may narrow/add only with concrete frozen import/use evidence. Maps grant no admission authority.",
+    "auxiliary": "Reuse four actual market fixture modules support/hubkit/hubrig/market_source_support. Also pin new virtual_account_support and actual test_reservation_factory fixture module if final collection genuinely imports them. Assert ALREADY LOADED sys.modules origins after collection; do not preimport tests to force proof.",
+    "test_module_proof": "Separate module paths from selectors; report all8 Linux/7 Windows whole modules plus the selected market module and architecture modules as actual module origins. Exact sets must come from final source, with no silent subset acceptance."
+  },
+  "inventory_and_freeze": {
+    "base_canonical": 933,
+    "new_source_paths": [
+      "src/trader_domain/virtual_account.py",
+      "src/trader/risk/virtual_account.py",
+      "src/trader/admin/ctl/virtual_account.py"
+    ],
+    "new_test_paths": [
+      "tests/unit/risk/test_virtual_account.py",
+      "tests/unit/risk/test_owned_account_source.py",
+      "tests/unit/ctl/test_virtual_account_wiring.py",
+      "tests/unit/ctl/virtual_account_support.py"
+    ],
+    "canonical_after": 940,
+    "changed_existing_paths": [
+      "src/trader/risk/memory_store.py",
+      "src/trader/admin/ctl/clock_service.py",
+      "docs/HANDOFF.md"
+    ],
+    "claimed_source": 5,
+    "claimed_new_test_files": 4,
+    "archive_count": 9,
+    "root_final_adoption_pinned": true,
+    "requirements": [
+      "Actual final source5/test4 readiness+statics/source/root+peer reviews pinned before freezer output.",
+      "Verify entire933 adopted baseline, exact declared2 existing source changes/rootHF only, explicit7 new paths, regular-file input failures never treated as empty; archive9 reviewed code/test files and exact origin/test/aux pinsets.",
+      "Before first Windows run write immutable940 hash freeze; Linuxbefore must equal that pre-Windows freeze, Linuxafter exact; late root-only HF edit only after timestamped actual readback.",
+      "Exact two modified source and all seven new paths are the only product/test delta; preserve old source/function AST/byte proofs, constructor noreset exception explicit."
+    ]
+  },
+  "infrastructure": {
+    "windows": "Reuse reviewed structured UUID-exclusive parent/child, native3.14.6 -I-B/private absent pycache, gate500, actual collection+finalidentity evenRED, XML unique IDs equal collection, exact singleton deselection.",
+    "linux": "Reuse reviewed fixed b04 CPython3.14.8 UID/GID1000 --networknone --pullnever ROrepo/EvidenceRW/tmpfs/fresh private cache, existing readonly .pth bytes /repo/src newline; no image/dependency/systempath mutation.",
+    "linux_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "proof": "Whole940 before/after/current, exact actual source/test/ALREADYLOADEDaux origins and externalpin-file/helperSHA association, unique XML==collected IDs, raw stdout/stderr retained on everyRED/INFRA.",
+    "owned_cleanup": "Exact created64hex ID, expected label/image, actualmountsources/options/Config.Cmd==requesttail, Stateexit/!Running/PID0/noOOM, exact rmstdout/exit; preserve rawinspect evenfailure.",
+    "reader_relationship": "Windows collected IDs equal Linux selected IDs restricted to supported Windows modules/selectors minus exact Proactor node; Linux extra set is native new wiring cases+that debt node+fivearch. Prove no additional IDs lost.",
+    "preflight_without_execution": "Measure structured Windows command quoting length before launch; check selected test AST classes and upgrade node mapping or retain module-function layout explicitly, rather than assume classname path without proof.",
+    "execution_owner": "Root only after final freeze/readiness; this proposal never runs helpers, imports product modules or executes tests."
+  },
+  "limits": [
+    "Flat account genesis prerequisite only; no real ENTRY, complete69/prelude/collector, guardcontrol/lifecycle/settlement, durable restoration or fullR11 acceptance.",
+    "Final counts/pins/helper hashes remain unavailable until actual frozen source/tests; no present runtime success claimed."
+  ]
+}

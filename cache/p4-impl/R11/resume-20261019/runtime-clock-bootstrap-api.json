@@ -1,0 +1,197 @@
+{
+  "status": "UNADOPTED_FUTURE_RUNTIME_BOOTSTRAP_DESIGN_ONLY_CURRENT_SOURCE_FROZEN",
+  "scope": "Later required runtime composition, not code authorization, current source authority or ENTRY. Current fixed config/controller remains unchanged.",
+  "actual_findings": [
+    {
+      "ref": "src/trader/adapters/binance/client.py:173-220",
+      "fact": "Unsigned ReadClient SERVER_TIME needs no exchange_now/signer, so construct the raw client/provider before the repository."
+    },
+    {
+      "ref": "src/trader/adapters/binance/market_client.py:421-424,498-507",
+      "fact": "fetch_server_time never invokes exchange_now; completing its fixed facade after owner construction does not recurse."
+    },
+    {
+      "ref": "src/trader/adapters/binance/adapter.py:253-284,413-425,684-699",
+      "fact": "Adapter round owns optional kept session + discarded warm-up + per-round last_error; closes in finally."
+    },
+    {
+      "ref": "src/trader/marketdata/session.py:560-561,605-612;src/trader/marketdata/restmeter.py:126-131",
+      "fact": "Sync probes/rounds currently use SAME MeteredRest. Successful small time reads add one RTT sample; adapter calibration is not that metered path."
+    }
+  ],
+  "proposed_concrete_api": {
+    "BinanceClockService": "One required actual composition instance, fixed repo/controller + private provider + read-only time facade. No estimator/source setter or source argument per operation.",
+    "refresh_once": "async () -> ClockProbeInstalled | ClockInstallStale; fixed existing sync metered path, no warm-up.",
+    "refresh_round": "async () -> OwnedClockRound; fixed existing sync metered path, no newly introduced session/warm-up.",
+    "calibrate_adapter": "async () -> OffsetEstimate; existing adapter optional kept-session/warm-up lifecycle, original error/close semantics.",
+    "estimate": "() -> OffsetEstimate; actual owned projection.",
+    "invalidate": "() -> None; owner FIRST then scheduling/lag mirrors; never waits measurement lease.",
+    "OwnedExchangeTime": "Read-only estimate/corrected_utc_ns/signing_timestamp_ms using current formulas/read order. No record/import/mutable estimator.",
+    "provider": "One fixed configured AsyncTimeSource. Private two-stage bootstrap only; fixed raw client then mandatory controller/metered-facade completion before exposure. No public bind/rebind API."
+  },
+  "closed_factory_order": [
+    "Build exact shared transport/budgets and unsigned ReadClient. Callback points at a private one-time invalidation cell; an impossible prebinding invocation raises explicitly, never silently no-ops.",
+    "Build stable private provider around raw settings/client/transport. Construct SAME intended MemoryRiskRepository with source=BINANCE, actual copied policy/clock and this provider. Constructor performs no I/O/time reads.",
+    "Bind invalidation cell once to actual controller, construct read-only time facade, BinanceMarketClient with SAME unsigned client/budgets, ONE RestRttWindow and ONE MeteredRest.",
+    "Complete provider private bootstrap exactly once with actual controller + exact MeteredRest. Sync source delegates RestTimeSource/MeteredRest/MarketRest path; adapter source delegates actual _TimeProbe/raw session path. Market fetch_server_time uses raw client and does not call provider recursively.",
+    "Only then expose completed bundle and construct required HubParts/ClockSync/adapter facades from it. No partially built owner/provider escapes. Factory failure returns no bundle and closes only owned resources.",
+    "Keep aggregate transport lifetime explicit. Do not let one facade silently close/recreate a separate transport/clock while another remains live. Diagnostics may use explicit empty books; future risk app must use SAME financial repository."
+  ],
+  "round_lifecycle": [
+    "Configured provider identity/ports never change after private construction. Per-round session/error state is a private resource lifecycle, not caller source override.",
+    "Concrete service lease may serialize its own measurement methods; invalidate bypasses it. Direct controller probe still always uses fixed provider and whole-root CAS.",
+    "Private task-local context identifies provider AND actual owning task/session/error holder. ContextVar child inheritance must not permit borrowing parent's session; different-task use takes fixed standalone sync path or explicit pre-I/O refusal.",
+    "Sync lifecycle preserves exact existing MeteredRest fault translation/RTT once. Adapter lifecycle preserves exact _TimeProbe ExchangeReadError translation and optional kept session; no blanket new warm-up for ClockSync.",
+    "Adapter warm-up exists ONLY with session and is not an attempted sample. RATE_LIMITED raises original ExchangeReadError; nonrate failure is retained as last_error and later probe may establish new connection.",
+    "Every candidate is measured by current noninstall helper around entire provider request/build/admit/parse. Never submit a pre-read raw timestamp.",
+    "Close actual session and reset private context in finally on success/error/cancel. Close failure propagates. Past successful owner installs and genuine competing invalidation are NEVER rolled back.",
+    "No session capability -> no warm-up/cold requests as current. No new time thresholds/host reads or final source authority."
+  ],
+  "report": {
+    "type": "OwnedClockRound(attempted:int, installed:int, stale_candidates:int, failed:int, rejected:int, stop:OwnedRoundStop, estimate:OffsetEstimate)",
+    "proposed_stops": [
+      "COMPLETE",
+      "SOURCE_ABORT",
+      "FAILURE_LIMIT",
+      "OWNER_CHANGED"
+    ],
+    "partition": "attempted == installed + stale_candidates + failed + rejected; candidates == installed + stale_candidates; warm-up excluded; NO accepted alias.",
+    "loop": "At most existing policy.sample_count; keep existing MAX_CONSECUTIVE_FAILURES, abort_round and separate rejected semantics. Install resets consecutive failures; actual ClockInstallStale stops OWNER_CHANGED, no retry/rebase.",
+    "counters": "Legacy samples_accepted spelling may count actual installed only; candidate/stale separate. Stale is neither network error nor invalid sample nor successful install. Last successful round never advances for stale-only work.",
+    "adapter_error_rule": "Use candidates==0 with actual last ExchangeReadError, not installed==0; valid stale candidate must not revive unrelated older warm-up error.",
+    "lineage_limit": "Current controller only proves per-probe whole-root CAS. Stop on actual stale; do NOT claim detection of every root change between completed probes. New fresh probe may capture new root. Round-wide/pre-attempt continuity, if required, needs explicit private actual-root support later, not public view/hash/sequence comparison.",
+    "pending_choice": "Contention scheduling/backoff must be adopted with real ClockSync wiring. No new duration/default retry budget selected here."
+  },
+  "read_semantics": [
+    "Read-only facade estimate uses controller mono->UTC projection; corrected_utc_ns then reads SAME later extra UTC and adds offset only under existing signing availability.",
+    "Signing keeps later extra UTC+offset-uncertainty, then integer floor /MS and same exceptions. NO_TRADE offset alarm may remain signing-usable; never infer ENTRY health.",
+    "MarketClient keeps floor((U+offset)/MS) and ceil uncertainty; Hub keeps floor(U/MS)+floor(offset/MS), including negative/fractional offsets.",
+    "Adapter raw-host fallback on unavailable clock remains existing diagnostic parse behavior, not corrected quality judgment UTC."
+  ],
+  "future_required_cutset": [
+    {
+      "path": "NEW src/trader/adapters/binance/clock_service.py",
+      "change": "Concrete private provider/once-binding/lifecycles/report/read facade/closed factory; actual later ownership must be claimed."
+    },
+    {
+      "path": "src/trader/marketdata/clock_sync.py",
+      "change": "Required service replaces estimator/measurement writer; exact counters/stale causes/owner-first invalidation."
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "change": "HubParts requires same service and exact pre-metered rest/window. Remove external estimator alias; use read facade in publisher/health/exchange_now; resume invalidates same owner."
+    },
+    {
+      "path": "src/trader/adapters/binance/adapter.py",
+      "change": "Required service replaces optional estimator/default; signer read facade, bound callback, calibration lifecycle, all corrected read paths."
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "change": "Owner read-facade ExchangeNow constructor with proper existing floor; raw fetch_server_time still direct client, no recursion."
+    },
+    {
+      "path": "src/trader/adapters/binance/client.py",
+      "change": "Callable shape can remain, actual binding must be real owner invalidation."
+    },
+    {
+      "path": "src/trader/marketdata/restmeter.py",
+      "change": "Prefer wrapper byte-exact; move its construction so provider and Hub use SAME instance/window."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "change": "Replace estimator314/callback321/ExchangeNow325/HubParts334 using completed required bundle."
+    },
+    {
+      "path": "src/trader/admin/ctl/real_wiring.py",
+      "change": "Both public_adapter264/read_adapter286 explicit required service/repository; empty diagnostic books honest; no fallback estimator."
+    }
+  ],
+  "proof_cases": [
+    "No-I/O bootstrap; unbound/rebound failure before I/O; first unsigned read works without exchange_now, first signed read uses actual owner install.",
+    "Exact shared rawclient/budgets/window identity; successful sync RTT once, failures none, adapter warm-up no clock candidate/quality RTT.",
+    "Warm-up rate/nonrate failure, subsequent good/stale/allfailed last-error distinctions; unchanged weights/failure limits.",
+    "Session actual-task ownership including inherited child context; cancellation/cleanup propagate and preserve completed root/control.",
+    "Actual book publication during probe -> stale/no installed credit; invalidate bypasses lease and remains nondroppable.",
+    "Independent old signing read-order/formulas and both negative/fractional floor semantics.",
+    "All real writer/constructor hooks migrated in owned composition; no optional estimator/source override remains."
+  ],
+  "limits": [
+    "Future proposal not adopted",
+    "Runtime writer hooks currently unchanged",
+    "No current/final ENTRY or source authentication",
+    "No quality corrected UTC/full69/prelude/native final association",
+    "No durability",
+    "No product calls/tests/network/Docker/Git/sync/router in design"
+  ],
+  "source_pins": {
+    "src/trader/risk/memory_store.py": {
+      "sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+      "bytes": 46488
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader/adapters/binance/adapter.py": {
+      "sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+      "bytes": 33969
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "f3e049ddb944f5b465f7e2c1b72627c5253e7d4bead35bc391754b505554556c",
+      "bytes": 17712
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+      "bytes": 27424
+    },
+    "src/trader/adapters/binance/endpoints.py": {
+      "sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+      "bytes": 14087
+    },
+    "src/trader/adapters/base/transport/signing.py": {
+      "sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+      "bytes": 13172
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader/marketdata/restmeter.py": {
+      "sha256": "64410ff9775fb8123aea1c64e85dc37fcd300c4ad10f7e10de3957e6e9816982",
+      "bytes": 6107
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+      "bytes": 15351
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+      "bytes": 14047
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-api.json": {
+      "sha256": "daacf6c64700208ad0019624b58750bf199bbec9767486c09a65f0834f4ea6db",
+      "bytes": 23415
+    },
+    ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-root-adoption.json": {
+      "sha256": "02be1d1785eded5d8f422743d698afecc9189185eab114916eb9c02dc8f37b41",
+      "bytes": 3146
+    },
+    ".cache/p4-impl/R11/resume-20261019/owned-clock-controller-source-freeze.json": {
+      "sha256": "f694c0f09196662b59f7eaa8281e0056300f83c3a0d41826b0e2a87e03427007",
+      "bytes": 7051
+    }
+  }
+}
+

@@ -1,0 +1,54 @@
+{
+  "utc": "2026-10-20T00:03:06.691441+00:00",
+  "scope": "Actual internal owned clock root and bound controller; no complete runtime source closure, ENTRY or full R11 acceptance",
+  "linux": {
+    "folder": "owned-clock-linux-e3a55f1d0eef4ea5999d68ba7534bf7f",
+    "tests": 175,
+    "by_module": {
+      "tests/unit/risk/test_owned_clock_source.py": 76,
+      "tests/unit/risk/test_memory_store.py": 55,
+      "tests/unit/risk/test_cash_memory.py": 23,
+      "tests/unit/risk/test_memory_publication_capture.py": 18,
+      "tests/architecture/test_tripwires.py": 3
+    },
+    "all921_before_after_current_exact": true,
+    "all7_actual_origins_exact": true,
+    "owned_container": "80463423f43b5334590e8fdfc2a531b9c52b8f71321a5247a366b518452a3e9f",
+    "actual_raw_cleanup_verified": true
+  },
+  "windows": {
+    "folder": "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2",
+    "tests": 171,
+    "all6_actual_origins_and_pins_exact": true,
+    "command_exit0": true,
+    "exact_known_infrastructure_deselection": "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection",
+    "unique_fresh_paths": true
+  },
+  "linux_equals_windows_selected_plus_exact_known_debt_and3_architecture": true,
+  "expected": {
+    "src/trader/risk/memory_store.py": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "tests/unit/risk/test_owned_clock_source.py": "d79a829afcc227ed5f581e874dc6b5bc528ca795fc176f8957b6f7fc38c569fd",
+    "tests/unit/risk/test_memory_store.py": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355",
+    "tests/unit/risk/test_cash_memory.py": "bc4bbb19ea69d9515b8defb6651a4a02c5beb71293cea5ec05df0585023ac147",
+    "tests/unit/risk/test_memory_publication_capture.py": "38951adebde899102ca2747343f391494440a5be1f00fe4fea6d23c921a2fd90",
+    "tests/architecture/test_tripwires.py": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+  },
+  "proof_sha256": {
+    "owned-clock-linux-e3a55f1d0eef4ea5999d68ba7534bf7f/receipt.json": "c32ed6f5c8c3fd916d3741b3c1cb0e76ab3f1bffe4ac52c41f34ac4e4c157450",
+    "owned-clock-linux-e3a55f1d0eef4ea5999d68ba7534bf7f/imports.json": "75dcc00d08d3d2e8683af6f6902ec6851660b8eef04bb9a5c80c7ca5e1758bd5",
+    "owned-clock-linux-e3a55f1d0eef4ea5999d68ba7534bf7f/tests.xml": "c69ed6bc34a339f83a9aea1ee6d61adcd3f4a0bc97aee181562c817394cdb53e",
+    "owned-clock-linux-e3a55f1d0eef4ea5999d68ba7534bf7f/container.json": "b926f3e3bee1c71c3867f06d42da856cbb2c31bc9c26eb4bc959b6eee23e318a",
+    "owned-clock-linux-e3a55f1d0eef4ea5999d68ba7534bf7f/run.log": "82c30eb21acc97c008ac694ecdcda56ae445f5ef6dd805b876d3b979bc31b75e",
+    "owned-clock-linux-e3a55f1d0eef4ea5999d68ba7534bf7f/cleanup-inspect-80463423f43b.json": "7f7c8aaf041e7a71961463be974a4a884c63927e5d9ef5d43b839bf66597e427",
+    "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2/receipt.json": "9dc64f7f777821d604dcbed497084b7677436e031dd2ab92bc4bac20d28e0670",
+    "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2/identity.json": "737d19a723a2512373251c7051711c1cec046effa5a47de84c359aee1cff8196",
+    "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2/collection.json": "e9c217ce4702dd7e8431e73f4d626500e5b40e309062516a48c12997da8adc53",
+    "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2/tests.xml": "5aecb9876f5f838f02e1d4c114c1b46f8bab91e44c531931fb38cab10d9aa7fc",
+    "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2/stdout.txt": "d051fedd0dcafde2bc0cf993f707ba0e0bb737f725a35344d6d8f145f0004a6c",
+    "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owned-clock-windows-13562b744b4e4d31b6f467560b5c59d2/child.py": "29351c6b35c75735014dad453e13951f78ae3c5a509a8a810c2e45221a7fb84a"
+  },
+  "phase_acceptance": false,
+  "complete_runtime_source_or_entry_authority": false
+}

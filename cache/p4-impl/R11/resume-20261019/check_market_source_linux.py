@@ -119,7 +119,10 @@ def linux(expected: dict[str, str], folder: Path, owner_run_id: str, log: object
     counts['tests'] = len(cases)
     result['junit_counts'] = counts
     result['collected_nodeids'] = proof['collected']
-    result['complete'] = result['exit'] == 0 and proof['pytest_exit'] == 0 and (counts['tests'] == len(proof['collected']) > 0) and (counts['failures'] == counts['errors'] == counts['skipped'] == 0)
+    xml_ids = [case.attrib['classname'].replace('.', '/') + '.py::' + case.attrib['name'] for case in cases]
+    exact_cases = len(set(proof['collected'])) == counts['tests'] > 0 and len(set(xml_ids)) == counts['tests'] and sorted(xml_ids) == sorted(proof['collected'])
+    result['identities_complete'] = exact_cases
+    result['complete'] = result['exit'] == 0 and proof['pytest_exit'] == 0 and exact_cases and (counts['failures'] == counts['errors'] == counts['skipped'] == 0)
     return result
 
 def main() -> int:

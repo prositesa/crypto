@@ -1,0 +1,45 @@
+{
+  "status": "NARROW_ROOT_GENERIC_PREFIX_DELTA_READ_CLOSED_PRODUCER_BRIDGE_REVIEW_PENDING",
+  "observed_utc": "2026-10-20T02:52:32.773406+00:00",
+  "source_pins": {
+    "src/trader_domain/market_source.py": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+    "src/trader/risk/market_source.py": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b"
+  },
+  "prior_review": {
+    "json": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-root-initial-independent-review.json",
+    "sha256": "8b688d0a1b0d8f58f218058d0e7d7f6a671729786ff8188441fe4015462e63e0",
+    "unchanged": true
+  },
+  "actual_read": [
+    "latest-state _FenceIndex/_FencePoint representation",
+    "_compact_fences oldest-first off-lock dictionary construction",
+    "_covers/_index_blocked global-prefix-exact descendant repair semantics",
+    "_close latest-root bounded append and same-head coalescing",
+    "_publish off-lock repair/index sharing and unchanged financial child carries"
+  ],
+  "conclusions": [
+    "A broad false point cannot clear an exact true point.",
+    "An exact newer false point repairs its own earlier broad/prefix cause; sibling rows retain that cause.",
+    "A newer broad/prefix true point blocks an older exact false point.",
+    "Same-scope latest state is retained; successful repeated quality scopes overwrite rather than retaining complete success history.",
+    "An unblocked ordinary row tick reuses fence identity; graph compaction is outside publication lock.",
+    "Consecutive identical same-head closures may share a fence node, while a new governing identity and Root still invalidate stale candidates."
+  ],
+  "source_references": [
+    "src/trader/risk/market_source.py:73",
+    "src/trader/risk/market_source.py:223",
+    "src/trader/risk/market_source.py:241",
+    "src/trader/risk/market_source.py:247",
+    "src/trader/risk/market_source.py:333"
+  ],
+  "limits": [
+    "Unbounded sequences of different failed controls may retain a pending backlog until a successful off-lock compaction.",
+    "Unresolved distinct key cardinality is retained conservatively; no universal constant-memory or TTL release claim.",
+    "Public Frame retains detached historical originals; actual private root/fences govern association availability.",
+    "This is source-only review, not executed positive/negative control or phase acceptance."
+  ],
+  "runtime_tests_by_reviewer": 0,
+  "source_edits_by_reviewer": 0,
+  "unresolved_blockers_in_reviewed_delta": []
+}

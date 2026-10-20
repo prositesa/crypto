@@ -1,0 +1,133 @@
+unformatted: File would be reformatted
+   --> tests\unit\ctl\test_risk_instrument_source.py:90:16
+    |
+89  | def _same_children(world: NativeWorld, expected: tuple[object, ...]) -> None:
+    -     assert all(left is right for left, right in zip(_financial_children(world), expected, strict=True))
+90  +     assert all(
+91  +         left is right for left, right in zip(_financial_children(world), expected, strict=True)
+92  +     )
+93  |
+--------------------------------------------------------------------------------
+118 |     assert request.origin == (
+    -         world.bundle._settings.futures_origin if venue is USD else world.bundle._settings.coin_m_origin
+119 +         world.bundle._settings.futures_origin
+120 +         if venue is USD
+121 +         else world.bundle._settings.coin_m_origin
+122 |     )
+--------------------------------------------------------------------------------
+412 |
+    - @pytest.mark.parametrize("bad", ["missing", "paired-missing", "bool", "tuple", "enum", "decimal", "extra", "private", "nested-missing"])
+413 + @pytest.mark.parametrize(
+414 +     "bad",
+415 +     [
+416 +         "missing",
+417 +         "paired-missing",
+418 +         "bool",
+419 +         "tuple",
+420 +         "enum",
+421 +         "decimal",
+422 +         "extra",
+423 +         "private",
+424 +         "nested-missing",
+425 +     ],
+426 + )
+427 | def test_malformed_original_graph_from_actual_parser_is_not_repaired(
+    -     monkeypatch: pytest.MonkeyPatch, bad: str,
+428 +     monkeypatch: pytest.MonkeyPatch,
+429 +     bad: str,
+430 | ) -> None:
+--------------------------------------------------------------------------------
+480 |     assert list(inspect.signature(BinanceMarketClient.fetch_instrument_risk).parameters) == [
+    -         "self", "venue",
+481 +         "self",
+482 +         "venue",
+483 |     ]
+--------------------------------------------------------------------------------
+510 |     with pytest.raises(RuntimeError, match="bound"):
+    -         client.__init__(cast("Any", object()), budgets=ForbiddenBudgets(), clock=cast("Any", object()), exchange_now=cast("Any", object()))
+511 +         client.__init__(
+512 +             cast("Any", object()),
+513 +             budgets=ForbiddenBudgets(),
+514 +             clock=cast("Any", object()),
+515 +             exchange_now=cast("Any", object()),
+516 +         )
+517 |     assert callbacks == []
+--------------------------------------------------------------------------------
+533 |     fake = _ProducerInvocation(
+    -         operations, client, _SourceFamily.RISK_LISTING, (USD.value,),
+    -         "BinanceMarketClient.fetch_instrument_risk", operations._revision,
+534 +         operations,
+535 +         client,
+536 +         _SourceFamily.RISK_LISTING,
+537 +         (USD.value,),
+538 +         "BinanceMarketClient.fetch_instrument_risk",
+539 +         operations._revision,
+540 |     )
+--------------------------------------------------------------------------------
+560 |         assert old_operations._active == 1
+    -         client.__init__(client._client, budgets=client._budgets, clock=client._clock, exchange_now=client._exchange_now)
+561 +         client.__init__(
+562 +             client._client,
+563 +             budgets=client._budgets,
+564 +             clock=client._clock,
+565 +             exchange_now=client._exchange_now,
+566 +         )
+567 |         assert client._source_operations is not old_operations
+--------------------------------------------------------------------------------
+590 | def test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute(
+    -     monkeypatch: pytest.MonkeyPatch, method: str,
+591 +     monkeypatch: pytest.MonkeyPatch,
+592 +     method: str,
+593 | ) -> None:
+--------------------------------------------------------------------------------
+616 |
+    - @pytest.mark.parametrize("change", ["signer", "budget-object", "budget-keys", "clock", "exchange-now"])
+617 + @pytest.mark.parametrize(
+618 +     "change", ["signer", "budget-object", "budget-keys", "clock", "exchange-now"]
+619 + )
+620 | def test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open(
+    -     monkeypatch: pytest.MonkeyPatch, change: str,
+621 +     monkeypatch: pytest.MonkeyPatch,
+622 +     change: str,
+623 | ) -> None:
+--------------------------------------------------------------------------------
+634 |             if change == "budget-object":
+    -                 budgets[HostKind.FUTURES] = WeightBudget(world.clock, limit_per_minute=2400, non_protect_fraction=0.9)
+635 +                 budgets[HostKind.FUTURES] = WeightBudget(
+636 +                     world.clock, limit_per_minute=2400, non_protect_fraction=0.9
+637 +                 )
+638 |             else:
+--------------------------------------------------------------------------------
+665 | def test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution(
+    -     monkeypatch: pytest.MonkeyPatch, stage: str, change: str,
+666 +     monkeypatch: pytest.MonkeyPatch,
+667 +     stage: str,
+668 +     change: str,
+669 | ) -> None:
+--------------------------------------------------------------------------------
+681 |         assert world.source._risk_validation_slots
+    -         assert repo._publication.acquire(blocking=False), "candidate work ran under publication lock"
+682 +         assert repo._publication.acquire(blocking=False), (
+683 +             "candidate work ran under publication lock"
+684 +         )
+685 |         repo._publication.release()
+--------------------------------------------------------------------------------
+713 |     with monkeypatch.context() as patch:
+    -         patch.setattr(owner_module, "_copy_market_value" if stage == "last-copy" else "_OwnedMarket", copy if stage == "last-copy" else candidate)
+714 +         patch.setattr(
+715 +             owner_module,
+716 +             "_copy_market_value" if stage == "last-copy" else "_OwnedMarket",
+717 +             copy if stage == "last-copy" else candidate,
+718 +         )
+719 |         with pytest.raises((TypeError, ValueError, RuntimeError)):
+--------------------------------------------------------------------------------
+739 |         world.bundle.repository._publication.release()
+    -         assert world.source._risk_validation_slots.get(invocation) is world.bundle.market._risk_source_terminal
+740 +         assert (
+741 +             world.source._risk_validation_slots.get(invocation)
+742 +             is world.bundle.market._risk_source_terminal
+743 +         )
+744 |         visits.append(invocation)
+    |
+
+1 file would be reformatted

@@ -1,0 +1,51 @@
+{
+  "status": "DECLARED_PRIVATE_PORT_PRAGMAS_AND_IMPORT_FORMAT_REPAIR_ONLY_AFTER_PRESERVED_ACTUAL_FIRST_RED",
+  "source_pins": {
+    "src/trader/admin/ctl/market_source.py": "8ed378c1b2e92036ec61296b27ce1d2987d37eba0f74dee9c2428c866bcbfc60",
+    "src/trader/adapters/binance/market_client.py": "f0ae1e869369a84700bb4d73e75a383692b2d82a70c8b289c1aa4a80924fcc69"
+  },
+  "commands": [
+    {
+      "label": "imports",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "private_port",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--select",
+        "SLF001",
+        "--add-noqa",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader/admin/ctl/market_source.py",
+        "src/trader/adapters/binance/market_client.py"
+      ],
+      "exit": 0
+    }
+  ]
+}

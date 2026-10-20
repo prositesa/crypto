@@ -1,0 +1,482 @@
+unused-import: [*] `trader_domain.clock.NS_PER_S` imported but unused
+  --> tests\unit\ctl\test_risk_instrument_source.py:28:44
+   |
+26 | from trader.risk import market_source as owner_module
+27 | from trader.risk.market_source import _market_blocked
+28 | from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+   |                                            ^^^^^^^^
+29 | from trader_domain.contract_family import ContractVenue, QuantityUnit
+30 | from trader_domain.market_ports import MarketRestError, MarketRestFault
+   |
+help: Remove unused import: `trader_domain.clock.NS_PER_S`
+   |
+27 | from trader.risk.market_source import _market_blocked
+   - from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+28 + from trader_domain.clock import NS_PER_MS, ManualClock
+29 | from trader_domain.contract_family import ContractVenue, QuantityUnit
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\ctl\test_risk_instrument_source.py:90:101
+   |
+89 | def _same_children(world: NativeWorld, expected: tuple[object, ...]) -> None:
+90 |     assert all(left is right for left, right in zip(_financial_children(world), expected, strict=True))
+   |                                                                                                     ^^^
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:107:5
+    |
+105 |     assert returned == held.listing
+106 |     assert returned is not held.listing
+107 |     assert returned.specs and returned.specs[0] is not held.listing.specs[0]
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+108 |     assert held.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
+109 |     assert returned.as_of_utc_ns == before + NS_PER_MS
+    |
+help: Break down assertion into multiple parts
+    |
+106 |     assert returned is not held.listing
+    -     assert returned.specs and returned.specs[0] is not held.listing.specs[0]
+107 +     assert returned.specs
+108 +     assert returned.specs[0] is not held.listing.specs[0]
+109 |     assert held.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:117:101
+    |
+115 |     assert request.headers == ()
+116 |     assert request.origin == (
+117 |         world.bundle._settings.futures_origin if venue is USD else world.bundle._settings.coin_m_origin
+    |                                                                                                     ^^^
+118 |     )
+119 |     host = HostKind.FUTURES if venue is USD else HostKind.COIN_M
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:121:5
+    |
+119 |     host = HostKind.FUTURES if venue is USD else HostKind.COIN_M
+120 |     assert world.bundle._budgets[host].snapshot().own_in_window == 1
+121 |     assert meter is world.bundle.metered_rest and meter.samples == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+122 |     assert world.bundle.repository._capture_root().clock is original_clock
+123 |     assert not _blocked(world, venue)
+    |
+help: Break down assertion into multiple parts
+    |
+120 |     assert world.bundle._budgets[host].snapshot().own_in_window == 1
+    -     assert meter is world.bundle.metered_rest and meter.samples == 0
+121 +     assert meter is world.bundle.metered_rest
+122 +     assert meter.samples == 0
+123 |     assert world.bundle.repository._capture_root().clock is original_clock
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:183:5
+    |
+181 |     # The genuine quality publication wins the original Root CAS; this read
+182 |     # still returns its ordinary result but cannot rebase its native terminal.
+183 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+184 |     assert world.source.writer.publish_listing(USD) is MarketSourcePublishStatus.STALE
+185 |     assert _blocked(world)
+    |
+help: Break down assertion into multiple parts
+    |
+182 |     # still returns its ordinary result but cannot rebase its native terminal.
+    -     assert _history(world) == old and _blocked(world)
+183 +     assert _history(world) == old
+184 +     assert _blocked(world)
+185 |     assert world.source.writer.publish_listing(USD) is MarketSourcePublishStatus.STALE
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:215:5
+    |
+213 |         assert caught.value.fault is MarketRestFault.BANNED
+214 |     assert len(world.http.requests) == requests + (failure != "budget")
+215 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+216 |     _same_children(world, children)
+217 |     _ended(world)
+    |
+help: Break down assertion into multiple parts
+    |
+214 |     assert len(world.http.requests) == requests + (failure != "budget")
+    -     assert _history(world) == old and _blocked(world)
+215 +     assert _history(world) == old
+216 +     assert _blocked(world)
+217 |     _same_children(world, children)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:245:5
+    |
+244 |     run_async(scenario())
+245 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+246 |     _ended(world)
+247 |     _read(world)
+    |
+help: Break down assertion into multiple parts
+    |
+244 |     run_async(scenario())
+    -     assert _history(world) == old and _blocked(world)
+245 +     assert _history(world) == old
+246 +     assert _blocked(world)
+247 |     _ended(world)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:275:5
+    |
+273 |     before = len(world.http.requests)
+274 |     returned = _read(world)
+275 |     assert len(expected) == 1 and len(world.http.requests) == before + 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+276 |     assert returned.as_of_utc_ns > old.listing.as_of_utc_ns
+277 |     _same_children(world, expected[0])
+    |
+help: Break down assertion into multiple parts
+    |
+274 |     returned = _read(world)
+    -     assert len(expected) == 1 and len(world.http.requests) == before + 1
+275 +     assert len(expected) == 1
+276 +     assert len(world.http.requests) == before + 1
+277 |     assert returned.as_of_utc_ns > old.listing.as_of_utc_ns
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:279:5
+    |
+277 |     _same_children(world, expected[0])
+278 |     assert world.finance() == snapshots[0]
+279 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |     _ended(world)
+281 |     _serve(world)
+    |
+help: Break down assertion into multiple parts
+    |
+278 |     assert world.finance() == snapshots[0]
+    -     assert _history(world) == old and _blocked(world)
+279 +     assert _history(world) == old
+280 +     assert _blocked(world)
+281 |     _ended(world)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:311:5
+    |
+309 |     _same_children(world, winner[0])
+310 |     assert world.finance() == snapshots[0]
+311 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+312 |     _ended(world)
+    |
+help: Break down assertion into multiple parts
+    |
+310 |     assert world.finance() == snapshots[0]
+    -     assert _history(world) == old and _blocked(world)
+311 +     assert _history(world) == old
+312 +     assert _blocked(world)
+313 |     _ended(world)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:329:9
+    |
+327 |         world.http.hold = None
+328 |         second = await world.bundle.market.fetch_instrument_risk(USD)
+329 |         assert second.specs and _blocked(world)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+330 |         # First send is still suspended on its actual original Event object.
+331 |         assert not first.done()
+    |
+help: Break down assertion into multiple parts
+    |
+328 |         second = await world.bundle.market.fetch_instrument_risk(USD)
+    -         assert second.specs and _blocked(world)
+329 +         assert second.specs
+330 +         assert _blocked(world)
+331 |         # First send is still suspended on its actual original Event object.
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:336:5
+    |
+335 |     run_async(scenario())
+336 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+337 |     _ended(world)
+338 |     _read(world)
+    |
+help: Break down assertion into multiple parts
+    |
+335 |     run_async(scenario())
+    -     assert _history(world) == old and _blocked(world)
+336 +     assert _history(world) == old
+337 +     assert _blocked(world)
+338 |     _ended(world)
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\ctl\test_risk_instrument_source.py:377:50
+    |
+375 |     first, second = _history(world), _history(world)
+376 |     expected_tick = second.listing.specs[0].tick
+377 |     returned.specs[0].__dict__["tick"] = Decimal("999")
+    |                                                  ^^^^^
+378 |     first.listing.specs[0].__dict__["tick"] = Decimal("888")
+379 |     first.listing.__dict__["as_of_utc_ns"] = 0
+    |
+help: Replace with `999`
+    |
+376 |     expected_tick = second.listing.specs[0].tick
+    -     returned.specs[0].__dict__["tick"] = Decimal("999")
+377 +     returned.specs[0].__dict__["tick"] = Decimal(999)
+378 |     first.listing.specs[0].__dict__["tick"] = Decimal("888")
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\ctl\test_risk_instrument_source.py:378:55
+    |
+376 |     expected_tick = second.listing.specs[0].tick
+377 |     returned.specs[0].__dict__["tick"] = Decimal("999")
+378 |     first.listing.specs[0].__dict__["tick"] = Decimal("888")
+    |                                                       ^^^^^
+379 |     first.listing.__dict__["as_of_utc_ns"] = 0
+380 |     assert second.listing.specs[0].tick == expected_tick
+    |
+help: Replace with `888`
+    |
+377 |     returned.specs[0].__dict__["tick"] = Decimal("999")
+    -     first.listing.specs[0].__dict__["tick"] = Decimal("888")
+378 +     first.listing.specs[0].__dict__["tick"] = Decimal(888)
+379 |     first.listing.__dict__["as_of_utc_ns"] = 0
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:409:101
+    |
+409 | …missing", "bool", "tuple", "enum", "decimal", "extra", "private", "nested-missing"])
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+410 | …_is_not_repaired(
+411 | …
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:446:5
+    |
+444 |         with pytest.raises((TypeError, ValueError)):
+445 |             _read(world)
+446 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+447 |     _ended(world)
+    |
+help: Break down assertion into multiple parts
+    |
+445 |             _read(world)
+    -     assert _history(world) == old and _blocked(world)
+446 +     assert _history(world) == old
+447 +     assert _blocked(world)
+448 |     _ended(world)
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:492:101
+    |
+491 | …
+492 | …=ForbiddenBudgets(), clock=cast("Any", object()), exchange_now=cast("Any", object()))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+493 | …
+494 | …
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:498:5
+    |
+496 |     assert client.diagnostics() == diagnostics
+497 |     assert world.bundle.repository._capture_root() is root
+498 |     assert _history(world) == old and not _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+497 |     assert world.bundle.repository._capture_root() is root
+    -     assert _history(world) == old and not _blocked(world)
+498 +     assert _history(world) == old
+499 +     assert not _blocked(world)
+500 |
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:533:101
+    |
+531 |         await world.http.arrived.wait()
+532 |         assert old_operations._active == 1
+533 |         client.__init__(client._client, budgets=client._budgets, clock=client._clock, exchange_now=client._exchange_now)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+534 |         assert client._source_operations is not old_operations
+535 |         gate.set()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:578:5
+    |
+576 |         with pytest.raises((TypeError, ValueError, RuntimeError)):
+577 |             run_async(original_read(USD))
+578 |     assert calls == [] and len(world.http.requests) == count
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+579 |     assert _history(world) == old and _blocked(world)
+580 |     _ended(world)
+    |
+help: Break down assertion into multiple parts
+    |
+577 |             run_async(original_read(USD))
+    -     assert calls == [] and len(world.http.requests) == count
+578 +     assert calls == []
+579 +     assert len(world.http.requests) == count
+580 |     assert _history(world) == old and _blocked(world)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:579:5
+    |
+577 |             run_async(original_read(USD))
+578 |     assert calls == [] and len(world.http.requests) == count
+579 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+580 |     _ended(world)
+    |
+help: Break down assertion into multiple parts
+    |
+578 |     assert calls == [] and len(world.http.requests) == count
+    -     assert _history(world) == old and _blocked(world)
+579 +     assert _history(world) == old
+580 +     assert _blocked(world)
+581 |     _ended(world)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:583:101
+    |
+583 | @pytest.mark.parametrize("change", ["signer", "budget-object", "budget-keys", "clock", "exchange-now"])
+    |                                                                                                     ^^^
+584 | def test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open(
+585 |     monkeypatch: pytest.MonkeyPatch, change: str,
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:598:101
+    |
+596 |             budgets = dict(world.bundle.market._budgets)
+597 |             if change == "budget-object":
+598 |                 budgets[HostKind.FUTURES] = WeightBudget(world.clock, limit_per_minute=2400, non_protect_fraction=0.9)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+599 |             else:
+600 |                 del budgets[HostKind.FUTURES]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:609:5
+    |
+607 |             _read(world)
+608 |     assert len(world.http.requests) == count
+609 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+610 |     _ended(world)
+    |
+help: Break down assertion into multiple parts
+    |
+608 |     assert len(world.http.requests) == count
+    -     assert _history(world) == old and _blocked(world)
+609 +     assert _history(world) == old
+610 +     assert _blocked(world)
+611 |     _ended(world)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:641:101
+    |
+639 |             return
+640 |         assert world.source._risk_validation_slots
+641 |         assert repo._publication.acquire(blocking=False), "candidate work ran under publication lock"
+    |                                                                                                     ^
+642 |         repo._publication.release()
+643 |         visits.append(change)
+    |
+
+unnecessary-literal-within-tuple-call: Unnecessary list literal passed to `tuple()` (rewrite as a tuple literal)
+   --> tests\unit\ctl\test_risk_instrument_source.py:647:27
+    |
+645 |             terminal = world.bundle.market._risk_source_terminal
+646 |             assert terminal is not None
+647 |             replacement = tuple([terminal[0], terminal[1]])
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+648 |             assert replacement == terminal and replacement is not terminal
+649 |             world.bundle.market._risk_source_terminal = cast("Any", replacement)
+    |
+help: Rewrite as a tuple literal
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:648:13
+    |
+646 |             assert terminal is not None
+647 |             replacement = tuple([terminal[0], terminal[1]])
+648 |             assert replacement == terminal and replacement is not terminal
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+649 |             world.bundle.market._risk_source_terminal = cast("Any", replacement)
+650 |         else:
+    |
+help: Break down assertion into multiple parts
+    |
+647 |             replacement = tuple([terminal[0], terminal[1]])
+    -             assert replacement == terminal and replacement is not terminal
+648 +             assert replacement == terminal
+649 +             assert replacement is not terminal
+650 |             world.bundle.market._risk_source_terminal = cast("Any", replacement)
+    |
+
+line-too-long: Line too long (146 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:671:101
+    |
+670 | …
+671 | …if stage == "last-copy" else "_OwnedMarket", copy if stage == "last-copy" else candidate)
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+672 | …eError)):
+673 | …
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\ctl\test_risk_instrument_source.py:675:5
+    |
+673 |             _read(world)
+674 |     assert visits == [change]
+675 |     assert _history(world) == old and _blocked(world)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+676 |     _same_children(world, children)
+677 |     _ended(world)
+    |
+help: Break down assertion into multiple parts
+    |
+674 |     assert visits == [change]
+    -     assert _history(world) == old and _blocked(world)
+675 +     assert _history(world) == old
+676 +     assert _blocked(world)
+677 |     _same_children(world, children)
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\ctl\test_risk_instrument_source.py:693:101
+    |
+691 |         assert world.bundle.repository._publication.acquire(blocking=False)
+692 |         world.bundle.repository._publication.release()
+693 |         assert world.source._risk_validation_slots.get(invocation) is world.bundle.market._risk_source_terminal
+    |                                                                                                     ^^^^^^^^^^^
+694 |         visits.append(invocation)
+695 |         original(invocation)
+    |
+
+Found 31 errors.
+[*] 20 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

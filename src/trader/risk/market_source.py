@@ -23,6 +23,7 @@ from trader_domain.market_source import (
     OwnedInstrument,
     OwnedInvalidation,
     OwnedListing,
+    OwnedRiskListing,
     OwnedSchedule,
     OwnedSeries,
     _BookUpdate,
@@ -35,6 +36,7 @@ from trader_domain.market_source import (
     _MarketUpdate,
     _ProducerCompletion,
     _QualityUpdate,
+    _RiskListingUpdate,
     _ScheduleUpdate,
     _SeriesBindingUpdate,
     _SeriesUpdate,
@@ -43,7 +45,7 @@ from trader_domain.market_source import (
     _WatchUpdate,
 )
 from trader_domain.quality_publication import QualityPassPublication
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from trader.risk.memory_store import MemoryRiskRepository, _Root
@@ -67,6 +69,7 @@ class _MarketRows:
     last_invalidation: OwnedInvalidation | None
     store_epoch: int
     series_source: MarketSeriesSource
+    risk_listings: Mapping[ContractVenue, OwnedRiskListing]
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,6 +133,7 @@ def _initial(frame: MarketSourceFrame) -> _MarketRows:
         owned.last_invalidation,
         owned.store_epoch,
         owned.series_source,
+        MappingProxyType({}),
     )
 
 
@@ -168,6 +172,11 @@ def _changed(rows: _MarketRows, update: _MarketUpdate) -> _MarketRows:  # noqa: 
     if type(update) is _ListingUpdate:
         return replace(
             rows, listings=_row_change(rows.listings, update.value.listing.venue, update.value)
+        )
+    if type(update) is _RiskListingUpdate:
+        return replace(
+            rows,
+            risk_listings=_row_change(rows.risk_listings, update.value.listing.venue, update.value),
         )
     if type(update) is _ScheduleUpdate:
         return replace(rows, schedule=update.value)
@@ -286,6 +295,13 @@ class OwnedMarketController:
         root = self._capture()
         return None if root.market is None else _public(root.market.observations)
 
+    def capture_risk_listing(self, venue: ContractVenue) -> OwnedRiskListing | None:
+        """Historical detached filters, even when their private fence is closed."""
+        require_binance_segment(venue)
+        root = self._capture()
+        value = None if root.market is None else root.market.observations.risk_listings.get(venue)
+        return None if value is None else _copy_market_value(value, OwnedRiskListing)
+
     def _bind(
         self,
         owner: object,
@@ -375,6 +391,7 @@ class OwnedMarketController:
                 old.last_invalidation,
                 old.store_epoch,
                 old.series_source,
+                old.risk_listings,
             )
             fences = market.fences
             if not (
@@ -466,6 +483,8 @@ class OwnedMarketController:
             _OwnedMarket(governing, rows, fences),
         )
         repository = self._repository
+        if invocation.family is _SourceFamily.RISK_LISTING:
+            operations._validate_risk_listing(invocation)  # noqa: SLF001 - final fixed native check outside lock
         with repository._publication:  # noqa: SLF001
             if (
                 repository._root is expected_root  # noqa: SLF001

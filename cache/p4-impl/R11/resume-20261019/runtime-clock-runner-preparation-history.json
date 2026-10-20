@@ -1,0 +1,9 @@
+{
+  "scope": "Root runner generator, no product or focused helper execution",
+  "first_generator": "runtime-clock-bootstrap-history/prepare-runners-first-before-origin-scope.py",
+  "first_failure": "Assertion before any helper write: included both unchanged old admin entrypoint modules but expected fifteen origins",
+  "resolution": "Omit those two unused old admin entrypoints from forced imports; retain fifteen explicit source origins including both new modules and thirteen unchanged dependencies",
+  "generated_helpers": "runtime-clock-runner-preparation.json",
+  "decoded_children": "runtime-clock-decoded-child-review.json",
+  "limits": "Wrapper/decoded-child AST validity only; no executed product, no runtime test credit"
+}

@@ -1,0 +1,26 @@
+{
+  "scope": "Tool preparation only; no helper or product execution",
+  "parent_sha256": {
+    "check_owned_clock_windows.py": "662e94789da19890db19d484f65bff6c188b0e2ae1a7d55cd694d5899f2fc618",
+    "check_owned_clock_linux.py": "769a668792bcb6b5ab78207fe5b95bfd8b6c637d2df0a8ce8fef97e55608d152",
+    "read_owned_clock_proofs.py": "635ac9c9d4ca24c1794575f1344700644130258630c65364e27a4e65a35855fe"
+  },
+  "helpers": {
+    "check_runtime_clock_windows.py": "d608d29e2c5b12bed1e2016946e679182ef1aedd3249ffe7715989ba012954d9",
+    "check_runtime_clock_linux.py": "77aeef47c57123095b9bea1f9c14ac1c7dd5a35b402ec72909d643b206724566",
+    "read_runtime_clock_proofs.py": "ebb67d37080391867c62c6b2174c7413b0dc087902d1a9a7c839e444131dd023",
+    "freeze_runtime_clock_checks.py": "29890da30c4d9df8cf2f5d73dda5557713934849ccc170ef4563c96601cc8330"
+  },
+  "production_origins": 15,
+  "linux_external_pins": 18,
+  "canonical_plan": 924,
+  "architecture_nodes": [
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+  ],
+  "new_test": "tests/unit/ctl/test_clock_service.py",
+  "nested_linter_bytecode": "Actual existing linter helper sets PYTHONDONTWRITEBYTECODE=1; no inherited outer -X prefix claim"
+}

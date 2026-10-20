@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-windows-f45167b8114c41ed8c9edf4cf9024922\child.py", line 14, in <module>
+    module=importlib.import_module(name);origin=Path(module.__file__).resolve()
+  File "C:\Python314\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "C:\Users\NSDAA\CRYPTO\src\trader\admin\ctl\market_real_wiring.py", line 59, in <module>
+    from trader.admin.ctl.real_wiring import (
+    ...<5 lines>...
+    )
+  File "C:\Users\NSDAA\CRYPTO\src\trader\admin\ctl\real_wiring.py", line 57, in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+  File "C:\Users\NSDAA\CRYPTO\src\trader\admin\ctl\wiring.py", line 22, in <module>
+    from trader.store.grade import SqliteGradeRecord
+  File "C:\Users\NSDAA\CRYPTO\src\trader\store\__init__.py", line 14, in <module>
+    from trader.store.connection import (
+    ...<7 lines>...
+    )
+  File "C:\Users\NSDAA\CRYPTO\src\trader\store\connection.py", line 47, in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+  File "C:\Users\NSDAA\CRYPTO\src\trader\store\writer_lock.py", line 68, in <module>
+    import fcntl
+ModuleNotFoundError: No module named 'fcntl'

@@ -1,0 +1,62 @@
+{
+  "schema": "same-r11-next-risk-projection-integrated-five-pins-v1",
+  "scope": "CACHE_ONLY_SUPPLEMENT_NO_SOURCE_CANDIDATE_CHANGES_NO_ACTUAL_ADOPTION_OR_RUN",
+  "native_final_handoff": {
+    "path": "next-risk-projection-native-v1/final-handoff-v2.json",
+    "sha256": "9793e90285cb1963b8243888bb24f1fe673fabb60a8a6b2793376503226ea9f2"
+  },
+  "five_candidates": [
+    {
+      "canonical": "src/trader_domain/paper_config.py",
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-domain-v1/paper_config.candidate.py",
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    {
+      "canonical": "src/trader/risk/paper_config.py",
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/risk.candidate.py",
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    },
+    {
+      "canonical": "src/trader/admin/ctl/virtual_account.py",
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-native-v1/native.candidate.py",
+      "bytes": 70789,
+      "sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282"
+    },
+    {
+      "canonical": "tests/unit/risk/test_paper_config_source.py",
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-domain-v1/test_paper_config_source.candidate.py",
+      "bytes": 24779,
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    {
+      "canonical": "tests/unit/ctl/test_paper_config_wiring.py",
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-native-v1/native-test.candidate.py",
+      "bytes": 68982,
+      "sha256": "5f8611a2e7e472bd6138444efbf39d2b448e1b7138686afe505573bc6d1aec3c"
+    }
+  ],
+  "combined_statics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/final-combined-five-statics-20261020T204908670415Z/receipt.json",
+    "sha256": "ea4649c2022e07db8c3051960a59f56bd76d51ef7145fc4c7b98aa61b9454508",
+    "scope_limit": "Canonical Ruff/format PASS10; strict target mypy follow-imports=silent PASS5; preserved prior follow-all imported vault.console2 diagnostics remain explicit."
+  },
+  "additional_peer_evidence": [
+    {
+      "path": "next-risk-projection-owner-v1/risk.candidate.patch",
+      "bytes": 15593,
+      "sha256": "dbcdc179cc14a00270f00e3e5e9e46741e2f7a0216bfb98d11b88ac0b9e7d0fb"
+    },
+    {
+      "path": "next-risk-projection-owner-v1/candidate-source-review-v1.json",
+      "bytes": 3365,
+      "sha256": "d9185915d7c43bc6c4a0afffb2ed0aff190d0d93ef8d832192f8985138d8d902"
+    },
+    {
+      "path": "next-risk-projection-domain-v1/api-contract-v3.json",
+      "bytes": 6158,
+      "sha256": "1a4b7cf1c19937b859abbad394687ae2155bb8e1e6096f416ed60821ac9634c2"
+    }
+  ]
+}

@@ -111,7 +111,11 @@ def main() -> int:
     if type(targets) is not list or tuple(row["path"] for row in targets) != TARGETS:
         raise ValueError("only the exact five claimed paths in canonical order may run")
     applied = adoption["apply"]
-    if type(applied) is not list or {row["target"] for row in applied} != set(TARGETS):
+    if (
+        type(applied) is not list
+        or len(applied) != len(TARGETS)
+        or {row["target"] for row in applied} != set(TARGETS)
+    ):
         raise ValueError("root adoption must explicitly apply exactly these five paths")
     before_checks = []
     snapshots: dict[str, bytes] = {}
@@ -200,6 +204,7 @@ def main() -> int:
         }
     )
     unchanged = all(local_path(root, key).read_bytes() == value for key, value in snapshots.items())
+    pinned_json(root, {"path": args.plan, "sha256": args.plan_sha256})
     records_unchanged = all(
         pinned_json(root, plan[key]) is not None for key in ("adoption", "claim", "epoch")
     )

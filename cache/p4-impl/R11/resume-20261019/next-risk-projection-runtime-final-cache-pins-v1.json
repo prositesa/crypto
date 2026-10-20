@@ -1,0 +1,70 @@
+{
+  "schema": "same-r11-next-risk-projection-future-plan-final-cache-pins-v1",
+  "scope": "CACHE_ONLY_UNEXECUTED_FUTURE_PLAN_NOT_ACTUAL_FREEZE_OR_RUNTIME",
+  "artifacts": [
+    {
+      "path": "next-risk-projection-runtime-plan-v1.json",
+      "sha256": "f5e5b5cdcf6ad6a4a990b5f5aede3add9d4d7402fc62aed2d1b8aacdf1c49aee",
+      "bytes": 15839
+    },
+    {
+      "path": "next-risk-projection-runtime-commands-v1.json",
+      "sha256": "c6a25420e5553da0f86c4d75b460ed34fd1b87b6136ed3a518f9b4a8e281cbf1",
+      "bytes": 9243
+    },
+    {
+      "path": "next-risk-projection-runtime-static-selectors-v2.json",
+      "sha256": "1b2ab08d54138611ff518e20c76eaec27fe4b90269288ecd3f626d4f9d429b76",
+      "bytes": 9723
+    }
+  ],
+  "finalCacheCandidatePins": [
+    {
+      "candidate": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/risk.candidate.py",
+      "canonical": "src/trader/risk/paper_config.py",
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+      "bytes": 65784
+    },
+    {
+      "candidate": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-domain-v1/paper_config.candidate.py",
+      "canonical": "src/trader_domain/paper_config.py",
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664",
+      "bytes": 47289
+    },
+    {
+      "candidate": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-native-v1/native.candidate.py",
+      "canonical": "src/trader/admin/ctl/virtual_account.py",
+      "sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282",
+      "bytes": 70789
+    },
+    {
+      "candidate": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-domain-v1/test_paper_config_source.candidate.py",
+      "canonical": "tests/unit/risk/test_paper_config_source.py",
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c",
+      "bytes": 24779
+    },
+    {
+      "candidate": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-native-v1/native-test.candidate.py",
+      "canonical": "tests/unit/ctl/test_paper_config_wiring.py",
+      "sha256": "5f8611a2e7e472bd6138444efbf39d2b448e1b7138686afe505573bc6d1aec3c",
+      "bytes": 68982
+    }
+  ],
+  "integratedStatics": {
+    "path": "next-risk-projection-owner-v1/final-combined-five-statics-20261020T204908670415Z/receipt.json",
+    "sha256": "ea4649c2022e07db8c3051960a59f56bd76d51ef7145fc4c7b98aa61b9454508",
+    "reportedPass": true,
+    "executedByThisRefresh": false
+  },
+  "staticInventoryRule": "V2 source function declarations replace only the draft native candidate observation. No parameter IDs, collection totals or runtime outcome counts inferred.",
+  "adoptionRule": "Root must first adopt exact reviewed bytes in SAME claim, then freeze actual945/newhead and generate fresh per-leg inputs. Existing helper/launcher bytes and finite selectors/options remain unchanged.",
+  "executed": {
+    "productImports": false,
+    "makeInputs": false,
+    "collection": false,
+    "pytest": false,
+    "launcher": false,
+    "git": false,
+    "sync": false
+  }
+}

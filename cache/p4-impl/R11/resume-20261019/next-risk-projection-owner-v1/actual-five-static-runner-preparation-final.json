@@ -1,0 +1,42 @@
+{
+  "scope": "CACHE_ONLY_UNEXECUTED_FUTURE_ACTUAL_FIVE_TARGET_RUNNER",
+  "runner": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/run_actual_five_statics.py",
+    "bytes": 9797,
+    "sha256": "5bdf020a8c94e527e4b735b87f5e52997016e8154a08d18e9dce63ac8722abd9"
+  },
+  "template": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/actual-five-static-plan-template.json",
+    "sha256": "9a35b212d6c111bb9698380c34ee8ed54878fbc481b5cca72615641e5559bfb0"
+  },
+  "syntax_compile_only": true,
+  "runner_executed": false,
+  "actual_target_checks_executed": false,
+  "required_before_execution": [
+    "pinned root adoption actual5 before/after rows",
+    "pinned existing claim evidence +adoption.claimHead",
+    "pinned claimed source freeze/currentHEAD/current5 andpyproject",
+    "explicit exact preservation deltas",
+    "new exclusive cache output"
+  ],
+  "command_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/run_actual_five_statics.py",
+    "--plan",
+    "<new-root-final-plan>",
+    "--plan-sha256",
+    "<explicit64hex>",
+    "--output",
+    "<new-exclusive-cache-output>"
+  ],
+  "limitations": [
+    "targetstrict follow-imports=silent matches established prior recipe; not whole-project imported-module verdict",
+    "No HYG/full gate/test/runtime or new proof helper",
+    "No changes outside ignored project cache"
+  ],
+  "final_static_receipt": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-v1/final-combined-five-statics-20261020T204908670415Z/receipt.json",
+    "sha256": "ea4649c2022e07db8c3051960a59f56bd76d51ef7145fc4c7b98aa61b9454508"
+  }
+}

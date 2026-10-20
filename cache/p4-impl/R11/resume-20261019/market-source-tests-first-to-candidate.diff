@@ -1,0 +1,997 @@
+--- first/tests/integration/marketdata/replay.py
++++ candidate/tests/integration/marketdata/replay.py
+@@ -52,7 +52,13 @@
+ )
+ from tests.unit.marketdata.hubrig import HubRig, QuickDriver
+ from tests.unit.marketdata.owned_clock_support import owned_test_clock
+-from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
++from tests.unit.marketdata.support import (
++    NOW,
++    RecordingMarketSourceWriter,
++    make_policy,
++    make_settings,
++    run_async,
++)
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.adapters.binance.stream_names import BinanceStreamCatalog
+ from trader.marketdata.session import HubConfig, HubDiagnostics, HubParts, MarketHub
+@@ -217,7 +223,7 @@
+             rate_sink=sink,
+             candles=None,
+             source_writer=RecordingMarketSourceWriter(),
+-                )
++        )
+         config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=None)
+         return HubRig(
+             clock=clock,
+--- first/tests/unit/marketdata/hubkit.py
++++ candidate/tests/unit/marketdata/hubkit.py
+@@ -24,7 +24,13 @@
+     FakeStreamTransport,
+ )
+ from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+-from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, estimate, make_policy, make_settings
++from tests.unit.marketdata.support import (
++    NOW,
++    RecordingMarketSourceWriter,
++    estimate,
++    make_policy,
++    make_settings,
++)
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.adapters.binance.stream_names import BinanceStreamCatalog
+ from trader.marketdata.link import LinkFailure
+--- first/tests/unit/marketdata/hubrig.py
++++ candidate/tests/unit/marketdata/hubrig.py
+@@ -34,7 +34,13 @@
+     target_of,
+ )
+ from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock
+-from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
++from tests.unit.marketdata.support import (
++    NOW,
++    RecordingMarketSourceWriter,
++    make_policy,
++    make_settings,
++    run_async,
++)
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.adapters.binance.stream_names import BinanceStreamCatalog
+ from trader.marketdata.history import HistorySettings
+@@ -626,7 +632,7 @@
+         candles=candles,
+         **({} if rest_pool is None else {"rest_pool": rest_pool}),
+         source_writer=RecordingMarketSourceWriter(),
+-            )
++    )
+     config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=history)
+     return HubRig(
+         clock=clock,
+--- first/tests/unit/marketdata/support.py
++++ candidate/tests/unit/marketdata/support.py
+@@ -28,6 +28,7 @@
+ from trader.marketdata.loopmon import LagMonitor
+ from trader.marketdata.settings import MarketSettings
+ from trader.marketdata.state import MarketStateStore, MarketViewImpl, Receipt
++from trader_domain.candles import Timeframe
+ from trader_domain.clock import (
+     NS_PER_MS,
+     NS_PER_S,
+@@ -44,7 +45,6 @@
+     MarketControlKind,
+     MarketSourcePublishStatus,
+ )
+-from trader_domain.candles import Timeframe
+ 
+ 
+ @dataclass
+@@ -117,6 +117,7 @@
+     def close_control(self, kind: MarketControlKind, *, symbols: tuple[str, ...]) -> None:
+         """Keep the exact conservative event, including an empty scope."""
+         self.events.append(("close", kind, symbols))
++
+ 
+ S: Final = NS_PER_S
+ MS: Final = NS_PER_MS
+--- first/tests/unit/marketdata/test_hub_candles.py
++++ candidate/tests/unit/marketdata/test_hub_candles.py
+@@ -133,7 +133,7 @@
+         rate_sink=rig.parts.rate_sink,
+         candles=Mine(),
+         source_writer=rig.parts.source_writer,
+-            )
++    )
+     config = HubConfig(
+         settings=rig.settings,
+         policy=rig.policy,
+--- first/tests/unit/marketdata/test_publisher.py
++++ candidate/tests/unit/marketdata/test_publisher.py
+@@ -16,7 +16,13 @@
+ 
+ from tests.unit.domain.market_support import captured_listing
+ from tests.unit.marketdata.hubrig import ASK_QTY, BID_QTY, ask_of, bid_of, mark_of
+-from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_clock, make_policy, make_settings
++from tests.unit.marketdata.support import (
++    RecordingMarketSourceWriter,
++    estimate,
++    make_clock,
++    make_policy,
++    make_settings,
++)
+ from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+ from trader.marketdata.publisher import (
+     PUBLISH_PERIOD_NS,
+--- first/tests/unit/marketdata/test_reconcile.py
++++ candidate/tests/unit/marketdata/test_reconcile.py
+@@ -28,7 +28,13 @@
+     make_rest_world,
+     snapshot_of,
+ )
+-from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
++from tests.unit.marketdata.support import (
++    RecordingMarketSourceWriter,
++    estimate,
++    make_policy,
++    make_settings,
++    run_async,
++)
+ from trader.marketdata.book_sync import SyncReason
+ from trader.marketdata.loopmon import LagMonitor
+ from trader.marketdata.reconcile import (
+--- first/tests/unit/marketdata/test_refresh.py
++++ candidate/tests/unit/marketdata/test_refresh.py
+@@ -12,7 +12,13 @@
+ import pytest
+ 
+ from tests.unit.marketdata.hubrig import RestWorld, S, drive, make_rest_world
+-from tests.unit.marketdata.support import RecordingMarketSourceWriter, estimate, make_policy, make_settings, run_async
++from tests.unit.marketdata.support import (
++    RecordingMarketSourceWriter,
++    estimate,
++    make_policy,
++    make_settings,
++    run_async,
++)
+ from trader.marketdata.loopmon import LagMonitor
+ from trader.marketdata.refresh import (
+     BAN_DEFAULT_WAIT_NS,
+--- first/tests/unit/marketdata/test_state_listing.py
++++ candidate/tests/unit/marketdata/test_state_listing.py
+@@ -38,7 +38,9 @@
+ def new_store() -> MarketStateStore:
+     clock = make_clock()
+     policy = make_policy()
+-    return MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
++    return MarketStateStore(
++        clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter()
++    )
+ 
+ 
+ def test_the_first_listing_adds_every_symbol_with_an_empty_snapshot() -> None:
+--- first/tests/unit/marketdata/test_state_marks.py
++++ candidate/tests/unit/marketdata/test_state_marks.py
+@@ -8,9 +8,9 @@
+ from tests.unit.binance_market.support import family, load_mark_arrays
+ from tests.unit.domain.market_support import kline_bar, make_record
+ from tests.unit.marketdata.support import (
+-    RecordingMarketSourceWriter,
+     EVENT_MS,
+     MS,
++    RecordingMarketSourceWriter,
+     World,
+     full_universe,
+     listing_of,
+--- first/tests/unit/marketdata/test_state_tops.py
++++ candidate/tests/unit/marketdata/test_state_tops.py
+@@ -12,9 +12,9 @@
+ 
+ from tests.unit.binance_market.support import load_runs
+ from tests.unit.marketdata.support import (
+-    RecordingMarketSourceWriter,
+     EVENT_MS,
+     MS,
++    RecordingMarketSourceWriter,
+     S,
+     World,
+     full_universe,
+--- first/tests/unit/marketdata/test_view.py
++++ candidate/tests/unit/marketdata/test_view.py
+@@ -244,7 +244,9 @@
+ def test_the_symbols_that_are_not_trading_are_not_scored_by_the_breadth_rule() -> None:
+     clock = make_clock()
+     policy = make_policy()
+-    store = MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
++    store = MarketStateStore(
++        clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter()
++    )
+     for listing in full_universe():
+         store.set_listing(listing)
+     now = clock.monotonic_ns()
+--- first/tests/unit/ctl/market_source_support.py
++++ candidate/tests/unit/ctl/market_source_support.py
+@@ -30,11 +30,11 @@
+ from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
+ from trader.marketdata.history import HistorySettings
++from trader.marketdata.publisher import CandleFactsSource
+ from trader.marketdata.session import HubConfig, HubParts, MarketHub
+ from trader.risk.memory_store import Committed
+ from trader_domain.clock import ClockOffsetPolicy, ManualClock
+ from trader_domain.contract_family import ContractVenue
+-from trader.marketdata.publisher import CandleFactsSource
+ from trader_domain.market_source import MarketSourceFrame
+ from trader_domain.risk_reservations import empty_ledger
+ 
+@@ -66,6 +66,7 @@
+ 
+     def load(self) -> None:
+         """Execute actual HTTP parsing and the real listing composite."""
++
+         async def read() -> None:
+             assert await self.hub._universe.read_once(USD)
+             assert await self.hub._universe.read_once(COIN)
+@@ -93,14 +94,15 @@
+ def listing_body(label: str) -> bytes:
+     """A small original captured subset, retaining complete native rows."""
+     document: dict[str, Any] = json.loads(raw_body(f"exchange_info_{label}.json"))
+-    wanted = {BTC, ETH, "BTCUSD_PERP", "ETHUSD_PERP"}
++    wanted = {BTC, ETH, "BTCUSD_PERP", "ETHUSD_PERP", "OMGUSDT"}
+     document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+     assert document["symbols"]
+     return json.dumps(document, separators=(",", ":")).encode("ascii")
+ 
+ 
+ def native_world(
+-    *, history: HistorySettings | None = None,
++    *,
++    history: HistorySettings | None = None,
+     candles: CandleFactsSource | None = None,
+     bind: bool = True,
+ ) -> NativeWorld:
+@@ -120,20 +122,33 @@
+     )
+     case = _case()
+     bundle = BinanceClockBundle(
+-        settings=settings, transport=http, clock=clock,
+-        budgets=default_budgets(settings, clock), states=(case[3],),
++        settings=settings,
++        transport=http,
++        clock=clock,
++        budgets=default_budgets(settings, clock),
++        states=(case[3],),
+         ledgers=(empty_ledger(case[0].book),),
+     )
+     source = build_binance_market_source(bundle)
+     streams = LoggingTransport(clock, [])
+     parts = HubParts(
+-        transport=streams, catalog=BinanceStreamCatalog(), decoder=BinanceStreamDecoder(),
+-        rest=bundle.metered_rest, clock_service=bundle.service, clock=clock,
+-        waiter=VirtualWaiter(clock), jitter=FixedJitter(1.0), rate_sink=RecordingSink(),
+-        candles=candles, source_writer=source.writer,
++        transport=streams,
++        catalog=BinanceStreamCatalog(),
++        decoder=BinanceStreamDecoder(),
++        rest=bundle.metered_rest,
++        clock_service=bundle.service,
++        clock=clock,
++        waiter=VirtualWaiter(clock),
++        jitter=FixedJitter(1.0),
++        rate_sink=RecordingSink(),
++        candles=candles,
++        source_writer=source.writer,
+     )
+     config = HubConfig(
+-        settings=make_settings(), policy=make_policy(), origins=ORIGINS, history=history,
++        settings=make_settings(),
++        policy=make_policy(),
++        origins=ORIGINS,
++        history=history,
+     )
+     hub = MarketHub(parts, config)
+     if bind:
+--- first/tests/unit/risk/test_market_source.py
++++ candidate/tests/unit/risk/test_market_source.py
+@@ -6,7 +6,7 @@
+ 
+ from dataclasses import fields, replace
+ from fractions import Fraction
+-from typing import Any
++from typing import TYPE_CHECKING, Any
+ 
+ import pytest
+ 
+@@ -22,13 +22,21 @@
+     MarketSourceFrame,
+     MarketSourcePublishStatus,
+     OwnedListing,
++    _copy_market_value,
++    _SourceFamily,
+ )
++from trader_domain.venues import InstrumentKey
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
+ 
+ 
+ def _top(world: Any, update_id: int = 100) -> None:
+     world.hub._store.apply_book_top(
+         top_event(update_id=update_id, event_ms=world.clock.now_utc_ns() // 1_000_000),
+-        receipt_at(world.clock), source_class=SourceClass.REALTIME, connection="fstream/public",
++        receipt_at(world.clock),
++        source_class=SourceClass.REALTIME,
++        connection="fstream/public",
+     )
+ 
+ 
+@@ -67,7 +75,9 @@
+     assert world.finance() == before
+ 
+ 
+-def test_public_inspection_and_fresh_getters_cannot_mint_an_operation_completion() -> None:
++def test_public_inspection_and_fresh_getters_cannot_mint_an_operation_completion(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
+     world = native_world()
+     world.load()
+     repo = world.bundle.repository
+@@ -75,21 +85,33 @@
+     frame = replace(world.capture())
+     assert frame == world.capture()
+     assert frame is not world.capture()
+-    for select in (
++    selectors: tuple[Callable[[], MarketSourcePublishStatus], ...] = (
+         lambda: world.source.writer.publish_listing(USD),
+         lambda: world.source.writer.publish_instrument(BTC),
+         lambda: world.source.writer.publish_book(BTC),
+         world.source.writer.publish_connections,
+         world.source.writer.publish_schedule,
+         world.source.writer.publish_candle_binding,
+-    ):
++    )
++    for select in selectors:
+         assert select() is MarketSourcePublishStatus.STALE
+     assert repo._capture_root() is before
+-    handle = world.source.writer.begin_quality_pass()
+-    assert handle.publish() is MarketSourcePublishStatus.STALE
++    with pytest.raises(RuntimeError, match="actual Store"):
++        world.source.writer.begin_quality_pass()
++    handles: list[Any] = []
++    original = world.source.writer.begin_quality_pass
++
++    def observe() -> Any:
++        handle = original()
++        handles.append(handle)
++        return handle
++
++    monkeypatch.setattr(world.source.writer, "begin_quality_pass", observe)
++    world.hub._publisher.run_pass()
++    assert len(handles) == 1
++    assert handles[0].publish() is MarketSourcePublishStatus.STALE
+     with pytest.raises(TypeError):
+-        handle.publish(frame)  # type: ignore[call-arg]
+-    assert world.capture().quality is None
++        handles[0].publish(frame)
+ 
+ 
+ def test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase(
+@@ -98,10 +120,10 @@
+     world = native_world()
+     world.load()
+     repo = world.bundle.repository
+-    original = ContractRecord.model_validate.__func__
++    original = ContractRecord.model_validate
+     winner: list[tuple[object, ...]] = []
+ 
+-    def validate(cls: type[ContractRecord], value: Any, **kwargs: Any) -> ContractRecord:
++    def validate(_cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
+         if not winner:
+             # Mark before genuine financial work, so recursive validation cannot
+             # manufacture a second winner or a fake record.
+@@ -110,27 +132,97 @@
+             repo._publication.release()
+             world.financial_commit()
+             winner[0] = world.finance()
+-        return original(cls, value, **kwargs)
++        return original(value, **kwargs)
+ 
+     monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
+     _top(world)
+-    assert winner and winner[0] == world.finance()
++    assert winner
++    assert winner[0] == world.finance()
+     assert world.source.writer.publish_instrument(BTC) is MarketSourcePublishStatus.STALE
+     frame = world.capture()
+     row = next(item for item in frame.instruments if item.snapshot.record.symbol == BTC)
+     assert row.snapshot.top is None, "a pre-winner candidate must not be rebased onto the winner"
+ 
+ 
+-def test_source_publication_stales_an_older_genuine_financial_preparation() -> None:
++def test_source_publication_stales_actual_inflight_financial_root_preparation(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
+     world = native_world()
+     world.load()
+     repo = world.bundle.repository
+     prepared = _unit(repo, world.case)
+     before = world.finance()
+-    _top(world)
++    original = repo._prepare
++    calls: list[str] = []
++
++    def prepare(*args: Any, **kwargs: Any) -> Any:
++        result = original(*args, **kwargs)
++        calls.append("actual-prepared-before-CAS")
++        _top(world)
++        return result
++
++    monkeypatch.setattr(repo, "_prepare", prepare)
+     result = repo.commit(prepared)
++    assert calls == ["actual-prepared-before-CAS"]
+     assert isinstance(result, Stale)
+     assert world.finance() == before
++
++
++def test_ordinary_point_shares_unmodified_owned_rows_without_new_governing_identity() -> None:
++    world = native_world()
++    world.load()
++    repo = world.bundle.repository
++    before = repo._capture_root()
++    assert before.market is not None
++    sibling = InstrumentKey(USD, "ETHUSDT")
++    original = before.market.observations.instruments[sibling]
++    _top(world)
++    after = repo._capture_root()
++    assert after.market is not None
++    assert after is not before
++    assert after.market.governing is before.market.governing
++    assert after.market.observations.instruments[sibling] is original
++    assert after.market.fences is before.market.fences
++
++
++def test_actual_repeated_quality_and_unrelated_points_cannot_repair_a_closed_book() -> None:
++    world = native_world()
++    world.load()
++    world.hub._store.detach_book(BTC)
++    repo = world.bundle.repository
++    for index in range(12):
++        world.hub._publisher.run_pass()
++        _top(world, index + 100)
++        owned = repo._capture_root().market
++        assert owned is not None
++        assert source_module._market_blocked(owned, _SourceFamily.BOOK, (BTC,))
++        assert world.source.writer.publish_book(BTC) is MarketSourcePublishStatus.STALE
++
++
++def test_return_copy_failure_does_not_undo_a_real_installed_source_point(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    world = native_world()
++    world.load()
++    _top(world)
++    repo = world.bundle.repository
++    installed = repo._capture_root()
++    finance = world.finance()
++
++    def lost_return(_rows: object) -> Any:
++        assert repo._publication.acquire(blocking=False)
++        repo._publication.release()
++        raise RuntimeError("lost-detached-source-return")
++
++    with monkeypatch.context() as local:
++        local.setattr(source_module, "_public", lost_return)
++        with pytest.raises(RuntimeError, match="lost-detached-source-return"):
++            world.source.reader.capture()
++    assert repo._capture_root() is installed
++    assert world.finance() == finance
++    row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
++    assert row.snapshot.top is not None
++    assert row.snapshot.top.update_id == 100
+ 
+ 
+ def test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners() -> None:
+@@ -160,7 +252,7 @@
+     world.load()
+     repo = world.bundle.repository
+     finance, clock = world.finance(), repo._capture_root().clock
+-    original = source_module._copy_market_value
++    original = _copy_market_value
+ 
+     def fail(value: object, kind: type[Any]) -> Any:
+         assert repo._publication.acquire(blocking=False)
+@@ -229,10 +321,45 @@
+     first, second, pristine = world.capture(), world.capture(), world.capture()
+     first.quality_policy.__dict__["max_age_top_ms"] = 1
+     first.listings[0].listing.records[0].__dict__["symbol"] = "FORGED"
+-    snapshot = first.instruments[0].snapshot
++    snapshot = next(
++        item.snapshot for item in first.instruments if item.snapshot.record.symbol == BTC
++    )
++    assert snapshot.top is not None
+     object.__setattr__(snapshot, "top", None)
+     assert second == pristine == world.capture()
+     assert first != pristine
++
++
++def test_mutating_the_actual_local_producer_graph_does_not_rewrite_owned_history() -> None:
++    world = native_world()
++    world.load()
++    _top(world)
++    pristine = world.capture()
++    actual = world.hub._store.snapshot(BTC)
++    assert actual is not None
++    assert actual.top is not None
++    actual.record.__dict__["symbol"] = "FORGED"
++    object.__setattr__(actual, "top", None)
++    world.hub._policy.__dict__["max_age_top_ms"] = 1
++    assert world.capture() == pristine
++
++
++@pytest.mark.parametrize(
++    ("name", "bad"),
++    [
++        ("source", "BINANCE"),
++        ("store_epoch", True),
++        ("watched", []),
++        ("series_source", "ABSENT"),
++        ("quality_policy", {}),
++    ],
++)
++def test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields(
++    name: str, bad: Any
++) -> None:
++    frame = native_world().capture()
++    with pytest.raises((TypeError, ValueError)):
++        replace(frame, **{name: bad})
+ 
+ 
+ def test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull(
+--- first/tests/unit/marketdata/test_owned_source_values.py
++++ candidate/tests/unit/marketdata/test_owned_source_values.py
+@@ -1,32 +1,45 @@
+ """Real native originals and operation completion, including failed composites."""
+ 
++import json
+ from collections.abc import Callable
+-from dataclasses import replace
+ from typing import Any
+ 
+ import pytest
+ 
+-from tests.unit.ctl.market_source_support import BTC, COIN, ETH, USD, NativeWorld, native_world
++from tests.unit.binance_market.rest_support import raw_body
++from tests.unit.binance_read.scripted import response
++from tests.unit.ctl.market_source_support import (
++    BTC,
++    COIN,
++    USD,
++    NativeWorld,
++    listing_body,
++    native_world,
++)
+ from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+-from tests.unit.marketdata.support import receipt_at, run_async, tick, top_event, mark_event
++from tests.unit.marketdata.support import mark_event, receipt_at, run_async, tick, top_event
++from trader.adapters.binance.parse_stream import BinanceStreamDecoder
++from trader.marketdata.book_sync import SnapshotOutcome
++from trader.marketdata.ingest import IngestSource, LinkCounters
+ from trader.marketdata.state import SourceClass
+ from trader_domain.candles import Timeframe
+ from trader_domain.contract_family import SessionGroup
+ from trader_domain.market_models import SessionState, SessionType
+-from trader_domain.market_ports import KlineEvent, SessionEvent
++from trader_domain.market_ports import DepthEvent, KlineEvent, SessionEvent
+ from trader_domain.market_source import (
+     MarketControlKind,
+     MarketSeriesSource,
+     MarketSourcePublishStatus,
+     OriginalTimeBasis,
+ )
+-from trader_domain.quality_publication import QualityPublicationStatus
+ 
+ 
+ def _top(world: NativeWorld, update_id: int = 100) -> None:
+     world.hub._store.apply_book_top(
+         top_event(update_id=update_id, event_ms=world.clock.now_utc_ns() // 1_000_000),
+-        receipt_at(world.clock), source_class=SourceClass.REALTIME, connection="fstream/public",
++        receipt_at(world.clock),
++        source_class=SourceClass.REALTIME,
++        connection="fstream/public",
+     )
+ 
+ 
+@@ -90,11 +103,18 @@
+     assert frame.schedule.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
+     assert frame.schedule.schedule.fetched_utc_ns > 0
+     now = world.clock.now_utc_ns() // 1_000_000
+-    state = SessionState(SessionGroup.EQUITY, SessionType.NO_TRADING, now - 1, now + 60_000, now)
++    state = SessionState(
++        group=SessionGroup.EQUITY,
++        session_type=SessionType.NO_TRADING,
++        start_ms=now - 1,
++        end_ms=now + 60_000,
++        event_ms=now,
++    )
+     receipt = receipt_at(world.clock)
+-    world.hub._store.apply_session(SessionEvent("!tradingSession", state), receipt)
+-    assert world.capture().schedule is not None
+-    assert frame.schedule.schedule == world.capture().schedule.schedule
++    world.hub._store.apply_session(SessionEvent(stream="!tradingSession", state=state), receipt)
++    current = world.capture().schedule
++    assert current is not None
++    assert frame.schedule.schedule == current.schedule
+     # The original schedule is not rewritten into this stream's event time.
+     assert all(item.event_ms is None for item in frame.schedule.schedule.sessions)
+ 
+@@ -106,7 +126,8 @@
+     receipt = receipt_at(world.clock)
+     world.hub._store.apply_mark(
+         mark_event(tick(event_ms=world.clock.now_utc_ns() // 1_000_000)),
+-        receipt, connection="fstream/market",
++        receipt,
++        connection="fstream/market",
+     )
+     row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+     assert row.snapshot == world.hub._store.snapshot(BTC)
+@@ -126,6 +147,85 @@
+     assert world.capture().quality is None
+ 
+ 
++def test_actual_captured_depth_joins_a_measured_request_and_retains_full_book_originals() -> None:
++    world = native_world()
++    world.load()
++    world.hub.watch((BTC,))
++    sync = world.hub._sync
++    target = next(item for item in sync.targets if item.symbol == BTC)
++    world.http.on("/fapi/v1/depth", response(raw_body("depth_btcusdt_l100.json")))
++    snapshot = run_async(world.bundle.metered_rest.fetch_depth(USD, BTC, 100))
++    sync.link_live(target.link, 1)
++    now = world.clock.now_utc_ns() // 1_000_000
++    # Captured REST levels plus a synthetic, explicitly contiguous joining
++    # event exercise the actual synchroniser, not a donated LocalOrderBook.
++    data = {
++        "e": "depthUpdate",
++        "E": now,
++        "T": now,
++        "s": BTC,
++        "U": snapshot.last_update_id,
++        "u": snapshot.last_update_id + 1,
++        "pu": snapshot.last_update_id - 1,
++        "b": [],
++        "a": [],
++    }
++    decoded = BinanceStreamDecoder().decode(
++        json.dumps({"stream": "btcusdt@depth@100ms", "data": data})
++    )
++    assert isinstance(decoded, DepthEvent)
++    source = IngestSource(target.link, 1, "btcusdt@depth@100ms", frozenset(), LinkCounters())
++    sync.on_depth(decoded, receipt_at(world.clock), source)
++    request = next(item for item in sync.poll(world.clock.monotonic_ns()) if item.symbol == BTC)
++    sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
++    row = next(item for item in world.capture().books if item.key.symbol == BTC)
++    assert row.view is not None
++    assert row.view == world.hub._store.book_view(BTC, None)
++    if row.receipt_mono_ns is None:
++        assert row.facts is None
++    else:
++        assert row.facts == sync.facts(BTC, row.receipt_mono_ns)
++    assert row.source_generation == 1
++    assert row.connection == target.link
++    assert row.view.last_update_id == snapshot.last_update_id + 1
++    assert row.view.bids[0] == snapshot.bids[0]
++    assert row.view.asks[0] == snapshot.asks[0]
++
++
++def test_closed_native_stream_series_excludes_forming_bar_and_preserves_all_coverage() -> None:
++    world = native_world(history=make_history_settings())
++    world.load()
++    world.hub.watch((BTC,))
++    store = world.hub._candle_store
++    assert store is not None
++    opened = (world.clock.now_utc_ns() // 1_000_000 // 60_000 - 2) * 60_000
++    for offset, closed in ((0, True), (60_000, False)):
++        bar = minute_bar(opened + offset)
++        event = KlineEvent(
++            stream="btcusdt@kline_1m",
++            symbol=BTC,
++            interval="1m",
++            bar=bar,
++            closed=closed,
++            event_ms=bar.close_time_ms + 1,
++        )
++        world.hub._store.apply_kline(event, receipt_at(world.clock))
++    row = next(
++        item
++        for item in world.capture().series
++        if item.key.symbol == BTC and item.timeframe is Timeframe.M1
++    )
++    coverage = store.coverage(BTC, Timeframe.M1)
++    assert coverage is not None
++    assert row.closed == store.closed(BTC, Timeframe.M1)
++    assert row.count == len(row.closed) == 1
++    assert all(candle.closed for candle in row.closed)
++    assert row.first_open_ms == row.last_open_ms == opened
++    assert row.gaps == coverage.gaps
++    assert row.incomplete == coverage.incomplete
++    assert store.forming(BTC, Timeframe.M1) is not None
++
++
+ def test_quality_contains_actual_complete_rows_even_when_verdicts_are_not_green() -> None:
+     world = native_world()
+     world.load()
+@@ -134,10 +234,13 @@
+     actual = world.hub._store.capture_quality_pass()
+     assert native.quality is not None
+     assert native.quality == actual
+-    assert {row.snapshot.record.symbol for row in native.quality.rows} == set(world.hub.view.symbols())
++    assert {row.snapshot.record.symbol for row in native.quality.rows} == set(
++        world.hub.view.symbols(None)
++    )
+     assert native.quality.time.judgment_utc_ns is None
+     assert native.quality.time.evaluation_mono_ns == result.as_of_mono_ns
+-    assert any(not row.final.allow_entries for row in native.quality.rows)
++    assert any(not row.final.gate_open for row in native.quality.rows)
++    assert any(row.final.excluded for row in native.quality.rows)
+     for symbol, verdict in result.verdicts.items():
+         assert world.hub._store.stored_verdict(symbol) is verdict
+     assert world.hub._store.stored_global_verdict() is result.global_verdict
+@@ -225,7 +328,8 @@
+     world.hub.set_kline_handler(handler)
+     assert world.capture().series_source is MarketSeriesSource.NATIVE
+     donor = native_world(history=make_history_settings()).hub._candle_store
+-    assert donor is not None and type(donor) is type(store)
++    assert donor is not None
++    assert type(donor) is type(store)
+     world.hub.set_candle_source(donor)
+     assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
+     world.hub.set_candle_source(store)
+@@ -234,48 +338,81 @@
+ 
+ def _selection(world: NativeWorld, family: str) -> MarketSourcePublishStatus:
+     writer = world.source.writer
+-    if family == "LISTING":
+-        return writer.publish_listing(USD)
+-    if family in {"SCHEDULE", "SESSION"}:
+-        return writer.publish_schedule()
+-    if family == "CONNECTION":
+-        return writer.publish_connections()
+-    if family == "INSTRUMENT":
+-        return writer.publish_instrument(BTC)
+-    if family in {"BOOK", "PROOF"}:
+-        return writer.publish_book(BTC)
+-    if family == "SERIES":
+-        return writer.publish_series(BTC, Timeframe.M1)
+-    if family == "CANDLE_BINDING":
+-        return writer.publish_candle_binding()
+-    return writer.begin_quality_pass().publish()
++    calls: dict[str, Callable[[], MarketSourcePublishStatus]] = {
++        "LISTING": lambda: writer.publish_listing(USD),
++        "SCHEDULE": writer.publish_schedule,
++        "SESSION": writer.publish_schedule,
++        "CONNECTION": writer.publish_connections,
++        "INSTRUMENT": lambda: writer.publish_instrument(BTC),
++        "BOOK": lambda: writer.publish_book(BTC),
++        "PROOF": lambda: writer.publish_book(BTC),
++        "SERIES": lambda: writer.publish_series(BTC, Timeframe.M1),
++        "CANDLE_BINDING": writer.publish_candle_binding,
++        "QUALITY": lambda: writer.begin_quality_pass().publish(),
++    }
++    return calls[family]()
++
++
++def _assert_selection_refused(world: NativeWorld, family: str) -> None:
++    # Every caller here already completed a genuine quality pass. The retained
++    # old quality handle may be inspected but cannot become a fresh completion.
++    assert _selection(world, family) is MarketSourcePublishStatus.STALE
+ 
+ 
+ def _operation(world: NativeWorld, family: str) -> Callable[[], object]:
+     now = world.clock.now_utc_ns() // 1_000_000
+-    state = SessionState(SessionGroup.EQUITY, SessionType.NO_TRADING, now - 1, now + 1, now)
++    state = SessionState(
++        group=SessionGroup.EQUITY,
++        session_type=SessionType.NO_TRADING,
++        start_ms=now - 1,
++        end_ms=now + 1,
++        event_ms=now,
++    )
++    candle_store = world.hub._candle_store
++    assert candle_store is not None
+     return {
+         "LISTING": lambda: run_async(world.hub._universe.read_once(USD)),
+         "SCHEDULE": lambda: run_async(world.hub._schedule.read_once()),
+-        "SESSION": lambda: world.hub._store.apply_session(SessionEvent("!tradingSession", state), receipt_at(world.clock)),
++        "SESSION": lambda: world.hub._store.apply_session(
++            SessionEvent(stream="!tradingSession", state=state), receipt_at(world.clock)
++        ),
+         "CONNECTION": lambda: world.hub._store.mark_connection_down("fstream/public"),
+         "INSTRUMENT": lambda: world.hub._store.invalidate_all("actual-producer-failure"),
+         "BOOK": lambda: world.hub._store.detach_book(BTC),
+         "PROOF": lambda: world.hub._reconciler.forget((BTC,)),
+-        "SERIES": lambda: world.hub._candle_store.request_recheck((BTC,)),
++        "SERIES": lambda: candle_store.request_recheck((BTC,)),
+         "CANDLE_BINDING": lambda: world.hub.set_candle_source(None),
+         "QUALITY": world.hub._publisher.run_pass,
+     }[family]
+ 
+ 
+-@pytest.mark.parametrize("family", ["LISTING", "SCHEDULE", "SESSION", "CONNECTION", "INSTRUMENT", "BOOK", "PROOF", "SERIES", "CANDLE_BINDING", "QUALITY"])
++@pytest.mark.parametrize(
++    "family",
++    [
++        "LISTING",
++        "SCHEDULE",
++        "SESSION",
++        "CONNECTION",
++        "INSTRUMENT",
++        "BOOK",
++        "PROOF",
++        "SERIES",
++        "CANDLE_BINDING",
++        "QUALITY",
++    ],
++)
+ def test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror(
+-    monkeypatch: pytest.MonkeyPatch, family: str,
++    monkeypatch: pytest.MonkeyPatch,
++    family: str,
+ ) -> None:
+     world = native_world(history=make_history_settings())
+     world.load()
+     world.hub.watch((BTC,))
+     world.hub._publisher.run_pass()
++    if family == "LISTING":
++        changed = json.loads(listing_body("fapi"))
++        next(row for row in changed["symbols"] if row["symbol"] == BTC)["status"] = "BREAK"
++        world.http.on("/fapi/v1/exchangeInfo", response(changed))
+     finance = world.finance()
+     clock = world.bundle.repository._capture_root().clock
+     # Observe the genuine fixed sink, delegating its real latest-root close.
+@@ -287,9 +424,9 @@
+ 
+     def fail(invocation: Any, control: MarketControlKind | None) -> object:
+         expected = original(invocation, control)
+-        if invocation.family.value == family:
++        if invocation.family.value == family and control is not None and not seen:
+             seen.append(family)
+-            assert _selection(world, family) is MarketSourcePublishStatus.STALE
++            _assert_selection_refused(world, family)
+             assert world.capture().quality is None
+             raise RuntimeError("actual-close-before-fallible-mirror")
+         return expected
+@@ -298,7 +435,7 @@
+     with pytest.raises(RuntimeError, match="actual-close-before-fallible-mirror"):
+         _operation(world, family)()
+     assert seen == [family]
+-    assert _selection(world, family) is MarketSourcePublishStatus.STALE
++    _assert_selection_refused(world, family)
+     assert world.capture().quality is None
+     assert world.finance() == finance
+     assert world.bundle.repository._capture_root().clock is clock
+@@ -329,4 +466,5 @@
+     monkeypatch.setattr(sink, "_source_complete", original)
+     _top(world, 102)
+     row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+-    assert row.snapshot.top is not None and row.snapshot.top.update_id == 102
++    assert row.snapshot.top is not None
++    assert row.snapshot.top.update_id == 102
+--- first/tests/unit/ctl/test_market_source_wiring.py
++++ candidate/tests/unit/ctl/test_market_source_wiring.py
+@@ -1,6 +1,6 @@
+ """Native one-world source binding; controlled ports never become authority."""
+ 
+-from dataclasses import fields, replace
++from dataclasses import fields
+ from typing import Any
+ 
+ import pytest
+@@ -10,7 +10,7 @@
+ from tests.unit.marketdata.support import RecordingMarketSourceWriter
+ from trader.admin.ctl.market_source import build_binance_market_source
+ from trader.marketdata.loopmon import LagMonitor
+-from trader.marketdata.session import HubParts, MarketHub
++from trader.marketdata.session import HubParts
+ from trader.marketdata.state import MarketStateStore, MarketViewImpl
+ from trader_domain.clock import ManualClock
+ from trader_domain.market_source import MarketSeriesSource, MarketSourcePublishStatus
+@@ -26,8 +26,12 @@
+     frame = world.capture()
+     assert frame.source is VenueId.BINANCE
+     assert frame.series_source is MarketSeriesSource.ABSENT
+-    assert frame.listings == frame.instruments == frame.books == frame.series == ()
+-    assert frame.schedule is frame.quality is None
++    assert frame.listings == ()
++    assert frame.instruments == ()
++    assert frame.books == ()
++    assert frame.series == ()
++    assert frame.schedule is None
++    assert frame.quality is None
+     assert world.hub._rest is world.bundle.metered_rest
+     assert world.hub._clock_service is world.bundle.service
+     assert world.hub._clock is world.clock
+@@ -36,6 +40,25 @@
+     assert world.streams.connect_times == []
+     with pytest.raises((TypeError, ValueError, RuntimeError)):
+         world.source.bind(world.hub)
++
++
++def test_factory_and_initial_bind_do_not_measure_or_restamp_sources(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    world = native_world(bind=False)
++
++    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
++        raise AssertionError("source construction/binding must not observe a new time")
++
++    monkeypatch.setattr(world.clock, "monotonic_ns", forbidden)
++    monkeypatch.setattr(world.clock, "now_utc_ns", forbidden)
++    monkeypatch.setattr(world.bundle.service, "estimate", forbidden)
++    unused = build_binance_market_source(world.bundle)
++    assert unused.reader.capture() is None
++    world.source.bind(world.hub)
++    assert world.capture().quality is None
++    assert world.http.requests == []
++    assert world.streams.connect_times == []
+ 
+ 
+ def test_hub_and_store_require_an_explicit_writer_without_a_production_default() -> None:
+@@ -56,20 +79,33 @@
+ 
+ 
+ @pytest.mark.parametrize("changed", ["clock", "service", "rest", "writer", "foreign-hub"])
+-def test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication(changed: str) -> None:
++def test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication(
++    changed: str,
++) -> None:
+     world, foreign = native_world(bind=False), native_world()
+     if changed == "foreign-hub":
+         hub = foreign.hub
+     else:
+-        substitutions: dict[str, object] = {
+-            "clock": ManualClock(world.clock.now_utc_ns(), start_monotonic_ns=world.clock.monotonic_ns()),
++        substitutions: dict[str, Any] = {
++            "clock": ManualClock(
++                world.clock.now_utc_ns(), start_monotonic_ns=world.clock.monotonic_ns()
++            ),
+             "service": foreign.bundle.service,
+             "rest": foreign.bundle.metered_rest,
+             "writer": foreign.source.writer,
+         }
+-        field = {"clock": "clock", "service": "clock_service", "rest": "rest", "writer": "source_writer"}[changed]
+-        parts = replace(world.parts, **{field: substitutions[changed]})
+-        hub = MarketHub(parts, world.config)
++        hub = world.hub
++        # Start from the genuinely valid constructed graph, then corrupt the
++        # exact original which bind must inspect; do not let an earlier Hub
++        # constructor check accidentally satisfy this boundary control.
++        target = hub._store if changed == "writer" else hub
++        name = {
++            "clock": "_clock",
++            "service": "_clock_service",
++            "rest": "_rest",
++            "writer": "_source_writer",
++        }[changed]
++        setattr(target, name, substitutions[changed])
+     with pytest.raises((TypeError, ValueError, RuntimeError)):
+         world.source.bind(hub)
+     assert world.source.reader.capture() is None
+@@ -93,7 +129,8 @@
+             del symbol
+ 
+     world = native_world(candles=Diagnostic())
+-    assert world.hub._candle_store is world.hub._candle_keeper is None
++    assert world.hub._candle_store is None
++    assert world.hub._candle_keeper is None
+     assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
+     assert world.capture().series == ()
+ 
+@@ -105,5 +142,9 @@
+     assert second.events == []
+     assert first.events == [("connections",), ("quality.begin",), ("quality.publish",)]
+     assert {name for name in dir(MarketViewImpl) if not name.startswith("_")} == {
+-        "book", "global_verdict", "symbol", "symbols", "verdict",
++        "book",
++        "global_verdict",
++        "symbol",
++        "symbols",
++        "verdict",
+     }

@@ -1,0 +1,73 @@
+{
+ "label": "R11-PAPER-CONFIG-CUSTODY",
+ "run": "run-0002",
+ "head": "8d36ea75b2ca950b2347ff0ed47fef746d491abc",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-20T20:17:16.470591+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 167824,
+   "durations": {
+    "snapshot": 7.0,
+    "install": 2.2,
+    "ruff-check": 0.1,
+    "ruff-format": 0.0,
+    "mypy": 1.7,
+    "lint-imports": 0.4,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-20T20:17:17.131819+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 783352,
+   "durations": {
+    "snapshot": 7.2,
+    "install": 2.2,
+    "pytest-A": 1586.4
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-20T20:17:16.824560+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 781012,
+   "durations": {
+    "snapshot": 6.8,
+    "install": 2.2,
+    "pytest-B": 1592.6
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 23358,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "collect": 3,
+   "failed": 5,
+   "passed": 23358,
+   "skipped": 115
+  }
+ },
+ "verdict": "GREEN",
+ "findings": [],
+ "notes": [
+  "owner order not checked: 'R11-PAPER-CONFIG-CUSTODY' is not a task label (L<n>)"
+ ]
+}

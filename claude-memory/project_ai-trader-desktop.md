@@ -11,6 +11,34 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T20:46:19.756101+00:00 SAME finite custody accepted; selectedpublicationNEXT.
+- ACTIVE SAME R11 repaired-dispatch full-gate acceptance checkpoint 2026-10-20T20:46:19.756101+00:00; win-naji/main/Codex01a15a21.
+  ACTUAL source8d36ea75 repair accepted in its FINITE configured-model custody scope.
+  Authoritative R11-PAPER-CONFIG-CUSTODY/run-0002 GREEN/outer0: each leg
+  23358PASS/3knowncollect/5knownfail/115knownskip; exact prior ledger retained,
+  Ruff/format/imports/locks0 and mypy6 EXACTknown. No ledger or limits relaxed.
+  Fullgate reader e269f820 execution0 +acceptance 761f5be1d763 independently
+  binds rawtools/A/B/ledger/failures, actual42new native controls, common21/native72,
+  and repaired actualHTTP diagnostic healthyACTIVE/attackREJECTED/fake0.
+  Current945 before/after EXACT at pinned8d36ea75; original Windows363 and Linux472
+  each original945 EXACT. Windows current943 via explicit unselected testbody+HF
+  amendment; Linux current944 via lateHF only. Oldproof/XML bytes untouched;
+  recordedmaps/selectors/IDs+sourceaudit do NOT claim full sys.modules absence.
+  Original320fullgate historicalGREEN remains featureFALSE due real diagnosticRED;
+  initial focused470PASS/2testexpectationFAIL and rawregexRuffRED preserved.
+  This later finiteGREEN resolves that owner-dispatch defect, not all R11/ENTRY.
+  Exactselected current-source/sharedmemory/cache publication PENDING normalSYNC0
+  and bounded immutable-origin blob proof. Do not call publication complete yet.
+  Next SAME task: finish selected publication, then claim/sync proposed5paths for
+  neutral PaperRiskSelection +actual configured limits/controls/origins projection.
+  Nextproposalv4 dcc47144 and draft candidates remain CACHEONLY/UNAPPLIED; normal
+  model factories validate initial payload offlock; separate private retained copier
+  must preserve historical capture/close/duplicate without current factory/registry.
+  No changed limits/defaults; method3s and execution5s remain distinct settings.
+  FullR11/ENTRY/effective18P/FeeSource/feeage/guard/recheck/durability INCOMPLETE;
+  independent signing-negative afterhealthygenesis SAMEloop and genuinepositiveABA
+  remain explicit coverageDEBT. Routerdrift5 existing; no routerdeploy/LIVE action.
+
 CURRENT 2026-10-20T20:16:01.588705+00:00 SAME repaired-dispatch finitecheckpoint; freshfullgateNEXT.
 - ACTIVE SAME R11 repaired-dispatch finite checkpoint 2026-10-20T20:16:01.588705+00:00; win-naji/main/Codex01a15a21.
   ACTUAL same3claimedpaths repair after1a8ae572 claim+normalSYNC0; rootadoption5777dc52.

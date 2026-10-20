@@ -1,0 +1,67 @@
+{
+  "schema": "same-r11-next-risk-projection-domain-final-candidate-v1",
+  "at": "2026-10-20T20:44:30.784Z",
+  "status": "CACHE_ONLY_UNADOPTED_STATIC_VERIFIED_FUNCTIONAL_UNRUN",
+  "rootDesign": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-next-risk-projection-design-only-root-review.json",
+    "sha256": "58ffe5c76d7ba43886f1c9d8c97114bbffa600b7f4b4849ddace91536289b4d9"
+  },
+  "proposal": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-next-r11-integration-proposal-v4.json",
+    "sha256": "dcc47144978106171632b0a3f0df01b7e3f569fae4958cf70f165735a945fba6"
+  },
+  "api": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-domain-v1/api-contract-v3.json",
+    "sha256": "1a4b7cf1c19937b859abbad394687ae2155bb8e1e6096f416ed60821ac9634c2"
+  },
+  "candidates": {
+    "paper_config.candidate.py": {
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    "test_paper_config_source.candidate.py": {
+      "bytes": 24779,
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    }
+  },
+  "staticReceipt": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-domain-v1/statics-20261020T204335405224Z/receipt.json",
+    "sha256": "516d754553b6a4380169a6cdbe4b71b268608c0dc2facff5820fac5f4f778cff"
+  },
+  "borrowedOwner": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-v1\\risk.candidate.py",
+    "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+  },
+  "checks": {
+    "ruffCheck": "PASS2 canonical contexts",
+    "ruffFormat": "PASS2 canonical contexts",
+    "strictMypy": "PASS3 domain+common+borrowed owner canonical mirror",
+    "oldTopLevelFunctionsAndTestIds": "14 AST-exact after removing only required neutral risk_selection keyword in fakeLoad constructor",
+    "actualSource2BeforeAfterExact": true
+  },
+  "behavior": [
+    "4 neutral frozen slots records,8controls and REQUIRED payload18th risk_selection immediately afterselection",
+    "Public model copy validates complete raw native fields then reconstructs via original held from_values; Decimal representation/finite float.hex exact, no BaseModel fallback equality",
+    "No trader.config import or registry defaults in domain; existing registry values used only neutral testfixture",
+    "Private historical copier structural-only for alreadyvalidated owned historical payload; original native allocation/storage/schema closures; current factories/registry/allocator descriptor aliases not dispatched",
+    "No extra owner lifecycle state, Root/Book changes or ENTRY/FeeSource authority"
+  ],
+  "functionalTests": "UNRUN: new common controls and actual native donor/race/historical controls require root nextclaim/adoption after current checkpoint acceptance",
+  "preservation": {
+    "beforeDomain": {
+      "bytes": 15340,
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435"
+    },
+    "beforeCommon": {
+      "bytes": 11185,
+      "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e"
+    },
+    "beforeRetainedClosure": "paper_config.before-retained-closure.py preserves c0a5cc71 version",
+    "firstClosureRed": "statics-20261020T204127215708Z/receipt.json",
+    "secondClosureTypingRed": "statics-20261020T204246886061Z/receipt.json",
+    "firstBorrowedInputRace": "statics-20261020T203619959606Z/interrupted-receipt.json",
+    "earlierMappingTypeRed": "mypy-domain-final.stdout"
+  },
+  "noActualSourceTestDocsMemoryWrites": true,
+  "noGitSyncRouterOrProductImports": true
+}

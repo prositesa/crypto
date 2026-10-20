@@ -1,0 +1,9 @@
+{
+  "schema": "checkpoint-script-syntax-repair-v1",
+  "before": "08a03586a2bd86f46af328c6638b37a86a88bddd35845f74772ee46740f00659",
+  "after": "a761f2dd52b7589fab725f03938c61af0cdacb6f32f033354d9b56f72c3fb040",
+  "firstExit": 1,
+  "firstFailure": "SyntaxError unterminated f-string line67, before any script execution/writes",
+  "repair": "Only escaped newline literals for generated Python f-string and stream.write; product/source/memory untouched by failed parse",
+  "syntaxCheck": "SYNTAX_OK\r\n"
+}

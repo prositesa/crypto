@@ -1,0 +1,45 @@
+{
+  "schema": "same-r11-next-risk-cached-design-amendment-v1",
+  "at": "2026-10-20T20:44:08.863Z",
+  "status": "CACHE_ONLY_DESIGN_AUTHORIZATION_NO_ACTUAL_PRODUCT_ADOPTION",
+  "currentProductHead": "8d36ea75b2ca950b2347ff0ed47fef746d491abc",
+  "proposal": {
+    "path": "paper-config-next-r11-integration-proposal-v4.json",
+    "sha256": "dcc47144978106171632b0a3f0df01b7e3f569fae4958cf70f165735a945fba6"
+  },
+  "rootDesignReview": {
+    "path": "paper-config-next-risk-projection-design-only-root-review.json",
+    "sha256": "58ffe5c76d7ba43886f1c9d8c97114bbffa600b7f4b4849ddace91536289b4d9"
+  },
+  "decisions": [
+    {
+      "topic": "retained historical copy",
+      "requirement": "Private _copy_retained_paper_risk_selection raw structural detachment only of already-validated owned historical evidence; grants no authority/revalidation. Public initial copies still invoke fully validated held native factories OFFLOCK.",
+      "implementation": "Whole historical entrypoint holds original object allocator, original BaseModel builtin dictionary and metadata descriptors, exact three model types/fixed schemas/native leaf checks, detached dictionaries/family models/sets; never current from_values/model_validate/model_construct/current __new__/setattr or registry. Owner historical copier closure chooses held private copier; initial one-argument _copy_activation_payload seam remains validated."
+    },
+    {
+      "topic": "bounded actual intermediate class dispatch",
+      "requirement": "Guard actual risk_limits._Limits class identity/module binding, own model_config and ordinary inherited method/init/declared field shadows before any positive factory call; no generic MRO traversal.",
+      "evidence": {
+        "path": "src/trader_domain/risk_limits.py",
+        "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7",
+        "actualClass": "_Limits(BaseModel)"
+      },
+      "tests": "Actual loader-return intermediate model_validate/field-property substitutions reject before bundle/donor, alongside after-ACTIVE model factory/allocator/descriptor alias no-donor historical capture/close/duplicate."
+    },
+    {
+      "topic": "historical semantics and limits",
+      "requirement": "No new current factory/registry source guard on capture/close/duplicate; no financial publication/root/CAS/ns-bound/owner-state changes; method3s and exec5s remain separate; no limit/default/status/auth changes."
+    }
+  ],
+  "conditionsBeforeActualAdoption": [
+    "Current authoritative fullgate and final v4 reader actual acceptance, preserved old REDs",
+    "Selected current checkpoint/source/cache/shared-memory publication verified after normal sync0",
+    "Same existing task HF five-path claim committed/synced before actual product writes",
+    "Root review of final exact five candidates/API and appropriate static receipts"
+  ],
+  "testsOrProductImportsRunByThisReview": false,
+  "actualSourceWrites": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false
+}

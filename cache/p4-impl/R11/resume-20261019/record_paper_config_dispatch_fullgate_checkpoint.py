@@ -64,9 +64,7 @@ write(p,new,old)
 mem=Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory')
 for name in ('MEMORY.md','project_ai-trader-desktop.md'):
  p=mem/name; old=p.read_bytes(); assert marker.encode() not in old; pos=old.index(b'CURRENT ')
- write(p,old[:pos]+f'CURRENT {stamp} SAME finite custody accepted; selectedpublicationNEXT.
-'.encode()+note.encode()+old[pos:],old)
+ write(p,old[:pos]+f'CURRENT {stamp} SAME finite custody accepted; selectedpublicationNEXT.\n'.encode()+note.encode()+old[pos:],old)
 receipt={'schema':'same-r11-dispatch-fullgate-checkpoint-v1','at':stamp,'head':git('rev-parse','HEAD'),'files':records,'acceptance_sha256':sha(raw),'current945ExactBeforeLateBookkeeping':True,'source8Unchanged':True,'finiteCustodyAccepted':True,'wholeR11Accepted':False,'entryAccepted':False,'next':'commitHF +normalSYNC0, bounded selectedpublication before next5path claim/adoption'}
-with (HERE/'paper-config-dispatch-fullgate-checkpoint.json').open('x',encoding='utf8') as stream: json.dump(receipt,stream,indent=2); stream.write('
-')
+with (HERE/'paper-config-dispatch-fullgate-checkpoint.json').open('x',encoding='utf8') as stream: json.dump(receipt,stream,indent=2); stream.write('\n')
 print(json.dumps(receipt))

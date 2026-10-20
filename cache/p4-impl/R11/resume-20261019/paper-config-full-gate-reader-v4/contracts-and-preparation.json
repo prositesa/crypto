@@ -1,0 +1,66 @@
+{
+  "status": "NONEXECUTABLE_TEMPLATES_ROOT_MUST_FINALIZE_AND_PIN_REAL_RECORDS",
+  "windows_amendment": {
+    "schema": "same-r11-windows-unexecuted-native-test-amendment-v1",
+    "path": "tests/unit/ctl/test_paper_config_wiring.py",
+    "before_sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a",
+    "after_sha256": "d4b20f9db017fecc3972737bbd05cb2d3411bc04a8940f81c26a7467e17855af",
+    "windows_proof_sha256": "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a",
+    "before_freeze": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-actual-freeze.json",
+      "sha256": "98126ecd4f45d39fa0b8942f2f4308e433667e6a52e26ae7c70fa1303746a930"
+    },
+    "finite_freeze": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-test-repair-final-freeze.json",
+      "sha256": "26c6f19fcdda7ab97678172faa26e5d02a6c443fee3d9e6ab18acba6daf41ace"
+    },
+    "before_file": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v13\\native-test.candidate.py",
+      "sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a"
+    },
+    "after_file": {
+      "path": "tests\\unit\\ctl\\test_paper_config_wiring.py",
+      "sha256": "d4b20f9db017fecc3972737bbd05cb2d3411bc04a8940f81c26a7467e17855af"
+    },
+    "changed_function": "test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion",
+    "source_reference_audit": {
+      "path": ".cache/p4-impl/R11/resume-20261019/ROOT_ACTUAL_NATIVE_TEST_REFERENCE_AUDIT.json",
+      "sha256": "ROOT_ACTUAL_AUDIT_SHA_REQUIRED"
+    }
+  },
+  "source_reference_audit": {
+    "schema": "same-r11-amended-native-test-reference-audit-v1",
+    "freeze_sha256": "26c6f19fcdda7ab97678172faa26e5d02a6c443fee3d9e6ab18acba6daf41ace",
+    "target_path": "tests/unit/ctl/test_paper_config_wiring.py",
+    "changed_function": "test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion",
+    "roots": [
+      "src",
+      "tests"
+    ],
+    "excluded_path": "tests/unit/ctl/test_paper_config_wiring.py",
+    "direct_reference_matches": null,
+    "completed": false,
+    "note": "Template only; root records actual whole-src/tests direct-reference audit and zero matches, no full sys.modules/import-history claim."
+  },
+  "late_handoff_bookkeeping": {
+    "schema": "same-r11-finite-handoff-bookkeeping-v1",
+    "path": "docs/HANDOFF.md",
+    "full_freeze_sha256": "LATE_FULLGATE_FREEZE_SHA_REQUIRED",
+    "windows_proof_sha256": "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a",
+    "linux_proof_sha256": "ACTUAL_SUCCESSFUL_FRESH_LINUX_PROOF_SHA_REQUIRED",
+    "windows_before_sha256": "15af78d4553782113046ff9d356f046ce71fe3d0b87bbae86ea696cd81d7f8be",
+    "linux_before_sha256": "15af78d4553782113046ff9d356f046ce71fe3d0b87bbae86ea696cd81d7f8be",
+    "after_sha256": "LATE_FULLGATE_FREEZE_HANDOFF_SHA_REQUIRED"
+  },
+  "reader": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-full-gate-reader-v4\\read_full_gate.py",
+    "sha256": "3bb6cedba35c8f0f0a28c6b6f4ede9d1f28a14363f2f63f92943738b5fa20682"
+  },
+  "requirements": [
+    "No reader execution before root source review; no old W proof/XML/hash rewriting",
+    "Original945 source/runtime maps checked against each original finitefreeze; current943W/944L exact except explicit native testbody and HF epochs",
+    "Only recorded maps/selectors/IDs absence, unchanged other funcs/globals/signatures/decorators plus root pinned direct-reference audit; not full import trace",
+    "Root confirms original finite outer exits0 and successful readers separately; this helper does not rerun either leg",
+    "Explicit final regression record still binds actual new head/source3/new42caseIDs to fresh fullgate; no predicted case count"
+  ]
+}

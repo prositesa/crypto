@@ -1,0 +1,73 @@
+{
+  "schema": "same-r11-dispatch-regression-acceptance-v1",
+  "head": "8d36ea75b2ca950b2347ff0ed47fef746d491abc",
+  "resolvesKnownRedSha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb",
+  "freezeSha256": "acc859465956201d3629924eda02a00f4a23f8d2be06988ad6bc11ffbd2e2990",
+  "finiteWindowsProofSha256": "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a",
+  "finiteLinuxProofSha256": "eed2a7b42e6e1c419b37617cb9562f0a2836c7985330b7b4e4e06fce9640037b",
+  "sourceFixPins": {
+    "src/trader/risk/paper_config.py": {
+      "bytes": 59339,
+      "sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "bytes": 48707,
+      "sha256": "15ef99ac5af1c76bff16d6c0fb7cead60d4c18ad5c5b1d51514a5a008d035be5"
+    },
+    "tests/unit/ctl/test_paper_config_wiring.py": {
+      "bytes": 50587,
+      "sha256": "d4b20f9db017fecc3972737bbd05cb2d3411bc04a8940f81c26a7467e17855af"
+    }
+  },
+  "freshNativeRegressionCaseIds": [
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_dispatch_substitution_cannot_return_false_ready[class-register]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_dispatch_substitution_cannot_return_false_ready[class-activate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_dispatch_substitution_cannot_return_false_ready[instance-register]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_dispatch_substitution_cannot_return_false_ready[instance-activate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[_repository]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[_book]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[_shells]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[_core_guards]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[_control_guards]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[_core_check]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[_dispatch]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_owner_stable_storage_cannot_be_donated[__dict__]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_prepare-class]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_prepare-instance]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_registered_in-class]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_registered_in-instance]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_publish_initial-class]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_publish_initial-instance]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_historical_result-class]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_historical_result-instance]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_retire-class]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_initial_owner_helper_substitution_never_executes_even_if_it_would_restore_identity[_retire-instance]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks[_prepare]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks[_registered_in]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks[_publish_initial]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks[_historical_result]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_duplicate_uses_held_helpers_without_source_or_clock_checks[_retire]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_transport_graph_validate_shadow_never_executes_or_restores_itself",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion[cloned-dispatch]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_original_dispatch_metadata_cannot_be_replaced_during_actual_loader_completion[donor-publish]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_canonical_prepare_rejects_self_restoring_dispatch_core_before_invocation",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_postprepare_owner_core_checker_donor_cannot_execute_during_retirement",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_control_uses_original_core_without_invoking_replaced_owner_checker[capture]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_control_uses_original_core_without_invoking_replaced_owner_checker[close]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_control_uses_original_core_without_invoking_replaced_owner_checker[duplicate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_canonical_owner_class_field_substitution_is_rejected_before_any_getter[_core_guards]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_canonical_owner_class_field_substitution_is_rejected_before_any_getter[_repository]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_canonical_owner_class_field_substitution_is_rejected_before_any_getter[__getattribute__]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_original_native_finish_retires_actual_source_without_executing_replaced_method",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_original_native_finalizer_bypasses_postprepare_setter_and_field_descriptors[__setattr__]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_original_native_finalizer_bypasses_postprepare_setter_and_field_descriptors[alive]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_original_native_finalizer_bypasses_postprepare_setter_and_field_descriptors[stage]"
+  ],
+  "diagnosticEvidence": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-dispatch-diagnostic-root-evidence.json",
+    "sha256": "942b31f72798fcdd1e95339bc4e67bfc3b1fb4865bcf8e10fcb1ae2b31955763"
+  },
+  "testAmendmentSha256": "ad815d3152a5282cac806ec5efdf68e4fab93f5fd8e24ebbb0b23848bef50fab",
+  "finiteRootEvidence_sha256": "0f702d3e913f665ffb3dc3dea1cce430bf094cbca13cf392bbe0c6e304dfb618",
+  "status": "FRESH_FINITE_REGRESSION_COMPLETE_FULL_GATE_PENDING_NOT_ACCEPTED"
+}

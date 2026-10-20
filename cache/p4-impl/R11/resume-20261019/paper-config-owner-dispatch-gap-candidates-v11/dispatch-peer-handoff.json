@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "created_utc": "2026-10-20T19:44:29.194Z",
+  "author": "publication_review subagent of existing R11 root session",
+  "status": "CACHE_ONLY_EXACT_THREE_PATH_HANDOFF_SOURCE_REVIEW_AND_STATICS_CLEAR_NOT_ADOPTED_NOT_FUNCTIONALLY_VERIFIED",
+  "same_lane": {
+    "repository": "C:/Users/NSDAA/CRYPTO",
+    "branch": "Existing checkout/claim only; this subagent made no branch/worktree/claim change.",
+    "parent_claim_context": "Parent reported current same-R11 scope claim f080700c and initial adoption765128af; all new repair bytes remain cache-only.",
+    "actual_allowed_paths": [
+      "src/trader/risk/paper_config.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_paper_config_wiring.py"
+    ],
+    "actual_edits_by_this_subtask": 0
+  },
+  "conclusion": {
+    "current_actual_feature": "RED / UNACCEPTED: original owner-dispatch counterexample remains applicable to unchanged actual bytes.",
+    "candidate_source_review": "No remaining blocker found in the exact named-owner helper/core/storage/Graph/finalizer substitution scope described by the v6 amendment. This is source-review disposition only.",
+    "candidate_static_result": "Three canonical-path Ruff check and format-check exits0; strict combined mypy exits0/PASS3.",
+    "patch_result": "All three exact canonical patches pass read-only git apply --check against the unchanged actual source/test preimages.",
+    "runtime": "No candidate product imports, pytest, diagnostic, architecture test, fullgate, network or router operation executed by this subagent."
+  },
+  "parent_reported_counterexample": {
+    "label": "R11-PAPER-CONFIG-OWNER-DISPATCH-DIAG/run-0001",
+    "actual_healthy_control": "ACTIVE",
+    "actual_donor": "Actual transport callback replaced class activation; donor executed once.",
+    "failure": "Factory returned Runtime while actual registered configuration root remained UNAVAILABLE.",
+    "source_integrity": "Root reported original source945/native969bde3 exact before/after; this subagent independently verified the eight exact files listed below, not a fresh whole945 inventory.",
+    "local_run_by_reviewer": false
+  },
+  "frozen_actual8": [
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf",
+      "matched_saved_freeze": true
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f",
+      "matched_saved_freeze": true
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 43999,
+      "sha256": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa",
+      "matched_saved_freeze": true
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "bytes": 13321,
+      "sha256": "81882571740a183df09bf98e188ea56ee2d967c0f68808049a3239addf3d87f8",
+      "matched_saved_freeze": true
+    },
+    {
+      "path": "src/trader_domain/paper_config.py",
+      "bytes": 15340,
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435",
+      "matched_saved_freeze": true
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 52983,
+      "sha256": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468",
+      "matched_saved_freeze": true
+    },
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "bytes": 11185,
+      "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e",
+      "matched_saved_freeze": true
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 30795,
+      "sha256": "a57e729ec55a3ec07ad7bc1ba03d6fe127c0c0dff91611ad1645e59cf6510317",
+      "matched_saved_freeze": true
+    }
+  ],
+  "candidates": [
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v11/risk.candidate.py",
+      "bytes": 59339,
+      "sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f"
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v11/native.candidate.py",
+      "bytes": 47423,
+      "sha256": "58327f24ae540559671fad40bf779a3b7105f63343c785533e156e9a3e37ab8e"
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v11/native-test.candidate.py",
+      "bytes": 48648,
+      "sha256": "52c3f3a2bf225634aae0851d4e18c50de71b90b3968e45944338314f829e8619"
+    }
+  ],
+  "canonical_patches": [
+    {
+      "key": "risk",
+      "path": "paper-config-owner-dispatch-gap-candidates-v11/risk.canonical.patch",
+      "canonical_source": "src/trader/risk/paper_config.py",
+      "bytes": 22251,
+      "sha256": "5693b012a1739c9074b84d30e55caab92a87ae3d70cf5abc1d162e8ad1fc8dcb",
+      "raw_path": "paper-config-owner-dispatch-gap-candidates-v11/risk.source-diff.patch",
+      "raw_sha256": "a1f863a649f895b74dbfb25917a585c2ef259a89bbb1f821f595cf7d1b2a025c",
+      "header_only_normalization": true
+    },
+    {
+      "key": "native",
+      "path": "paper-config-owner-dispatch-gap-candidates-v11/native.canonical.patch",
+      "canonical_source": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 12682,
+      "sha256": "14d03f6737183e3e6be8a7917f6b2ed5f3763b6dd0e244db082023ba75247644",
+      "raw_path": "paper-config-owner-dispatch-gap-candidates-v11/native.source-diff.patch",
+      "raw_sha256": "4a7b46c161e7ec0dc32ca6ed19fb793f33b1e13a9359f950b9220666b97b5293",
+      "header_only_normalization": true
+    },
+    {
+      "key": "test",
+      "path": "paper-config-owner-dispatch-gap-candidates-v11/native-test.canonical.patch",
+      "canonical_source": "tests/unit/ctl/test_paper_config_wiring.py",
+      "bytes": 19080,
+      "sha256": "527f7d94b79862d47fde45274ad2ae78a363a2d23dce981a01b9d1f3e4137a4a",
+      "raw_path": "paper-config-owner-dispatch-gap-candidates-v11/native-test.source-diff.patch",
+      "raw_sha256": "5ff57059532ee505c9d6306db5ce1daeff1b5c50e75fe6e57b9540a23bdf14f8",
+      "header_only_normalization": true
+    }
+  ],
+  "api": {
+    "path": "paper-config-custody-owner-dispatch-api-v6-amendment-v5.json",
+    "bytes": 19881,
+    "sha256": "886d0058f849bf698c9da8f833bc455e3d0b7f32b950a05e48f3354a208a8b72"
+  },
+  "explicit_input_pins": {
+    "path": "paper-config-custody-owner-dispatch-api-v6-amendment-v5-pins.json",
+    "bytes": 9215,
+    "sha256": "38fbfdf8cbe952a5503ba783f7e92289ea3110c5e082d0f5b1f4cece4b799fdb",
+    "input_count": 31
+  },
+  "static_evidence": [
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v8/risk-statics-20261020T193048012913Z/receipt.json",
+      "bytes": 2046,
+      "sha256": "241393bd03fa8057e67b46cbe62b9bbb07415b4a34cc93d387a9e8d9945c7fc4"
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v8/risk.dispatch-review.json",
+      "bytes": 5494,
+      "sha256": "58eb42c3574ae6d59ff365321bca5fc119a326600e3a2c6c471b80bc3cef0ec6"
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v9/combined-statics-20261020T193327419479Z/receipt.json",
+      "bytes": 181775,
+      "sha256": "e258ed975ccd1dd97561f2c99389c2e6e0625f306cf96cf00441712b6cde61db"
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v9/canonical-ruff-20261020T193450331884Z/receipt.json",
+      "bytes": 8317,
+      "sha256": "ab230957680266900312a8dd9166264aa894b11d9ad673789019b6722d659f6b"
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v10/formatted-mirror-20261020T193555792261Z/receipt.json",
+      "bytes": 2089,
+      "sha256": "b0563094a328a544362d09dc4a0d92230047ddde1dfcbfc65ab828db57a6ba00"
+    },
+    {
+      "path": "paper-config-owner-dispatch-gap-candidates-v11/combined-statics-20261020T193728988573Z/receipt.json",
+      "bytes": 7365,
+      "sha256": "ad806281f8c97607181d665ef0c81cb3b608744abee299d3dfcf53b2d58e0f6d"
+    }
+  ],
+  "patch_applicability": {
+    "path": "paper-config-owner-dispatch-gap-candidates-v11/patch-applicability.json",
+    "sha256": "4690f3026f6d6885081bd7b20aed7dfb9ccd13e6536707100ba901ab241cf894"
+  },
+  "review": {
+    "native": [
+      "Retains exact original registration/activation/producer-validator dispatch before initial loader/copy/transport callbacks; uses the graph-retained exact owner and registry identity, with post-registration and post-activation original source validation.",
+      "Pins native owner original methods, instance method-shadow absence and builtin raw storage plus seven stable fields; mutable lifecycle flags/binding values remain outside frozen-value links.",
+      "Retains original Graph validator, checks exact Graph type and includes local methods in method-shadow guards. The bounded fixed-owner extraction occurs after original-native-function validation.",
+      "Pins exact six-field _OwnerDispatch original metadata/class slots and canonical constant; original finalizer is retained before callback and used in finally."
+    ],
+    "risk": [
+      "Module-definition original dispatch/core/preflight closures prevent callback-replaced owner helper/current-core execution; no caller-supplied optional checker defaults.",
+      "Literal field and attribute-dispatch preflight runs before owner getters. Initial preparation uses independently held original binding/core/dispatch and checks again before held publication.",
+      "Historical duplicate-first, capture, sticky close and attempt retirement use constructor-held originals and control guards, without fresh loader/native binding/clock reads.",
+      "Independent _NativeBinding still retains original eleven load fields, original composition and independent original per-row cutset tuples; final checks do not iterate donated live tables.",
+      "Actual independent final signer guard accepts only match[2] < prepared.signing_cap_ns; equality rejects. Heavy history/model/copy work remains offlock. Before final U all original identities are checked; after U only fixed scalar evidence, tiny guarded constructors, bounded original book slots and one root pointer swap remain."
+    ],
+    "tests": {
+      "new_proposed_parametrized_controls": 39,
+      "not_a_pass_count": true,
+      "original_native_test_body": "Preserved except needed SimpleNamespace import and final formatting; prior normalized AST proof retained in formatting receipt.",
+      "positive_authority": "No fabricated source/clock/provider/root; native success paths keep exact real SystemClock and genuine loader/bundle/genesis. Same asyncio loop for actual client lifetime.",
+      "negative_scope": "Class/instance owner entry/helper/stable-field/core/getter substitutions; original Graph donor; original loader-return dispatch replacement; original finalizer cleanup donor."
+    },
+    "explicit_exclusions": [
+      "Arbitrary hierarchy/metaclass/__bases__ rewrites",
+      "Arbitrary private guard-record memory rewrite",
+      "Authenticated human/store provenance from ConfigRow actor metadata",
+      "New FeeSource/current exchange fee observation/full RiskConfiguration/ENTRY authority"
+    ]
+  },
+  "scope_disposition": {
+    "original_finalizer_delta": "Included in v11; root must explicitly adopt or dispose this same-native-file/test cleanup fix with the bundle. No root source adoption is inferred from reviewer preparation.",
+    "api_v4_path_typo": "Preserved v4 uses incorrect candidates-v1 risk receipt location; v5 corrects to independently read candidates-v8/241393bd receipt.",
+    "prior_reviews": "Earlier actual immutable-binding finite-clear review is superseded by the genuine owner-dispatch diagnostic RED. No historical GREEN overrides this RED.",
+    "new_product_paths": 0,
+    "changed_existing_product_paths_proposed": 2,
+    "changed_existing_test_paths_proposed": 1
+  },
+  "parent_next_steps": [
+    "Read and preserve the existing source945 gate320 final artifacts using the already prepared read-only reader after source review; do not rerun historical checks merely to recover their status. Its ledger may be GREEN while feature acceptance remains false.",
+    "Review/adopt or explicitly dispose the exact v11 three-path patch/API bundle including finalizer delta under the existing claim/synchronizer sequence. Do not apply unreviewed older candidates or start a new lane.",
+    "After exact source adoption, save new freeze/preimages and run genuine owner-dispatch regression plus focused existing/new native Linux controls and applicable common Windows controls. These 39 proposed controls have not run.",
+    "If focused runtime and whole-source architecture/static checks are GREEN, run a fresh authoritative full gate tied to the new exact source head; retain original REDs and old historical gate evidence.",
+    "Update existing HANDOFF/shared memory in place with actual adoption/check results and exact remaining work; parent owns final commit and normal sync.",
+    "Only after custody repair/gate is resolved, consider the saved unadopted next effective-model projection proposal v2; no new projection claim/source change now."
+  ],
+  "remaining_debts": [
+    "Repaired source not applied; actual focused native/common tests, architecture HYG and fullgate on repaired bytes pending.",
+    "Historical source945 gate320 result must be preserved and explicitly feature-unaccepted due genuine diagnostic RED.",
+    "Genuine same-loop post-genesis independent signing-negative integration remains debt; unsupported cross-loop fixture withdrawn.",
+    "Legitimate positive-clock A->B->A reversal coverage remains debt; invalidated A does not establish positive ABA.",
+    "Separate native controls for every postprepare load clock/producer/validator record-field replacement are not claimed; only held-binding source review and existing narrower substitutions apply.",
+    "FeeSource remains CLOSED; fee activation proves historical LOCAL_CONFIG_EFFECT only, exchange_rate_observed_at_utc_ns remains None, no observed live fee tier/asof or actor authentication.",
+    "Full R11 effective RiskConfiguration, evolving financial/ledger sources, guard/canary/working-limit producer bridges, mandatory original P01-P18 invocation/ENTRY/compiler integration and durability remain unfinished."
+  ],
+  "preservation": {
+    "existing_versions_overwritten": false,
+    "first_static_red_receipts_retained": true,
+    "formatter_only_mirror_normalized_ast_proof_retained": true,
+    "actual_source_test_docs_memory_changed": false,
+    "parent_adoption_pending": true
+  }
+}

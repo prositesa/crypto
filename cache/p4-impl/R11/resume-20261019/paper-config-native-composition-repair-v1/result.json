@@ -1,0 +1,78 @@
+{
+  "status": "ACTUAL_NATIVE_IMMUTABLE_COMPOSITION_REPAIR_STATIC_GREEN_PENDING_ROOT_FREEZE",
+  "ownedPath": "src/trader/admin/ctl/virtual_account.py",
+  "beforeSha256": "30fbd4f00df20ab60b9317d41d9602b418b98a0bcd4be28b4277675f5393a741",
+  "afterSha256": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa",
+  "bytes": 43999,
+  "protocol": {
+    "record": "_NativeCompositionSeal",
+    "fields": [
+      "producer_type",
+      "validate",
+      "dict_descriptor"
+    ],
+    "helper": "_make_native_composition",
+    "canonicalConstant": "_NATIVE_COMPOSITION",
+    "loadField": "composition",
+    "nativeBindingCheck": "binding.composition IS _NATIVE_COMPOSITION",
+    "finalNativeGuard": "existing local identity tuple pins original canonical constant",
+    "noMutableRegistry": true,
+    "noBareSealCall": true
+  },
+  "canonicalApi": {
+    "path": "paper-config-custody-implementation-api-v4.md",
+    "sha256": "26faba9d71206badf7949a779a5ea1d3b7dc8a9bd218e8eb5431f7fb0b34d170",
+    "fieldnamesAligned": true
+  },
+  "checks": [
+    {
+      "name": "owned-ruff",
+      "exitCode": 0
+    },
+    {
+      "name": "owned-format-check",
+      "exitCode": 0
+    },
+    {
+      "name": "owned-mypy",
+      "exitCode": 0,
+      "result": "Success: no issues found in 1 source file"
+    }
+  ],
+  "outputs": {
+    "ruff.stdout": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "ruff.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format.stdout": {
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    "format.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy.stdout": {
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "mypy.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "diff": {
+    "path": "native-composition.diff",
+    "sha256": "a9facf47e7a885c205386042af98327e68d66950ad09c48c3e173d3190d7be11",
+    "gitNoIndexExit": 1
+  },
+  "preservedFirstRuffImportOrderDiagnostic": true,
+  "otherFilesEdited": 0,
+  "testFilesEdited": 0,
+  "functionalRuns": 0,
+  "architectureRunsByThisAgent": 0
+}

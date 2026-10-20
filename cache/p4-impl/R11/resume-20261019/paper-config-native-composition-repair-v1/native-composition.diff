@@ -1,13 +1,16 @@
 diff --git "a/.cache\\p4-impl\\R11\\resume-20261019\\paper-config-native-composition-repair-v1\\before.py" "b/src\\trader\\admin\\ctl\\virtual_account.py"
-index 7c527eb6..faef7b18 100644
+index 7c527eb6..bb48928b 100644
 --- "a/.cache\\p4-impl\\R11\\resume-20261019\\paper-config-native-composition-repair-v1\\before.py"
 +++ "b/src\\trader\\admin\\ctl\\virtual_account.py"
-@@ -50,7 +50,7 @@ from trader.risk.paper_config import (
+@@ -47,10 +47,10 @@ from trader.risk.paper_config import (
+     PaperConfigInitialStatus,
+     PaperConfigurationOwner,
+     PaperConfigurationUnavailable,
++    _make_native_composition,
      _NativeIdentityLink,
      _NativePaperConfigLoad,
      _NativeStorage,
 -    _seal_native_composition,
-+    _make_native_composition,
  )
  from trader.risk.virtual_account import (
      VirtualAccount,

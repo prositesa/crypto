@@ -1,0 +1,74 @@
+{
+  "schema": "same-r11-enum-origin-two-file-root-adoption-v1",
+  "at": "2026-10-20T22:10:05.097Z",
+  "head": "a0a30542766e76af4155418ce32f50b1f6b52d60",
+  "sameOriginalFivePathClaim": true,
+  "claimFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-claim-freeze-v1.json",
+    "bytes": 150965,
+    "sha256": "78738537cdf928547211bbaf75f127496fa803d07bda1aa868834dba92c81b8f"
+  },
+  "claimCheckpoint": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-repair-claim-v1.json",
+    "bytes": 1780,
+    "sha256": "487c3d0aec277f1e4b35e49ca157da8927161bba077e9ad74b8ed293943fca34"
+  },
+  "priorRiskAdoption": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption-v2.json",
+    "bytes": 21708,
+    "sha256": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f"
+  },
+  "priorRiskActualFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+    "bytes": 152004,
+    "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+  },
+  "priorFullFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+    "bytes": 151644,
+    "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+  },
+  "knownEnumRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-known-red-v1.json",
+    "bytes": 6171,
+    "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+  },
+  "preservation": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-root-preservation-v1.json",
+    "bytes": 875,
+    "sha256": "5b34cdb6b41b97a511f8d88d644597f7dea988234ec08e4fe825762a9b4445f9"
+  },
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/api-and-scope-v1.json",
+    "bytes": 4924,
+    "sha256": "4b08a4f48083e26cce635303fee93522889be3ea747bebf29eb764960649aef6"
+  },
+  "independentReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/independent-actual-red-and-candidate-review-v1.json",
+    "bytes": 7909,
+    "sha256": "795cfea9d2792a30815b3386056b4586b257fc32943826ba65388555864b9b48"
+  },
+  "apply": [
+    {
+      "target": "src/trader/admin/ctl/virtual_account.py",
+      "before": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+      "after": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+      "bytes": 72329,
+      "before_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-root-preimages-v1/native.py",
+      "candidate": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/native.candidate.py"
+    },
+    {
+      "target": "tests/unit/ctl/test_paper_config_wiring.py",
+      "before": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea",
+      "after": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+      "bytes": 73273,
+      "before_file": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-root-preimages-v1/native-test.py",
+      "candidate": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/native-test.candidate.py"
+    }
+  ],
+  "sourceScope": "Only ActorKind/KeyClass ordinary six-slot dispatch and own value absence in two existing tables; no function/body/default/limit/financial changes.",
+  "testScope": "One exact two-type import and one appended4case real-loader control; all old23/53 definitions and322 assertions exact.",
+  "featureAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false
+}

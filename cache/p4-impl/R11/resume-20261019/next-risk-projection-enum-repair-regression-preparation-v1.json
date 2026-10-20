@@ -1,0 +1,77 @@
+{
+  "schema": "same-r11-enum-repair-diagnostic-regression-preparation-v1",
+  "status": "PENDING_ACTUAL_FREEZE_AND_ROOT_ADOPTION_REVIEW",
+  "knownRed": {
+    "path": "next-risk-projection-enum-origin-known-red-v1.json",
+    "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+  },
+  "intendedNativeSha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+  "intendedNativeTestSha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+  "sourceOrSharedFilesEdited": false,
+  "helperExecution": false,
+  "scripts": [
+    {
+      "kind": "owner",
+      "original": {
+        "path": "next-risk-projection-owner-dispatch-regression-v2/diagnose_owner_dispatch.py",
+        "sha256": "9c1361a19ff8d9d3b43698ace6ca4a477eb54d0753ef819d2a2c338bbdbabdaf",
+        "bytes": 4257
+      },
+      "pending": {
+        "path": "next-risk-projection-enum-repair-owner-regression-v1/diagnose_owner_dispatch.pending-freeze.py",
+        "sha256": "d82729b6c78af79f9a58c55e5b07654ec9c6ee82cf6df09c72138e3556da7ae5",
+        "bytes": 4257
+      },
+      "delta": "ONLY expected native/test SHA256 string literals; original freeze/head literals still retained and NOT current authority",
+      "finalizationRequires": [
+        "actual enum-repair root adoption and application receipt",
+        "actual new 945 freeze/canonical and head",
+        "root actual-adoption review",
+        "literal-only final freeze/head update and source-body equality review"
+      ],
+      "executed": false
+    },
+    {
+      "kind": "property",
+      "original": {
+        "path": "next-risk-projection-source-property-regression-v1/diagnose_source_property_dispatch.py",
+        "sha256": "a33efe324d9346929e3be85135ac8488a8602f0097c97433f58f95d3b9aa4b65",
+        "bytes": 7745
+      },
+      "pending": {
+        "path": "next-risk-projection-enum-repair-property-regression-v1/diagnose_source_property_dispatch.pending-freeze.py",
+        "sha256": "4ebe59a6c40b202f2933fdfef90618d609f9f7882594cbf8280bf16ce2ad9822",
+        "bytes": 7745
+      },
+      "delta": "ONLY expected native/test SHA256 string literals; original freeze/head literals still retained and NOT current authority",
+      "finalizationRequires": [
+        "actual enum-repair root adoption and application receipt",
+        "actual new 945 freeze/canonical and head",
+        "root actual-adoption review",
+        "literal-only final freeze/head update and source-body equality review"
+      ],
+      "executed": false
+    },
+    {
+      "kind": "enum",
+      "original": {
+        "path": "next-risk-projection-enum-origin-counterexample-v1/diagnose_enum_origin_dispatch.py",
+        "sha256": "4d4239f1c099a6ac11731a7f8b18f6d4dcf85a5a8c47f92a0f3e31d1413ef9e6",
+        "bytes": 8865
+      },
+      "pending": {
+        "path": "next-risk-projection-enum-repair-origin-regression-v1/diagnose_enum_origin_dispatch.pending-freeze.py",
+        "sha256": "71ab4cd823dc9f8f6a1b881005936e7cf048d881123196357be9b1e7c139a5d0",
+        "bytes": 8865
+      },
+      "delta": "ONLY expected native/test SHA256 string literals; original freeze/head literals still retained and NOT current authority",
+      "finalizationRequires": [
+        "actual enum-repair root adoption and application receipt",
+        "actual new 945 freeze/canonical and head",
+        "root actual-adoption review",
+        "literal-only final freeze/head update and source-body equality review"
+      ],
+      "executed": false
+    }
+  ]
+}

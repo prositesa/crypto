@@ -1,0 +1,24 @@
+{
+  "src/trader/admin/ctl/virtual_account.py": {
+    "before": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5",
+    "after": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+    "oldDefinitions": 23,
+    "oldAssertions": 0,
+    "allOldDefinitionASTAndSourceExact": true,
+    "changes": [
+      "_NATIVE_METHOD_NAMES",
+      "_NATIVE_DISPATCH"
+    ]
+  },
+  "tests/unit/ctl/test_paper_config_wiring.py": {
+    "before": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea",
+    "after": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+    "oldDefinitions": 53,
+    "oldAssertions": 322,
+    "allOldDefinitionASTAndSourceExact": true,
+    "changes": [
+      "one exact ActorKind/KeyClass import from trader.config.vocab",
+      "appended one four-case real-loader test"
+    ]
+  }
+}

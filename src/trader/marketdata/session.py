@@ -134,6 +134,12 @@ from trader_domain.market_quality import (
     LinkPhase,
     QualityPolicy,
 )
+from trader_domain.market_source import (
+    MarketControlKind,
+    MarketSourceWriter,
+    _SourceFamily,
+    _SourceOperations,
+)
 from trader_domain.order_book import BookState, DepthSnapshot
 from trader_domain.stream_seam import StreamTransport
 
@@ -197,6 +203,7 @@ class HubParts:
     decoder: StreamDecoder
     rest: MeteredRest
     clock_service: OwnedClockService
+    source_writer: MarketSourceWriter
     clock: Clock
     waiter: Waiter
     jitter: Jitter
@@ -539,6 +546,7 @@ class MarketHub:
     def __init__(self, parts: HubParts, config: HubConfig) -> None:
         """Assemble the hub from its parts; nothing runs and nothing connects before ``start``."""
         settings, policy = config.settings, config.policy
+        self._source_operations = _SourceOperations(self)
         self._clock = parts.clock
         self._waiter = parts.waiter
         self._settings = settings
@@ -551,8 +559,11 @@ class MarketHub:
         )
         self._snapshot_weight = DEPTH_SNAPSHOT_WEIGHTS[settings.book_snapshot_limit]
         self._candles = parts.candles
+        self._owned_kline_handler: KlineHandler | None = None
         self._lag = LagMonitor(policy)
-        self._store = MarketStateStore(parts.clock, policy, self._lag)
+        self._store = MarketStateStore(
+            parts.clock, policy, self._lag, source_writer=parts.source_writer
+        )
         self._view = MarketViewImpl(self._store, parts.clock)
         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
         self._manager = SubscriptionManager(parts.catalog, settings)
@@ -629,8 +640,8 @@ class MarketHub:
                 ask_proof=self._reconciler.ask_proof,
                 estimate=self._estimate,
                 resume=self._resume_pending,
-                watched=lambda: self._tracker.watched,
-                candles=lambda: self._candles,
+                watched=self._watched_source,
+                candles=self._candle_source,
             )
         )
         self._universe = UniverseRefresher(
@@ -765,9 +776,17 @@ class MarketHub:
         )
         links = _CandleLinks(store)
         self._link_listeners.add(links)
-        self._store.set_kline_handler(store.on_kline)
+        handler = store.on_kline
+        self._owned_kline_handler = handler
+        self._store.set_kline_handler(handler)
         self._candles = store
         return store, keeper, links
+
+    def _watched_source(self) -> tuple[str, ...]:
+        return self._tracker.watched
+
+    def _candle_source(self) -> CandleFactsSource | None:
+        return self._candles
 
     def _pool_room(self, weight: int) -> bool:
         """True when the shared pool has room for a history page of ``weight`` beside the reserve.
@@ -887,7 +906,20 @@ class MarketHub:
         With a source, the closed bars of a symbol that the source has series for are a CRITICAL
         input of its verdict (rules MD-13, MD-41 and MD-42); without one they are not judged.
         """
-        self._candles = source
+        source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.CANDLE_BINDING,
+            ("SOURCE",),
+            "MarketHub.set_candle_source",
+            control=MarketControlKind.SOURCE_REPLACED,
+        )
+        try:
+            self._candles = source
+            self._source_operations._complete(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+        except BaseException:
+            self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_operations._end(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def set_kline_handler(self, handler: KlineHandler | None) -> None:
         """Choose where the stream klines of listed symbols go (task T14); None: nowhere."""

@@ -1,0 +1,21 @@
+{
+  "utc": "2026-10-20T05:32:19.379563+00:00",
+  "user_requested_pause": true,
+  "functional_runs_complete_before_pause": true,
+  "windows_passed": 291,
+  "linux_passed": 296,
+  "source5_pins": {
+    "src/trader/adapters/binance/market_client.py": "f0ae1e869369a84700bb4d73e75a383692b2d82a70c8b289c1aa4a80924fcc69",
+    "src/trader/admin/ctl/market_source.py": "5f97367adee8d64b3d7affbfd4a73ea3c777617f09a7b3f1318f33f0426f09c7",
+    "src/trader/risk/market_source.py": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a",
+    "src/trader_domain/market_source.py": "ff22f47d46753db63329cb1070c9d7e93d1cf6db423a0dc6ed473fb80f574d3b",
+    "tests/unit/ctl/test_risk_instrument_source.py": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa"
+  },
+  "runtime_proof_sha256": "113e67b3cda7dfcb1d68ebbd409049e15606ff9a25e93e915a3cd8e1c0a3143d",
+  "late_document_changes_only": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "next": "claim and test bounded synchronizer token-boundary repair, then exact selective publication; no implementation while paused",
+  "requires": "same-existing-memory update, finished-code+docs commit, normal sync; report any incomplete publication honestly"
+}

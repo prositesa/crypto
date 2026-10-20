@@ -1,0 +1,121 @@
+{
+  "scope": "CACHE ONLY initial two-source statics; no product import or runtime/tests; first RED preserved",
+  "inputs": [
+    {
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-v1\\risk.candidate.py",
+      "canonical": "src/trader/risk/paper_config.py",
+      "sha256": "c3a4caaec7c9ea07d54dc42fdcd9f39b2f784737014a01759c66c2ed96e98aa6"
+    },
+    {
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-domain-v1\\paper_config.candidate.py",
+      "canonical": "src/trader_domain/paper_config.py",
+      "sha256": "72326dd9edb817ddf8e7e8152b90eb7581f36e39168a05a5236ab830ab1f71cb"
+    }
+  ],
+  "checks": [
+    {
+      "name": "0-ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+        "-"
+      ],
+      "exit": 1,
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-v1\\risk.candidate.py",
+      "sha256": "c3a4caaec7c9ea07d54dc42fdcd9f39b2f784737014a01759c66c2ed96e98aa6",
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0911\",\n    \"end_location\": {\n      \"column\": 21,\n      \"row\": 709\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\risk\\\\paper_config.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 709\n    },\n    \"message\": \"Too many return statements (7 > 6)\",\n    \"name\": \"too-many-return-statements\",\n    \"noqa_row\": 709,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-return-statements\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "name": "0-ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+        "-"
+      ],
+      "exit": 0,
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-v1\\risk.candidate.py",
+      "sha256": "c3a4caaec7c9ea07d54dc42fdcd9f39b2f784737014a01759c66c2ed96e98aa6",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "1-ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format",
+        "json",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\paper_config.py",
+        "-"
+      ],
+      "exit": 0,
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-domain-v1\\paper_config.candidate.py",
+      "sha256": "72326dd9edb817ddf8e7e8152b90eb7581f36e39168a05a5236ab830ab1f71cb",
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "name": "1-ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_domain\\paper_config.py",
+        "-"
+      ],
+      "exit": 0,
+      "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-domain-v1\\paper_config.candidate.py",
+      "sha256": "72326dd9edb817ddf8e7e8152b90eb7581f36e39168a05a5236ab830ab1f71cb",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-v1\\initial-statics-20261020T203304235996Z\\mirror\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-v1\\initial-statics-20261020T203304235996Z\\mypy-cache",
+        "src/trader/risk/paper_config.py",
+        "src/trader_domain/paper_config.py"
+      ],
+      "exit": 1,
+      "stdout": "src\\trader_domain\\paper_config.py:935: error: Argument 1 to \"_risk_controls_from_values\" has incompatible type \"dict[str, int | Decimal | str | tuple[ContractFamily, ...] | tuple[MarginType, ...]]\"; expected \"dict[str, object]\"  [arg-type]\r\nsrc\\trader_domain\\paper_config.py:935: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\r\nsrc\\trader_domain\\paper_config.py:935: note: Consider using \"Mapping\" instead, which is covariant in the value type\r\nFound 1 error in 1 file (checked 2 source files)\r\n",
+      "stderr": ""
+    }
+  ]
+}

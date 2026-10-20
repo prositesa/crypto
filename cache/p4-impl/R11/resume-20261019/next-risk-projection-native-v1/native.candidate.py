@@ -18,10 +18,10 @@ import trader.admin.ctl.clock_service as _clock_service_module
 import trader.config.keys as _keys_module
 import trader.config.settings as _settings_module
 import trader.risk.paper_config as _paper_config_module
-import trader_domain.paper_config as _paper_domain_module
-import trader_domain.risk_limits as _risk_limits_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
+import trader_domain.paper_config as _paper_domain_module
+import trader_domain.risk_limits as _risk_limits_module
 from trader.adapters.base.transport import HttpTransport
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.client import ReadClient
@@ -79,11 +79,11 @@ from trader.risk.virtual_account import (
 from trader_domain.clock import Clock, ClockOffsetEstimator, SystemClock
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.paper_config import (
+    PAPER_RISK_CONTROL_KEYS,
+    PAPER_RISK_KEYS,
     PaperConfigKeyOrigin,
     PaperConfigRowOrigin,
     PaperConfigView,
-    PAPER_RISK_CONTROL_KEYS,
-    PAPER_RISK_KEYS,
     PaperFeeSelection,
     PaperRiskControls,
     PaperRiskKeyOrigin,
@@ -536,18 +536,99 @@ _NATIVE_GLOBAL_NAMES = (
     (
         _paper_domain_module.__dict__,
         (
-            "PAPER_RISK_KEYS",
+            "_storage",
+            "_text",
+            "_integer",
+            "_tuple",
+            "_book",
+            "_actor_kind",
+            "_none",
+            "_origin_source",
+            "_default_kind",
+            "_risk_decimal",
+            "_risk_enum_tuple",
+            "_risk_field_kind",
+            "_risk_key_shape",
+            "_risk_value",
+            "_risk_model_storage",
+            "_risk_limit_values",
+            "_risk_method_values",
+            "_same_risk_scalar",
+            "_same_risk_objects",
+            "_same_risk_native",
+            "_risk_control_values",
+            "_risk_controls_from_values",
+            "_risk_default_matches",
+            "copy_paper_risk_row",
+            "copy_paper_risk_key_origin",
+            "copy_paper_risk_controls",
+            "copy_paper_risk_selection",
+            "same_paper_risk_selection",
+            "_BASE_MODEL_DICT_DESCRIPTOR",
+            "_LIMIT_FROM_VALUES",
+            "_METHOD_FROM_VALUES",
+            "_LIMIT_MODEL_FIELDS",
+            "_METHOD_MODEL_FIELDS",
+            "_FAMILY_MODEL_FIELDS",
+            "_LIMIT_INTEGER_FIELDS",
+            "_METHOD_INTEGER_FIELDS",
+            "_RISK_DURATION_FIELDS",
+            "_MAX_JSON_INTEGER",
             "PAPER_RISK_CONTROL_KEYS",
+            "PAPER_RISK_KEYS",
+            "LIMIT_KEYS",
+            "METHOD_KEYS",
+            "SCALAR_LIMIT_FIELDS",
+            "LIMIT_PREFIX",
+            "FAMILY_LIMIT_NAMES",
+            "LIMIT_FAMILIES",
+            "NS_PER_MS",
+            "NS_PER_S",
+            "Decimal",
+            "isfinite",
+            "cast",
+            "fields",
+            "is_dataclass",
+            "family_key",
+            "GetSetDescriptorType",
+            "BaseModel",
+            "Timeframe",
+            "ContractFamily",
+            "MarginType",
+            "DrawdownAction",
+            "FamilyLimits",
+            "LimitSetStatus",
+            "RiskLimitSet",
+            "RiskMethod",
+            "RiskBook",
             "PaperRiskSelection",
             "PaperRiskControls",
             "PaperRiskKeyOrigin",
             "PaperRiskRowOrigin",
-            "copy_paper_risk_selection",
-            "same_paper_risk_selection",
-            "copy_paper_risk_key_origin",
         ),
     ),
-    (_paper_config_module.__dict__, ("_OWNER_DISPATCH_NATIVE", "_OwnerDispatch")),
+    (
+        _paper_config_module.__dict__,
+        (
+            "_OWNER_DISPATCH_NATIVE",
+            "_OwnerDispatch",
+            "PaperRiskSelection",
+            "PaperRiskControls",
+            "PaperRiskKeyOrigin",
+            "PaperRiskRowOrigin",
+            "PAPER_RISK_KEYS",
+            "copy_paper_risk_selection",
+            "same_paper_risk_selection",
+            "_RiskSlotSnapshot",
+            "_risk_slot_rows",
+            "_capture_risk_slots",
+            "_risk_slots_current",
+            "_RISK_SELECTION_FIELDS",
+            "_RISK_CONTROL_FIELDS",
+            "_RISK_ORIGIN_FIELDS",
+            "MemberDescriptorType",
+        ),
+    ),
     (
         _settings_module.__dict__,
         (
@@ -759,7 +840,10 @@ def _risk_selection(
 
 
 def _risk_model_storage(original: object, kind: type[BaseModel]) -> _NativeStorage:
-    if kind not in (RiskLimitSet, RiskMethod, FamilyLimits) or type(original) is not kind:
+    if (
+        not any(kind is allowed for allowed in (RiskLimitSet, RiskMethod, FamilyLimits))
+        or type(original) is not kind
+    ):
         raise PaperConfigurationUnavailable("native risk model class changed")
     descriptor = _BASE_MODEL_DICT_NATIVE
     if type(descriptor) is not GetSetDescriptorType:

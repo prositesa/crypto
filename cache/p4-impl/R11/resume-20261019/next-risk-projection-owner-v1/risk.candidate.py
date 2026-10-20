@@ -738,9 +738,8 @@ def _binding_current(binding: _NativeBinding) -> bool:
     if (
         type(producer_storage) is not dict
         or producer_storage.get("_binding", _NATIVE_ABSENT) is not load
+        or not _risk_slots_current(binding.risk_slots)
     ):
-        return False
-    if not _risk_slots_current(binding.risk_slots):
         return False
     for row, owner, kind, descriptor, storage in binding.storages:
         if (

@@ -1,0 +1,4 @@
+src\trader_domain\paper_config.py:935: error: Argument 1 to "_risk_controls_from_values" has incompatible type "dict[str, int | Decimal | str | tuple[ContractFamily, ...] | tuple[MarginType, ...]]"; expected "dict[str, object]"  [arg-type]
+src\trader_domain\paper_config.py:935: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+src\trader_domain\paper_config.py:935: note: Consider using "Mapping" instead, which is covariant in the value type
+Found 1 error in 1 file (checked 2 source files)

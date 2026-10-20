@@ -6,11 +6,12 @@ application owner, which must retain the actual native loader association.
 Final-time, activation and view constructors perform no graph work or I/O.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
 from math import isfinite
-from types import GetSetDescriptorType
+from types import GetSetDescriptorType, MemberDescriptorType
 from typing import Final, Literal, cast
 
 from pydantic import BaseModel
@@ -152,6 +153,16 @@ PAPER_RISK_KEYS: Final = (*LIMIT_KEYS, *METHOD_KEYS, *PAPER_RISK_CONTROL_KEYS)
 # I-JSON's exact integer range is a representation bound, never a configured default.
 _MAX_JSON_INTEGER: Final = (1 << 53) - 1
 _BASE_MODEL_DICT_DESCRIPTOR: Final = cast("GetSetDescriptorType", BaseModel.__dict__["__dict__"])
+_MODEL_ALLOCATOR: Final = object.__new__
+_BASE_MODEL_FIELDS_SET_DESCRIPTOR: Final = cast(
+    "MemberDescriptorType", BaseModel.__dict__["__pydantic_fields_set__"]
+)
+_BASE_MODEL_EXTRA_DESCRIPTOR: Final = cast(
+    "MemberDescriptorType", BaseModel.__dict__["__pydantic_extra__"]
+)
+_BASE_MODEL_PRIVATE_DESCRIPTOR: Final = cast(
+    "MemberDescriptorType", BaseModel.__dict__["__pydantic_private__"]
+)
 _LIMIT_FROM_VALUES: Final = RiskLimitSet.from_values
 _METHOD_FROM_VALUES: Final = RiskMethod.from_values
 _LIMIT_MODEL_FIELDS: Final = ("status", *SCALAR_LIMIT_FIELDS, "families")
@@ -867,7 +878,7 @@ def _risk_control_values(controls: PaperRiskControls) -> dict[str, object]:
     )
 
 
-def _risk_controls_from_values(values: dict[str, object]) -> PaperRiskControls:
+def _risk_controls_from_values(values: Mapping[str, object]) -> PaperRiskControls:
     return copy_paper_risk_controls(
         PaperRiskControls(
             facts_max_age_ns=_integer(values["risk.guard.facts_max_age_ms"], minimum=1) * NS_PER_MS,
@@ -946,3 +957,82 @@ def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelectio
 def same_paper_risk_selection(left: PaperRiskSelection, right: PaperRiskSelection) -> bool:
     """Compare validated exact native representations OFFLOCK, never BaseModel equality."""
     return _same_risk_native(copy_paper_risk_selection(left), copy_paper_risk_selection(right))
+
+
+def _retained_risk_metadata(original: object, kind: type[BaseModel], names: tuple[str, ...]) -> None:
+    for descriptor in (
+        _BASE_MODEL_FIELDS_SET_DESCRIPTOR,
+        _BASE_MODEL_EXTRA_DESCRIPTOR,
+        _BASE_MODEL_PRIVATE_DESCRIPTOR,
+    ):
+        if type(descriptor) is not MemberDescriptorType:
+            raise TypeError("retained risk models require original native metadata slots")
+    fields_set: object = _BASE_MODEL_FIELDS_SET_DESCRIPTOR.__get__(original, kind)
+    if type(fields_set) is not set or any(type(name) is not str for name in fields_set) or fields_set != set(names):
+        raise ValueError("retained risk model field-set metadata must remain complete")
+    if _BASE_MODEL_EXTRA_DESCRIPTOR.__get__(original, kind) is not None or _BASE_MODEL_PRIVATE_DESCRIPTOR.__get__(original, kind) is not None:
+        raise ValueError("retained risk models have no extra or private data")
+
+
+def _copy_retained_risk_leaf(original: object) -> object:
+    if original is None or type(original) in (bool, int, str):
+        copied = original
+    elif type(original) is Decimal:
+        copied = _risk_decimal(original)
+    elif type(original) is float:
+        if not isfinite(original):
+            raise TypeError("retained risk derived floats must remain native and finite")
+        copied = original
+    elif type(original) in (RiskBook, DrawdownAction, ContractFamily, MarginType, LimitSetStatus, Timeframe):
+        copied = original
+    elif type(original) is tuple:
+        copied = tuple(_copy_retained_risk_leaf(item) for item in original)
+    elif type(original) is FamilyLimits:
+        copied = _clone_retained_risk_model(original, FamilyLimits, _FAMILY_MODEL_FIELDS)
+    else:
+        raise TypeError("retained risk models support only their finite native field shapes")
+    return copied
+
+
+def _clone_retained_risk_model(original: object, kind: type[BaseModel], names: tuple[str, ...]) -> BaseModel:
+    """Raw detach only: caller has already established owned validated historical evidence."""
+    raw = _risk_model_storage(original, kind, names)
+    _retained_risk_metadata(original, kind, names)
+    detached = _MODEL_ALLOCATOR(kind)
+    _BASE_MODEL_DICT_DESCRIPTOR.__set__(detached, {
+        name: _copy_retained_risk_leaf(raw[name]) for name in names
+    })
+    _BASE_MODEL_FIELDS_SET_DESCRIPTOR.__set__(detached, set(names))
+    _BASE_MODEL_EXTRA_DESCRIPTOR.__set__(detached, None)
+    _BASE_MODEL_PRIVATE_DESCRIPTOR.__set__(detached, None)
+    return detached
+
+
+def _copy_retained_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelection:
+    """Detach already-validated OWNED historical payload; grant no authority or revalidation.
+
+    Only the application owner's retained historical copy path may rely on that
+    precondition. No current model factory, registry, source or validator is read.
+    This is deliberately private; ordinary public copies use validated factories.
+    """
+    raw = _storage(original, PaperRiskSelection)
+    book = _book(raw["book"])
+    if _text(raw["source_kind"]) != "PAPER_CONFIGURED_MODEL":
+        raise ValueError("retained risk selection keeps configured-model basis")
+    limits = cast("RiskLimitSet", raw["configured_limits"])
+    method = cast("RiskMethod", raw["method"])
+    _risk_limit_values(limits)
+    _risk_method_values(method)
+    controls = copy_paper_risk_controls(cast("PaperRiskControls", raw["controls"]))
+    origins = tuple(copy_paper_risk_key_origin(cast("PaperRiskKeyOrigin", item)) for item in _tuple(raw["origins"]))
+    if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:
+        raise ValueError("retained risk selection keeps the complete original key order")
+    copied = PaperRiskSelection(
+        book=book, source_kind="PAPER_CONFIGURED_MODEL",
+        configured_limits=cast("RiskLimitSet", _clone_retained_risk_model(limits, RiskLimitSet, _LIMIT_MODEL_FIELDS)),
+        method=cast("RiskMethod", _clone_retained_risk_model(method, RiskMethod, _METHOD_MODEL_FIELDS)),
+        controls=controls, origins=origins,
+    )
+    if not _same_risk_native(original, copied):
+        raise ValueError("retained risk copying must preserve every represented native leaf")
+    return copied

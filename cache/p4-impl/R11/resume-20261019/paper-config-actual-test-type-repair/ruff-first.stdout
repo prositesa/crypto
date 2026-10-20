@@ -1,0 +1,36 @@
+typing-only-first-party-import: Move application import `trader.config.rows.ConfigRow` into a type-checking block
+  --> tests\unit\ctl\test_paper_config_wiring.py:28:32
+   |
+26 | from trader.config.errors import ConfigError
+27 | from trader.config.keys import PAPER_FEE_MAKER_RATE, PAPER_FEE_TAKER_RATE
+28 | from trader.config.rows import ConfigRow
+   |                                ^^^^^^^^^
+29 | from trader.config.settings import build_settings
+30 | from trader.risk import paper_config as custody
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:103:101
+    |
+101 |         "transport": transport,
+102 |         "clock": clock,
+103 |         "budgets": default_budgets(BinanceReadSettings(futures_origin="https://genesis.example.invalid"), clock),
+    |                                                                                                     ^^^^^^^^^^^^^
+104 |         "book": book,
+105 |     }
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\ctl\test_paper_config_wiring.py:289:101
+    |
+287 |             transport=transport,
+288 |             clock=clock,
+289 |             budgets=default_budgets(BinanceReadSettings(futures_origin="https://genesis.example.invalid"), clock),
+    |                                                                                                     ^^^^^^^^^^^^^^
+290 |             book=RiskBook.PAPER,
+291 |         )
+    |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

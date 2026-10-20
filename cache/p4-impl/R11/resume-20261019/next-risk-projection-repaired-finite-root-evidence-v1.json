@@ -1,0 +1,158 @@
+{
+  "schema": "same-r11-risk-projection-repaired-finite-root-evidence-v1",
+  "at": "2026-10-20T21:33:25.935Z",
+  "head": "8c80da5fa15ba322b9a4a87b59682dd424935c98",
+  "freeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+    "bytes": 152004,
+    "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+  },
+  "canonical": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v3.json",
+    "bytes": 105897,
+    "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+  },
+  "application": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v3.json",
+    "bytes": 3590,
+    "sha256": "6998c2596d43e0f7a15122ec1043c9e2bbcbbd686c1da5c0cd11158ee64cb07f"
+  },
+  "diagnostics": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-repaired-diagnostics-root-evidence-v1.json",
+    "bytes": 6726,
+    "sha256": "5406352625a5e5fea5ec9fbde785e53e4b57898c095ea81c75e4bfd170237c60"
+  },
+  "staticsHygiene": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-repair-actual-statics-hygiene-v2.json",
+    "bytes": 2010,
+    "sha256": "2408e1c329471f5aa0787f2826ddfb77322d4ffbcd75ec144f48f5f7361531bc"
+  },
+  "windows": {
+    "passed": 396,
+    "deselected": [
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "proof": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-windows-readback-v2/proof.json",
+      "bytes": 699358,
+      "sha256": "acdf72cb82b505cf8cd4cc3cbe4d32a0eb959f07d5d003157988b993a25dec21"
+    },
+    "receipt": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-windows-readback-v2/receipt.json",
+      "bytes": 52367,
+      "sha256": "3d3f28c3789a418fdbe633ef5999159f3c246a22fdfbe69ab7d612eb939fe9a1"
+    },
+    "launch": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-windows-v2-result.json",
+      "bytes": 2872,
+      "sha256": "d1836414491904bc3e7af9f270b68930f1eff364a5da7ce061a82e031733ad02"
+    }
+  },
+  "linux": {
+    "passed": 548,
+    "deselected": [],
+    "proof": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-linux-readback-v2/proof.json",
+      "bytes": 890184,
+      "sha256": "07be38040079b747593733ab356b8d286b35c586d1f3846598a2f627efad779f"
+    },
+    "receipt": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-linux-readback-v2/receipt.json",
+      "bytes": 73535,
+      "sha256": "555112c90e5ba9c3897ff4e76ece13fb5f1ea977fce139dbc38df5c32b0cb156"
+    },
+    "launch": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-linux-v2-result.json",
+      "bytes": 3146,
+      "sha256": "21c9fdcae44db0e44c1dc898fc2f146b4ef92ff9953c1e0da1a389665dcc9d4e"
+    }
+  },
+  "actualNewCommonCaseIds": [
+    "tests/unit/risk/test_paper_config_source.py::test_risk_record_and_payload_fields_are_required_without_fee_only_fallback",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_detaches_models_families_controls_and_keeps_exact_native_leaves",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[bool-count]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[float-decimal]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[text-decimal]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[list-families]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[text-enum]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[family-dict]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[int-ewma]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[nan-ewma]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[live-status]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[missing-field]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[extra-field]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[invalid-ordering]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_comparator_distinguishes_equal_decimal_values_with_different_exponents",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_selected_equal_default_row_keeps_user_status_and_original_history_text",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[limit-system]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[guard-system]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[method-row]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[unknown-key]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[missing-key]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[duplicate-key]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[default-kind]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[type-label]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[class-label]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[bool]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[fractional-unit]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[negative-margin]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[unit-margin]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[contradiction]",
+    "tests/unit/risk/test_paper_config_source.py::test_every_new_original_risk_record_field_is_checked_before_reconstruction",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor[risk.guard.facts_max_age_ms-HUMAN]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor[data.max_age_ms.depth_snapshot-SYSTEM]"
+  ],
+  "actualNewNativeCaseIds": [
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_projection_binds_original_risk_models_and_eight_control_units",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata[equal-default-limit]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata[human-guard]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata[system-control]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[system-limit]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[system-guard]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[old-system-limit]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[class-c-row]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[limits-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[method-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[model-validate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ewma-helper]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[domain-copier-helper]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[intermediate-model-validate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[intermediate-field-shadow]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[fraction-constructor]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[family-known-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[family-value-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ordering-rule-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ordering-smaller-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ordering-larger-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[load-pointer]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[model-dict]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[model-decimal]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[family-decimal]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[controls-pointer]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[controls-slot]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[origin-slot]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_risk_payload_public_models_and_family_leaves_do_not_alias_owned_data",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[limits-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[method-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[model-validate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[projector]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[allocator-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[dict-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[fields-set-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[extra-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[private-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_history_keeps_original_order_and_only_parses_latest_json",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_eight_control_overrides_keep_units_and_zero_authority_margin",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories[rule]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories[smaller]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories[larger]"
+  ],
+  "currentCommonCases": 54,
+  "currentNativeCases": 115,
+  "oldCollectedIdsPreserved": true,
+  "featureAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "next": "Commit source5 plus same HANDOFF/SAME2 checkpoint, normal sync0, new945freeze, authoritative R11-PAPER-RISK-PROJECTION gate, fresh reader and selected publication.",
+  "all945CurrentExactBeforeLateBookkeeping": true
+}

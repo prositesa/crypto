@@ -1,0 +1,247 @@
+{
+  "schema": "same-r11-repaired-full-gate-reader-independent-source-review-v1",
+  "at": "2026-10-20T21:33:32.624419+00:00",
+  "status": "CLEAR_WITH_EXECUTION_PENDING",
+  "reader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/read_full_gate.py",
+    "bytes": 35272,
+    "sha256": "102669c1995d1e40b9ac34d8b74900b89af0f1554fb0756d7daa78a004658827"
+  },
+  "baseline": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/baseline-pins.json",
+    "bytes": 9546,
+    "sha256": "5567e69c29139823142face5a88ad84bf3b8d3597d824854b1993e03e3ca9e97"
+  },
+  "design": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/design-and-pins.json",
+    "bytes": 7484,
+    "sha256": "df02d24cfb2567c5524c772d61c1afcd468323899f516dc29b17dc3124580a30"
+  },
+  "fromV1Patch": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/from-v1.patch",
+    "bytes": 22889,
+    "sha256": "dd66f841a114a05e90f93d161b7dbd3a3725b9f90c8b0da450aa98dbb7f38ece"
+  },
+  "reviewMode": "Source read, AST parse, referenced metadata/schema and immutable byte checks only; never imported or executed reader.",
+  "boundedFindings": [],
+  "checks": {
+    "allBaselineReferencedFilesExact": true,
+    "baselineReferencedFileCount": 39,
+    "actualAdoptionApplicationSchemaCompatible": true,
+    "freshDiagnosticOuterAndRawSchemasCompatible": true,
+    "finiteLaunchConfigSchemaCompatible": true,
+    "oldAcceptedFiniteProofSchemaCompatible": true,
+    "newPassDeltaDerivedFromActualCompleteCollectedIDs": true,
+    "rejectsOldIDsRemovedAndUnownedAdditions": true,
+    "preservesOriginalFiniteEpoch945AndOnlyExplicitHandoffDivergence": true,
+    "knownMypy6AndLedgerFailuresRemainExactlyBaseline": true,
+    "oldRedAndStoppedEpochsNeverFeatureAccepted": true,
+    "current945BeforeAfterExactDuringReview": true,
+    "readerExecuted": false,
+    "functionalTestsExecutedByReviewer": false,
+    "trackedFilesWritten": false
+  },
+  "scope": "Finite repaired configured risk-model projection custody only; not whole R11, ENTRY, FeeSource, current effective configuration or P01-P18.",
+  "limitations": [
+    "Full acceptance requires completed fresh finite proofs/phase/XML/import observations, exact actual launch receipts, both repaired diagnostic raw artifacts, fresh authoritative full gate raw outputs and clean pinned current full freeze.",
+    "Recorded import maps are finite known production/auxiliary/test maps, not a full sys.modules inventory.",
+    "Source review is not a runtime success claim; current feature/full gate acceptance remains pending."
+  ],
+  "baselineInputs": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-fullgate-acceptance-v4.json",
+      "bytes": 17330,
+      "sha256": "761f5be1d7632881a52c27417ad4f76760737afda96b86d91473107882cb52ec"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-full-gate-reader-v4/read_full_gate_final.py",
+      "bytes": 24996,
+      "sha256": "e269f8200e868dc79548dd1efbe552c16121e5c78445c48c6301e4ab16d8269b"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-full-gate-freeze.json",
+      "bytes": 151355,
+      "sha256": "acc859465956201d3629924eda02a00f4a23f8d2be06988ad6bc11ffbd2e2990"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/summary.json",
+      "bytes": 1851,
+      "sha256": "0f26f7fe3bd57ec4102022245041f986a1518b72bdda075b4460cae098e302d9"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/observed-ledger.json",
+      "bytes": 7677,
+      "sha256": "570b0a1eea95a5fe5e9fd5343fe37d70405dd67a513f3c3104d2481ba3793a08"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/failures.json",
+      "bytes": 9307,
+      "sha256": "55d06a378141d665cfb04bae2d08e972177a8d4854d934c1f83112f9a461d8d8"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/tools.log",
+      "bytes": 8285,
+      "sha256": "db7444d6bed7cd16074ae2b8794fee7352a56564e40754535eefc15f061f98e3"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/pytest-A.log",
+      "bytes": 52275,
+      "sha256": "ba2e25986119afbe357db27687413175f17cfd20e07c1db62254ce70b3bd2b1a"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0002/pytest-B.log",
+      "bytes": 52275,
+      "sha256": "12b1ae8fe615f15ec72a608c937f27a7b1f1d01c7f1131ade34e58c271be7500"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-windows-readback-v1/proof.json",
+      "bytes": 657113,
+      "sha256": "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-linux-readback-v3/proof.json",
+      "bytes": 793412,
+      "sha256": "eed2a7b42e6e1c419b37617cb9562f0a2836c7985330b7b4e4e06fce9640037b"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-actual-freeze.json",
+      "bytes": 154855,
+      "sha256": "98126ecd4f45d39fa0b8942f2f4308e433667e6a52e26ae7c70fa1303746a930"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-test-repair-final-freeze.json",
+      "bytes": 151251,
+      "sha256": "26c6f19fcdda7ab97678172faa26e5d02a6c443fee3d9e6ab18acba6daf41ace"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-known-red.json",
+      "bytes": 2328,
+      "sha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+      "bytes": 152004,
+      "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v3.json",
+      "bytes": 105897,
+      "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+      "bytes": 151591,
+      "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945.json",
+      "bytes": 143073,
+      "sha256": "8b47eb5f5c8ab7194cb65bda9562683db740c5ee7247faa0e17cf17572dc5e3c"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical-metadata-amendment.json",
+      "bytes": 888,
+      "sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption-v2.json",
+      "bytes": 21708,
+      "sha256": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v3.json",
+      "bytes": 3590,
+      "sha256": "6998c2596d43e0f7a15122ec1043c9e2bbcbbd686c1da5c0cd11158ee64cb07f"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-runtime-proof-candidate-v2/paper_config_proof.py",
+      "bytes": 10471,
+      "sha256": "f72ccb9c67a21f9f23facc70f7057a296ca414d3a606145afa93c97cfddecc0f"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt.json",
+      "bytes": 2418,
+      "sha256": "27b0af841aca6b069c35b2331d9565fcf94d1df87706d46c3978fb5442e74628"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+      "bytes": 151764,
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v2.json",
+      "bytes": 105897,
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption.json",
+      "bytes": 14591,
+      "sha256": "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v2.json",
+      "bytes": 2864,
+      "sha256": "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fresh-diagnostic-root-evidence.json",
+      "bytes": 2687,
+      "sha256": "f2d9859e671f643448251021007f53672a554203bec7b7b7bc17db8c5ec6ddf2"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-diagnostic-v1/diagnose_owner_dispatch.py",
+      "bytes": 4257,
+      "sha256": "8cf2baf3c88f7ec31be07448d8e5c5b8c0e23eb32013d04a0e82fc32909d3cce"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-known-red.json",
+      "bytes": 3215,
+      "sha256": "e534fd120a6cebea14ebca2d0a1aa943b01859d24ddb59d586c6afc24be84422"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-first-focused-known-red.json",
+      "bytes": 1738,
+      "sha256": "b15f78b5373545e96c54a2d0e92460de336bd94037f6dd5294a0bd1dc49d5684"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-windows-first-infrastructure-stall.json",
+      "bytes": 976,
+      "sha256": "01e2d3d6a871834a6665de593c91666eaa442503897fd09848e4f9003a874d88"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-linux-v1-result.json",
+      "bytes": 3146,
+      "sha256": "0cc78721fbc282f6c80360b5dca9402e4c7336e4e137e470d2d1d4d029d0bdf5"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-windows-v1-result.json",
+      "bytes": 2880,
+      "sha256": "8db078ba4563363a06bb7cf0f87519ca23244e15a1fb84985db73bcd5d6a1e1e"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-regression-v2/diagnose_owner_dispatch.py",
+      "bytes": 4257,
+      "sha256": "9c1361a19ff8d9d3b43698ace6ca4a477eb54d0753ef819d2a2c338bbdbabdaf"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/diagnose_source_property_dispatch.py",
+      "bytes": 7745,
+      "sha256": "a33efe324d9346929e3be85135ac8488a8602f0097c97433f58f95d3b9aa4b65"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG/run-0001/summary.json",
+      "bytes": 662,
+      "sha256": "d97c9e2fe1cb7156d44002e255edd6ffcb92385028ca98ca5153caaa7f3f47c2"
+    },
+    {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG/run-0001/run.log",
+      "bytes": 3267,
+      "sha256": "e3371717e7d44f6239d3d614f687bee67240256098c399cacb066a3166081ac3"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-counterexample-v1/counterexample.execution-receipt.json",
+      "bytes": 508,
+      "sha256": "a999052a931ac1e7a0b1209b97f5a35417af8a657dcfa9198278e9d7acf74b3a"
+    }
+  ]
+}

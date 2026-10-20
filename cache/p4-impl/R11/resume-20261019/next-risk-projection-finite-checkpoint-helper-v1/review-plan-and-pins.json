@@ -1,0 +1,113 @@
+{
+  "schema": "same-r11-next-risk-projection-finite-checkpoint-review-plan-v1",
+  "status": "ROOT_SOURCE_REVIEW_REQUIRED_UNEXECUTED",
+  "checkpointHelper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-checkpoint-helper-v1/record_checkpoint_final.py",
+    "bytes": 26251,
+    "sha256": "5dde6393a76a570821caa55be5146e5bef6f3d86b8fb145a3278184e956fa52d"
+  },
+  "input": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-checkpoint-helper-v1/actual-input-template.json",
+    "bytes": 7812,
+    "sha256": "51938dec33532feef8f5ce3b767c7e243cc3f51f493f0f5f03ae5bdb8fa02321"
+  },
+  "bookkeepingHelper": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-checkpoint-helper-v1/record_full_gate_bookkeeping.py",
+    "bytes": 4709,
+    "sha256": "6d17864cbf86bc019dd61fddcb21b2f0f008f466f6367346e0a82105a67596d0"
+  },
+  "currentShared": {
+    "HANDOFF": {
+      "path": "C:/Users/NSDAA/CRYPTO/docs/HANDOFF.md",
+      "bytes": 263090,
+      "sha256": "ad80b3d8c4fd161a0f87dc3d4d9c5835da5bdb19edf0f58bfce83458522b1220"
+    },
+    "memoryIndex": {
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/MEMORY.md",
+      "bytes": 143401,
+      "sha256": "f3463d5c75ff3c2a97cc97a695ab432c71ba871fc10aaaf36d6d7e168f5ea61a"
+    },
+    "projectNote": {
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_ai-trader-desktop.md",
+      "bytes": 199819,
+      "sha256": "2c2097db48c1bc4088fa02e250e07e3febd60de561b4c4870e462cf12f7b44c3"
+    }
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-checkpoint-helper-v1/record_checkpoint_final.py",
+    "--evidence",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-checkpoint-helper-v1/actual-input-template.json",
+    "--evidence-sha",
+    "51938dec33532feef8f5ce3b767c7e243cc3f51f493f0f5f03ae5bdb8fa02321",
+    "--self-sha",
+    "5dde6393a76a570821caa55be5146e5bef6f3d86b8fb145a3278184e956fa52d",
+    "--expected-handoff-sha",
+    "ad80b3d8c4fd161a0f87dc3d4d9c5835da5bdb19edf0f58bfce83458522b1220",
+    "--expected-memory-index-sha",
+    "f3463d5c75ff3c2a97cc97a695ab432c71ba871fc10aaaf36d6d7e168f5ea61a",
+    "--expected-project-note-sha",
+    "2c2097db48c1bc4088fa02e250e07e3febd60de561b4c4870e462cf12f7b44c3"
+  ],
+  "actualObservedCounts": [
+    {
+      "leg": "windows",
+      "collected": 396,
+      "pytest_exit": 0,
+      "complete": true,
+      "outerExit": 0,
+      "all945": true
+    },
+    {
+      "leg": "linux",
+      "collected": 548,
+      "pytest_exit": 0,
+      "complete": true,
+      "outerExit": 0,
+      "all945": true
+    }
+  ],
+  "writeBoundaries": [
+    "Exactly existing docs/HANDOFF.md Now insertion and bounded existing P4chunkB board clause replacement; prior content preserved byte-exact outside insertion/clause.",
+    "Exactly existing MEMORY.md and project_ai-trader-desktop.md before their current first CURRENT marker; existing CR-heavy bytes preserved, no normalization/renamed store.",
+    "All3 preimages written and verified under this cache helper directory BEFORE any shared write; expected hashes reread all targets and per target immediately.",
+    "Atomic same-path replacement via unique same-directory temp, old-target reread before os.replace; progress and failure recovery receipts; no automatic rollback over any concurrent writer.",
+    "No source product edits, no tests/imports/gates/commit/SYNC/router. Fixed new finite checkpoint receipt only after success."
+  ],
+  "bookkeepingSchema": {
+    "schema": "same-r11-risk-projection-finite-handoff-bookkeeping-v1",
+    "path": "docs/HANDOFF.md",
+    "fields": [
+      "full_freeze_sha256",
+      "windows_proof_sha256",
+      "linux_proof_sha256",
+      "windows_run_freeze_sha256",
+      "linux_run_freeze_sha256",
+      "windows_before_sha256",
+      "linux_before_sha256",
+      "after_sha256"
+    ]
+  },
+  "bookkeepingInputsPending": [
+    "Actual successful checkpoint receipt path+SHA",
+    "Actual committed/synced fresh full-gate complete945 freeze path+SHA and unchanged checkpoint HANDOFF afterSHA",
+    "Exclusive new cache output path"
+  ],
+  "sourceStaticOnly": {
+    "checkpoint": {
+      "format": 0,
+      "ast": 0,
+      "undefinedNames": 0
+    },
+    "bookkeeping": {
+      "format": 0,
+      "ast": 0,
+      "undefinedNames": 0
+    }
+  },
+  "executed": false,
+  "sharedFilesWritten": false,
+  "productImported": false,
+  "testsRun": false
+}

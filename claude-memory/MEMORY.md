@@ -5,6 +5,44 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T21:35:14.463912+00:00 SAME repaired riskprojection finitecheckpoint; freshfullgateNEXT.
+- ACTIVE SAME R11 configured-risk projection finite checkpoint 2026-10-20T21:35:14.463912+00:00; win-naji/main/Codex01a15a21.
+  SAME 8c80da5f claim after normalSYNC0; actual full5 applied plus bounded repair2.
+  Rootadoption179b00df/app6998c259; actual945 freeze a70007a4/flatcanonical2af823aa.
+  Final domainb6073b87/risk3e032f5b/nativee73c9158/common1748011b/nativeTest954ca7d4.
+  Fresh actual Windows396PASS/Linux548PASS; counts from unique collected IDs/XML/
+  exact passed setup/call/teardown phases, outer0 and immutable945 maps.
+  Actual commonmodule54cases/nativeLinuxmodule115cases;
+  deselected Windows1/Linux0 exact recorded IDs.
+  Both fresh actualHTTP regressions: healthyACTIVE; owner fakeactivation0/REJECTED;
+  ContractFamily.value and LimitOrdering.smaller REJECTED/donor0, borrowed transportsopen.
+  Original b783 source-property diagnostic genuineRED e534fd12 had donor1 plus
+  RuntimeACTIVE for both attacks. New guards fence ordinary project class value/
+  LimitOrdering slots and original fixed ordering-field identities before factories.
+  Original Linux540PASS/1FAIL b15f78b5 preserved: new historical test globally
+  patched BaseModel and hit old ClockOffsetPolicy copier. Only that new branch
+  narrowed to RISK _Limits.model_validate; sameID/no-donor/history assertions retained.
+  Original Windows Proactor stall01e2d3d6 ended raw4294967295; 19dots are NOT
+  passing counts. All945 unchanged; no PASS credit. New runs are separate evidence.
+  Original f954 fullmetadata and b783 flatcanonical are equal945 source maps via
+  explicit191b9e4a correction; a700 is actual repair2, NOT metadata-only or equalb783.
+  Same actual build_settings result supplies seed/fees/configuredlimits/method/8controls.
+  Typed origins/USER_SET are declared local metadata, not human/store authentication.
+  No defaults/limits changed; method3s remains distinct from execution5s.
+  Required Load12 risk_selection retained independently with fixed original inner
+  slots/model dictionaries; held raw historical clones use no current risk factories.
+  V13 owner dispatch/rawdict finalizer and original7ownerfields preserved.
+  SameRoot7/Book5, tiny finalU, financialCAS, match[2]<cap_ns, duplicate-first/stickyclose.
+  Finite checkpoint input evidence 51938dec33532feef8f5ce3b767c7e243cc3f51f493f0f5f03ae5bdb8fa02321; all preexisting RED/raw proofs retained.
+  NEXT commit source5+HANDOFF checkpoint, normalSYNC0, new complete945 freeze/flatmap,
+  bookkeeping generator, authoritative full gate --label R11-PAPER-RISK-PROJECTION,
+  fresh readerV2 exact readback and selected source/cache/SAME2 publication.
+  This is FINITE configured-model custody only; fullgate/newprojection acceptance PENDING.
+  FullR11/ENTRY/current18P/FeeSource/feeage/GuardFacts/CeilingSource/recheck/durability
+  INCOMPLETE; same-loop postgenesis independent signing-negative/positiveABA remain DEBT.
+  Private enum/library internals/function-code/hierarchy/process-memory rewriting excluded.
+  Routerdrift5 existing; no routerdeploy/LIVE. Continue SAME checkout/claim/sharedmemory.
+
 CURRENT 2026-10-20T20:49:23.877814+00:00 SAME next riskprojection5path claim; priorfinite accepted/published.
 - ACTIVE SAME R11 next configured-risk projection claim 2026-10-20T20:49:23.877814+00:00; win-naji/main/Codex01a15a21 successor SAME unfinished R11.
   Prior finite owner-dispatch configured-model custody ACCEPTED: fullgate8d36ea75

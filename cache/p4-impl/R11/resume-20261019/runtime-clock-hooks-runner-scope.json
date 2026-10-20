@@ -35,7 +35,6 @@
     "tests/unit/ctl/test_market_candles.py",
     "tests/unit/ctl/test_market_commands.py",
     "tests/unit/ctl/test_market_diagnostics_common.py",
-    "tests/unit/ctl/test_market_entry.py",
     "tests/unit/ctl/test_market_listing_unread.py",
     "tests/unit/ctl/test_market_loopback_hub.py",
     "tests/unit/ctl/test_market_plan.py",
@@ -101,15 +100,15 @@
   ],
   "outputs": {
     "check_runtime_clock_hooks_windows.py": {
-      "sha256": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
-      "bytes": 13478
+      "sha256": "3b06e65a7c2a51009cd615edc203d9fb257104c14bf670965c21e7e8be6b1455",
+      "bytes": 12451
     },
     "check_runtime_clock_hooks_linux.py": {
-      "sha256": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
-      "bytes": 23667
+      "sha256": "882433937092d28c03570055138b079a37ed302e86c69186f0862392b06c934e",
+      "bytes": 23589
     }
   },
-  "selection": "All62 literal fixture consumers plus direct affected modules/new controls and signing boundary units. Broader120 static source closure includes unchanged transport/stream internals; those are not all rerun for additive guards with preserved old bodies. No collected case count or full gate inferred.",
+  "selection": "All62 literal fixture consumers plus direct affected modules/new controls and signing boundary units. Broader120 static source closure includes unchanged transport/stream internals; those are not all rerun for additive guards with preserved old bodies. No collected case count or full gate inferred. Actual first OS import failures retained; supported Windows48/Linux67 scopes from literal diagnosis, entry module and native Vault node remain unverified debt. No product changes or PASS inferred.",
   "auxiliary": {
     "tests.unit.binance_read.rig": "tests/unit/binance_read/rig.py",
     "tests.unit.binance_market.rest_support": "tests/unit/binance_market/rest_support.py",
@@ -119,5 +118,85 @@
   },
   "linux_expected_deselection": [
     "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault"
-  ]
+  ],
+  "windows_test_modules": [
+    "tests/contract/transport/test_session_clock.py",
+    "tests/integration/marketdata/test_recordings.py",
+    "tests/integration/marketdata/test_replay_faults.py",
+    "tests/integration/marketdata/test_replay_no_flap.py",
+    "tests/integration/marketdata/test_replay_resume.py",
+    "tests/integration/marketdata/test_replay_spot_rule.py",
+    "tests/integration/marketdata/test_replay_throttled.py",
+    "tests/integration/risk/test_replay_gates.py",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py",
+    "tests/unit/binance_market/test_book_ticker_last_update_id.py",
+    "tests/unit/binance_market/test_exchange_now.py",
+    "tests/unit/binance_market/test_market_client.py",
+    "tests/unit/binance_market/test_market_client_failures.py",
+    "tests/unit/binance_market/test_market_client_loopback.py",
+    "tests/unit/binance_market/test_parse_market_rest.py",
+    "tests/unit/binance_market/test_parse_market_rest_rejections.py",
+    "tests/unit/binance_market/test_shared_budgets.py",
+    "tests/unit/binance_read/test_adapter_behaviour.py",
+    "tests/unit/binance_read/test_book_tickers.py",
+    "tests/unit/binance_read/test_clock_offset.py",
+    "tests/unit/binance_read/test_coin_m_read.py",
+    "tests/unit/binance_read/test_loopback_faults.py",
+    "tests/unit/binance_read/test_loopback_reads.py",
+    "tests/unit/binance_read/test_outcome_classes.py",
+    "tests/unit/binance_read/test_scope_law.py",
+    "tests/unit/binance_read/test_secret_hygiene.py",
+    "tests/unit/binance_read/test_trading_status.py",
+    "tests/unit/binance_read/test_warm_clock_probes.py",
+    "tests/unit/ctl/test_clock_hooks.py",
+    "tests/unit/ctl/test_clock_service.py",
+    "tests/unit/marketdata/test_clock_sync.py",
+    "tests/unit/marketdata/test_hub_api.py",
+    "tests/unit/marketdata/test_hub_candles.py",
+    "tests/unit/marketdata/test_hub_day.py",
+    "tests/unit/marketdata/test_hub_pool_reserve.py",
+    "tests/unit/marketdata/test_hub_scale.py",
+    "tests/unit/marketdata/test_hub_startup.py",
+    "tests/unit/marketdata/test_hub_throttled_grace.py",
+    "tests/unit/marketdata/test_hub_verdicts.py",
+    "tests/unit/marketdata/test_publisher.py",
+    "tests/unit/marketdata/test_quality_publication.py",
+    "tests/unit/marketdata/test_reconcile.py",
+    "tests/unit/marketdata/test_refresh.py",
+    "tests/unit/marketdata/test_restmeter.py",
+    "tests/unit/risk/test_engine_family_gates.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/transport/test_signing.py",
+    "tests/unit/transport/test_signing_rsa.py"
+  ],
+  "windows_production": {
+    "trader_domain.clock_service": "src/trader_domain/clock_service.py",
+    "trader.admin.ctl.clock_service": "src/trader/admin/ctl/clock_service.py",
+    "trader.risk.memory_store": "src/trader/risk/memory_store.py",
+    "trader.risk.clock_source": "src/trader/risk/clock_source.py",
+    "trader_domain.clock": "src/trader_domain/clock.py",
+    "trader.adapters.binance.adapter": "src/trader/adapters/binance/adapter.py",
+    "trader.adapters.binance.client": "src/trader/adapters/binance/client.py",
+    "trader.adapters.binance.market_client": "src/trader/adapters/binance/market_client.py",
+    "trader.adapters.binance.endpoints": "src/trader/adapters/binance/endpoints.py",
+    "trader.adapters.base.transport.signing": "src/trader/adapters/base/transport/signing.py",
+    "trader.marketdata.clock_sync": "src/trader/marketdata/clock_sync.py",
+    "trader.marketdata.restmeter": "src/trader/marketdata/restmeter.py",
+    "trader.marketdata.session": "src/trader/marketdata/session.py",
+    "trader_domain.market_ports": "src/trader_domain/market_ports.py",
+    "trader.adapters.binance.settings": "src/trader/adapters/binance/settings.py"
+  },
+  "windows_pins_file": "runtime-clock-hooks-windows-pins-v2.json",
+  "linux_pins_file": "runtime-clock-hooks-linux-pins-v2.json",
+  "explicit_unverified_debt": [
+    {
+      "module": "tests/unit/ctl/test_market_entry.py",
+      "reason": "Cannot collect on Linux because unchanged pywin32 import; cannot collect on Windows because unchanged fcntl store dependency. Whole module has no current executed coverage."
+    },
+    {
+      "node": "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault",
+      "reason": "Windows-only Vault node is intentionally deselected on Linux; its whole module cannot collect on Windows. No coverage claimed."
+    }
+  ],
+  "os_diagnosis_sha256": "f0e22995e994a1041b7ca3c79679b44794b0d50c2c9f3488e816e1089d2fc253"
 }

@@ -1,0 +1,87 @@
+{
+  "utc": "2026-10-20T01:20:43.284936+00:00",
+  "preserved": {
+    "check_runtime_clock_hooks_windows.py": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
+    "check_runtime_clock_hooks_linux.py": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
+    "runtime-clock-hooks-runner-scope.json": "baef4f296b83d8240adb467173e352395d89d0eaadf743c753fb1c353d39119b",
+    "runtime-clock-hooks-linux-pins.json": "d129e7f4f55adb47cede813a759da03294b6f9e5a160eafad379f767d125489d",
+    "runtime-clock-hooks-canonical-freeze.json": "74aace33498255e918e5df2479625c067cedd39df99a0780b3ed59ec1e526cec",
+    "runtime-clock-hooks-root-test-review.json": "fef57da192832c2fd4a780fecffaa7fb51b9d7e3277878e92157feb43e26232d",
+    "freeze_runtime_clock_hooks.py": "660db14bf29f61432debbd5fe337856cb61ea8c676641db38d2c27e04619d17b"
+  },
+  "diagnosis_sha256": "f0e22995e994a1041b7ca3c79679b44794b0d50c2c9f3488e816e1089d2fc253",
+  "outputs": {
+    "check_runtime_clock_hooks_windows.py": {
+      "sha256": "3b06e65a7c2a51009cd615edc203d9fb257104c14bf670965c21e7e8be6b1455",
+      "bytes": 12451
+    },
+    "check_runtime_clock_hooks_linux.py": {
+      "sha256": "882433937092d28c03570055138b079a37ed302e86c69186f0862392b06c934e",
+      "bytes": 23589
+    }
+  },
+  "scope_sha256": "724e3e866daea0e455fe6ad7698181df135f7d8bd7db2de5da6efc696b175c75",
+  "all926_canonical_unchanged": true,
+  "all27_code_unchanged": true,
+  "windows_pins": 68,
+  "linux_pins": 91,
+  "runtime_verdict": null,
+  "first_failed_attempts": {
+    "windows": {
+      "folder": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-windows-f45167b8114c41ed8c9edf4cf9024922",
+      "raw_sha256": {
+        "receipt.json": "5a043a74cd37f5d1f0514dc43d108734879dfd600ff5493527380fd5d18a37b9",
+        "stderr.txt": "c82ca2d14dc72a8688ba29921b97ce6b320a17dd4b524239dad9f5cb1ffada69",
+        "stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "child.py": "172e70c3ee89ee9bdb217c17fd101f207f9eb4457e42af0172d0482ca115ec7d"
+      },
+      "exit": 1,
+      "pytest_collected": 0,
+      "xml_present": false,
+      "per_node_pass_credit": 0,
+      "failure": "Forced pre-pytest import market_real_wiring -> real_wiring -> wiring -> store initializer/connection -> unchanged writer_lock.py68 imports POSIX-only fcntl.",
+      "unchanged_watched_inputs": true,
+      "original_scope_passed": false
+    },
+    "linux": {
+      "folder": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-linux-11710ada4f354866a2e73395f082ae4d",
+      "raw_hashes": {
+        "receipt.json": "0b5ce1aa311ffe824ba0a6a9c8702114ab20a9a61dcbd0c1d53acabcebf06378",
+        "imports.json": "2935b27e1525400f1967631214a577d5f2026fbe9b30861f08b60b0331c5429b",
+        "tests.xml": "1293f9c405e9454e22a352bfd383266234b3c7c904a5bbcd6ca95868405daba1",
+        "run.log": "edd70cf6f589958b9b2dfab5967c7b4820252409883dcd7cca488466a9a2db19",
+        "container.json": "b29015f4184f3c667a2bfd068f02b6024ee16922f02d9f7883c8a7d60804298e",
+        "request.json": "2a03eda4833561fa54e295027fbe7f44f4bfd33273b41067b12b8cea8c00df37"
+      },
+      "pytest_exit": 3,
+      "junit": {
+        "failures": 0,
+        "errors": 2,
+        "skipped": 0,
+        "tests": 2
+      },
+      "executed_test_case_pass_credit": 0,
+      "cause": "Actual test_market_entry.py18 -> admin/ctl/entry.py28 -> admin/vault/windows.py54: ModuleNotFoundError pywintypes on Linux. Following collection-finish exact-module assertion generated a second INTERNALERROR after the original collection error; raw XML preserves both.",
+      "actual_successfully_collected_ids": 3460,
+      "collected_ids_unique": true,
+      "collected_modules": 69,
+      "collected_ids_are_runtime_passes": false,
+      "deselected": [
+        "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault"
+      ],
+      "all926_before_after_exact": true,
+      "cleanup_exit": 0,
+      "complete": false
+    }
+  },
+  "explicit_unverified_debt": [
+    {
+      "module": "tests/unit/ctl/test_market_entry.py",
+      "reason": "Cannot collect on Linux because unchanged pywin32 import; cannot collect on Windows because unchanged fcntl store dependency. Whole module has no current executed coverage."
+    },
+    {
+      "node": "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault",
+      "reason": "Windows-only Vault node is intentionally deselected on Linux; its whole module cannot collect on Windows. No coverage claimed."
+    }
+  ]
+}

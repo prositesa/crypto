@@ -126,7 +126,7 @@ def test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_ot
         catalog=rig.parts.catalog,
         decoder=rig.parts.decoder,
         rest=rig.parts.rest,
-        estimator=rig.parts.estimator,
+        clock_service=rig.parts.clock_service,
         clock=rig.parts.clock,
         waiter=rig.parts.waiter,
         jitter=rig.parts.jitter,

@@ -114,12 +114,12 @@ from trader.marketdata.universe import (
     UniverseUpdate,
     WatchResult,
 )
-from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, ClockOffsetEstimator, OffsetEstimate
+from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+from trader_domain.clock_service import OwnedClockService
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import Listing, StreamHost, StreamKind, stream_host_for
 from trader_domain.market_ports import (
     DEPTH_SNAPSHOT_WEIGHTS,
-    MarketRest,
     MarketRestError,
     MarketRestFault,
     RateLimitSink,
@@ -133,7 +133,6 @@ from trader_domain.market_quality import (
     ConnectionFacts,
     LinkPhase,
     QualityPolicy,
-    RestRttWindow,
 )
 from trader_domain.order_book import BookState, DepthSnapshot
 from trader_domain.stream_seam import StreamTransport
@@ -186,7 +185,7 @@ def _no_rest_pool() -> RestPoolHealth | None:
 class HubParts:
     """The collaborators of the hub, all behind ports (nothing here is created by the hub).
 
-    ``estimator`` is the clock offset estimator of the program (its policy carries
+    ``clock_service`` is the required owned clock service (its policy carries
     ``time.resync_interval_s``); ``jitter`` is the random source of the reconnect backoff;
     ``rest_pool`` reports the shared REST weight pool for the health picture; ``candles`` is a
     candle source of the owner's own (None: none; the hub keeps its own candles when
@@ -196,8 +195,8 @@ class HubParts:
     transport: StreamTransport
     catalog: StreamCatalog
     decoder: StreamDecoder
-    rest: MarketRest
-    estimator: ClockOffsetEstimator
+    rest: MeteredRest
+    clock_service: OwnedClockService
     clock: Clock
     waiter: Waiter
     jitter: Jitter
@@ -545,7 +544,7 @@ class MarketHub:
         self._settings = settings
         self._policy = policy
         self._catalog = parts.catalog
-        self._estimator = parts.estimator
+        self._clock_service = parts.clock_service
         self._rest_pool = parts.rest_pool
         self._urgent_reserve = urgent_weight_reserve(
             settings.book_max_symbols, settings.book_snapshot_limit
@@ -557,8 +556,8 @@ class MarketHub:
         self._view = MarketViewImpl(self._store, parts.clock)
         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
         self._manager = SubscriptionManager(parts.catalog, settings)
-        self._rtt = RestRttWindow()
-        self._rest = MeteredRest(parts.rest, parts.clock, self._rtt)
+        self._rtt = parts.rest.window
+        self._rest = parts.rest
         catalog, depth_speed_ms = parts.catalog, settings.depth_speed_ms
         self._sync = BookSynchroniser(
             parts.clock,
@@ -603,8 +602,7 @@ class MarketHub:
         )
         self._reconciler.set_resubscribe(self._resubscribe)
         self._clock_sync = ClockSync(
-            parts.estimator,
-            self._rest,
+            parts.clock_service,
             self._lag,
             parts.clock,
             parts.waiter,
@@ -951,6 +949,7 @@ class MarketHub:
             ValueError: ``reason`` is empty.
         """
         count = self._store.invalidate_all(reason)
+        self._clock_sync.invalidate()
         self._epoch_handled = self._store.epoch
         self._sync.restart_books()
         self._after_invalidation(self._clock.monotonic_ns())
@@ -986,7 +985,7 @@ class MarketHub:
             reconcile_pending=self._reconciler.pending,
             reconcile_tracked=self._reconciler.tracked,
             clock=self._clock_sync.counters,
-            clock_estimate=self._estimator.estimate(),
+            clock_estimate=self._clock_service.estimate(),
             universe=self._universe.counters,
             schedule=self._schedule.counters,
             fallback=self._fallback.counters,
@@ -1154,7 +1153,7 @@ class MarketHub:
     # -- what the publisher and the keepers read ----------------------------------------------
 
     def _estimate(self) -> OffsetEstimate | None:
-        return self._estimator.estimate()
+        return self._clock_service.estimate()
 
     def _exchange_now(self) -> ExchangeNow | None:
         """The exchange time (host clock plus the estimated offset), or None while unusable."""
@@ -1236,6 +1235,7 @@ class MarketHub:
     def _maintain(self, now: int) -> None:
         """Handle an invalidation the supervisor made; end the pauses of resubscribed symbols."""
         if self._store.epoch != self._epoch_handled:
+            self._clock_sync.invalidate()
             self._epoch_handled = self._store.epoch
             self._after_invalidation(now)
         due = [symbol for symbol, until in self._paused.items() if now >= until]
@@ -1245,9 +1245,8 @@ class MarketHub:
             self._replan()
 
     def _after_invalidation(self, now: int) -> None:
-        """The store was invalidated: drop the proofs, measure the clock, tell the consumers."""
+        """After owner invalidation, update proof/candle/event mirrors only."""
         self._reconciler.reset()
-        self._clock_sync.invalidate()
         if self._candle_store is not None:
             self._candle_store.request_recheck(self._candle_store.tracked)
         last = self._store.last_invalidation

@@ -5,6 +5,7 @@ inspection values. No sample, core repository object or import token crosses
 this port. Current runtime consumers remain separately migrated prerequisites.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
@@ -111,6 +112,11 @@ class OwnedClockService(Protocol):
     @property
     def exchange_time(self) -> OwnedExchangeTime:
         """The read-only corrected/signing facade."""
+        ...
+
+    @property
+    def clock_refused(self) -> Callable[[], None]:
+        """The stable actual handler installed on this owner's read clients."""
         ...
 
     def estimate(self) -> OffsetEstimate:

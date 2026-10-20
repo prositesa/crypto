@@ -1,0 +1,12 @@
+line-too-long: Line too long (105 > 100)
+   --> src\trader\risk\market_source.py:178:101
+    |
+176 |     if type(update) is _RiskListingUpdate:
+177 |         return replace(
+178 |             rows, risk_listings=_row_change(rows.risk_listings, update.value.listing.venue, update.value)
+    |                                                                                                     ^^^^^
+179 |         )
+180 |     if type(update) is _ScheduleUpdate:
+    |
+
+Found 1 error.

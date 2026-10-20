@@ -1,0 +1,11 @@
+unformatted: File would be reformatted
+   --> src\trader\risk\market_source.py:178:18
+    |
+177 |         return replace(
+    -             rows, risk_listings=_row_change(rows.risk_listings, update.value.listing.venue, update.value)
+178 +             rows,
+179 +             risk_listings=_row_change(rows.risk_listings, update.value.listing.venue, update.value),
+180 |         )
+    |
+
+1 file would be reformatted, 1 file already formatted

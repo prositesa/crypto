@@ -11,6 +11,54 @@ metadata:
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T23:07:25.576300+00:00 SAME finite riskprojection accepted/bulkexact; finalsmallproofRESULTbeforeNEXT.
+- ACTIVE SAME R11 enum-repaired riskprojection acceptance and bulk-publication checkpoint 2026-10-20T23:07:25.576300+00:00; win-naji/main/Codex01a15a21.
+  ENUM-REPAIRED configured RiskLimitSet/RiskMethod/eight-control projection ACCEPTED
+  only in its FINITE local configured-model custody scope. Actual authoritative
+  R11-PAPER-RISK-PROJECTION/run0002 gate HEAD15cd63c483aa5b4d8d368351f56619fc9e5c1838/945freezeafa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3 GREEN/outer0.
+  pytest-A: 23438PASS/3knowncollect/5knownfail/115knownskip.
+  pytest-B: 23438PASS/3knowncollect/5knownfail/115knownskip.
+  Existing known ledger/locks/limits/mypy6/failure signatures/skips unchanged.
+  Reviewed reader74e8209d successful acceptance c1ed7acc0257af3bdd758951315c335aca5f3140e76fee05348d91560e2a3047; current945 exact.
+  Actual collected ID additions vs accepted8d/23358 baseline: common33/native47;
+  all old accepted IDs retained. Old unaccepted23434 is NOT the count baseline.
+  Fresh actual finite Windows396PASS/Linux552PASS;
+  original run945ac4f/HF2de remain byte-exact; new gate includes ONLY explicit finite
+  checkpoint HANDOFF after-hash, source5 unchanged. No proof/XML artifact relabel.
+  ALL THREE current actual regressions: healthyACTIVE/HTTP1/open; owner attack fake0
+  REJECTED; ContractFamily.value+LimitOrdering.smaller and KeyClass.value+ActorKind.value
+  REJECTED/donor0. Actual configured HUMAN row positive; local metadata, no auth claim.
+  Historical aca/5866 run0001 GREEN23434/leg is FEATUREFALSE, never accepted:
+  genuine enum-origin1ff4 donor1+RuntimeACTIVE BOTH classes. RawGREEN/RED retained.
+  Earlier e534 donor1+ACTIVE, Linux540/1 test-scopeRED and Windows19dots/Proactor
+  raw4294967295/noPASS retained. Initial f954->b783 metadata-only191b and actual
+  a700/179 propertyrepair remain original epochs; current ac4f/33d enumrepair2 explicit.
+  Nativecc8/test7dc plus unchanged domainb607/risk3e032/common1748; no defaults/status/
+  limits/feeage or field-origin policy changes. Only named ActorKind/KeyClass ordinary
+  dispatch and ownvalueabsence; private enum/library/hierarchy rewrites excluded.
+  Load12/model/slot custody, held raw historical cloning, V13 dispatch/rawdict finalizer,
+  original7ownerfields/SameRoot7/Book5/financialCAS/tinyU/match[2]<cap_ns preserved.
+  Duplicate-first/stickyclose/historical activation stay; no current FeeSource/feeasof/
+  GuardFacts/Ceilings/effective18P/ENTRY or authenticated human/store history claimed.
+  Bulk selected publication ALL EXACT at originmain15cd63c483aa5b4d8d368351f56619fc9e5c1838: 382checks/
+  382unique explicit paths; summary d4ef0b62fc20ec4dfb6e87ea54869dfc70eeec76c6d08d7136791526f65edf44.
+  That bulk proof covers accepted source/cache and PRIOR finite-checkpointHF/SAME2
+  after-hashes. Each proof's main/sync-state refs immutable; batch sync-state may differ.
+  THIS entry is a further late HANDOFF/SAME2 checkpoint AFTER that gate and bulk proof;
+  it is not claimed included in earlier proof or gate snapshots.
+  Final small CURRENT publication result record (PendingAtWrite):
+  .cache/p4-impl/R11/resume-20261019/next-risk-projection-final-current-publication-proof-v2.json
+  NEXT commit this late HANDOFF+normalSYNC0; exact final small proof of currentHF/SAME2/
+  source5+bulkproofs/summary+thischeckpoint. Next work only after actual allExact result
+  exists; no endless late status-copy loop or claim current entry already published.
+  Next DESIGNONLY/UNCLAIMED reference .cache/p4-impl/R11/resume-20261019/post-risk-projection-next-integration-proposal-v1.json SHA76af21e4ddee637c4c533520838fef7143819748e732214061580b37e71e1a55.
+  Only after finalsmallproof, review COMPLETE offline CeilingView G1/G2 field-to-source
+  mapping and separate original PaperSteps/canary profile BEFORE any new4source/2test
+  claim. Actual Settings lacks fields; invent no defaults/feeasof/full18P/effectiveflow.
+  FullR11/ENTRY/effective18P/FeeSource/feeage/GuardFacts/CeilingSource/recheck/durability
+  INCOMPLETE. Same-loop postgenesis independent signingnegative/positiveABA DEBT.
+  No LIVE/routerdeploy; routerdrift5 existing. SAME checkout/claim/shared Claude memory.
+
 CURRENT 2026-10-20T22:28:36.746924+00:00 SAME enum-repaired riskprojection finitecheckpoint; freshfullgateNEXT.
 - ACTIVE SAME R11 enum-repaired configured-risk projection finite checkpoint 2026-10-20T22:28:36.746924+00:00; win-naji/main/Codex01a15a21, SAME original5path claim.
   Actual bounded enum-origin repair2 APPLIED after claim a0a30542/SYNC0;

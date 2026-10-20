@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 cache = ".cache/p4-impl/R11/resume-20261019/"
 items = []
 def add(local, kind, remote):
-    assert (Path(local) if Path(local).is_absolute() else ROOT / local).is_file()
+    assert (Path(local) if Path(local).is_absolute() else ROOT / local).is_file(), local
     items.append(dict(localPath=local, referenceKind=kind, gitPath=remote))
 for name in (
     "docs/HANDOFF.md", "src/trader/risk/memory_store.py", "src/trader/risk/clock_source.py",
@@ -43,7 +43,7 @@ names += [
     "freeze_owned_clock_checks.py", "checkpoint_owned_clock.py",
     "shared-memory-inplace-owned-clock-result.json",
     "owned-clock-runner-scope-amendment.json", "owned-clock-root-source-review-helper-repair.json",
-    "owned-clock-test-plan.json", "owned-clock-test-plan.md",
+    "owned-clock-controller-test-plan.json", "owned-clock-controller-test-plan.md",
     "owned-clock-controller-history/update-memory-before-owned-clock-result.py",
     "owned-clock-controller-history/first-child-cas-draft-3f85d9c7cfd9.json",
     "owned-clock-helper-history/root-source-review-first-before-selector-repair.py",

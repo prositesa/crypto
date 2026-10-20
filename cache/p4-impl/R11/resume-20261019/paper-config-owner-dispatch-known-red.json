@@ -1,0 +1,58 @@
+{
+  "schema": "same-r11-owner-dispatch-known-red-v1",
+  "at": "2026-10-20T19:06:57.994Z",
+  "head": "320b60cd56db5f55142aba3cf87b514921d52ae4",
+  "actualDiagnostic": {
+    "schema": "same-r11-owner-dispatch-genuine-native-counterexample-v1",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+    "native_sha256": "969bde3dae4fbcc07e7c824511720bf6ef7c1c87c38d2dd36a120e672b36b7fa",
+    "all945SourceAndRuntimeBeforeAfterExact": true,
+    "control_availability": "ACTIVE",
+    "attack_outcome": "RETURNED_RUNTIME",
+    "configuration_availability": "UNAVAILABLE",
+    "root_registration": true,
+    "fake_activation_calls": 1,
+    "actual_control_http_requests": 1,
+    "actual_attack_http_requests": 1,
+    "transport_closed": false,
+    "no_source_or_test_edits": true
+  },
+  "gate": {
+    "label": "R11-PAPER-CONFIG-OWNER-DISPATCH-DIAG",
+    "head": "320b60cd56db5f55142aba3cf87b514921d52ae4",
+    "verdict": "RED",
+    "findings": [
+      "step run failed with exit 1"
+    ],
+    "started_utc": "2026-10-20T19:01:20.965465+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 100300,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 6.2,
+        "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+        "files": 946,
+        "directories": 113,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 8.8,
+        "tail": ""
+      }
+    }
+  },
+  "rawLogSha256": "224d8eeae035accfaa4c54aa7c88c589ef49de76eb314748c799329001ba5611",
+  "scriptSha256": "7588be903746a1525b03ebbd7b47d03ca5e351c24fda945c6242c9fe8856c351",
+  "all945BeforeAfterCurrentExact": true,
+  "featureAcceptance": "BLOCKED_BY_REAL_COUNTEREXAMPLE. Full current320 gate may finishGREEN, but that is historical test evidence and does not resolve this source flaw. Old fullgate-reader9f840d7d is unexecuted/superseded; do not run it toacceptfeature.",
+  "next": "Preserve current945fullgate sourceevidence; adopt reviewed bounded same-claim native+risk+native-test dispatch repair, focusedrealattacks+affectedWindowsclosure, then freshauthoritativefullgate. No new productlimits/ledger edits."
+}

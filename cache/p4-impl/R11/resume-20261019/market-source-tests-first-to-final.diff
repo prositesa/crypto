@@ -621,7 +621,7 @@
  def test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull(
 --- first/tests/unit/marketdata/test_owned_source_values.py
 +++ final/tests/unit/marketdata/test_owned_source_values.py
-@@ -1,32 +1,52 @@
+@@ -1,32 +1,54 @@
  """Real native originals and operation completion, including failed composites."""
  
 +import json
@@ -652,6 +652,7 @@
 +from trader.marketdata.book_sync import SnapshotOutcome
 +from trader.marketdata.ingest import IngestSource, LinkCounters
  from trader.marketdata.state import SourceClass
++from trader.marketdata.subscriptions import PlanSet
 +from trader.risk.market_source import _market_blocked
  from trader_domain.candles import Timeframe
  from trader_domain.contract_family import SessionGroup
@@ -664,6 +665,7 @@
      MarketSeriesSource,
      MarketSourcePublishStatus,
      OriginalTimeBasis,
++    OwnedConnection,
 +    _SourceFamily,
  )
 -from trader_domain.quality_publication import QualityPublicationStatus
@@ -680,7 +682,7 @@
      )
  
  
-@@ -90,11 +110,18 @@
+@@ -90,11 +112,18 @@
      assert frame.schedule.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
      assert frame.schedule.schedule.fetched_utc_ns > 0
      now = world.clock.now_utc_ns() // 1_000_000
@@ -703,7 +705,7 @@
      # The original schedule is not rewritten into this stream's event time.
      assert all(item.event_ms is None for item in frame.schedule.schedule.sessions)
  
-@@ -106,7 +133,8 @@
+@@ -106,7 +135,8 @@
      receipt = receipt_at(world.clock)
      world.hub._store.apply_mark(
          mark_event(tick(event_ms=world.clock.now_utc_ns() // 1_000_000)),
@@ -713,7 +715,7 @@
      )
      row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
      assert row.snapshot == world.hub._store.snapshot(BTC)
-@@ -117,6 +145,32 @@
+@@ -117,6 +147,32 @@
      assert row.activity_evaluated_mono_ns == world.clock.monotonic_ns()
  
  
@@ -746,7 +748,7 @@
  def test_empty_affected_connection_still_closes_native_quality() -> None:
      world = native_world()
      world.load()
-@@ -124,6 +178,367 @@
+@@ -124,6 +180,446 @@
      assert world.capture().quality is not None
      assert world.hub._store.mark_connection_down("never-connected") == ()
      assert world.capture().quality is None
@@ -903,12 +905,6 @@
 +            assert active is not None
 +            assert active.listed.is_set()
 +            assert active.session is not None
-+            current = next(item for item in world.capture().connections if item.name == runner.name)
-+            assert current.generation == active.generation
-+            assert current.facts == supervisor.link_facts()[runner.name]
-+            assert current.facts.phase is LinkPhase.LIVE
-+            assert current.facts.ever_live is True
-+            assert current.facts.acked_mono_ns is not None
 +            record = world.hub._store.record(BTC)
 +            assert record is not None
 +            assert "bookTicker" in active.source.canary
@@ -928,6 +924,12 @@
 +            market = world.bundle.repository._capture_root().market
 +            assert market is not None
 +            assert not _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
++            current = next(item for item in world.capture().connections if item.name == runner.name)
++            assert current.generation == active.generation
++            assert current.facts == supervisor.link_facts()[runner.name]
++            assert current.facts.phase is LinkPhase.LIVE
++            assert current.facts.ever_live is True
++            assert current.facts.acked_mono_ns is not None
 +            finance = world.finance()
 +            sink = world.hub._store._source_operations._sink
 +            assert sink is not None
@@ -983,6 +985,85 @@
 +            )
 +            assert restored.generation == active.generation
 +            assert restored.facts.last_frame_mono_ns is not None
++            assert world.finance() == finance
++
++    run_async(scenario())
++
++
++def test_actual_removed_runner_cannot_complete_after_its_real_getter_copy(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    world = native_world()
++    world.load()
++
++    async def scenario() -> None:
++        async with native_connections(world) as driver:
++            supervisor = world.hub._supervisor
++            runner = supervisor._runners[FSTREAM_PUBLIC]
++            active = runner._current
++            assert active is not None
++            assert active.session is not None
++            record = world.hub._store.record(BTC)
++            assert record is not None
++            peer = next(
++                session.inner._peer for session in world.streams.logged if session is active.session
++            )
++            packet = json.dumps(
++                {
++                    "stream": active.source.canary,
++                    "data": top_data(record, 999, world.clock.now_utc_ns() // 1_000_000),
++                }
++            )
++            # The first real row may write an instrument child. Its duplicate
++            # then gives the current connection a genuine no-child terminal.
++            peer.push_text(packet)
++            await driver.settle()
++            peer.push_text(packet)
++            await driver.settle()
++            market = world.bundle.repository._capture_root().market
++            assert market is not None
++            assert not _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
++            finance = world.finance()
++            rows = world.source._connections
++            complete = world.source._source_complete
++            removed = False
++            observed: list[tuple[MarketSourcePublishStatus, bool]] = []
++
++            def read_then_remove() -> tuple[OwnedConnection, ...]:
++                nonlocal removed
++                original = rows()
++                assert any(row.name == runner.name for row in original)
++                plan = supervisor.plan_set
++                supervisor.set_plans(
++                    PlanSet(
++                        {key: value for key, value in plan.plans.items() if key != runner.key},
++                        plan.issues,
++                        plan.throttled_streams,
++                    )
++                )
++                # Cancellation has been requested but cannot execute inside
++                # this synchronous getter. Registry identity must be checked.
++                assert runner.key not in supervisor._runners
++                assert runner._current is active
++                removed = True
++                return original
++
++            def observe_complete(invocation: Any) -> MarketSourcePublishStatus:
++                result = complete(invocation)
++                if removed and invocation.callsite == "_LinkRunner._read_frame":
++                    observed.append((result, runner._current is active))
++                return result
++
++            with monkeypatch.context() as local:
++                local.setattr(world.source, "_connections", read_then_remove)
++                local.setattr(world.source, "_source_complete", observe_complete)
++                peer.push_text(packet)
++                await driver.settle()
++            assert observed == [(MarketSourcePublishStatus.STALE, True)]
++            market = world.bundle.repository._capture_root().market
++            assert market is not None
++            assert _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
++            assert world.source.writer.publish_connections() is MarketSourcePublishStatus.STALE
 +            assert world.finance() == finance
 +
 +    run_async(scenario())
@@ -1114,7 +1195,7 @@
  
  
  def test_quality_contains_actual_complete_rows_even_when_verdicts_are_not_green() -> None:
-@@ -134,10 +549,13 @@
+@@ -134,10 +630,13 @@
      actual = world.hub._store.capture_quality_pass()
      assert native.quality is not None
      assert native.quality == actual
@@ -1130,7 +1211,7 @@
      for symbol, verdict in result.verdicts.items():
          assert world.hub._store.stored_verdict(symbol) is verdict
      assert world.hub._store.stored_global_verdict() is result.global_verdict
-@@ -225,7 +643,8 @@
+@@ -225,7 +724,8 @@
      world.hub.set_kline_handler(handler)
      assert world.capture().series_source is MarketSeriesSource.NATIVE
      donor = native_world(history=make_history_settings()).hub._candle_store
@@ -1140,7 +1221,7 @@
      world.hub.set_candle_source(donor)
      assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
      world.hub.set_candle_source(store)
-@@ -234,48 +653,81 @@
+@@ -234,48 +734,81 @@
  
  def _selection(world: NativeWorld, family: str) -> MarketSourcePublishStatus:
      writer = world.source.writer
@@ -1242,7 +1323,7 @@
      finance = world.finance()
      clock = world.bundle.repository._capture_root().clock
      # Observe the genuine fixed sink, delegating its real latest-root close.
-@@ -287,9 +739,9 @@
+@@ -287,9 +820,9 @@
  
      def fail(invocation: Any, control: MarketControlKind | None) -> object:
          expected = original(invocation, control)
@@ -1254,7 +1335,7 @@
              assert world.capture().quality is None
              raise RuntimeError("actual-close-before-fallible-mirror")
          return expected
-@@ -298,7 +750,7 @@
+@@ -298,7 +831,7 @@
      with pytest.raises(RuntimeError, match="actual-close-before-fallible-mirror"):
          _operation(world, family)()
      assert seen == [family]
@@ -1263,7 +1344,7 @@
      assert world.capture().quality is None
      assert world.finance() == finance
      assert world.bundle.repository._capture_root().clock is clock
-@@ -329,4 +781,5 @@
+@@ -329,4 +862,5 @@
      monkeypatch.setattr(sink, "_source_complete", original)
      _top(world, 102)
      row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)

@@ -1,9 +1,9 @@
-# Native market source test freeze
+# Native market-source test readiness (owned 16 paths)
 
-Only the claimed 16 test/helper paths changed. The readiness JSON contains their exact SHA256 map. All 12 pre-existing definition/assertion ASTs remain exact after removing only the new required writer keywords; those 12 file bytes also remain unchanged from the a56 static checkpoint.
+All 16 owned paths are frozen for parent/independent review; the JSON `files` map is authoritative. No functional tests, product imports or fixture calls have run.
 
-All 16 passed Ruff, formatting and normal strict no-incremental mypy. The last two Ruff scenario annotations changed comments only; the saved AST identity proof binds the reused mypy result. Initial Ruff/format/mypy failures, the first syntax candidate, the a56 candidate and first native-proof additions remain preserved.
+The original 12 test/helper migrations preserve every old assertion and definition AST after removing only the required `source_writer` constructor keyword; existing proof remains in JSON. The new modules exercise actual native producers, same repository/clock/meter/window, real terminal races, structural boundaries and explicit diagnostic ports.
 
-New controls use actual configured bundle/Hub/repository, parsed captured HTTP originals, real producer terminals and scripted native connections. Actual current/standby frame and book generation transitions, queued proof refusals and changed/unchanged schedule association are tested without donated operations or completions.
+The b1 candidate and all 16 bytes are preserved in `market-source-test-history/pre-initial-connection-order-b1d91f86`. A source-read fixture correction moves existing current-connection assertions after the already-written genuine seed+duplicate canaries. A new genuine registry-removal control removes the current runner through actual `set_plans` during the original getter copy; the delegated completion must be STALE before cancellation can change the old current connection. No source or authoritative object is donated.
 
-No pytest, product imports/fixture calls, network, Git, sync, router or deployment ran here. This is a reviewed static candidate awaiting root's first functional execution, not a collection/PASS claim or full R11 acceptance.
+The latest changed values module has Ruff/check, format/check and normal strict mypy/no-incremental PASS. The other 15 bytes are unchanged from the prior accepted static checkpoint. All first static REDs, first syntax-valid candidates and the new narrow delta are retained. This is prereuntime readiness, not native source authentication, full ENTRY/prelude, temporal admission, durable storage or complete R11 acceptance.

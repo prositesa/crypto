@@ -1,0 +1,130 @@
+--- b1/tests/unit/marketdata/test_owned_source_values.py
++++ final/tests/unit/marketdata/test_owned_source_values.py
+@@ -25,6 +25,7 @@
+ from trader.marketdata.book_sync import SnapshotOutcome
+ from trader.marketdata.ingest import IngestSource, LinkCounters
+ from trader.marketdata.state import SourceClass
++from trader.marketdata.subscriptions import PlanSet
+ from trader.risk.market_source import _market_blocked
+ from trader_domain.candles import Timeframe
+ from trader_domain.contract_family import SessionGroup
+@@ -36,6 +37,7 @@
+     MarketSeriesSource,
+     MarketSourcePublishStatus,
+     OriginalTimeBasis,
++    OwnedConnection,
+     _SourceFamily,
+ )
+ from trader_domain.order_book import BookState
+@@ -331,12 +333,6 @@
+             assert active is not None
+             assert active.listed.is_set()
+             assert active.session is not None
+-            current = next(item for item in world.capture().connections if item.name == runner.name)
+-            assert current.generation == active.generation
+-            assert current.facts == supervisor.link_facts()[runner.name]
+-            assert current.facts.phase is LinkPhase.LIVE
+-            assert current.facts.ever_live is True
+-            assert current.facts.acked_mono_ns is not None
+             record = world.hub._store.record(BTC)
+             assert record is not None
+             assert "bookTicker" in active.source.canary
+@@ -356,6 +352,12 @@
+             market = world.bundle.repository._capture_root().market
+             assert market is not None
+             assert not _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
++            current = next(item for item in world.capture().connections if item.name == runner.name)
++            assert current.generation == active.generation
++            assert current.facts == supervisor.link_facts()[runner.name]
++            assert current.facts.phase is LinkPhase.LIVE
++            assert current.facts.ever_live is True
++            assert current.facts.acked_mono_ns is not None
+             finance = world.finance()
+             sink = world.hub._store._source_operations._sink
+             assert sink is not None
+@@ -411,6 +413,85 @@
+             )
+             assert restored.generation == active.generation
+             assert restored.facts.last_frame_mono_ns is not None
++            assert world.finance() == finance
++
++    run_async(scenario())
++
++
++def test_actual_removed_runner_cannot_complete_after_its_real_getter_copy(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    world = native_world()
++    world.load()
++
++    async def scenario() -> None:
++        async with native_connections(world) as driver:
++            supervisor = world.hub._supervisor
++            runner = supervisor._runners[FSTREAM_PUBLIC]
++            active = runner._current
++            assert active is not None
++            assert active.session is not None
++            record = world.hub._store.record(BTC)
++            assert record is not None
++            peer = next(
++                session.inner._peer for session in world.streams.logged if session is active.session
++            )
++            packet = json.dumps(
++                {
++                    "stream": active.source.canary,
++                    "data": top_data(record, 999, world.clock.now_utc_ns() // 1_000_000),
++                }
++            )
++            # The first real row may write an instrument child. Its duplicate
++            # then gives the current connection a genuine no-child terminal.
++            peer.push_text(packet)
++            await driver.settle()
++            peer.push_text(packet)
++            await driver.settle()
++            market = world.bundle.repository._capture_root().market
++            assert market is not None
++            assert not _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
++            finance = world.finance()
++            rows = world.source._connections
++            complete = world.source._source_complete
++            removed = False
++            observed: list[tuple[MarketSourcePublishStatus, bool]] = []
++
++            def read_then_remove() -> tuple[OwnedConnection, ...]:
++                nonlocal removed
++                original = rows()
++                assert any(row.name == runner.name for row in original)
++                plan = supervisor.plan_set
++                supervisor.set_plans(
++                    PlanSet(
++                        {key: value for key, value in plan.plans.items() if key != runner.key},
++                        plan.issues,
++                        plan.throttled_streams,
++                    )
++                )
++                # Cancellation has been requested but cannot execute inside
++                # this synchronous getter. Registry identity must be checked.
++                assert runner.key not in supervisor._runners
++                assert runner._current is active
++                removed = True
++                return original
++
++            def observe_complete(invocation: Any) -> MarketSourcePublishStatus:
++                result = complete(invocation)
++                if removed and invocation.callsite == "_LinkRunner._read_frame":
++                    observed.append((result, runner._current is active))
++                return result
++
++            with monkeypatch.context() as local:
++                local.setattr(world.source, "_connections", read_then_remove)
++                local.setattr(world.source, "_source_complete", observe_complete)
++                peer.push_text(packet)
++                await driver.settle()
++            assert observed == [(MarketSourcePublishStatus.STALE, True)]
++            market = world.bundle.repository._capture_root().market
++            assert market is not None
++            assert _market_blocked(market, _SourceFamily.CONNECTION, (runner.name,))
++            assert world.source.writer.publish_connections() is MarketSourcePublishStatus.STALE
+             assert world.finance() == finance
+ 
+     run_async(scenario())

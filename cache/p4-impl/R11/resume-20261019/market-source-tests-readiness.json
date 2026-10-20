@@ -1,6 +1,6 @@
 {
   "status": "FINAL_OWNED16_TESTS_FROZEN_FOR_ROOT_PEER_READ_NO_FUNCTIONAL_RUN",
-  "utc": "2026-10-20T03:03:27.983564+00:00",
+  "utc": "2026-10-20T03:13:02.546283+00:00",
   "api_sha256": "4d7ea915300aac6e06b80ed268971ea4b04ecb9a2cbc4c8e76bc6a7fb9446337",
   "files": {
     "tests/integration/marketdata/replay.py": {
@@ -74,8 +74,8 @@
       "first_sha256": "53b3bb07219b8e14078ae13eaf6dfd68806aa0136609293aafb95d47182f3759"
     },
     "tests/unit/marketdata/test_owned_source_values.py": {
-      "sha256": "9e7ff456518ae00ecdb6fd3f67c47b11a84358f16cbcb474bcd575e3be00d6f8",
-      "bytes": 33955,
+      "sha256": "7da32865bdf16802f2b15136a1df35f2e46a8cbc82de28ac49f1db4782c2a834",
+      "bytes": 37586,
       "first_sha256": "d615219260cbcf0ba770d0c36d412e97832f8ef188e1267a247ea52fce71dcb4"
     },
     "tests/unit/ctl/test_market_source_wiring.py": {
@@ -99,6 +99,44 @@
       "exit": 0,
       "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-mypy-final.log",
       "sha256": "2ea17864b2fae3692d354a40d996a3e5e904fbb9b766aa2ba1f83ab52a36747d"
+    },
+    "ruff-registry-final": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests\\unit\\marketdata\\test_owned_source_values.py"
+      ],
+      "exit": 0,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-ruff-registry-final.log",
+      "sha256": "f78434f0f81a8fed2240a7879eda40bd74cab1d54c181ba11eef299ac4baee47"
+    },
+    "format-registry-final": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests\\unit\\marketdata\\test_owned_source_values.py"
+      ],
+      "exit": 0,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-format-registry-final.log",
+      "sha256": "37cfad428ea855b97d6dd45768e113bea3dd606428c84b340103c96b6f630948"
+    },
+    "mypy-registry-final": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "tests\\unit\\marketdata\\test_owned_source_values.py"
+      ],
+      "exit": 0,
+      "raw": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-mypy-registry-final.log",
+      "sha256": "ba6bb1aa663234b725d988697ba73f80a021df0702585bc51c0f7007133fe940"
     }
   },
   "legacy_proof": {
@@ -200,14 +238,16 @@
     "No functional PASS or collection credit. Native fixtures have not executed yet.",
     "Current source-driven market originals do not implement mandatory ENTRY/full69/P-prelude/current-state/durability/source authentication.",
     "Native scripted stream packets are explicitly modeled; HTTP market data use genuine captured bodies/subsets.",
-    "Initial unfiltered static REDs and exact candidate bytes are retained; mypy PASS is reused only across proven comment-only AST identity."
+    "Initial unfiltered static REDs and exact candidate bytes are retained. Only source-read/AST/static work occurred; no functional PASS or collection credit."
   ],
   "mypy_comment_only_delta_proof": "market-source-tests-final-comment-proof.json",
   "first_additions_history": "market-source-test-history/first-native-proof-connection-additions/manifest.json",
   "additional_actual_red": [
     "market-source-tests-ruff-additions-first.log",
     "market-source-tests-format-additions-first.log",
-    "market-source-tests-mypy-additions-first.log"
+    "market-source-tests-mypy-additions-first.log",
+    "market-source-tests-ruff-registry-first.log",
+    "market-source-tests-format-registry-first.log"
   ],
   "module_level_test_functions_not_collection": {
     "tests/unit/risk/test_market_source.py": [
@@ -241,6 +281,7 @@
       "test_actual_reconciler_current_read_publishes_real_proof_without_inventing_a_book",
       "test_noncurrent_rest_row_is_queued_but_cannot_repair_its_native_proof_fence",
       "test_actual_current_and_standby_cannot_launder_old_live_facts",
+      "test_actual_removed_runner_cannot_complete_after_its_real_getter_copy",
       "test_actual_standby_book_cannot_repair_failed_current_book",
       "test_quality_contains_actual_complete_rows_even_when_verdicts_are_not_green",
       "test_native_stale_and_local_association_are_independent_during_genuine_financial_race",
@@ -267,5 +308,14 @@
     "Actual supervisor/current frame, real native replacement factory + scripted ACK/LIST; standby cannot repair current connection.",
     "Actual standby synchroniser build behind failed current detach with retained favorable getter; matching native canary drives real generation handover/control.",
     "Changed schedule followed by actual same-session read with all6 captured session groups and unchanged original receipt times."
-  ]
+  ],
+  "preserved_b1_readiness": "market-source-test-history/pre-initial-connection-order-b1d91f86/market-source-tests-readiness.json",
+  "pre_runtime_fixture_correction": "Move the original six connection row/phase assertions after the already present actual current seed+duplicate canary frames. Initial LISTED may legitimately be STALE after native Book child Root publication.",
+  "registry_removal_control": "Actual current frame invokes original bridge._connections; that original returns genuine rows then actual supervisor.set_plans removes its key. Delegated original _source_complete must return STALE while runner._current is still the same connection, before asynchronous cancellation cleanup. No Root/runner/connection/completion is donated.",
+  "pre_runtime_only_no_functional_red": "Peer/source-read fixture correction and new registry control were not executed. Actual new static first RED was one statement-count diagnostic plus formatting; preserved 5fdd source and logs.",
+  "latest_check_scope": "Prior final16 Ruff/format/normal strict mypy PASS applies to unchanged15 files; new final file7da32865 has its own three PASS after the narrow ordering/new actual-registry control. No tests were run.",
+  "final_narrow_delta": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-b1-to-final-registry.diff",
+    "sha256": "7353601f9d9302f2d9855988f809b19288422fd0a0a790a8e73ea7557a76cdd5"
+  }
 }

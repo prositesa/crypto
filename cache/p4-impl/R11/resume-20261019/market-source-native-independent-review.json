@@ -1,7 +1,7 @@
 {
-  "schema": "r11-native-market-source-independent-design-review-v1",
-  "observed_utc": "2026-10-20T02:10:10.956942+00:00",
-  "status": "FINITE_FINAL_API_READ_CLOSED_NO_UNRESOLVED_DESIGN_BLOCKER_NOT_IMPLEMENTED",
+  "schema": "r11-native-market-source-independent-review-v2",
+  "observed_utc": "2026-10-20T03:14:56.917269+00:00",
+  "status": "PRERUNTIME_FINAL_SOURCE15_TEST16_READ_CLOSED_NO_UNRESOLVED_BLOCKER_PENDING_ROOT_FOCUSED_RUNTIME",
   "reviewer": "venues_review in SAME root claim; cache-only",
   "api": {
     "json": "market-source-native-api.json",
@@ -9,7 +9,7 @@
     "md": "market-source-native-api.md",
     "md_sha256": "765a1c0f32b232262d004ed29b3070b3124ca38a8fd125bce0a2f297a58f0a7d"
   },
-  "review_scope": "Full47dc baseline and revision3 completion/fence/native-status/conditional-candle amendment read, followed by exact final4a23->4d7e invocationRoot+Tracker scope delta. Existing relevant producer bodies and constructor/factory seams read; no product execution.",
+  "review_scope": "Original adopted finiteAPI4d7/765 and final claimed15 source/16 test implementation read; complete new bridge/root boundary and actual producer terminal paths, full added tests and finite repairs, cache runner/freezer source review. No product/test execution.",
   "source_pin_verification": {
     "hook_entries": 27,
     "source_entries": 21,
@@ -63,7 +63,9 @@
       ".cache/p4-impl/R11/resume-20261019/state-producer-seams-review.json": "6b09c0beedaee16baec3833cd0ebdb9ebd6b5147172658bc2ef5a7cf7aa2a3d5",
       ".cache/p4-impl/R11/resume-20261019/temporal-compiler-concrete-api.json": "cca8d01c44ffb88c5ea3ee26c6671e281e3d1d322aaaa93319568ab422dfa7bf",
       "src/trader/admin/ctl/market_history.py": "a2b53da07efd72fb1466696353cce579454d5f3c76e23ec685776ff8a2e38891"
-    }
+    },
+    "historical_preimplementation_design_snapshot": true,
+    "historical_explanation": "These46 pins were verified at original design observation time only; current implemented source/test pins are in current_implementation_readback."
   },
   "confirmed_findings": [
     {
@@ -166,14 +168,122 @@
     "NEW src/trader/admin/ctl/market_source.py",
     "src/trader/admin/ctl/market_real_wiring.py"
   ],
-  "test_ownership_status": "Recorder owns aligned16-path migration plan; earlier a40 source-read plan is historical and final refreshed test plan is not represented here as read or implemented. Root must settle exact claim/adoption before code.",
+  "test_ownership_status": "Recorder final16 frozen readiness51eaf963; final helper/values additions and last canary-order/actual-registry-removal control fully read. Existing12 original defs/assertions independently preserved. No functional collection/PASS yet.",
   "unresolved_design_blockers": [],
   "limits": [
-    "Review clears this finite actual market values/control design only; no implemented source/test/producer hook/runtime acceptance is claimed.",
-    "Historical public Frame alone never authorizes availability, temporal completeness or ENTRY. Required future actual consumer must use SAME private Root/fences.",
-    "Corrected qualityUTC and REST clock mapping, common account/virtual ledger/guard/ceiling/outcome/prelude producers, complete69+P/StageA compiler and mandatory application source/certificate fence remain absent.",
-    "No fullR11/gate/dispatch/durability/P5/performance/aggregate lifetime acceptance. Existing clock-hook OS/dependency debt remains explicit; no new workaround or routine rerun requested.",
-    "All reads and writes were source/cache/JSON/hash/AST only. No source/test/HF/shared-memory/Git/sync/router/network/product imports/calls/checks/tests/runtime."
+    "Current finite15source/16test implementation and prepared runners have source-read closure only. No functional collection, runtime PASS, gate or phase acceptance is claimed.",
+    "Public Frame is detached historical inspection; actual private SAME Root/fences govern availability. It is not a current full-world or ENTRY authority.",
+    "Store invalidation closes private INSTRUMENT wildcard and quality immediately; historical public invalidation/epoch metadata may await a later actual quality terminal.",
+    "Changed Schedule child SESSION publications and other-family native transitions may conservatively stale their parent; later real work may repair. No latest-root recapture, generic cross-family coalescing or hidden retry.",
+    "Different failed-control backlog/unresolved key cardinality remain conservative retained limits; no universal constant-memory or capacity claim.",
+    "Corrected original quality UTC/REST mapping, common account/guard/ceiling/outcome/prelude producers, complete69+P/StageA compiler and mandatory final source-aware ENTRY admission remain absent.",
+    "No fullR11/dispatch/durability/P5/live trading or performance acceptance. Exact prior OS/dependency debt remains explicit.",
+    "Reviewer performed only source/cache/hash/AST/JSON reads and owned cache writes. No product imports/calls, tests, Docker, Git, sync, HF/shared-memory/router/network changes."
   ],
-  "history_note": "No previous independent review pair existed at this exact path before this write. Author preserves original73fa/intermediate47dc and4a23 pairs byte-exact; this review does not overwrite or reconstruct those proposals."
+  "history_note": "Exact original design e6e829d5/be463d24 copied before this update into market-source-review-history/design-e6e829d5 with preservation.json; no reconstruction. Earlier producer/source/handover reviews and original static RED/candidates remain immutable. Original design observation 2026-10-20T02:10:10.956942+00:00 is historical.",
+  "current_implementation_readback": {
+    "observed_utc": "2026-10-20T03:14:56.917269+00:00",
+    "source_pins": {
+      "src/trader_domain/market_source.py": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+      "src/trader/risk/market_source.py": "ea7fe628c08403d5cb4c61b73d9828206feb3f58676f6bababa3eb6326b5bb75",
+      "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b",
+      "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+      "src/trader/marketdata/publisher.py": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1",
+      "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+      "src/trader/marketdata/universe.py": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8",
+      "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+      "src/trader/marketdata/supervisor.py": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf",
+      "src/trader/marketdata/book_sync.py": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873",
+      "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+      "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "src/trader/marketdata/candle_keeper.py": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4",
+      "src/trader/admin/ctl/market_source.py": "4e1c2b114e51013da0ce1bfb35431bb17ba78384fb591ff58ef7d03a72b424bd",
+      "src/trader/admin/ctl/market_real_wiring.py": "8b5b1cc98577020ec052f7515def829e4c0546a1f7c6b36b2b675b9965eec3f8"
+    },
+    "test_pins": {
+      "tests/integration/marketdata/replay.py": "f4cbf2927490bb307dfe84dd25e17ff76dae2f46b85a0efdf10822634d1bbd79",
+      "tests/unit/marketdata/hubkit.py": "debd3ee8fe0a1551d47075fac86d2240e7d2811ca8f0da30befa00486f778b28",
+      "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+      "tests/unit/marketdata/support.py": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe",
+      "tests/unit/marketdata/test_hub_candles.py": "2364989b3caefe960310dac0e5bebe390715aa7e2cecc7a57579e4865772b02b",
+      "tests/unit/marketdata/test_publisher.py": "8a6ef225fd4db0c5b4b555a6fa1a042e44ece1477219d4f37df494168930796d",
+      "tests/unit/marketdata/test_reconcile.py": "415de07a171e2c24f1cb0a90a60e3667a31fdc7e6c67e6826901d7b0b768e14d",
+      "tests/unit/marketdata/test_refresh.py": "fe2bd11c1f367242e45c106aaac204a75a1f2da2d702d1191183164e55d20a00",
+      "tests/unit/marketdata/test_state_listing.py": "b382c8260df65eacdc284474f6f97f21e20d7f0ba8163b6f7d450fd0673ddd77",
+      "tests/unit/marketdata/test_state_marks.py": "56ca1584c128d8ea0ae7654fa41d54a63a226ed4fbf0170a8b0df11a74dea647",
+      "tests/unit/marketdata/test_state_tops.py": "9dfd127ab60ed0c7b79a2f981c5736f9a3c0d33312186e99b5c344a96b9247bf",
+      "tests/unit/marketdata/test_view.py": "b8c26f1beb1a36dbe0b687bc8f3b86ddcdc3a0170eb2e28543ed91c24a4917d3",
+      "tests/unit/ctl/market_source_support.py": "eda71b05629b356fb0826526177fa5add16ed5098bdc83551188822732e9ab76",
+      "tests/unit/risk/test_market_source.py": "7f105d1edebbf698fd5be021e29bd78ea0514186e1607beef95d50ee24fd4a18",
+      "tests/unit/marketdata/test_owned_source_values.py": "7da32865bdf16802f2b15136a1df35f2e46a8cbc82de28ac49f1db4782c2a834",
+      "tests/unit/ctl/test_market_source_wiring.py": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec"
+    },
+    "all31_current_exact": true,
+    "producer_artifact": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-runner-identity-repair\\receipt.json",
+      "sha256": "0ef7ee636e035bb639df718a505af16724688e7ecb5507f831e3073f90e26c1b"
+    },
+    "test_artifact": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\market-source-tests-readiness.json",
+      "sha256": "51eaf9634e70a46a911f5756405d8f420916a0d8b3b9d1311ab8af1bbe2663df"
+    },
+    "scope": "Only31 claimed source/test files; this does not claim an independent933 current-tree inventory, which root freezer will capture before runtime."
+  },
+  "component_review_artifacts": {
+    "market-source-root-initial-independent-review.json": "8b688d0a1b0d8f58f218058d0e7d7f6a671729786ff8188441fe4015462e63e0",
+    "market-source-root-prefix-independent-review.json": "21ecb00acd10577ecd8e99e51db73364f3ee197a33d4ef0a7a6d186af8a78eaa",
+    "market-source-producers-independent-review.json": "5cacd2ed076f6f4adebf06c828565dcb45a9435f7f63a3574c9a5804332d0933",
+    "market-source-handover-independent-review.json": "b7fac785a2094d3ee16acd00f648cc6069b77e47ba61150160195de494b919d3",
+    "market-source-runners-independent-review.json": "8520891a0a1bb0f9ce7c29c00f73bf54ed992e2519f1e7752a9749d8f390498b",
+    "market-source-freezer-independent-review.json": "c886a0737eb5928fd877a0ed4378890fe0b671c7af8609d23498d558bd2ed9a6"
+  },
+  "component_review_artifacts_note": "Earlier source review addenda retain exact historical pins/status; final registered-runner and test-order repairs below plus current31 pins supersede their pending watches without rewriting those artifacts.",
+  "final_narrow_delta_closure": {
+    "source_handover_receipt_sha256": "96ac16c5cd6f0817f89104dfe59be774197a16da8e62c204f9d5150c8a115a30",
+    "source_guard_receipt_sha256": "0ef7ee636e035bb639df718a505af16724688e7ecb5507f831e3073f90e26c1b",
+    "test_delta_sha256": "7353601f9d9302f2d9855988f809b19288422fd0a0a790a8e73ea7557a76cdd5",
+    "conclusions": [
+      "CONNECTION invocation precedes ingest callbacks and actual handover commit/adopt/current replacement. Original Root is retained; child publications conservatively stale it.",
+      "Book generation switch closes BOOK wildcard before changing active generation, with no broad positive repair.",
+      "Exact actual supervisor registry runner identity is required before and after connection output copy; current connection/name/generation equality alone is insufficient after remove/readd.",
+      "First native connection row assertions now follow genuine current seed+duplicate canary frames. No modeled approval/operation completion is donated.",
+      "New registry-removal control delegates the original getter then actual set_plans removes its key; delegated completion must be STALE while old current connection is still unchanged, before asynchronous cancellation cleanup."
+    ],
+    "remaining_blockers": [],
+    "source_read_findings_are_not_executed_RED": true
+  },
+  "test_review": {
+    "all4_new_files_full_read": true,
+    "additional_native_helper_values_and_final_delta_full_read": true,
+    "actual_controls_read": [
+      "genuine financial/source/clock wholeRoot races and sibling preservation",
+      "same-original strict policy/listing/Frame validation, detached nested graphs, copy failure and lost outward return",
+      "all10 actual family close/reentrant-selector/abort paths and nested same-key no fallback",
+      "real parsed current vs queued PROOF, native current/standby connection and book transition, real handover and conservative closure",
+      "changed then actual unchanged full6-group schedule; original sessions/receipts preserved",
+      "conditional native vs diagnostic candle composition and unchanged public MarketView API",
+      "duplicate and minimal reduction preserve no new source pull"
+    ],
+    "old12_migration_independent_AST_proof": {
+      "files": 12,
+      "old_top_level_definitions_and_classes": 447,
+      "old_assertions": 1004,
+      "exact": true,
+      "only_normalization": "Remove source_writer keyword only from exact HubParts/MarketStateStore calls; no other calls or old assertions normalized."
+    },
+    "author_statics": "Final16 Ruff/format/normal strict mypy evidence PASS, with affected-file final PASS and comment-only AST proof explicitly scoped; first static RED retained. This is not runtime PASS.",
+    "runtime_tests": 0
+  },
+  "runner_freezer_review": {
+    "windows_helper_sha256": "3945651cd7a9150b5a51b4b215bc410f31ad08d377ee87f7c3eb0d1888a902f8",
+    "linux_helper_sha256": "4b55edde8d5ffa6b77b133928c58595ba6ae3ba7e54791a5575e840ea3f08de0",
+    "freezer_sha256": "e68000d5240bcbf2f43a110799b2a29952f2b9cf1f861216a2c4cefa53a25f5a",
+    "source_read_closed": true,
+    "windows_scope": "23modules/50pins, exact1 known Proactor deselection",
+    "linux_scope": "98selectors/95modules/124pins, zero deselection, readonly real source-path .pth",
+    "all_selected_test_modules_have_no_Test_classes": true,
+    "unique_XML_exact_collected_ID_equality_both_legs": true,
+    "root_execution_after_final_external_freeze_only": true
+  },
+  "unresolved_source_or_test_blockers": []
 }

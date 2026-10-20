@@ -1,0 +1,102 @@
+{
+  "schema": "virtual-account-runners-independent-review-v1",
+  "utc": "2026-10-20T04:38:56.770043+00:00",
+  "status": "FULL_WRAPPER_CHILD_AND_FREEZER_READ_CLOSED_NO_CONCRETE_BLOCKER_NOT_EXECUTED",
+  "references": {
+    "windows": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_windows.py",
+      "sha256": "2e2209ade48388f4e559f1443e84af8fe4af721f5504abec9b20affa371d46d4"
+    },
+    "linux": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_linux.py",
+      "sha256": "f982a82cb30bbfe1fdb42737edc4a8254324aa6ef23bbbc2855aa65b6315fed9"
+    },
+    "freezer": {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\freeze_virtual_account_runtime.py",
+      "sha256": "b450110726700b8b7ef82992b3623bd65f2724a2bb307e36e96589696de8a865"
+    },
+    "preparation": {
+      "path": "virtual-account-runner-preparation/receipt.json",
+      "sha256": "c338e0bf6d1e56132817634a2db7586066d3d50148dc1d0760cac2c0afbd5d5a"
+    }
+  },
+  "source_and_test_review": {
+    "path": "virtual-account-native-independent-review.json",
+    "sha256": "8454ac0f7fa74a29ccc9213d3c00e7a2bd68d5666b4c4ebf1c4585f9f297468e"
+  },
+  "verified_scopes": {
+    "windows": {
+      "external_pins": 49,
+      "production_origins": 35,
+      "loaded_auxiliary_origins": 6,
+      "test_module_origins": 8,
+      "exact_selectors": [
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+        "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+        "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+        "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+        "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull"
+      ],
+      "expected_deselection": [
+        "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+      ],
+      "selected_modules_no_Test_classes_AST_verified": true
+    },
+    "linux": {
+      "external_pins": 60,
+      "production_origins": 43,
+      "loaded_auxiliary_origins": 6,
+      "test_module_origins": 11,
+      "exact_selectors": [
+        "tests/unit/risk/test_virtual_account.py",
+        "tests/unit/risk/test_owned_account_source.py",
+        "tests/unit/ctl/test_virtual_account_wiring.py",
+        "tests/unit/risk/test_memory_store.py",
+        "tests/unit/risk/test_cash_memory.py",
+        "tests/unit/risk/test_memory_publication_capture.py",
+        "tests/unit/risk/test_owned_clock_source.py",
+        "tests/unit/ctl/test_clock_service.py",
+        "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+        "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+        "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+        "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+        "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+        "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+      ],
+      "expected_deselection": [],
+      "selected_modules_no_Test_classes_AST_verified": true
+    }
+  },
+  "shared_decoded_child_exact_on_both_OS": true,
+  "wrapper_checks": [
+    "Both parents and actual decoded child fully read; source imports map to exact frozen relative origins, no test preimport; six auxiliary modules must already exist in sys.modules after actual collection.",
+    "Only supported two new Windows modules; native new wiring Linux-only via actual fcntl debt; exactly one known Proactor deselection Windows and none Linux. No blanket skips or fake platform coverage.",
+    "Both legs require exact external canonical940 JSON before execution and before/after identity; pinfile/helper/source/input payload stability and root-owned final actual readback required.",
+    "Structured Windows argv contains file paths only, with checked UTF16 CreateProcess limit; actual inputs.json writtenexclusive and comparedafter. Same semantic child uses native3.14.6/3.14.8, -I-B/privateabsentcache and gate500.",
+    "Unique raw XML IDs exactly equal actual collected set, final identity written in finally, pytest_success separate from identity. RED/INFRA raw logs retained, not relabelled.",
+    "Linux fixedb04 no-pull/networknone, UID1000 executable check, ROrepo and readonly exact /repo/src newline .pth; fresh tmpfs cache and exact UUID evidence namespace.",
+    "Owned cleanup accepts only exact created64hex ID withmatchinglabel/image, preserves rawinspect then exactIDremove evenfailure. Actual mount/Config.Cmd/State/PID/exit/noOOM and cleanup output associations remain raw-proof read requirements."
+  ],
+  "freezer_checks": [
+    "Full pinned actual adoption/source2+3statics/preservation/test4readiness and static9 watcher map required; source5/test4 currenthashes exact.",
+    "Whole933 adopted baseline plus7explicitnew=940, regular inputs and no unexpected untracked files; protected930 unchanged except declared twoexisting source/rootHANDOFF.",
+    "Archive9 exact reviewed source/test bytes; wrapper hashes/ASTliteralmapsets and selectors matched, perOSpins+raw canonical-inputs JSON written before runs, second inventory mustmatch.",
+    "No oldHEAD hardpin; actual currentHEAD recorded only. Newexclusive UUID folder preserves all prior source/statics/evidence.",
+    "At least two explicit pinned source/helper review artifacts; no helper execution or product imports by reviewer."
+  ],
+  "limitations": [
+    "Pre-runtime helper read clearance only; root alone runs freezer and first actual legs. Case counts unknown until actual collection/execution.",
+    "No guard/lifecycle/source-time completion/69+prelude/certified admission, durable recovery, ENTRY or fullR11 acceptance."
+  ]
+}

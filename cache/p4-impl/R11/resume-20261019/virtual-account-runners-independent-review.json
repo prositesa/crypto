@@ -1,15 +1,15 @@
 {
   "schema": "virtual-account-runners-independent-review-v1",
-  "utc": "2026-10-20T04:38:56.770043+00:00",
-  "status": "FULL_WRAPPER_CHILD_AND_FREEZER_READ_CLOSED_NO_CONCRETE_BLOCKER_NOT_EXECUTED",
+  "utc": "2026-10-20T04:45:35.668137+00:00",
+  "status": "FINAL_WRAPPER_AMENDMENT_CHILD_AND_FREEZER_READ_CLOSED_NO_CONCRETE_BLOCKER_NOT_EXECUTED",
   "references": {
     "windows": {
       "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_windows.py",
-      "sha256": "2e2209ade48388f4e559f1443e84af8fe4af721f5504abec9b20affa371d46d4"
+      "sha256": "68124f0acbf29cb2015f07ea5d047213a86013f92e911841817c20f325da8c76"
     },
     "linux": {
       "path": ".cache\\p4-impl\\R11\\resume-20261019\\check_virtual_account_linux.py",
-      "sha256": "f982a82cb30bbfe1fdb42737edc4a8254324aa6ef23bbbc2855aa65b6315fed9"
+      "sha256": "5e0cf52bdd053c2297f82d66fe32e15bfdeacaa0858acc32a3837ffbe931a642"
     },
     "freezer": {
       "path": ".cache\\p4-impl\\R11\\resume-20261019\\freeze_virtual_account_runtime.py",
@@ -18,6 +18,22 @@
     "preparation": {
       "path": "virtual-account-runner-preparation/receipt.json",
       "sha256": "c338e0bf6d1e56132817634a2db7586066d3d50148dc1d0760cac2c0afbd5d5a"
+    },
+    "final_preparation": {
+      "path": "virtual-account-runner-preparation/final-receipt.json",
+      "sha256": "42ea69769e0707e003c036a0362f5bb1b3090ca5b1c3a186f59c070a2afca435"
+    },
+    "preparation_generator": {
+      "path": "prepare_virtual_account_runners.py",
+      "sha256": "1ee44491c8923a146ace002e72474a2fc0ab1004b88b1034bdc2ebc16cdbd1fc"
+    },
+    "refinement_script": {
+      "path": "refine_virtual_account_runners.py",
+      "sha256": "52b24fd5a739158bf5f22188543ae3ee9a92a68c79b377e2476901462adb71a2"
+    },
+    "refinement_receipt": {
+      "path": "virtual-account-runner-preparation/refinement.json",
+      "sha256": "380ced9c6b9c7c6c77ba7acb0377149d208b67d3d1db1d8b236f6d3bcb0e7f26"
     }
   },
   "source_and_test_review": {
@@ -86,7 +102,8 @@
     "Structured Windows argv contains file paths only, with checked UTF16 CreateProcess limit; actual inputs.json writtenexclusive and comparedafter. Same semantic child uses native3.14.6/3.14.8, -I-B/privateabsentcache and gate500.",
     "Unique raw XML IDs exactly equal actual collected set, final identity written in finally, pytest_success separate from identity. RED/INFRA raw logs retained, not relabelled.",
     "Linux fixedb04 no-pull/networknone, UID1000 executable check, ROrepo and readonly exact /repo/src newline .pth; fresh tmpfs cache and exact UUID evidence namespace.",
-    "Owned cleanup accepts only exact created64hex ID withmatchinglabel/image, preserves rawinspect then exactIDremove evenfailure. Actual mount/Config.Cmd/State/PID/exit/noOOM and cleanup output associations remain raw-proof read requirements."
+    "Owned cleanup accepts only exact created64hex ID withmatchinglabel/image, preserves rawinspect then exactIDremove evenfailure. Actual mount/Config.Cmd/State/PID/exit/noOOM and cleanup output associations remain raw-proof read requirements.",
+    "Final completed-container proof is enforced by result.complete separately from owned timeout cleanup; raw rm retained. Exact Linux collection/final-pin equality and failed after-read receipts are enforced."
   ],
   "freezer_checks": [
     "Full pinned actual adoption/source2+3statics/preservation/test4readiness and static9 watcher map required; source5/test4 currenthashes exact.",
@@ -98,5 +115,43 @@
   "limitations": [
     "Pre-runtime helper read clearance only; root alone runs freezer and first actual legs. Case counts unknown until actual collection/execution.",
     "No guard/lifecycle/source-time completion/69+prelude/certified admission, durable recovery, ENTRY or fullR11 acceptance."
-  ]
+  ],
+  "prior_living_review_preserved": {
+    "directory": ".cache/p4-impl/R11/resume-20261019/virtual-account-review-history/helpers-initial-d78cb8a6",
+    "utc": "2026-10-20T04:45:35.668137+00:00",
+    "method": "Actual existing bytes copied and SHA asserted before living overwrite; no reconstruction.",
+    "files": {
+      "virtual-account-runners-independent-review.json": "d78cb8a62e428394f96802814ed362efaa757483f5f1447fd5b7e06ad7fab83d",
+      "virtual-account-runners-independent-review.md": "722f4710078b2b10d76ef98396201b387a28a8ff8ab720cf4f9455e1d0161712"
+    }
+  },
+  "shared_decoded_child_sha256": "b5ed1e62887b3151096b7a85fa9826a4e877093ab77dfdaa608dadfd15464f84",
+  "shared_decoded_child_utf8_bytes": 4181,
+  "final_amendment_review": {
+    "scope_production_auxiliary_selectors_and_child_equal_initial_review": true,
+    "wrapper_snapshots_equal_actual_current_files": true,
+    "freezer_unchanged": true,
+    "full_actual_functions_read": [
+      "Windows.main",
+      "Linux.owned_remove",
+      "Linux.linux",
+      "Linux.main"
+    ],
+    "completed_execution_proof": [
+      "Exact created ID, ownership label and fixed image checked before removal.",
+      "Raw docker inspect and raw rm retained; exact full ID stdout required.",
+      "Actual Cmd, three mount source/target/readonly bindings, network none, image user, /repo workdir and exact tmpfs checked.",
+      "Completed means exited/not running/PID0/noOOM, State.ExitCode equals actual start exit, pytest exit0.",
+      "Owned timed-out running container may be removed; stopped proof remains false and outer result RED/INFRA. Cleanup cannot imply completed execution."
+    ],
+    "identity_and_failure_receipts": [
+      "Linux compares unique exact XML IDs to final and collection-time lists, exact final source pins and deselection.",
+      "After-run inventory/source/canonical/site read failures force failed receipt. Windows timeout stdout/stderr preserved.",
+      "Windows and Docker UTF16 command lengths checked before starting."
+    ],
+    "metadata_precision": "Final preparation42ea explicitly separates refinement.json380ced from refine_virtual_account_runners.py52b24. Prior15bc reference ambiguity was clarified without wrapper edits.",
+    "runtime_executed_by_reviewer": false,
+    "runtime_counts_claimed": false,
+    "unresolved_concrete_blockers": []
+  }
 }

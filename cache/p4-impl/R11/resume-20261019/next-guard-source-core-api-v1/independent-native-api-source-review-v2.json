@@ -1,0 +1,112 @@
+{
+  "schema": "same-r11-initial-guard-independent-native-api-source-review-v2",
+  "at": "2026-10-20T23:32:26.753231+00:00",
+  "status": "API_V2_SOURCE_CLEAR_WITH_ROOT_RESERVATION_TIMING_CLARIFICATION_NO_IMPLEMENTATION",
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+    "bytes": 19522,
+    "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e"
+  },
+  "allApiInputPinsObservedExact": true,
+  "inputCount": 14,
+  "sourceFindings": [
+    {
+      "seam": "required owned-child/config ABI",
+      "refs": [
+        "risk/virtual_account.py77,250",
+        "risk/paper_config.py349-355,1003-1024,1104-1110"
+      ],
+      "constraint": "Scope7source/5test only after amendment+commit/SYNC: OwnedVirtual(receipt,config,guard) required; genesis supplies explicit unregistered guard; config Shells.virtual annotation, constructor cast and install_state forward exact virtual.guard. Guard rewrap preserves receipt+config. Config core372-528 already captures every original OwnedVirtual slot for positive/control guards. No default/reset/sidecar/new config-owner field."
+    },
+    {
+      "seam": "genuine source creation",
+      "refs": [
+        "admin/ctl/virtual_account.py1368-1592,1761-1813"
+      ],
+      "constraint": "Existing actual copy/build_settings/native risk selection/bundle/probe/private genesis/config registration/activation remain original. Guard source follows exact private configACTIVE before existing raw finalizer. Read owned.receipt and private ACTIVE activation from current source repository; no public Runtime/result receipt or donated activation argument grants authority."
+    },
+    {
+      "seam": "separate immutable guard binding",
+      "constraint": "GuardLoad13 separate from existing ConfigLoad12; actual producer internally creates/retains _guard_profile and _guard_binding, exact original sealed validate_guard verifies load IS that binding and configuration_load IS original source._binding. Freeze all13 fields and canonical composition/inner link/storage/slot rows independently before copies; final checks held originals before traversing load. Canonical module lookup/held original callback OFFLOCK only; underlock direct original storage/binding cutset, no callback/module lookup."
+    },
+    {
+      "seam": "old native graph/source preservation",
+      "refs": [
+        "admin/ctl/virtual_account.py1119-1287,1513-1588,1595-1618"
+      ],
+      "constraint": "Do not append/reassign original graph.links/storages after ConfigLoad12 exists, because original validator requires pointer identities. Keep source stage COMPLETE and old14 sourcefields while guard work runs. New guard tables extend via separate tuples; seven config-owner stable fields unchanged. Add fixed new guard-owner pointer/map and seven stable fields before HTTP; exclude legitimate mutable attempt/load lifecycle contents. Retain original held rawdict finalizer after all outcomes."
+    },
+    {
+      "seam": "event and activation",
+      "constraint": "One actual held original SystemClock.read_bracket OFFLOCK during genuine one-shot native profile creation; complete CeilingView/PaperSteps/hash/GR1/private+public copies OFFLOCK. Event is local profile creation associated with successful publication, not exact CAS/exchange/fee time. Root clarifies reservation-beforecallbacks applies to novel guard OWNER activation callbacks: earlier genuine native profile creation precedes public registration; concurrent owner loser reads no clock/source. Final root/config/financial/native-binding/token fences and tiny constructor-safe shells only; no staged raw CeilingView needed."
+    },
+    {
+      "seam": "unsupported clock correction resolved",
+      "constraint": "V1 contradiction fixed: required GuardLoad.configuration_activation is optional, still13fields. Only genuine nonexact-SystemClock registered original configUNAVAILABLE/UNSUPPORTED_CLOCK may have activation=None and profile=None; zero invented event. ExactSystemClock positive requires original private ACTIVE/nonNone activation+profile and otherwise explicit PaperGuardUnavailable. Public active payload.configuration remains nonoptional. Manual/structural Runtime old fields/signature/success remain intact; registered lookup never validates ended native source."
+    },
+    {
+      "seam": "current capture and controls",
+      "constraint": "Capture ONE root; current ACTIVE requires original root.head, ownbook.revision, states/ledger/cash_holds identities plus original configACTIVE/activation association. Own config/guard Book rewrap is not a financial mutation. Clock/market siblings preserve old event/account facts; financial changes or config close deny current facts while retaining activation. Own close sticky, repeated close originalclosure; duplicate first historical only. Current capture/duplicate/close use held structural detach and safe preflight before owner getters, no current loader/registry/GR1/hash/model factory/native-source/time calls."
+    }
+  ],
+  "namedFiniteIdentitiesBeforeCallbacks": {
+    "tinyShells": "Original Root/Book/OwnedVirtual, new guard state/coordinate/closure/activation/view/result/association/binding/dispatch/load/seal constructors, new fields and native MemberDescriptor slots; own original getter/dispatch absences and immutable held entry/core/prepare/publish/history/retire/registered functions. Control guards exclude positive source liveness.",
+    "profileAndSteps": [
+      "BandToleranceRule",
+      "CeilingView",
+      "LiquidityLimits",
+      "PaperSteps",
+      "VenueSteps",
+      "GlobalSteps",
+      "StepsPending",
+      "B3Steps",
+      "CanaryFacts"
+    ],
+    "inputOutput": [
+      "VirtualGenesisReceipt",
+      "PaperAccount",
+      "PaperVenueAccount",
+      "PaperPool",
+      "PaperPosition",
+      "PaperPendingEntry",
+      "GuardFacts",
+      "VenueGuardFacts",
+      "VenueSwitch",
+      "GuardOrigin"
+    ],
+    "enums": [
+      "RiskBook",
+      "VenueId",
+      "ContractFamily",
+      "CeilingKey",
+      "MarginMode",
+      "GuardSource",
+      "CanarySource",
+      "CanaryOtherVenues",
+      "PermissionState",
+      "VenueSwitchState"
+    ],
+    "functions": "Original paper_guard_snapshot/paper_guard_facts and actually invoked named GR1 helpers/module bindings, original profile/canonical hash projection/Enum token maps/copier closures, actual held SystemClock.read_bracket and ClockBracketRead constructor/three slots. Use finite named ordinary class/field/value/property/dispatch and native raw storage guards; no generic MRO or third-party function-code rewrite model.",
+    "history": "Structural copy closure must close over original allocators/descriptors/types/fixed field schemas/native leaves, including GuardOrigin Pydantic storage metadata when retained; retaining a function alias that dynamically rereads replaceable globals is insufficient."
+  },
+  "extraPaths": {
+    "requiredAdditionAlreadyFound": "src/trader/risk/paper_config.py",
+    "totalSources": 7,
+    "totalTests": 5,
+    "existingPreimages": 9,
+    "newAbsent": 3,
+    "otherPathNeedsFound": [],
+    "evidence": "Bounded rg of OwnedVirtual/Shells constructors in actual risk/admin and unit risk/ctl found genesis direct constructor plus config retained Shells call only; existing tests use only isinstance. No risk_ceilings/risk_ports/domain virtual-account source change required."
+  },
+  "blockers": [],
+  "resolvedV1Blocker": "Unsupported-clock config activation cannot exist; fixed optional required guard-load field only, no fabricated activation.",
+  "allReadInputBytesUnchanged": true,
+  "scope": "Source/API/schema audit and named finite interface constraints only. Not implementation/test acceptance, positive ABA or same-loop post-genesis signing-negative proof; FeeSource/current18P/ENTRY/fullR11 remain incomplete.",
+  "actions": {
+    "actualSourceOrSharedWritten": false,
+    "productImported": false,
+    "testsOrProductChecksRun": false,
+    "gitSyncRouterProcessActions": false,
+    "candidateImplementationCreated": false
+  }
+}

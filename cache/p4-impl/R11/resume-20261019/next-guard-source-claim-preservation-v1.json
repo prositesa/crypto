@@ -1,0 +1,70 @@
+{
+  "schema": "same-r11-initial-guard-source-claim-preservation-v1",
+  "at": "2026-10-20T23:19:13.870Z",
+  "head": "d5ea762dde5e38af351b38a46b2de4171c5e0478",
+  "normalSyncObservedExit": 0,
+  "headEqualsOriginMain": true,
+  "workingTreeClean": true,
+  "existingPreimages": [
+    {
+      "target": "src/trader/admin/ctl/virtual_account.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/src/trader/admin/ctl/virtual_account.py",
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    {
+      "target": "src/trader/risk/virtual_account.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/src/trader/risk/virtual_account.py",
+      "bytes": 12508,
+      "sha256": "7f5325100243a1b0b61c0f538132d8aaca27455d60770a71f675f463438e6b9f"
+    },
+    {
+      "target": "src/trader/risk/memory_store.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/src/trader/risk/memory_store.py",
+      "bytes": 49680,
+      "sha256": "6c230e11d8093ce163a34de7101fdd3296bf787d06015c8826e729b9a8200dcf"
+    },
+    {
+      "target": "src/trader_domain/guard_wire.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/src/trader_domain/guard_wire.py",
+      "bytes": 31086,
+      "sha256": "5fc3c896501c21ce3db2319ff019d51d9cc9436b2233a73d5a2f91e7079bdd44"
+    },
+    {
+      "target": "src/trader_safebox/wire.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/src/trader_safebox/wire.py",
+      "bytes": 29232,
+      "sha256": "6fb8cdae487399c0a980c96c2a8a6de2805c702ebdf482de5eb312bab4116195"
+    },
+    {
+      "target": "tests/safebox/test_wire_parity.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/tests/safebox/test_wire_parity.py",
+      "bytes": 6731,
+      "sha256": "59e50112cff658a7204d4f9c0310665873da6e9eb15f7996381513e2db804cb0"
+    },
+    {
+      "target": "tests/safebox/test_wire_codec.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/tests/safebox/test_wire_codec.py",
+      "bytes": 12038,
+      "sha256": "9545341df30dff01a0e63be33458f59e33e261a3dfd77a4eb77ed602b03d58ce"
+    },
+    {
+      "target": "tests/safebox/samples.py",
+      "backup": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-preimages-v1/tests/safebox/samples.py",
+      "bytes": 11602,
+      "sha256": "0083abc5339872d4d913238510f0b70353a2166bf9e7c8aca13ac42ecdeb2639"
+    }
+  ],
+  "newThreeAbsent": [
+    "src/trader/risk/paper_guard.py",
+    "tests/unit/risk/test_paper_guard_source.py",
+    "tests/unit/ctl/test_paper_guard_wiring.py"
+  ],
+  "claimFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-claim-freeze-v1.json",
+    "bytes": 151909,
+    "sha256": "f70e3488b41d02f365a98d64794b2ab7ba33914c05a81bd8ab72c41748f3fe7c"
+  },
+  "sourceWritten": false,
+  "testsRun": false
+}

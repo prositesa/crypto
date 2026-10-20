@@ -1,0 +1,511 @@
+{
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "platform": "linux",
+  "executable": "/opt/venv/bin/python",
+  "pycache_prefix": "/tmp/risk-instrument-pycache",
+  "production": {
+    "trader_domain.market_source": {
+      "path": "/repo/src/trader_domain/market_source.py",
+      "sha256": "ff22f47d46753db63329cb1070c9d7e93d1cf6db423a0dc6ed473fb80f574d3b"
+    },
+    "trader.risk.market_source": {
+      "path": "/repo/src/trader/risk/market_source.py",
+      "sha256": "ed9fce7754720fb0992b5014c7bb9a4eba16e72ec4392202d3b99e1a8090fe3a"
+    },
+    "trader.risk.memory_store": {
+      "path": "/repo/src/trader/risk/memory_store.py",
+      "sha256": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6"
+    },
+    "trader.marketdata.state": {
+      "path": "/repo/src/trader/marketdata/state.py",
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782"
+    },
+    "trader.marketdata.publisher": {
+      "path": "/repo/src/trader/marketdata/publisher.py",
+      "sha256": "11d86b896372e44f36ad6d19702cb5afad2252b9d4347a890797e40894733ec1"
+    },
+    "trader.marketdata.session": {
+      "path": "/repo/src/trader/marketdata/session.py",
+      "sha256": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf"
+    },
+    "trader.marketdata.universe": {
+      "path": "/repo/src/trader/marketdata/universe.py",
+      "sha256": "5b56817c7364ca7eddcda4e6cd24f25e70d954a895f861fc5763775a8d4a70d8"
+    },
+    "trader.marketdata.refresh": {
+      "path": "/repo/src/trader/marketdata/refresh.py",
+      "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433"
+    },
+    "trader.marketdata.supervisor": {
+      "path": "/repo/src/trader/marketdata/supervisor.py",
+      "sha256": "7c8d0cc2fcfda052bed16fc65fcb5f38105ae1018d897f143efbd0bed45b9faf"
+    },
+    "trader.marketdata.book_sync": {
+      "path": "/repo/src/trader/marketdata/book_sync.py",
+      "sha256": "7070fd70db055df5bd30ab9b144f57ad07ab796b3e8d5502aed68db3df59d873"
+    },
+    "trader.marketdata.reconcile": {
+      "path": "/repo/src/trader/marketdata/reconcile.py",
+      "sha256": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97"
+    },
+    "trader.marketdata.candle_store": {
+      "path": "/repo/src/trader/marketdata/candle_store.py",
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe"
+    },
+    "trader.marketdata.candle_keeper": {
+      "path": "/repo/src/trader/marketdata/candle_keeper.py",
+      "sha256": "54310f1daeaa946a3d57563296870ff92b5c855e88101ca129f015429929efd4"
+    },
+    "trader.admin.ctl.market_source": {
+      "path": "/repo/src/trader/admin/ctl/market_source.py",
+      "sha256": "5f97367adee8d64b3d7affbfd4a73ea3c777617f09a7b3f1318f33f0426f09c7"
+    },
+    "trader.admin.ctl.clock_service": {
+      "path": "/repo/src/trader/admin/ctl/clock_service.py",
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+    },
+    "trader_domain.clock_service": {
+      "path": "/repo/src/trader_domain/clock_service.py",
+      "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f"
+    },
+    "trader.risk.clock_source": {
+      "path": "/repo/src/trader/risk/clock_source.py",
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+    },
+    "trader_domain.clock": {
+      "path": "/repo/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.quality_publication": {
+      "path": "/repo/src/trader_domain/quality_publication.py",
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66"
+    },
+    "trader_domain.market_models": {
+      "path": "/repo/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/repo/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/repo/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.candles": {
+      "path": "/repo/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader.adapters.binance.market_client": {
+      "path": "/repo/src/trader/adapters/binance/market_client.py",
+      "sha256": "f0ae1e869369a84700bb4d73e75a383692b2d82a70c8b289c1aa4a80924fcc69"
+    },
+    "trader.adapters.binance.client": {
+      "path": "/repo/src/trader/adapters/binance/client.py",
+      "sha256": "d5e79d2e5d721b6f52ff30d4e7ee592859a44dbf4f1e882b95d6d63eeff43625"
+    },
+    "trader.adapters.binance.parse_instrument_risk": {
+      "path": "/repo/src/trader/adapters/binance/parse_instrument_risk.py",
+      "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6"
+    },
+    "trader.adapters.binance.parse_market": {
+      "path": "/repo/src/trader/adapters/binance/parse_market.py",
+      "sha256": "6ed7259e9867388e5b9172c83ca533b1e8527622519ce144e4bc05513272a987"
+    },
+    "trader.adapters.binance.parsing": {
+      "path": "/repo/src/trader/adapters/binance/parsing.py",
+      "sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1"
+    },
+    "trader.adapters.binance.endpoints": {
+      "path": "/repo/src/trader/adapters/binance/endpoints.py",
+      "sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1"
+    },
+    "trader.adapters.binance.budget": {
+      "path": "/repo/src/trader/adapters/binance/budget.py",
+      "sha256": "f72d1a61b7d2e1c019a9703467aa0706192c58bc2c3d4a38421521008969c30b"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/repo/src/trader_domain/risk_inputs.py",
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+    },
+    "trader_domain.contract_family": {
+      "path": "/repo/src/trader_domain/contract_family.py",
+      "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c"
+    }
+  },
+  "auxiliary": {
+    "tests.unit.binance_market.rest_support": {
+      "path": "/repo/tests/unit/binance_market/rest_support.py",
+      "sha256": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7"
+    },
+    "tests.unit.binance_read.scripted": {
+      "path": "/repo/tests/unit/binance_read/scripted.py",
+      "sha256": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8"
+    },
+    "tests.unit.ctl.market_source_support": {
+      "path": "/repo/tests/unit/ctl/market_source_support.py",
+      "sha256": "eda71b05629b356fb0826526177fa5add16ed5098bdc83551188822732e9ab76"
+    },
+    "tests.unit.marketdata.support": {
+      "path": "/repo/tests/unit/marketdata/support.py",
+      "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+    },
+    "tests.unit.marketdata.hubkit": {
+      "path": "/repo/tests/unit/marketdata/hubkit.py",
+      "sha256": "debd3ee8fe0a1551d47075fac86d2240e7d2811ca8f0da30befa00486f778b28"
+    },
+    "tests.unit.marketdata.hubrig": {
+      "path": "/repo/tests/unit/marketdata/hubrig.py",
+      "sha256": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792"
+    },
+    "tests.unit.marketdata.candlekit": {
+      "path": "/repo/tests/unit/marketdata/candlekit.py",
+      "sha256": "a6a75b4b4001d146312d43afb1c1788b36be194ecfd08fa86a190c2eddd155f6"
+    },
+    "tests.unit.risk.test_memory_store": {
+      "path": "/repo/tests/unit/risk/test_memory_store.py",
+      "sha256": "f58aeaae2a422c0894e1c386a980c2c16d145a63d064f14f27777354c7c1e355"
+    }
+  },
+  "collected": [
+    "tests/unit/ctl/test_risk_instrument_source.py::test_actual_captured_risk_read_has_one_charge_original_host_time_and_no_probe[USD_M]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_actual_captured_risk_read_has_one_charge_original_host_time_and_no_probe[COIN_M]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_native_listing_and_risk_are_two_distinct_actual_reads_and_originals",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_risk_scope_is_closed_before_actual_budget_and_quality_cannot_repair_it",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_actual_failure_keeps_history_and_closed_scope_until_another_read[http]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_actual_failure_keeps_history_and_closed_scope_until_another_read[parse]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_actual_failure_keeps_history_and_closed_scope_until_another_read[budget]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_actual_cancelled_http_await_keeps_old_history_and_clears_all_terminal_context",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_real_root_winner_during_http_is_preserved_without_risk_rebase[financial]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_real_root_winner_during_http_is_preserved_without_risk_rebase[clock]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_real_root_winner_during_http_is_preserved_without_risk_rebase[native-quality]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_genuine_financial_root_winner_inside_final_copy_is_not_partially_overwritten",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_overlapping_real_same_segment_reads_leave_both_candidates_consumed",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_full_segment_replacement_prunes_removed_and_skipped_but_not_other_originals",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_returned_and_repeated_captured_graphs_are_detached_and_capture_reads_no_clocks",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_invalid_segment_refuses_before_source_close_charge_or_transport[None]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_invalid_segment_refuses_before_source_close_charge_or_transport[USD_M]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_invalid_segment_refuses_before_source_close_charge_or_transport[True]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_invalid_segment_refuses_before_source_close_charge_or_transport[BYBIT_LINEAR]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[missing]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[paired-missing]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[bool]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[tuple]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[enum]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[decimal]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[extra]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[private]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_malformed_original_graph_from_actual_parser_is_not_repaired[nested-missing]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_direct_leaf_is_strict_structural_data_and_not_a_public_publish_path[None]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_direct_leaf_is_strict_structural_data_and_not_a_public_publish_path[HOST_UTC_UNMAPPED0]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_direct_leaf_is_strict_structural_data_and_not_a_public_publish_path[True]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_direct_leaf_is_strict_structural_data_and_not_a_public_publish_path[HOST_UTC_UNMAPPED1]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_bound_constructor_reentry_refuses_before_any_budget_callback_or_assignment",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_fabricated_invocation_cannot_close_a_scope_or_mint_an_actual_terminal",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_unbound_read_suspended_during_legal_reinit_finishes_on_its_original_operations",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute[fetch_instrument_risk]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute[_get]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute[_rows]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute[_whole]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute[raw_get]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute[class_whole]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_concrete_method_closes_before_refusal_and_never_calls_substitute[class_raw_get]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open[signer]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open[budget-object]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open[budget-keys]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open[clock]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_replaced_native_collaborator_cannot_leave_an_old_risk_scope_open[exchange-now]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_identical_budget_objects_in_a_new_mapping_are_still_the_same_charge_path",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[raw_get-last-copy]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[raw_get-candidate-allocation]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[_whole-last-copy]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[_whole-candidate-allocation]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[equal-terminal-last-copy]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[equal-terminal-candidate-allocation]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[class_whole-last-copy]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[class_whole-candidate-allocation]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[class_raw_get-last-copy]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_offlock_check_rejects_actual_late_binding_or_held_slot_substitution[class_raw_get-candidate-allocation]",
+    "tests/unit/ctl/test_risk_instrument_source.py::test_final_native_validator_is_outside_same_lock_and_legacy_families_do_not_call_it",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_every_fixture_is_named_in_the_readme_and_the_set_is_small",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_fixtures_hold_exactly_the_rows_the_plan_names_and_the_ignored_fields",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_btcusdt_golden",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_market_maximum_is_market_lot_size_not_lot_size",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_coin_m_contracts_have_step_one_their_contract_size_and_no_minimum_notional",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_tradfi_filters_of_tslausdt_xauusdt_and_usdbrlusdt",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_quarterlies_carry_their_delivery_time",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_usdc_perpetual_is_margined_in_usdc",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_row_without_the_position_risk_control_filter_has_no_control_side",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_listing_keeps_every_row_in_order_with_its_venue_and_moment",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parse_is_deterministic",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[missing-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[None-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[x-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[-1-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[99.0000-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage6-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_fapi.json-BTCUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_maint_and_required_margin_percent_are_never_read[garbage7-exchange_info_risk_dapi.json-BTCUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_parser_names_no_ignored_field_and_the_model_has_none",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[a filter not an object]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[a filter twice]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[a filter type not text]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[a sub type not text]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[control side empty]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[control side missing]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[delivery date as text]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[filters not an array]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[liquidation fee not a number]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[lower-case base asset]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[market minimum above market maximum]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[minimum above maximum]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[minimum notional not text]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[negative onboard date]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[negative tick]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no LOT_SIZE]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no MARKET_LOT_SIZE]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no MIN_NOTIONAL on USD-M]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no PERCENT_PRICE]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no PRICE_FILTER]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no contract type]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no margin asset]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no status]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[no underlying type]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[percent down above up]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[sub types not an array]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[tick as a JSON number]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[tick as a float]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[tick with a space]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[tick with an exponent]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[zero market step]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[zero maximum]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[zero step]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_usd_m_row_is_skipped_named_and_counted[zero tick]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as a bool]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size as text]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[contract size with a fraction]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[negative contract size]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no MARKET_LOT_SIZE]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no contract size]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[no contract status and no status]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_malformed_coin_m_row_is_skipped_never_defaulted[zero contract size]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_coin_m_row_states_its_status_in_contract_status_and_status_is_the_fallback",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_unknown_words_give_unknown_never_a_success",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_coin_m_row_on_the_usd_m_host_has_no_minimum_notional_and_is_refused",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_an_answer_of_the_wrong_shape_fails_whole[answer0-not_an_object]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_an_answer_of_the_wrong_shape_fails_whole[answer1-missing]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_an_answer_of_the_wrong_shape_fails_whole[answer2-not_an_array]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_an_answer_of_the_wrong_shape_fails_whole[answer3-no_readable_symbol]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_an_answer_of_the_wrong_shape_fails_whole[answer4-no_readable_symbol]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_an_answer_of_the_wrong_shape_fails_whole[answer5-none_parsed]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_repeated_symbol_or_no_readable_row_fails_the_whole_answer",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_any_leaf_replaced_by_any_bad_value_gives_a_spec_or_a_named_skip[exchange_info_risk_fapi.json-BTCUSDT-ETHUSDT]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_any_leaf_replaced_by_any_bad_value_gives_a_spec_or_a_named_skip[exchange_info_risk_dapi.json-BTCUSD_PERP-ETHUSD_PERP]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_read_has_one_venue_parameter_and_is_a_coroutine",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_read_uses_the_exchange_info_row_of_each_host_for_weight_one[USD_M-/fapi/v1/exchangeInfo-exchange_info_risk_fapi.json]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_read_uses_the_exchange_info_row_of_each_host_for_weight_one[COIN_M-/dapi/v1/exchangeInfo-exchange_info_risk_dapi.json]",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_skipped_row_is_counted_in_the_diagnostics_with_its_name",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_the_read_maps_failures_like_every_market_read",
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py::test_a_venue_that_is_not_one_is_rejected_before_anything_is_sent",
+    "tests/unit/binance_market/test_market_client.py::test_the_client_satisfies_the_market_rest_port_with_the_same_parameter_names",
+    "tests/unit/binance_market/test_market_client.py::test_server_time_is_the_server_time_of_the_answer_for_weight_one",
+    "tests/unit/binance_market/test_market_client.py::test_the_listing_of_each_host_is_read_from_its_own_host_for_weight_one[USD_M-https://futures.example.invalid-/fapi/v1/exchangeInfo-exchange_info_fapi.json-35]",
+    "tests/unit/binance_market/test_market_client.py::test_the_listing_of_each_host_is_read_from_its_own_host_for_weight_one[COIN_M-https://coinm.example.invalid-/dapi/v1/exchangeInfo-exchange_info_dapi.json-30]",
+    "tests/unit/binance_market/test_market_client.py::test_the_listing_does_not_use_the_frozen_server_time_of_its_body",
+    "tests/unit/binance_market/test_market_client.py::test_the_listing_keeps_what_it_could_not_read_as_skipped_and_counts_it",
+    "tests/unit/binance_market/test_market_client.py::test_a_depth_snapshot_is_asked_with_the_symbol_and_the_limit_and_remembers_the_limit[USD_M-https://futures.example.invalid-/fapi/v1/depth-depth_btcusdt_l100.json-BTCUSDT-100-5]",
+    "tests/unit/binance_market/test_market_client.py::test_a_depth_snapshot_is_asked_with_the_symbol_and_the_limit_and_remembers_the_limit[COIN_M-https://coinm.example.invalid-/dapi/v1/depth-depth_btcusd_perp_l5.json-BTCUSD_PERP-5-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_a_depth_snapshot_follows_the_limit[5-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_a_depth_snapshot_follows_the_limit[10-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_a_depth_snapshot_follows_the_limit[20-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_a_depth_snapshot_follows_the_limit[50-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_a_depth_snapshot_follows_the_limit[100-5]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_a_depth_snapshot_follows_the_limit[500-10]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_a_depth_snapshot_follows_the_limit[1000-20]",
+    "tests/unit/binance_market/test_market_client.py::test_a_thin_book_asked_with_a_large_limit_comes_out_complete",
+    "tests/unit/binance_market/test_market_client.py::test_an_expired_contract_answers_an_empty_snapshot_which_is_valid",
+    "tests/unit/binance_market/test_market_client.py::test_a_chinese_named_symbol_is_asked_as_it_is",
+    "tests/unit/binance_market/test_market_client.py::test_the_forming_bar_is_cut_with_the_exchange_time_and_its_uncertainty",
+    "tests/unit/binance_market/test_market_client.py::test_a_bar_is_closed_exactly_when_its_close_time_is_at_most_now_minus_the_uncertainty[1791619260146-False-40]",
+    "tests/unit/binance_market/test_market_client.py::test_a_bar_is_closed_exactly_when_its_close_time_is_at_most_now_minus_the_uncertainty[1791619260145-True-39]",
+    "tests/unit/binance_market/test_market_client.py::test_a_bar_is_closed_exactly_when_its_close_time_is_at_most_now_minus_the_uncertainty[1791619259999-True-39]",
+    "tests/unit/binance_market/test_market_client.py::test_a_bar_is_closed_exactly_when_its_close_time_is_at_most_now_minus_the_uncertainty[1791619259998-True-39]",
+    "tests/unit/binance_market/test_market_client.py::test_a_page_that_ends_in_the_past_has_no_forming_bar",
+    "tests/unit/binance_market/test_market_client.py::test_the_exchange_time_is_read_once_and_before_the_request_is_sent",
+    "tests/unit/binance_market/test_market_client.py::test_an_unusable_exchange_clock_fails_before_anything_is_sent_or_charged",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[40-1]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[99-1]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[100-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[101-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[499-2]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[500-5]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[501-5]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[1000-5]",
+    "tests/unit/binance_market/test_market_client.py::test_the_weight_charged_for_klines_is_the_doc_table[1001-10]",
+    "tests/unit/binance_market/test_market_client.py::test_every_page_of_the_plan_costs_two_on_both_hosts[USD_M-/fapi/v1/klines-klines_btcusdt_1m_last40.json-BTCUSDT]",
+    "tests/unit/binance_market/test_market_client.py::test_every_page_of_the_plan_costs_two_on_both_hosts[COIN_M-/dapi/v1/klines-klines_btcusd_perp_1m_l3.json-BTCUSD_PERP]",
+    "tests/unit/binance_market/test_market_client.py::test_the_dapi_klines_are_asked_with_symbol_and_never_with_pair",
+    "tests/unit/binance_market/test_market_client.py::test_a_short_answer_is_complete_history_and_not_an_error",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[1m]",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[3m]",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[5m]",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[15m]",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[30m]",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[1h]",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[4h]",
+    "tests/unit/binance_market/test_market_client.py::test_the_eight_intervals_are_sent_as_they_are[1d]",
+    "tests/unit/binance_market/test_market_client.py::test_an_answer_with_more_rows_than_the_limit_or_out_of_order_is_unreadable",
+    "tests/unit/binance_market/test_market_client.py::test_the_book_tickers_of_a_host_cost_five_and_carry_no_parameter[USD_M-https://futures.example.invalid-/fapi/v1/ticker/bookTicker-book_tickers_fapi.json-15]",
+    "tests/unit/binance_market/test_market_client.py::test_the_book_tickers_of_a_host_cost_five_and_carry_no_parameter[COIN_M-https://coinm.example.invalid-/dapi/v1/ticker/bookTicker-book_tickers_dapi.json-35]",
+    "tests/unit/binance_market/test_market_client.py::test_the_mark_prices_of_a_host_cost_ten_on_both_hosts[USD_M-https://futures.example.invalid-/fapi/v1/premiumIndex-premium_index_fapi.json-12]",
+    "tests/unit/binance_market/test_market_client.py::test_the_mark_prices_of_a_host_cost_ten_on_both_hosts[COIN_M-https://coinm.example.invalid-/dapi/v1/premiumIndex-premium_index_dapi.json-30]",
+    "tests/unit/binance_market/test_market_client.py::test_a_bulk_answer_that_is_an_object_is_read_as_one_row",
+    "tests/unit/binance_market/test_market_client.py::test_the_bad_rows_of_a_bulk_answer_are_counted_and_the_answer_survives",
+    "tests/unit/binance_market/test_market_client.py::test_the_trading_schedule_costs_five_and_is_read_from_fapi",
+    "tests/unit/binance_market/test_market_client.py::test_the_total_weight_of_one_of_each_read_is_the_sum_of_the_table",
+    "tests/unit/binance_market/test_market_client.py::test_only_unsigned_gets_leave_the_client",
+    "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics",
+    "tests/unit/risk/test_market_source.py::test_actual_financial_clock_and_market_publications_preserve_all_sibling_children",
+    "tests/unit/risk/test_market_source.py::test_public_inspection_and_fresh_getters_cannot_mint_an_operation_completion",
+    "tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+    "tests/unit/risk/test_market_source.py::test_source_publication_stales_actual_inflight_financial_root_preparation",
+    "tests/unit/risk/test_market_source.py::test_ordinary_point_shares_unmodified_owned_rows_without_new_governing_identity",
+    "tests/unit/risk/test_market_source.py::test_actual_repeated_quality_and_unrelated_points_cannot_repair_a_closed_book",
+    "tests/unit/risk/test_market_source.py::test_return_copy_failure_does_not_undo_a_real_installed_source_point",
+    "tests/unit/risk/test_market_source.py::test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners",
+    "tests/unit/risk/test_market_source.py::test_copy_failure_before_source_swap_never_installs_the_candidate",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[source]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[quality_policy]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[book_policy]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[listings]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[schedule]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[instruments]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[connections]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[books]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[series]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[watched]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[quality]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[legacy_verdicts]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[legacy_global]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[last_invalidation]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[store_epoch]",
+    "tests/unit/risk/test_market_source.py::test_every_public_frame_field_is_required_even_when_its_value_is_nullable[series_source]",
+    "tests/unit/risk/test_market_source.py::test_original_policy_fields_are_checked_before_default_repair[missing]",
+    "tests/unit/risk/test_market_source.py::test_original_policy_fields_are_checked_before_default_repair[paired]",
+    "tests/unit/risk/test_market_source.py::test_original_policy_fields_are_checked_before_default_repair[extra]",
+    "tests/unit/risk/test_market_source.py::test_original_policy_fields_are_checked_before_default_repair[bool]",
+    "tests/unit/risk/test_market_source.py::test_original_policy_fields_are_checked_before_default_repair[fraction]",
+    "tests/unit/risk/test_market_source.py::test_original_listing_graph_is_not_silently_repaired[missing]",
+    "tests/unit/risk/test_market_source.py::test_original_listing_graph_is_not_silently_repaired[bool]",
+    "tests/unit/risk/test_market_source.py::test_original_listing_graph_is_not_silently_repaired[enum]",
+    "tests/unit/risk/test_market_source.py::test_original_listing_graph_is_not_silently_repaired[extra]",
+    "tests/unit/risk/test_market_source.py::test_caller_and_two_outward_captures_have_independent_nested_originals",
+    "tests/unit/risk/test_market_source.py::test_mutating_the_actual_local_producer_graph_does_not_rewrite_owned_history",
+    "tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[source-BINANCE]",
+    "tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[store_epoch-True]",
+    "tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[watched-bad2]",
+    "tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[series_source-ABSENT]",
+    "tests/unit/risk/test_market_source.py::test_public_frame_never_coerces_raw_enum_bool_tuple_or_model_fields[quality_policy-bad4]",
+    "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_http_listing_composite_retains_every_original_and_unmapped_host_time",
+    "tests/unit/marketdata/test_owned_source_values.py::test_watch_admission_changes_only_actual_watched_point_without_renewing_listing",
+    "tests/unit/marketdata/test_owned_source_values.py::test_late_replan_failure_does_not_rename_watch_as_a_fresh_listing",
+    "tests/unit/marketdata/test_owned_source_values.py::test_complete_schedule_and_actual_stream_session_keep_distinct_receipts",
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_top_and_mark_keep_complete_native_snapshot_and_original_receipt",
+    "tests/unit/marketdata/test_owned_source_values.py::test_changed_schedule_closes_then_a_real_unchanged_read_repairs_its_own_scope",
+    "tests/unit/marketdata/test_owned_source_values.py::test_empty_affected_connection_still_closes_native_quality",
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_captured_depth_joins_a_measured_request_and_retains_full_book_originals",
+    "tests/unit/marketdata/test_owned_source_values.py::test_closed_native_stream_series_excludes_forming_bar_and_preserves_all_coverage",
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_reconciler_current_read_publishes_real_proof_without_inventing_a_book",
+    "tests/unit/marketdata/test_owned_source_values.py::test_noncurrent_rest_row_is_queued_but_cannot_repair_its_native_proof_fence",
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_current_and_standby_cannot_launder_old_live_facts",
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_removed_runner_cannot_complete_after_its_real_getter_copy",
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_standby_book_cannot_repair_failed_current_book",
+    "tests/unit/marketdata/test_owned_source_values.py::test_quality_contains_actual_complete_rows_even_when_verdicts_are_not_green",
+    "tests/unit/marketdata/test_owned_source_values.py::test_native_stale_and_local_association_are_independent_during_genuine_financial_race",
+    "tests/unit/marketdata/test_owned_source_values.py::test_native_quality_is_closed_before_the_first_clock_callback_and_failure",
+    "tests/unit/marketdata/test_owned_source_values.py::test_history_capture_is_detached_and_does_not_read_or_rejudge_current_time",
+    "tests/unit/marketdata/test_owned_source_values.py::test_native_candle_binding_requires_exact_original_source_and_retained_handler",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[LISTING]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[SCHEDULE]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[SESSION]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[CONNECTION]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[INSTRUMENT]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[BOOK]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[PROOF]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[SERIES]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[CANDLE_BINDING]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror[QUALITY]",
+    "tests/unit/marketdata/test_owned_source_values.py::test_nested_same_key_terminal_is_not_a_fallback_completion",
+    "tests/unit/ctl/test_market_source_wiring.py::test_actual_fixed_world_binds_once_without_request_or_stream_start",
+    "tests/unit/ctl/test_market_source_wiring.py::test_factory_and_initial_bind_do_not_measure_or_restamp_sources",
+    "tests/unit/ctl/test_market_source_wiring.py::test_hub_and_store_require_an_explicit_writer_without_a_production_default",
+    "tests/unit/ctl/test_market_source_wiring.py::test_a_caller_cannot_donate_a_backend_or_public_frame[None]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_a_caller_cannot_donate_a_backend_or_public_frame[donor1]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_a_caller_cannot_donate_a_backend_or_public_frame[BINANCE]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication[clock]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication[service]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication[rest]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication[writer]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication[foreign-hub]",
+    "tests/unit/ctl/test_market_source_wiring.py::test_native_history_constructor_can_install_its_handler_before_bind",
+    "tests/unit/ctl/test_market_source_wiring.py::test_legal_external_candle_port_is_diagnostic_not_owned_history",
+    "tests/unit/ctl/test_market_source_wiring.py::test_diagnostic_writer_is_explicit_fresh_and_never_native_authority",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+  ],
+  "deselected": [],
+  "test_modules": {
+    "tests/unit/ctl/test_risk_instrument_source.py": {
+      "path": "/repo/tests/unit/ctl/test_risk_instrument_source.py",
+      "sha256": "4f74560e8b6b9dd116f84c02b44bf296cb40eb8f02ee49d613a3d26e497ceefa"
+    },
+    "tests/unit/adapters/binance/test_parse_instrument_risk.py": {
+      "path": "/repo/tests/unit/adapters/binance/test_parse_instrument_risk.py",
+      "sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271"
+    },
+    "tests/unit/binance_market/test_market_client.py": {
+      "path": "/repo/tests/unit/binance_market/test_market_client.py",
+      "sha256": "2eac6478fa7fddbf5f33f8df514692642fbb5621b8419a51f44eba3477856de1"
+    },
+    "tests/unit/risk/test_market_source.py": {
+      "path": "/repo/tests/unit/risk/test_market_source.py",
+      "sha256": "785109e9f69033d7399c57e76b1678e1cf7d048c06714e9de2dcda8c52404be9"
+    },
+    "tests/unit/marketdata/test_owned_source_values.py": {
+      "path": "/repo/tests/unit/marketdata/test_owned_source_values.py",
+      "sha256": "76b7cb53c005fc02d495ea421183ba3077dd12be04f66b4b306d99aae10c697e"
+    },
+    "tests/unit/ctl/test_market_source_wiring.py": {
+      "path": "/repo/tests/unit/ctl/test_market_source_wiring.py",
+      "sha256": "64cc5968e400ccf06c9787495288b73ed2faa725fddc8dd44149e0a839dec7ec"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "path": "/repo/tests/architecture/test_tripwires.py",
+      "sha256": "17e2686dcf439649e7b489f9fb51f018e0b2ab47b73a52c1f8c043177ea2caa9"
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "path": "/repo/tests/architecture/test_import_contracts.py",
+      "sha256": "cf0434ec9dc9a4f4bc06a6890029c54319ef48331a9ee12f05522e7bed107e5f"
+    }
+  },
+  "uid": 1000,
+  "gid": 1000,
+  "hypothesis": {
+    "max_examples": 500,
+    "derandomize": true,
+    "database_none": true,
+    "deadline_none": true
+  }
+}

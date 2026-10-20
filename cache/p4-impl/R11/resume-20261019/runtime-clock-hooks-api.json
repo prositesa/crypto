@@ -66,7 +66,7 @@
   "invalidation_and_lag": [
     "ReadClient actual clock-refusal handler publishes same owner invalidation synchronously before propagating outcome. No fallback estimator is mutated.",
     "ClockSync.invalidate calls required service.invalidate FIRST; only after successful publication update lag/counters/schedule. A later mirror failure never restores root.",
-    "MarketHub resume/manual invalidation routes through same ClockSync method. Move _clock_sync.invalidate to the start of _after_invalidation before fallible reconciler resets, so proof reset failure cannot suppress known clock invalidation.",
+    "MarketHub.invalidate_all: ONLY after successful store.invalidate_all(reason), immediately call clock_sync.invalidate BEFORE epoch_handled, restart_books, fresh monotonic reads or mirrors. Empty invalid reason fails in store BEFORE owner control. In _maintain changed-epoch branch, call clock_sync.invalidate BEFORE epoch_handled and mirrors. Remove owner call from _after_invalidation entirely: it becomes mirrors-only, with no flag/token. Happy path invalidates once; later mirror failure never restores root and a future detected control event may conservatively invalidate again. This is not a combined atomic all-source publication.",
     "Direct read-client refusal currently invalidates clock without notifying cached LagMonitor until its regular tick; preserve that existing upper-one-tick mirror behavior explicitly. Actual service.estimate reads invalidated root immediately. No final ENTRY/source-time permission follows from lag cache.",
     "Counter/callback/cleanup failures must not rollback actual owner changes. Unknown exceptions remain errors, never default rejected/accepted."
   ],
@@ -476,7 +476,7 @@
     "Legacy Hub FakeRest market facts may stay as fixture inputs behind ONE actual MeteredRest/window with an actual configured owned producer sharing that pair; production private provider/service bodies are used, not a synthetic report implementation. Such test construction is not native runtime bootstrap authority; native admin wiring tests separately prove closed factory identities. Exact helper graph must be read before test claim/freeze.",
     "Keep mixed failure/rejected streak, physical-success RTT on candidate rejection/stale, adapter warm-up no-RTT, and inherited/reentry cleanup controls from component rather than replacing their semantics.",
     "Add direct native client wrong settings/transport/handler/signer-source failures; stable same handler object raw/signed/service; unsigned public and signed native request semantics intact.",
-    "Assert owner invalidation succeeds even when later proof/lag/schedule mirror raises; preserve old financial root/duplicate/reduction behavior."
+    "Assert owner invalidation survives later restart_books, proof/lag/schedule mirror failures. Add direct valid manual invalidation with restart_books throwing, _maintain changed-epoch mirror failure, and invalid-empty-reason no-owner-publication controls. Preserve old financial root/duplicate/reduction behavior; do not claim combined all-source atomicity."
   ],
   "verification_scope": "Future claim must assign all11source paths plus explicit old30fixture files and any ONE needed shared test helper before coding. Root controls focused source/static/architecture/import + affected runtime modules after freeze. No repeat of unchanged69-clock/StageA/purecash/domain catalogues without dependency change.",
   "limits": [
@@ -607,4 +607,3 @@
     }
   }
 }
-

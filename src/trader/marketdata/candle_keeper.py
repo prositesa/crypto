@@ -46,6 +46,7 @@ from trader.marketdata.history import (
 from trader_domain.candles import plan_history
 from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.market_ports import MarketRestError, MarketRestFault, Waiter
+from trader_domain.market_source import _SourceOperations
 
 POLL_NS: Final = NS_PER_S
 """Engineering bound, no document id: how often the keeper looks at the store."""
@@ -117,6 +118,7 @@ class CandleKeeper:
         ``room`` is handed to the bootstrap: its pages keep the reserve of the hub's urgent reads
         free in the shared pool (hardening finding H6-F1).
         """
+        self._source_operations = _SourceOperations(self)
         self._store = store
         self._rest = rest
         self._clock = clock

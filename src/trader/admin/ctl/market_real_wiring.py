@@ -55,6 +55,7 @@ from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.admin.ctl.clock_service import BinanceClockBundle, effective_binance_clock_settings
+from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.ctl.real_wiring import (
     PRODUCTION_COIN_M_ORIGIN,
@@ -319,6 +320,7 @@ class BinanceMarketWiring:
             ledgers=(),
         )
         rest = bundle.market
+        source = build_binance_market_source(bundle)
         waiter = AsyncioWaiter(clock)
         hub = MarketHub(
             HubParts(
@@ -327,6 +329,7 @@ class BinanceMarketWiring:
                 decoder=BinanceStreamDecoder(),
                 rest=bundle.metered_rest,
                 clock_service=bundle.service,
+                source_writer=source.writer,
                 clock=clock,
                 waiter=waiter,
                 jitter=SystemJitter(),
@@ -340,6 +343,7 @@ class BinanceMarketWiring:
                 history=config.history,
             ),
         )
+        source.bind(hub)
         try:
             yield MarketRuntime(
                 hub=hub, rest=rest, clock=clock, waiter=waiter, policy=config.policy

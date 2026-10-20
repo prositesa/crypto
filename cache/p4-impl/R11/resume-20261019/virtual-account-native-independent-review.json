@@ -1,0 +1,88 @@
+{
+  "schema": "virtual-account-native-independent-review-v1",
+  "observed_utc": "2026-10-20T04:36:36.658663+00:00",
+  "status": "FINAL_SOURCE5_TEST4_READ_CLOSED_NO_UNRESOLVED_BLOCKER_HELPER_AND_RUNTIME_PENDING",
+  "source_pins": {
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+  },
+  "test_pins": {
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+  },
+  "references": {
+    "root_static": {
+      "path": "virtual-account-root-statics-db222c4d9d1e4fa3be6b1caf27e77f6d/result.json",
+      "sha256": "1f21ce057310947470e96c459df5dfd64dd77869097447a45c9c390ca32a68e5"
+    },
+    "owned_static": {
+      "path": "virtual-account-owned-freeze-967ce8be11f84e69a62f32dd5454375b/receipt.json",
+      "sha256": "e3d17e90b4d7d6996ce90440aa0f66869815c7c9e0cf9bdcac6d17f4efa76ec8"
+    },
+    "test_static": {
+      "path": "virtual-account-test-statics-isolated-f044fd442f7845a1841a3008eb1ae9fe/result.json",
+      "sha256": "fcf995ff293b4d87f7d74643bb10cf96bf5440478c7888db2ca7f3db26599e1b"
+    },
+    "memory_preservation": {
+      "path": "virtual-account-memory-preservation.json",
+      "sha256": "fab73842fbb07b710eace030a8d9c7d3d7f9da30b546c69ff51681ce25ebbe8b"
+    },
+    "adoption": {
+      "path": "virtual-account-root-adoption.json",
+      "sha256": "a81b882ff8d8bfb0ed885401f2a8be8a4dbcd033bea2e3cec600968df29e7f09"
+    },
+    "readiness": {
+      "path": "virtual-account-test-readiness.json",
+      "sha256": "243be67eac37113d00e7bfcae52c604ca1d1c31020d56e87ab52311bf1c90bb0"
+    },
+    "design_review": {
+      "path": "virtual-account-genesis-independent-review.json",
+      "sha256": "3f07259427668e4d112ac2137a8f56a59a952ca0efd0b4503aa1f922973a335f"
+    }
+  },
+  "review_method": "Full new L0/app/admin and all four new test/helper files read; every memory and clock-forward delta read, unchanged code independently checked through AST/byte reversal. Read/cache only; no product imports/calls/tests or helper execution.",
+  "independent_preservation": {
+    "whole_old_memory_AST_after_only_declared_pending_reset_accessor_guard_carry_edits": true,
+    "old_constructor_AST_after_exact_pending_and_reset_reversal": true,
+    "actual_financial_CAS_and_duplicate_tail_byte_exact": true,
+    "Root_seven_fields_unchanged": true,
+    "whole_old_clock_service_AST_after_only_import_two_args_two_forwards_reversal": true,
+    "clock_other_qualified_function_bytes_exact": 41
+  },
+  "source_assessment": [
+    "Pure builder creates one actual USD_M/USDT scalar once, separate AccountState/PaperAccount and aggregate/venue RiskState histories. Complete original native graphs checked before reconstruction; default/shape repair cannot turn erased fields into valid originals.",
+    "Memory accepts empty scopes only for explicitly declared pristine pending non-live books. Admissions/owners fixed during construction; __init__ reentry refuses before config/copy/mutation. Financial replacement carries exact private virtual child, final economic/CAS logic preserved.",
+    "Owner captures original Root before bound-clock/copy callbacks; actual M0/U/M1 and original snapshot project offlock, T=U+selected offset. Both scopes, projections, immutable maps and detached return wrapper prebuilt before one sameLock wholeRoot CAS; any intervening writer isSTALE without rebase.",
+    "Capture/duplicate only clone/revalidate retained snapshot/read and compare complete held projection; no current clock read or time/day/HWM renewal. Public receipt stamps/book fields are inspection with no external import path; private original sole _prepare establishes consistent book/clock/genesis coordinates. No authority bypass follows from arbitrary direct public DTO construction.",
+    "Native factory checks original Bootstrap/ConfigRow/Actor storage/types before actual parser/loader; exact selected row/default metadata, one actual bundle/probe, no rawSettings/account/sample/report authority. Failure/cancel does not close borrowed transport or roll back real clock winner."
+  ],
+  "tests_assessment": [
+    "Pure236lines: independent Fraction/literal pool, two NAV bases/day; tiny hostileDecimal; native invalid/default erasure, wrong graph and detached aliases.",
+    "Owned464lines: real provider measurement and bracket, true kernel entry before pending refusal; minimal safety reduction; real clock/native-market/other-book/nested genesis Root races; actual lock capture/offlock work; copy failure preserves winner; duplicate/historical alias; real evaluate+verify+V2 reserve/rawA/fullHonce and exact childcarry; actual constructor reentry and ownerguard.",
+    "Native321lines: actual loader default/HUMAN/SYSTEM, selected row/default/Actor corruption before bundle; actual physical failure/cancellation/STALE and genuine financial reduction preserving installedclock. New native module explicitly Linux-only via existing fcntl dependency.",
+    "Support209lines: genuine bundle/provider/ScriptedTransport and fixed GenesisClock; scenario config labelled non-authenticating; same-bundle native MarketHub binding; shared helper does not import Linux-only native factory."
+  ],
+  "statics": "Actual root2+owned3+test4 Ruff/format/normal strict no-incremental mypy receipts allPASS, final raw output/hash and nine before/after watcher values verified. No silenced imports or functional PASS inferred. First static RED histories remain distinct.",
+  "confirmed_findings": [],
+  "unresolved_blockers": [],
+  "before_runtime": [
+    "Router owns minimal cache wrappers; root owns freezer. Both need finite independent helper review and immutable940 input freeze before first execution.",
+    "No functional case counts or acceptance exist yet. Root alone executes tests and reads actual proofs."
+  ],
+  "limits": [
+    "Flat nondurable historical genesis/config prerequisite only. Public config/origin DTO strings are forgeable scenario values, not loader authentication.",
+    "No guard producer, mark/flow/day/rest/HWM/fill/settlement/outcome lifecycle, durable restoration, full governing collector/69+prelude/final source-aware admission, ENTRY or fullR11 acceptance.",
+    "Native admin Linux/fcntl limitation remains explicit; no Windows native-wiring pass claimed."
+  ],
+  "reviewer_actions": {
+    "product_edits": 0,
+    "product_imports_or_calls": 0,
+    "tests_or_helpers_executed": 0,
+    "Git_HF_sharedmemory_edits": 0
+  }
+}

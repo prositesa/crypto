@@ -1,0 +1,35 @@
+{
+  "scope": "CACHE_ONLY_FORMAT_NO_PRODUCT_EXECUTION",
+  "checks": [
+    {
+      "file": "native.candidate.py",
+      "canonical": "src/trader/admin/ctl/virtual_account.py",
+      "before": {
+        "bytes": 48721,
+        "sha256": "a9e0b3d9b51a44fdea1dc7c3fdf7f1b148f860590528be38992a27be7630a5c5"
+      },
+      "after": {
+        "bytes": 48721,
+        "sha256": "a9e0b3d9b51a44fdea1dc7c3fdf7f1b148f860590528be38992a27be7630a5c5"
+      },
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "file": "native-test.candidate.py",
+      "canonical": "tests/unit/ctl/test_paper_config_wiring.py",
+      "before": {
+        "bytes": 50542,
+        "sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a"
+      },
+      "after": {
+        "bytes": 50542,
+        "sha256": "75f67720b963493a31f69abe177fb353fc7b53294a5171c7b95c8277358fef1a"
+      },
+      "exit": 0,
+      "stderr": ""
+    }
+  ],
+  "actual_source_edits": 0,
+  "formatted_bytes_unchanged": true
+}

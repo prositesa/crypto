@@ -1,0 +1,63 @@
+{
+  "schema": "same-r11-historical320-reader-v3-execution-inputs-v1",
+  "at": "2026-10-20T19:57:30.098Z",
+  "args": [
+    "C:/Python314/python.exe",
+    "-I",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-full-gate-historical-reader-v3/read_full_gate.py",
+    "--mode",
+    "historical",
+    "--freeze",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-full-gate-freeze.json",
+    "--freeze-sha",
+    "cacdfa7fd49af7c823293ca6ca27990ba9408098cf1a5321f5d663b21185d453",
+    "--gate-dir",
+    ".cache/linux-gate/R11-PAPER-CONFIG-CUSTODY/run-0001",
+    "--finite-windows",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-windows-readback-v1/proof.json",
+    "--finite-windows-sha",
+    "e4db8b1949d5eb36f1abe9ad525e74f17cf4a88ae4bfb374d989e4a6530018a0",
+    "--finite-linux",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-linux-readback-v2/proof.json",
+    "--finite-linux-sha",
+    "be743686e9f2ac6f8d1ddda370fd43a672f609fadf88c024d15e495c01889217",
+    "--known-red",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-known-red.json",
+    "--known-red-sha",
+    "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb",
+    "--out",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-fullgate320-historical-review-v3.json",
+    "--bookkeeping",
+    ".cache/p4-impl/R11/resume-20261019/paper-config-owner-dispatch-claim.json",
+    "--bookkeeping-sha",
+    "3471a2578675884b67190f0fd3d346093019557bbf72f9bf08fa93ba15096a3e",
+    "--bookkeeping-head",
+    "1a8ae57229c5145354f02402f30d34432a328f3b"
+  ],
+  "helper": {
+    "bytes": 17105,
+    "sha256": "158e13311cffb14e4dc5eadef38aa162bf851f952d99b95fa6007c766fb11c70"
+  },
+  "baseV2": {
+    "bytes": 15314,
+    "sha256": "11bb22a26779caf68e8dbc15b8b4d6f9af83dff303773ea0a067ebd0ba9efbc2",
+    "executed": false
+  },
+  "knownRedSha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb",
+  "bookkeeping": {
+    "head": "1a8ae57229c5145354f02402f30d34432a328f3b",
+    "claimSha256": "3471a2578675884b67190f0fd3d346093019557bbf72f9bf08fa93ba15096a3e"
+  },
+  "featureAccepted": false,
+  "memoryBefore": {
+    "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\MEMORY.md": {
+      "bytes": 135473,
+      "sha256": "e3e53edfd9b7c4008c2426721932d6773dbfe259cc2003d15a8baa635f32feeb"
+    },
+    "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\project_ai-trader-desktop.md": {
+      "bytes": 191891,
+      "sha256": "cad73f127b4784afacec50f332e38e054c175b862b4191dfb3925aeb6cbc6c36"
+    }
+  },
+  "execution": "pending peer read-only review"
+}

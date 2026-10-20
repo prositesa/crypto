@@ -5,6 +5,30 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T23:37:15.936492+00:00 SAME user-risk/complexity audit+Portfolio retention4pathclaim; guardcache continues.
+- ACTIVE SAME user risk-and-complexity review 2026-10-21; claimed 2026-10-20T23:37:15.936492+00:00, win-naji/main/Codex01a15a21, SAME task.
+  User asks verify supplied risk/remedy list and apply valid improvements to existing
+  build and future phases. Reuse179-map; inspect actual code, primary-source facts,
+  consolidate duplicates and reject unsafe/contradictory fixes, no completion bydocs.
+  Exact existing4path scope before edits: src/trader_domain/brain_ensemble.py,
+  tests/unit/brain/test_ensemble.py, docs/spec/readme-answers.md,
+  docs/spec/decision-quality-requirements-2026-10-19.md. Original4 preserved in
+  .cache/p4-impl/user-advice-20261021/preimages/ with immutable claim-preimages.
+  Concrete observed defect: valid same-pack PORTFOLIO advice dropped from outcome
+  votes/audit at discussion_outcome1322. Minimal retention fix+meaningful regression;
+  preserve Quorum3/C22, moderator action and independent RiskEngine authority.
+  Clarify development-sync is not runtime dependency; AI cannot loosen hardlimits;
+  one-press GO LIVE/automatic bounded ladder existing decisions remain; no activity
+  quota, new arbitrary thresholds/cadence, new execution gateway or phase waiver.
+  Guard7source5test claim ce132 remains ACTIVE/cachecandidates only, source unmodified;
+  API42456a81/25a3v2 frozen, legacywire5 reviewed645d/static3d55/preupgrade801749.
+  Common guard test not written; native/core cache implementation continues.
+  NEXT claimcommit+normalSYNC0, finish exhaustive existing/future evidence map,
+  demonstrate old Portfolio omission RED then actualminimalrepair+focusedchecks;
+  samecommit records user's decision and corrected implementation obligations.
+  Guard/fullR11/ENTRY/LIVE remain UNACCEPTED. No newlane/worktree/memory/routerdeploy.
+
+
 CURRENT 2026-10-20T23:28:57.220054+00:00 SAME initialguard exact7source5test claim amendment; preserve guard through configconstructor; beforecodecommit+SYNC.
 - ACTIVE SAME R11 initialguard scope7source5test constructor-preservation amendment 2026-10-20T23:28:57.220054+00:00; win-naji/main/Codex01a15a21, SAME claim.
   Before any productwrite, peer/root source audit found existing paper_config._install_state

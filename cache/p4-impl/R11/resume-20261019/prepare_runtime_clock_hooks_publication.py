@@ -38,6 +38,12 @@ names.update((
     "runtime-clock-hooks-reader-os-split.diff", "read_runtime_clock_hooks_proofs.py",
     "freeze_runtime_clock_hooks.py", "amend_runtime_clock_hooks_os_scope.py",
     "checkpoint_runtime_clock_hooks.py", "shared-memory-inplace-runtime-clock-hooks-result.json",
+    "runtime-clock-hooks-windows-ca-diagnosis.json", "runtime-clock-hooks-windows-ca-diagnosis.md",
+    "runtime-clock-hooks-linux-isolated-import-diagnosis.json", "runtime-clock-hooks-linux-isolated-import-diagnosis.md",
+    "runtime-clock-hooks-import-recheck-preparation.json", "runtime-clock-hooks-import-recheck-metadata-repair.json",
+    "runtime-clock-hooks-project-source.pth", "check_runtime_clock_hooks_import_linux.py",
+    "runtime-clock-hooks-import-recheck-pins.json", "prepare_clock_hooks_import_recheck.py",
+    "repair_clock_hooks_import_metadata.py",
     "runtime-clock-hooks-runner-history/pre-actual-os-split/check_runtime_clock_hooks_windows.py",
     "runtime-clock-hooks-runner-history/pre-actual-os-split/check_runtime_clock_hooks_linux.py",
     "runtime-clock-hooks-runner-history/pre-actual-os-split/read_runtime_clock_hooks_proofs.py",
@@ -51,7 +57,14 @@ up = ".cache/kr-design/harden-scripts/router-resume-20261019/update_memory.py"
 add(up, "sync-state", "cache/" + up.removeprefix(".cache/"))
 assert len(items) == len({row["localPath"] for row in items})
 out = HERE / "runtime-clock-hooks-publication-input.json"
+batch_paths = []
+for index in range(0, len(items), 64):
+    batch_path = HERE / f"runtime-clock-hooks-publication-input-{index // 64 + 1:02}.json"
+    with batch_path.open("x", encoding="utf-8", newline="\n") as stream:
+        json.dump(items[index:index + 64], stream, indent=2)
+        stream.write("\n")
+    batch_paths.append(str(batch_path))
 with out.open("x", encoding="utf-8", newline="\n") as stream:
-    json.dump(items, stream, indent=2)
+    json.dump({"explicit_paths": len(items), "bounded_batches": batch_paths, "items": items}, stream, indent=2)
     stream.write("\n")
-print(json.dumps({"path": str(out), "explicit_paths": len(items)}))
+print(json.dumps({"path": str(out), "explicit_paths": len(items), "bounded_batches": batch_paths}))

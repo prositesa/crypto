@@ -22,6 +22,9 @@ ep = HERE / "runtime-clock-hooks-root-evidence.json"
 assert sha(ep.read_bytes()) == args.evidence_hash
 e = json.loads(ep.read_bytes())
 assert (e["windows"]["tests"], e["linux"]["tests"]) == (2862, 3460)
+assert (e["windows"]["actual_passed"], e["windows"]["actual_failed"]) == (2779, 83)
+assert (e["linux"]["actual_passed"], e["linux"]["actual_failed"]) == (3459, 1)
+assert e["linux_recheck"]["tests"] == 1 and e["unique_linux_successful_nodes"] == 3460
 assert e["phase_acceptance"] is False and e["original_failed_attempts_pass_credit"] == 0
 peer = HERE / "runtime-clock-hooks-independent-review.json"
 assert sha(peer.read_bytes()) == args.peer_hash
@@ -64,14 +67,25 @@ note = f"""- LATEST {now}, SAME win-naji/main/Codex session01a15413; R11 ACTIVE.
   secondary proof-module assertion. Zero PASS credit, raw attempts unchanged.
   Cache-only finite OSscope repair fce64a14/peer05e5af4b; wrappers3b06/8824,
   decoded children unchanged; no product/test/platform stub or blanket skip.
-  Supported Windows2862PASS/48modules/15prod+5aux/68pins; Linux3460PASS/67modules
-  +5architecture/17prod+5aux/91pins, zero failures/errors/skips BOTH legs.
+  Supported Windows34ff originalRED:2862 actual cases2779PASS83FAIL,0error/skip;
+  exact83 failures unchangedLinux-default TLS CA path cannotload onWindows,
+  diagnosis4a5a906f, zeroWindowsPASScredit forfailedrows. No TLSweakening/etcfiles/
+  Windowsrerun. OriginalLinuxb810 RED:3460cases3459PASS1FAIL,0error/skip; oneold
+  no-ctl fresh -I subprocess lackedprojectinstallation, diagnosisd31e2e34.
+  All83Windowsfailed IDs actuallyPASS in originalLinux. SAMEunchangedfailed
+  Linuxnode actuallyPASS Windows, separately notLinuxcredit. ONE targetedLinux
+  recheck passes originalno-ctl assertion afterliteral /repo/src newline readonly
+  .pth mount in fixedvenvsite-packages; exact20pins/17prod+2aux+1test, no source/
+  test/dependency/image changes. Original3459 notrerun. Linux unique3460 IDs
+  haveactualsuccessfulrows across ORIGINAL3459PASS+TARGETED1PASS; originals
+  remainRED, no fake fulllegGREEN. Full originalLinux67modules+5architecture/
+  17prod+5aux/91pins; Windows48modules/15prod+5aux/68pins retained.
   Linux exact1 WindowsVault node DESELECTED. Whole test_market_entry module and
   that Vault node remain UNVERIFIED portability debt, not wholegate acceptance.
   Actual final Linux IDs equal original3460 collected set; Windows equals Linux
   restricted48modules; Linux19 extra modules+5architecture. Raw uniqueXML/origins,
   gate500/3.14.6+3.14.8/privatefreshcache, b04UID1000/networknone/ROrepo, exact
-  owned exit0/noOOM/rm0 checked. Root{args.evidence_hash[:16]} all926 freeze==
+  owned originalexit1/targetedexit0/noOOM/rm0 checked. Root{args.evidence_hash[:16]} all926 freeze==
   before==after==CURRENT at {e['utc']}; peerCURRENT {args.peer_current_utc},
   BOTH BEFORE THIS HF edit. Peer{args.peer_hash[:16]} source/rawproof closed.
 
@@ -95,7 +109,7 @@ header = "## Now (2026-10-19; Codex laptop sequential continuation; earlier cont
 assert plain.count(header) == 1
 plain = plain.replace(header, header + note, 1)
 old = "CLAIMactualclockhooks router11sources/recorder16testpaths ONLY afterclaimSYNC+rootadoption; API127d1c7d; oldsemanticnegatives/realCAS/ownerfirst/configpolicy retained; fullENTRYauthoritystillmissing."
-new = "Actualclockhooks source11c1fec/test16e45 implemented; supportedWindows2862PASS/Linux3460PASS,926freeze/beforeafter/currentexact/root" + args.evidence_hash[:8] + "; original2OSimportfailuresretained/entrymodule+VaultnodeUNVERIFIED, all27pathsFROZEN. NEXTcompleteMarketSourceFrame/nativeproducerownership; fullENTRYauthoritystillmissing."
+new = "Actualclockhooks source11c1fec/test16e45 implemented; Linuxoriginal3459PASS1packagingFAIL+targeted1PASS/unique3460covered; Windowsoriginal2779PASS83CAFAIL(all83LinuxPASS), originalsREDretained.926freeze/beforeafter/currentexact/root" + args.evidence_hash[:8] + "; first2OSimportfailures+entrymodule/VaultnodeUNVERIFIED, all27pathsFROZEN. NEXTcompleteMarketSourceFrame/nativeproducerownership; fullENTRYauthoritystillmissing."
 assert plain.count(old) == 1
 plain = plain.replace(old, new, 1)
 up = ROOT / ".cache/kr-design/harden-scripts/router-resume-20261019/update_memory.py"

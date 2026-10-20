@@ -69,7 +69,7 @@ report = {
     "proposed_source_ownership": [
         {"path": "src/trader_domain/virtual_account.py", "new": True, "role": "Pure flat builder/inspection records, no config/Clock/I/O/source authority."},
         {"path": "src/trader/risk/virtual_account.py", "new": True, "role": "Actual fixed pending genesis owner, immutable copies and sameRoot publication preparation."},
-        {"path": "src/trader/risk/memory_store.py", "new": False, "role": "Pending declaration, _Book.virtual, precreated owner/admission, pending-increase refusal, oneCAS and financial carry."},
+        {"path": "src/trader/risk/memory_store.py", "new": False, "role": "Failfast existing-_root constructor guard BEFORE any work; pending declaration, _Book.virtual, precreated owner/admission, pending-increase refusal, oneCAS and financial carry."},
         {"path": "src/trader/admin/ctl/clock_service.py", "new": False, "role": "Forward explicit pending declaration into its ONE existing native repository."},
         {"path": "src/trader/admin/ctl/virtual_account.py", "new": True, "role": "Own actual build_settings/selection, one native bundle, ONE real refresh and ready barrier."},
     ],
@@ -95,12 +95,12 @@ report = {
     },
     "creation_dataflow": [
         "Strict-check complete original Bootstrap/ConfigRow/actor graphs before normalization; actual build_settings chooses registered scalar/default and actual version. Missing/corrupt selected graph fails, never falls back through get/version_of. No raw Settings authority claim.",
-        "Capture only seed's nonsecret origin. Use actual production_settings(settings), unchanged native budgets/read primitives. Create ONE native bundle with the explicit pending book/empty H1 and no scope state. Precreate one real admission/virtual owner; generic undeclared ledger-without-states still refuses.",
+        "Capture only seed's nonsecret origin. Use actual trader.admin.ctl.market_real_wiring.production_read_settings(settings), unchanged native budgets/read primitives. Create ONE native bundle with the explicit pending book/empty H1 and no scope state. Precreate one real admission/virtual owner; generic undeclared ledger-without-states still refuses. Repository __init__ refuses an existing _root BEFORE config/copy/mutation, not only after a later controller guard.",
         "Await ONE real service.refresh_once, no fake installed result or hidden retries. Any stale/rejected/error/missing correction prevents ready return. Borrowed transport not closed, installed clocks not rolled back.",
         "Fixed owner resolves existing owned receipt BEFORE new readings. Otherwise capture actual whole Root BEFORE M0/U/M1/copy callbacks. Read ONLY its actual bound Clock; snapshot is from that exact Root.clock, source BINANCE. No request-supplied reading or plan DTO.",
         "Strict copy owned snapshot, actual public project_bracket offlock, retain chosen original and bracket observation. Actual bound native read_bracket if available or fixed own M0/U/M1 reads; no supplied DTO. Require stable selected/ordered-reason branch and existing corrected-time availability. T=actualU+originaloffset. Existing point-T day constructors remain; uncertainty can span a day and no new cross-day threshold is invented. This is historical creation observation, not final ENTRY clock certificate or chronology proof.",
         "Pure L0 builder creates account/paper/scoped state graph once; all private copies, receipt, returned copies and candidate maps/shells prepared outside lock.",
-        "Same actual publication lock compares original whole Root and actual pending child/pristine book; one pointer swap installs both scopes+owned common account and revision+1. Keep exact H1/holds/audit/index/otherbook/market/clock references. No callback/codec/projector/time/model work under lock.",
+        "OFFLOCK validate captured pristine state/ledger/holds graph and absence of prior decisions for that book. SAME actual publication lock compares only original whole Root/book/pending references and fixed revision integers; one pointer swap installs both scopes+owned common account and revision+1. Keep exact H1/holds/audit/index/otherbook/market/clock references. No index scan/callback/codec/projector/time/model work under lock.",
         "Actual intervening writer => STALE without rebase. Failed preparation preserves any legitimate concurrent winner. Exact repeat returns original detached receipt before clock/CAS; conflicting config/new capital cannot reset/mint/re-date.",
     ],
     "flat_projection": {
@@ -122,6 +122,7 @@ report = {
         "Pure builder exact/tiny positive/hostile Decimal plus native-type/zero/nonfinite/LIVE refusal; both projections/scopes numeric/basis identities.",
         "Actual build_settings default vs selected HUMAN/SYSTEM rows/AI refusal; complete original field/native type corruption before normalization; missing selected source cannot get a fresh10000 fallback.",
         "Declared pending only: old generic ledger-without-state still refuses; genuine increase refuses while pending and after failed genesis; no dynamic admissions.",
+        "Actual repository repeated __init__ fails BEFORE any supplied config/copy callback or mutation, preserving exact existing Root/controller/admission graph; no reset through late OwnedClockController refusal.",
         "Real fixed-provider measurement and original bound M0/U/M1; no request sample/ClockPlan import, unavailable clocks close, retained snapshot/read/projection detached.",
         "Genuine clock/market/book Root winner during actual reads/copy => STALE and all winner fields exact; no partial venue/aggregate state/account.",
         "Config duplicate before all clock callbacks/no as_of or revision refresh; conflicting seed/config refuses/no reset.",

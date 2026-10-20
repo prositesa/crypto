@@ -5,6 +5,47 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T02:40:47.414905+00:00 ACTIVE implementation; supersedes older status.
+  Claim1b57636c+normalSYNC COMPLETE0conflicts, actual rootadoption926tracked,
+ 24old snapshots/7new paths; API4d7ea915/765a1c0f, plan2211cb8d,
+ independentreviewe6e829d5. Exact15source/16test ownership above remains.
+ Root3 actual drafts IMPLEMENTED, latest Ruff/format/normalstrictmypy3PASS
+ market-source-root-statics-6b037a2d (3source snapshots). Initial REDs retained.
+ Memory28d04be6 independently entire oldASTexact after only8 declared market
+ import/field/controller/getter/4carry additions; financial finalCAS unchanged.
+ L094e2b96e: strict original fields, model reconstruction fidelity, fixed actual
+ per-key operations/one-shot cells, global actual begin revision/active guard,
+ ended abort no-op. Same-root controller initial second-copy guard now present;
+ bridge actual first-copy guard also required. Public capture is history only.
+ Private fence index refined from c2af to genuine global/prefix/exact scopes:
+ latest native cause/state/private order per scope, older broad cannot heal
+ explicit row; later exact repair heals only its own old ancestors. Offlock
+ compaction/reuse avoids per-tick/per-successful-pass history growth. Latest
+ close remains bounded shell/node; identical-head cause coalesces with newRoot/
+ governing for ABA. Arbitrary all-failed/interleaved backlog remains a limit.
+ All12 producer/admin first syntax sources and all16 test first syntax bytes
+ are preserved in market-source-source-history/first-syntax-valid and
+ market-source-test-history/first-syntax-valid. Source first Ruff283/mypy14
+ and test first Ruff35/format14/mypy29 are ACTUAL RED, retained, repair WIP.
+ Router author repairs root/peer source-read issues: exact terminal callsites/
+ crosslinks, removed-listing ghost rows, standby vs actual current BOOK/link,
+ accepted PROOF versus queued/noncurrent work, actual book receipt distinct
+ from verification time, coarse candle updates, PROOF host/key namespace,
+ schedule read metadata versus governing fields. Source-read findings are NOT
+ fabricated executedRED. Tests target genuine fixed terminals and real finance/
+ clock/source races; exact duplicate/real minimal reduction remain unchanged.
+ NEXT finish coherent repaired12source/16test statics and independentreview,
+ root full read/current15+16 freeze/all933 inventory, then FIRST meaningful
+ Linux and supportedWindows focused runtime. No functional test run yet for
+ this new slice. Prepared runners are cache-only/unreviewed: Linux98selectors/
+95modules/124pins, Windows23modules/50pins, one explicit prior Proactor debt;
+ known old entry/Vault/WindowsCA debt remains. No source/runtime acceptance.
+ Root preliminary8b688d0a covers prior c2af index, NOT final hierarchical delta;
+ finalreview pending. Existing common account/preludes/69/compiler/ENTRY/recheck/
+ durability/fullR11/mutations/countcompatibility remain unfinished. No deploy.
+ User says continue until actual cap: ACTIVE, this saves work and does not pause.
+
+
 CURRENT 2026-10-20T02:12:04.784533+00:00 supersedes olderstatus. SAME R11/claim/Claude memory.
   Clockhook checkpointb8f56e19+normalSYNC COMPLETE; selective122/122 EXACT in
   bounded64+58 batches at mainb8f56e19/sync-state6aca7ede. ActualLinux original

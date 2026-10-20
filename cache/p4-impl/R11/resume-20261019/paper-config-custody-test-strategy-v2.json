@@ -1,0 +1,146 @@
+{
+  "schema": "r11-paper-config-custody-test-strategy-v2",
+  "status": "CACHE_ONLY_UNADOPTED_NO_SOURCE_EDITS_NO_TEST_RUNS",
+  "createdUtc": "2026-10-20T17:27:32.424Z",
+  "scope": "Future two-module finite test strategy for SAME R11 paper fee configuration custody. Root must finish maintenance GREEN and claim/adopt implementation before source/test edits. No case count or latency guarantee.",
+  "coordination": {
+    "publication_review": "Source API, actual loader invocation/terminal identities and _prepare_config_activation(owner, ...) observation seam.",
+    "sync_fix_audit": "Domain/private owned layout and repository lookup.",
+    "rootDispositions": [
+      "Public paper_configuration lookup/control is available only after owned genesis plus genuine native loader registration; generic pending/generic genesis alone returns None.",
+      "_PendingVirtual stays unchanged. A close before initial activation is supported only after genesis plus registration.",
+      "Structural/ManualClock native genesis still succeeds on Linux with explicit config UNAVAILABLE. Exact SystemClock activation failure raises config-specific Unavailable; prior genesis/probe is not rolled back."
+    ]
+  },
+  "modules": [
+    {
+      "path": "tests/unit/risk/test_paper_config_source.py",
+      "os": "Windows and Linux, explicitly selected by focused runners",
+      "imports": "Only new neutral domain/risk modules and OS-neutral existing risk helpers; no native admin factory/fcntl import.",
+      "positiveScope": "Inspection DTO construction/copiers only. No fake ACTIVE owner, donated terminal, fabricated Root, or ManualClock-to-authority.",
+      "scenarioGroups": [
+        "Strict required-field exact neutral records: Decimal native type, finite inclusive registry [0,1], exact book and kind, maker/taker key distinctions, complete selected origin/history/actor tuple fields. Reject bool/float/str, nonfinite, missing/extra/forged native fields before reconstruction supplies defaults.",
+        "Detached original rows and actor/evidence-ref tuples: retained historical value_json bytes stay literal. Do not parse older JSON in copier. Public graphs remain inspection only and cannot activate any owner.",
+        "Generic MemoryRiskRepository pending virtual and generic genuine genesis have paper_configuration(book) is None. Wrong book/lookup cannot trigger loader/time/source callbacks. Standalone owner construction/re-init and second registry binding fail before callbacks if exposed by final API.",
+        "No native registered owner is fabricated for common close/reload tests. Actual UNAVAILABLE/ACTIVE/CLOSED behavior is exercised only in Linux native module."
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "os": "Linux native only, selected explicitly; existing virtual_account -> production_read_settings imports fcntl. No platform-skip/fcntl stub or claim of native Windows authority.",
+      "imports": "Real build_virtual_account_runtime, exact SystemClock, real BinanceClockBundle/bootstrap/provider/genesis, existing valid_bootstrap/row/HUMAN/SYSTEM and response helper.",
+      "fixture": "New module-local existing-HttpTransport implementation with real SystemClock; existing ScriptedTransport is ManualClock-only and calls advance_ns even for zero delay.",
+      "scenarioGroups": [
+        "Real defaults for PAPER and SIMULATION: two independent rates .0002/.0005, version0/default descriptors, no hidden rows/timestamps/actors. Genuine factory calls its original build_settings once, one ordinary time endpoint parse/probe, real genesis followed by native configuration registration/activation. Assert same actual repository/book/genesis/clock snapshot/selected slot and no fee HTTP.",
+        "Real legal selected multi-version HUMAN/SYSTEM rows, unsorted originals, distinct maker/taker values and complete literal origins. Legal malformed older value_json with valid metadata and valid latest JSON succeeds and older bytes remain exact. Separate mixed default/row origin control: missing row for one key uses its real registry default; it is NOT an error.",
+        "Genuine loader failures: malformed latest JSON; malformed metadata in older row; actor/class/type violation; duplicate/gap versions; malformed bootstrap/nested original fields; invalid unrelated supplied configuration row. Assert genuine ConfigError/original exception, no silent default, no fee activation, and resource borrowing unchanged. Do not mistake absence of optional counterpart row for invalid settings.",
+        "Legacy GenesisClock/ManualClock fixture reused as compatibility-only: real native genesis remains valid, config owner registered but explicitly UNAVAILABLE. SystemClock subclass/method substitution/donated selection/terminal/Settings cannot mint positive config authority.",
+        "Deterministic actual root races after preparation: genuine clock invalidation, genuine supported financial publication on same repository, actual configuration close, publication during each final copy/candidate allocation seam. Retain winning actual root; STALE/CLOSED, no rebase/retry/recollection. Native producer terminal/function substitution after copy is rejected before lock.",
+        "Original duplicate and historical capture/reload after successful native activation: preserve exact activation, rate origins/raw final readings/T/snapshot; no new loader, time read, transport request, revised economic head or hidden activation. Close retains old historical activation, is sticky, and duplicate after close cannot reopen.",
+        "Closing unavailable registered structural-clock owner is genuine native control; repeated close/reload remains CLOSED/UNSUPPORTED with no provider reads. Before-genesis generic lookup remains None.",
+        "Health independence: actual high-uncertainty selected sample may compile/check to ClockMatch but fails signing and cannot activate. Separate genuine stable signing-usable OFFSET_ALARM NO_TRADE can activate custody only; entry stays NO_TRADE and FeeSource stays closed.",
+        "Pre-swap copy/allocation/clock primitive failure installs no activation; post-swap lost response recovers only original receipt. Required existing root/head/books/receipts/contexts/records/clock/market and genesis/cash/H1 projections retain all unrelated values."
+      ]
+    }
+  ],
+  "nativeFixture": {
+    "construction": [
+      "clock = SystemClock(); require type(clock) is SystemClock and unmodified fixed native methods/primitive.",
+      "bootstrap = valid_bootstrap(); rows is real tuple of original ConfigRow from existing row helper. Native factory performs real original strict copies and original build_settings. No caller Settings/fee DTO/clock snapshot can be passed as positive.",
+      "budgets = default_budgets(BinanceReadSettings(futures_origin=\"https://paper-config.example.invalid\"), clock). The real factory owns its existing production read settings and native provider.",
+      "New module-local send(request, deadlines) records original HttpRequest/Deadlines, optionally exposes threading/asyncio event barriers, and for /fapi/v1/time returns existing response({\"serverTime\": SystemClock.now_utc_ns(clock)//NS_PER_MS + chosen_test_exchange_offset_ms}). It never advances/replaces clock.",
+      "aclose only records caller cleanup ownership. Reject unexpected endpoints, signing headers or fee HTTP. No socket/network/credentials are used."
+    ],
+    "genuineClockMeaning": "Synthetic HTTP payload is an injected existing transport seam, not a trusted clock provider. Actual local authority stays original exact SystemClock/read_bracket, actual native provider parser/probe and actual owned snapshot. Positive tests use dynamic actual observations and an independent off-lock oracle; never fixed fabricated M/U values.",
+    "observation": "Existing _observe_bundles style wrapper may record the actual original BinanceClockBundle return; it must return same genuine object/type and never fake terminal/completion. Production source identity checks must remain intact.",
+    "measurements": "Compare final receipt against its actual raw M0/U/M1 using existing off-lock snapshot projection/check oracle. Assert M0<=M1 and T=actual U+exact selected original offset. Never expect hardcoded nanosecond/RTT or manufacture authority by patching time."
+  },
+  "barrierStrategy": {
+    "prepareBeforeCapture": "Wrapper around _prepare_config_activation(owner, ...) may observe actual registered owner after genuine genesis and BEFORE original helper captures root/snapshot. It is not source authority. Record actual owner/bundle, signal prepared Event, release only after coordinated genuine controls. Do not call arbitrary callbacks under publication lock.",
+    "racesAfterCapture": "Wrap declared copies/candidate allocations once; trigger genuine owner.close(), clock_source().invalidate(), or existing real financial commit, then invoke original helper. Verify whole Root identity causes refusal. Finite wait timeouts diagnose fixture failures; no ordering via guessed sleeps.",
+    "abaCaution": "Do not fabricate Root/snapshot/activation to claim exact ABA. Existing clock test demonstrates genuine empty-invalidated A -> actual-probed B -> equal-invalidated A, but that A is nonpositive for config preparation. If final source API has no valid-A genuine reversal in this finite slice, explicitly record exact-positive-ABA coverage debt; equal-state/root-replacement race and exact wholeRootCAS still get meaningful controls.",
+    "noReadEvidence": "Use observational sys.setprofile on exact original SystemClock/read_bracket and loader code objects during short synchronous capture/duplicate/reload/close actions, plus request/root/snapshot counters. Preserve original native functions. If negative bomb substitution is used, install it only AFTER a genuine success and assert historical duplicate-first behavior; never treat substituted code as a positive clock."
+  },
+  "independentSigningNegative": {
+    "avoidTriviality": "Do not accept genesis failure or stale-only rejection as proof of independent config signing guard.",
+    "sequence": [
+      "Start real exact-SystemClock factory, complete healthy real initial probe and actual genesis, and pause at preparation wrapper before it captures root/snapshot.",
+      "Using actual captured bundle on a coordinated event-loop thread, call actual clock_source().invalidate() to clear healthy samples. Perform actual refresh_once with transport held until measured real monotonic RTT exceeds 2*the existing policy max_uncertainty_ns by a safe measured margin; no time/clock monkeypatch. Existing default cap is1000ms, so this is a deliberate finite real-delay negative fixture, not a runtime threshold change.",
+      "Assert actual installed sample/owned snapshot selected uncertainty>=actual cap and existing usable_for_signing False. Independently compile/check that genuine stable branch at an actual native bracket to show ClockMatch is possible.",
+      "Release original preparation so it captures this current root, not stale pre-control root; native activation must reject signing independently and retain prior genesis/probe reality. Assert no positive config install."
+    ],
+    "limitations": "Validate this arrangement against final helper ordering and transport deadlines before implementation; if unsupported, ask root to adjust the non-authority observation seam. No mocked selected sample/root as replacement proof."
+  },
+  "noTradeCustodyPositive": {
+    "setup": "Actual serverTime HTTP offset exceeds actual configured offset alarm with small genuine RTT; exact SystemClock/native bootstrap and originals unchanged.",
+    "assert": "Actual owned projection includes OFFSET_ALARM and NO_TRADE while usable_for_signing True; custody activation may succeed, but no ENTRY compiler/approval/fee freshness/dispatch is constructed and FeeSource stays closed."
+  },
+  "inputPins": [
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "bytes": 12607,
+      "sha256": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061"
+    },
+    {
+      "path": "tests/unit/ctl/virtual_account_support.py",
+      "bytes": 7936,
+      "sha256": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+    },
+    {
+      "path": "tests/unit/binance_read/scripted.py",
+      "bytes": 5330,
+      "sha256": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8"
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "bytes": 9563,
+      "sha256": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04"
+    },
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "bytes": 21597,
+      "sha256": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12347,
+      "sha256": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 48816,
+      "sha256": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    {
+      "path": "src/trader_domain/clock_plan.py",
+      "bytes": 12752,
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "bytes": 10961,
+      "sha256": "6f2a6c288f0733f7297d9e04dd767bfde328feaca631ad290567d45f850d6dd0"
+    },
+    {
+      "path": "src/trader/config/rows.py",
+      "bytes": 2848,
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "bytes": 82409,
+      "sha256": "e8475a46c6357efe7667e2d2a9d8b413eea55f994de52ca919c2fb9e8a076cbd"
+    },
+    {
+      "path": "tests/unit/config/support.py",
+      "bytes": 4039,
+      "sha256": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd"
+    }
+  ],
+  "authorityLimit": "Passing genuine build_settings over supplied original rows proves LOCAL PAPER_CONFIGURED_MODEL custody only. HUMAN/SYSTEM/AI fields remain retained caller-supplied metadata, not authenticated humans, durable database history or store authority. Actor-refusal tests assert the existing loader policy only. This supplies neither complete RiskConfiguration/P18 nor ENTRY/dispatch."
+}

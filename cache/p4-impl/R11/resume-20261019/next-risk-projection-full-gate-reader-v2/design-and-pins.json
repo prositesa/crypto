@@ -1,0 +1,135 @@
+{
+  "schema": "same-r11-repaired-projection-full-gate-reader-design-v2",
+  "status": "CACHE_ONLY_UNEXECUTED_SOURCE_REVIEW_PENDING_FRESH_RUNTIME",
+  "reader": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/read_full_gate.py",
+    "bytes": 35272,
+    "sha256": "102669c1995d1e40b9ac34d8b74900b89af0f1554fb0756d7daa78a004658827"
+  },
+  "baseline": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v2/baseline-pins.json",
+    "bytes": 9546,
+    "sha256": "5567e69c29139823142face5a88ad84bf3b8d3597d824854b1993e03e3ca9e97"
+  },
+  "priorDraftPreserved": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-reader-v1/read_full_gate.py",
+    "sha256": "c4706e07fc7acd07b72dea8e59fc6a50a9d89f3bf430b69dd2adc14c26b3ce3a",
+    "executed": false,
+    "undefinedDraftReferenceCorrected": "sha_files -> existing hashes"
+  },
+  "currentActualEpoch": {
+    "freeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+      "bytes": 152004,
+      "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+    },
+    "canonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v3.json",
+      "bytes": 105897,
+      "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+    },
+    "adoption": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-root-adoption-v2.json",
+      "bytes": 21708,
+      "sha256": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f"
+    },
+    "application": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v3.json",
+      "bytes": 3590,
+      "sha256": "6998c2596d43e0f7a15122ec1043c9e2bbcbbd686c1da5c0cd11158ee64cb07f"
+    }
+  },
+  "historicalEpochs": {
+    "accepted23358": {
+      "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-fullgate-acceptance-v4.json",
+      "bytes": 17330,
+      "sha256": "761f5be1d7632881a52c27417ad4f76760737afda96b86d91473107882cb52ec"
+    },
+    "originalFullMetadataFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+      "bytes": 151591,
+      "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+    },
+    "intermediateFlatFreezeUnaccepted": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+      "bytes": 151764,
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    "canonicalOnlyAmendment": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical-metadata-amendment.json",
+      "bytes": 888,
+      "sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775"
+    },
+    "propertyRed": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-known-red.json",
+      "bytes": 3215,
+      "sha256": "e534fd120a6cebea14ebca2d0a1aa943b01859d24ddb59d586c6afc24be84422"
+    },
+    "failedLinux": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-first-focused-known-red.json",
+      "bytes": 1738,
+      "sha256": "b15f78b5373545e96c54a2d0e92460de336bd94037f6dd5294a0bd1dc49d5684"
+    },
+    "stoppedWindowsNoPass": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-windows-first-infrastructure-stall.json",
+      "bytes": 976,
+      "sha256": "01e2d3d6a871834a6665de593c91666eaa442503897fd09848e4f9003a874d88"
+    },
+    "ownerDiagnosticHistoricalOnly": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fresh-diagnostic-root-evidence.json",
+      "bytes": 2687,
+      "sha256": "f2d9859e671f643448251021007f53672a554203bec7b7b7bc17db8c5ec6ddf2"
+    }
+  },
+  "checks": [
+    "Only actual fresh finite collected IDs supply the pass increment; old cases must all remain, common ID sets must match both OS legs and added IDs are limited to owned common/native modules. No predicted pass count.",
+    "Fresh finite launch outer0, config/command/input/canonical SHA equality, unchanged945, raw stdout exact proof marker, exact unique XML and three passed phases/case, original runtime/source/import origins. No xfail/skip/error/pass credit from prior failed or stopped runs.",
+    "Original f954/fullmeta -> b783/flat representation-only correction remains separate from b783 -> a700 actual native/test repair2. Full apply5 references original claim preimages and repaired final candidates; other943 prior file metadata exact.",
+    "Both repaired actual owner-dispatch and actual source-property raw diagnostics required at a700 with pinned helper, explicit freeze, outer0+945, summaryGREEN/snapshot/install/run0, raw marker equality, healthyACTIVE/HTTP1 and attackREJECTED/donor0/open borrowed transport.",
+    "Old e534 actual donor1+RuntimeACTIVE raw diagnostic, L540/1 and Windows4294967295 raw stopped result preserved and never accepted. Historical f2d owner success is not current property proof.",
+    "Only explicit HANDOFF changes permitted between repaired adoption, actual finite run epochs and committed full gate checkpoint. Each original canonical/proof hash remains attached to its original immutable945 map.",
+    "Current complete945 inventory/HEAD/clean tracked paths checked before and after; raw6 authoritative gate evidence and outer0; exact prior known ledger/image/locks/baseline/mypy6/failure signatures/skips; counts = prior accepted counts + actual observed finite additions.",
+    "Output only exclusive NEW .cache receipt after rechecking all saved input bytes; wholeR11/ENTRY/current18P/FeeSource remain false. No product import, helper/test/runtime/network/router execution."
+  ],
+  "requiredBookkeeping": {
+    "schema": "same-r11-risk-projection-finite-handoff-bookkeeping-v1",
+    "path": "docs/HANDOFF.md",
+    "fields": [
+      "full_freeze_sha256",
+      "windows_proof_sha256",
+      "linux_proof_sha256",
+      "windows_run_freeze_sha256",
+      "linux_run_freeze_sha256",
+      "windows_before_sha256",
+      "linux_before_sha256",
+      "after_sha256"
+    ]
+  },
+  "diagnosticOuterRequiredFields": [
+    "exit_code",
+    "freeze_sha256",
+    "all945BeforeAfterExact",
+    "stdout_sha256",
+    "stderr_sha256"
+  ],
+  "knownLimitations": [
+    "Observed finite/import maps are not full sys.modules/import-history or global whole-suite collected IDs. Raw fullgate reports counts/failures/skips, so pass increment derives finite actual additions only.",
+    "Existing genuine same-loop postgenesis independent signing-negative and positive ABA integration debts remain; no new entry/live/auth/store/FeeSource/exchange-asof claims.",
+    "Private Enum member/internalstdlib/thirdparty state, function-code/hierarchy/metaclass/privateguard/process-memory rewriting excluded per root finite scope."
+  ],
+  "pending": [
+    "Independent helper source review",
+    "Fresh actual repaired W/L successful proof+outer/config/input refs and collected IDs",
+    "Fresh actual repaired owner/property regression raw proofs",
+    "Committed full gate945/canonical/HF bookkeeping and actual outer/raw6",
+    "Final evidence and acceptance args only after all fresh required facts exist"
+  ],
+  "formatAstStatic": {
+    "formatExit": 0,
+    "astParseExit": 0,
+    "undefinedNameCheckExit": 0
+  },
+  "helperExecuted": false,
+  "productImported": false,
+  "testsRun": false
+}

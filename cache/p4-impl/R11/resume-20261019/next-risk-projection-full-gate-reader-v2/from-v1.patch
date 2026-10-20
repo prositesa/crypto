@@ -1,0 +1,422 @@
+--- v1/read_full_gate.py
++++ v2/read_full_gate.py
+@@ -12,7 +12,7 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parents[4]
+-BASELINE_PINS_SHA = "97892bdd1fad8b59507240a39a029cbe50bb10f69ff972419a7a4833ff7ab0c2"
++BASELINE_PINS_SHA = "5567e69c29139823142face5a88ad84bf3b8d3597d824854b1993e03e3ca9e97"
+ RAW_NAMES = (
+     "summary.json",
+     "observed-ledger.json",
+@@ -73,6 +73,21 @@
+     return json.loads(rows[0])
+ 
+ 
++def marker(raw, prefix):
++    rows = [
++        line[len(prefix) :] for line in raw.decode("utf-8").splitlines() if line.startswith(prefix)
++    ]
++    assert len(rows) == 1, "exactly one actual diagnostic/proof marker required"
++    return json.loads(rows[0])
++
++
++def raw_stream(row):
++    raw = saved(row["path"], row["sha256"])
++    if "bytes" in row:
++        assert len(raw) == row["bytes"]
++    return raw
++
++
+ def signatures(rows, with_leg=False):
+     fields = ("id", "kind", "leg", "fingerprint") if with_leg else ("id", "kind", "fingerprint")
+     return sorted(tuple(row[field] for field in fields) for row in rows)
+@@ -104,7 +119,7 @@
+ 
+ 
+ def verify_original_run(proof, run_freeze):
+-    expected = sha_files(run_freeze)
++    expected = hashes(run_freeze)
+     for key in ("source_after", "runtime_after"):
+         assert set(proof[key]) == set(expected)
+         assert proof[key] == expected
+@@ -233,15 +248,13 @@
+     return gate, raw, old_w, old_l
+ 
+ 
+-def adoption_context(baseline, current):
+-    actual = referenced(baseline["actualFreeze"])
+-    flat_canonical(baseline["actualCanonical"], actual)
+-    assert actual["canonical_sha256"] == baseline["actualCanonical"]["sha256"]
+-    assert actual["canonicalFile"] == baseline["actualCanonical"]["path"]
++def historical_projection(baseline):
++    old = referenced(baseline["unacceptedFreeze"])
++    flat_canonical(baseline["unacceptedCanonical"], old)
+     original = referenced(baseline["diagnosticOriginalFreeze"])
+     original_canonical = referenced(baseline["diagnosticOriginalCanonical"])
+-    assert original["files"] == actual["files"] == original_canonical
+-    assert original["head"] == actual["head"]
++    assert original["files"] == old["files"] == original_canonical
++    assert original["head"] == old["head"]
+     amendment = referenced(baseline["canonicalAmendment"])
+     assert amendment["old"] == {
+         "freeze": baseline["diagnosticOriginalFreeze"]["sha256"],
+@@ -249,44 +262,131 @@
+         "application": baseline["originalApplication"]["sha256"],
+     }
+     assert amendment["current"] == {
+-        "freeze": baseline["actualFreeze"]["sha256"],
+-        "canonical": baseline["actualCanonical"]["sha256"],
+-        "application": baseline["application"]["sha256"],
++        "freeze": baseline["unacceptedFreeze"]["sha256"],
++        "canonical": baseline["unacceptedCanonical"]["sha256"],
++        "application": baseline["priorProjectionApplication"]["sha256"],
+     }
+-    assert (
+-        amendment["canonicalRepresentationOnlyCorrected"] is True
+-        and amendment["productSourceChanged"] is False
+-    )
++    assert amendment["canonicalRepresentationOnlyCorrected"] is True
++    assert amendment["productSourceChanged"] is False
+     assert amendment["all945FilesSameExactMap"] is True
+     referenced(baseline["originalApplication"])
++    old_adoption = referenced(baseline["priorProjectionAdoption"])
++    old_application = referenced(baseline["priorProjectionApplication"])
++    assert old["adoption_sha256"] == baseline["priorProjectionAdoption"]["sha256"]
++    assert old_application["adoption_sha256"] == old["adoption_sha256"]
++    assert old_application["freeze_sha256"] == baseline["unacceptedFreeze"]["sha256"]
++    assert old_application["canonical_sha256"] == baseline["unacceptedCanonical"]["sha256"]
++    assert old_adoption["claimHead"] == old_application["head"] == old["head"]
++    historical_owner = referenced(baseline["historicalOwnerDiagnostic"])
++    saved(
++        baseline["historicalOwnerDiagnosticHelper"]["path"],
++        baseline["historicalOwnerDiagnosticHelper"]["sha256"],
++    )
++    assert historical_owner["freeze"]["sha256"] == baseline["diagnosticOriginalFreeze"]["sha256"]
++    assert historical_owner["diagnostic"]["native_sha256"] == old["files"][OWNED[2]]["sha256"]
++    assert historical_owner["wholeR11Accepted"] is False
++    red = referenced(baseline["knownPropertyRed"])
++    assert red["freeze_sha256"] == baseline["unacceptedFreeze"]["sha256"]
++    assert red["featureAccepted"] is red["wholeR11Accepted"] is red["entryAccepted"] is False
++    assert red["gate"]["verdict"] == "RED" and red["gate"]["outerExit"] == 1
++    measured = red["actualDiagnostic"]
++    assert measured["all945SourceAndRuntimeBeforeAfterExact"] is True
++    assert measured["native_sha256"] == old["files"][OWNED[2]]["sha256"]
++    assert measured["healthy_control"]["configuration_availability"] == "ACTIVE"
++    assert {case["target"] for case in measured["attacks"]} == {
++        "ContractFamily.value",
++        "LimitOrdering.smaller",
++    }
++    assert len(measured["attacks"]) == 2
++    assert all(
++        case["outcome"] == "RETURNED_RUNTIME" and case["donor_call_count"] == 1
++        for case in measured["attacks"]
++    )
++    raw = baseline["knownPropertyRaw"]
++    old_summary = referenced(raw["summary"])
++    old_outer = referenced(raw["outerExecution"])
++    old_log = saved(raw["runLog"]["path"], raw["runLog"]["sha256"])
++    assert raw["summary"]["sha256"] == red["gate"]["summarySha256"]
++    assert raw["runLog"]["sha256"] == red["gate"]["runLogSha256"]
++    assert raw["outerExecution"]["sha256"] == red["gate"]["outerReceiptSha256"]
++    assert old_summary["verdict"] == "RED" and old_outer["exit_code"] == 1
++    assert marker(old_log, "SOURCE-PROPERTY-DIAGNOSTIC ") == measured
++    failed = referenced(baseline["knownFocusedRed"])
++    stopped = referenced(baseline["knownWindowsStopped"])
++    first_l = referenced(baseline["firstLinuxResult"])
++    first_w = referenced(baseline["firstWindowsResult"])
++    assert failed["freeze_sha256"] == baseline["unacceptedFreeze"]["sha256"]
++    assert failed["outerExit"] == first_l["exit"] == 1
++    assert failed["rawResult"]["sha256"] == baseline["firstLinuxResult"]["sha256"]
++    assert failed["actualOutcome"] == {"passed": 540, "failed": 1}
++    assert failed["featureAccepted"] is False
++    assert stopped["featureAccepted"] is False
++    assert stopped["result"]["sha256"] == baseline["firstWindowsResult"]["sha256"]
++    assert stopped["result"]["exit"] == first_w["exit"] == 4294967295
++    for outcome in (first_l, first_w):
++        assert outcome["all945BeforeAfterExact"] is True
++        assert outcome["canonical_sha256"] == baseline["unacceptedCanonical"]["sha256"]
++        for stream in ("stdout", "stderr"):
++            saved(outcome[stream]["path"], outcome[stream]["sha256"])
++    return old
++
++
++def adoption_context(baseline, current):
++    old = historical_projection(baseline)
++    actual = referenced(baseline["actualFreeze"])
++    flat_canonical(baseline["actualCanonical"], actual)
++    assert actual["canonical_sha256"] == baseline["actualCanonical"]["sha256"]
++    assert actual["canonicalFile"] == baseline["actualCanonical"]["path"]
+     adoption = referenced(baseline["adoption"])
+     application = referenced(baseline["application"])
+     assert actual["adoption_sha256"] == baseline["adoption"]["sha256"]
+     assert application["adoption_sha256"] == baseline["adoption"]["sha256"]
+     assert application["freeze_sha256"] == baseline["actualFreeze"]["sha256"]
+     assert application["canonical_sha256"] == baseline["actualCanonical"]["sha256"]
+-    assert adoption["claimHead"] == application["head"] == actual["head"]
++    assert adoption["claimHead"] == application["head"] == actual["head"] == old["head"]
++    assert adoption["priorAdoption_sha256"] == baseline["priorProjectionAdoption"]["sha256"]
++    assert adoption["priorActualFreeze"]["sha256"] == baseline["unacceptedFreeze"]["sha256"]
++    assert actual["priorActualFreeze_sha256"] == baseline["unacceptedFreeze"]["sha256"]
++    assert actual["sourcePropertyKnownRedSha256"] == baseline["knownPropertyRed"]["sha256"]
++    assert adoption["knownSourcePropertyRedSha256"] == baseline["knownPropertyRed"]["sha256"]
++    assert (
++        application["priorApplication_sha256"] == baseline["priorProjectionApplication"]["sha256"]
++    )
++    assert application["metadataAmendmentOnly"] is actual["metadataAmendmentOnly"] is False
++    assert application["source945MapUnchanged"] is actual["source945MapEqualToOriginal"] is False
+     assert set(application["changedPaths"]) == set(actual["actualChangedPaths"]) == set(OWNED)
+-    assert (
+-        application["actual5MatchCandidates"] is True
+-        and application["other940FilesUnchanged"] is True
+-    )
++    assert application["actual5MatchCandidates"] is application["other940FilesUnchanged"] is True
++    assert application["other943PreviousFilesUnchanged"] is True
+     claim = referenced(adoption["claimFreeze"])
+     assert application["beforeSource945_sha256"] == adoption["claimFreeze"]["sha256"]
+-    assert set(claim["files"]) == set(actual["files"])
++    assert set(claim["files"]) == set(actual["files"]) == set(old["files"])
+     assert {
+         name for name in claim["files"] if claim["files"][name] != actual["files"][name]
+     } == set(OWNED)
+     assert {row["target"] for row in adoption["apply"]} == set(OWNED)
++    assert len(adoption["apply"]) == len(OWNED)
+     for row in adoption["apply"]:
+         name = row["target"]
+-        pin = actual["files"][name]
+         assert row["before"] == claim["files"][name]["sha256"]
+-        assert {"bytes": row["bytes"], "sha256": row["after"]} == pin
+-        assert sha(saved(row["before_file"], row["before"])) == row["before"]
+-        assert sha(saved(row["candidate"], row["after"])) == row["after"]
+-    differences = only_handoff(actual, current)
+-    return actual, original, differences
++        assert {"bytes": row["bytes"], "sha256": row["after"]} == actual["files"][name]
++        saved(row["before_file"], row["before"])
++        saved(row["candidate"], row["after"])
++    repaired = {OWNED[2], OWNED[4]}
++    assert {
++        name for name in old["files"] if old["files"][name] != actual["files"][name]
++    } == repaired
++    assert (
++        set(actual["lastRepairChangedPaths"]) == set(application["repairChangedPaths"]) == repaired
++    )
++    assert len(adoption["repairApply"]) == len(application["repairPreimages"]) == 2
++    assert {row["target"] for row in adoption["repairApply"]} == repaired
++    for row in adoption["repairApply"]:
++        name = row["target"]
++        assert row["before"] == old["files"][name]["sha256"]
++        assert {"bytes": row["bytes"], "sha256": row["after"]} == actual["files"][name]
++        saved(row["before_file"], row["before"])
++        saved(row["candidate"], row["after"])
++    return actual, only_handoff(actual, current)
+ 
+ 
+ def current_finite(row, baseline, actual, current, previous):
+@@ -316,6 +416,24 @@
+             observed = proof[group][module]
+             assert observed["path"].replace("\\", "/") == root + "/" + relative
+             assert observed["sha256"] == canonical[relative]
++    launch = referenced(row["launchResult"])
++    config = referenced(row["config"])
++    assert launch["schema"] == "same-r11-paper-config-dispatch-repair-finite-launch-result-v1"
++    assert launch["leg"] == proof["leg"] and launch["exit"] == 0
++    assert launch["all945BeforeAfterExact"] is True
++    assert launch["canonical_sha256"] == row["canonical"]["sha256"]
++    assert launch["config_sha256"] == row["config"]["sha256"]
++    assert config["freeze_sha256"] == row["runFreeze"]["sha256"]
++    assert config["canonical_sha256"] == row["canonical"]["sha256"]
++    assert launch["command"] == config["legs"][proof["leg"]]["command"]
++    stdout = raw_stream(launch["stdout"])
++    raw_stream(launch["stderr"])
++    assert marker(stdout, "PAPER-CONFIG-PROOF ") == proof
++    assert launch["command"][-len(inputs["selectors"]) :] == inputs["selectors"]
++    assert "--paper-config-proof-inputs-sha=" + row["inputs"]["sha256"] in launch["command"]
++    assert set(proof["test_modules"]) == set(inputs["test_modules"])
++    for group in ("production", "auxiliary"):
++        assert set(proof[group]) == set(inputs[group])
+     return proof, run_freeze, differences
+ 
+ 
+@@ -353,55 +471,77 @@
+         assert book[key] == value, key
+ 
+ 
+-def diagnostic(row, baseline, original, actual, current):
+-    assert row == baseline["freshDiagnostic"]
+-    doc = referenced(row)
+-    assert doc["schema"] == "same-r11-next-risk-fresh-dispatch-root-evidence-v1"
+-    assert doc["wholeR11Accepted"] is False and doc["entryAccepted"] is False
+-    assert doc["knownRedSha256"] == baseline["knownRed"]["sha256"]
+-    assert doc["freeze"] == {
+-        "path": baseline["diagnosticOriginalFreeze"]["path"],
+-        "sha256": baseline["diagnosticOriginalFreeze"]["sha256"],
+-    }
+-    assert doc["helper"] == {
+-        "path": baseline["freshDiagnosticHelper"]["path"],
+-        "sha256": baseline["freshDiagnosticHelper"]["sha256"],
+-    }
+-    saved(doc["helper"]["path"], doc["helper"]["sha256"])
+-    assert doc["finiteMetadataAmendment"]["path"] == baseline["canonicalAmendment"]["path"]
+-    assert doc["finiteMetadataAmendment"]["sha256"] == baseline["canonicalAmendment"]["sha256"]
+-    outer = referenced(doc["outerExecution"])
+-    assert outer["exit_code"] == doc["outerExecution"]["exit_code"] == 0
++def fresh_diagnostic(kind, row, baseline, actual, current):
++    assert kind in {"owner", "property"}
++    assert row["helper"] == baseline["expectedDiagnosticHelpers"][kind]
++    raw_stream(row["helper"])
++    assert row["freeze"] == baseline["actualFreeze"]
++    outer = referenced(row["outerExecution"])
++    assert outer["exit_code"] == 0
+     assert outer["all945BeforeAfterExact"] is True
+-    assert outer["freeze_sha256"] == doc["freeze"]["sha256"]
+-    measured = doc["diagnostic"]
+-    assert measured["freeze_sha256"] == doc["freeze"]["sha256"]
++    assert outer["freeze_sha256"] == baseline["actualFreeze"]["sha256"]
++    stdout, stderr = raw_stream(row["stdout"]), raw_stream(row["stderr"])
++    assert outer["stdout_sha256"] == sha(stdout) and outer["stderr_sha256"] == sha(stderr)
++    summary = referenced(row["summary"])
++    log = raw_stream(row["runLog"])
++    label = (
++        "R11-PAPER-RISK-PROJECTION-"
++        + {"owner": "OWNER-DISPATCH-REGRESSION", "property": "SOURCE-PROPERTY-REGRESSION"}[kind]
++    )
++    assert summary["label"] == label and summary["head"] == actual["head"]
++    assert summary["verdict"] == "GREEN" and not summary["findings"]
++    assert all(summary["steps"][name]["exit"] == 0 for name in ("snapshot", "install", "run"))
++    prefix = {"owner": "OWNER-DISPATCH-DIAGNOSTIC ", "property": "SOURCE-PROPERTY-DIAGNOSTIC "}[
++        kind
++    ]
++    measured = marker(log, prefix)
++    assert marker(stdout, prefix) == measured
++    assert measured["python"].startswith("3.14.")
++    assert measured["freeze_sha256"] == baseline["actualFreeze"]["sha256"]
+     assert measured["all945SourceAndRuntimeBeforeAfterExact"] is True
+-    assert measured["control_availability"] == "ACTIVE"
+-    assert measured["attack_outcome"] == "REJECTED" and measured["fake_activation_calls"] == 0
+-    assert measured["actual_control_http_requests"] == measured["actual_attack_http_requests"] == 1
+-    assert measured["transport_closed"] is False
+     assert measured["native_origin"] == "/work/src/trader/admin/ctl/virtual_account.py"
+     assert measured["native_sha256"] == actual["files"][OWNED[2]]["sha256"]
+-    assert original["files"] == actual["files"]
+-    only_handoff(original, current)
+-    summary = referenced(doc["gate"]["summary"])
+-    log = saved(doc["gate"]["runLog"]["path"], doc["gate"]["runLog"]["sha256"])
+-    assert summary["verdict"] == doc["gate"]["verdict"] == "GREEN" and not summary["findings"]
+-    assert summary["head"] == doc["head"] == original["head"]
+-    assert summary["label"] == doc["gate"]["label"] == "R11-NEXT-RISK-PROJECTION-OWNER-DISPATCH"
+-    assert all(summary["steps"][name]["exit"] == 0 for name in ("snapshot", "install", "run"))
+-    prefix = "OWNER-DISPATCH-DIAGNOSTIC "
+-    markers = [
+-        line[len(prefix) :] for line in log.decode("utf-8").splitlines() if line.startswith(prefix)
+-    ]
+-    assert len(markers) == 1 and json.loads(markers[0]) == measured
++    assert measured["freeze"] == "/src/" + baseline["actualFreeze"]["path"]
++    if kind == "owner":
++        assert measured["schema"] == "same-r11-owner-dispatch-repaired-explicit-freeze-v2"
++        assert measured["control_availability"] == "ACTIVE"
++        assert measured["attack_outcome"] == "REJECTED"
++        assert measured["fake_activation_calls"] == 0
++        assert (
++            measured["actual_control_http_requests"] == measured["actual_attack_http_requests"] == 1
++        )
++        assert measured["transport_closed"] is False
++        assert measured["no_source_or_test_edits"] is True
++    else:
++        assert measured["schema"] == "same-r11-actual-source-property-dispatch-diagnostic-v1"
++        assert measured["production_and_test_pins"] == {
++            name: actual["files"][name]["sha256"] for name in (OWNED[1], OWNED[2], OWNED[4])
++        }
++        control = measured["healthy_control"]
++        assert control["outcome"] == "RETURNED_RUNTIME"
++        assert control["configuration_availability"] == "ACTIVE"
++        assert control["root_registration"] is True
++        assert control["actual_http_requests"] == 1 and control["transport_closed"] is False
++        attacks = measured["attacks"]
++        assert len(attacks) == 2 and {case["target"] for case in attacks} == {
++            "ContractFamily.value",
++            "LimitOrdering.smaller",
++        }
++        for case in attacks:
++            assert case["outcome"] == "REJECTED"
++            assert case["donor_call_count"] == 0 and case["donor_calls"] == []
++            assert case["actual_transport_injections"] == [case["target"]]
++            assert case["actual_http_requests"] == 1 and case["transport_closed"] is False
++            assert case["original_class_namespace_restored"] is True
++            assert case["configuration_availability"] is None
++        assert measured["any_donor_executed"] is measured["source_or_test_edits"] is False
++    differences = only_handoff(actual, current)
+     return {
++        "kind": kind,
+         "evidence": row,
+-        "originalFreeze": baseline["diagnosticOriginalFreeze"],
+-        "finiteFreeze": baseline["actualFreeze"],
+-        "all945OriginalAndFiniteMapsExact": True,
+-        "originalArtifactBytesRelabeled": False,
++        "actualMeasured": measured,
++        "diagnosticToCurrentDifferences": differences,
++        "passed": True,
+     }
+ 
+ 
+@@ -479,17 +619,21 @@
+     own = saved(Path(__file__))
+     baseline = document(HERE / "baseline-pins.json", BASELINE_PINS_SHA)
+     evidence = document(args.evidence, args.evidence_sha)
+-    assert evidence["schema"] == "same-r11-risk-projection-full-gate-input-v1"
++    assert evidence["schema"] == "same-r11-risk-projection-repaired-full-gate-input-v2"
+     freeze = referenced(evidence["fullFreeze"])
+     flat_canonical(evidence["fullCanonical"], freeze)
+     prior, old_raw, old_w, old_l = previous_evidence(baseline)
+-    actual, diagnostic_original, actual_diff = adoption_context(baseline, freeze)
++    actual, actual_diff = adoption_context(baseline, freeze)
+     before = inventory(freeze)
+     windows, wf, wd = current_finite(evidence["windows"], baseline, actual, freeze, old_w)
+     linux, lf, ld = current_finite(evidence["linux"], baseline, actual, freeze, old_l)
+     fresh_common, fresh_native = actual_additions(windows, linux, old_w, old_l)
+     bookkeeping(evidence["bookkeeping"], evidence, wf, lf, freeze)
+-    diagnosis = diagnostic(evidence["diagnostic"], baseline, diagnostic_original, actual, freeze)
++    assert set(evidence["diagnostics"]) == {"owner", "property"}
++    diagnosis = {
++        kind: fresh_diagnostic(kind, evidence["diagnostics"][kind], baseline, actual, freeze)
++        for kind in ("owner", "property")
++    }
+     additional = len(fresh_common) + len(fresh_native)
+     gate = gate_evidence(
+         evidence["gateDirectory"], evidence["gateOuter"], freeze, prior, old_raw, additional
+@@ -506,9 +650,9 @@
+         and output.parent.resolve(strict=True) == output.parent.absolute()
+     )
+     receipt = {
+-        "schema": "same-r11-risk-projection-full-gate-review-v1",
++        "schema": "same-r11-risk-projection-repaired-full-gate-review-v2",
+         "at": datetime.now(timezone.utc).isoformat(),
+-        "status": "FRESH_CONFIGURED_RISK_MODEL_PROJECTION_FINITE_AND_LEDGER_GATE_VERIFIED",
++        "status": "FRESH_REPAIRED_CONFIGURED_RISK_MODEL_PROJECTION_FINITE_AND_LEDGER_GATE_VERIFIED",
+         "gateLedgerAccepted": True,
+         "configuredRiskModelProjectionAccepted": True,
+         "wholeR11Accepted": False,
+@@ -536,13 +680,20 @@
+         "canonicalFormatCorrection": {
+             "originalFreeze": baseline["diagnosticOriginalFreeze"],
+             "originalMetadataCanonical": baseline["diagnosticOriginalCanonical"],
+-            "finiteFreeze": baseline["actualFreeze"],
+-            "finiteFlatCanonical": baseline["actualCanonical"],
++            "unacceptedIntermediateFreeze": baseline["unacceptedFreeze"],
++            "intermediateFlatCanonical": baseline["unacceptedCanonical"],
++            "currentRepairedFreeze": baseline["actualFreeze"],
++            "currentRepairedFlatCanonical": baseline["actualCanonical"],
+             "amendment": baseline["canonicalAmendment"],
+-            "all945SourceMapsExact": True,
++            "originalAndIntermediate945SourceMapsExact": True,
++            "currentRepairExactlyTwoSourceMapChanges": True,
+             "artifactBytesIdenticalClaimed": False,
+         },
+-        "diagnostic": diagnosis,
++        "diagnostics": diagnosis,
++        "priorProjectionUnaccepted": True,
++        "preservedKnownPropertyRed": baseline["knownPropertyRed"],
++        "preservedFirstLinuxFailure": baseline["knownFocusedRed"],
++        "preservedStoppedWindowsNoPass": baseline["knownWindowsStopped"],
+         "actualOwnedFive": {name: after[name] for name in OWNED},
+         "mypy6ExactlyKnown": True,
+         "ledger_sha256": gate["ledger_sha256"],

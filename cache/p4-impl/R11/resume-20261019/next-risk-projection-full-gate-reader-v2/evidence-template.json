@@ -1,0 +1,143 @@
+{
+  "schema": "same-r11-risk-projection-repaired-full-gate-input-v2",
+  "status": "TEMPLATE_ONLY_NO_ACCEPTANCE_ARGUMENTS_NO_EXECUTION",
+  "fullFreeze": {
+    "path": "<actual committed full-gate checkpoint945>",
+    "sha256": "<actual SHA256>"
+  },
+  "fullCanonical": {
+    "path": "<matching flat945 hashes>",
+    "sha256": "<actual SHA256>"
+  },
+  "windows": {
+    "proof": {
+      "path": "<fresh repaired windows readback proof>",
+      "sha256": "<actual SHA256>"
+    },
+    "runFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+      "bytes": 152004,
+      "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+    },
+    "canonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v3.json",
+      "bytes": 105897,
+      "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+    },
+    "inputs": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-runtime-inputs-v2/windows-inputs.json",
+      "sha256": "<actual generated SHA256>"
+    },
+    "launchResult": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-windows-v2-result.json",
+      "sha256": "<actual outer result SHA256>"
+    },
+    "config": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-config-v2.json",
+      "sha256": "<actual generated SHA256>"
+    }
+  },
+  "linux": {
+    "proof": {
+      "path": "<fresh repaired linux readback proof>",
+      "sha256": "<actual SHA256>"
+    },
+    "runFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+      "bytes": 152004,
+      "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+    },
+    "canonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v3.json",
+      "bytes": 105897,
+      "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+    },
+    "inputs": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-runtime-inputs-v2/linux-inputs.json",
+      "sha256": "<actual generated SHA256>"
+    },
+    "launchResult": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-linux-v2-result.json",
+      "sha256": "<actual outer result SHA256>"
+    },
+    "config": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-finite-config-v2.json",
+      "sha256": "<actual generated SHA256>"
+    }
+  },
+  "bookkeeping": {
+    "path": "<new explicit finite-to-full HANDOFF-only bookkeeping>",
+    "sha256": "<actual SHA256>"
+  },
+  "diagnostics": {
+    "owner": {
+      "helper": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-owner-dispatch-regression-v2/diagnose_owner_dispatch.py",
+        "bytes": 4257,
+        "sha256": "9c1361a19ff8d9d3b43698ace6ca4a477eb54d0753ef819d2a2c338bbdbabdaf"
+      },
+      "freeze": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+        "bytes": 152004,
+        "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+      },
+      "outerExecution": {
+        "path": "<actual owner regression outer receipt>",
+        "sha256": "<actual SHA256>"
+      },
+      "stdout": {
+        "path": "<actual raw outer stdout>",
+        "sha256": "<actual SHA256>"
+      },
+      "stderr": {
+        "path": "<actual raw outer stderr>",
+        "sha256": "<actual SHA256>"
+      },
+      "summary": {
+        "path": "<actual owner regression summary.json>",
+        "sha256": "<actual SHA256>"
+      },
+      "runLog": {
+        "path": "<actual owner regression run.log>",
+        "sha256": "<actual SHA256>"
+      }
+    },
+    "property": {
+      "helper": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-regression-v1/diagnose_source_property_dispatch.py",
+        "bytes": 7745,
+        "sha256": "a33efe324d9346929e3be85135ac8488a8602f0097c97433f58f95d3b9aa4b65"
+      },
+      "freeze": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+        "bytes": 152004,
+        "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+      },
+      "outerExecution": {
+        "path": "<actual property regression outer receipt>",
+        "sha256": "<actual SHA256>"
+      },
+      "stdout": {
+        "path": "<actual raw outer stdout>",
+        "sha256": "<actual SHA256>"
+      },
+      "stderr": {
+        "path": "<actual raw outer stderr>",
+        "sha256": "<actual SHA256>"
+      },
+      "summary": {
+        "path": "<actual property regression summary.json>",
+        "sha256": "<actual SHA256>"
+      },
+      "runLog": {
+        "path": "<actual property regression run.log>",
+        "sha256": "<actual SHA256>"
+      }
+    }
+  },
+  "gateDirectory": "<actual .cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-NNNN>",
+  "gateOuter": {
+    "path": "<actual full gate outer result>",
+    "sha256": "<actual SHA256>"
+  }
+}

@@ -1,0 +1,12 @@
+undefined-name: Undefined name `core_check`
+    --> .cache\p4-impl\R11\resume-20261019\paper-config-owner-dispatch-gap-candidates-v7\risk-statics-20261020T192756684882Z\package\trader\risk\paper_config.py:1124:16
+     |
+1122 |         _native_validate(binding)
+1123 |         _checked_load(load)
+1124 |         if not core_check(self._core_guards):
+     |                ^^^^^^^^^^
+1125 |             raise PaperConfigurationUnavailable("owned configuration constructors changed")
+1126 |         self._prepared = prepared
+     |
+
+Found 1 error.

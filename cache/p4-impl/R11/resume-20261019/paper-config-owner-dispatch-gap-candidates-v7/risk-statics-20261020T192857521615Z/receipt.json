@@ -1,0 +1,57 @@
+{
+  "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk.candidate.py",
+  "candidate_sha256": "f250602e19cd49296ade911f82dedcd9286c5fcca4baccd4296b92e830ad99c2",
+  "candidate_bytes": 58092,
+  "scope": "CACHE_ONLY_STATIC_NO_PRODUCT_IMPORT_OR_RUNTIME",
+  "actual_source_unchanged": true,
+  "checks": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192857521615Z\\package\\trader\\risk\\paper_config.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192857521615Z\\package\\trader\\risk\\paper_config.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192857521615Z\\package\\trader\\risk\\paper_config.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ]
+}

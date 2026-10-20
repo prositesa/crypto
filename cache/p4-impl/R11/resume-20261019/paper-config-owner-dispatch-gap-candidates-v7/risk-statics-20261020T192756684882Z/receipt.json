@@ -1,0 +1,57 @@
+{
+  "candidate": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk.candidate.py",
+  "candidate_sha256": "3f19eb31d1edba4fc5c150caba1de88b76fa7da994a6f9215b5024e0f95de4a1",
+  "candidate_bytes": 58019,
+  "scope": "CACHE_ONLY_STATIC_NO_PRODUCT_IMPORT_OR_RUNTIME",
+  "actual_source_unchanged": true,
+  "checks": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192756684882Z\\package\\trader\\risk\\paper_config.py"
+      ],
+      "exit": 1,
+      "stdout": "undefined-name: Undefined name `core_check`\n    --> .cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192756684882Z\\package\\trader\\risk\\paper_config.py:1124:16\n     |\n1122 |         _native_validate(binding)\n1123 |         _checked_load(load)\n1124 |         if not core_check(self._core_guards):\n     |                ^^^^^^^^^^\n1125 |             raise PaperConfigurationUnavailable(\"owned configuration constructors changed\")\n1126 |         self._prepared = prepared\n     |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192756684882Z\\package\\trader\\risk\\paper_config.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192756684882Z\\package\\trader\\risk\\paper_config.py"
+      ],
+      "exit": 1,
+      "stdout": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v7\\risk-statics-20261020T192756684882Z\\package\\trader\\risk\\paper_config.py:1124: error: Name \"core_check\" is not defined  [name-defined]\r\nFound 1 error in 1 file (checked 1 source file)\r\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -9,7 +9,7 @@ Final-time, activation and view constructors perform no graph work or I/O.
 from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal, cast
+from typing import Final, Literal, cast
 
 from trader_domain.clock import (
     NS_PER_MS,
@@ -25,6 +25,8 @@ from trader_domain.virtual_account import VirtualGenesis, VirtualSeedOrigin
 type PaperFeeKey = Literal["paper.fee.maker_rate", "paper.fee.taker_rate"]
 type PaperConfigOriginSource = Literal["REGISTRY_DEFAULT", "CONFIG_ROW"]
 type PaperConfigActorKind = Literal["HUMAN", "SYSTEM"]
+
+_SHA256_HEX_LENGTH: Final = 64
 
 
 class PaperConfigAvailability(StrEnum):
@@ -344,9 +346,9 @@ def copy_paper_fee_selection(original: PaperFeeSelection) -> PaperFeeSelection:
     if maker.key != "paper.fee.maker_rate" or taker.key != "paper.fee.taker_rate":
         raise ValueError("paper fee maker and taker retain their distinct original keys")
     maker_rate, taker_rate = _rate(raw["maker_rate"]), _rate(raw["taker_rate"])
-    if (
-        maker.source == "REGISTRY_DEFAULT" and maker_rate != maker.default_value
-    ) or (taker.source == "REGISTRY_DEFAULT" and taker_rate != taker.default_value):
+    if (maker.source == "REGISTRY_DEFAULT" and maker_rate != maker.default_value) or (
+        taker.source == "REGISTRY_DEFAULT" and taker_rate != taker.default_value
+    ):
         raise ValueError("paper fee default selection must match its declared default value")
     return PaperFeeSelection(
         book=_book(raw["book"]),
@@ -362,7 +364,7 @@ def copy_paper_config_coordinate(original: PaperConfigCoordinate) -> PaperConfig
     """Detach a financial inspection coordinate without source-epoch semantics."""
     raw = _storage(original, PaperConfigCoordinate)
     head = _text(raw["audit_head"])
-    if len(head) != 64 or any(char not in "0123456789abcdef" for char in head):
+    if len(head) != _SHA256_HEX_LENGTH or any(char not in "0123456789abcdef" for char in head):
         raise ValueError("paper configuration retains an exact lowercase SHA256 audit head")
     return PaperConfigCoordinate(
         book=_book(raw["book"]),
@@ -387,9 +389,7 @@ def copy_paper_config_final_time(original: PaperConfigFinalTime) -> PaperConfigF
         raise TypeError("paper configuration membership result requires a native bool")
     if last < first or upper < lower:
         raise ValueError("paper configuration final bracket and uncertainty must remain ordered")
-    if corrected_ms != corrected // NS_PER_MS or upper_ms != (
-        upper + NS_PER_MS - 1
-    ) // NS_PER_MS:
+    if corrected_ms != corrected // NS_PER_MS or upper_ms != (upper + NS_PER_MS - 1) // NS_PER_MS:
         raise ValueError("paper configuration final integer projections must remain exact")
     return PaperConfigFinalTime(
         monotonic_before_ns=first,

@@ -341,6 +341,8 @@ _NATIVE_ORDERING_FIELDS = tuple(
 _NATIVE_METHOD_NAMES = (
     (LimitOrdering, ("__init__", "__slots__", "rule", "smaller", "larger")),
     (ContractFamily, ("is_known",)),
+    (ActorKind, ()),
+    (KeyClass, ()),
     (_Limits, ("model_config",)),
     (
         _RiskSlotSnapshot,
@@ -566,7 +568,11 @@ _NATIVE_DISPATCH = (
             *tuple(name for names in _RISK_MODEL_FIELDS_NATIVE.values() for name in names),
         )
     )
-) + ((ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),)
+) + (
+    (ContractFamily, "value", ContractFamily.__dict__.get("value", _NATIVE_ABSENT)),
+    (ActorKind, "value", _NATIVE_ABSENT),
+    (KeyClass, "value", _NATIVE_ABSENT),
+)
 _NATIVE_GLOBAL_NAMES = (
     (
         _risk_limits_module.__dict__,

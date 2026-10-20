@@ -52,7 +52,7 @@ from tests.unit.marketdata.hubkit import (
 )
 from tests.unit.marketdata.hubrig import HubRig, QuickDriver
 from tests.unit.marketdata.owned_clock_support import owned_test_clock
-from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, make_policy, make_settings, run_async
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.marketdata.session import HubConfig, HubDiagnostics, HubParts, MarketHub
@@ -216,7 +216,8 @@ class Replay:
             jitter=FixedJitter(1.0),
             rate_sink=sink,
             candles=None,
-        )
+            source_writer=RecordingMarketSourceWriter(),
+                )
         config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=None)
         return HubRig(
             clock=clock,

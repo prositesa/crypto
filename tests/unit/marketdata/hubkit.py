@@ -24,7 +24,7 @@ from tests.contract.stream.fakes import (
     FakeStreamTransport,
 )
 from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
-from tests.unit.marketdata.support import NOW, estimate, make_policy, make_settings
+from tests.unit.marketdata.support import RecordingMarketSourceWriter, NOW, estimate, make_policy, make_settings
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.marketdata.link import LinkFailure
@@ -613,7 +613,7 @@ def make_rig(
     policy = make_policy(**(policy_overrides or {}))
     lag = LagMonitor(policy)
     lag.set_estimate(estimate())
-    store = MarketStateStore(clock, policy, lag)
+    store = MarketStateStore(clock, policy, lag, source_writer=RecordingMarketSourceWriter())
     tracker = UniverseTracker(settings, max_watched=MAX_WATCHED)
     for label in ("fapi", "dapi"):
         listing = captured_listing(label)

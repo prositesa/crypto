@@ -1,0 +1,30 @@
+{
+  "schema": "r11-direct-risk-native-seal-negative-source-review-v1",
+  "status": "CACHE_ONLY_STATIC_NOT_IMPORTED_NOT_RUN",
+  "candidate": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/resume-20261019/paper-config-custody-test-candidates-v1/test_paper_config_source.py",
+    "bytes": 10858,
+    "sha256": "0fe9132519eb12083c79a311df6ae5ae9011853f4ebcf91378baff17bd3d65d3"
+  },
+  "riskV1sha256": "4c2c0090a25f343880a6ffff349fa69f25a3de82fbd1d718a796308d31d34926",
+  "riskV2sha256": "fc8ea55764b0d524e818aeeec8933d5e7b3e057b8c17e07fe1050a013779d63f",
+  "negativeAuthorityOnly": true,
+  "sourceBasedRegressionDiscriminator": "Old risk v1 checks valid bound-method shape and nonempty native dict guards, then invokes the supplied fake callback and would register matching actual owned receipt/clock with neutral selection. Current risk v2 sealed original-producer/validator checks reject before callback. This source-based distinction is not a runtime result.",
+  "actualPrerequisites": [
+    "Existing pending_world initializes genuine measured ManualClock generic genesis.",
+    "Actual private _OwnedVirtual receipt and actual repository clock references; no synthetic Root or receipt.",
+    "Valid neutral fee selection copies, actual FakeProducer builtin __dict__ descriptor, same storage identity, nonempty identity links/guards, _binding identity."
+  ],
+  "requiredOutcomes": [
+    "Direct actual fixed private owner._register_native rejects TypeError/PaperConfigurationUnavailable.",
+    "No fake validation callback executes; whole root remains original pointer.",
+    "Public lookup remains None; genuine prior genesis remains inspectable."
+  ],
+  "staticChecks": {
+    "ruffTargetContextExit": 0,
+    "formatCheckExit": 0,
+    "syntaxAstOnlyExit": 0
+  },
+  "functionalTestsRun": false,
+  "guardHelperNotAsserted": "The regression control asserts actual registration rejection and outcomes, not permissive shape-helper semantics; future seal tightening is allowed."
+}

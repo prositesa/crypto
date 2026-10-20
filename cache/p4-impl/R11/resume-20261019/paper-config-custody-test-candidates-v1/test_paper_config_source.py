@@ -14,6 +14,7 @@ import pytest
 from tests.unit.ctl.virtual_account_support import pending_world
 from trader.risk import paper_config as custody
 from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.virtual_account import _OwnedVirtual
 from trader_domain.paper_config import (
     PaperConfigCoordinate,
     PaperConfigFinalTime,
@@ -240,6 +241,7 @@ def test_direct_risk_registration_rejects_fake_bound_native_producer_before_call
     repository = world.repo
     base = repository._capture_root()
     actual_virtual = base.books[RiskBook.PAPER].virtual
+    assert isinstance(actual_virtual, _OwnedVirtual)
     fixed_owner = repository._paper_configurations[RiskBook.PAPER]
     called = []
 
@@ -283,7 +285,6 @@ def test_direct_risk_registration_rejects_fake_bound_native_producer_before_call
         ),
     )
     producer._binding = load
-    assert custody._native_current(load)
     assert repository.paper_configuration(RiskBook.PAPER) is None
     with pytest.raises((TypeError, PaperConfigurationUnavailable)):
         fixed_owner._register_native(load)

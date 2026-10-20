@@ -1,0 +1,53 @@
+{
+  "status": "READ_ONLY_SOURCE_REVIEW_CLEAR_WITH_STATED_CALLER_CONDITIONS_NO_EXECUTION",
+  "helper": {
+    "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-full-gate-reader-v2\\read_full_gate.py",
+    "bytes": 15314,
+    "sha256": "11bb22a26779caf68e8dbc15b8b4d6f9af83dff303773ea0a067ebd0ba9efbc2"
+  },
+  "preparation_sha256": "1ccc29b46c892b7ea502b164b40f7327a11db7191fdbb26f4935c0985348d7b4",
+  "baseline_sha256": "64a6f995325852942741f507fa6d6da95fcb5b4a797bf93fdb7bf685767220ca",
+  "baseline_raw6_verified": {
+    "summary.json": {
+      "bytes": 1843,
+      "sha256": "4cb9f63a959134eaa7afbaeeeb18f817e43099e1bc9b09e4f7200e2f70cdd0ee"
+    },
+    "observed-ledger.json": {
+      "bytes": 7673,
+      "sha256": "2ce78336b820215210228a1e891c6dca8a544884404665be9e09576c5a7fc9b5"
+    },
+    "failures.json": {
+      "bytes": 9303,
+      "sha256": "62e4c722afa6a62c142a98d386cf6481b7b7af81af97ecb9d31591396dda1bc2"
+    },
+    "tools.log": {
+      "bytes": 8285,
+      "sha256": "cf0dc4893b7a4e265e663d447b6f91c58d5eed5c1e54609d71055d45934ebc70"
+    },
+    "pytest-A.log": {
+      "bytes": 52115,
+      "sha256": "402c72cb59f25432a2566269e99658697540703b4f63048d9b727087ec3c0c28"
+    },
+    "pytest-B.log": {
+      "bytes": 52115,
+      "sha256": "4d197ac25dcd31153a4a635c0b9f0d2726ae25005feb0908c62f0e0f56be5815"
+    }
+  },
+  "findings": [
+    "Historical branch can only describe known-bad320 and always featureAccepted=false, independent of ledger GREEN.",
+    "Required explicit freeze/proof/knownRED SHAs; save once parse/hash exact raw bytes then reread saved inputs; current945+HEAD+cleanstatus twice.",
+    "Actual finite XML identities, setup/call/teardown passed/nonxfail phases, selected source8/import origins and source hashes; actual new common/native count delta has no predicted future counts.",
+    "Raw tools/pytest exits, exact known6mypy, failures/skip fingerprint ledger and summary headers/locks/image/baseline are compared to pinned maintenance raw6.",
+    "Future accept requires distinct adopted head, all3 source-fix hashes changed, pinned root regression record tying actual fresh native IDs to same source/proofs/freeze; current320/old proofs cannot pass that branch."
+  ],
+  "caller_conditions": [
+    "Parent must confirm outer authoritative gate completed successfully before invoking historical helper; no helper or gate execution performed by reviewer.",
+    "Future regression record must be adopted after independent source/test adequacy review. Nonempty novel IDs plus different bytes establishes provenance, not independent semantic proof that required bug cases are adequate.",
+    "No wholeR11/currentENTRY/FeeSource acceptance; first real owner-dispatch diagnostic RED remains preserved and cannot be cleared by old320 ledger GREEN."
+  ],
+  "actions_not_taken": [
+    "No helper/verifier/product execution",
+    "No Git/sync/network",
+    "No source/docs/memory/tests edits"
+  ]
+}

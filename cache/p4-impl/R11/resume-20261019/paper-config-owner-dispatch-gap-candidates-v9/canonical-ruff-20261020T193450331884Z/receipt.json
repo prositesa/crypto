@@ -1,0 +1,222 @@
+{
+  "scope": "CACHE_ONLY_STATICS_CANONICAL_STDIN_FILENAMES_EXISTING_UNCHANGED_PYPROJECT",
+  "reason": "Initial combined mirror path did not match existing per-file test ignores; exact canonical stdin filenames restore authoritative existing config, without changing rules. Initial RED preserved.",
+  "checks": [
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v8\\risk.candidate.py",
+      "canonical_name": "src/trader/risk/paper_config.py",
+      "candidate_sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f",
+      "mode": "check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 0,
+      "stdout_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": []
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v8\\risk.candidate.py",
+      "canonical_name": "src/trader/risk/paper_config.py",
+      "candidate_sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f",
+      "mode": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\risk\\paper_config.py",
+        "--check",
+        "-"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v9\\native.candidate.py",
+      "canonical_name": "src/trader/admin/ctl/virtual_account.py",
+      "candidate_sha256": "68dfdb84d2aa242b934567c2b6d0fa4c68ef84a688fec0df5cf9e3f8cb22144d",
+      "mode": "check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "8cbd1ab40f76b3037c73dfd2bdd2ecf7022fa0d2f7ce85020c48f1873722e28a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": [
+        {
+          "cell": null,
+          "code": "E501",
+          "end_location": {
+            "column": 103,
+            "row": 297
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+          "fix": null,
+          "location": {
+            "column": 101,
+            "row": 297
+          },
+          "message": "Line too long (102 > 100)",
+          "name": "line-too-long",
+          "noqa_row": 297,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+        },
+        {
+          "cell": null,
+          "code": "C901",
+          "end_location": {
+            "column": 17,
+            "row": 507
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+          "fix": null,
+          "location": {
+            "column": 9,
+            "row": 507
+          },
+          "message": "`__init__` is too complex (13 > 12)",
+          "name": "complex-structure",
+          "noqa_row": 507,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+        }
+      ]
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v9\\native.candidate.py",
+      "canonical_name": "src/trader/admin/ctl/virtual_account.py",
+      "candidate_sha256": "68dfdb84d2aa242b934567c2b6d0fa4c68ef84a688fec0df5cf9e3f8cb22144d",
+      "mode": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\ctl\\virtual_account.py",
+        "--check",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v9\\native-test.candidate.py",
+      "canonical_name": "tests/unit/ctl/test_paper_config_wiring.py",
+      "candidate_sha256": "d8dd9e3ab97d50b174bed15835246a5f92ed1e126eea69846789370d5d95f44c",
+      "mode": "check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+        "--output-format",
+        "json",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "209c8f0d40bc6382e09a6a0a55e413ce7086a9257e0bca853d844f64cfef5f47",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "diagnostics": [
+        {
+          "cell": null,
+          "code": "E501",
+          "end_location": {
+            "column": 118,
+            "row": 1137
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+          "fix": null,
+          "location": {
+            "column": 101,
+            "row": 1137
+          },
+          "message": "Line too long (117 > 100)",
+          "name": "line-too-long",
+          "noqa_row": 1137,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+        },
+        {
+          "cell": null,
+          "code": "E501",
+          "end_location": {
+            "column": 102,
+            "row": 1139
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+          "fix": null,
+          "location": {
+            "column": 101,
+            "row": 1139
+          },
+          "message": "Line too long (101 > 100)",
+          "name": "line-too-long",
+          "noqa_row": 1139,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+        }
+      ]
+    },
+    {
+      "path": ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-gap-candidates-v9\\native-test.candidate.py",
+      "canonical_name": "tests/unit/ctl/test_paper_config_wiring.py",
+      "candidate_sha256": "d8dd9e3ab97d50b174bed15835246a5f92ed1e126eea69846789370d5d95f44c",
+      "mode": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\test_paper_config_wiring.py",
+        "--check",
+        "-"
+      ],
+      "exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

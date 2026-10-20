@@ -1,0 +1,122 @@
+"""Native one-world source binding; controlled ports never become authority."""
+
+from dataclasses import fields, replace
+from typing import Any
+
+import pytest
+
+from tests.unit.ctl.market_source_support import native_world
+from tests.unit.marketdata.candlekit import make_history_settings
+from tests.unit.marketdata.support import RecordingMarketSourceWriter
+from trader.admin.ctl.market_source import build_binance_market_source
+from trader.marketdata.loopmon import LagMonitor
+from trader.marketdata.session import HubParts, MarketHub
+from trader.marketdata.state import MarketStateStore, MarketViewImpl
+from trader_domain.clock import ManualClock
+from trader_domain.market_source import MarketSeriesSource, MarketSourcePublishStatus
+from trader_domain.venues import VenueId
+
+
+def test_actual_fixed_world_binds_once_without_request_or_stream_start() -> None:
+    world = native_world(bind=False)
+    assert world.source.reader.capture() is None
+    assert world.http.requests == []
+    assert world.streams.connect_times == []
+    world.source.bind(world.hub)
+    frame = world.capture()
+    assert frame.source is VenueId.BINANCE
+    assert frame.series_source is MarketSeriesSource.ABSENT
+    assert frame.listings == frame.instruments == frame.books == frame.series == ()
+    assert frame.schedule is frame.quality is None
+    assert world.hub._rest is world.bundle.metered_rest
+    assert world.hub._clock_service is world.bundle.service
+    assert world.hub._clock is world.clock
+    assert world.bundle.repository.market_source().capture() == frame
+    assert world.http.requests == []
+    assert world.streams.connect_times == []
+    with pytest.raises((TypeError, ValueError, RuntimeError)):
+        world.source.bind(world.hub)
+
+
+def test_hub_and_store_require_an_explicit_writer_without_a_production_default() -> None:
+    world = native_world()
+    values = {item.name: getattr(world.parts, item.name) for item in fields(HubParts)}
+    del values["source_writer"]
+    with pytest.raises(TypeError):
+        HubParts(**values)
+    with pytest.raises(TypeError):
+        MarketStateStore(world.clock, world.config.policy, LagMonitor(world.config.policy))  # type: ignore[call-arg]
+    assert world.capture().quality is None
+
+
+@pytest.mark.parametrize("donor", [None, object(), "BINANCE"])
+def test_a_caller_cannot_donate_a_backend_or_public_frame(donor: Any) -> None:
+    with pytest.raises((TypeError, ValueError, AttributeError)):
+        build_binance_market_source(donor)
+
+
+@pytest.mark.parametrize("changed", ["clock", "service", "rest", "writer", "foreign-hub"])
+def test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication(
+    changed: str,
+) -> None:
+    world, foreign = native_world(bind=False), native_world()
+    if changed == "foreign-hub":
+        hub = foreign.hub
+    else:
+        substitutions: dict[str, object] = {
+            "clock": ManualClock(
+                world.clock.now_utc_ns(), start_monotonic_ns=world.clock.monotonic_ns()
+            ),
+            "service": foreign.bundle.service,
+            "rest": foreign.bundle.metered_rest,
+            "writer": foreign.source.writer,
+        }
+        field = {
+            "clock": "clock",
+            "service": "clock_service",
+            "rest": "rest",
+            "writer": "source_writer",
+        }[changed]
+        parts = replace(world.parts, **{field: substitutions[changed]})
+        hub = MarketHub(parts, world.config)
+    with pytest.raises((TypeError, ValueError, RuntimeError)):
+        world.source.bind(hub)
+    assert world.source.reader.capture() is None
+    assert world.http.requests == []
+
+
+def test_native_history_constructor_can_install_its_handler_before_bind() -> None:
+    world = native_world(history=make_history_settings(), bind=False)
+    assert world.hub._candle_store is not None
+    assert world.hub._candle_keeper is not None
+    assert world.source.reader.capture() is None
+    world.source.bind(world.hub)
+    assert world.capture().series_source is MarketSeriesSource.NATIVE
+    assert world.capture().series == ()
+    assert world.http.requests == []
+
+
+def test_legal_external_candle_port_is_diagnostic_not_owned_history() -> None:
+    class Diagnostic:
+        def series_facts(self, symbol: str) -> None:
+            del symbol
+
+    world = native_world(candles=Diagnostic())
+    assert world.hub._candle_store is world.hub._candle_keeper is None
+    assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
+    assert world.capture().series == ()
+
+
+def test_diagnostic_writer_is_explicit_fresh_and_never_native_authority() -> None:
+    first, second = RecordingMarketSourceWriter(), RecordingMarketSourceWriter()
+    assert first.publish_connections() is MarketSourcePublishStatus.STALE
+    assert first.begin_quality_pass().publish() is MarketSourcePublishStatus.STALE
+    assert second.events == []
+    assert first.events == [("connections",), ("quality.begin",), ("quality.publish",)]
+    assert {name for name in dir(MarketViewImpl) if not name.startswith("_")} == {
+        "book",
+        "global_verdict",
+        "symbol",
+        "symbols",
+        "verdict",
+    }

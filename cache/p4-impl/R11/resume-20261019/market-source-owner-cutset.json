@@ -1,0 +1,381 @@
+{
+  "created_utc": "2026-10-20T01:15:20.811688+00:00",
+  "status": "BOUNDED_READ_ONLY_NEXT_CUTSET_NOT_ADOPTED_NO_IMPLEMENTATION",
+  "prior_authority": {
+    "governing_contract": "source-read-contract.json@7c00b436",
+    "producer_map": "state-producer-seams-review.json@6b09c0be",
+    "compiler": "temporal-compiler-concrete-api.json@cca8d01c plus root disposition863da7fc",
+    "current_clock_hooks": "source c1fec freeze; root owns pending tests/checkpoint/publication before any next claim"
+  },
+  "conclusion": "A quality-leaf notification backend is insufficient. The next coherent producer cut must own the actual native MARKET source values and their known control/provenance together under the existing financial _Root/_publication. Local MarketView remains diagnostic/legacy; final source consumer must capture the owned values, never promote legacy fallback or caller DTO into authority. Complete all-source ENTRY owner is NOT ready because additional real producers and corrected quality-time association remain absent.",
+  "actual_current_seams": [
+    {
+      "refs": [
+        "memory_store.py:250-256",
+        "memory_store.py:952-955",
+        "memory_store.py:1009-1047",
+        "memory_store.py:1094-1101",
+        "memory_store.py:1135-1170"
+      ],
+      "fact": "Financial root now really owns clock; every financial/clock install captures or publishes under one Lock. Additions must be carried through initial root, financial prepare, probe candidate and latest-root invalidation shell; no second source mutex or callback after commit."
+    },
+    {
+      "refs": [
+        "state.py:243-277",
+        "state.py:299",
+        "state.py:770-820"
+      ],
+      "fact": "Market quality is still a separate store-local pointer. Original local writer checks only actual control identity; it is reentrancy protection, not the financial publication boundary."
+    },
+    {
+      "refs": [
+        "state.py:311-354",
+        "state.py:582-596",
+        "state.py:697-766",
+        "state.py:859-891"
+      ],
+      "fact": "Listing/session/data removal and legacy verdict reads use independent local values. MarketView can synthesize current UNKNOWN. Copying a full pass into financial root does not bind these original current fields or give unavailable judgmentUTC."
+    },
+    {
+      "refs": [
+        "publisher.py:285-307",
+        "publisher.py:364-429",
+        "publisher.py:431-450",
+        "publisher.py:473-558",
+        "session.py:616-649"
+      ],
+      "fact": "Producer depends on tracker, links, book facts, proofs, watched/candle sources, lag/loop/RTT and actual hysteresis. These originals cannot be replaced by caller source-ready flags, an empty invocation list, a later snapshot or an after-publication callback."
+    }
+  ],
+  "actual_value_inventory": [
+    {
+      "component": "Listing and instrument identity",
+      "fields": "Full original Listing per segment, ContractRecord including family/session/status/unit/tick fields, actual fetched mono/UTC provenance, current record universe and removed/excluded keys; never infer InstrumentRiskSpec native cost/filter inputs from absent fields.",
+      "writers": [
+        "state.set_listing/_forget/_regroup",
+        "universe.UniverseTracker.update/admission/watch/unwatch",
+        "refresh.UniverseRefresher.read_once -> tracker.update + store.set_listing + callback"
+      ],
+      "governing": "Actual record/key/status/family/source changes and admission exclusion invalidate. Equal valid refresh may update original observation age without renewing old quality judgment. Both full original values and producer identity must be retained.",
+      "refs": [
+        "state.py:311-374",
+        "universe.py:275-307",
+        "universe.py:400-473",
+        "refresh.py:173-185"
+      ]
+    },
+    {
+      "component": "Session controls and schedules",
+      "fields": "Actual SessionState group/type/coverage/receipt and complete TradingSchedule/segments/asof; preserve every group and original receive/read timestamp.",
+      "writers": [
+        "state.apply_session",
+        "refresh.ScheduleKeeper.read_once/_take",
+        "actual ingested SessionEvent"
+      ],
+      "governing": "Session closure/type/group/coverage changes must publish actual new values, not just an epoch. Current _sessions plus snapshots do not retain the complete schedule source needed by SessionCalendar.",
+      "refs": [
+        "state.py:582-596",
+        "refresh.py:254-318",
+        "risk_ports.py:197-207"
+      ]
+    },
+    {
+      "component": "Market observations and depth",
+      "fields": "Full SymbolSnapshot originals (top, mark/index/funding, original receipt fields), actual native immutable BookView and state/generation/sequence/receipt, actual stream-vsREST origin/connection lineage. No mutable LocalOrderBook or snapshot cache alias in owned frame.",
+      "writers": [
+        "state.apply_top/apply_marks",
+        "state.attach_book/detach_book/refresh_book/_set_book_fields",
+        "book_sync.on_depth/snapshot_arrived/on_sink_failure/demand_resync/restart_books"
+      ],
+      "governing": "Ordinary accepted ticks/depth values are timestamped observations, not automatically governing permission changes. Actual loss/invalidity/detach/DESYNC/control closes provenance before fallible repair. Same-owner capture must retain chosen immutable observations; local book machines are not authority.",
+      "refs": [
+        "state.py:382-388",
+        "state.py:640-693",
+        "book_sync.py:1178-1236",
+        "book_sync.py:1257-1332"
+      ]
+    },
+    {
+      "component": "Link/reconciliation/proof and admission control",
+      "fields": "Actual ConnectionFacts/link generations, source unknown/disconnected states, tracker listing admission and watched scope, real reconciliation/proof-pending/verified state and resume control; raw connection event identity including empty affected symbols.",
+      "writers": [
+        "supervisor actual link live/lost/stopped handlers",
+        "state.mark_connection_down",
+        "reconcile actual proof/resubscribe callbacks",
+        "session invalidation/maintain/start/stop/set_candle_source",
+        "tracker.update/watch/unwatch"
+      ],
+      "governing": "A link loss, resume, admission stop or invalidation is a real control even if no current rows are affected. Do not publish a healthy aggregate from counters, stale cached LagMonitor or public caller flags.",
+      "refs": [
+        "state.py:697-713",
+        "session.py:941-957",
+        "session.py:1236-1256",
+        "publisher.py:439-450",
+        "publisher.py:500-558",
+        "supervisor.py:1153"
+      ]
+    },
+    {
+      "component": "Full quality judgment and history",
+      "fields": "Entire full original producing universe, rows/provisional/final/global verdicts and exact legacy time/estimate; actual raw facts used plus shown/hysteresis predecessor/result if later prospective publication is introduced. Keep all omitted EXCLUDED producing rows.",
+      "writers": [
+        "publisher.run_pass/_show_all/reset/forget",
+        "state._begin_quality_pass/publish_verdicts/_remove_quality_row/_clear_quality_provenance"
+      ],
+      "governing": "Actual quality closure/unknown and control invalidation govern. Legal partial direct legacy writes remain legal but erase complete producer association; full direct DTO does not mint it. Existing legacy M0 plus laterU remains corrected judgmentUTC=None, never collection-time restamp.",
+      "refs": [
+        "publisher.py:319-355",
+        "publisher.py:364-429",
+        "state.py:770-820",
+        "quality_publication.py:351-402",
+        "risk_inputs.py:1195-1248"
+      ]
+    },
+    {
+      "component": "StageA bars and completeness",
+      "fields": "Actual closed Candle/CoinSeries and completeness originals, decision mapping, timeframe, actual BarClock and RiskMethod linked to real derive; not a stored derived hash alone.",
+      "writers": [
+        "candle_store.track/untrack/on_kline/add_history/complete/fail/request_recheck",
+        "candle_keeper actual REST task lifecycle",
+        "session.set_candle_source/set_kline_handler"
+      ],
+      "governing": "Source replacement/loss/contradictory history/gap controls cannot be disguised as a normal forming/closed-bar observation. Ordinary new bars retain true originals. Current StageACapture is arithmetic association, not source authority; initial upperceil clock bridge must be used before actual derive.",
+      "refs": [
+        "candle_store.py:402-449",
+        "candle_store.py:465-553",
+        "candle_store.py:699-729",
+        "candle_store.py:922-1038",
+        "session.py:884-896",
+        "temporal-compiler-concrete-api.json:A01-A04"
+      ]
+    },
+    {
+      "component": "Clock values/control",
+      "fields": "Actual fixed BINANCE source, complete owned policy/samples/invalidation with native trusted paired observation; current owned Root implementation and full-hook migration are real prerequisites.",
+      "writers": [
+        "OwnedClockController.probe_once/invalidate",
+        "native fixed _Provider and service",
+        "ClockSync and native adapter/admin all hooks being tested"
+      ],
+      "governing": "Carry exact owned clock child in same root. No external estimator alias, copied labels or signing-usable=>ENTRY inference.",
+      "refs": [
+        "memory_store.py:1105-1171",
+        "clock_source.py",
+        "runtime-clock-hooks-source-freeze.json"
+      ]
+    },
+    {
+      "component": "All remaining risk governing values",
+      "fields": "Actual account pools/positions/working and recon, full limits/working rules, consent/authorization/activation/mapping, GuardFacts+origin/ceilings/steps/canary, outcomes/flows/Kelly and per-scope actual RiskObservation.",
+      "writers": [
+        "AccountReader/InstrumentSource/BracketReader/FeeSource/CandleReader/DepthSource/SessionCalendar/OutcomeReader protocols",
+        "future actual virtual/common ledger and P5 source producers"
+      ],
+      "governing": "These are required by adopted full owner but no complete actual publisher exists. Do not fill missing sources with zero/empty/favorable defaults or accept a DTO pair as common virtual ledger. Keep explicit missing until actual producers exist; global positive permission effects span books.",
+      "refs": [
+        "risk_ports.py:109-224",
+        "source-read-contract.json:governing_fields",
+        "state-producer-seams-review.json:SP01-SP06/P01-P18"
+      ]
+    }
+  ],
+  "proposed_native_boundary": {
+    "name": "NativeMarketSourceRoot (working name only)",
+    "must_hold": "Actual full listing/session/control/immutable observation/quality/bar original values above, with private actual source binding and predecessor, inside existing _Root. It is the actual source consumer read graph, not a notification or quality-only cache. Unimplemented account/guard/other sources stay explicitly absent; this market producer cannot certify complete ENTRY.",
+    "required_port": "Required L0 native market publication/capture port supplied by SAME repository/bundle to actual MarketStateStore/Hub. No optionalbackend, require_sources flag, alternate commit or source-auth token. L0 imports no risk/admin/adapters. Concrete fixed binding at native admin composition; public DTO is inspection only.",
+    "writes": "Off-lock validate/detach complete originals and construct actual candidate/public results. Proposed FIRST conservative positive path compares WHOLE actual predecessor Root plus fixed native producer association under SAME _publication; no implicit child-only rebase. A known stop instead publishes closure on LATEST root before fallible local repair, retaining all latest financial/clock refs in one fixed shell. No callback/provider/codec/evaluator under Lock. Exact APIs remain blocked on the concrete complete value-owner choice below; this proposal is NOT adopted.",
+    "reads": "Future source capture takes exact existing root once under _publication, then copies/traverses outside. Native captured source consumer uses that graph only. MarketView keeps its old five public methods/partial fallback for legacy diagnostics and never becomes an admission witness.",
+    "ordinary_update_limit": "No generation per price tick is required by7c. If actual observations are retained by replacing same _Root and current strict financialCAS remains, any such update conservatively stales preparation; do not promise usable throughput. Ignoring that root change and restoring an old prebuilt observation child would be a lost update. Any later latest-observation merge requires explicit final constant-shell and lost-update proof; no unreviewed exemption is proposed.",
+    "legacy": "Existing partial/unknown-symbol publish_verdicts remains valid legacy behavior; complete source association becomes unavailable. Stored legacy object identity and view behavior stay preserved and separate from private detached source graph."
+  },
+  "minimal_coherent_code_cutset_not_authorized": {
+    "foundation": [
+      "NEW src/trader_domain/market_source.py (exact typed owned-value inspection/required port after root chooses scope)",
+      "src/trader/risk/memory_store.py (actual root child/all constructors/capture/financial carries)",
+      "NEW src/trader/risk/market_source.py (native strict copies/one fixed bound controller, no marketdata imports)",
+      "src/trader/marketdata/state.py (all actual value/control writer/capture paths, not after-change callback)",
+      "src/trader/marketdata/publisher.py (actual producer association; preserve legacy UTC unavailable until new convention)",
+      "src/trader/marketdata/session.py (required actual backend, real hooks/no raw legacy authoritative source)",
+      "src/trader/admin/ctl/clock_service.py + src/trader/admin/ctl/market_real_wiring.py (SAME bundle/root fixed private bindings)"
+    ],
+    "must_join_for_claimed_full_market_graph": [
+      "src/trader/marketdata/universe.py + refresh.py (original full listing/read-age and schedule values)",
+      "src/trader/marketdata/supervisor.py + book_sync.py + reconcile.py (actual known control/lineage/proof states)",
+      "src/trader/marketdata/candle_store.py + candle_keeper.py (actual bars/completeness source originals and failure controls)"
+    ],
+    "constructor_migration_sites": [
+      {
+        "path": "src/trader/marketdata/session.py",
+        "line": 555
+      },
+      {
+        "path": "tests/unit/marketdata/hubkit.py",
+        "line": 616
+      },
+      {
+        "path": "tests/unit/marketdata/support.py",
+        "line": 284
+      },
+      {
+        "path": "tests/unit/marketdata/test_publisher.py",
+        "line": 309
+      },
+      {
+        "path": "tests/unit/marketdata/test_reconcile.py",
+        "line": 180
+      },
+      {
+        "path": "tests/unit/marketdata/test_refresh.py",
+        "line": 72
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_listing.py",
+        "line": 40
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_marks.py",
+        "line": 189
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_tops.py",
+        "line": 264
+      },
+      {
+        "path": "tests/unit/marketdata/test_state_tops.py",
+        "line": 328
+      },
+      {
+        "path": "tests/unit/marketdata/test_view.py",
+        "line": 246
+      }
+    ],
+    "rule": "Do NOT implement only foundation and call it complete. Determine exact native owned-value frame and all producer hooks first; claim only the one coherent chosen cutset. Current clock hooks must first pass/freeze/checkpoint/publish."
+  },
+  "precise_before_code_seam_to_resolve": [
+    "Choose actual ownership for currently split full Listing/UniverseTracker and complete schedule source versus store record/session projections; new source reader must read original values from root, not independent local ports after a hash check.",
+    "Choose exact MarketSourceFrame original field set spanning links/book/proof/series facts consumed by publisher, plus immutable point observations. A QualityPassPublication alone omits these producer/control states and cannot substitute.",
+    "Choose conservative first Root publication/CAS behavior for ordinary observation replacement. Strict wholeRoot stale is safe but may starve real entry under traffic; no claimed performance/admission until actual engine and budget prove it.",
+    "Corrected quality judgment time and actual prospective history/proof transaction still need a concrete adopted producer convention. Existing legacy run_pass output remains unavailable to SymbolQuality/GlobalQuality UTC; do not resurrect U/M1 proposal or change splitfloor silently.",
+    "There is still no actual common virtual account ledger/P prelude coordinator. Reuse6b09 and cca8 exactly; do not implement a dummy full governing DTO or partial compiler ENTRY profile to fill this gap."
+  ],
+  "first_genuine_proofs_not_run": [
+    "Actual listing record A->B->A/control/source values while native decision prepares: same root changed and old candidate cannot install; public equal sequence/hash is irrelevant.",
+    "Actual native frame capture coherent with book/clock under SAME lock; mutate returned nested records/series/quality and actual original malformed fields reject before repair.",
+    "Actual disconnect with no affected rows, session/book stop, candle source failure and direct legal partial legacy write close native completeness before fallible mirrors; no old favorable full association resurrected.",
+    "Ordinary observation races use chosen safe strictCAS or explicitly proved latest-leaf merge, never overwrite newer actual observed data; no double source lock or callback under lock.",
+    "Real old diagnostic MarketView/partial publish identity and timing behavior retained; unavailable legacy qualityUTC remains None.",
+    "Exact duplicate recovers original receipt before source validation/noTTLrenewal; genuine minimal reductions bypass missing entry sources and long collection."
+  ],
+  "source_pins": {
+    "src/trader_domain/quality_publication.py": {
+      "sha256": "1626e31e71c9b94e3b6a816c6db2a580d1ab48b9b90a92f06d649f1819beca66",
+      "bytes": 15438
+    },
+    "src/trader_domain/market_models.py": {
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "bytes": 32489
+    },
+    "src/trader_domain/market_ports.py": {
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "bytes": 27153
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "bytes": 16271
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb",
+      "bytes": 81481
+    },
+    "src/trader/marketdata/state.py": {
+      "sha256": "adb14e67894757f4fac5c829625966ab1a8e7722d33a1a8ff89d86254b643eea",
+      "bytes": 39331
+    },
+    "src/trader/marketdata/publisher.py": {
+      "sha256": "eb5575f1b5e1ab19cbe1d01de63c97b9e884cee7da3f6651d6f10f51d1abfcc7",
+      "bytes": 28110
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "cb57365b5b5ebaac75ababe977ae0bc96bf3c4b673371890b74da0ed132f887b",
+      "bytes": 54332
+    },
+    "src/trader/marketdata/book_sync.py": {
+      "sha256": "6c7f1e53f4eb96c843186b3b411d4be55aad5a7853aed59094fe5096c73251f8",
+      "bytes": 61076
+    },
+    "src/trader/marketdata/supervisor.py": {
+      "sha256": "1513510df467a6c81da7a5a89fd5b48b8c6a459e0a0c574adf16ec8bccdedd5e",
+      "bytes": 51843
+    },
+    "src/trader/marketdata/universe.py": {
+      "sha256": "6113a4b08077cd6b4afa4912b7708ced8a53faa814a13298168b2aa9ae682b2f",
+      "bytes": 20931
+    },
+    "src/trader/marketdata/refresh.py": {
+      "sha256": "60d6edbae7cfa31d4771a23c5cd6ed4b824b2360ac48c424a17bb2eb4c9319c7",
+      "bytes": 17730
+    },
+    "src/trader/marketdata/reconcile.py": {
+      "sha256": "b2535aada5415911df4da6cb285a18387cdf7a7292c4014e024fdff53f3c85a2",
+      "bytes": 34167
+    },
+    "src/trader/marketdata/candle_store.py": {
+      "sha256": "19704c8ed24e97e4d00a75cac93e87614e262039c24908e2b6119ce07836ea0b",
+      "bytes": 46987
+    },
+    "src/trader/marketdata/candle_keeper.py": {
+      "sha256": "f38cb23a6cee2862d6589211d6f666f4cdfce4147331b807ef7c9336ec91091c",
+      "bytes": 13816
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+      "bytes": 46488
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "69614e785a467acafca53b86e3abb7a258f0e23ed4d6edfbc9abfd2be4b3a99a",
+      "bytes": 21324
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "2d2336f17669b62264ea51ede9157acb67e1568b3f61bb1b86af98b7886cf208",
+      "bytes": 15136
+    },
+    "tests/architecture/rules/contracts.py": {
+      "sha256": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96",
+      "bytes": 23232
+    },
+    ".cache/p4-impl/R11/resume-20261019/source-read-contract.json": {
+      "sha256": "7c00b4365592620e66950c37307c26528d8c3ffb7f23a06931d5970c010a4a31",
+      "bytes": 45101
+    },
+    ".cache/p4-impl/R11/resume-20261019/state-producer-seams-review.json": {
+      "sha256": "6b09c0beedaee16baec3833cd0ebdb9ebd6b5147172658bc2ef5a7cf7aa2a3d5",
+      "bytes": 23180
+    },
+    ".cache/p4-impl/R11/resume-20261019/temporal-compiler-concrete-api.json": {
+      "sha256": "cca8d01c44ffb88c5ea3ee26c6671e281e3d1d322aaaa93319568ab422dfa7bf",
+      "bytes": 29892
+    },
+    ".cache/p4-impl/R11/resume-20261019/temporal-compiler-concrete-root-disposition.json": {
+      "sha256": "863da7fc62e48962182e2bb59a52094043d43dd387363b9b3c4875d8b17a62a9",
+      "bytes": 6906
+    },
+    ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-source-freeze.json": {
+      "sha256": "c1fec30555251b5ce5a6beaefb3b5fe2797d65e5566fe8d1355f86b1c2346f77",
+      "bytes": 6709
+    }
+  },
+  "verification": {
+    "product_imports": 0,
+    "runtime_calls": 0,
+    "tests": 0,
+    "product_edits": 0,
+    "git_sync_router_actions": 0
+  },
+  "read_notes": [
+    "Two initially guessed paths synchronise.py/schedule.py were explicitly absent; actual imports resolve book_sync.py and ScheduleKeeper in refresh.py. No empty inventory/completeness inference was made."
+  ]
+}

@@ -1,0 +1,27 @@
+unformatted: File would be reformatted
+   --> src\trader\adapters\binance\market_client.py:101:41
+    |
+100 | from trader_domain.candles import drop_forming_bar, parse_timeframe
+    - from trader_domain.market_source import MarketControlKind, _ProducerInvocation, _SourceFamily, _SourceOperations
+101 + from trader_domain.market_source import (
+102 +     MarketControlKind,
+103 +     _ProducerInvocation,
+104 +     _SourceFamily,
+105 +     _SourceOperations,
+106 + )
+107 | from trader_domain.clock import (
+    |
+
+unformatted: File would be reformatted
+   --> src\trader\admin\ctl\market_source.py:189:33
+    |
+188 |         "BinanceMarketClient.fetch_instrument_risk": (
+    -             BinanceMarketClient, _SourceFamily.RISK_LISTING, "risk_listing", True,
+189 +             BinanceMarketClient,
+190 +             _SourceFamily.RISK_LISTING,
+191 +             "risk_listing",
+192 +             True,
+193 |         ),
+    |
+
+2 files would be reformatted

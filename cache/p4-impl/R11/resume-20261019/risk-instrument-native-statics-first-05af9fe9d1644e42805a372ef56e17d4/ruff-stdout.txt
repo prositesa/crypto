@@ -1,0 +1,473 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\adapters\binance\market_client.py:63:1
+    |
+ 61 |   """
+ 62 |
+ 63 | / from collections.abc import Callable, Mapping
+ 64 | | from dataclasses import dataclass
+ 65 | | from types import MappingProxyType
+ 66 | | from typing import Final
+ 67 | |
+ 68 | | from pydantic import TypeAdapter, ValidationError
+ 69 | |
+ 70 | | from trader.adapters.base.transport import FaultReason, TransportClosedError
+ 71 | | from trader.adapters.binance.adapter import SYMBOL_EXTRA_CHARS
+ 72 | | from trader.adapters.binance.budget import BudgetRefusal, RefusalReason, WeightBudget
+ 73 | | from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient
+ 74 | | from trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint
+ 75 | | from trader.adapters.binance.market_endpoints import (
+ 76 | |     END_TIME_PARAM,
+ 77 | |     INTERVAL_PARAM,
+ 78 | |     LIMIT_PARAM,
+ 79 | |     MARKET_ENDPOINTS,
+ 80 | |     SYMBOL_PARAM,
+ 81 | |     TRADING_SCHEDULE,
+ 82 | |     book_ticker_endpoint,
+ 83 | |     depth_endpoint,
+ 84 | |     exchange_info_endpoint,
+ 85 | |     klines_endpoint,
+ 86 | |     premium_index_endpoint,
+ 87 | | )
+ 88 | | from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
+ 89 | | from trader.adapters.binance.parse_market import parse_server_time
+ 90 | | from trader.adapters.binance.parse_market_rest import (
+ 91 | |     Parsed,
+ 92 | |     parse_book_tickers_all,
+ 93 | |     parse_depth_snapshot,
+ 94 | |     parse_klines,
+ 95 | |     parse_listing,
+ 96 | |     parse_mark_prices,
+ 97 | |     parse_trading_schedule,
+ 98 | | )
+ 99 | | from trader.adapters.binance.parsing import ParseFailure
+100 | | from trader_domain.candles import drop_forming_bar, parse_timeframe
+101 | | from trader_domain.market_source import MarketControlKind, _ProducerInvocation, _SourceFamily, _SourceOperations
+102 | | from trader_domain.clock import (
+103 | |     NS_PER_MS,
+104 | |     NS_PER_S,
+105 | |     Clock,
+106 | |     ClockOffsetUnavailableError,
+107 | | )
+108 | | from trader_domain.clock_service import OwnedExchangeTime
+109 | | from trader_domain.contract_family import ContractVenue
+110 | | from trader_domain.exchange_models import Symbol
+111 | | from trader_domain.market_models import (
+112 | |     MAX_INT64,
+113 | |     MAX_SAMPLES,
+114 | |     BookTopBatch,
+115 | |     KlinePage,
+116 | |     Listing,
+117 | |     MarkPriceBatch,
+118 | |     TradingSchedule,
+119 | |     safe_sample,
+120 | | )
+121 | | from trader_domain.market_ports import MarketRestError, MarketRestFault
+122 | | from trader_domain.order_book import DepthSnapshot
+123 | | from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass
+124 | | from trader_domain.risk_inputs import InstrumentRiskListing
+    | |___________________________________________________________^
+125 |
+126 |   HTTP_SERVER_ERROR_FIRST: Final = 500
+    |
+help: Organize imports
+    |
+100 | from trader_domain.candles import drop_forming_bar, parse_timeframe
+    - from trader_domain.market_source import MarketControlKind, _ProducerInvocation, _SourceFamily, _SourceOperations
+101 | from trader_domain.clock import (
+--------------------------------------------------------------------------------
+120 | from trader_domain.market_ports import MarketRestError, MarketRestFault
+121 + from trader_domain.market_source import (
+122 +     MarketControlKind,
+123 +     _ProducerInvocation,
+124 +     _SourceFamily,
+125 +     _SourceOperations,
+126 + )
+127 | from trader_domain.order_book import DepthSnapshot
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> src\trader\adapters\binance\market_client.py:101:101
+    |
+ 99 | from trader.adapters.binance.parsing import ParseFailure
+100 | from trader_domain.candles import drop_forming_bar, parse_timeframe
+101 | from trader_domain.market_source import MarketControlKind, _ProducerInvocation, _SourceFamily, _SourceOperations
+    |                                                                                                     ^^^^^^^^^^^^
+102 | from trader_domain.clock import (
+103 |     NS_PER_MS,
+    |
+
+private-member-access: Private member accessed: `_sink`
+   --> src\trader\adapters\binance\market_client.py:333:63
+    |
+331 |         """
+332 |         previous_operations = vars(self).get("_source_operations")
+333 |         if type(previous_operations) is _SourceOperations and previous_operations._sink is not None:
+    |                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+334 |             raise RuntimeError("a bound native market client cannot be reinitialized")
+335 |         if set(budgets) != set(read_client.budgets) or any(
+    |
+
+private-member-access: Private member accessed: `_begin`
+   --> src\trader\adapters\binance\market_client.py:444:22
+    |
+442 |         endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
+443 |         operations = self._source_operations
+444 |         invocation = operations._begin(
+    |                      ^^^^^^^^^^^^^^^^^
+445 |             _SourceFamily.RISK_LISTING,
+446 |             (venue.value,),
+    |
+
+private-member-access: Private member accessed: `_complete`
+   --> src\trader\adapters\binance\market_client.py:460:13
+    |
+458 |             terminal = (invocation, listing)
+459 |             self._risk_source_terminal = terminal
+460 |             operations._complete(invocation)
+    |             ^^^^^^^^^^^^^^^^^^^^
+461 |             return listing
+462 |         except BaseException:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\adapters\binance\market_client.py:461:13
+    |
+459 |             self._risk_source_terminal = terminal
+460 |             operations._complete(invocation)
+461 |             return listing
+    |             ^^^^^^^^^^^^^^
+462 |         except BaseException:
+463 |             operations._abort(invocation)
+    |
+
+private-member-access: Private member accessed: `_abort`
+   --> src\trader\adapters\binance\market_client.py:463:13
+    |
+461 |             return listing
+462 |         except BaseException:
+463 |             operations._abort(invocation)
+    |             ^^^^^^^^^^^^^^^^^
+464 |             raise
+465 |         finally:
+    |
+
+private-member-access: Private member accessed: `_current`
+   --> src\trader\adapters\binance\market_client.py:470:25
+    |
+468 |                     previous_terminal
+469 |                     if previous_terminal is not None
+470 |                     and previous_terminal[0].operations._current(previous_terminal[0])
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+471 |                     else None
+472 |                 )
+    |
+
+private-member-access: Private member accessed: `_end`
+   --> src\trader\adapters\binance\market_client.py:473:13
+    |
+471 |                     else None
+472 |                 )
+473 |             operations._end(invocation)
+    |             ^^^^^^^^^^^^^^^
+474 |
+475 |     # -- what the reads noticed ----------------------------------------------------------------
+    |
+
+private-member-access: Private member accessed: `_source_operations`
+   --> src\trader\admin\ctl\market_source.py:249:33
+    |
+247 |         self._controls: dict[int, MarketControlKind | None] = {}
+248 |         self._risk_client = bundle.market
+249 |         self._risk_operations = self._risk_client._source_operations
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+250 |         self._risk_exchange_now = self._risk_client._exchange_now
+251 |         self._risk_validation_slots: dict[
+    |
+
+private-member-access: Private member accessed: `_exchange_now`
+   --> src\trader\admin\ctl\market_source.py:250:35
+    |
+248 |         self._risk_client = bundle.market
+249 |         self._risk_operations = self._risk_client._source_operations
+250 |         self._risk_exchange_now = self._risk_client._exchange_now
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+251 |         self._risk_validation_slots: dict[
+252 |             _ProducerInvocation, tuple[_ProducerInvocation, InstrumentRiskListing]
+    |
+
+private-member-access: Private member accessed: `_raw_client`
+   --> src\trader\admin\ctl\market_source.py:271:15
+    |
+269 |         """Inspect the fixed actual native read path, without invoking a read."""
+270 |         client, bundle = self._risk_client, self._bundle
+271 |         raw = bundle._raw_client
+    |               ^^^^^^^^^^^^^^^^^^
+272 |         if (
+273 |             type(client) is not BinanceMarketClient
+    |
+
+private-member-access: Private member accessed: `_client`
+   --> src\trader\admin\ctl\market_source.py:276:16
+    |
+274 |             or client is not bundle.market
+275 |             or type(raw) is not ReadClient
+276 |             or client._client is not raw
+    |                ^^^^^^^^^^^^^^
+277 |             or client._clock is not bundle._clock
+278 |             or client._exchange_now is not self._risk_exchange_now
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:277:16
+    |
+275 |             or type(raw) is not ReadClient
+276 |             or client._client is not raw
+277 |             or client._clock is not bundle._clock
+    |                ^^^^^^^^^^^^^
+278 |             or client._exchange_now is not self._risk_exchange_now
+279 |             or client._source_operations is not self._risk_operations
+    |
+
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\admin\ctl\market_source.py:277:37
+    |
+275 |             or type(raw) is not ReadClient
+276 |             or client._client is not raw
+277 |             or client._clock is not bundle._clock
+    |                                     ^^^^^^^^^^^^^
+278 |             or client._exchange_now is not self._risk_exchange_now
+279 |             or client._source_operations is not self._risk_operations
+    |
+
+private-member-access: Private member accessed: `_exchange_now`
+   --> src\trader\admin\ctl\market_source.py:278:16
+    |
+276 |             or client._client is not raw
+277 |             or client._clock is not bundle._clock
+278 |             or client._exchange_now is not self._risk_exchange_now
+    |                ^^^^^^^^^^^^^^^^^^^^
+279 |             or client._source_operations is not self._risk_operations
+280 |             or self._risk_operations._owner is not client
+    |
+
+private-member-access: Private member accessed: `_source_operations`
+   --> src\trader\admin\ctl\market_source.py:279:16
+    |
+277 |             or client._clock is not bundle._clock
+278 |             or client._exchange_now is not self._risk_exchange_now
+279 |             or client._source_operations is not self._risk_operations
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |             or self._risk_operations._owner is not client
+281 |             or self._risk_operations._sink is not self
+    |
+
+private-member-access: Private member accessed: `_owner`
+   --> src\trader\admin\ctl\market_source.py:280:16
+    |
+278 |             or client._exchange_now is not self._risk_exchange_now
+279 |             or client._source_operations is not self._risk_operations
+280 |             or self._risk_operations._owner is not client
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+281 |             or self._risk_operations._sink is not self
+282 |             or raw._signer is not None
+    |
+
+private-member-access: Private member accessed: `_sink`
+   --> src\trader\admin\ctl\market_source.py:281:16
+    |
+279 |             or client._source_operations is not self._risk_operations
+280 |             or self._risk_operations._owner is not client
+281 |             or self._risk_operations._sink is not self
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+282 |             or raw._signer is not None
+283 |         ):
+    |
+
+private-member-access: Private member accessed: `_signer`
+   --> src\trader\admin\ctl\market_source.py:282:16
+    |
+280 |             or self._risk_operations._owner is not client
+281 |             or self._risk_operations._sink is not self
+282 |             or raw._signer is not None
+    |                ^^^^^^^^^^^
+283 |         ):
+284 |             raise ValueError("the actual native risk read graph was replaced")
+    |
+
+private-member-access: Private member accessed: `_budgets`
+   --> src\trader\admin\ctl\market_source.py:285:28
+    |
+283 |         ):
+284 |             raise ValueError("the actual native risk read graph was replaced")
+285 |         expected_budgets = bundle._budgets
+    |                            ^^^^^^^^^^^^^^^
+286 |         for budgets in (client._budgets, raw.budgets):
+287 |             if set(budgets) != set(expected_budgets) or any(
+    |
+
+private-member-access: Private member accessed: `_budgets`
+   --> src\trader\admin\ctl\market_source.py:286:25
+    |
+284 |             raise ValueError("the actual native risk read graph was replaced")
+285 |         expected_budgets = bundle._budgets
+286 |         for budgets in (client._budgets, raw.budgets):
+    |                         ^^^^^^^^^^^^^^^
+287 |             if set(budgets) != set(expected_budgets) or any(
+288 |                 budgets[host] is not expected_budgets[host] for host in expected_budgets
+    |
+
+private-member-access: Private member accessed: `_settings`
+   --> src\trader\admin\ctl\market_source.py:293:22
+    |
+291 |         ReadClient.require_clock_binding(
+292 |             raw,
+293 |             settings=bundle._settings,
+    |                      ^^^^^^^^^^^^^^^^
+294 |             transport=bundle._transport,
+295 |             on_clock_refused=bundle._handler,
+    |
+
+private-member-access: Private member accessed: `_transport`
+   --> src\trader\admin\ctl\market_source.py:294:23
+    |
+292 |             raw,
+293 |             settings=bundle._settings,
+294 |             transport=bundle._transport,
+    |                       ^^^^^^^^^^^^^^^^^
+295 |             on_clock_refused=bundle._handler,
+296 |             time_source=bundle.exchange_time,
+    |
+
+private-member-access: Private member accessed: `_handler`
+   --> src\trader\admin\ctl\market_source.py:295:30
+    |
+293 |             settings=bundle._settings,
+294 |             transport=bundle._transport,
+295 |             on_clock_refused=bundle._handler,
+    |                              ^^^^^^^^^^^^^^^
+296 |             time_source=bundle.exchange_time,
+297 |         )
+    |
+
+private-member-access: Private member accessed: `_get`
+   --> src\trader\admin\ctl\market_source.py:300:14
+    |
+298 |         methods = (
+299 |             (client.fetch_instrument_risk, client, BinanceMarketClient.fetch_instrument_risk),
+300 |             (client._get, client, BinanceMarketClient._get),
+    |              ^^^^^^^^^^^
+301 |             (client._rows, client, BinanceMarketClient._rows),
+302 |             (client._whole, client, BinanceMarketClient._whole),
+    |
+
+private-member-access: Private member accessed: `_get`
+   --> src\trader\admin\ctl\market_source.py:300:35
+    |
+298 |         methods = (
+299 |             (client.fetch_instrument_risk, client, BinanceMarketClient.fetch_instrument_risk),
+300 |             (client._get, client, BinanceMarketClient._get),
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^
+301 |             (client._rows, client, BinanceMarketClient._rows),
+302 |             (client._whole, client, BinanceMarketClient._whole),
+    |
+
+private-member-access: Private member accessed: `_rows`
+   --> src\trader\admin\ctl\market_source.py:301:14
+    |
+299 |             (client.fetch_instrument_risk, client, BinanceMarketClient.fetch_instrument_risk),
+300 |             (client._get, client, BinanceMarketClient._get),
+301 |             (client._rows, client, BinanceMarketClient._rows),
+    |              ^^^^^^^^^^^^
+302 |             (client._whole, client, BinanceMarketClient._whole),
+303 |             (raw.get, raw, ReadClient.get),
+    |
+
+private-member-access: Private member accessed: `_rows`
+   --> src\trader\admin\ctl\market_source.py:301:36
+    |
+299 |             (client.fetch_instrument_risk, client, BinanceMarketClient.fetch_instrument_risk),
+300 |             (client._get, client, BinanceMarketClient._get),
+301 |             (client._rows, client, BinanceMarketClient._rows),
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+302 |             (client._whole, client, BinanceMarketClient._whole),
+303 |             (raw.get, raw, ReadClient.get),
+    |
+
+private-member-access: Private member accessed: `_whole`
+   --> src\trader\admin\ctl\market_source.py:302:14
+    |
+300 |             (client._get, client, BinanceMarketClient._get),
+301 |             (client._rows, client, BinanceMarketClient._rows),
+302 |             (client._whole, client, BinanceMarketClient._whole),
+    |              ^^^^^^^^^^^^^
+303 |             (raw.get, raw, ReadClient.get),
+304 |         )
+    |
+
+private-member-access: Private member accessed: `_whole`
+   --> src\trader\admin\ctl\market_source.py:302:37
+    |
+300 |             (client._get, client, BinanceMarketClient._get),
+301 |             (client._rows, client, BinanceMarketClient._rows),
+302 |             (client._whole, client, BinanceMarketClient._whole),
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+303 |             (raw.get, raw, ReadClient.get),
+304 |         )
+    |
+
+private-member-access: Private member accessed: `_current`
+   --> src\trader\admin\ctl\market_source.py:318:20
+    |
+316 |             invocation.family is not _SourceFamily.RISK_LISTING
+317 |             or invocation.operations is not self._risk_operations
+318 |             or not self._risk_operations._current(invocation)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+319 |             or type(terminal) is not tuple
+320 |             or len(terminal) != 2
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\admin\ctl\market_source.py:320:33
+    |
+318 |             or not self._risk_operations._current(invocation)
+319 |             or type(terminal) is not tuple
+320 |             or len(terminal) != 2
+    |                                 ^
+321 |             or terminal[0] is not invocation
+322 |             or type(terminal[1]) is not InstrumentRiskListing
+    |
+
+private-member-access: Private member accessed: `_risk_source_terminal`
+   --> src\trader\admin\ctl\market_source.py:323:16
+    |
+321 |             or terminal[0] is not invocation
+322 |             or type(terminal[1]) is not InstrumentRiskListing
+323 |             or self._risk_client._risk_source_terminal is not terminal
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+324 |             or vars(terminal[1]).get("venue") not in BINANCE_SEGMENTS
+325 |             or invocation.key != (terminal[1].venue.value,)
+    |
+
+private-member-access: Private member accessed: `_risk_source_terminal`
+   --> src\trader\admin\ctl\market_source.py:861:58
+    |
+860 |     def _complete_risk_listing(self, invocation: _ProducerInvocation) -> MarketSourcePublishStatus:
+861 |         terminal = self._check_risk_terminal(invocation, self._risk_client._risk_source_terminal)
+    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+862 |         if invocation in self._risk_validation_slots:
+863 |             raise ValueError("an actual risk terminal is already being consumed")
+    |
+
+private-member-access: Private member accessed: `_stage`
+   --> src\trader\admin\ctl\market_source.py:867:16
+    |
+865 |         try:
+866 |             updates = self._updates(invocation)
+867 |             if invocation.operations._stage(invocation, updates) is None:
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+868 |                 return MarketSourcePublishStatus.STALE
+869 |             return self._consume(invocation.operations, invocation.family, invocation.key)
+    |
+
+Found 36 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,59 @@
+{
+  "schema": "same-r11-guard-core-first-draft-complexity-audit-v1",
+  "at": "2026-10-20T23:47:04.636Z",
+  "state": "CACHE_ONLY_UNADOPTED_DRAFT_HAS_FIRST_STATIC_RED_NOT_FROZEN_FOR_ADOPTION",
+  "approvedAPI": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-api-v1/api-contract-v2.json",
+    "sha256": "25a3d5d9040a39b7f5bf9046d127094a2f049daa9ee21df18fe641e8cbce4d3e"
+  },
+  "rootFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-guard-source-root-api-freeze-v1.json",
+    "sha256": "42456a81c0cd7c8e0ff199f611ddc3999170c7d1edcf45531bc85d61f3b91de1"
+  },
+  "draftPins": [
+    {
+      "path": "src/trader/risk/paper_guard.py",
+      "bytes": 66597,
+      "sha256": "d1d218e789455f976c3ee67620b739ec5c0f0b0d2f89d44f83de2159c919ed0d"
+    },
+    {
+      "path": "src/trader/risk/virtual_account.py",
+      "bytes": 12711,
+      "sha256": "82ef9e33726804cc6eff9fbc06ec5f5000036aaba420266aa9413e0a089cdb81"
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "bytes": 50636,
+      "sha256": "b001d96ca300ddda7427346b4326857bbc137c165a45bcc0f4e9d3ada357e34a"
+    },
+    {
+      "path": "src/trader/risk/paper_config.py",
+      "bytes": 65890,
+      "sha256": "fd60abb879c9ccc9c2d847d4288c344e9ddd836b30653718c07afce61597e4cb"
+    }
+  ],
+  "firstStaticReceiptDirectory": ".cache/p4-impl/R11/resume-20261019/next-guard-source-core-v1/statics-first-20261020T234340292Z",
+  "typing": "27 first-pass target diagnostics in new module, other3 typed; no functional test/import/run. Formatting/import sorting cacheonly applied after first preserved bytes.",
+  "reductionOptions": [
+    {
+      "part": "profile inner cutset",
+      "proposal": "Reuse existing _RiskSlotSnapshot/_risk_slots_current without editing config bodies; retain fixed profile slots, drop new GuardSlot/GuardMap contracts; private builder owns unescaped mappingproxy backingdicts",
+      "mustKeep": "Independent original C-slot owner/kind/descriptor/value references so afterprepare object.__setattr__ cannot bypass by outer pointer equality"
+    },
+    {
+      "part": "configured model and GR1 function-global guards",
+      "proposal": "Deduplicate new81model/67GR1 table against native-owned original cutset only if native validates exactly before profile/GR1 callback boundaries and final retainedlink checks; no donated live table iteration",
+      "mustKeep": "Original class/method/field/readprimitive references must still fence all named callbacks, not simply original function pointer whose globals can mutate"
+    },
+    {
+      "part": "historical copies",
+      "proposal": "Either hold accepted G0 _copy_activation/_copy_receipt semantics with explicit inherited model/clock-copy dependency limitations, or keep finite raw copier for complete existing graph independence",
+      "actualReuseLimitation": "Existing _copy_activation closes common copier+rawrisk copier but common copier still invokes current copy_virtual_genesis/build_flat_virtual_genesis and clock policy reconstruction. _copy_receipt same; holding function reference alone does not freeze these globals."
+    }
+  ],
+  "concreteDraftBugIdentified": "_current_reason must compare actual root config state IS retained original association; never read ended mutable GuardLoad.configuration_activation. Add original _ConfigActive/_ConfigClosed control slot guards before data access.",
+  "rootDispositionPending": true,
+  "actualProductWrites": false,
+  "testsRun": false,
+  "productImports": false
+}

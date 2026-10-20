@@ -1,0 +1,34 @@
+{
+ "label": "R11-PAPER-CONFIG-FOCUSED",
+ "head": "f080700c2e38834b60a6c24805c1f75776023745",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A wrote no pytest report (exit 1): its tests were not judged"
+ ],
+ "started_utc": "2026-10-20T18:37:19.334491+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 131832,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.3,
+   "tail": "{\"files\": 946, \"directories\": 113, \"skipped\": 0}",
+   "files": 946,
+   "directories": 113,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 20.6,
+   "tail": "no report was written",
+   "report": null
+  }
+ }
+}

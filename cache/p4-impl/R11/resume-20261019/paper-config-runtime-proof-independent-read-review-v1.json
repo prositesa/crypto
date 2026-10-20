@@ -1,0 +1,70 @@
+{
+  "status": "READ_ONLY_FROZEN_HELPERS_CLEAR_FOR_ROOT_RUNTIME_DISPATCH",
+  "reviewedPins": {
+    "paper_config_proof.py": {
+      "sha256": "9b5691f603df2249928bbe9c5b947be9d01a6babe77c016c3511c93fbf4f0bb8",
+      "bytes": 10004
+    },
+    "read_proof.py": {
+      "sha256": "bc42a2d6977e5521bbc75d5496f990fbb64367b21b50552ec859fb378e7ffc75",
+      "bytes": 5092
+    },
+    "make_inputs.py": {
+      "sha256": "1289afef8968f20571fdcefe92fbe70bdf3a5eba8ab8db9dd2af8a381517e668",
+      "bytes": 2794
+    },
+    "commands-v2.json": {
+      "sha256": "153cefb02e57437d5cf2416c53ef61bce34f1864090777bae7c3189ccdcf72c8",
+      "bytes": 7430
+    }
+  },
+  "reviewedInputs": {
+    "windows": {
+      "sha256": "09cba8d9cbb2327ea8fa6f43390e1513718e4529942599bef9b30298e4c2adc2",
+      "bytes": 113186,
+      "selectors": 13,
+      "selectedModules": 9,
+      "expectedDeselection": [
+        "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+      ],
+      "productionOrigins": 37,
+      "auxiliaryOrigins": 6
+    },
+    "linux": {
+      "sha256": "d1e3f08ff3f0f2d7a0ce419e5e0963ed193a26c06500e80f51d4fb39267d2600",
+      "bytes": 114378,
+      "selectors": 20,
+      "selectedModules": 13,
+      "expectedDeselection": [],
+      "productionOrigins": 45,
+      "auxiliaryOrigins": 7
+    }
+  },
+  "checks": [
+    "Pinned explicit input and canonical945 maps; source/runtime inventory before and after with nonalias regular files.",
+    "Pinned plugin itself and actual product/test/guaranteed auxiliary imported module file and content identities.",
+    "Actual positional pytest config.args equals frozen selector list; exact expected deselection, nonempty unique collection, all selected module imports.",
+    "Every collected ID has exactly one passed non-xfail setup/call/teardown outcome; raw serialized JUnit is hash-checked and node IDs agree.",
+    "Reader rejects missing/false/multiple supplementary markers, mismatched bytes/IDs/outcomes and current canonical945 drift; preserves raw XML.",
+    "Fresh cache evidence output only; no source/test edits and no product/helper execution by reviewer."
+  ],
+  "callerRequirements": [
+    "Root verifies exact frozen command/helper/input bytes before dispatch.",
+    "Require actual outer process exit0 and Linux gate setup/report GREEN in addition to reader success; supplementary proof cannot certify outer wrapper state.",
+    "Do not relabel this finite component check as full R11, FeeSource or current ENTRY acceptance."
+  ],
+  "coverageDebt": [
+    "Genuine independent post-genesis signing-negative owner integration.",
+    "Legitimate positive ABA coverage.",
+    "Full R11 qualityUTC/effectiveconfig18P/guard/lifecycle/preludes/compiler/mandatoryENTRY/recheck/durability/fullgate+mutations."
+  ],
+  "rootSourceFrozen": {
+    "path": "src/trader/risk/paper_config.py",
+    "sha256": "ecbacb5a15c47c49e717a0104e1cbc746d5029329b059b8b00ec51ff50e50468"
+  },
+  "sourceEdits": 0,
+  "productImports": 0,
+  "helperExecution": 0,
+  "pytestCollection": 0,
+  "runtimeTests": 0
+}

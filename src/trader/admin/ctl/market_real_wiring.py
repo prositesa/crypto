@@ -51,11 +51,10 @@ from trader.adapters.base.transport import (
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.budget import WeightBudget
-from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.endpoints import HostKind
-from trader.adapters.binance.market_client import BinanceMarketClient, exchange_now_from_estimator
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
+from trader.admin.ctl.clock_service import BinanceClockBundle, effective_binance_clock_settings
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.ctl.real_wiring import (
     PRODUCTION_COIN_M_ORIGIN,
@@ -69,7 +68,7 @@ from trader.marketdata.health import RestPoolHealth
 from trader.marketdata.history import HistorySettings
 from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.marketdata.settings import MarketSettings
-from trader_domain.clock import NS_PER_S, Clock, ClockOffsetEstimator
+from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.market_models import StreamHost
 from trader_domain.market_quality import QualityPolicy
 
@@ -260,7 +259,7 @@ class BinanceMarketWiring:
         ``entry``.
         """
         self._config = config
-        self._read = read
+        self._read = effective_binance_clock_settings(read, clock_policy=config.clock_policy)
         self._stream_origins = MappingProxyType(dict(stream_origins))
         self._transport_kind = transport_kind
         self._allow_plaintext_loopback = allow_plaintext_loopback
@@ -311,19 +310,15 @@ class BinanceMarketWiring:
         )
         budgets = default_budgets(self._read, clock)
         pool = budgets[HostKind.FUTURES]
-        estimator = ClockOffsetEstimator(clock, config.clock_policy)
-        rest = BinanceMarketClient(
-            ReadClient(
-                settings=self._read,
-                transport=http,
-                budgets=budgets,
-                signer=None,
-                on_clock_refused=estimator.invalidate,
-            ),
-            budgets=budgets,
+        bundle = BinanceClockBundle(
+            settings=self._read,
+            transport=http,
             clock=clock,
-            exchange_now=exchange_now_from_estimator(clock, estimator),
+            budgets=budgets,
+            states=(),
+            ledgers=(),
         )
+        rest = bundle.metered_rest
         waiter = AsyncioWaiter(clock)
         hub = MarketHub(
             HubParts(
@@ -331,7 +326,7 @@ class BinanceMarketWiring:
                 catalog=BinanceStreamCatalog(),
                 decoder=BinanceStreamDecoder(),
                 rest=rest,
-                estimator=estimator,
+                clock_service=bundle.service,
                 clock=clock,
                 waiter=waiter,
                 jitter=SystemJitter(),

@@ -1,13 +1,13 @@
 """Native additive Binance clock bootstrap for Phase 4 preparation.
 
 Only this composition layer couples the actual memory owner, raw Binance reads
-and market metering. Existing runtime writer hooks are NOT migrated here. It
+and market metering. Runtime consumers receive this fixed service and reader. It
 grants no current ENTRY, source authentication or durable recovery authority.
 Supplied transport/clock/budgets are borrowed; only probe sessions are owned.
 """
 
 from asyncio import Lock, current_task
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from contextvars import ContextVar, Token
 from dataclasses import dataclass
 
@@ -19,7 +19,7 @@ from trader.adapters.base.transport import (
     Secret,
     SessionTransport,
 )
-from trader.adapters.binance.adapter import ReadCredentials, _checked_budgets, _TimeProbe
+from trader.adapters.binance.adapter import BinanceAdapter, ReadCredentials, _checked_budgets, _TimeProbe
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.endpoints import SERVER_TIME, HostKind
@@ -102,6 +102,21 @@ def _settings(original: BinanceReadSettings) -> BinanceReadSettings:
     ):
         raise ValueError("settings must not require normalization or default repair")
     return copied
+
+
+def effective_binance_clock_settings(
+    settings: BinanceReadSettings, *, clock_policy: ClockOffsetPolicy
+) -> BinanceReadSettings:
+    """Validate both originals before applying the market configuration's policy.
+
+    In particular, an invalid read policy cannot be hidden by the replacement.
+    No resources, clock readings or source requests are made here.
+    """
+    checked_settings = _settings(settings)
+    checked_policy = _copy_clock_policy(clock_policy)
+    values = dict(checked_settings.__dict__)
+    values["clock_policy"] = checked_policy
+    return BinanceReadSettings.model_validate(values, strict=True)
 
 
 class _InvalidationCell:
@@ -234,6 +249,7 @@ class _BinanceClockService:
         settings: BinanceReadSettings,
         transport: HttpTransport,
         client: ReadClient,
+        clock_refused: Callable[[], None],
     ) -> None:
         self._owner = owner
         self._provider = provider
@@ -241,6 +257,7 @@ class _BinanceClockService:
         self._settings = settings
         self._transport = transport
         self._client = client
+        self._clock_refused = clock_refused
         self._measurement = Lock()
 
     @property
@@ -254,6 +271,10 @@ class _BinanceClockService:
     @property
     def exchange_time(self) -> OwnedExchangeTime:
         return self._reader
+
+    @property
+    def clock_refused(self) -> Callable[[], None]:
+        return self._clock_refused
 
     def estimate(self) -> OffsetEstimate:
         return self._reader.estimate()
@@ -375,16 +396,18 @@ class BinanceClockBundle:
         self._ready = False
         self._settings = _settings(settings)
         self._transport = transport
+        self._clock = clock
         if any(type(host) is not HostKind for host in budgets):
             raise TypeError("budget mapping keys must be native HostKind values")
         self._budgets = _checked_budgets(budgets)
         cell, provider = _InvalidationCell(), _Provider()
+        handler = cell.invalidate
         client = ReadClient(
             settings=self._settings,
             transport=transport,
             budgets=self._budgets,
             signer=None,
-            on_clock_refused=cell.invalidate,
+            on_clock_refused=handler,
         )
         repository = MemoryRiskRepository(
             states=states,
@@ -432,6 +455,7 @@ class BinanceClockBundle:
             settings=self._settings,
             transport=transport,
             client=client,
+            clock_refused=handler,
         )
         self._repository = repository
         self._service = service
@@ -440,6 +464,8 @@ class BinanceClockBundle:
         self._metered = metered
         self._window = window
         self._cell = cell
+        self._handler = handler
+        self._raw_client = client
         self._ready = True
 
     def _require_ready(self) -> None:
@@ -499,7 +525,27 @@ class BinanceClockBundle:
             transport=self._transport,
             budgets=self._budgets,
             signer=signer,
-            on_clock_refused=self._cell.invalidate,
+            on_clock_refused=self._handler,
+        )
+
+    def new_adapter(self, *, credentials: ReadCredentials | None) -> BinanceAdapter:
+        """Build an adapter from this bundle's actual bindings, without a request.
+
+        The caller must explicitly choose a public or credentialed adapter and
+        retain the existing sole transport lifetime owner.
+        """
+        self._require_ready()
+        client = (
+            self._raw_client
+            if credentials is None
+            else self.new_signed_read_client(credentials=credentials)
+        )
+        return BinanceAdapter(
+            self._settings,
+            self._transport,
+            self._clock,
+            read_client=client,
+            clock_service=self._service,
         )
 
 

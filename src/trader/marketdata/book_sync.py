@@ -73,6 +73,7 @@ from trader.marketdata.state import (
 )
 from trader.marketdata.subscriptions import ConnectionKey
 from trader.marketdata.topcheck import CheckResult, TopCrossCheck
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import SYMBOL_MAX_LENGTH
@@ -518,6 +519,7 @@ class BookSynchroniser:
         configured speed) so that ``on_malformed`` can tell which book lost an event; without it
         only the ticker guard sees a lost event.
         """
+        self._source_operations = _SourceOperations(self)
         self._clock = clock
         self._store = store
         self._settings = settings
@@ -608,13 +610,23 @@ class BookSynchroniser:
         return names
 
     def _remove_symbol(self, symbol: str) -> None:
-        for generation in self._generations.values():
-            entry = generation.entries.pop(symbol, None)
-            if entry is not None and entry.build is not None and entry.build.ticket is not None:
-                self._tickets.pop(entry.build.ticket, None)
-        self._targets.pop(symbol, None)
-        self._resync.forget(symbol)
-        self._store.detach_book(symbol)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.BOOK, (symbol,), "BookSynchroniser._remove_symbol",
+            control=MarketControlKind.BOOK_UNAVAILABLE,
+        )
+        try:
+            for generation in self._generations.values():
+                entry = generation.entries.pop(symbol, None)
+                if entry is not None and entry.build is not None and entry.build.ticket is not None:
+                    self._tickets.pop(entry.build.ticket, None)
+            self._targets.pop(symbol, None)
+            self._resync.forget(symbol)
+            self._store.detach_book(symbol)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def has_target(self, symbol: str) -> bool:
         """True when ``symbol`` keeps (or is to keep) a local book."""
@@ -660,9 +672,19 @@ class BookSynchroniser:
         self._start_build(entry, BuildPurpose.INITIAL, now)
 
     def _drop_link(self, link: str) -> None:
-        for key in [key for key in self._generations if key[0] == link]:
-            self._drop_generation(self._generations.pop(key))
-        self._active.pop(link, None)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.BOOK, ("*",), "BookSynchroniser._drop_link",
+            control=MarketControlKind.BOOK_UNAVAILABLE,
+        )
+        try:
+            for key in [key for key in self._generations if key[0] == link]:
+                self._drop_generation(self._generations.pop(key))
+            self._active.pop(link, None)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def _drop_generation(self, generation: _Generation) -> None:
         for entry in generation.entries.values():
@@ -781,28 +803,39 @@ class BookSynchroniser:
 
     def _finish_build(self, entry: _Entry, now: int) -> None:
         """The build is usable: it becomes the serving book."""
-        build = entry.build
-        if build is None:
-            return
-        entry.build = None
-        entry.serving = build.book
-        entry.ahead.clear()
-        entry.topcheck = TopCrossCheck(self._grace_ns)
-        entry.verified_ns = now
-        entry.ignored_streak = 0
-        entry.rebuild_at_ns = None
-        entry.rebuild_reason = None
-        entry.limited_until_ns = None
-        entry.seeded_since_ns = now if build.book.state is BookState.SEEDED else None
-        entry.seeded_ignored = 0
-        entry.last_refresh_check_ns = now  # the first look at erosion is a check interval away
-        self._counters.builds_completed += 1
-        if build.purpose is BuildPurpose.REFRESH:
-            self._counters.proactive_refreshes += 1
-            entry.last_refresh_ns = now
-        if not entry.generation.standby:
-            self._attach(entry.target, build.book)
-            self._refresh_store(entry)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._finish_build",
+            control=MarketControlKind.BOOK_UNAVAILABLE,
+        )
+        try:
+            build = entry.build
+            if build is None:
+                return
+            entry.build = None
+            entry.serving = build.book
+            entry.ahead.clear()
+            entry.topcheck = TopCrossCheck(self._grace_ns)
+            entry.verified_ns = now
+            entry.ignored_streak = 0
+            entry.rebuild_at_ns = None
+            entry.rebuild_reason = None
+            entry.limited_until_ns = None
+            entry.seeded_since_ns = now if build.book.state is BookState.SEEDED else None
+            entry.seeded_ignored = 0
+            entry.last_refresh_check_ns = now  # the first look at erosion is a check interval away
+            self._counters.builds_completed += 1
+            if build.purpose is BuildPurpose.REFRESH:
+                self._counters.proactive_refreshes += 1
+                entry.last_refresh_ns = now
+            if not entry.generation.standby:
+                self._attach(entry.target, build.book)
+                self._refresh_store(entry)
+            self._source_operations._complete(source_operation)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def _build_failed(self, entry: _Entry, reason: SyncReason, now: int) -> None:
         """The build cannot join its snapshot: drop it; a failed build counts as an anomaly."""
@@ -832,37 +865,47 @@ class BookSynchroniser:
 
     def _schedule_rebuild(self, entry: _Entry, reason: SyncReason, now: int) -> None:
         """Ask the policy when the book of ``entry`` may be rebuilt, and act on the answer."""
-        generation = entry.generation
-        decision = self._resync.request(
-            entry.target.symbol,
-            generation.link,
-            now,
-            len(self._by_link.get(generation.link, {})),
+        source_operation = self._source_operations._begin(
+            _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._schedule_rebuild",
+            control=MarketControlKind.BOOK_UNAVAILABLE,
         )
-        entry.rebuild_reason = reason
-        if decision.common_cause:
-            self._report_common_cause(generation, decision.common_symbols)
-        if decision.verdict is ResyncVerdict.LIMITED:
-            self._counters.resyncs_limited += 1
-            entry.limited_until_ns = decision.start_at_ns
-            entry.rebuild_at_ns = decision.start_at_ns
+        try:
+            generation = entry.generation
+            decision = self._resync.request(
+                entry.target.symbol,
+                generation.link,
+                now,
+                len(self._by_link.get(generation.link, {})),
+            )
+            entry.rebuild_reason = reason
+            if decision.common_cause:
+                self._report_common_cause(generation, decision.common_symbols)
+            if decision.verdict is ResyncVerdict.LIMITED:
+                self._counters.resyncs_limited += 1
+                entry.limited_until_ns = decision.start_at_ns
+                entry.rebuild_at_ns = decision.start_at_ns
+                if entry.build is not None:
+                    if entry.build.ticket is not None:
+                        self._tickets.pop(entry.build.ticket, None)
+                    entry.build = None
+                if entry.serving is not None:
+                    entry.serving.mark_resync_limited()
+                    self._refresh_store(entry)
+                return
+            self._counters.resyncs_scheduled += 1
+            self._store.note_resync(entry.target.symbol)
             if entry.build is not None:
-                if entry.build.ticket is not None:
-                    self._tickets.pop(entry.build.ticket, None)
-                entry.build = None
-            if entry.serving is not None:
-                entry.serving.mark_resync_limited()
-                self._refresh_store(entry)
-            return
-        self._counters.resyncs_scheduled += 1
-        self._store.note_resync(entry.target.symbol)
-        if entry.build is not None:
-            entry.rebuild_at_ns = None
-        elif decision.start_at_ns <= now:
-            entry.rebuild_at_ns = None
-            self._start_build(entry, BuildPurpose.RESYNC, now)  # repaired at once: lose no event
-        else:
-            entry.rebuild_at_ns = decision.start_at_ns
+                entry.rebuild_at_ns = None
+            elif decision.start_at_ns <= now:
+                entry.rebuild_at_ns = None
+                self._start_build(entry, BuildPurpose.RESYNC, now)  # repaired at once: lose no event
+            else:
+                entry.rebuild_at_ns = decision.start_at_ns
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def _report_common_cause(self, generation: _Generation, symbols: tuple[str, ...]) -> None:
         if generation.fault_reported:
@@ -880,16 +923,26 @@ class BookSynchroniser:
 
     def _pull_book(self, entry: _Entry, reason: SyncReason, now: int) -> None:
         """The serving book is wrong (or says so): take it out of use and plan its rebuild."""
-        serving = entry.serving
-        if serving is None:
-            return
-        if serving.is_usable:
-            serving.mark_desync(f"withdrawn: {reason.value}")
-        entry.topcheck = None
-        entry.ahead.clear()
-        self._count_desync(reason)
-        self._refresh_store(entry)
-        self._schedule_rebuild(entry, reason, now)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._pull_book",
+            control=MarketControlKind.BOOK_UNAVAILABLE,
+        )
+        try:
+            serving = entry.serving
+            if serving is None:
+                return
+            if serving.is_usable:
+                serving.mark_desync(f"withdrawn: {reason.value}")
+            entry.topcheck = None
+            entry.ahead.clear()
+            self._count_desync(reason)
+            self._refresh_store(entry)
+            self._schedule_rebuild(entry, reason, now)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     # -- the event path -----------------------------------------------------------------------
 
@@ -929,26 +982,36 @@ class BookSynchroniser:
     def _apply_serving(
         self, entry: _Entry, serving: LocalOrderBook, delta: DepthDelta, now: int
     ) -> None:
-        counters = self._counters
-        outcome = serving.apply(delta)
-        if outcome is ApplyOutcome.APPLIED:
-            counters.events_applied += 1
-            entry.ignored_streak = 0
-            entry.seeded_since_ns = None
-            _settle_ahead(entry.ahead, serving.last_update_id)
-            top = serving.top()
-            if entry.topcheck is not None and top is not None:
-                entry.topcheck.record_book(delta.last_id, top, now)
-            self._refresh_store(entry)
-        elif outcome is ApplyOutcome.IGNORED_OLD:
-            counters.events_ignored_old += 1
-            entry.ignored_streak += 1
-            if serving.state is BookState.SEEDED:
-                entry.seeded_ignored += 1
-            elif entry.ignored_streak >= MAX_CONSECUTIVE_IGNORED:
-                self._pull_book(entry, SyncReason.STUCK, now)
-        else:
-            self._pull_after(entry, outcome, now)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.BOOK, (entry.target.symbol,), "BookSynchroniser._apply_serving",
+        )
+        try:
+            counters = self._counters
+            outcome = serving.apply(delta)
+            if outcome is ApplyOutcome.APPLIED:
+                counters.events_applied += 1
+                entry.ignored_streak = 0
+                entry.seeded_since_ns = None
+                _settle_ahead(entry.ahead, serving.last_update_id)
+                top = serving.top()
+                if entry.topcheck is not None and top is not None:
+                    entry.topcheck.record_book(delta.last_id, top, now)
+                self._refresh_store(entry)
+                self._source_operations._complete(source_operation)
+            elif outcome is ApplyOutcome.IGNORED_OLD:
+                counters.events_ignored_old += 1
+                entry.ignored_streak += 1
+                if serving.state is BookState.SEEDED:
+                    entry.seeded_ignored += 1
+                elif entry.ignored_streak >= MAX_CONSECUTIVE_IGNORED:
+                    self._pull_book(entry, SyncReason.STUCK, now)
+            else:
+                self._pull_after(entry, outcome, now)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def _pull_after(self, entry: _Entry, outcome: ApplyOutcome, now: int) -> None:
         """The book moved itself to DESYNC (GAP, CROSSED, THIN, INVALID): plan the rebuild."""

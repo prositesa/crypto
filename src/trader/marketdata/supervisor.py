@@ -100,6 +100,7 @@ from trader.marketdata.subscriptions import (
     PlanSet,
     ReplyVerdict,
 )
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
 from trader_domain.market_models import StreamHost
 from trader_domain.market_ports import (
@@ -312,6 +313,7 @@ class _Spawner(Protocol):
 class _Shared:
     """What every link runner uses: the parts, the numbers, the budget and the task registry."""
 
+    source_operations: _SourceOperations
     parts: SupervisorParts
     config: SupervisorConfig
     link_settings: LinkSettings
@@ -523,20 +525,30 @@ class _LinkRunner:
 
     def _after_failure(self, failure: LinkFailure) -> None:
         """The link failed: unprove its data, tell the listener and the sink, set the next wait."""
-        parts, now = self._s.parts, self._clock.monotonic_ns()
-        decision = self.policy.fail(now, failure)
-        if self._carried:
-            parts.store.mark_connection_down(self.name)
-        self._notify(
-            "listener.link_lost",
-            lambda: parts.listener.link_lost(self.name, self._last_generation, failure),
+        source_operation = self._s.source_operations._begin(
+            _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._after_failure",
+            control=MarketControlKind.LINK_LOST,
         )
-        delay = decision.delay_ns
-        if decision.report_status is not None:
-            delay = max(delay, self._report_throttle(decision) * NS_PER_S)
-        if decision.ban_all_hosts:
-            self._s.budget.block_all_until(now + delay)
-        self._next_attempt_ns = now + delay
+        try:
+            parts, now = self._s.parts, self._clock.monotonic_ns()
+            decision = self.policy.fail(now, failure)
+            if self._carried:
+                parts.store.mark_connection_down(self.name)
+            self._notify(
+                "listener.link_lost",
+                lambda: parts.listener.link_lost(self.name, self._last_generation, failure),
+            )
+            delay = decision.delay_ns
+            if decision.report_status is not None:
+                delay = max(delay, self._report_throttle(decision) * NS_PER_S)
+            if decision.ban_all_hosts:
+                self._s.budget.block_all_until(now + delay)
+            self._next_attempt_ns = now + delay
+        except BaseException:
+            self._s.source_operations._abort(source_operation)
+            raise
+        finally:
+            self._s.source_operations._end(source_operation)
 
     def _report_throttle(self, decision: RetryDecision) -> int:
         """Tell the rate limit sink about a 429 or 418 on the handshake; the wait it applied."""
@@ -567,14 +579,24 @@ class _LinkRunner:
 
     def _shutdown(self) -> None:
         """The link stops on purpose (cancelled): abort what is open and unprove its data."""
-        for conn in self._connections():
-            if conn.session is not None:
-                conn.session.abort()
-        self.policy.stop()
-        self._s.parts.store.mark_connection_down(self.name)
-        self._notify(
-            "listener.link_stopped", lambda: self._s.parts.listener.link_stopped(self.name)
+        source_operation = self._s.source_operations._begin(
+            _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._shutdown",
+            control=MarketControlKind.LINK_STOPPED,
         )
+        try:
+            for conn in self._connections():
+                if conn.session is not None:
+                    conn.session.abort()
+            self.policy.stop()
+            self._s.parts.store.mark_connection_down(self.name)
+            self._notify(
+                "listener.link_stopped", lambda: self._s.parts.listener.link_stopped(self.name)
+            )
+        except BaseException:
+            self._s.source_operations._abort(source_operation)
+            raise
+        finally:
+            self._s.source_operations._end(source_operation)
 
     # -- serving one attempt, with rotations ----------------------------------------------------
 
@@ -715,11 +737,21 @@ class _LinkRunner:
                 return LinkFailure(LinkFailureKind.LOCAL_CLOSE, "the session was closed")
             handled = ingest.handle(frame, conn.source)
             now = frame.received_mono_ns
-            if handled.canary:
-                watch.canary_seen(now)
-                conn.canary.set()
-            else:
-                watch.frame_seen(now)
+            source_operation = self._s.source_operations._begin(
+                _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._read_frame"
+            )
+            try:
+                if handled.canary:
+                    watch.canary_seen(now)
+                    conn.canary.set()
+                else:
+                    watch.frame_seen(now)
+                self._s.source_operations._complete(source_operation)
+            except BaseException:
+                self._s.source_operations._abort(source_operation)
+                raise
+            finally:
+                self._s.source_operations._end(source_operation)
             if handled.reply is not None:
                 result = conn.ledger.on_reply(handled.reply)
                 if result.failure is not None:
@@ -730,14 +762,25 @@ class _LinkRunner:
 
     def _on_listed(self, conn: _Connection, now_mono_ns: int) -> None:
         """The subscription of ``conn`` is listed in full: the connection (and the link) is LIVE."""
-        if self._current is not conn:
-            conn.watch.listed(now_mono_ns)
-        elif self.policy.listed(now_mono_ns):
-            self._notify(
-                "listener.link_live",
-                lambda: self._s.parts.listener.link_live(self.name, conn.generation),
-            )
-        conn.listed.set()
+        source_operation = self._s.source_operations._begin(
+            _SourceFamily.CONNECTION, (self.name,), "_LinkRunner._on_listed",
+            control=MarketControlKind.SOURCE_REPLACED,
+        )
+        try:
+            if self._current is not conn:
+                conn.watch.listed(now_mono_ns)
+            elif self.policy.listed(now_mono_ns):
+                self._notify(
+                    "listener.link_live",
+                    lambda: self._s.parts.listener.link_live(self.name, conn.generation),
+                )
+            conn.listed.set()
+            self._s.source_operations._complete(source_operation)
+        except BaseException:
+            self._s.source_operations._abort(source_operation)
+            raise
+        finally:
+            self._s.source_operations._end(source_operation)
 
     async def _subscribe(self, conn: _Connection, session: StreamSession) -> LinkFailure:
         """The subscriber: send what the ledger plans, paced, and again when the wish changes."""
@@ -974,6 +1017,7 @@ class ConnectionSupervisor:
             ValueError: the numbers contradict each other (the abort limit must be longer than the
                 silence limit) or a name is not usable.
         """
+        self._source_operations = _SourceOperations(self)
         link_settings = LinkSettings.from_settings(config.settings, config.policy)
         self._parts = parts
         self._clock = parts.clock
@@ -989,6 +1033,7 @@ class ConnectionSupervisor:
         self._resumes = 0
         self._leaked = 0
         self._shared = _Shared(
+            source_operations=self._source_operations,
             parts=parts,
             config=config,
             link_settings=link_settings,

@@ -1,0 +1,71 @@
+{
+  "utc": "2026-10-20T03:47:25.567384+00:00",
+  "status": "ROOT_READ_ACTUAL_FIRST_REDS_AND_REPAIRED_COMPONENT_COVERAGE",
+  "proof_sha256": {
+    "market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217/receipt.json": "a8effd5eadef9de230438aafb6297739b46cd8ae8cf447ff8fae2f66f5048530",
+    "market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217/tests.xml": "6b3325a7e26805ed1c07a6469e51013e228a2ece56552f31de7bc71796f854f5",
+    "market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217/collection.json": "4dba753d2eda93bd61310a4f01c008d063b563efa8792448ce56d544ab416252",
+    "market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217/identity.json": "0b086a3b70dbd2c5383cb16eb644a3b125eda79bc02aabd16a3cb2d21a64e424",
+    "market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217/stdout.txt": "3d765d32e9ec6a42a609b3bb6d40a188cd729ae74f4df68d158837b7e3556604",
+    "market-source-values-windows-a990d15eed5d4e2ab3eb58b144294217/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "market-source-values-import-recheck-linux-62a93cc48cd1433fa1fe921f629cbc5a/receipt.json": "c7063505041865c33b272cd1734ae92e46d7417356de7a1c4932c4cd37ff54b9",
+    "market-source-values-import-recheck-linux-62a93cc48cd1433fa1fe921f629cbc5a/tests.xml": "12f753502cb19edd235fd5e95890846c068120fd60d79b2b167da0d6c958956c",
+    "market-source-values-import-recheck-linux-62a93cc48cd1433fa1fe921f629cbc5a/imports.json": "26594e48cd998be94e3e42ef2e333f19f9565d508de545602f9c206e6c5defbb",
+    "market-source-values-import-recheck-linux-62a93cc48cd1433fa1fe921f629cbc5a/run.log": "8145cf1cde27a681bd3e5d24fabbdc9e5a21a879dd73d311ac6b40af303a4c23",
+    "market-source-repair-windows-9132a8b953894fe6a8062cdfbe31a600/receipt.json": "d8e8ae35d2f08a0dd7db5bd48db78bafb06c4cc44d41e38e53a58270126d6ed8",
+    "market-source-repair-windows-9132a8b953894fe6a8062cdfbe31a600/tests.xml": "3f82cc81b76f377826d1448ba9d860efecc0956b412735943b3c560850866347",
+    "market-source-repair-windows-9132a8b953894fe6a8062cdfbe31a600/collection.json": "de105deafcfb2d975d9b258c5164355311ea388ebafe2d7eec7c7e630ceb10a8",
+    "market-source-repair-windows-9132a8b953894fe6a8062cdfbe31a600/identity.json": "7a905c41380a7f651f5655fb095694256f76374dd014543143912a834f667a10",
+    "market-source-repair-windows-9132a8b953894fe6a8062cdfbe31a600/stdout.txt": "c32fd5773c556143277bdfaa0f070d9514477d824d7a4e662fc43b44a5ff6f2a",
+    "market-source-repair-windows-9132a8b953894fe6a8062cdfbe31a600/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "market-source-repair-import-recheck-linux-b3d2be443ff84ce5bd95ba2913e3382f/receipt.json": "2548c59a2bd1023f376ecd637af7f1e3786fbea6bffd5a3fc5fb23508b23cb2b",
+    "market-source-repair-import-recheck-linux-b3d2be443ff84ce5bd95ba2913e3382f/tests.xml": "cedc51276933be961fa4c491b387d268580f3b678ce19586fd0f8aec54c9e7f8",
+    "market-source-repair-import-recheck-linux-b3d2be443ff84ce5bd95ba2913e3382f/imports.json": "36b7fcf018b7e90ae4f25bf2fa693b4f562be09b8cf8a5d8cc1655c37f46440e",
+    "market-source-repair-import-recheck-linux-b3d2be443ff84ce5bd95ba2913e3382f/run.log": "f2665b0d17c406cd5cf94209efad82e4d6c3d369179387ae8ad06198aecbb1da"
+  },
+  "first_windows": {
+    "tests": 822,
+    "passed": 818,
+    "failed": 4,
+    "deselected": 1,
+    "retained_status": "RED"
+  },
+  "first_linux": {
+    "tests": 2895,
+    "passed": 2891,
+    "failed": 4,
+    "deselected": 0,
+    "retained_status": "RED"
+  },
+  "repair_each_os": {
+    "tests": 148,
+    "passed": 148,
+    "failed": 0,
+    "error": 0,
+    "skip": 0,
+    "deselected": 0
+  },
+  "repaired_failure_ids": [
+    "tests/unit/marketdata/test_owned_source_values.py::test_actual_standby_book_cannot_repair_failed_current_book",
+    "tests/unit/risk/test_market_source.py::test_exact_financial_duplicate_and_minimal_reduction_need_no_new_source_pull",
+    "tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[False]",
+    "tests/unit/risk/test_owned_clock_source.py::test_invalidation_only_builds_one_latest_native_shell_and_allocation_failure_is_honest[True]"
+  ],
+  "same_exact_148_ids_on_both_os": true,
+  "joined_unique_covered": {
+    "windows": 822,
+    "linux": 2895
+  },
+  "joined_coverage_is_not_a_fresh_full_run": true,
+  "final_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\market-source-repair-freeze-e7f85c95eb6a43b7b6abaed7a45b888c\\receipt.json",
+    "sha256": "c3d7ac637f78992c66133376742db67f582bf5b8f07afdf98e572b501c191840"
+  },
+  "source15_exact_first_runtime": true,
+  "all933_before_after_current_exact": true,
+  "unchanged_outside_claim": 900,
+  "linux_owned_cleanup_exit": 0,
+  "phase_acceptance": false,
+  "router_deploy": false,
+  "limits": "Finite native market source prerequisite only; no all69 coverage, actual ENTRY, full temporal/prelude, durable restoration or full R11 gate/mutation acceptance."
+}

@@ -424,3 +424,16 @@ project and current claim autonomously, reusing completed code/checks and advanc
 the existing phases. Commit and sync meaningful checkpoints, keep the SAME Claude
 memory/HANDOFF current before any interruption, and leave the exact next step.
 This changes no risk limit, phase gate, router deployment or LIVE authorization.
+
+## 2026-10-20 — Temporarily pause the same work
+
+User: "اوقف مؤقتا". Pause the SAME unfinished project and current P4/R11
+claim now; this supersedes the earlier continue-until-usage-limit instruction
+until an explicit resume. Stop delegated work. Save completed code and actual
+results, unfinished work, exact next step, blockers and existing shared memory;
+commit and run the existing synchronizer before yielding. No further feature
+or maintenance implementation while paused. Native risk-source focused checks
+had already completed (Windows291/Linux296); pending scanner false-positive
+repair and incomplete evidence publication are recorded honestly in HANDOFF.
+This pause changes no product risk limit, phase gate, router deployment or LIVE
+authorization and creates no alternate project, memory or task lane.

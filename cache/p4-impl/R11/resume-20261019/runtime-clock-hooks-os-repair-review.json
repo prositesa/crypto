@@ -1,0 +1,81 @@
+{
+  "schema": "r11-runtime-clock-hooks-os-repair-source-review-v1",
+  "observed_utc": "2026-10-20T01:22:36.830631+00:00",
+  "status": "OS_SPLIT_WRAPPERS_SCOPE_PINS_SOURCE_READ_CLOSED_NO_BLOCKER",
+  "files": {
+    "check_runtime_clock_hooks_windows.py": "3b06e65a7c2a51009cd615edc203d9fb257104c14bf670965c21e7e8be6b1455",
+    "check_runtime_clock_hooks_linux.py": "882433937092d28c03570055138b079a37ed302e86c69186f0862392b06c934e",
+    "runtime-clock-hooks-runner-scope.json": "724e3e866daea0e455fe6ad7698181df135f7d8bd7db2de5da6efc696b175c75",
+    "runtime-clock-hooks-windows-pins-v2.json": "53699c6d9ba4fdd9744c35fcdbad0a65440c1de2db7e64061209a9b801e693d2",
+    "runtime-clock-hooks-linux-pins-v2.json": "bdc391b6ff6e366bdc6a08daf7fa5bed8d1bd56cc016090b056a2c9e80d8b2c5",
+    "amend_runtime_clock_hooks_os_scope.py": "f3e4181d4503480bfa48f8ea4c3fe14c780742745f08de8659a27fcc2094eca7",
+    "runtime-clock-hooks-os-scope-amendment.json": "fce64a148316b4d93ac18fa970f52bfdc96c677b12c3ef8d56772a01df16792b"
+  },
+  "review": "Full finite wrapper/scope diff against exact executed failed wrappers, actual literal decoded children, full amendment script and complete external pin sets reviewed without execution.",
+  "preserved_actual_attempt_inputs": {
+    "check_runtime_clock_hooks_windows.py": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
+    "check_runtime_clock_hooks_linux.py": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
+    "runtime-clock-hooks-runner-scope.json": "baef4f296b83d8240adb467173e352395d89d0eaadf743c753fb1c353d39119b",
+    "runtime-clock-hooks-linux-pins.json": "d129e7f4f55adb47cede813a759da03294b6f9e5a160eafad379f767d125489d",
+    "runtime-clock-hooks-canonical-freeze.json": "74aace33498255e918e5df2479625c067cedd39df99a0780b3ed59ec1e526cec",
+    "runtime-clock-hooks-root-test-review.json": "fef57da192832c2fd4a780fecffaa7fb51b9d7e3277878e92157feb43e26232d",
+    "freeze_runtime_clock_hooks.py": "660db14bf29f61432debbd5fe337856cb61ea8c676641db38d2c27e04619d17b"
+  },
+  "canonical": {
+    "count": 926,
+    "sha256": "74aace33498255e918e5df2479625c067cedd39df99a0780b3ed59ec1e526cec",
+    "all_current_exact_at_observation": true
+  },
+  "children": {
+    "windows": {
+      "sha256": "172e70c3ee89ee9bdb217c17fd101f207f9eb4457e42af0172d0482ca115ec7d",
+      "exact_failed_attempt_child_unchanged": true
+    },
+    "linux": {
+      "sha256": "8311aab840b4957629e94ae746619a8de0f1be533a3d8b43f97ae22c522e1920",
+      "exact_failed_attempt_child_unchanged": true
+    }
+  },
+  "windows": {
+    "modules": 48,
+    "production_origins": 15,
+    "auxiliary_origins": 5,
+    "external_pins": 68,
+    "explicit_tests_equal_independent_diagnosis": true,
+    "both_unsupported_forced_admin_origins_removed": true,
+    "pins_exact_equality_strengthens_previous_subset_check": true,
+    "no_deselection_or_skip_allowance": true
+  },
+  "linux": {
+    "modules": 67,
+    "architecture_selectors": 5,
+    "collected_module_origins": 69,
+    "production_origins": 17,
+    "auxiliary_origins": 5,
+    "external_pins": 91,
+    "only_removed_module": "tests/unit/ctl/test_market_entry.py",
+    "only_declared_deselection": [
+      "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault"
+    ],
+    "all_other_selected_modules_and_architecture_unchanged": true
+  },
+  "unchanged_guards": [
+    "Actual child programs byte-identical to failed attempts: only explicit input scopes/pins change; Hypothesis500/private fresh cache/strict actual origin and XML proof remain.",
+    "All5 auxiliaries are proven already loaded post-normal-collection, without helper preimport.",
+    "Docker exact image/networknone/read-only repo/unprivileged actual identity/bounded waits/exact owned cleanup logic unchanged.",
+    "All926 canonical and all27 actual reviewed code/test bytes remain unchanged.",
+    "No platform stub, source/test assertion/fixture, financial threshold or skip-marker change."
+  ],
+  "required_remaining_proof": "Recorder-owned reader amendment must compare actual Win IDs to Linux restricted48, Linux collected IDs to original actual3460set, and keep both failed-attempt receipts plus entry/Vault-node debt. Reader review is separate from this wrapper source clearance.",
+  "unverified_debt": [
+    {
+      "module": "tests/unit/ctl/test_market_entry.py",
+      "reason": "Cannot collect on Linux because unchanged pywin32 import; cannot collect on Windows because unchanged fcntl store dependency. Whole module has no current executed coverage."
+    },
+    {
+      "node": "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault",
+      "reason": "Windows-only Vault node is intentionally deselected on Linux; its whole module cannot collect on Windows. No coverage claimed."
+    }
+  ],
+  "runtime": "None by reviewer; this permits root to launch first supported scopes, not a PASS or phase verdict."
+}

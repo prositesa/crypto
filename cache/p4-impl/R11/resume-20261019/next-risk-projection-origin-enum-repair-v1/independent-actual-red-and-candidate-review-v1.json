@@ -1,0 +1,166 @@
+{
+  "schema": "same-r11-enum-origin-actual-red-candidate-independent-review-v1",
+  "at": "2026-10-20T22:07:23.223227+00:00",
+  "status": "ACTUAL_RED_CONFIRMED_CANDIDATE_SOURCE_CLEAR_RUNTIME_PENDING",
+  "mode": "Cache-only stdlib source/AST/JSON/raw parsing, no product/helper imports/execution, no actual source/shared writes/Git/SYNC/process/network actions.",
+  "knownRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-known-red-v1.json",
+    "bytes": 6171,
+    "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+  },
+  "rawDiagnosticPins": {
+    "verdict": "RED",
+    "outerExit": 1,
+    "helper": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnose_enum_origin_dispatch.py",
+      "bytes": 8865,
+      "sha256": "4d4239f1c099a6ac11731a7f8b18f6d4dcf85a5a8c47f92a0f3e31d1413ef9e6"
+    },
+    "summary": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG/run-0001/summary.json",
+      "bytes": 658,
+      "sha256": "bcfb64303af5db991a68b5076602cce88bbb3f66c33ffee74c5cb35391f3a506"
+    },
+    "runLog": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG/run-0001/run.log",
+      "bytes": 3867,
+      "sha256": "d5a2b9cd6bb310567aae0a528088771254e68265ae4aecc71946ea96893ac7b0"
+    },
+    "outerExecution": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.execution-receipt.json",
+      "bytes": 492,
+      "sha256": "b5cecb8e711c2c4969a1ccca53534cc2e47943ce02c1b56cee7ec41dbec1c666"
+    },
+    "stdout": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.outer.stdout",
+      "bytes": 3967,
+      "sha256": "2e1c55743b5bdaaa5d53619b87cdd5a2e22a70ffd906d02f32587dc4d709d5dd"
+    },
+    "stderr": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-counterexample-v1/diagnostic.outer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "diagnosticFindings": [
+    "Healthy actual HUMAN-row native control ACTIVE/HTTP1/open.",
+    "Both ordinary self-restoring KeyClass.value and ActorKind.value donors executed exactly once after actual HTTP and returned Runtime ACTIVE; actor remains HUMAN, no forged-human authentication claim.",
+    "Raw log and stdout marker exactly equal recorded actualDiagnostic; run outer1/RED assertion, setup0, original aca source/runtime945 exact."
+  ],
+  "historicalGate": {
+    "summary": {
+      "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION/run-0001/summary.json",
+      "bytes": 1853,
+      "sha256": "5ba777e8d01157b106b0636ba3f3b784256a8ec154e1a2e5abecb3c778cee271"
+    },
+    "outer": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1-outer-result.json",
+      "bytes": 1500,
+      "sha256": "f39ba6a356bcd59e932d91eada75c6d752abc4d2353c0615d20aacad6abf67b1"
+    },
+    "counts": {
+      "pytest-B": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23434,
+        "skipped": 115
+      },
+      "pytest-A": {
+        "collect": 3,
+        "failed": 5,
+        "passed": 23434,
+        "skipped": 115
+      }
+    },
+    "featureAccepted": false,
+    "meaning": "Historical23434PASS/leg GREEN does not discharge actual enum-origin RED. Reader102669 was not executed by this reviewer; no new acceptance here."
+  },
+  "preservation": {
+    "native": {
+      "before": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/native.before.py",
+        "bytes": 72199,
+        "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+      },
+      "candidate": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/native.candidate.py",
+        "bytes": 72329,
+        "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+      },
+      "oldTopLevelDefinitions": 23,
+      "oldSourceAndASTExact": true,
+      "oldAssertionsPreserved": 0,
+      "addedDefinitions": [],
+      "onlyChangedAssignmentTargets": [
+        [
+          "_NATIVE_METHOD_NAMES"
+        ],
+        [
+          "_NATIVE_DISPATCH"
+        ]
+      ]
+    },
+    "test": {
+      "before": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/native-test.before.py",
+        "bytes": 71278,
+        "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+      },
+      "candidate": {
+        "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/native-test.candidate.py",
+        "bytes": 73273,
+        "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+      },
+      "oldTopLevelDefinitions": 53,
+      "oldSourceAndASTExact": true,
+      "oldAssertionsPreserved": 322,
+      "addedDefinitions": [
+        "test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata"
+      ]
+    }
+  },
+  "candidateReview": [
+    "Only two literal named project classes added to existing finite six-dispatch cutset plus own value absence guards. No function/class body or policy/default/Root/CAS/signing/historical behavior edit.",
+    "Existing _original_native_functions checks original class namespaces before reconstructing postprobe risk origins, so named value/dispatch substitution is rejected without calling donated getters.",
+    "Four appended genuine original loader-return cases cover value/getattribute on exactly ActorKind/KeyClass, preserving all old53 test source/AST and322 assertions.",
+    "First format RED and infrastructure launch failure remain preserved; final Ruff/format and strict canonical5 mypy GREEN55ff reused, not rerun.",
+    "Candidate/new tests remain unexecuted; real current repaired postHTTP diagnostic, fresh finite and fullgate/evidence will be required after root adoption/newfreeze."
+  ],
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/api-and-scope-v1.json",
+    "bytes": 4924,
+    "sha256": "4b08a4f48083e26cce635303fee93522889be3ea747bebf29eb764960649aef6"
+  },
+  "handoff": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/final-handoff-v1.json",
+    "bytes": 2300,
+    "sha256": "a1a1479bd61597a4ca7051e39a2a45c056f32e4b1cd86c827166d020e2b64704"
+  },
+  "staticReceipt": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/static-20261020T215817856546Z/receipt.json",
+    "bytes": 6003,
+    "sha256": "55ff0b51804a386bb4c193e4d8109653fad6409af90a477ced1c30f21e55fbbe"
+  },
+  "rawMypy": [
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/static-20261020T215817856546Z/mypy.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/static-20261020T215817856546Z/mypy.stdout",
+      "bytes": 44,
+      "sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a"
+    }
+  ],
+  "priorIndependentPeer": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-origin-enum-repair-v1/publication-source-review-v1.json",
+    "bytes": 3243,
+    "sha256": "ae787bb07c5697579818eb324f87cda335323b3b227163b9b493819bc09df724"
+  },
+  "scopeLimit": "Exactly the two ordinary project enum class dispatch/value surfaces. No private enum/member map/base/MRO/library/function-code/process-memory rewrite expansion; no FeeSource/current18P/ENTRY/fullR11 acceptance.",
+  "featureAccepted": false,
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "runtimeRepairAccepted": false
+}

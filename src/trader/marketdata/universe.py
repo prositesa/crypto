@@ -38,6 +38,7 @@ from types import MappingProxyType
 from typing import Final
 
 from trader.marketdata.settings import MarketSettings
+from trader_domain.market_source import MarketControlKind, _SourceFamily, _SourceOperations
 from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.contract_family import (
     ContractFamily,
@@ -258,6 +259,7 @@ class UniverseTracker:
 
     def __init__(self, settings: MarketSettings, *, max_watched: int) -> None:
         """Create an empty tracker (no host read yet, nothing watched)."""
+        self._source_operations = _SourceOperations(self)
         if type(max_watched) is not int or max_watched < 1:
             raise ValueError("max_watched must be an int of at least 1")
         self._settings = settings
@@ -437,38 +439,60 @@ class UniverseTracker:
     def watch(self, symbols: Iterable[str]) -> WatchResult:
         """Add symbols to the watch set. A symbol that is not listed, not TRADING, or would exceed
         the limit is refused (and said so); nothing is added by guessing."""
-        added: list[str] = []
-        already: list[str] = []
-        unknown: list[str] = []
-        not_trading: list[str] = []
-        over_limit: list[str] = []
-        for symbol in dict.fromkeys(symbols):
-            record = self._by_symbol.get(symbol)
-            if symbol in self._watched:
-                already.append(symbol)
-            elif record is None:
-                unknown.append(symbol)
-            elif not record.is_trading:
-                not_trading.append(symbol)
-            elif len(self._watched) >= self._max_watched:
-                over_limit.append(symbol)
-            else:
-                self._watched[symbol] = None
-                added.append(symbol)
-        return WatchResult(
-            added=tuple(added),
-            already=tuple(already),
-            unknown=tuple(unknown),
-            not_trading=tuple(not_trading),
-            over_limit=tuple(over_limit),
+        source_operation = self._source_operations._begin(
+            _SourceFamily.LISTING, ("TRACKER_WATCH_ADMISSION",), "UniverseTracker.watch",
+            control=MarketControlKind.LISTING_CHANGED,
         )
+        try:
+            added: list[str] = []
+            already: list[str] = []
+            unknown: list[str] = []
+            not_trading: list[str] = []
+            over_limit: list[str] = []
+            for symbol in dict.fromkeys(symbols):
+                record = self._by_symbol.get(symbol)
+                if symbol in self._watched:
+                    already.append(symbol)
+                elif record is None:
+                    unknown.append(symbol)
+                elif not record.is_trading:
+                    not_trading.append(symbol)
+                elif len(self._watched) >= self._max_watched:
+                    over_limit.append(symbol)
+                else:
+                    self._watched[symbol] = None
+                    added.append(symbol)
+            self._source_operations._complete(source_operation)
+            return WatchResult(
+                added=tuple(added),
+                already=tuple(already),
+                unknown=tuple(unknown),
+                not_trading=tuple(not_trading),
+                over_limit=tuple(over_limit),
+            )
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def unwatch(self, symbols: Iterable[str]) -> tuple[str, ...]:
         """Remove symbols from the watch set; return those that were in it."""
-        removed = [symbol for symbol in dict.fromkeys(symbols) if symbol in self._watched]
-        for symbol in removed:
-            del self._watched[symbol]
-        return tuple(removed)
+        source_operation = self._source_operations._begin(
+            _SourceFamily.LISTING, ("TRACKER_WATCH_ADMISSION",), "UniverseTracker.unwatch",
+            control=MarketControlKind.LISTING_CHANGED,
+        )
+        try:
+            removed = [symbol for symbol in dict.fromkeys(symbols) if symbol in self._watched]
+            for symbol in removed:
+                del self._watched[symbol]
+            self._source_operations._complete(source_operation)
+            return tuple(removed)
+        except BaseException:
+            self._source_operations._abort(source_operation)
+            raise
+        finally:
+            self._source_operations._end(source_operation)
 
     def reference_symbols(self) -> ReferenceSymbols:
         """The reference symbols of the listings read so far (see ``reference_symbols``)."""

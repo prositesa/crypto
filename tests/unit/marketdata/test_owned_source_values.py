@@ -1,0 +1,452 @@
+"""Real native originals and operation completion, including failed composites."""
+
+import json
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+
+from tests.unit.binance_market.rest_support import raw_body
+from tests.unit.binance_read.scripted import response
+from tests.unit.ctl.market_source_support import (
+    BTC,
+    COIN,
+    USD,
+    NativeWorld,
+    listing_body,
+    native_world,
+)
+from tests.unit.marketdata.candlekit import make_history_settings, minute_bar
+from tests.unit.marketdata.support import mark_event, receipt_at, run_async, tick, top_event
+from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+from trader.marketdata.book_sync import SnapshotOutcome
+from trader.marketdata.ingest import IngestSource, LinkCounters
+from trader.marketdata.state import SourceClass
+from trader_domain.candles import Timeframe
+from trader_domain.contract_family import SessionGroup
+from trader_domain.market_models import SessionState, SessionType
+from trader_domain.market_ports import DepthEvent, KlineEvent, SessionEvent
+from trader_domain.market_source import (
+    MarketControlKind,
+    MarketSeriesSource,
+    MarketSourcePublishStatus,
+    OriginalTimeBasis,
+)
+
+
+def _top(world: NativeWorld, update_id: int = 100) -> None:
+    world.hub._store.apply_book_top(
+        top_event(update_id=update_id, event_ms=world.clock.now_utc_ns() // 1_000_000),
+        receipt_at(world.clock),
+        source_class=SourceClass.REALTIME,
+        connection="fstream/public",
+    )
+
+
+def test_actual_http_listing_composite_retains_every_original_and_unmapped_host_time() -> None:
+    world = native_world()
+    before = world.clock.monotonic_ns()
+    world.load()
+    frame = world.capture()
+    assert {row.listing.venue for row in frame.listings} == {USD, COIN}
+    for row in frame.listings:
+        assert row.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
+        assert row.accepted_mono_ns >= before
+        assert row.listing == world.hub._tracker.listing(row.listing.venue)
+        assert row.listing.records
+        for record in row.listing.records:
+            assert world.hub._store.record(record.symbol) == record
+    assert frame.quality is None
+    assert world.http.paths() == ["/fapi/v1/exchangeInfo", "/dapi/v1/exchangeInfo"]
+
+
+def test_watch_admission_changes_only_actual_watched_point_without_renewing_listing() -> None:
+    world = native_world()
+    world.load()
+    world.hub._publisher.run_pass()
+    before = world.capture()
+    assert world.hub.watch((BTC,)).added == (BTC,)
+    watched = world.capture()
+    assert watched.watched == world.hub.watched == (BTC,)
+    assert watched.listings == before.listings
+    assert watched.quality is None
+    assert world.hub.unwatch((BTC,)) == (BTC,)
+    assert world.capture().watched == ()
+    assert world.capture().listings == before.listings
+
+
+def test_late_replan_failure_does_not_rename_watch_as_a_fresh_listing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = native_world()
+    world.load()
+    original = world.capture().listings
+
+    def fail() -> None:
+        raise RuntimeError("replan-after-watch")
+
+    monkeypatch.setattr(world.hub, "_replan", fail)
+    with pytest.raises(RuntimeError, match="replan-after-watch"):
+        world.hub.watch((BTC,))
+    assert world.capture().watched == (BTC,)
+    assert world.capture().listings == original
+    assert world.capture().quality is None
+
+
+def test_complete_schedule_and_actual_stream_session_keep_distinct_receipts() -> None:
+    world = native_world()
+    world.load()
+    run_async(world.hub._schedule.read_once())
+    frame = world.capture()
+    assert frame.schedule is not None
+    assert frame.schedule.schedule.sessions
+    assert frame.schedule.read_time_basis is OriginalTimeBasis.HOST_UTC_UNMAPPED
+    assert frame.schedule.schedule.fetched_utc_ns > 0
+    now = world.clock.now_utc_ns() // 1_000_000
+    state = SessionState(SessionGroup.EQUITY, SessionType.NO_TRADING, now - 1, now + 60_000, now)
+    receipt = receipt_at(world.clock)
+    world.hub._store.apply_session(SessionEvent("!tradingSession", state), receipt)
+    assert world.capture().schedule is not None
+    assert frame.schedule.schedule == world.capture().schedule.schedule
+    # The original schedule is not rewritten into this stream's event time.
+    assert all(item.event_ms is None for item in frame.schedule.schedule.sessions)
+
+
+def test_actual_top_and_mark_keep_complete_native_snapshot_and_original_receipt() -> None:
+    world = native_world()
+    world.load()
+    _top(world)
+    receipt = receipt_at(world.clock)
+    world.hub._store.apply_mark(
+        mark_event(tick(event_ms=world.clock.now_utc_ns() // 1_000_000)),
+        receipt,
+        connection="fstream/market",
+    )
+    row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+    assert row.snapshot == world.hub._store.snapshot(BTC)
+    assert row.snapshot.top is not None
+    assert row.snapshot.mark is not None
+    assert row.top_connection == "fstream/public"
+    assert row.mark_connection == "fstream/market"
+    assert row.activity_evaluated_mono_ns == world.clock.monotonic_ns()
+
+
+def test_empty_affected_connection_still_closes_native_quality() -> None:
+    world = native_world()
+    world.load()
+    world.hub._publisher.run_pass()
+    assert world.capture().quality is not None
+    assert world.hub._store.mark_connection_down("never-connected") == ()
+    assert world.capture().quality is None
+
+
+def test_actual_captured_depth_joins_a_measured_request_and_retains_full_book_originals() -> None:
+    world = native_world()
+    world.load()
+    world.hub.watch((BTC,))
+    sync = world.hub._sync
+    target = next(item for item in sync.targets if item.symbol == BTC)
+    world.http.on("/fapi/v1/depth", response(raw_body("depth_btcusdt_l100.json")))
+    snapshot = run_async(world.bundle.metered_rest.fetch_depth(USD, BTC, 100))
+    sync.link_live(target.link, 1)
+    now = world.clock.now_utc_ns() // 1_000_000
+    # Captured REST levels plus a synthetic, explicitly contiguous joining
+    # event exercise the actual synchroniser, not a donated LocalOrderBook.
+    data = {
+        "e": "depthUpdate",
+        "E": now,
+        "T": now,
+        "s": BTC,
+        "U": snapshot.last_update_id,
+        "u": snapshot.last_update_id + 1,
+        "pu": snapshot.last_update_id - 1,
+        "b": [],
+        "a": [],
+    }
+    decoded = BinanceStreamDecoder().decode(
+        json.dumps({"stream": "btcusdt@depth@100ms", "data": data})
+    )
+    assert isinstance(decoded, DepthEvent)
+    source = IngestSource(target.link, 1, "btcusdt@depth@100ms", frozenset(), LinkCounters())
+    sync.on_depth(decoded, receipt_at(world.clock), source)
+    request = next(item for item in sync.poll(world.clock.monotonic_ns()) if item.symbol == BTC)
+    sync.snapshot_arrived(request, SnapshotOutcome(snapshot=snapshot, fault=None, elapsed_ns=0))
+    row = next(item for item in world.capture().books if item.key.symbol == BTC)
+    assert row.view is not None
+    assert row.view == world.hub._store.book_view(BTC, None)
+    if row.receipt_mono_ns is None:
+        assert row.facts is None
+    else:
+        assert row.facts == sync.facts(BTC, row.receipt_mono_ns)
+    assert row.source_generation == 1
+    assert row.connection == target.link
+    assert row.view.last_update_id == snapshot.last_update_id + 1
+    assert row.view.bids[0] == snapshot.bids[0]
+    assert row.view.asks[0] == snapshot.asks[0]
+
+
+def test_closed_native_stream_series_excludes_forming_bar_and_preserves_all_coverage() -> None:
+    world = native_world(history=make_history_settings())
+    world.load()
+    world.hub.watch((BTC,))
+    store = world.hub._candle_store
+    assert store is not None
+    opened = (world.clock.now_utc_ns() // 1_000_000 // 60_000 - 2) * 60_000
+    for offset, closed in ((0, True), (60_000, False)):
+        bar = minute_bar(opened + offset)
+        event = KlineEvent("btcusdt@kline_1m", BTC, "1m", bar, closed, bar.close_time_ms + 1)
+        world.hub._store.apply_kline(event, receipt_at(world.clock))
+    row = next(
+        item
+        for item in world.capture().series
+        if item.key.symbol == BTC and item.timeframe is Timeframe.M1
+    )
+    coverage = store.coverage(BTC, Timeframe.M1)
+    assert coverage is not None
+    assert row.closed == store.closed(BTC, Timeframe.M1)
+    assert row.count == len(row.closed) == 1
+    assert all(candle.closed for candle in row.closed)
+    assert row.first_open_ms == row.last_open_ms == opened
+    assert row.gaps == coverage.gaps
+    assert row.incomplete == coverage.incomplete
+    assert store.forming(BTC, Timeframe.M1) is not None
+
+
+def test_quality_contains_actual_complete_rows_even_when_verdicts_are_not_green() -> None:
+    world = native_world()
+    world.load()
+    result = world.hub._publisher.run_pass()
+    native = world.capture()
+    actual = world.hub._store.capture_quality_pass()
+    assert native.quality is not None
+    assert native.quality == actual
+    assert {row.snapshot.record.symbol for row in native.quality.rows} == set(
+        world.hub.view.symbols()
+    )
+    assert native.quality.time.judgment_utc_ns is None
+    assert native.quality.time.evaluation_mono_ns == result.as_of_mono_ns
+    assert any(not row.final.gate_open for row in native.quality.rows)
+    assert any(row.final.excluded for row in native.quality.rows)
+    for symbol, verdict in result.verdicts.items():
+        assert world.hub._store.stored_verdict(symbol) is verdict
+    assert world.hub._store.stored_global_verdict() is result.global_verdict
+
+
+def test_native_stale_and_local_association_are_independent_during_genuine_financial_race(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = native_world()
+    world.load()
+    original = world.hub._publisher._estimate
+    winner: list[object] = []
+
+    def estimate() -> Any:
+        if not winner:
+            winner.append(world.financial_commit())
+        return original()
+
+    monkeypatch.setattr(world.hub._publisher, "_estimate", estimate)
+    result = world.hub._publisher.run_pass()
+    assert winner
+    assert world.capture().quality is None
+    local = world.hub._store.capture_quality_pass()
+    assert local is not None
+    assert local.global_verdict == result.global_verdict
+    for symbol, verdict in result.verdicts.items():
+        assert world.hub._store.stored_verdict(symbol) is verdict
+
+
+def test_native_quality_is_closed_before_the_first_clock_callback_and_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = native_world()
+    world.load()
+    world.hub._publisher.run_pass()
+    old_local = world.hub._store.capture_quality_pass()
+    assert world.capture().quality is not None
+    invoked: list[str] = []
+
+    def fail() -> int:
+        invoked.append("M")
+        assert world.capture().quality is None
+        raise RuntimeError("first-clock-after-close")
+
+    monkeypatch.setattr(world.clock, "monotonic_ns", fail)
+    with pytest.raises(RuntimeError, match="first-clock-after-close"):
+        world.hub._publisher.run_pass()
+    assert invoked == ["M"]
+    assert world.capture().quality is None
+    assert world.hub._store.capture_quality_pass() == old_local
+
+
+def test_history_capture_is_detached_and_does_not_read_or_rejudge_current_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = native_world()
+    world.load()
+    world.hub._publisher.run_pass()
+    before = world.capture()
+
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("inspection must not create a new observation")
+
+    monkeypatch.setattr(world.clock, "monotonic_ns", forbidden)
+    monkeypatch.setattr(world.clock, "now_utc_ns", forbidden)
+    monkeypatch.setattr(world.hub._publisher, "run_pass", forbidden)
+    monkeypatch.setattr(world.bundle.service, "estimate", forbidden)
+    first, second = world.capture(), world.capture()
+    assert first == second == before
+    assert first is not second
+    assert first.quality is not second.quality
+
+
+def test_native_candle_binding_requires_exact_original_source_and_retained_handler() -> None:
+    world = native_world(history=make_history_settings())
+    world.load()
+    world.hub.watch((BTC,))
+    store = world.hub._candle_store
+    assert store is not None
+    handler = world.hub._store._kline_handler
+    assert handler is not None
+    assert world.capture().series_source is MarketSeriesSource.NATIVE
+    world.hub.set_kline_handler(None)
+    assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
+    world.hub.set_kline_handler(handler)
+    assert world.capture().series_source is MarketSeriesSource.NATIVE
+    donor = native_world(history=make_history_settings()).hub._candle_store
+    assert donor is not None
+    assert type(donor) is type(store)
+    world.hub.set_candle_source(donor)
+    assert world.capture().series_source is MarketSeriesSource.DIAGNOSTIC_ONLY
+    world.hub.set_candle_source(store)
+    assert world.capture().series_source is MarketSeriesSource.NATIVE
+
+
+def _selection(world: NativeWorld, family: str) -> MarketSourcePublishStatus:
+    writer = world.source.writer
+    calls: dict[str, Callable[[], MarketSourcePublishStatus]] = {
+        "LISTING": lambda: writer.publish_listing(USD),
+        "SCHEDULE": writer.publish_schedule,
+        "SESSION": writer.publish_schedule,
+        "CONNECTION": writer.publish_connections,
+        "INSTRUMENT": lambda: writer.publish_instrument(BTC),
+        "BOOK": lambda: writer.publish_book(BTC),
+        "PROOF": lambda: writer.publish_book(BTC),
+        "SERIES": lambda: writer.publish_series(BTC, Timeframe.M1),
+        "CANDLE_BINDING": writer.publish_candle_binding,
+        "QUALITY": lambda: writer.begin_quality_pass().publish(),
+    }
+    return calls[family]()
+
+
+def _assert_selection_refused(world: NativeWorld, family: str) -> None:
+    if family == "QUALITY":
+        with pytest.raises(RuntimeError, match="actual Store"):
+            world.source.writer.begin_quality_pass()
+    else:
+        assert _selection(world, family) is MarketSourcePublishStatus.STALE
+
+
+def _operation(world: NativeWorld, family: str) -> Callable[[], object]:
+    now = world.clock.now_utc_ns() // 1_000_000
+    state = SessionState(SessionGroup.EQUITY, SessionType.NO_TRADING, now - 1, now + 1, now)
+    candle_store = world.hub._candle_store
+    assert candle_store is not None
+    return {
+        "LISTING": lambda: run_async(world.hub._universe.read_once(USD)),
+        "SCHEDULE": lambda: run_async(world.hub._schedule.read_once()),
+        "SESSION": lambda: world.hub._store.apply_session(
+            SessionEvent("!tradingSession", state), receipt_at(world.clock)
+        ),
+        "CONNECTION": lambda: world.hub._store.mark_connection_down("fstream/public"),
+        "INSTRUMENT": lambda: world.hub._store.invalidate_all("actual-producer-failure"),
+        "BOOK": lambda: world.hub._store.detach_book(BTC),
+        "PROOF": lambda: world.hub._reconciler.forget((BTC,)),
+        "SERIES": lambda: candle_store.request_recheck((BTC,)),
+        "CANDLE_BINDING": lambda: world.hub.set_candle_source(None),
+        "QUALITY": world.hub._publisher.run_pass,
+    }[family]
+
+
+@pytest.mark.parametrize(
+    "family",
+    [
+        "LISTING",
+        "SCHEDULE",
+        "SESSION",
+        "CONNECTION",
+        "INSTRUMENT",
+        "BOOK",
+        "PROOF",
+        "SERIES",
+        "CANDLE_BINDING",
+        "QUALITY",
+    ],
+)
+def test_every_actual_family_refuses_old_selector_during_close_and_after_failed_mirror(
+    monkeypatch: pytest.MonkeyPatch,
+    family: str,
+) -> None:
+    world = native_world(history=make_history_settings())
+    world.load()
+    world.hub.watch((BTC,))
+    world.hub._publisher.run_pass()
+    if family == "LISTING":
+        changed = json.loads(listing_body("fapi"))
+        next(row for row in changed["symbols"] if row["symbol"] == BTC)["status"] = "BREAK"
+        world.http.on("/fapi/v1/exchangeInfo", response(changed))
+    finance = world.finance()
+    clock = world.bundle.repository._capture_root().clock
+    # Observe the genuine fixed sink, delegating its real latest-root close.
+    # This hook creates no invocation, output, completion or repair token.
+    sink = world.hub._store._source_operations._sink
+    assert sink is not None
+    original = sink._source_begin
+    seen: list[str] = []
+
+    def fail(invocation: Any, control: MarketControlKind | None) -> object:
+        expected = original(invocation, control)
+        if invocation.family.value == family and control is not None and not seen:
+            seen.append(family)
+            _assert_selection_refused(world, family)
+            assert world.capture().quality is None
+            raise RuntimeError("actual-close-before-fallible-mirror")
+        return expected
+
+    monkeypatch.setattr(sink, "_source_begin", fail)
+    with pytest.raises(RuntimeError, match="actual-close-before-fallible-mirror"):
+        _operation(world, family)()
+    assert seen == [family]
+    _assert_selection_refused(world, family)
+    assert world.capture().quality is None
+    assert world.finance() == finance
+    assert world.bundle.repository._capture_root().clock is clock
+
+
+def test_nested_same_key_terminal_is_not_a_fallback_completion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = native_world()
+    world.load()
+    sink = world.hub._store._source_operations._sink
+    assert sink is not None
+    original = sink._source_complete
+    nested: list[str] = []
+
+    def complete(invocation: Any) -> MarketSourcePublishStatus:
+        if invocation.callsite == "MarketStateStore.apply_book_top" and not nested:
+            nested.append("actual-nested-top")
+            _top(world, 101)
+        return original(invocation)
+
+    monkeypatch.setattr(sink, "_source_complete", complete)
+    _top(world, 100)
+    assert nested == ["actual-nested-top"]
+    assert world.source.writer.publish_instrument(BTC) is MarketSourcePublishStatus.STALE
+    row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+    assert row.snapshot.top is None
+    monkeypatch.setattr(sink, "_source_complete", original)
+    _top(world, 102)
+    row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+    assert row.snapshot.top is not None
+    assert row.snapshot.top.update_id == 102

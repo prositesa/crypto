@@ -5,6 +5,26 @@
 LATEST 2026-10-19 ROUTER-FIRST RESUME, Codex win-naji/main successor session
 01a15413-2b0a-7552-9ff4-1858db01f3cc, SAME claim/shared files. HOME/CONNECTED,
 user says start router then complete everything; no gate waiver, no new lane/checkout.
+CURRENT 2026-10-20T03:36:41.413773+00:00 ACTIVE actual first-runtime repairs.
+- ACTIVE first-runtime repair claim 2026-10-20T03:36:41.413773+00:00; SAME win-naji/main/Codex01a15413.
+  Windows822=818PASS/4FAIL/0ERROR/0SKIP with1 exact prior OS deselection;
+  Linux2895=2891PASS/4FAIL/0ERROR/0SKIP, no deselection.
+  Original full REDs/actual case IDs/imports/pins stay untouched. Full933 Linux
+  before/after exactly equals reviewedfreeze2615af67; protected901 paths unchanged.
+  Actual failures are test integration/fixture issues: duplicate flag differs by
+  design, native standby needs its real canary/prepare before poll, and two old
+  Root-allocation parameters still expect6 arguments although market makes7.
+  CLAIM expands SAME task to15source/17test: root owns added existing
+  tests/unit/risk/test_owned_clock_source.py, recorder owns its earlier16.
+  Preserve d79a829a before any edit; narrow Root7 assertion adds exact latest
+  market identity, with all oldAST unchanged after only the declared reversal.
+  Recorder's two existing new tests get actual flag/receipt and native canary
+  order fixes, without changing product behavior, authority or prior RED evidence.
+  No source edits are planned; source15 remain final0ef7 plusroot3. NEXT commit
+  this claim, normalSYNC, rootadopt, apply reviewed3test repairs, statics/refreeze,
+  then ONLY three complete affected modules on both OS with exact fresh pins.
+  Earlier unchanged passing cases retain their evidence. No fullR11/ENTRY/deploy.
+
 CURRENT 2026-10-20T03:16:49.343722+00:00 ACTIVE pre-runtime readiness.
 - ACTIVE pre-runtime freeze readiness: producer12 final0ef7ee63 (bridge4e1c2b11),
   root3 unchanged94e2/ea7f/28d0 and finaltest16 readiness51eaf963 are source-read

@@ -1,0 +1,103 @@
+{
+  "schema": "r11-market-fence-offlock-compaction-proposal-v1",
+  "observed_utc": "2026-10-20T02:28:58.200305+00:00",
+  "status": "FINITE_PRIVATE_REPRESENTATION_PROPOSAL_ROOT_OWNED_NOT_IMPLEMENTED_BY_REVIEWER",
+  "trigger": "Initial _publish appended a closedFalse resolution node for every ordinary unblocked source tick. Even removing that, successful quality rounds accumulated beginTRUE+resolutionFALSE history. No product run is inferred from this source-read finding.",
+  "minimal_index": {
+    "per_family": "Immutable broad_closed plus explicit_closed keys and repaired_under_broad keys. Fixed10family tuple/map, not public DTO/revision authority. If kind is consumed, preserve latest current broad cause and per-explicit-key cause without retaining obsolete event history.",
+    "query_exact": "key in explicit_closed OR (broad_closed AND key not in repaired_under_broad)",
+    "query_broad": "broad_closed; explicit row closures still govern those row queries.",
+    "apply_in_original_oldest_to_newest_order": {
+      "broad_true": "Set broad_closed True; clear repaired_under_broad; preserve explicit_closed.",
+      "broad_false": "Set broad_closed False; clear repaired_under_broad; preserve explicit_closed.",
+      "exact_true": "Add key to explicit_closed; remove key from repaired_under_broad.",
+      "exact_false": "Remove key from explicit_closed; add key to repaired_under_broad only while broad_closed, otherwise no retained resolved-key entry needed."
+    }
+  },
+  "publication_algorithm": [
+    "Initial source private lineage may start at immutable empty index. Keep each actual latest known closure a bounded one-node/shell append under SAME Lock, preserving latest finance/audit/cash/clock and all other fences.",
+    "For a positive publication, consume only actual registered completion with unchanged invocation expectedRoot. Compact that expectedRoot pending tail outside Lock once, chronological order, into the immutable per-family state. No rebase to a newer Root.",
+    "If already indexed with no pending tail, return/reuse same index. If matching scope is not blocked and no source control changes lineage, ordinary row tick reuses it and adds no resolution node or index/family-map rebuild.",
+    "Only actual matching legitimate repair applies exact/broad FALSE to its own eligible scope. Update only that family outside Lock; wholeRootCAS installs source row updates plus compact index. Unrelated family/key closures remain.",
+    "A successful quality beginTRUE+repairFALSE round compacts into small fixed quality state instead of preserving every pass. Failed/unpublished controls remain unresolved, never TTL-released.",
+    "Consecutive identical family/key/kind closedTRUE heads may be coalesced with fixed-node work, retaining their semantic cause and every older different scope. Actual Root/governing identity must still change on each control, preserving ABA. This optimization does not resolve a fence."
+  ],
+  "required_discriminating_cases": [
+    {
+      "events_newest_first": [
+        "broadFALSE",
+        "BTCtrue"
+      ],
+      "queries": {
+        "BTC": "blocked",
+        "ETH": "open"
+      }
+    },
+    {
+      "events_newest_first": [
+        "BTCfalse",
+        "broadTRUE"
+      ],
+      "queries": {
+        "BTC": "open",
+        "ETH": "blocked"
+      }
+    },
+    {
+      "events_newest_first": [
+        "broadTRUE",
+        "BTCfalse"
+      ],
+      "queries": {
+        "BTC": "blocked",
+        "ETH": "blocked"
+      }
+    },
+    {
+      "events_newest_first": [
+        "broadFALSE",
+        "broadTRUE",
+        "BTCtrue"
+      ],
+      "queries": {
+        "BTC": "blocked",
+        "ETH": "open"
+      }
+    },
+    {
+      "events_newest_first": [
+        "ETHfalse",
+        "BTCtrue",
+        "broadTRUE"
+      ],
+      "queries": {
+        "BTC": "blocked",
+        "ETH": "open",
+        "XRP": "blocked"
+      }
+    },
+    {
+      "events_newest_first": [
+        "QUALITY-broadFALSE",
+        "BOOK-BTCtrue"
+      ],
+      "queries": {
+        "BOOK-BTC": "blocked"
+      }
+    }
+  ],
+  "complexity_and_honesty": [
+    "Ordinary already-indexed unblocked tick uses fixed family/key membership and reuses lineage; no700-row full graph reconstruction. Source row map sharing/copying remains its existing separate implementation concern.",
+    "Compaction work is off-lock and proportional to pending unindexed controls plus changed family state, not all past successful quality rounds. Exact unresolved key/cause cardinality is real state; cannot be silently removed or called bounded by elapsed time.",
+    "Arbitrary indefinitely failing/interleaved controls with no successful compaction may still accumulate pending backlog; consecutive same-head coalescing handles the common repeated failure case only. Do not claim worst-case constant time/space or universal latency. If a hard bound is required under continuous adversarial races, root must separately adopt a concrete bounded persistent-index strategy or background representation-only CAS policy, rather than silently changing latest-close/one-swap semantics.",
+    "Do not move fallible full compaction before the mandatory known-close in a way that can drop/delay it, and do not let a later representation-compaction CAS silently rebase a positive invocation."
+  ],
+  "source_observations": {
+    "initial_root_risk_file": "7a33ffeb6221d7433a4467e5fb6edff8f58c9e798ef39a5c4d4d98b7553b705b",
+    "fixed_wildcard_and_initial_bind_guard_observation": "b14456630bcbdaccac53fa5ec06b96d76b53b26d4c25bc1589087c74b6c231f9",
+    "domain_guard_observation": "67d38284f6791962cb8ccdfccff77db885cc193be3013d32daf1d110d3fa2e8c",
+    "memory_root_carries_independently_ast_reversed_exact": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b"
+  },
+  "reviewer_actions": "Source/AST/hash/JSON reads and ignored cache proposal writes only; no source edit, product imports/calls/tests/runtime/Git/sync/HF/shared-memory.",
+  "scope": "Private root3 representation only, public API/authority/ENTRY/economic thresholds unchanged; author/root decide implementation and own proofs."
+}

@@ -1,0 +1,56 @@
+{
+  "utc": "2026-10-20T02:29:06.155268+00:00",
+  "paths": {
+    "src/trader_domain/market_source.py": "94e2b96ea321f628060d15f4c33c0e4c2eea955dc9bee1aec04c4e2fa6119a35",
+    "src/trader/risk/market_source.py": "6ad255326eff28989591d24c7ed7c9b9bcd56f93e625f8ee65dbb6d951026cae",
+    "src/trader/risk/memory_store.py": "28d04be6f36e84c85c4f18a85ca3f874a0bcff1a7dcce2bd06e25aa3430d296b"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 0,
+      "output": "3 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "src/trader_domain/market_source.py",
+        "src/trader/risk/market_source.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  ],
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "all_passed": true
+}

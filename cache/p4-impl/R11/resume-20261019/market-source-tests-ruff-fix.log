@@ -1,0 +1,92 @@
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\ctl\test_market_source_wiring.py:59:101
+   |
+58 | @pytest.mark.parametrize("changed", ["clock", "service", "rest", "writer", "foreign-hub"])
+59 | def test_bind_refuses_equal_or_foreign_native_graph_before_positive_publication(changed: str) -> None:
+   |                                                                                                     ^^
+60 |     world, foreign = native_world(bind=False), native_world()
+61 |     if changed == "foreign-hub":
+   |
+
+line-too-long: Line too long (106 > 100)
+  --> tests\unit\ctl\test_market_source_wiring.py:65:101
+   |
+63 |     else:
+64 |         substitutions: dict[str, object] = {
+65 |             "clock": ManualClock(world.clock.now_utc_ns(), start_monotonic_ns=world.clock.monotonic_ns()),
+   |                                                                                                     ^^^^^^
+66 |             "service": foreign.bundle.service,
+67 |             "rest": foreign.bundle.metered_rest,
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\ctl\test_market_source_wiring.py:70:101
+   |
+68 |             "writer": foreign.source.writer,
+69 |         }
+70 |         field = {"clock": "clock", "service": "clock_service", "rest": "rest", "writer": "source_writer"}[changed]
+   |                                                                                                     ^^^^^^^^^^^^^^
+71 |         parts = replace(world.parts, **{field: substitutions[changed]})
+72 |         hub = MarketHub(parts, world.config)
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:144:101
+    |
+142 |     assert native.quality is not None
+143 |     assert native.quality == actual
+144 |     assert {row.snapshot.record.symbol for row in native.quality.rows} == set(world.hub.view.symbols())
+    |                                                                                                     ^^^
+145 |     assert native.quality.time.judgment_utc_ns is None
+146 |     assert native.quality.time.evaluation_mono_ns == result.as_of_mono_ns
+    |
+
+too-many-return-statements: Too many return statements (8 > 6)
+   --> tests\unit\marketdata\test_owned_source_values.py:244:5
+    |
+244 | def _selection(world: NativeWorld, family: str) -> MarketSourcePublishStatus:
+    |     ^^^^^^^^^^
+245 |     writer = world.source.writer
+246 |     if family == "LISTING":
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:271:101
+    |
+269 |         "LISTING": lambda: run_async(world.hub._universe.read_once(USD)),
+270 |         "SCHEDULE": lambda: run_async(world.hub._schedule.read_once()),
+271 |         "SESSION": lambda: world.hub._store.apply_session(SessionEvent("!tradingSession", state), receipt_at(world.clock)),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+272 |         "CONNECTION": lambda: world.hub._store.mark_connection_down("fstream/public"),
+273 |         "INSTRUMENT": lambda: world.hub._store.invalidate_all("actual-producer-failure"),
+    |
+
+line-too-long: Line too long (154 > 100)
+   --> tests\unit\marketdata\test_owned_source_values.py:282:101
+    |
+282 | â€¦ESSION", "CONNECTION", "INSTRUMENT", "BOOK", "PROOF", "SERIES", "CANDLE_BINDING", "QUALITY"])
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+283 | â€¦e_and_after_failed_mirror(
+284 | â€¦
+    |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\marketdata\test_state_listing.py:41:101
+   |
+39 |     clock = make_clock()
+40 |     policy = make_policy()
+41 |     return MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
+   |                                                                                                     ^^^^^^^
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\marketdata\test_view.py:247:101
+    |
+245 |     clock = make_clock()
+246 |     policy = make_policy()
+247 |     store = MarketStateStore(clock, policy, LagMonitor(policy), source_writer=RecordingMarketSourceWriter())
+    |                                                                                                     ^^^^^^^^
+248 |     for listing in full_universe():
+249 |         store.set_listing(listing)
+    |
+
+Found 28 errors (19 fixed, 9 remaining).

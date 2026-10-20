@@ -1,0 +1,9 @@
+{
+  "first_failure": "AssertionError: ('src/trader/marketdata/session.py', 'MarketHub.diagnostics', 'unplanned old function changed')",
+  "cause": "Root helper named health instead of actual diagnostics for the already reviewed one-line _estimator->clock_service read migration.",
+  "repair": "Read complete actual diagnostics/health methods; change permitted name from health to diagnostics only. health remains AST-unchanged and no broad allowance added.",
+  "preserved_first_helper": "runtime-clock-hooks-source-history/review-helper-first-before-diagnostics-name.py",
+  "first_acceptance_artifact_written": false,
+  "product_or_test_run": false,
+  "source_changes_for_this_repair": false
+}

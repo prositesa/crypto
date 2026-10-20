@@ -41,7 +41,7 @@ allowed = {
  "src/trader/adapters/binance/market_client.py": set(),
  "src/trader/marketdata/restmeter.py": set(),
  "src/trader/marketdata/clock_sync.py": {"ClockSync.__init__", "ClockSync.estimate", "ClockSync.invalidate", "ClockSync.step", "ClockSync.measure_now", "ClockSync._measure_if_due", "ClockSync._round", "ClockSync._probe"},
- "src/trader/marketdata/session.py": {"MarketHub.__init__", "MarketHub.invalidate_all", "MarketHub.health", "MarketHub._estimate", "MarketHub._maintain", "MarketHub._after_invalidation"},
+ "src/trader/marketdata/session.py": {"MarketHub.__init__", "MarketHub.invalidate_all", "MarketHub.diagnostics", "MarketHub._estimate", "MarketHub._maintain", "MarketHub._after_invalidation"},
  "src/trader/admin/ctl/market_real_wiring.py": {"BinanceMarketWiring.__init__", "BinanceMarketWiring.runtime"},
  "src/trader/admin/ctl/real_wiring.py": {"BinanceWiring.public_adapter", "BinanceWiring.read_adapter"},
 }

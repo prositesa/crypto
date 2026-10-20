@@ -11,3 +11,10 @@ The eleven-source cutset, core-free L0 ports, one cached actual refusal handler 
 Sixteen exact test paths include two new modules. Native measurement/CAS tests must preserve original oracles and cannot accept missing-argument negatives, raw samples or fabricated reports. The historical1ns ceil control is explicitly an untrusted readonly arithmetic unit; reachable owned boundaries and the500000ns minimum require actual probes. The accepted service module remains unedited, with reruns justified by changed source.
 
 The companion's62 helper/120 source consumer modules are static planning metadata, not dynamic completeness or collected counts; this reviewer did not re-enumerate all its edges. No product/test, Docker, network, Git, HANDOFF or memory execution/change occurred. No ENTRY, source authority, full temporal coverage or R11 acceptance is claimed. Exact previous review bytes are preserved in `runtime-clock-hooks-review-history/design-c69de711/`.
+
+
+## Frozen source review
+
+Source reading is closed with no blocker at final11 freeze `c1fec305`; test/runtime review is pending. Full first diffs and final deltas were read. The root-found runtime facade mismatch is corrected, and the reviewer-found stale retry gap now uses one private scheduler operation marker while keeping actual timestamps and old physical-error anchors. Original public/read settings are checked before overrides/resources. No source-only finding is mislabeled an executed test RED.
+
+Independent raw-byte checks preserve103 old functions across signer/client/meter/domain/admin except the three intended admin changes, plus the complete time-probe/error/backoff/Hub split-floor helpers. Market inner math differs only by the required collaborator name. Actual all11 Ruff/format/full strict-mypy pass receipt `f1a7e0ad` was read; the first static RED is retained. No product/helper/test was executed by the reviewer. Exact prior design bytes remain under `runtime-clock-hooks-review-history/design-9f46bff3/`.

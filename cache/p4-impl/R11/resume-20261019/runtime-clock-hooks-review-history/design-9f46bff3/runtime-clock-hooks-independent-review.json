@@ -1,0 +1,288 @@
+{
+  "schema": "r11-runtime-clock-hooks-independent-design-review-v1",
+  "observed_utc": "2026-10-20T00:48:40.768110+00:00",
+  "status": "CLOSED_NO_FINITE_DESIGN_OR_MIGRATION_PLAN_BLOCKER_ROOT_CLAIM_ADOPTION_STILL_REQUIRED",
+  "reviewer": "/root/venues_review",
+  "contract": {
+    "json": "runtime-clock-hooks-api.json",
+    "sha256": "127d1c7d42b780023325e51b552af6035f95e4b3c4c3c9eecf1b8e1a4e48343e",
+    "markdown": "runtime-clock-hooks-api.md",
+    "md_sha256": "9cd4ca0b3617a5d5e981f3694a216aa26fa8dbd8e73152167e6fb88ebbba6d36"
+  },
+  "scope": "Full initial proposal and MD, exact owner-first amended delta, actual source seams and all30 pinned originals; no product code/test/helper execution or code authorization.",
+  "all30_pins_independently_rehashed": true,
+  "source_pins": {
+    "tests/unit/binance_read/rig.py": {
+      "sha256": "071f774d1b6299a50ced15f178e161b8c6c1efb6d40a3e2e42efaa2b5420e854",
+      "bytes": 9484
+    },
+    "tests/unit/binance_read/test_warm_clock_probes.py": {
+      "sha256": "293ff2f966c58b1ffb82cb55945968a0fd63e3af9aa92dd8cb45e92f2b08cc45",
+      "bytes": 15637
+    },
+    "tests/unit/binance_market/test_exchange_now.py": {
+      "sha256": "36e85d7093c0478bf1016ad61d65a3081ebcf9cd0bc117ffbb6dab3032ba97a2",
+      "bytes": 5238
+    },
+    "tests/unit/binance_market/rest_support.py": {
+      "sha256": "576cc53eff2157c82211bc23f61aa07e6f722a317193ecd59cb6bc7b0397a23a",
+      "bytes": 7480
+    },
+    "tests/unit/binance_read/test_loopback_faults.py": {
+      "sha256": "753e284206ce28cc2ffc22b6fa2a8521d6945cde32946cd0aa83f3e2b30d1998",
+      "bytes": 12200
+    },
+    "tests/unit/binance_market/test_shared_budgets.py": {
+      "sha256": "bf45bbc85928d60c1996563b00d933c6cac1321df2b973c9d95090930c498777",
+      "bytes": 12097
+    },
+    "tests/unit/marketdata/test_clock_sync.py": {
+      "sha256": "e1a19828aeb66d728c76858358c3f9b5f7c5ef37e849f12c54e764dab8a8f762",
+      "bytes": 13489
+    },
+    "tests/integration/marketdata/replay.py": {
+      "sha256": "d0c9b2601a7047d3441a443e4f49dbda29a2dc7d7e0745399aa216367773dbac",
+      "bytes": 14443
+    },
+    "tests/unit/marketdata/hubrig.py": {
+      "sha256": "a6d3e17fc01c03b9a8c8e213ac77af4189b61104124b7aa0b0db38870b3064d8",
+      "bytes": 25265
+    },
+    "tests/unit/marketdata/test_hub_candles.py": {
+      "sha256": "d57751595531ba6d351c57e9c412fed7c385f805386a017168a865617994531f",
+      "bytes": 16234
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "397bd543d24296f721b9c9b6378f6b475b37eab4c9ef14c3f90f59b963960fba",
+      "bytes": 54348
+    },
+    "tests/unit/ctl/test_real_wiring.py": {
+      "sha256": "d4b839aa2cf4dba97a039c0f07239fc93769eb839d5f9fc591e469ce0648c91c",
+      "bytes": 16144
+    },
+    "tests/contract/transport/test_session_clock.py": {
+      "sha256": "5c737f35b2fbda26b82cb41f2d3fbe965bc290b23f6ca5cafea3abeceac375a4",
+      "bytes": 5290
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "sha256": "773cc58b6043daba681c2cfb89b4c27685077167d8a3d5b48e6487e210d4039c",
+      "bytes": 14047
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "sha256": "0f2600ebea1f323bd2b765315797667d856e8b0e1aa1b4b6f4da2b771d3f8590",
+      "bytes": 15351
+    },
+    "src/trader/adapters/binance/market_client.py": {
+      "sha256": "fa0b21af2865f5a4a82aeb245ad2143e90a82fc3b1e37b99ef568972e24a5450",
+      "bytes": 27424
+    },
+    "src/trader_domain/clock_service.py": {
+      "sha256": "437eb69f2f967fc25f86946ce1ae9093c97f89e34d72085558f9381fdf7d9c6c",
+      "bytes": 5188
+    },
+    "src/trader/admin/ctl/clock_service.py": {
+      "sha256": "e5edeaee7a0ea5b002581e70d978eda787bf7936a37dddf7574af6ac6d0c32af",
+      "bytes": 19603
+    },
+    "src/trader/adapters/binance/adapter.py": {
+      "sha256": "03bcb79b31c270ae6a1cd9762cc9c2d11daf3f9f2cea7c6bfb7bff3aec859dc8",
+      "bytes": 33969
+    },
+    "src/trader/adapters/binance/client.py": {
+      "sha256": "f3e049ddb944f5b465f7e2c1b72627c5253e7d4bead35bc391754b505554556c",
+      "bytes": 17712
+    },
+    "src/trader/adapters/base/transport/signing.py": {
+      "sha256": "a0c983ed8ee469d6334d382d6deaa29dd0df426006645a0bd19f73517516dbbf",
+      "bytes": 13172
+    },
+    "src/trader/marketdata/clock_sync.py": {
+      "sha256": "a3c2825f61c5b4d882f22c794e7da2dc580da55c744afaf0ae474751c5d322de",
+      "bytes": 9240
+    },
+    "src/trader/marketdata/restmeter.py": {
+      "sha256": "64410ff9775fb8123aea1c64e85dc37fcd300c4ad10f7e10de3957e6e9816982",
+      "bytes": 6107
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "7638f0efda5cbda54b1d89770fa7930c8fefab165028b5354f218c8113cc7028",
+      "bytes": 46488
+    },
+    "src/trader/risk/clock_source.py": {
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+      "bytes": 6315
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "tests/architecture/rules/contracts.py": {
+      "sha256": "c618a4a5bf1f58827c77fe4c6d176f613dbd67e85f9e6dcd96a6f82dbabd3d96",
+      "bytes": 23232
+    },
+    ".cache/p4-impl/R11/resume-20261019/runtime-clock-constructor-inventory.json": {
+      "sha256": "76ca57821b640e661ab43b31e4233bfc0c8976edda32e97a2fecbd7881db71b3",
+      "bytes": 16814
+    },
+    ".cache/p4-impl/R11/resume-20261019/runtime-clock-bootstrap-root-adoption.json": {
+      "sha256": "e520a67bfe0aab842a00d17c3dc3869ecce2aeefb83eb9c9b205c7262b612b4e",
+      "bytes": 1374
+    },
+    ".cache/p4-impl/R11/resume-20261019/runtime-clock-bootstrap-source-freeze.json": {
+      "sha256": "429e71ffeedbd0a3d0feffd84c61d41b385125f49bc583d1633d74d128ce96de",
+      "bytes": 6157
+    }
+  },
+  "confirmed_initial_finding": {
+    "id": "HOOK01",
+    "status": "RESOLVED_IN_AMENDED_CONTRACT_NOT_IMPLEMENTED_OR_EXECUTED",
+    "refs": [
+      "src/trader/marketdata/session.py:943",
+      "src/trader/marketdata/session.py:953",
+      "src/trader/marketdata/session.py:955",
+      "src/trader/marketdata/session.py:1236",
+      "src/trader/marketdata/session.py:1247"
+    ],
+    "counterexample_from_source": "A valid manual invalidation succeeds in MarketStateStore, then restart_books raises before _after_invalidation is entered. Moving owner invalidation only to first line of _after would still suppress known control. No runtime reproduction was run.",
+    "root_resolution": "After successful store.invalidate_all, immediately invalidate owner before epoch/restart/monotonic/mirrors. Changed-epoch maintain likewise invalidates owner before epoch/mirrors. _after is mirrors-only, no flag/token/double happy-flow invalidation. Empty reason fails store before owner publication.",
+    "required_controls": [
+      "Valid manual invalidation followed by restart_books failure leaves actual owner invalidated.",
+      "Changed-epoch maintain mirror failure cannot suppress owner invalidation.",
+      "Invalid empty reason publishes no clock control."
+    ],
+    "initial_history": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-history/pre-owner-first-364ccb21"
+  },
+  "compatibility_watch": {
+    "id": "HOOK02",
+    "status": "RESOLVED_IN_FINAL_CONTRACT_PRESERVE_ORIGINAL_CONFIG_POLICY",
+    "refs": [
+      "src/trader/admin/ctl/market_real_wiring.py:122",
+      "src/trader/admin/ctl/market_real_wiring.py:247",
+      "src/trader/admin/ctl/market_real_wiring.py:314",
+      "src/trader/admin/ctl/clock_service.py:392"
+    ],
+    "finding": "Current runtime measures using config.clock_policy; native bundle consumes settings.clock_policy. Normal production constructs them equal, but public BinanceMarketWiring(config, read) can be supplied differing originals. Silently passing self._read into bundle would switch the historical authoritative runtime policy.",
+    "bounded_choices": "Historical alternatives superseded by final root resolution.",
+    "no_threshold_or_default_change": true,
+    "root_resolution": "Preserve actual original MarketConfig.clock_policy even when read/config validly differ. Pure admin effective settings helper strictly validates COMPLETE ORIGINAL read settings including nested policy and COMPLETE ORIGINAL config policy separately before replacement/default repair, then constructs detached settings before BOTH transport factories; no equality rejection/fallback."
+  },
+  "assessment": [
+    {
+      "topic": "Actual cutset/layering",
+      "finding": "The11 claimed source paths cover current production mutable estimator consumers except the intended private owned-controller prober. Adapter/ClockSync/Hub import L0 interfaces only; admin remains the downward composition root. Keeping _TimeProbe and RestTimeSource actual bodies avoids reverse imports and preserves real error behavior.",
+      "refs": [
+        "src/trader/adapters/binance/adapter.py:290",
+        "src/trader/marketdata/clock_sync.py:103",
+        "src/trader/marketdata/session.py:186",
+        "src/trader/admin/ctl/real_wiring.py:256",
+        "src/trader/admin/ctl/market_real_wiring.py:285"
+      ]
+    },
+    {
+      "topic": "Native stored binding",
+      "finding": "Cache one actual bound refusal-handler object for raw/signed/service and guard exact ReadClient stored settings/transport/handler plus native signer source identity. This closes the concrete binding without comparing fresh bound methods or accepting a hash/token. Native bundle alone constructs its adapter dependencies; public protocols/HubParts are not authenticated caller authority.",
+      "refs": [
+        "src/trader/adapters/binance/client.py:173",
+        "src/trader/adapters/base/transport/signing.py:247",
+        "src/trader/admin/ctl/clock_service.py:381",
+        "src/trader/admin/ctl/clock_service.py:485"
+      ]
+    },
+    {
+      "topic": "STALE scheduling",
+      "finding": "Separate stale from physical errors/rejections/installs. New single stale completion anchor preserves actual full5-second initial delay after long await; mixed installed+stale retains historical installs but backs off and does not advance successful-round time. Existing5/10/20/40/60 delays, old physical-error anchors and physical failure counters remain explicit.",
+      "refs": [
+        "src/trader/marketdata/clock_sync.py:188",
+        "src/trader/marketdata/clock_sync.py:206",
+        "src/trader/marketdata/clock_sync.py:222"
+      ]
+    },
+    {
+      "topic": "One metering graph and original read math",
+      "finding": "Hub consumes required existing MeteredRest/window from same native bundle without another wrapper/window. Owned ExchangeNow helper preserves combined floor/ceil; Hub keeps existing split floors and signing keeps native uncertainty subtraction. Actual original adapter public/parse/error bodies stay compatible apart from explicitly assigned constructor/calibration/read seams.",
+      "refs": [
+        "src/trader/marketdata/session.py:560",
+        "src/trader/marketdata/session.py:1159",
+        "src/trader/adapters/binance/market_client.py:189"
+      ]
+    },
+    {
+      "topic": "Lifetime/error scope",
+      "finding": "Current standalone adapter builder transfers transport close responsibility to its one returned adapter; market runtime creates no adapter and owns hub->streams->HTTP cleanup. Bundle/service stay borrowers. This is not a safe aggregate lifetime for arbitrary multiple adapters/combined Hub over one bundle; that future composition remains unimplemented. Failure before ownership transfer must not claim borrowed bundle cleanup or fabricate synchronous async-close behavior.",
+      "refs": [
+        "src/trader/adapters/binance/adapter.py:379",
+        "src/trader/admin/ctl/real_wiring.py:256",
+        "src/trader/admin/ctl/market_real_wiring.py:348"
+      ]
+    },
+    {
+      "topic": "Thirty sites and negative-control fidelity",
+      "finding": "Inventory and full source scan identify14 adapter,3 ClockSync,4 HubParts and9 ExchangeNow helper calls. Required-argument migrations must preserve original negative target by supplying valid new collaborators before changing one binding. Real native/production owner probes and CAS races are required; synthetic reports are insufficient. No raw sample import or production donor fallback should be introduced for fixtures."
+    }
+  ],
+  "blocking_findings_after_owner_first_amendment": [],
+  "activity": [
+    "Source and cache JSON/Markdown/hash/AST reads only.",
+    "No product imports, calls, tests, Docker, network, Git, sync, router, source/docs/shared-memory edits."
+  ],
+  "limits": [
+    "This review is not a claim/adoption or code authorization. Source authors still require root exact ownership and sync.",
+    "No existing-hook migration has been implemented or executed by this proposal.",
+    "No combined atomic all-source publication, full temporal69/prelude certificate, quality correctedUTC/source authentication/current ENTRY or full R11 phase acceptance."
+  ],
+  "final_migration_plan_review": {
+    "json": "runtime-clock-hooks-test-migration-plan.json",
+    "sha256": "d86334c3c58dca38b4efaf3e3c1992ebd8cd2397922bad65322c5f138a6ca22f",
+    "markdown": "runtime-clock-hooks-test-migration-plan.md",
+    "md_sha256": "9d79c5d7c19e6c03acd61ee2247530d479ab5f3a8e5df8b1e01735c11b51c36d",
+    "full_first_plan_and_final_delta_read": true,
+    "read_pins_independently_rehashed": 33,
+    "tracked_owned_test_paths": [
+      "tests/unit/binance_read/rig.py",
+      "tests/unit/binance_read/test_warm_clock_probes.py",
+      "tests/unit/binance_read/test_loopback_faults.py",
+      "tests/contract/transport/test_session_clock.py",
+      "tests/unit/binance_market/rest_support.py",
+      "tests/unit/binance_market/test_shared_budgets.py",
+      "tests/unit/binance_market/test_exchange_now.py",
+      "tests/unit/marketdata/hubrig.py",
+      "tests/unit/marketdata/test_clock_sync.py",
+      "tests/unit/marketdata/test_hub_candles.py",
+      "tests/unit/marketdata/test_hub_api.py",
+      "tests/integration/marketdata/replay.py",
+      "tests/unit/ctl/test_real_wiring.py",
+      "tests/unit/ctl/test_market_real_wiring.py",
+      "tests/unit/marketdata/owned_clock_support.py",
+      "tests/unit/ctl/test_clock_hooks.py"
+    ],
+    "new_paths": [
+      "tests/unit/marketdata/owned_clock_support.py",
+      "tests/unit/ctl/test_clock_hooks.py"
+    ],
+    "existing14_pins_exact_and_new2_absent": true,
+    "checks": [
+      "Native actual measurement/CAS sample inspection; no raw sample donation or fake reports.",
+      "Old negatives retain original rate/pool/candle/history/parser/signing/interval target with complete valid new collaborators.",
+      "Actual controlled production provider/service/controller fixture uses one meter/window over original fake ports, without pretending native bootstrap authority.",
+      "HC06 covers valid-store owner-first control, restart/mirror failures, once-only normal flow and invalid-empty reason no publication.",
+      "HC11 preserves original configured policy and every nonpolicy value; corrupt/missing original read or configured policy fails BEFORE BOTH factories.",
+      "Literal1ns only untrusted readonly L0 arithmetic; actual owned Q-1/Q/Q+1/147Q-1 and minimum500000ns use genuine quantized probes.",
+      "Accepted service test module remains unedited; rerun justified only as affected changed-source regression."
+    ],
+    "consumer_companion": {
+      "path": "runtime-clock-hooks-test-consumers.json",
+      "sha256": "e39be2c95bf54aed0823d1ade0630991b0fd52aea03a3c7c1c57da4bca2f97e2",
+      "helper_test_modules": 62,
+      "source_test_modules": 120,
+      "scope": "Hash/metadata and finite planning scope read; no independent re-enumeration of all graph edges, no dynamic completeness or collected-count claim."
+    },
+    "runtime": "UNRUN by reviewer; exact source claim/adoption still required."
+  },
+  "preserved_previous_design_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-review-history/design-c69de711",
+    "json_sha256": "c69de7114989257db2ed2ac236e5b92e7c2120ee670ab168b43bf6df18089852",
+    "md_sha256": "0202576cdfbc3e926c1a51ce111899a8775f7692337329a590d11ea084c7fbf7",
+    "method": "Byte-exact active pair copied and verified before final amendment."
+  },
+  "cache_write_note": "Initial mkdir of a missing nested review-history parent failed before any active-pair write; corrected with parents=True. No product/test execution or evidence loss."
+}

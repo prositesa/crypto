@@ -1,0 +1,172 @@
+{
+  "schema": "virtual-account-runtime-independent-review-v1",
+  "utc": "2026-10-20T04:57:20.168642+00:00",
+  "status": "ACTUAL_FOCUSED_WINDOWS342_LINUX379_READ_CLOSED_NO_UNRESOLVED_BLOCKER",
+  "root_evidence": {
+    "path": "virtual-account-root-runtime-evidence.json",
+    "sha256": "7ba0e2e5c85a428fd393b7c71eaa2d4695f33a5e94447e7a89484d7a2f3ce1b9",
+    "pre_HF_all940_exact_observation_utc": "2026-10-20T04:53:38.613720+00:00"
+  },
+  "freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\virtual-account-runtime-freeze-84536828a69641d18780550602742758\\receipt.json",
+    "sha256": "8bc42d50e3dc1848ba2814665d4b45edca1cf1ae9c0bd97b61294ab81c5f27a4",
+    "canonical_sha256": "0d3530381969889ef904933acb25c9445f7a0d174790a53c4085d4e4d1bad1d0"
+  },
+  "historical_reviews_unchanged": {
+    "virtual-account-native-independent-review.json": "8454ac0f7fa74a29ccc9213d3c00e7a2bd68d5666b4c4ebf1c4585f9f297468e",
+    "virtual-account-runners-independent-review.json": "1380dff3f894c2225423f15b65b04c13151db4dfe599125a0fdc4302c80a78da"
+  },
+  "actual_legs": {
+    "windows": {
+      "folder": "virtual-account-windows-e272751fe99c405f8889f48faa52a0d1",
+      "tests": 342,
+      "actual_passed": 342,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 1,
+      "test_modules": 8,
+      "production_origins": 35,
+      "actual_loaded_auxiliary_origins": 5,
+      "external_pins": 48,
+      "all_unique_xml_collection_final_ids_exact": true,
+      "source_pins_before_after_exact": true,
+      "first_INFRA_collected_ids_exact_same": true,
+      "module_counts": {
+        "tests/unit/ctl/test_clock_service.py": 93,
+        "tests/unit/risk/test_cash_memory.py": 23,
+        "tests/unit/risk/test_market_source.py": 5,
+        "tests/unit/risk/test_memory_publication_capture.py": 18,
+        "tests/unit/risk/test_memory_store.py": 54,
+        "tests/unit/risk/test_owned_account_source.py": 27,
+        "tests/unit/risk/test_owned_clock_source.py": 76,
+        "tests/unit/risk/test_virtual_account.py": 46
+      },
+      "raw_log_final_line": "342 passed, 1 deselected in 99.75s (0:01:39)"
+    },
+    "linux_owned_cleanup": {
+      "id": "7463ca661df4f8a3cee5b9e4e2d016ffed3ba39049669c189b35617c39f3932f",
+      "inspect_sha256": "715275507eeb115381d0cc42286f75c003b05fbcad5c35be3dd0d90a596f4693",
+      "rm_sha256": "978deb507cf7a8ae8ee38f35bfa64690f0cfef24ead99bf7e4419db43b9fd4a5",
+      "request_sha256": "60968bcf2763e1ee37023e85909558bd54015185d0614c67621c53843fd1cb51",
+      "state_exit0_stopped_PID0_noOOM": true,
+      "actual_mount_Cmd_network_UID_tmpfs_exact": true,
+      "exact_ID_rm_exit0": true
+    },
+    "linux": {
+      "folder": "virtual-account-import-recheck-linux-cfcc2e966ecc4a03a22c8a77dee875cf",
+      "tests": 379,
+      "actual_passed": 379,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "test_modules": 11,
+      "production_origins": 43,
+      "actual_loaded_auxiliary_origins": 5,
+      "external_pins": 59,
+      "all_unique_xml_collection_final_ids_exact": true,
+      "source_pins_before_after_exact": true,
+      "first_INFRA_collected_ids_exact_same": true,
+      "module_counts": {
+        "tests/architecture/test_import_contracts.py": 2,
+        "tests/architecture/test_tripwires.py": 3,
+        "tests/unit/ctl/test_clock_service.py": 93,
+        "tests/unit/ctl/test_virtual_account_wiring.py": 31,
+        "tests/unit/risk/test_cash_memory.py": 23,
+        "tests/unit/risk/test_market_source.py": 5,
+        "tests/unit/risk/test_memory_publication_capture.py": 18,
+        "tests/unit/risk/test_memory_store.py": 55,
+        "tests/unit/risk/test_owned_account_source.py": 27,
+        "tests/unit/risk/test_owned_clock_source.py": 76,
+        "tests/unit/risk/test_virtual_account.py": 46
+      },
+      "raw_log_final_line": "379 passed in 135.96s (0:02:15)"
+    }
+  },
+  "exact_cross_OS_relationship": {
+    "windows342_shared_subset": true,
+    "linux_extra_count": 37,
+    "linux_extras": [
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_actual_probe_stale_does_not_retry_or_materialize_pending_book",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_cancelled_actual_provider_await_has_no_ready_result_or_borrowed_cleanup",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_genesis_failure_preserves_actual_prior_clock_install_without_returning_ready",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default[\"-1\"-actor1-1]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default[\"0\"-actor0-1]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default[\"25000\"-actor3-1]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default[\"25000\"-actor4-2]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default[true-actor2-1]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock[PAPER]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock[SIMULATION]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_native_scope_rejects_unsupported_book_before_configuration_or_io[BACKTEST]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_native_scope_rejects_unsupported_book_before_configuration_or_io[LIVE]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_native_scope_rejects_unsupported_book_before_configuration_or_io[None]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_native_scope_rejects_unsupported_book_before_configuration_or_io[PAPER]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[actor-extra]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[actor-string]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[extra-bootstrap]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[missing-actor-default]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[missing-bootstrap]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[missing-nested-default]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[missing-row-default]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[paths-string]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[port-bool]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[row-extra]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[row-time-bool]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[row-version-bool]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe[rows-list]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowed_transport",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_real_row_loader_binds_exact_selected_capital_version_actor_and_timestamp[actor0]",
+      "tests/unit/ctl/test_virtual_account_wiring.py::test_real_row_loader_binds_exact_selected_capital_version_actor_and_timestamp[actor1]",
+      "tests/unit/risk/test_memory_store.py::test_actual_minimal_exit_bypasses_entry_lease_and_nonterminating_hold_projection"
+    ],
+    "native_factory_cases31_architecture5_known_Windows_debt1": true
+  },
+  "all_raw_root_evidence_hashes_independently_verified": true,
+  "source5_test4_current_pins": {
+    "src/trader_domain/virtual_account.py": "2ad836de38c05b2a5317bfc332f82624db0dd881cde5e4f437d7e39d5e0e6a47",
+    "src/trader/risk/memory_store.py": "074c15a116a225cfdb9eb36eb428c73e433540c0f1ee8f47c236410249a21ff6",
+    "src/trader/risk/virtual_account.py": "ce8137b6fcabacb208ef7050ca2135695a80a7fe76803b54e775cf3e97575fcc",
+    "src/trader/admin/ctl/virtual_account.py": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04",
+    "src/trader/admin/ctl/clock_service.py": "9de4f1dc0425213e5337e34b8726f0349df5a52897195484d701964b1939af55",
+    "tests/unit/risk/test_virtual_account.py": "c37657c67b153ce64177e3f630c014a8983d98ca7a2bcfd8d8ed6d18d2ef6a5d",
+    "tests/unit/risk/test_owned_account_source.py": "4b45fd002b54271eeb6ad297682040ae005d55c3606a9ff0e7518756dccc4a19",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061",
+    "tests/unit/ctl/virtual_account_support.py": "3fe9b72d63fba5d4ee445f211b08a445be7ae029ef8820115cc1992f937b6516"
+  },
+  "current940_observation": {
+    "utc": "2026-10-20T04:57:20.168642+00:00",
+    "count": 940,
+    "unchanged_count": 939,
+    "differences": {
+      "docs/HANDOFF.md": {
+        "runtime_freeze": "52c041b410e4d8f47078a80c7e8cabe76dbc2855844e4bdf0727edd0789771a3",
+        "current": "119bb360b1821efd3bfc47521a968d395474547cba1b09ca36f704252f7b83c0"
+      }
+    },
+    "classification": "Only root HANDOFF checkpoint changed after actual runtime and root all940 observation. Product source5/test4 still exact; no false claim all940 currently equal runtime freeze."
+  },
+  "first_infrastructure_retained": {
+    "path": "virtual-account-first-infra-evidence.json",
+    "sha256": "028c45dcc567bf8350c817632fc57f912ed4241fa2223e12f4245dfe1cd9982f",
+    "each_functional_cases_executed": 0,
+    "each_pass_credit": 0,
+    "original_first_infra_flags_not_relabelled": true
+  },
+  "source_static_scope": "Actual frozen source5 and tests4 prior independent full-read/statics retained; no source or test change between original INFRA and corrected legs. Earlier raw static RED history remains distinct.",
+  "runtime_executed_by_reviewer": false,
+  "product_or_test_edits_by_reviewer": false,
+  "unresolved_concrete_blockers": [],
+  "limits": [
+    "Finite flat ephemeral genesis and explicitly selected affected sibling component only.",
+    "Windows native account factory is Linux-only; one exact known Windows Proactor deselection is actually passed on Linux.",
+    "No guard/history/flow/settlement or existing mark-equity lifecycle completion; no complete69/preludes/compiler/admission/ENTRY authority.",
+    "No durable restoration, router deployment, live trading or fullR11 acceptance."
+  ]
+}

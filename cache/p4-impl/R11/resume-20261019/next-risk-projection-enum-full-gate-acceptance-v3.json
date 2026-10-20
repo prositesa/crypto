@@ -1,0 +1,1157 @@
+{
+  "schema": "same-r11-risk-projection-enum-repaired-full-gate-review-v3",
+  "at": "2026-10-20T22:58:22.841398+00:00",
+  "status": "FRESH_REPAIRED_CONFIGURED_RISK_MODEL_PROJECTION_FINITE_AND_LEDGER_GATE_VERIFIED",
+  "gateLedgerAccepted": true,
+  "configuredRiskModelProjectionAccepted": true,
+  "wholeR11Accepted": false,
+  "entryAccepted": false,
+  "feeSourceAccepted": false,
+  "current18PRiskConfigurationAccepted": false,
+  "head": "15cd63c483aa5b4d8d368351f56619fc9e5c1838",
+  "helper_sha256": "74e8209d480c88be37b138e33981b967ff1fd8d3b5df56bf31920036149e18b4",
+  "evidence_sha256": "9ef90fefd51bf1da02fbb25bce2edcd3ecff563985b9a9be0643ce90b4eec9bc",
+  "fullFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v2.json",
+    "bytes": 151516,
+    "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+  },
+  "priorAcceptedReview": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-dispatch-fullgate-acceptance-v4.json",
+    "bytes": 17330,
+    "sha256": "761f5be1d7632881a52c27417ad4f76760737afda96b86d91473107882cb52ec"
+  },
+  "priorHistoricalCounts": {
+    "pytest-A": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23358,
+      "skipped": 115
+    },
+    "pytest-B": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23358,
+      "skipped": 115
+    }
+  },
+  "counts": {
+    "pytest-A": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23438,
+      "skipped": 115
+    },
+    "pytest-B": {
+      "collect": 3,
+      "failed": 5,
+      "passed": 23438,
+      "skipped": 115
+    }
+  },
+  "actualFreshCommonCaseIds": [
+    "tests/unit/risk/test_paper_config_source.py::test_every_new_original_risk_record_field_is_checked_before_reconstruction",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_comparator_distinguishes_equal_decimal_values_with_different_exponents",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor[data.max_age_ms.depth_snapshot-SYSTEM]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_control_rows_do_not_change_configured_limit_status_or_authenticate_actor[risk.guard.facts_max_age_ms-HUMAN]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[bool]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[contradiction]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[fractional-unit]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[negative-margin]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_controls_preserve_native_units_ranges_and_existing_consistency[unit-margin]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_detaches_models_families_controls_and_keeps_exact_native_leaves",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[bool-count]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[extra-field]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[family-dict]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[float-decimal]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[int-ewma]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[invalid-ordering]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[list-families]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[live-status]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[missing-field]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[nan-ewma]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[text-decimal]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_copy_rejects_raw_model_coercion_or_incomplete_native_storage[text-enum]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[class-label]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[default-kind]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[duplicate-key]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[guard-system]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[limit-system]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[method-row]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[missing-key]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[type-label]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_origins_require_finite_classes_history_and_truthful_actor_labels[unknown-key]",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_record_and_payload_fields_are_required_without_fee_only_fallback",
+    "tests/unit/risk/test_paper_config_source.py::test_risk_selected_equal_default_row_keeps_user_status_and_original_history_text"
+  ],
+  "actualFreshNativeCaseIds": [
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[class-c-row]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[old-system-limit]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[system-guard]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_rejects_unsupported_risk_history_before_bundle_or_projection[system-limit]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[domain-copier-helper]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ewma-helper]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[family-known-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[family-value-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[fraction-constructor]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[intermediate-field-shadow]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[intermediate-model-validate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[limits-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[method-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[model-validate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ordering-larger-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ordering-rule-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_cannot_donate_risk_factory_or_internal_helper[ordering-smaller-property]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories[larger]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories[rule]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories[smaller]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata[__getattribute__-actor-kind]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata[__getattribute__-key-class]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata[value-actor-kind]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata[value-key-class]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_eight_control_overrides_keep_units_and_zero_authority_margin",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_projection_binds_original_risk_models_and_eight_control_units",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_history_keeps_original_order_and_only_parses_latest_json",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata[equal-default-limit]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata[human-guard]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_native_risk_status_distinguishes_limit_rows_from_other_control_metadata[system-control]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[controls-pointer]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[controls-slot]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[family-decimal]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[load-pointer]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[model-decimal]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[model-dict]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_postprepare_risk_field_change_rejects_before_another_clock_read[origin-slot]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_risk_payload_public_models_and_family_leaves_do_not_alias_owned_data",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[allocator-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[dict-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[extra-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[fields-set-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[limits-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[method-factory]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[model-validate]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[private-descriptor-alias]",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_historical_risk_capture_close_duplicate_do_not_call_current_source_factories[projector]"
+  ],
+  "actualAdditionalPassesEachLeg": 80,
+  "oldCollectedIdsPreserved": true,
+  "current945BeforeAfterExact": true,
+  "all945FiniteRunsCurrentExact": false,
+  "windowsOriginal945RunExact": true,
+  "linuxOriginal945RunExact": true,
+  "windowsHistoricalToCurrentDifferences": {
+    "docs/HANDOFF.md": {
+      "original": {
+        "bytes": 268813,
+        "sha256": "2de237c81475bd1ceac8a40726c6a63d21cdf6878228d929646eea1ccbf0b3cd"
+      },
+      "current": {
+        "bytes": 271457,
+        "sha256": "3a42bdd4c296e62579140bdc313ce5f7eda5e2ec79e40c5863f88e05153dd0d3"
+      }
+    }
+  },
+  "linuxHistoricalToCurrentDifferences": {
+    "docs/HANDOFF.md": {
+      "original": {
+        "bytes": 268813,
+        "sha256": "2de237c81475bd1ceac8a40726c6a63d21cdf6878228d929646eea1ccbf0b3cd"
+      },
+      "current": {
+        "bytes": 271457,
+        "sha256": "3a42bdd4c296e62579140bdc313ce5f7eda5e2ec79e40c5863f88e05153dd0d3"
+      }
+    }
+  },
+  "adoptionToCurrentDifferences": {
+    "docs/HANDOFF.md": {
+      "original": {
+        "bytes": 268813,
+        "sha256": "2de237c81475bd1ceac8a40726c6a63d21cdf6878228d929646eea1ccbf0b3cd"
+      },
+      "current": {
+        "bytes": 271457,
+        "sha256": "3a42bdd4c296e62579140bdc313ce5f7eda5e2ec79e40c5863f88e05153dd0d3"
+      }
+    }
+  },
+  "canonicalFormatCorrection": {
+    "originalFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze.json",
+      "bytes": 151591,
+      "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+    },
+    "originalMetadataCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945.json",
+      "bytes": 143073,
+      "sha256": "8b47eb5f5c8ab7194cb65bda9562683db740c5ee7247faa0e17cf17572dc5e3c"
+    },
+    "unacceptedIntermediateFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v2.json",
+      "bytes": 151764,
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    "intermediateFlatCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v2.json",
+      "bytes": 105897,
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    "currentRepairedFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v3.json",
+      "bytes": 152004,
+      "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+    },
+    "currentRepairedFlatCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v3.json",
+      "bytes": 105897,
+      "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+    },
+    "amendment": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical-metadata-amendment.json",
+      "bytes": 888,
+      "sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775"
+    },
+    "originalAndIntermediate945SourceMapsExact": true,
+    "currentRepairExactlyTwoSourceMapChanges": true,
+    "artifactBytesIdenticalClaimed": false
+  },
+  "diagnostics": {
+    "owner": {
+      "kind": "owner",
+      "evidence": {
+        "helper": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/diagnose_owner_dispatch.py",
+          "bytes": 4257,
+          "sha256": "d82729b6c78af79f9a58c55e5b07654ec9c6ee82cf6df09c72138e3556da7ae5"
+        },
+        "freeze": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+          "bytes": 152468,
+          "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+        },
+        "outerExecution": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/regression.execution-receipt.json",
+          "bytes": 493,
+          "sha256": "aa78d2ae6fdff501821bc594fb1157dcb3efe0dbb1e1162fe9b4f5b55a738498"
+        },
+        "stdout": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/regression.outer.stdout",
+          "bytes": 1453,
+          "sha256": "edaa267f2124e8549f205d688098e421381372d70b339d87677e40a51039510f"
+        },
+        "stderr": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-owner-regression-v1/regression.outer.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "summary": {
+          "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-OWNER-REGRESSION/run-0001/summary.json",
+          "bytes": 636,
+          "sha256": "21671f68330855e34b670881e44b4393cdcfe5af1d869bffb60a19d5d3bc907c"
+        },
+        "runLog": {
+          "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-OWNER-REGRESSION/run-0001/run.log",
+          "bytes": 1386,
+          "sha256": "79e01d2dba86b6cbb8e390bb358b9f022a8351b72f164f50e40f358dc45d093a"
+        }
+      },
+      "actualMeasured": {
+        "schema": "same-r11-owner-dispatch-repaired-explicit-freeze-v2",
+        "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+        "freeze": "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+        "freeze_sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2",
+        "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+        "native_sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+        "all945SourceAndRuntimeBeforeAfterExact": true,
+        "control_availability": "ACTIVE",
+        "attack_outcome": "REJECTED",
+        "configuration_availability": null,
+        "root_registration": false,
+        "fake_activation_calls": 0,
+        "actual_control_http_requests": 1,
+        "actual_attack_http_requests": 1,
+        "transport_closed": false,
+        "no_source_or_test_edits": true
+      },
+      "diagnosticToCurrentDifferences": {
+        "docs/HANDOFF.md": {
+          "original": {
+            "bytes": 268813,
+            "sha256": "2de237c81475bd1ceac8a40726c6a63d21cdf6878228d929646eea1ccbf0b3cd"
+          },
+          "current": {
+            "bytes": 271457,
+            "sha256": "3a42bdd4c296e62579140bdc313ce5f7eda5e2ec79e40c5863f88e05153dd0d3"
+          }
+        }
+      },
+      "passed": true
+    },
+    "property": {
+      "kind": "property",
+      "evidence": {
+        "helper": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-property-regression-v1/diagnose_source_property_dispatch.py",
+          "bytes": 7745,
+          "sha256": "03c5f4cf8080a95cbf32248d83a59a9561bc85b6c0a03d18d7b7341ed4eab702"
+        },
+        "freeze": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+          "bytes": 152468,
+          "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+        },
+        "outerExecution": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-property-regression-v1/regression.execution-receipt.json",
+          "bytes": 496,
+          "sha256": "2129a6c9504836c4185399772f26e6115ef9c7552b0615b3e3f887a7709ae8f7"
+        },
+        "stdout": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-property-regression-v1/regression.outer.stdout",
+          "bytes": 2567,
+          "sha256": "95b7d540e6de5c7be41dcb6221e14599a294b9ec6c91329f0867f5b08255b70e"
+        },
+        "stderr": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-property-regression-v1/regression.outer.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "summary": {
+          "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-PROPERTY-REGRESSION/run-0001/summary.json",
+          "bytes": 639,
+          "sha256": "b38b7eb225422e768344b9e331dc007232a752ab80587dd7f4a8ae494e726430"
+        },
+        "runLog": {
+          "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-PROPERTY-REGRESSION/run-0001/run.log",
+          "bytes": 2497,
+          "sha256": "6b5641faa9e096f4c5d7a75ab28b8e1bc4ecbabe65fa795dab247169f2c6aac1"
+        }
+      },
+      "actualMeasured": {
+        "schema": "same-r11-actual-source-property-dispatch-diagnostic-v1",
+        "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+        "freeze": "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+        "freeze_sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2",
+        "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+        "native_sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+        "production_and_test_pins": {
+          "src/trader/risk/paper_config.py": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+          "src/trader/admin/ctl/virtual_account.py": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+          "tests/unit/ctl/test_paper_config_wiring.py": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+        },
+        "all945SourceAndRuntimeBeforeAfterExact": true,
+        "healthy_control": {
+          "outcome": "RETURNED_RUNTIME",
+          "configuration_availability": "ACTIVE",
+          "root_registration": true,
+          "actual_http_requests": 1,
+          "transport_closed": false
+        },
+        "attacks": [
+          {
+            "target": "ContractFamily.value",
+            "outcome": "REJECTED",
+            "configuration_availability": null,
+            "root_registration": false,
+            "failure_type": "trader.risk.paper_config.PaperConfigurationUnavailable",
+            "donor_calls": [],
+            "donor_call_count": 0,
+            "actual_transport_injections": [
+              "ContractFamily.value"
+            ],
+            "actual_http_requests": 1,
+            "transport_closed": false,
+            "original_class_namespace_restored": true
+          },
+          {
+            "target": "LimitOrdering.smaller",
+            "outcome": "REJECTED",
+            "configuration_availability": null,
+            "root_registration": false,
+            "failure_type": "trader.risk.paper_config.PaperConfigurationUnavailable",
+            "donor_calls": [],
+            "donor_call_count": 0,
+            "actual_transport_injections": [
+              "LimitOrdering.smaller"
+            ],
+            "actual_http_requests": 1,
+            "transport_closed": false,
+            "original_class_namespace_restored": true
+          }
+        ],
+        "any_donor_executed": false,
+        "source_or_test_edits": false
+      },
+      "diagnosticToCurrentDifferences": {
+        "docs/HANDOFF.md": {
+          "original": {
+            "bytes": 268813,
+            "sha256": "2de237c81475bd1ceac8a40726c6a63d21cdf6878228d929646eea1ccbf0b3cd"
+          },
+          "current": {
+            "bytes": 271457,
+            "sha256": "3a42bdd4c296e62579140bdc313ce5f7eda5e2ec79e40c5863f88e05153dd0d3"
+          }
+        }
+      },
+      "passed": true
+    },
+    "enum": {
+      "kind": "enum",
+      "evidence": {
+        "helper": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-origin-regression-v1/diagnose_enum_origin_dispatch.py",
+          "bytes": 8865,
+          "sha256": "85361e52114e44def684bb2cef3033c26d4c2defdde3a3e12f9cce6bebeba5d1"
+        },
+        "freeze": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+          "bytes": 152468,
+          "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+        },
+        "outerExecution": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-origin-regression-v1/regression.execution-receipt.json",
+          "bytes": 492,
+          "sha256": "6c07d59e451e1808d2bc181db8fb20bd8fff91cd8ec7dabd085e58f981c8820b"
+        },
+        "stdout": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-origin-regression-v1/regression.outer.stdout",
+          "bytes": 2888,
+          "sha256": "7c21efdea4a6f65554896375b009d87258e20134943d50bfccec2ce1b341aced"
+        },
+        "stderr": {
+          "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-repair-origin-regression-v1/regression.outer.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "summary": {
+          "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-ORIGIN-REGRESSION/run-0001/summary.json",
+          "bytes": 637,
+          "sha256": "a002a854015bc6d8b3dba25dfebd0d7dcc8dff937d47bc6415d05c75c6f152cf"
+        },
+        "runLog": {
+          "path": ".cache/linux-gate/R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-ORIGIN-REGRESSION/run-0001/run.log",
+          "bytes": 2820,
+          "sha256": "6dcd6f100623d706110e28c544d6b8c5334e05d520fc67757494e12276bf6e67"
+        }
+      },
+      "actualMeasured": {
+        "schema": "same-r11-actual-enum-origin-dispatch-diagnostic-v1",
+        "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+        "source_head": "a0a30542766e76af4155418ce32f50b1f6b52d60",
+        "freeze": "/src/.cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+        "freeze_sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2",
+        "native_origin": "/work/src/trader/admin/ctl/virtual_account.py",
+        "native_sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+        "production_and_test_pins": {
+          "src/trader/risk/paper_config.py": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd",
+          "src/trader/admin/ctl/virtual_account.py": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574",
+          "tests/unit/ctl/test_paper_config_wiring.py": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+        },
+        "all945SourceAndRuntimeBeforeAfterExact": true,
+        "healthy_control": {
+          "outcome": "RETURNED_RUNTIME",
+          "configuration_availability": "ACTIVE",
+          "root_registration": true,
+          "configured_actor_row": {
+            "key": "exec.intent.ttl_s",
+            "source": "CONFIG_ROW",
+            "selected_version": 1,
+            "actor_kind": "HUMAN"
+          },
+          "actual_http_requests": 1,
+          "transport_closed": false
+        },
+        "attacks": [
+          {
+            "target": "KeyClass.value",
+            "outcome": "REJECTED",
+            "configuration_availability": null,
+            "root_registration": false,
+            "failure_type": "trader.risk.paper_config.PaperConfigurationUnavailable",
+            "configured_actor_row": null,
+            "donor_calls": [],
+            "donor_call_count": 0,
+            "actual_transport_injections": [
+              "KeyClass.value"
+            ],
+            "actual_http_requests": 1,
+            "transport_closed": false,
+            "original_class_namespaces_restored": true
+          },
+          {
+            "target": "ActorKind.value",
+            "outcome": "REJECTED",
+            "configuration_availability": null,
+            "root_registration": false,
+            "failure_type": "trader.risk.paper_config.PaperConfigurationUnavailable",
+            "configured_actor_row": null,
+            "donor_calls": [],
+            "donor_call_count": 0,
+            "actual_transport_injections": [
+              "ActorKind.value"
+            ],
+            "actual_http_requests": 1,
+            "transport_closed": false,
+            "original_class_namespaces_restored": true
+          }
+        ],
+        "any_donor_executed": false,
+        "source_or_test_edits": false,
+        "scope": "Only two ordinary project enum value properties; no private enum/base/library/hierarchy rewrites."
+      },
+      "diagnosticToCurrentDifferences": {
+        "docs/HANDOFF.md": {
+          "original": {
+            "bytes": 268813,
+            "sha256": "2de237c81475bd1ceac8a40726c6a63d21cdf6878228d929646eea1ccbf0b3cd"
+          },
+          "current": {
+            "bytes": 271457,
+            "sha256": "3a42bdd4c296e62579140bdc313ce5f7eda5e2ec79e40c5863f88e05153dd0d3"
+          }
+        }
+      },
+      "passed": true
+    }
+  },
+  "priorProjectionUnaccepted": true,
+  "preservedEnumOriginRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-known-red-v1.json",
+    "bytes": 6171,
+    "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+  },
+  "historical23434GateFeatureAccepted": false,
+  "historical23434GateFreeze": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-full-gate-freeze-v1.json",
+    "bytes": 151644,
+    "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+  },
+  "historical23434GateOuter": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-fullgate-run1-outer-result.json",
+    "bytes": 1500,
+    "sha256": "f39ba6a356bcd59e932d91eada75c6d752abc4d2353c0615d20aacad6abf67b1"
+  },
+  "enumRepair": {
+    "adoption": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-root-adoption-v1.json",
+      "bytes": 3701,
+      "sha256": "33d194cd4a9f0e8d3553c914f0e5126e8a37c46bc2999c38e1a9fe35de91773c"
+    },
+    "application": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-application-receipt-v4.json",
+      "bytes": 1125,
+      "sha256": "ec143531913955f3741a9b2735369824b65a47385bb3f5562d0e0fb5785876bc"
+    },
+    "claimFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-claim-freeze-v1.json",
+      "bytes": 150965,
+      "sha256": "78738537cdf928547211bbaf75f127496fa803d07bda1aa868834dba92c81b8f"
+    },
+    "claimCheckpoint": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-enum-origin-repair-claim-v1.json",
+      "bytes": 1780,
+      "sha256": "487c3d0aec277f1e4b35e49ca157da8927161bba077e9ad74b8ed293943fca34"
+    },
+    "actualFreeze": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-actual-freeze-v4.json",
+      "bytes": 152468,
+      "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+    },
+    "actualCanonical": {
+      "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-canonical945-v4.json",
+      "bytes": 105897,
+      "sha256": "ea6bc5029d4b794fa393d000b0bcbd7f255774c43ecd26d19463804ee16db144"
+    },
+    "onlyNativeAndNativeTestChangedAfterExplicitHandoffClaim": true
+  },
+  "preservedKnownPropertyRed": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-source-property-known-red.json",
+    "bytes": 3215,
+    "sha256": "e534fd120a6cebea14ebca2d0a1aa943b01859d24ddb59d586c6afc24be84422"
+  },
+  "preservedFirstLinuxFailure": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-first-focused-known-red.json",
+    "bytes": 1738,
+    "sha256": "b15f78b5373545e96c54a2d0e92460de336bd94037f6dd5294a0bd1dc49d5684"
+  },
+  "preservedStoppedWindowsNoPass": {
+    "path": ".cache/p4-impl/R11/resume-20261019/next-risk-projection-windows-first-infrastructure-stall.json",
+    "bytes": 976,
+    "sha256": "01e2d3d6a871834a6665de593c91666eaa442503897fd09848e4f9003a874d88"
+  },
+  "actualOwnedFive": {
+    "src/trader_domain/paper_config.py": {
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    "src/trader/risk/paper_config.py": {
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    "tests/unit/risk/test_paper_config_source.py": {
+      "bytes": 24779,
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    "tests/unit/ctl/test_paper_config_wiring.py": {
+      "bytes": 73273,
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+    }
+  },
+  "mypy6ExactlyKnown": true,
+  "ledger_sha256": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa",
+  "validatedInputBytes": {
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-reader-v3\\read_full_gate.py": {
+      "bytes": 47302,
+      "sha256": "74e8209d480c88be37b138e33981b967ff1fd8d3b5df56bf31920036149e18b4"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-reader-v3\\baseline-pins.json": {
+      "bytes": 15546,
+      "sha256": "278b4fd1222a5fcb5c4b9adf83095b9a7fac0d52d5ba973aec45ca828af95e02"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-reader-v3\\evidence-actual-run2.json": {
+      "bytes": 9983,
+      "sha256": "9ef90fefd51bf1da02fbb25bce2edcd3ecff563985b9a9be0643ce90b4eec9bc"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-freeze-v2.json": {
+      "bytes": 151516,
+      "sha256": "afa8b8e80d6a5d2d0cd33c653eba3d41c030581781df0a151a94c8b265d8d3a3"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-canonical945-v2.json": {
+      "bytes": 105897,
+      "sha256": "d4e42e4c823569ef4a6956973bc1c5017639691bbbcc6d1f2d5f8980a4f422f0"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-fullgate-acceptance-v4.json": {
+      "bytes": 17330,
+      "sha256": "761f5be1d7632881a52c27417ad4f76760737afda96b86d91473107882cb52ec"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-full-gate-reader-v4\\read_full_gate_final.py": {
+      "bytes": 24996,
+      "sha256": "e269f8200e868dc79548dd1efbe552c16121e5c78445c48c6301e4ab16d8269b"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-full-gate-freeze.json": {
+      "bytes": 151355,
+      "sha256": "acc859465956201d3629924eda02a00f4a23f8d2be06988ad6bc11ffbd2e2990"
+    },
+    ".cache\\linux-gate\\R11-PAPER-CONFIG-CUSTODY\\run-0002\\summary.json": {
+      "bytes": 1851,
+      "sha256": "0f26f7fe3bd57ec4102022245041f986a1518b72bdda075b4460cae098e302d9"
+    },
+    ".cache\\linux-gate\\R11-PAPER-CONFIG-CUSTODY\\run-0002\\observed-ledger.json": {
+      "bytes": 7677,
+      "sha256": "570b0a1eea95a5fe5e9fd5343fe37d70405dd67a513f3c3104d2481ba3793a08"
+    },
+    ".cache\\linux-gate\\R11-PAPER-CONFIG-CUSTODY\\run-0002\\failures.json": {
+      "bytes": 9307,
+      "sha256": "55d06a378141d665cfb04bae2d08e972177a8d4854d934c1f83112f9a461d8d8"
+    },
+    ".cache\\linux-gate\\R11-PAPER-CONFIG-CUSTODY\\run-0002\\tools.log": {
+      "bytes": 8285,
+      "sha256": "db7444d6bed7cd16074ae2b8794fee7352a56564e40754535eefc15f061f98e3"
+    },
+    ".cache\\linux-gate\\R11-PAPER-CONFIG-CUSTODY\\run-0002\\pytest-A.log": {
+      "bytes": 52275,
+      "sha256": "ba2e25986119afbe357db27687413175f17cfd20e07c1db62254ce70b3bd2b1a"
+    },
+    ".cache\\linux-gate\\R11-PAPER-CONFIG-CUSTODY\\run-0002\\pytest-B.log": {
+      "bytes": 52275,
+      "sha256": "12b1ae8fe615f15ec72a608c937f27a7b1f1d01c7f1131ade34e58c271be7500"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-owner-dispatch-known-red.json": {
+      "bytes": 2328,
+      "sha256": "91cdbce1d3ec3aec93ddf8e2f4dad34dddaecf266f5f228c6f9667d68f067bdb"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-actual-freeze.json": {
+      "bytes": 154855,
+      "sha256": "98126ecd4f45d39fa0b8942f2f4308e433667e6a52e26ae7c70fa1303746a930"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-windows-readback-v1\\proof.json": {
+      "bytes": 657113,
+      "sha256": "652e5864cbb84e5654553e77b5a8872f21eadd28656498ffa76c7ea47251036a"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-test-repair-final-freeze.json": {
+      "bytes": 151251,
+      "sha256": "26c6f19fcdda7ab97678172faa26e5d02a6c443fee3d9e6ab18acba6daf41ace"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-dispatch-linux-readback-v3\\proof.json": {
+      "bytes": 793412,
+      "sha256": "eed2a7b42e6e1c419b37617cb9562f0a2836c7985330b7b4e4e06fce9640037b"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-freeze-v1.json": {
+      "bytes": 151644,
+      "sha256": "aca98a07c0644537e629a905437679d9d685c0b08c3a51a8d629a10daca75adf"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-canonical945-v1.json": {
+      "bytes": 105897,
+      "sha256": "75ee898f54bd58e9137947e29a551f36121f203478eaeb337699c3df1588a321"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-actual-freeze-v2.json": {
+      "bytes": 151764,
+      "sha256": "b78369e8008c1285491f5f78f3426669f487da2a595db41455eac261c3607b21"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-canonical945-v2.json": {
+      "bytes": 105897,
+      "sha256": "c1aa2b4f19f01da50eecdf57a00e3bb2a0993898eff14cb3cb1034d478bf6c70"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-actual-freeze.json": {
+      "bytes": 151591,
+      "sha256": "f954aa4632947f9d3f186cfb5cde11a117742573dd0a04cd3bd13293b44ee71d"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-canonical945.json": {
+      "bytes": 143073,
+      "sha256": "8b47eb5f5c8ab7194cb65bda9562683db740c5ee7247faa0e17cf17572dc5e3c"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-canonical-metadata-amendment.json": {
+      "bytes": 888,
+      "sha256": "191b9e4a497d53cf7d078fb9e413b0d494dc4b1d9359c5be7b100c03d630c775"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-application-receipt.json": {
+      "bytes": 2418,
+      "sha256": "27b0af841aca6b069c35b2331d9565fcf94d1df87706d46c3978fb5442e74628"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-root-adoption.json": {
+      "bytes": 14591,
+      "sha256": "4cc47153ab6984a6f7bd5fb4bb4e4d8eae208c343e0f8f147d13806da0fae150"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-application-receipt-v2.json": {
+      "bytes": 2864,
+      "sha256": "011230ea816fa5797627e3c39d326917bd5de62aa29a1ed54137b331a5379111"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fresh-diagnostic-root-evidence.json": {
+      "bytes": 2687,
+      "sha256": "f2d9859e671f643448251021007f53672a554203bec7b7b7bc17db8c5ec6ddf2"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-dispatch-diagnostic-v1\\diagnose_owner_dispatch.py": {
+      "bytes": 4257,
+      "sha256": "8cf2baf3c88f7ec31be07448d8e5c5b8c0e23eb32013d04a0e82fc32909d3cce"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-source-property-known-red.json": {
+      "bytes": 3215,
+      "sha256": "e534fd120a6cebea14ebca2d0a1aa943b01859d24ddb59d586c6afc24be84422"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG\\run-0001\\summary.json": {
+      "bytes": 662,
+      "sha256": "d97c9e2fe1cb7156d44002e255edd6ffcb92385028ca98ca5153caaa7f3f47c2"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-source-property-counterexample-v1\\counterexample.execution-receipt.json": {
+      "bytes": 508,
+      "sha256": "a999052a931ac1e7a0b1209b97f5a35417af8a657dcfa9198278e9d7acf74b3a"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-SOURCE-PROPERTY-DIAG\\run-0001\\run.log": {
+      "bytes": 3267,
+      "sha256": "e3371717e7d44f6239d3d614f687bee67240256098c399cacb066a3166081ac3"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-first-focused-known-red.json": {
+      "bytes": 1738,
+      "sha256": "b15f78b5373545e96c54a2d0e92460de336bd94037f6dd5294a0bd1dc49d5684"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-windows-first-infrastructure-stall.json": {
+      "bytes": 976,
+      "sha256": "01e2d3d6a871834a6665de593c91666eaa442503897fd09848e4f9003a874d88"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-linux-v1-result.json": {
+      "bytes": 3146,
+      "sha256": "0cc78721fbc282f6c80360b5dca9402e4c7336e4e137e470d2d1d4d029d0bdf5"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-windows-v1-result.json": {
+      "bytes": 2880,
+      "sha256": "8db078ba4563363a06bb7cf0f87519ca23244e15a1fb84985db73bcd5d6a1e1e"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-linux-v1.stdout": {
+      "bytes": 795934,
+      "sha256": "42ea8150a24cc34e8f4ff61c89b3be20c7e0501de164045774cd332a6fcd357e"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-linux-v1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-windows-v1.stdout": {
+      "bytes": 19,
+      "sha256": "82601adc3b4caebae2bff11ac53e2ee51f0d317d6fdf58b972cf3b4d6833b538"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-windows-v1.stderr": {
+      "bytes": 4259,
+      "sha256": "793cced62ef32cb49dc135ad6e7b694c6f5e25b51301e32ea12139cdbad9dbff"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-actual-freeze-v3.json": {
+      "bytes": 152004,
+      "sha256": "a70007a472e1a2f04e12e1062c01573c4929992be1d50f3ca6e9a30509c2c8ca"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-canonical945-v3.json": {
+      "bytes": 105897,
+      "sha256": "2af823aac0014f3c4f13ca3d44ce1de7c83a2e10135f80eaa163aa33a1868645"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-root-adoption-v2.json": {
+      "bytes": 21708,
+      "sha256": "179b00df433bd6c668e6cb69111b43899585daef9d3f50b49c420fc65c30138f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-application-receipt-v3.json": {
+      "bytes": 3590,
+      "sha256": "6998c2596d43e0f7a15122ec1043c9e2bbcbbd686c1da5c0cd11158ee64cb07f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-claim-freeze.json": {
+      "bytes": 151009,
+      "sha256": "b6da3e14273eaea571f0ec41d6633aa546e9d86c839a47ba590b70f45ad366d1"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-root-preimages\\src\\trader_domain\\paper_config.py": {
+      "bytes": 15340,
+      "sha256": "c3c3bb924c227752df4fb7be8b2173cca44a2c984bcee2dde981e1dfd4879435"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-domain-v1\\paper_config.candidate.py": {
+      "bytes": 47289,
+      "sha256": "b6073b876d3545d6753a7982540554e6860f28e0410250ee41cd81f1e6708664"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-root-preimages\\src\\trader\\risk\\paper_config.py": {
+      "bytes": 59339,
+      "sha256": "b4ddcf40816a7d5b5c500f7917056df6ee4658c66286b9d6e65a8be3664e928f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-owner-v1\\risk.candidate.py": {
+      "bytes": 65784,
+      "sha256": "3e032f5b80d9d8744fb8f78d31b2b2a60270a2df8117160b7c274907e29684dd"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-root-preimages\\src\\trader\\admin\\ctl\\virtual_account.py": {
+      "bytes": 48707,
+      "sha256": "15ef99ac5af1c76bff16d6c0fb7cead60d4c18ad5c5b1d51514a5a008d035be5"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-native-repair-v2\\native.candidate.py": {
+      "bytes": 72199,
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-root-preimages\\tests\\unit\\risk\\test_paper_config_source.py": {
+      "bytes": 11185,
+      "sha256": "bd005968b1146f03f0979f3bb94ce43b8756cd12ab128c865c2f23559853c93e"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-domain-v1\\test_paper_config_source.candidate.py": {
+      "bytes": 24779,
+      "sha256": "1748011bc6f45cb72601fa631dcf69a772e42b53a0a079150fc010e61ecd0b1c"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-root-preimages\\tests\\unit\\ctl\\test_paper_config_wiring.py": {
+      "bytes": 50587,
+      "sha256": "d4b20f9db017fecc3972737bbd05cb2d3411bc04a8940f81c26a7467e17855af"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-native-repair-v2\\native-test.candidate.py": {
+      "bytes": 71278,
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-native-repair-root-preimages-v2\\src\\trader\\admin\\ctl\\virtual_account.py": {
+      "bytes": 70789,
+      "sha256": "dedb81f784341fc14e2f5edc7fe157b07f37d7e587d320fc313cf30d4faa2282"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-native-repair-root-preimages-v2\\tests\\unit\\ctl\\test_paper_config_wiring.py": {
+      "bytes": 68982,
+      "sha256": "5f8611a2e7e472bd6138444efbf39d2b448e1b7138686afe505573bc6d1aec3c"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-to-full-bookkeeping-v1.json": {
+      "bytes": 975,
+      "sha256": "e76e88677f8bf2c788f78d40057c75e3091ae527d88856a1653f1c58dc3f5963"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-checkpoint.json": {
+      "bytes": 9058,
+      "sha256": "3994c2d102a24a49efa4ac875221b5e0f4e6fd928a19a542bb1eed22eb45dfca"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-windows-readback-v2\\proof.json": {
+      "bytes": 699358,
+      "sha256": "acdf72cb82b505cf8cd4cc3cbe4d32a0eb959f07d5d003157988b993a25dec21"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-linux-readback-v2\\proof.json": {
+      "bytes": 890184,
+      "sha256": "07be38040079b747593733ab356b8d286b35c586d1f3846598a2f627efad779f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-origin-known-red-v1.json": {
+      "bytes": 6171,
+      "sha256": "1ff4bbc0da2556f7e215b7c7ac233a262de98a11c53d27e8945ecd05e2e0f844"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-origin-counterexample-v1\\diagnose_enum_origin_dispatch.py": {
+      "bytes": 8865,
+      "sha256": "4d4239f1c099a6ac11731a7f8b18f6d4dcf85a5a8c47f92a0f3e31d1413ef9e6"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG\\run-0001\\summary.json": {
+      "bytes": 658,
+      "sha256": "bcfb64303af5db991a68b5076602cce88bbb3f66c33ffee74c5cb35391f3a506"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-origin-counterexample-v1\\diagnostic.execution-receipt.json": {
+      "bytes": 492,
+      "sha256": "b5cecb8e711c2c4969a1ccca53534cc2e47943ce02c1b56cee7ec41dbec1c666"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-ORIGIN-DIAG\\run-0001\\run.log": {
+      "bytes": 3867,
+      "sha256": "d5a2b9cd6bb310567aae0a528088771254e68265ae4aecc71946ea96893ac7b0"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-origin-counterexample-v1\\diagnostic.outer.stdout": {
+      "bytes": 3967,
+      "sha256": "2e1c55743b5bdaaa5d53619b87cdd5a2e22a70ffd906d02f32587dc4d709d5dd"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-origin-counterexample-v1\\diagnostic.outer.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0001\\summary.json": {
+      "bytes": 1853,
+      "sha256": "5ba777e8d01157b106b0636ba3f3b784256a8ec154e1a2e5abecb3c778cee271"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0001\\observed-ledger.json": {
+      "bytes": 7678,
+      "sha256": "00e99ec34b1b91598a5c7946b54b1cc05127068cef6bd94f26b7c2212d12e145"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0001\\failures.json": {
+      "bytes": 9308,
+      "sha256": "845e07f5acfdfbb50149a7ae9eeddbc8a2d1ff84375263752d5699911a89eaf4"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0001\\tools.log": {
+      "bytes": 8285,
+      "sha256": "f09ddaeac9d0d0f47b134cf57034c0df539054e5af8102820b1a8f76f5e495ce"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0001\\pytest-A.log": {
+      "bytes": 52355,
+      "sha256": "ff8bd935556ad2d1e2f3a774f2d27caa6b70f5f0c52b9da64198decd06c5ba25"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0001\\pytest-B.log": {
+      "bytes": 52355,
+      "sha256": "c2010bd1a2b785a4facca595ce615a6676a7d6801817f319a66490550166a550"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run1-outer-result.json": {
+      "bytes": 1500,
+      "sha256": "f39ba6a356bcd59e932d91eada75c6d752abc4d2353c0615d20aacad6abf67b1"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run1.stdout": {
+      "bytes": 548,
+      "sha256": "a9a5edb23b7351d41929883c369026d0084a5a259961b5e05bd211b327329ff7"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-full-gate-reader-v2\\read_full_gate.py": {
+      "bytes": 35272,
+      "sha256": "102669c1995d1e40b9ac34d8b74900b89af0f1554fb0756d7daa78a004658827"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-actual-freeze-v4.json": {
+      "bytes": 152468,
+      "sha256": "ac4f9e27003e4e99963a4bfa5ed2bae9158d23d2221ec15fb94ab2522a4117a2"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-canonical945-v4.json": {
+      "bytes": 105897,
+      "sha256": "ea6bc5029d4b794fa393d000b0bcbd7f255774c43ecd26d19463804ee16db144"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-root-adoption-v1.json": {
+      "bytes": 3701,
+      "sha256": "33d194cd4a9f0e8d3553c914f0e5126e8a37c46bc2999c38e1a9fe35de91773c"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-application-receipt-v4.json": {
+      "bytes": 1125,
+      "sha256": "ec143531913955f3741a9b2735369824b65a47385bb3f5562d0e0fb5785876bc"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-claim-freeze-v1.json": {
+      "bytes": 150965,
+      "sha256": "78738537cdf928547211bbaf75f127496fa803d07bda1aa868834dba92c81b8f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-origin-repair-claim-v1.json": {
+      "bytes": 1780,
+      "sha256": "487c3d0aec277f1e4b35e49ca157da8927161bba077e9ad74b8ed293943fca34"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-origin-enum-root-preimages-v1\\native.py": {
+      "bytes": 72199,
+      "sha256": "e73c9158c32f878df85d04a89b5310a1dfc673600f2eca2ddef0bf70e82e79a5"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-origin-enum-repair-v1\\native.candidate.py": {
+      "bytes": 72329,
+      "sha256": "cc8f40951fb079cf381cf786ee890ce532e9e924a90f7c59457900f2429d0574"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-origin-enum-root-preimages-v1\\native-test.py": {
+      "bytes": 71278,
+      "sha256": "954ca7d47947bfd6b0127d53aba4e494f8358964b0f14f07c08980bb7d4633ea"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-origin-enum-repair-v1\\native-test.candidate.py": {
+      "bytes": 73273,
+      "sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-root-preservation-v1.json": {
+      "bytes": 875,
+      "sha256": "5b34cdb6b41b97a511f8d88d644597f7dea988234ec08e4fe825762a9b4445f9"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-origin-enum-repair-v1\\api-and-scope-v1.json": {
+      "bytes": 4924,
+      "sha256": "4b08a4f48083e26cce635303fee93522889be3ea747bebf29eb764960649aef6"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-origin-enum-repair-v1\\independent-actual-red-and-candidate-review-v1.json": {
+      "bytes": 7909,
+      "sha256": "795cfea9d2792a30815b3386056b4586b257fc32943826ba65388555864b9b48"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-windows-readback-v3\\proof.json": {
+      "bytes": 699358,
+      "sha256": "7b3811b787ef49c1dcfe427c84ffa885bc7797816235800bdc7e7377ccc7067f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-runtime-inputs-v3\\windows-inputs.json": {
+      "bytes": 113599,
+      "sha256": "9ea63aede51b35c0bdaf40c971ea8df4f7774979a4da74bdc8085a2d86196eb7"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\paper-config-runtime-proof-candidate-v2\\paper_config_proof.py": {
+      "bytes": 10471,
+      "sha256": "f72ccb9c67a21f9f23facc70f7057a296ca414d3a606145afa93c97cfddecc0f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-windows-v3-result.json": {
+      "bytes": 2872,
+      "sha256": "0c911bbdd63d6f5245fb0de734839990935f29a256080972fcc8bbf4e3cb481c"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-config-v3.json": {
+      "bytes": 7702,
+      "sha256": "4755cd7349f2f2c5d0ccdf8a3c975d4e91a8d088046028bbff7af6e604c33ae3"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-windows-v3.stdout": {
+      "bytes": 622613,
+      "sha256": "612a30d4075e106c4d0e4d67bb45b8e73f83c0db3e34954d669ced8079221142"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-windows-v3.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-linux-readback-v3\\proof.json": {
+      "bytes": 895412,
+      "sha256": "69fb9036f905d6061c1dd185dce0f7b4dee33b57231dca1a61072afa78a3b005"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-runtime-inputs-v3\\linux-inputs.json": {
+      "bytes": 114673,
+      "sha256": "ff1041971ba188f4aa096bb438e8a6a6e9caaa80ebb1aac70914c138d931bffd"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-linux-v3-result.json": {
+      "bytes": 3146,
+      "sha256": "626ee4eb53353844588776a62160d497794122cec7c6e8136cec1474e05c8302"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-linux-v3.stdout": {
+      "bytes": 796845,
+      "sha256": "734eafccfeddccbe3b090e4793e1a63ec9d62000f663758f1fe2e6ea35a45b3c"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-finite-linux-v3.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-finite-to-full-bookkeeping-v1.json": {
+      "bytes": 975,
+      "sha256": "54887d5382f71cef49a3ed0bde9753033b2d2b91a1654a030f0042b232e670e9"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-owner-regression-v1\\diagnose_owner_dispatch.py": {
+      "bytes": 4257,
+      "sha256": "d82729b6c78af79f9a58c55e5b07654ec9c6ee82cf6df09c72138e3556da7ae5"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-owner-regression-v1\\exclusive-command-plan.json": {
+      "bytes": 3354,
+      "sha256": "835e25ae99be7d08961faad8b8c38d4039b378625bf13263c366aae2a45f7fd2"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-owner-regression-v1\\regression.execution-receipt.json": {
+      "bytes": 493,
+      "sha256": "aa78d2ae6fdff501821bc594fb1157dcb3efe0dbb1e1162fe9b4f5b55a738498"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-owner-regression-v1\\regression.outer.stdout": {
+      "bytes": 1453,
+      "sha256": "edaa267f2124e8549f205d688098e421381372d70b339d87677e40a51039510f"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-owner-regression-v1\\regression.outer.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-OWNER-REGRESSION\\run-0001\\summary.json": {
+      "bytes": 636,
+      "sha256": "21671f68330855e34b670881e44b4393cdcfe5af1d869bffb60a19d5d3bc907c"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-OWNER-REGRESSION\\run-0001\\run.log": {
+      "bytes": 1386,
+      "sha256": "79e01d2dba86b6cbb8e390bb358b9f022a8351b72f164f50e40f358dc45d093a"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-property-regression-v1\\diagnose_source_property_dispatch.py": {
+      "bytes": 7745,
+      "sha256": "03c5f4cf8080a95cbf32248d83a59a9561bc85b6c0a03d18d7b7341ed4eab702"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-property-regression-v1\\exclusive-command-plan.json": {
+      "bytes": 3404,
+      "sha256": "4df762d6a935b43e468b0ede2f942ea97446b4c6ef1f25f8491c6ed3abae917e"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-property-regression-v1\\regression.execution-receipt.json": {
+      "bytes": 496,
+      "sha256": "2129a6c9504836c4185399772f26e6115ef9c7552b0615b3e3f887a7709ae8f7"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-property-regression-v1\\regression.outer.stdout": {
+      "bytes": 2567,
+      "sha256": "95b7d540e6de5c7be41dcb6221e14599a294b9ec6c91329f0867f5b08255b70e"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-property-regression-v1\\regression.outer.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-PROPERTY-REGRESSION\\run-0001\\summary.json": {
+      "bytes": 639,
+      "sha256": "b38b7eb225422e768344b9e331dc007232a752ab80587dd7f4a8ae494e726430"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-PROPERTY-REGRESSION\\run-0001\\run.log": {
+      "bytes": 2497,
+      "sha256": "6b5641faa9e096f4c5d7a75ab28b8e1bc4ecbabe65fa795dab247169f2c6aac1"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-origin-regression-v1\\diagnose_enum_origin_dispatch.py": {
+      "bytes": 8865,
+      "sha256": "85361e52114e44def684bb2cef3033c26d4c2defdde3a3e12f9cce6bebeba5d1"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-origin-regression-v1\\exclusive-command-plan.json": {
+      "bytes": 3374,
+      "sha256": "3638b24a62febbd118f1acbcce76f0d293747ab7de884342d7dd7b7828f9f3fd"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-origin-regression-v1\\regression.execution-receipt.json": {
+      "bytes": 492,
+      "sha256": "6c07d59e451e1808d2bc181db8fb20bd8fff91cd8ec7dabd085e58f981c8820b"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-origin-regression-v1\\regression.outer.stdout": {
+      "bytes": 2888,
+      "sha256": "7c21efdea4a6f65554896375b009d87258e20134943d50bfccec2ce1b341aced"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-enum-repair-origin-regression-v1\\regression.outer.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-ORIGIN-REGRESSION\\run-0001\\summary.json": {
+      "bytes": 637,
+      "sha256": "a002a854015bc6d8b3dba25dfebd0d7dcc8dff937d47bc6415d05c75c6f152cf"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION-ENUM-REPAIR-ORIGIN-REGRESSION\\run-0001\\run.log": {
+      "bytes": 2820,
+      "sha256": "6dcd6f100623d706110e28c544d6b8c5334e05d520fc67757494e12276bf6e67"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0002\\summary.json": {
+      "bytes": 1853,
+      "sha256": "691db93b8ab2baebeb30add91fede0f62abc7cf8af345191379ebeb739330d31"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0002\\observed-ledger.json": {
+      "bytes": 7678,
+      "sha256": "02ce70ff9ca8fcb15a2b96df535656e9e3656c2629cf643e7e3dd621d69487fb"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0002\\failures.json": {
+      "bytes": 9308,
+      "sha256": "a97610cec0a135be1152a1391f560ea3d8a3af95c3dc0602f71afc4e66a3fc4a"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0002\\tools.log": {
+      "bytes": 8285,
+      "sha256": "834d1014bab3a73d2a863ed3c45ee9821ebd0207c5fc0cab5c8df2b89489743f"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0002\\pytest-A.log": {
+      "bytes": 52355,
+      "sha256": "93e3b37b84c80237b232a3fcc589ee0b54b451dec7025c5843003b654331f630"
+    },
+    ".cache\\linux-gate\\R11-PAPER-RISK-PROJECTION\\run-0002\\pytest-B.log": {
+      "bytes": 52355,
+      "sha256": "70f04e7978adee0c0fcb67571140ac230168e6d8215d1512adead87bc645d735"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run2-outer-result.json": {
+      "bytes": 1500,
+      "sha256": "87a9c9e8560b6eee882164a4d0660c6babfd79e2262b955b5a50a9cfc2d21611"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run2.stdout": {
+      "bytes": 548,
+      "sha256": "ddf0e75c1c745dcc07d66dafea7aaaa71fb3d1b12d2ac76ccbdc71100408f881"
+    },
+    ".cache\\p4-impl\\R11\\resume-20261019\\next-risk-projection-fullgate-run2.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "scope": "Local PAPER configured RiskLimitSet/RiskMethod/eight-control projection custody only. Original/current HF and canonical-format artifact epochs remain explicit. No human/store authentication, fee exchange asof, ready FeeSource/GuardFacts/CeilingSource/current18P/ENTRY/fullR11 claim. Prior REDs/proofs remain unchanged."
+}

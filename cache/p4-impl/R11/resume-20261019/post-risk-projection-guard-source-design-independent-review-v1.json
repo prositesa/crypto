@@ -1,0 +1,98 @@
+{
+  "schema": "same-r11-guard-G1-G2-independent-design-source-review-v1",
+  "at": "2026-10-20T22:58:04.209293+00:00",
+  "status": "RECOMMEND_OPTION1_WITH_EXPLICIT_PREIMPLEMENTATION_CONTRACT_CLARIFICATIONS_G0_PENDING_UNADOPTED",
+  "design": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-amendment-v2.json",
+    "bytes": 12977,
+    "sha256": "1246e12398d844d6a8d798f7cbe94801695bc87176db74774d6d31badfedcb12"
+  },
+  "detailedMapping": {
+    "path": ".cache/p4-impl/R11/resume-20261019/post-risk-projection-guard-source-design-amendment-v1.json",
+    "bytes": 22073,
+    "sha256": "77cec86fc002ae4647a32d732140b71306a4bf5310e25c14b5206a515ce9a6e5"
+  },
+  "sourcePins": {
+    "allDetailedMappingPinsObservedExact": true,
+    "count": 27,
+    "mismatches": [],
+    "extraClock": {
+      "path": "src/trader_domain/clock.py",
+      "bytes": 47659,
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    }
+  },
+  "recommendation": "Same-field Decimal|BandToleranceRule(min_bps=Decimal(5),min_ticks=2) in both wire mirrors is the smallest truthful complete symbolic profile representation. No codec/GR1 design blocker found in the bounded source read. Final adoption/expanded claim must wait for current gate74e-reader/bulk/final-current-proof acceptance chain.",
+  "confirmed": [
+    {
+      "subject": "legacy codec bytes",
+      "evidence": "guard_wire.py _fits749/_plain783/_union_from918/_build930; safebox wire.py _fits641/_plain675/_union_from849/_build861",
+      "conclusion": "For every previously encodable Decimal band, new union matches only Decimal, then uses the identical scalar/canonical path. Old canonical Decimal text decodes through exactly one arm; a dict cannot decode as Decimal. Same field name/order and unchanged other values preserve old frames by source reasoning. No old-frame execution or equality result is claimed here."
+    },
+    {
+      "subject": "new closed object",
+      "conclusion": "Exact frozen slots kw-only two-field rule must validate native finite Decimal5 and native int2 excluding bool. Generic record decode already requires exact field set. New object fits only the exact record arm; extra/missing fields and unknown/noncanonical scalar forms refuse. Keep this new validation isolated from legacy Decimal semantics. Old Decimal-only peers reject new object form; no mixed-version LIVE deployment claim."
+    },
+    {
+      "subject": "legacy test IDs",
+      "evidence": "test_wire_codec.py41 and test_wire_parity.py136 typename-based parametrization; parity144 completeness",
+      "conclusion": "One unique BandToleranceRule sample adds only its new typename IDs. Keep existing CeilingView scalar sample exactly; put symbolic CeilingView roundtrip in a separately named test. Preserve every old sample/assertion/ID, same old relative RECORD_TYPES ordering, and symmetric union-arm order/registration/export."
+    },
+    {
+      "subject": "GR1 unchanged",
+      "evidence": "risk_ceilings.py1010-1133 and entire source contains zero band_tol references",
+      "conclusion": "paper_guard_snapshot/paper_guard_facts do not read band; use the exact same private PaperAccount and complete ceilings/steps/canary operands. Read-only risk_ceilings source, signature and arithmetic remain unchanged. A scalar-vs-symbolic full-view arithmetic control belongs in new common guard test, not new policy code."
+    },
+    {
+      "subject": "origins/metadata",
+      "conclusion": "A8 fixed caps .10/.20/.25/.40/50/10, P5 five-family slippage, G12 symbolic5/2 and separate initial steps are adopted offline operands. Original configured liquidity/spread/subset values keep their actual copied origins. Configured .005/.02/5/6 remain separate and preserved. Local revision1/domain trader.paper.offline-ceiling-profile/v1 is not global safe-box class-H revision/authentication; host-local profile event is not account, fee or exchange observation."
+    },
+    {
+      "subject": "Root and compatibility",
+      "evidence": "memory_store _Root7/_Book5; virtual_account _OwnedVirtual(receipt,config); native build_virtual_account_runtime1761-1813",
+      "conclusion": "Add guard child only inside existing owned virtual lineage and fixed registry; preserve Root7/Book5 and every governing writer retaining virtual child. Initial availability binds genuine flat genesis/config and exact financial predecessor; later unsupported financial publication makes current initial facts unavailable, while clock/market siblings do not refresh history. Existing native factory raises config-unavailable only for exact SystemClock unsuccessful activation, preserving old Manual/structural success."
+    }
+  ],
+  "requiredClarificationsBeforeCode": [
+    "Explicitly adopt unsupported event authority behavior: ManualClock/structural-clock old runtime/genesis/config semantics remain healthy; new guard remains UNAVAILABLE. Never synthesize a profile event with now(), a manual bracket, row/genesis/capture time, or make exact SystemClock a universal factory requirement. This is source availability, not a new PAPER admission rule.",
+    "Pin an explicit logical hash projection before implementation: exact enum text keys, complete declared profile operands/scope, two-field band object, canonical Decimal rules; exclude self hash, event time, working/steps/canary/consent. Label local offline-profile content hash rather than complete live/safe-box class-H aggregate, store revision or authentication. Retain one actual original held SystemClock bracket associated with successful publication, without claiming exact CAS instant or fee freshness.",
+    "Keep every deep copy/codec/hash/GR1 and user-input traversal off the final publication lock. Reuse finite original helper/constructor/slot/dispatch custody and latest-root CAS. Historical capture/duplicate/close detach owned retained data with no current loader/registry/model factory/clock calls; close stays sticky and old duplicate receipt never reopens.",
+    "When the expanded claim is adopted, verify legacy CeilingView golden bytes pinned from the unchanged old implementation, not only two upgraded mirrors agreeing with each other or the unrelated existing Refusal golden. Preserve old collection IDs and strict malformed-rule controls; do not run or create runtime fixtures before G0 approval."
+  ],
+  "futureClaim": {
+    "sourcePaths": [
+      "src/trader/risk/paper_guard.py",
+      "src/trader/admin/ctl/virtual_account.py",
+      "src/trader/risk/virtual_account.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader_domain/guard_wire.py",
+      "src/trader_safebox/wire.py"
+    ],
+    "testPaths": [
+      "tests/unit/risk/test_paper_guard_source.py",
+      "tests/unit/ctl/test_paper_guard_wiring.py",
+      "tests/safebox/test_wire_parity.py",
+      "tests/safebox/test_wire_codec.py",
+      "tests/safebox/samples.py"
+    ],
+    "sourceCount": 6,
+    "testCount": 5,
+    "newClaimMade": false,
+    "riskCeilingsReadOnly": true
+  },
+  "unchangedLimits": [
+    "No FeeRates.as_of/fee freshness/effective18P/ENTRY or fullR11 completion.",
+    "No LIVE/sbox rollout/router deployment, authenticated-human/store-history or new policy/default overwrite.",
+    "Independent same-loop signing-negative after healthy genesis and genuine exact-positive ABA remain debts; new guard/codec controls cannot be counted as those proofs."
+  ],
+  "blockers": [],
+  "activities": {
+    "productImported": false,
+    "helperExecuted": false,
+    "testsOrChecksRun": false,
+    "sourceOrSharedWrites": false,
+    "gitSyncRouterActions": false,
+    "implementationOrClaim": false,
+    "gateOrPublicationAccepted": false
+  }
+}

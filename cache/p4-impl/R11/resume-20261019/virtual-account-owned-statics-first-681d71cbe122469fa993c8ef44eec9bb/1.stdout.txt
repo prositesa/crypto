@@ -1,0 +1,19 @@
+unformatted: File would be reformatted
+   --> src\trader\risk\virtual_account.py:94:14
+    |
+93  |
+    - def _project(
+    -     snapshot: ClockOffsetSnapshot, reading: ClockBracketRead
+    - ) -> OffsetBracketObservation:
+94  + def _project(snapshot: ClockOffsetSnapshot, reading: ClockBracketRead) -> OffsetBracketObservation:
+95  |     observed = snapshot.project_bracket(
+--------------------------------------------------------------------------------
+196 |
+    -     def _prepare(
+    -         self, base: _Root, current: _Book
+    -     ) -> tuple[_Root, VirtualGenesisReceipt]:
+197 +     def _prepare(self, base: _Root, current: _Book) -> tuple[_Root, VirtualGenesisReceipt]:
+198 |         from trader.risk.memory_store import _Book, _Root
+    |
+
+1 file would be reformatted, 2 files already formatted

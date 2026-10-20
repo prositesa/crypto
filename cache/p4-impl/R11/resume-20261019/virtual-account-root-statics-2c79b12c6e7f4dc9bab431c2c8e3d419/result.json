@@ -1,0 +1,55 @@
+{
+  "utc": "2026-10-20T04:12:10.968311+00:00",
+  "paths": {
+    "src/trader_domain/virtual_account.py": "4d55d2bc1d024632ed2b971769722f0fe3e4885d26921589d477c1dc6f84b002",
+    "src/trader/risk/memory_store.py": "bab8683889753d6ac9b8db0d6d93953082be059104bfeb15bf4a73efd685daa1"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/virtual_account.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 1,
+      "output": "line-too-long: Line too long (105 > 100)\n  --> src\\trader_domain\\virtual_account.py:72:101\n   |\n70 |             raise ValueError(\"virtual seed source is explicit\")\n71 |         if self.source == \"REGISTRY_DEFAULT\":\n72 |             if self.version != 0 or self.row_timestamp_utc_ns is not None or self.actor_kind is not None:\n   |                                                                                                     ^^^^^\n73 |                 raise ValueError(\"a registry default has version zero and no row or actor\")\n74 |         elif (\n   |\n\nline-too-long: Line too long (103 > 100)\n  --> src\\trader_domain\\virtual_account.py:81:101\n   |\n79 |             or self.actor_kind not in {\"HUMAN\", \"SYSTEM\"}\n80 |         ):\n81 |             raise ValueError(\"a selected capital row needs its original version, time and legal actor\")\n   |                                                                                                     ^^^\n\ntoo-many-return-statements: Too many return statements (8 > 6)\n   --> src\\trader_domain\\virtual_account.py:214:5\n    |\n214 | def _native_type(value: object, annotation: object) -> bool:\n    |     ^^^^^^^^^^^^\n215 |     origin, arguments = get_origin(annotation), get_args(annotation)\n216 |     if origin is Annotated:\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader_domain\\virtual_account.py:225:30\n    |\n223 |         if type(value) is not tuple:\n224 |             return False\n225 |         if len(arguments) == 2 and arguments[1] is Ellipsis:\n    |                              ^\n226 |             return all(_native_type(item, arguments[0]) for item in value)\n227 |         return len(value) == len(arguments) and all(\n    |\n\ncomplex-structure: `_complete_graph` is too complex (19 > 12)\n   --> src\\trader_domain\\virtual_account.py:242:5\n    |\n242 | def _complete_graph(value: object) -> None:\n    |     ^^^^^^^^^^^^^^^\n243 |     \"\"\"Reject erased fields and wrong container shapes before reconstruction.\"\"\"\n244 |     if isinstance(value, BaseModel):\n    |\n\ntoo-many-branches: Too many branches (19 > 12)\n   --> src\\trader_domain\\virtual_account.py:242:5\n    |\n242 | def _complete_graph(value: object) -> None:\n    |     ^^^^^^^^^^^^^^^\n243 |     \"\"\"Reject erased fields and wrong container shapes before reconstruction.\"\"\"\n244 |     if isinstance(value, BaseModel):\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> src\\trader_domain\\virtual_account.py:260:101\n    |\n258 |             _complete_graph(item)\n259 |     elif is_dataclass(value) and not isinstance(value, type):\n260 |         if type(value) not in (VirtualGenesis, RiskScope, PaperAccount, PaperVenueAccount, PaperPool):\n    |                                                                                                     ^^\n261 |             raise TypeError(\"unsupported record in a flat virtual original\")\n262 |         try:\n    |\n\nFound 7 errors.\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_domain/virtual_account.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 1,
+      "output": "unformatted: File would be reformatted\n   --> src\\trader_domain\\virtual_account.py:72:16\n    |\n71  |         if self.source == \"REGISTRY_DEFAULT\":\n    -             if self.version != 0 or self.row_timestamp_utc_ns is not None or self.actor_kind is not None:\n72  +             if (\n73  +                 self.version != 0\n74  +                 or self.row_timestamp_utc_ns is not None\n75  +                 or self.actor_kind is not None\n76  +             ):\n77  |                 raise ValueError(\"a registry default has version zero and no row or actor\")\n--------------------------------------------------------------------------------\n84  |         ):\n    -             raise ValueError(\"a selected capital row needs its original version, time and legal actor\")\n85  +             raise ValueError(\n86  +                 \"a selected capital row needs its original version, time and legal actor\"\n87  +             )\n88  |\n--------------------------------------------------------------------------------\n214 | _FLAT_MODELS = (\n    -     AccountState, AccountModes, PoolBalance, RiskState, NavLedger, DayLedger,\n    -     WorkingLimits, Rational, EquityPoint,\n215 +     AccountState,\n216 +     AccountModes,\n217 +     PoolBalance,\n218 +     RiskState,\n219 +     NavLedger,\n220 +     DayLedger,\n221 +     WorkingLimits,\n222 +     Rational,\n223 +     EquityPoint,\n224 | )\n--------------------------------------------------------------------------------\n272 |     elif is_dataclass(value) and not isinstance(value, type):\n    -         if type(value) not in (VirtualGenesis, RiskScope, PaperAccount, PaperVenueAccount, PaperPool):\n273 +         if type(value) not in (\n274 +             VirtualGenesis,\n275 +             RiskScope,\n276 +             PaperAccount,\n277 +             PaperVenueAccount,\n278 +             PaperPool,\n279 +         ):\n280 |             raise TypeError(\"unsupported record in a flat virtual original\")\n    |\n\n1 file would be reformatted, 1 file already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\virtual-account-root-statics-2c79b12c6e7f4dc9bab431c2c8e3d419\\.mypy_cache",
+        "src/trader_domain/virtual_account.py",
+        "src/trader/risk/memory_store.py"
+      ],
+      "exit": 1,
+      "output": "src\\trader_domain\\virtual_account.py:37: error: Argument 1 to \"Decimal\" has incompatible type \"DecimalTuple\"; expected \"Decimal | float | str | tuple[int, Sequence[int], int]\"  [arg-type]\r\nsrc\\trader_domain\\virtual_account.py:69: error: Right operand of \"or\" is never evaluated  [unreachable]\r\nsrc\\trader_domain\\virtual_account.py:71: error: Statement is unreachable  [unreachable]\r\nsrc\\trader_domain\\virtual_account.py:151: error: \"type[ContractVenue]\" has no attribute \"BINANCE_USDM\"  [attr-defined]\r\nsrc\\trader\\risk\\memory_store.py:1063: error: \"TradeIntent\" has no attribute \"effect\"  [attr-defined]\r\nFound 5 errors in 2 files (checked 2 source files)\r\n"
+    }
+  ],
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "all_passed": false
+}

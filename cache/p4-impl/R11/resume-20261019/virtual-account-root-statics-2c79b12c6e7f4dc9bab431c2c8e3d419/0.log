@@ -1,0 +1,69 @@
+line-too-long: Line too long (105 > 100)
+  --> src\trader_domain\virtual_account.py:72:101
+   |
+70 |             raise ValueError("virtual seed source is explicit")
+71 |         if self.source == "REGISTRY_DEFAULT":
+72 |             if self.version != 0 or self.row_timestamp_utc_ns is not None or self.actor_kind is not None:
+   |                                                                                                     ^^^^^
+73 |                 raise ValueError("a registry default has version zero and no row or actor")
+74 |         elif (
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> src\trader_domain\virtual_account.py:81:101
+   |
+79 |             or self.actor_kind not in {"HUMAN", "SYSTEM"}
+80 |         ):
+81 |             raise ValueError("a selected capital row needs its original version, time and legal actor")
+   |                                                                                                     ^^^
+
+too-many-return-statements: Too many return statements (8 > 6)
+   --> src\trader_domain\virtual_account.py:214:5
+    |
+214 | def _native_type(value: object, annotation: object) -> bool:
+    |     ^^^^^^^^^^^^
+215 |     origin, arguments = get_origin(annotation), get_args(annotation)
+216 |     if origin is Annotated:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader_domain\virtual_account.py:225:30
+    |
+223 |         if type(value) is not tuple:
+224 |             return False
+225 |         if len(arguments) == 2 and arguments[1] is Ellipsis:
+    |                              ^
+226 |             return all(_native_type(item, arguments[0]) for item in value)
+227 |         return len(value) == len(arguments) and all(
+    |
+
+complex-structure: `_complete_graph` is too complex (19 > 12)
+   --> src\trader_domain\virtual_account.py:242:5
+    |
+242 | def _complete_graph(value: object) -> None:
+    |     ^^^^^^^^^^^^^^^
+243 |     """Reject erased fields and wrong container shapes before reconstruction."""
+244 |     if isinstance(value, BaseModel):
+    |
+
+too-many-branches: Too many branches (19 > 12)
+   --> src\trader_domain\virtual_account.py:242:5
+    |
+242 | def _complete_graph(value: object) -> None:
+    |     ^^^^^^^^^^^^^^^
+243 |     """Reject erased fields and wrong container shapes before reconstruction."""
+244 |     if isinstance(value, BaseModel):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\virtual_account.py:260:101
+    |
+258 |             _complete_graph(item)
+259 |     elif is_dataclass(value) and not isinstance(value, type):
+260 |         if type(value) not in (VirtualGenesis, RiskScope, PaperAccount, PaperVenueAccount, PaperPool):
+    |                                                                                                     ^^
+261 |             raise TypeError("unsupported record in a flat virtual original")
+262 |         try:
+    |
+
+Found 7 errors.

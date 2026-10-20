@@ -1,0 +1,188 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\admin\ctl\virtual_account.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from collections.abc import Mapping
+ 9 | | from dataclasses import dataclass
+10 | | from decimal import Decimal
+11 | | import json
+12 | |
+13 | | from pydantic import BaseModel
+14 | |
+15 | | from trader.adapters.base.transport import HttpTransport
+16 | | from trader.adapters.binance.budget import WeightBudget
+17 | | from trader.adapters.binance.endpoints import HostKind
+18 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+19 | | from trader.admin.ctl.market_real_wiring import production_read_settings
+20 | | from trader.config.bootstrap import (
+21 | |     BootstrapConfig,
+22 | |     DashboardSection,
+23 | |     IpcSection,
+24 | |     PathsSection,
+25 | |     ReleaseSection,
+26 | |     parse_bootstrap,
+27 | | )
+28 | | from trader.config.keys import PAPER_STARTING_EQUITY_USD
+29 | | from trader.config.rows import ActorRef, ConfigRow
+30 | | from trader.config.settings import Settings, build_settings
+31 | | from trader.config.vocab import ActorKind, IpcKind, KeyClass
+32 | | from trader.risk.virtual_account import (
+33 | |     VirtualAccount,
+34 | |     VirtualGenesisCommitted,
+35 | |     VirtualGenesisReceipt,
+36 | |     VirtualGenesisUnavailable,
+37 | | )
+38 | | from trader_domain.clock import Clock
+39 | | from trader_domain.clock_service import ClockRefreshResult
+40 | | from trader_domain.risk_intent import RiskBook
+41 | | from trader_domain.risk_reservations import ReservationLedger
+42 | | from trader_domain.virtual_account import (
+43 | |     VirtualAccountConfig,
+44 | |     VirtualSeedOrigin,
+45 | |     copy_virtual_account_config,
+46 | | )
+   | |_^
+help: Organize imports
+   |
+7  |
+8  + import json
+9  | from collections.abc import Mapping
+10 | from dataclasses import dataclass
+11 | from decimal import Decimal
+   - import json
+12 |
+   |
+
+runtime-import-in-type-checking-block: Move import `trader.risk.memory_store.AdmissionStamp` out of type-checking block. Import is used for more than type hinting.
+  --> src\trader\risk\virtual_account.py:30:42
+   |
+29 | if TYPE_CHECKING:
+30 |     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+   |                                          ^^^^^^^^^^^^^^
+   |
+  ::: src\trader\risk\virtual_account.py:47:13
+   |
+45 |     book: RiskBook
+46 |     seed_origin: VirtualSeedOrigin
+47 |     before: AdmissionStamp
+   |             -------------- Used at runtime here
+48 |     after: AdmissionStamp
+49 |     genesis: VirtualGenesis
+   |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `trader.risk.memory_store.MemoryRiskRepository` out of type-checking block. Import is used for more than type hinting.
+   --> src\trader\risk\virtual_account.py:30:58
+    |
+ 29 | if TYPE_CHECKING:
+ 30 |     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+    |                                                          ^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: src\trader\risk\virtual_account.py:147:36
+    |
+145 |     """The repository's fixed account reader and one-time genesis owner."""
+146 |
+147 |     def __init__(self, repository: MemoryRiskRepository, book: RiskBook) -> None:
+    |                                    -------------------- Used at runtime here
+148 |         from trader.risk.memory_store import MemoryRiskRepository
+    |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `trader.risk.memory_store._Book` out of type-checking block. Import is used for more than type hinting.
+   --> src\trader\risk\virtual_account.py:30:80
+    |
+ 29 | if TYPE_CHECKING:
+ 30 |     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+    |                                                                                ^^^^^
+    |
+   ::: src\trader\risk\virtual_account.py:183:47
+    |
+181 |         return None if receipt is None else receipt.genesis.account
+182 |
+183 |     def _pristine(self, base: _Root, current: _Book) -> None:
+    |                                               ----- Used at runtime here
+184 |         """Inspect the full immutable graph/index outside the publication lock."""
+185 |         if (
+    |
+help: Move out of type-checking block
+
+runtime-import-in-type-checking-block: Move import `trader.risk.memory_store._Root` out of type-checking block. Import is used for more than type hinting.
+   --> src\trader\risk\virtual_account.py:30:87
+    |
+ 29 | if TYPE_CHECKING:
+ 30 |     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+    |                                                                                       ^^^^^
+    |
+   ::: src\trader\risk\virtual_account.py:183:31
+    |
+181 |         return None if receipt is None else receipt.genesis.account
+182 |
+183 |     def _pristine(self, base: _Root, current: _Book) -> None:
+    |                               ----- Used at runtime here
+184 |         """Inspect the full immutable graph/index outside the publication lock."""
+185 |         if (
+    |
+help: Move out of type-checking block
+
+error-suffix-on-exception-name: Exception name `VirtualGenesisConflict` should be named with an Error suffix
+  --> src\trader\risk\virtual_account.py:33:7
+   |
+33 | class VirtualGenesisConflict(RiskStoreError):
+   |       ^^^^^^^^^^^^^^^^^^^^^^
+34 |     """The configured book is not this owner's pristine pending genesis."""
+   |
+
+error-suffix-on-exception-name: Exception name `VirtualGenesisUnavailable` should be named with an Error suffix
+  --> src\trader\risk\virtual_account.py:37:7
+   |
+37 | class VirtualGenesisUnavailable(RiskStoreError):
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |     """An original corrected observation or complete genesis cannot be obtained."""
+   |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\virtual_account.py:115:5
+    |
+113 | def _copy_receipt(original: VirtualGenesisReceipt) -> VirtualGenesisReceipt:
+114 |     """Copy all outward graphs off-lock without re-reading or refreshing time."""
+115 |     from trader.risk.memory_store import AdmissionStamp
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |
+117 |     genesis = copy_virtual_genesis(original.genesis)
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\virtual_account.py:148:9
+    |
+147 |     def __init__(self, repository: MemoryRiskRepository, book: RiskBook) -> None:
+148 |         from trader.risk.memory_store import MemoryRiskRepository
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+149 |
+150 |         if type(repository) is not MemoryRiskRepository or hasattr(repository, "_virtual_accounts"):
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\virtual_account.py:202:9
+    |
+200 |         self, base: _Root, current: _Book
+201 |     ) -> tuple[_Root, VirtualGenesisReceipt]:
+202 |         from trader.risk.memory_store import _Book, _Root
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+203 |
+204 |         if base.clock.source is not VenueId.BINANCE:
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\risk\virtual_account.py:243:9
+    |
+241 |         books = dict(base.books)
+242 |         books[self._book] = book
+243 |         from types import MappingProxyType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+244 |
+245 |         candidate = _Root(
+    |
+
+Found 11 errors.
+[*] 1 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

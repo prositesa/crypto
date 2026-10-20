@@ -1,0 +1,46 @@
+unformatted: File would be reformatted
+   --> src\trader_domain\virtual_account.py:72:16
+    |
+71  |         if self.source == "REGISTRY_DEFAULT":
+    -             if self.version != 0 or self.row_timestamp_utc_ns is not None or self.actor_kind is not None:
+72  +             if (
+73  +                 self.version != 0
+74  +                 or self.row_timestamp_utc_ns is not None
+75  +                 or self.actor_kind is not None
+76  +             ):
+77  |                 raise ValueError("a registry default has version zero and no row or actor")
+--------------------------------------------------------------------------------
+84  |         ):
+    -             raise ValueError("a selected capital row needs its original version, time and legal actor")
+85  +             raise ValueError(
+86  +                 "a selected capital row needs its original version, time and legal actor"
+87  +             )
+88  |
+--------------------------------------------------------------------------------
+214 | _FLAT_MODELS = (
+    -     AccountState, AccountModes, PoolBalance, RiskState, NavLedger, DayLedger,
+    -     WorkingLimits, Rational, EquityPoint,
+215 +     AccountState,
+216 +     AccountModes,
+217 +     PoolBalance,
+218 +     RiskState,
+219 +     NavLedger,
+220 +     DayLedger,
+221 +     WorkingLimits,
+222 +     Rational,
+223 +     EquityPoint,
+224 | )
+--------------------------------------------------------------------------------
+272 |     elif is_dataclass(value) and not isinstance(value, type):
+    -         if type(value) not in (VirtualGenesis, RiskScope, PaperAccount, PaperVenueAccount, PaperPool):
+273 +         if type(value) not in (
+274 +             VirtualGenesis,
+275 +             RiskScope,
+276 +             PaperAccount,
+277 +             PaperVenueAccount,
+278 +             PaperPool,
+279 +         ):
+280 |             raise TypeError("unsupported record in a flat virtual original")
+    |
+
+1 file would be reformatted, 1 file already formatted

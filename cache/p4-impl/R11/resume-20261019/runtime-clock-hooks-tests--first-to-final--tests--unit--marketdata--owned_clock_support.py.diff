@@ -1,0 +1,72 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\unit\marketdata\owned_clock_support.py
++++ tests/unit/marketdata/owned_clock_support.py
+@@ -19,8 +19,8 @@
+ from trader_domain.clock_service import OwnedClockService
+ from trader_domain.market_ports import MarketRest
+ from trader_domain.market_quality import RestRttWindow
++from trader_domain.risk_reservations import ReservationLedger
+ from trader_domain.risk_state import RiskState
+-from trader_domain.risk_reservations import ReservationLedger
+ from trader_domain.venues import VenueId
+ 
+ 
+@@ -36,8 +36,12 @@
+ 
+ 
+ def owned_test_clock(
+-    rest: MarketRest, clock: ManualClock, policy: ClockOffsetPolicy,
+-    *,states:tuple[RiskState,...]=(),ledgers:tuple[ReservationLedger,...]=(),
++    rest: MarketRest,
++    clock: ManualClock,
++    policy: ClockOffsetPolicy,
++    *,
++    states: tuple[RiskState, ...] = (),
++    ledgers: tuple[ReservationLedger, ...] = (),
+ ) -> OwnedTestClock:
+     """Use one real provider/service; FakeRest remains facts, not a fake authority."""
+     settings = BinanceReadSettings(
+@@ -47,9 +51,13 @@
+     )
+     provider = native._Provider()
+     repository = MemoryRiskRepository(
+-        states=states, ledgers=ledgers,
++        states=states,
++        ledgers=ledgers,
+         clock_config=OwnedClockConfig(
+-            source=VenueId.BINANCE, policy=policy, clock=clock, time_source=provider,
++            source=VenueId.BINANCE,
++            policy=policy,
++            clock=clock,
++            time_source=provider,
+         ),
+     )
+     owner = repository.clock_source()
+@@ -58,13 +66,23 @@
+     metered = MeteredRest(rest, clock, window)
+     provider.bind(owner, metered)
+     transport = ScriptedTransport(clock)
+-    callback = owner.invalidate
++    cell = native._InvalidationCell()
++    cell.bind(owner)
++    callback = cell.invalidate
+     raw = ReadClient(
+-        settings=settings, transport=transport, budgets=default_budgets(settings,clock),
+-        signer=None, on_clock_refused=callback,
++        settings=settings,
++        transport=transport,
++        budgets=default_budgets(settings, clock),
++        signer=None,
++        on_clock_refused=callback,
+     )
+     service = native._BinanceClockService(
+-        owner=owner, provider=provider, reader=reader, settings=settings,
+-        transport=transport, client=raw, clock_refused=callback,
++        owner=owner,
++        provider=provider,
++        reader=reader,
++        settings=settings,
++        transport=transport,
++        client=raw,
++        clock_refused=callback,
+     )
+     return OwnedTestClock(repository, owner, service, metered, window)

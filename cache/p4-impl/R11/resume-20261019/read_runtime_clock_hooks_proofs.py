@@ -87,9 +87,18 @@ assert actual["Config"]["User"] == "1000:1000"
 assert actual["HostConfig"]["NetworkMode"] == "none"
 mounts = {row["Destination"]: row for row in actual["Mounts"]}
 assert mounts["/repo"]["RW"] is False and mounts["/evidence"]["RW"] is True
+assert Path(mounts["/repo"]["Source"]).resolve() == ROOT
+assert Path(mounts["/evidence"]["Source"]).resolve() == linux
+request = read(linux / "request.json")
+requested_command = request["command"]
+assert requested_command.count(IMAGE) == 1
+assert actual["Config"]["Cmd"] == requested_command[requested_command.index(IMAGE) + 1:]
+assert actual["State"]["Status"] == "exited" and actual["State"]["Running"] is False
+assert actual["State"]["Pid"] == 0
 assert actual["State"]["ExitCode"] == 0 and actual["State"]["OOMKilled"] is False
 assert lr["result"]["cleanup"]["exit"] == lr["result"]["exit"] == 0
 assert lr["result"]["cleanup"]["command"] == ["docker", "rm", "-f", container]
+assert lr["result"]["cleanup"]["stdout"].strip() == container
 assert wr["passed"] is True and wr["exit"] == 0
 assert "error" not in wr and "proof_error" not in wr
 wanted = {path: digest for path, digest in expected.items()
@@ -102,6 +111,7 @@ assert Path(wp["pycache_prefix"]) == windows / "fresh-cache"
 assert wp["pytest_exit"] == 0
 paths = [linux / name for name in ("receipt.json", "imports.json", "tests.xml", "container.json", "run.log")]
 paths += [inspect_path]
+paths += [linux / "request.json"]
 paths += [windows / name for name in ("receipt.json", "identity.json", "collection.json", "tests.xml", "stdout.txt", "stderr.txt", "child.py")]
 result = {"utc": datetime.now(UTC).isoformat(),
           "scope": "Actual adapter/ClockSync/Hub/admin clock-hook migration affected legs; no all-source/finalENTRY/fullR11 acceptance",

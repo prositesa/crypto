@@ -1,0 +1,17 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\contract\transport\test_session_clock.py
++++ tests/contract/transport/test_session_clock.py
+@@ -64,8 +64,12 @@
+     async def go() -> tuple[OffsetEstimate, tuple[OffsetSample, ...]]:
+         transport = harness.transport(settings.transport_settings(allow_plaintext_loopback=True))
+         bundle = BinanceClockBundle(
+-            settings=settings, transport=transport, clock=clock,
+-            budgets=default_budgets(settings, clock), states=(), ledgers=(),
++            settings=settings,
++            transport=transport,
++            clock=clock,
++            budgets=default_budgets(settings, clock),
++            states=(),
++            ledgers=(),
+         )
+         adapter = bundle.new_adapter(credentials=None)
+         try:

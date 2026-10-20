@@ -17,6 +17,7 @@ def write(name, value):
 parser = argparse.ArgumentParser()
 parser.add_argument("--source-freeze", required=True)
 parser.add_argument("--test-freeze", required=True)
+parser.add_argument("--test-receipt", required=True)
 args = parser.parse_args()
 scope = json.loads((HERE / "runtime-clock-hooks-claim-scope.json").read_bytes())
 runner = json.loads((HERE / "runtime-clock-hooks-runner-scope.json").read_bytes())
@@ -32,6 +33,17 @@ for name in sorted(set(before) | new):
     assert path.is_file() and not path.is_symlink() and not path.is_junction(), name
     current[name] = sha(path)
 assert len(current) == 926
+source_artifact = HERE / "runtime-clock-hooks-source-freeze.json"
+test_artifact = (HERE / args.test_receipt).resolve(strict=True)
+assert test_artifact.parent == HERE and not test_artifact.is_symlink()
+assert source_artifact.is_file() and not source_artifact.is_symlink()
+assert sha(source_artifact) == args.source_freeze
+assert sha(test_artifact) == args.test_freeze
+for artifact, declared_paths in ((source_artifact, scope["source_paths"]), (test_artifact, scope["test_paths"])):
+    declared = json.loads(artifact.read_bytes())["files"]
+    assert set(declared) == set(declared_paths), artifact.name
+    for name, row in declared.items():
+        assert row["sha256"] == current[name], (artifact.name, name)
 changes = {name for name, digest in before.items() if current[name] != digest}
 assert changes <= allowed, sorted(changes - allowed)
 for name in allowed:
@@ -46,6 +58,8 @@ review = {"utc": datetime.now(UTC).isoformat(), "canonical_count": len(current),
           "allowed_paths": sorted(allowed), "changed_existing_paths": sorted(changes),
           "new_paths": sorted(new), "all_other_canonical_inputs_unchanged": True,
           "source_freeze_sha256": args.source_freeze, "test_freeze_sha256": args.test_freeze,
+          "source_freeze_artifact": source_artifact.name, "test_freeze_artifact": test_artifact.name,
+          "all27_declared_reviewed_file_hashes_exact": True,
           "root_review": "Full actual source delta and complete new/changed tests, old negative targets and semantic preservation inspected; raw static failures retained. Not a runtime verdict.",
           "expected": pins, "phase_acceptance": False}
 write("runtime-clock-hooks-root-test-review.json", review)

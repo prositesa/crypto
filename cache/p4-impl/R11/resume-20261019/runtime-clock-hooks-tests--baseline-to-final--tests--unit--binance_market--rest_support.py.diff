@@ -1,0 +1,74 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\pre-edit\tests\unit\binance_market\rest_support.py
++++ tests/unit/binance_market/rest_support.py
+@@ -29,7 +29,6 @@
+ from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+ from trader.adapters.binance.adapter import default_budgets
+ from trader.adapters.binance.budget import WeightBudget
+-from trader.adapters.binance.client import ReadClient
+ from trader.adapters.binance.endpoints import HostKind
+ from trader.adapters.binance.market_client import (
+     BinanceMarketClient,
+@@ -37,6 +36,7 @@
+     ExchangeNowSource,
+ )
+ from trader.adapters.binance.parsing import decode_json
++from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+ 
+ DATA_DIR: Final = Path(__file__).resolve().parent / "rest_data"
+@@ -136,20 +136,22 @@
+     )
+     settings = settings_for(SCRIPTED_FUTURES, SCRIPTED_COIN_M, **setting_overrides)
+     budgets = default_budgets(settings, clock)
+-    read_client = ReadClient(
++    bundle = BinanceClockBundle(
+         settings=settings,
+         transport=scripted,
+-        budgets=budgets,
+-        signer=None,
+-        on_clock_refused=lambda: None,
+-    )
++        clock=clock,
++        budgets=budgets,
++        states=(),
++        ledgers=(),
++    )
++    read_client = bundle.market._client
+     source = (
+         exchange_now
+         if exchange_now is not None
+         else fixed_exchange_now(START_UTC_NS // NS_PER_MS if now_ms is None else now_ms)
+     )
+     client = BinanceMarketClient(read_client, budgets=budgets, clock=clock, exchange_now=source)
+-    adapter = BinanceAdapter(settings, scripted, clock, budgets=budgets)
++    adapter = bundle.new_adapter(credentials=None)
+     return ScriptedMarket(
+         settings=settings,
+         budgets=budgets,
+@@ -188,18 +190,20 @@
+         PatternScrubber(secrets=()),
+     )
+     budgets = default_budgets(settings, rig.clock)
+-    read_client = ReadClient(
++    bundle = BinanceClockBundle(
+         settings=settings,
+         transport=transport,
+-        budgets=budgets,
+-        signer=None,
+-        on_clock_refused=lambda: None,
+-    )
++        clock=rig.clock,
++        budgets=budgets,
++        states=(),
++        ledgers=(),
++    )
++    read_client = bundle.market._client
+     source = fixed_exchange_now(
+         rig.clock.now_utc_ns() // NS_PER_MS if now_ms is None else now_ms,
+     )
+     client = BinanceMarketClient(read_client, budgets=budgets, clock=rig.clock, exchange_now=source)
+-    adapter = BinanceAdapter(settings, transport, rig.clock, budgets=budgets)
++    adapter = bundle.new_adapter(credentials=None)
+     return LoopbackMarket(
+         settings=settings,
+         budgets=budgets,

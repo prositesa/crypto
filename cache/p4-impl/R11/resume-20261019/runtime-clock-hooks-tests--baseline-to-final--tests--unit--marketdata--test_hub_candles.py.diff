@@ -1,0 +1,11 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\pre-edit\tests\unit\marketdata\test_hub_candles.py
++++ tests/unit/marketdata/test_hub_candles.py
+@@ -126,7 +126,7 @@
+         catalog=rig.parts.catalog,
+         decoder=rig.parts.decoder,
+         rest=rig.parts.rest,
+-        estimator=rig.parts.estimator,
++        clock_service=rig.parts.clock_service,
+         clock=rig.parts.clock,
+         waiter=rig.parts.waiter,
+         jitter=rig.parts.jitter,

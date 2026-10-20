@@ -1,0 +1,32 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\unit\binance_read\rig.py
++++ tests/unit/binance_read/rig.py
+@@ -155,8 +155,12 @@
+         settings = self.settings(**overrides)
+         transport = self.transport(settings)
+         bundle = BinanceClockBundle(
+-            settings=settings, transport=transport, clock=self.clock,
+-            budgets=default_budgets(settings, self.clock), states=(), ledgers=(),
++            settings=settings,
++            transport=transport,
++            clock=self.clock,
++            budgets=default_budgets(settings, self.clock),
++            states=(),
++            ledgers=(),
+         )
+         adapter = bundle.new_adapter(
+             credentials=credentials_for(self.private_key) if signed else None,
+@@ -234,8 +238,12 @@
+         values.update(overrides)
+         settings = BinanceReadSettings(**values)
+         bundle = BinanceClockBundle(
+-            settings=settings, transport=self.transport, clock=self.clock,
+-            budgets=default_budgets(settings, self.clock), states=(), ledgers=(),
++            settings=settings,
++            transport=self.transport,
++            clock=self.clock,
++            budgets=default_budgets(settings, self.clock),
++            states=(),
++            ledgers=(),
+         )
+         return bundle.new_adapter(credentials=credentials_for(self.private_key) if signed else None)
+ 

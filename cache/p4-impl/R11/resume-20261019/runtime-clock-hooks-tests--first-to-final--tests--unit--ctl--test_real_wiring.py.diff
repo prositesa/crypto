@@ -1,0 +1,79 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\unit\ctl\test_real_wiring.py
++++ tests/unit/ctl/test_real_wiring.py
+@@ -29,8 +29,8 @@
+ from tests.unit.vault.support import FaultyVault, canary
+ from trader.adapters.base import ExchangeAdapter, prove_read_only
+ from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
++from trader.adapters.binance.adapter import default_budgets
+ from trader.adapters.binance.endpoints import HostKind
+-from trader.adapters.binance.adapter import default_budgets
+ from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader.admin.ctl.real_wiring import (
+     PRODUCTION_COIN_M_ORIGIN,
+@@ -403,8 +403,12 @@
+         update={"futures_origin": SCRIPTED_ORIGIN, "spot_origin": SCRIPTED_SPOT_ORIGIN}
+     )
+     bundle = BinanceClockBundle(
+-        settings=settings, transport=rig.transport, clock=rig.clock,
+-        budgets=default_budgets(settings, rig.clock), states=(), ledgers=(),
++        settings=settings,
++        transport=rig.transport,
++        clock=rig.clock,
++        budgets=default_budgets(settings, rig.clock),
++        states=(),
++        ledgers=(),
+     )
+     adapter = bundle.new_adapter(credentials=credentials_for(rig.private_key))
+ 
+@@ -418,27 +422,36 @@
+     assert adapter.budget_snapshots()[HostKind.FUTURES].cap_non_protect == 600  # 2400 x 0.25
+ 
+ 
+-@pytest.mark.parametrize("entry",["public","read"])
+-@pytest.mark.parametrize("erased",["spot_origin","sample_count"])
++@pytest.mark.parametrize("entry", ["public", "read"])
++@pytest.mark.parametrize("erased", ["spot_origin", "sample_count"])
+ def test_original_settings_cannot_be_repaired_by_public_diagnostic_replacement_before_resource(
+-    monkeypatch:pytest.MonkeyPatch,entry:str,erased:str,
++    monkeypatch: pytest.MonkeyPatch,
++    entry: str,
++    erased: str,
+ ) -> None:
+-    vault=InMemoryVault()
+-    keys=KeyManager(vault,new_clock())
+-    wiring=_wiring(vault,keys)
+-    original=wiring._settings if erased=="spot_origin" else wiring._settings.clock_policy
++    vault = InMemoryVault()
++    keys = KeyManager(vault, new_clock())
++    wiring = _wiring(vault, keys)
++    original = wiring._settings if erased == "spot_origin" else wiring._settings.clock_policy
+     original.__dict__.pop(erased)
+     original.__pydantic_fields_set__.discard(erased)
+-    called:list[str]=[]
+-    def forbidden(*_args:object,**_kwargs:object) -> object:
++    called: list[str] = []
++
++    def forbidden(*_args: object, **_kwargs: object) -> object:
+         called.append("resource")
+         raise AssertionError("invalid original must precede resource/key lookup")
+-    monkeypatch.setattr(wiring,"_transport",forbidden)
+-    monkeypatch.setattr(wiring,"read_key",forbidden)
+-    with pytest.raises((TypeError,ValueError)):
+-        if entry=="public":wiring.public_adapter(clock_samples=1)
+-        else:wiring.read_adapter("unused-valid-label")
+-    assert called==[]
++
++    monkeypatch.setattr(wiring, "_transport", forbidden)
++    monkeypatch.setattr(wiring, "read_key", forbidden)
++
++    def invoke() -> object:
++        if entry == "public":
++            return wiring.public_adapter(clock_samples=1)
++        return wiring.read_adapter("unused-valid-label")
++
++    with pytest.raises((TypeError, ValueError)):
++        invoke()
++    assert called == []
+ 
+ 
+ def test_registry_defaults_refuse_a_key_that_has_no_default_value() -> None:

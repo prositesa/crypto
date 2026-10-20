@@ -1,0 +1,48 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\unit\binance_market\rest_support.py
++++ tests/unit/binance_market/rest_support.py
+@@ -29,7 +29,6 @@
+ from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+ from trader.adapters.binance.adapter import default_budgets
+ from trader.adapters.binance.budget import WeightBudget
+-from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader.adapters.binance.endpoints import HostKind
+ from trader.adapters.binance.market_client import (
+     BinanceMarketClient,
+@@ -37,6 +36,7 @@
+     ExchangeNowSource,
+ )
+ from trader.adapters.binance.parsing import decode_json
++from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+ 
+ DATA_DIR: Final = Path(__file__).resolve().parent / "rest_data"
+@@ -137,8 +137,12 @@
+     settings = settings_for(SCRIPTED_FUTURES, SCRIPTED_COIN_M, **setting_overrides)
+     budgets = default_budgets(settings, clock)
+     bundle = BinanceClockBundle(
+-        settings=settings, transport=scripted, clock=clock,
+-        budgets=budgets, states=(), ledgers=(),
++        settings=settings,
++        transport=scripted,
++        clock=clock,
++        budgets=budgets,
++        states=(),
++        ledgers=(),
+     )
+     read_client = bundle.market._client
+     source = (
+@@ -187,8 +191,12 @@
+     )
+     budgets = default_budgets(settings, rig.clock)
+     bundle = BinanceClockBundle(
+-        settings=settings, transport=transport, clock=rig.clock,
+-        budgets=budgets, states=(), ledgers=(),
++        settings=settings,
++        transport=transport,
++        clock=rig.clock,
++        budgets=budgets,
++        states=(),
++        ledgers=(),
+     )
+     read_client = bundle.market._client
+     source = fixed_exchange_now(

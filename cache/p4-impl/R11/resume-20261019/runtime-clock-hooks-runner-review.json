@@ -1,7 +1,7 @@
 {
   "schema": "r11-clock-hooks-runner-read-v1",
-  "observed_utc": "2026-10-20T00:54:08.750075+00:00",
-  "status": "REPAIRED_FINITE_RUNNER_SOURCE_REVIEW_CLOSED_NO_BLOCKER",
+  "observed_utc": "2026-10-20T01:05:24.430017+00:00",
+  "status": "FINAL_WRAPPERS_FREEZER_READER_SOURCE_REVIEW_CLOSED_NO_BLOCKER",
   "helpers": {
     "check_runtime_clock_hooks_windows.py": "35541e497ea58b598ba6b73c6fa15d8beeb426dc4fa7bccabbc619736935d2ba",
     "check_runtime_clock_hooks_linux.py": "4c04fd49d8e280de262044f0ea3a3eb0966250ddd38d6e7d2b803d6c6d8f9211",
@@ -93,9 +93,38 @@
     "md_sha256": "64143c74c42d16317c328e9dce00cfe1f8183f35985f59b336d7fbcad805304a"
   },
   "limits_remaining": [
-    "This closes runner source only. Source/test frozen pins and actual first execution remain required.",
-    "Future composed root proof-reader/freezer not included in this two-wrapper review.",
-    "Actual loopback/dependency/readonly/OS behavior is still runtime evidence, not inferred PASS.",
-    "No phase/current ENTRY/complete source authority."
-  ]
+    "Final source/test frozen artifacts must actually match; current test static repairs still pending.",
+    "No execution/collection/socket/Docker/cleanup PASS inferred from source review.",
+    "This closes finite source proof logic only, not full phase/ENTRY/source authority."
+  ],
+  "composed_helpers": {
+    "freeze_runtime_clock_hooks.py": "660db14bf29f61432debbd5fe337856cb61ea8c676641db38d2c27e04619d17b",
+    "read_runtime_clock_hooks_proofs.py": "28ef4462a7c2858fa2fe4259a05eb4bb2f93f6e21e2b054dcdc4dd054387b609",
+    "runtime-clock-hooks-freezer-repair.json": "b25a2d30568a47b61a58598af79cd52f85e4a3b44072f523b492f1fcdf141e3e",
+    "runtime-clock-hooks-reader-repair.json": "e5a88835a4346320d90b467e3d6b0062f709883ca5c8608302c30bb52de95988"
+  },
+  "composed_helper_findings": [
+    {
+      "id": "RUNHOOK03",
+      "finding": "First freezer treated reviewed source/test artifact hashes as metadata without reading and matching their exact per-file sets.",
+      "resolution": "Mandatory existing test-receipt name, exact source/test artifact SHA, exact11/16 file sets and all27 current hashes checked before any pin write.",
+      "preserved_first": "runtime-clock-hooks-runner-history/freezer-first-before-artifact-association.py",
+      "preserved_first_sha256": "e68028431fba3b4e8c16837f40881765accafdbe4703db02988af04f6bff086a",
+      "status": "CLOSED_BY_SOURCE_READ_BEFORE_EXECUTION"
+    },
+    {
+      "id": "RUNHOOK04",
+      "finding": "First reader omitted actual bind Source/request command association and exact cleanup output ID.",
+      "resolution": "Actual ROOT/evidence paths, actual Config.Cmd versus retained request image-tail, exited/not-running/PID0 and exact cleanup stdout owned ID now required; request also hashed.",
+      "preserved_first": "runtime-clock-hooks-runner-history/reader-first-before-raw-inspect-association.py",
+      "preserved_first_sha256": "ce0848e2e0c094e75c99272e55a1b38c7bbbbb69806b112420883c326e400c41",
+      "status": "CLOSED_BY_SOURCE_READ_BEFORE_EXECUTION"
+    }
+  ],
+  "read_scope_addendum": "Full original freezer/reader and complete repaired deltas read. No helper/product execution. Prior accepted raw Docker inspect uses native Windows Source paths compatible with new Path resolution; this is a historical-format observation, not a new run.",
+  "preserved_wrapper_review": {
+    "path": ".cache/p4-impl/R11/resume-20261019/runtime-clock-hooks-runner-review-history/wrappers-97ed039d",
+    "json_sha256": "97ed039d58314dae7015b81b99c56a3be0cc410cef433213106519e6f9df5307",
+    "md_sha256": "7ab5fabad9bdbc2fb6cb5fd9ab8e23c0e5cb10dfd34f7b1cbac8da46431a32e4"
+  }
 }

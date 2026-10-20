@@ -1,0 +1,54 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\unit\binance_read\test_warm_clock_probes.py
++++ tests/unit/binance_read/test_warm_clock_probes.py
+@@ -52,7 +52,7 @@
+ def build(
+     transport: ScriptedTransport, clock: ManualClock, sample_count: int = SAMPLES
+ ) -> tuple[BinanceAdapter, OwnedClockController]:
+-    """An unsigned adapter over ``transport`` that shares its estimator with the test."""
++    """A native unsigned adapter plus read-only capture of its actual owned history."""
+     policy = ClockOffsetPolicy(sample_count=sample_count)
+     settings = BinanceReadSettings(
+         futures_origin=SCRIPTED_ORIGIN,
+@@ -61,8 +61,12 @@
+         sync_clock_on_connect=False,
+     )
+     bundle = BinanceClockBundle(
+-        settings=settings, transport=transport, clock=clock,
+-        budgets=default_budgets(settings, clock), states=(), ledgers=(),
++        settings=settings,
++        transport=transport,
++        clock=clock,
++        budgets=default_budgets(settings, clock),
++        states=(),
++        ledgers=(),
+     )
+     return bundle.new_adapter(credentials=None), bundle.repository.clock_source()
+ 
+@@ -92,7 +96,7 @@
+ def run_round(
+     transport: ScriptedTransport, clock: ManualClock, sample_count: int = SAMPLES
+ ) -> tuple[OwnedClockController, BinanceAdapter]:
+-    """One clock round; returns the estimator that holds the samples, and the adapter."""
++    """One actual clock round; return its controller inspection port and adapter."""
+     adapter, estimator = build(transport, clock, sample_count)
+     asyncio.run(adapter.server_time_offset())
+     return estimator, adapter
+@@ -119,7 +123,9 @@
+     assert estimate.samples_held == SAMPLES
+     assert estimate.offset_ns is not None
+     assert abs(estimate.offset_ns - 250 * NS_PER_MS) <= 1 * NS_PER_MS
+-    for sample in estimator.capture().snapshot.samples:  # no sample was built from the absurd warm-up reading
++    for sample in (
++        estimator.capture().snapshot.samples
++    ):  # no sample was built from the absurd warm-up reading
+         assert abs(sample.offset_ns - 250 * NS_PER_MS) <= sample.uncertainty_ns
+ 
+ 
+@@ -350,4 +356,6 @@
+         uplink_ms=up_ms, downlink_ms=down_ms, setup_ms=setup_ms, skew_ms=skew_ms
+     )
+     estimator, _ = run_round(transport, clock)
+-    assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {(up_ms + down_ms) * NS_PER_MS}
++    assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {
++        (up_ms + down_ms) * NS_PER_MS
++    }

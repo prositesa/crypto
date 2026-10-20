@@ -1,0 +1,86 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\pre-edit\tests\unit\ctl\test_market_real_wiring.py
++++ tests/unit/ctl/test_market_real_wiring.py
+@@ -12,7 +12,9 @@
+ import io
+ import random
+ import re
++from dataclasses import replace
+ from datetime import UTC, datetime
++from fractions import Fraction
+ from typing import Any, Final, cast
+ 
+ import pytest
+@@ -60,7 +62,7 @@
+ from trader.marketdata.history import HistorySettings
+ from trader.marketdata.session import HubConfig, MarketHub
+ from trader.marketdata.settings import MarketSettings
+-from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock, SystemClock
++from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetPolicy, ManualClock, SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_models import StreamHost
+ from trader_domain.market_quality import QualityPolicy
+@@ -70,6 +72,64 @@
+     StreamHost.FSTREAM: "ws://127.0.0.1:9",
+     StreamHost.DSTREAM: "ws://127.0.0.1:9",
+ }
++
++
++def test_original_config_clock_policy_wins_valid_read_difference_without_other_rewrites() -> None:
++    read = production_read_settings(RegistryDefaults())
++    selected = ClockOffsetPolicy(sample_count=3, offset_alarm_ms=200, resync_interval_s=120)
++    config = replace(production_market_config(), clock_policy=selected)
++    assert read.clock_policy != selected
++    wiring = BinanceMarketWiring(config, read)
++    assert wiring._read.clock_policy == selected
++    assert wiring.market_settings().clock_policy == selected
++    for name in type(read).model_fields:
++        if name != "clock_policy":
++            assert getattr(wiring._read, name) == getattr(read, name)
++    assert read.clock_policy.sample_count == ClockOffsetPolicy().sample_count
++
++
++@pytest.mark.parametrize("origin", ["read-settings", "read-policy", "config-policy"])
++@pytest.mark.parametrize("bad", ["missing", "paired", "bool", "fraction", "extra"])
++def test_both_original_policy_graphs_are_checked_before_either_transport_factory(
++    monkeypatch: pytest.MonkeyPatch,
++    origin: str,
++    bad: str,
++) -> None:
++    read = production_read_settings(RegistryDefaults())
++    config = production_market_config()
++    original = (
++        read
++        if origin == "read-settings"
++        else read.clock_policy
++        if origin == "read-policy"
++        else config.clock_policy
++    )
++    field = "spot_origin" if origin == "read-settings" else "sample_count"
++    if bad in {"missing", "paired"}:
++        original.__dict__.pop(field)
++        if bad == "paired":
++            original.__pydantic_fields_set__.discard(field)
++    elif bad == "extra":
++        original.__dict__["extra-original"] = 1
++    elif bad == "bool":
++        original.__dict__["recv_window_ms" if origin == "read-settings" else "sample_count"] = True
++    else:
++        original.__dict__[
++            "ip_weight_fraction" if origin == "read-settings" else "degraded_fraction"
++        ] = Fraction(1, 2)
++    calls: list[str] = []
++
++    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
++        calls.append("transport")
++        raise AssertionError("original validation must precede both transport factories")
++
++    monkeypatch.setattr(wiring_module, "create_transport", forbidden)
++    monkeypatch.setattr(wiring_module, "create_stream_transport", forbidden)
++    with pytest.raises((TypeError, ValueError)):
++        BinanceMarketWiring(config, read)
++    assert calls == []
++
++
+ """Stream origins of the tests: plaintext loopback, which nothing listens on and nothing uses."""
+ 
+ 

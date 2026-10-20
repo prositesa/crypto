@@ -1,0 +1,82 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\unit\binance_market\test_shared_budgets.py
++++ tests/unit/binance_market/test_shared_budgets.py
+@@ -4,8 +4,8 @@
+ the ``BinanceAdapter`` and to the ``ReadClient`` of the market client. These tests prove the sharing
+ from both sides: an admission on one lowers the headroom of the other, a 429 or a 418 seen by one is
+ seen by the other, the COIN-M host spends from the futures pool, and the used-weight header of an
+-endpoint the exchange calls inaccurate is never adopted. They also pin that the adapter keeps
+-building its own budgets when it is given none, and refuses budgets that break the one-pool rule.
++endpoint the exchange calls inaccurate is never adopted. Native composition explicitly supplies
++complete budgets and refuses mappings that break the one-pool rule before constructing an adapter.
+ """
+ 
+ import asyncio
+@@ -221,8 +221,12 @@
+ def test_explicit_native_default_budgets_form_an_independent_complete_pool() -> None:
+     rig = scripted_market()
+     bundle = BinanceClockBundle(
+-        settings=rig.settings, transport=rig.scripted, clock=rig.clock,
+-        budgets=default_budgets(rig.settings,rig.clock), states=(),ledgers=(),
++        settings=rig.settings,
++        transport=rig.scripted,
++        clock=rig.clock,
++        budgets=default_budgets(rig.settings, rig.clock),
++        states=(),
++        ledgers=(),
+     )
+     alone = bundle.new_adapter(credentials=None)
+     snapshots = alone.budget_snapshots()
+@@ -234,7 +238,7 @@
+     assert rig.used() == 0  # and it is not the pool of the rig
+ 
+ 
+-def test_adapter_native_collaborators_are_required_keyword_only_and_factory_credentials_explicit() -> None:
++def test_required_native_adapter_collaborators_and_explicit_factory_credentials() -> None:
+     signature = inspect.signature(BinanceAdapter.__init__)
+     for name in ("read_client", "clock_service"):
+         parameter = signature.parameters[name]
+@@ -258,8 +262,12 @@
+         partial = {host: budget for host, budget in full.items() if host is not missing}
+         with pytest.raises(ValueError, match="every host kind"):
+             BinanceClockBundle(
+-                settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+-                budgets=partial,states=(),ledgers=(),
++                settings=rig.settings,
++                transport=rig.scripted,
++                clock=rig.clock,
++                budgets=partial,
++                states=(),
++                ledgers=(),
+             )
+         assert rig.scripted.requests == []
+ 
+@@ -271,8 +279,12 @@
+     full[HostKind.COIN_M] = WeightBudget(rig.clock, limit_per_minute=2400, non_protect_fraction=0.5)
+     with pytest.raises(ValueError, match="one weight pool"):
+         BinanceClockBundle(
+-            settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+-            budgets=full,states=(),ledgers=(),
++            settings=rig.settings,
++            transport=rig.scripted,
++            clock=rig.clock,
++            budgets=full,
++            states=(),
++            ledgers=(),
+         )
+     assert rig.scripted.requests == []
+ 
+@@ -283,8 +295,12 @@
+     rig = scripted_market()
+     given = dict(default_budgets(rig.settings, rig.clock))
+     bundle = BinanceClockBundle(
+-        settings=rig.settings,transport=rig.scripted,clock=rig.clock,
+-        budgets=given,states=(),ledgers=(),
++        settings=rig.settings,
++        transport=rig.scripted,
++        clock=rig.clock,
++        budgets=given,
++        states=(),
++        ledgers=(),
+     )
+     adapter = bundle.new_adapter(credentials=None)
+     given.clear()

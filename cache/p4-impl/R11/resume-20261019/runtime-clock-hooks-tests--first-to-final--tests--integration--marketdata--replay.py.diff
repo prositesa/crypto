@@ -1,0 +1,16 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\integration\marketdata\replay.py
++++ tests/integration/marketdata/replay.py
+@@ -51,12 +51,12 @@
+     FSTREAM_PUBLIC as KEY_FSTREAM_PUBLIC,
+ )
+ from tests.unit.marketdata.hubrig import HubRig, QuickDriver
++from tests.unit.marketdata.owned_clock_support import owned_test_clock
+ from tests.unit.marketdata.support import NOW, make_policy, make_settings, run_async
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.adapters.binance.stream_names import BinanceStreamCatalog
+ from trader.marketdata.session import HubConfig, HubDiagnostics, HubParts, MarketHub
+ from trader.marketdata.subscriptions import ConnectionKey
+-from tests.unit.marketdata.owned_clock_support import owned_test_clock
+ from trader_domain.clock import (
+     NS_PER_MS,
+     ClockOffsetPolicy,

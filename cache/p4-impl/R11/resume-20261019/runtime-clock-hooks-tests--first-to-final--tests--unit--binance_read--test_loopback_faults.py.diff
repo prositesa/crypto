@@ -1,0 +1,31 @@
+--- .cache\p4-impl\R11\resume-20261019\runtime-clock-hooks-test-history\syntax-20261020T010040545752Z\tests\unit\binance_read\test_loopback_faults.py
++++ tests/unit/binance_read/test_loopback_faults.py
+@@ -18,12 +18,12 @@
+ from trader.adapters.base.transport import PatternScrubber, TransportKind, create_transport
+ from trader.adapters.binance import BinanceAdapter
+ from trader.adapters.binance.adapter import default_budgets
+-from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader.adapters.binance.endpoints import HostKind
+ from trader.adapters.binance.settings import (
+     DEFAULT_EXCHANGE_INFO_MAX_BYTES,
+     DEFAULT_MAX_RESPONSE_BYTES,
+ )
++from trader.admin.ctl.clock_service import BinanceClockBundle
+ from trader_domain.outcomes import ExchangeReadError, OutcomeClass
+ 
+ BALANCE = "/fapi/v3/balance"
+@@ -234,8 +234,12 @@
+         PatternScrubber(secrets=(API_KEY,)),
+     )
+     bundle = BinanceClockBundle(
+-        settings=settings, transport=transport, clock=rig.clock,
+-        budgets=default_budgets(settings, rig.clock), states=(), ledgers=(),
++        settings=settings,
++        transport=transport,
++        clock=rig.clock,
++        budgets=default_budgets(settings, rig.clock),
++        states=(),
++        ledgers=(),
+     )
+     adapter = bundle.new_adapter(credentials=None)
+     rig.adapters.append(adapter)

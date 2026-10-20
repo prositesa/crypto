@@ -67,11 +67,18 @@ from trader_domain.brain_ensemble import (
     risk_veto,
     weights_of,
 )
-from trader_domain.brain_outputs import DecisionAction, ForecastStatus, PlanSide
+from trader_domain.brain_outputs import (
+    DecisionAction,
+    ForecastStatus,
+    ObjectionLevel,
+    PlanSide,
+    Stance,
+    structured_view,
+)
 from trader_domain.brain_pack import PackSession
 from trader_domain.brain_scoring import Probs
 from trader_domain.brain_wire import BrainReason
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.market_quality import VerdictStatus
 
 HALF: Final = Fraction(1, 2)
@@ -959,3 +966,94 @@ def test_a_no_decision_outcome_has_no_action() -> None:
         OutcomeKind.NO_DECISION, None, None, NoDecisionReason.STALE_MOVED,
     )  # fmt: skip
     assert PACK.pack_ref == PACK_REF
+
+
+@pytest.mark.parametrize("objection", ["MATERIAL", "BLOCKING"])
+@pytest.mark.parametrize("risk_objection", ["NONE", "BLOCKING"])
+def test_portfolio_dissent_is_retained_in_audit_and_hash_without_risk_veto_authority(
+    objection: str, risk_objection: str
+) -> None:
+    original = full_quorum("ENTER_LONG", risk_objection)
+    baseline = outcome(original)
+    portfolio = role_answer(Role.PORTFOLIO, P.GROK_CLI, advice("PORTFOLIO", "HOLD", objection))
+    assert portfolio.answer is not None
+    answers = [*original, portfolio]
+    result = outcome(answers)
+    assert [vote.role for vote in result.votes] == [Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO]
+    retained = result.votes[-1]
+    assert (retained.provider, retained.account_id, retained.request_id) == (
+        portfolio.provider,
+        portfolio.account_id,
+        portfolio.request_id,
+    )
+    assert retained.stance is Stance.HOLD
+    assert retained.objection_level is ObjectionLevel(objection)
+    assert retained.structured_sha256 == canonical_sha256(structured_view(portfolio.answer))
+    assert result.view()["votes"][-1] == retained.view()
+    assert result.sha256() != baseline.sha256()
+    assert (result.kind, result.action, result.source, result.final, result.veto) == (
+        baseline.kind,
+        baseline.action,
+        baseline.source,
+        baseline.final,
+        baseline.veto,
+    )
+    for permuted in (list(reversed(answers)), answers[2:] + answers[:2], [portfolio, *original]):
+        assert view_bytes(outcome(permuted)) == view_bytes(result)
+        assert outcome(permuted).sha256() == result.sha256()
+
+
+@pytest.mark.parametrize(
+    "irrelevant",
+    ["request-pack", "echoed-pack", "symbol", "timeout", "refused", "abstain", "local"],
+)
+def test_noncounting_portfolio_answers_change_no_legacy_outcome_byte(irrelevant: str) -> None:
+    original = full_quorum("ENTER_SHORT")
+    given = advice("PORTFOLIO", "HOLD", "BLOCKING")
+    if irrelevant == "request-pack":
+        portfolio = role_answer(Role.PORTFOLIO, P.GROK_CLI, given, pack_ref=OLD_PACK_REF)
+    elif irrelevant == "echoed-pack":
+        portfolio = role_answer(
+            Role.PORTFOLIO, P.GROK_CLI, given.model_copy(update={"pack_hash": OLD_PACK_REF})
+        )
+    elif irrelevant == "symbol":
+        portfolio = role_answer(
+            Role.PORTFOLIO, P.GROK_CLI, given.model_copy(update={"symbol": "ETHUSDT"})
+        )
+    elif irrelevant == "timeout":
+        portfolio = role_answer(Role.PORTFOLIO, P.GROK_CLI, None, reason=BrainReason.TIMEOUT)
+    elif irrelevant == "refused":
+        portfolio = role_answer(
+            Role.PORTFOLIO, P.GROK_CLI, None, reason=BrainReason.UNGROUNDED_OUTPUT
+        )
+    elif irrelevant == "abstain":
+        portfolio = role_answer(Role.PORTFOLIO, P.GROK_CLI, advice("PORTFOLIO", "ABSTAIN"))
+    else:
+        portfolio = role_answer(Role.PORTFOLIO, P.OLLAMA, given)
+    baseline = outcome(original)
+    result = outcome([portfolio, *reversed(original)])
+    assert view_bytes(result) == view_bytes(baseline)
+    assert result.sha256() == baseline.sha256()
+    assert [vote.role for vote in result.votes] == [Role.BULL, Role.BEAR, Role.RISK]
+
+
+@pytest.mark.parametrize("risk_objection", ["NONE", "BLOCKING"])
+def test_retained_portfolio_dissent_still_cannot_supply_a_missing_side_seat(
+    risk_objection: str,
+) -> None:
+    answers = [
+        answer
+        for answer in full_quorum(risk_objection=risk_objection)
+        if answer.role not in {Role.BULL, Role.BEAR}
+    ]
+    answers.append(role_answer(Role.PORTFOLIO, P.GROK_CLI, advice("PORTFOLIO", "HOLD", "BLOCKING")))
+    result = outcome(answers)
+    assert result.kind is OutcomeKind.NO_DECISION
+    assert result.reason is NoDecisionReason.AI_UNAVAILABLE
+    assert (result.action, result.source, result.final, result.votes, result.veto) == (
+        None,
+        None,
+        None,
+        (),
+        None,
+    )

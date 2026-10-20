@@ -1,0 +1,50 @@
+{
+  "status": "CACHE_ONLY_REVIEW_CANDIDATE_V2_UNADOPTED_NO_RUNTIME_TESTS",
+  "candidate": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-custody-source-candidates-v2/src/trader/admin/ctl/virtual_account.py",
+    "bytes": 42800,
+    "sha256": "cef5527102469dce4e7d71f119edd483a7e605806987f2a742927858adef9eb8"
+  },
+  "target": "src/trader/admin/ctl/virtual_account.py",
+  "basePin": {
+    "bytes": 9563,
+    "sha256": "311569f78a2075d755008d7ad95c182045ef28d6a813e3640f8fd545c19bfc04"
+  },
+  "api": {
+    "path": ".cache/p4-impl/R11/resume-20261019/paper-config-custody-implementation-api-v2.md",
+    "bytes": 31021,
+    "sha256": "8960d23fe992e411377ca947e7520258f057154730d52a2363ec4d9c51fcaa11"
+  },
+  "apiPinsSha256": "b9c3d4e8f824e083ca0fb7f6e43b0e31b1a35b0acf43fba3de1a91739efb9978",
+  "checks": [
+    {
+      "kind": "Python3.14 py_compile",
+      "exitCode": 0,
+      "productImports": false
+    },
+    {
+      "kind": "Ruff exact actual target stdin context",
+      "exitCode": 0,
+      "diagnostics": 0,
+      "rawDiagnostics": "ruff-current.json"
+    },
+    {
+      "kind": "Ruff format --check",
+      "exitCode": 0,
+      "result": "1 file already formatted"
+    }
+  ],
+  "notYetRun": [
+    "mypy combined finite source integration",
+    "actual runtime/native tests",
+    "Linux authoritative product gate"
+  ],
+  "sourceEdits": 0,
+  "testEdits": 0,
+  "productImports": 0,
+  "functionalTests": 0,
+  "adopted": false,
+  "explicitDebt": [
+    "Independent signing-negative after healthy genuine genesis needs real SAME-loop async integration boundary; no unsupported cross-loop reprobe/no production no-op async seam."
+  ]
+}

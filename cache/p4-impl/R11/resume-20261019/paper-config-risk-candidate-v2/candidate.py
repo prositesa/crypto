@@ -69,7 +69,7 @@ _COMPILE_PLAN = compile_clock_plan
 _CHECK_PLAN = check_clock_plan
 _PROJECT_BRACKET = ClockOffsetSnapshot.project_bracket
 _BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER, RiskBook.LIVE)
-_NATIVE_SEAL: tuple[type[object], FunctionType] | None = None
+_NATIVE_SEAL: tuple[type[object], FunctionType, GetSetDescriptorType] | None = None
 
 
 def _native_function(value: object) -> FunctionType:
@@ -96,7 +96,18 @@ def _seal_native_composition(producer_type: type[object], validate: FunctionType
         or vars(producer_type).get("validate") is not validate
     ):
         raise TypeError("only the actual loaded native composition can seal its producer")
-    _NATIVE_SEAL = (producer_type, validate)
+    descriptor = vars(producer_type).get("__dict__")
+    if type(descriptor) is not GetSetDescriptorType:
+        raise TypeError("native producer must retain its original builtin dictionary descriptor")
+    _NATIVE_SEAL = (producer_type, validate, descriptor)
+
+
+def _native_record_current(load: _NativePaperConfigLoad) -> bool:
+    seal = _NATIVE_SEAL
+    if seal is None or type(load.producer) is not seal[0]:
+        return False
+    storage: object = seal[2].__get__(load.producer, seal[0])
+    return type(storage) is dict and storage.get("_binding", _NATIVE_ABSENT) is load
 
 
 def _native_validate(load: _NativePaperConfigLoad) -> None:
@@ -107,6 +118,7 @@ def _native_validate(load: _NativePaperConfigLoad) -> None:
         or type(load.validate) is not MethodType
         or load.validate.__self__ is not load.producer
         or load.validate.__func__ is not seal[1]
+        or not _native_record_current(load)
     ):
         raise TypeError("native configuration requires its sealed original producer validator")
     cast("Callable[[object, _NativePaperConfigLoad], None]", seal[1])(load.producer, load)
@@ -223,33 +235,36 @@ class _Prepared:
 type _CoreGuards = tuple[tuple[dict[str, object] | MappingProxyType[str, object], str, object], ...]
 
 
-def _capture_core_guards(shells: _Shells) -> _CoreGuards:
+def _capture_core_guards(shells: _Shells, *, positive: bool) -> _CoreGuards:
     """Fixed owned classes/helpers only; no user class or hierarchy discovery."""
-    kinds = (
+    kinds: tuple[type[object], ...] = (
         shells.root,
         shells.book,
         shells.virtual_class,
-        PaperConfigFinalTime,
-        PaperConfigActivation,
         PaperConfigCoordinate,
         PaperConfigClosure,
-        PaperConfigView,
-        PaperConfigInitialResult,
         _ConfigUnavailable,
         _ConfigActive,
         _ConfigClosed,
-        _Prepared,
-        _PreparedAssociation,
-        _NativeIdentityLink,
-        _NativeStorage,
-        _NativePaperConfigLoad,
         _Shells,
         PaperConfigurationOwner,
-        ClockBracketRead,
-        CompiledClockPlan,
-        cast("type[object]", vars(_clock_plan_module)["_ClockPlanOperands"]),
-        cast("type[object]", vars(_clock_plan_module)["_ClockSampleScalars"]),
     )
+    if positive:
+        kinds += (
+            PaperConfigFinalTime,
+            PaperConfigActivation,
+            PaperConfigView,
+            PaperConfigInitialResult,
+            _Prepared,
+            _PreparedAssociation,
+            _NativeIdentityLink,
+            _NativeStorage,
+            _NativePaperConfigLoad,
+            ClockBracketRead,
+            CompiledClockPlan,
+            cast("type[object]", vars(_clock_plan_module)["_ClockPlanOperands"]),
+            cast("type[object]", vars(_clock_plan_module)["_ClockSampleScalars"]),
+        )
     guards: list[tuple[dict[str, object] | MappingProxyType[str, object], str, object]] = []
     for kind in kinds:
         namespace = vars(kind)
@@ -279,25 +294,16 @@ def _capture_core_guards(shells: _Shells) -> _CoreGuards:
                 "_attempt_token",
                 "_prepared",
                 "_core_guards",
+                "_control_guards",
                 "_core_check",
-                "_prepare",
-                "_publish_initial",
-                "_retire",
                 "_registered_in",
-                "capture",
-                "close",
             )
+            if positive:
+                names += ("_prepare", "_publish_initial", "_retire", "capture", "close")
         guards.extend((namespace, name, namespace.get(name, _NATIVE_ABSENT)) for name in names)
     module_namespace = globals()
-    helper_names = (
+    helper_names: tuple[str, ...] = (
         "_NATIVE_ABSENT",
-        "_NATIVE_SEAL",
-        "_native_validate",
-        "_READ_BRACKET",
-        "_CHECK_PLAN",
-        "_COMPILE_PLAN",
-        "_PROJECT_BRACKET",
-        "_native_current",
         "_core_current",
         "_state",
         "_slots",
@@ -305,20 +311,30 @@ def _capture_core_guards(shells: _Shells) -> _CoreGuards:
         "_replace_books",
         "_install_state",
         "_active",
-        "_prepare_config_activation",
-        "_copy_activation_payload",
-        "_copy_activation",
-        "_copy_view",
-        "PaperConfigFinalTime",
-        "PaperConfigActivation",
         "PaperConfigCoordinate",
         "PaperConfigClosure",
-        "PaperConfigView",
-        "PaperConfigInitialResult",
         "_ConfigUnavailable",
         "_ConfigActive",
         "_ConfigClosed",
     )
+    if positive:
+        helper_names += (
+            "_NATIVE_SEAL",
+            "_native_validate",
+            "_READ_BRACKET",
+            "_CHECK_PLAN",
+            "_COMPILE_PLAN",
+            "_PROJECT_BRACKET",
+            "_native_current",
+            "_prepare_config_activation",
+            "_copy_activation_payload",
+            "_copy_activation",
+            "_copy_view",
+            "PaperConfigFinalTime",
+            "PaperConfigActivation",
+            "PaperConfigView",
+            "PaperConfigInitialResult",
+        )
     guards.extend((module_namespace, name, module_namespace[name]) for name in helper_names)
     for kind in (shells.root, shells.book, shells.virtual_class):
         owner_namespace = vars(sys.modules[kind.__module__])
@@ -388,14 +404,14 @@ def _checked_load(load: _NativePaperConfigLoad) -> None:
         or type(load.validate) is not MethodType
         or load.validate.__self__ is not load.producer
         or load.validate.__func__ is not seal[1]
+        or not _native_record_current(load)
     ):
         raise TypeError("native configuration requires its actual sealed native producer")
     if type(raw["identity_links"]) is not tuple or not load.identity_links:
         raise TypeError("native configuration requires its fixed original identity links")
     if type(raw["identity_storages"]) is not tuple or not load.identity_storages:
         raise TypeError("native configuration requires its fixed original storage guards")
-    if sum(row.owner is load.producer for row in load.identity_storages) != 1:
-        raise TypeError("native configuration requires its one actual producer storage guard")
+    producer_count = 0
     for row in load.identity_storages:
         storage_raw = _record(row, _NativeStorage)
         if (
@@ -405,6 +421,10 @@ def _checked_load(load: _NativePaperConfigLoad) -> None:
             or type(row.storage) is not dict
         ):
             raise TypeError("native configuration requires builtin dictionary storage guards")
+        if row.owner is load.producer:
+            producer_count += 1
+    if producer_count != 1:
+        raise TypeError("native configuration requires its one actual producer storage guard")
     for link in load.identity_links:
         _record(link, _NativeIdentityLink)
         if type(link.storage) not in (dict, MappingProxyType) or type(link.name) is not str:
@@ -684,7 +704,8 @@ class PaperConfigurationOwner:
         self._attempt_token: object | None = None
         self._prepared: _Prepared | None = None
         self._core_check = _core_current
-        self._core_guards = _capture_core_guards(self._shells)
+        self._core_guards = _capture_core_guards(self._shells, positive=True)
+        self._control_guards = _capture_core_guards(self._shells, positive=False)
 
     def _registered_in(self, root: _Root) -> bool:
         if type(root) is not self._shells.root or self._load is None:
@@ -771,7 +792,7 @@ class PaperConfigurationOwner:
         if type(reason) is not PaperConfigCloseReason:
             raise TypeError("paper configuration close requires its fixed native reason")
         repository = self._repository
-        core_check, guards = self._core_check, self._core_guards
+        core_check, guards = self._core_check, self._control_guards
         with repository._publication:  # noqa: SLF001 - latest-root control, never stale-drop
             if not core_check(guards):
                 raise PaperConfigurationUnavailable("owned configuration constructors changed")
@@ -903,7 +924,7 @@ class PaperConfigurationOwner:
 
     def _retire(self, token: object) -> None:
         repository = self._repository
-        core_check, guards = self._core_check, self._core_guards
+        core_check, guards = self._core_check, self._control_guards
         with repository._publication:  # noqa: SLF001 - retire only this actual attempt
             if not core_check(guards):
                 # A changed native constructor cannot safely publish a new

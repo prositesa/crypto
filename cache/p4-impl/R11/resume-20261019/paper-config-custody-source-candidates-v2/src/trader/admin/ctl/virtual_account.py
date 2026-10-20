@@ -810,7 +810,7 @@ class _NativePaperConfiguration:
                 name=name,
                 expected=guard.kind.__dict__.get(name, _NATIVE_ABSENT),
             )
-            for name in names
+            for name in (*names, "_binding")
         )
         graph.storages = (*graph.storages, guard)
         graph.links = (*graph.links, *source_links, *shadows, *class_fields)
@@ -829,8 +829,8 @@ class _NativePaperConfiguration:
             loader_result=self.settings,
             genesis=self.genesis,
             selection=self.selection,
-            clock=bundle._clock,
-            validate=self.validate,  # noqa: SLF001 - actual held native clock
+            clock=bundle._clock,  # noqa: SLF001 - actual held native clock
+            validate=self.validate,
             identity_links=graph.links,
             identity_storages=graph.storages,
         )
@@ -874,7 +874,13 @@ class _NativePaperConfiguration:
             ):
                 raise PaperConfigurationUnavailable("native configuration binding fields changed")
         selected = _fee_selection(self.settings, self.rows, self.book)
-        if selected != self.selection:
+        pairs = (
+            (selected.maker_rate, self.selection.maker_rate),
+            (selected.taker_rate, self.selection.taker_rate),
+            (selected.maker_origin.default_value, self.selection.maker_origin.default_value),
+            (selected.taker_origin.default_value, self.selection.taker_origin.default_value),
+        )
+        if selected != self.selection or any(a.as_tuple() != b.as_tuple() for a, b in pairs):
             raise PaperConfigurationUnavailable("native selected configured model changed")
 
     def finish(self) -> None:

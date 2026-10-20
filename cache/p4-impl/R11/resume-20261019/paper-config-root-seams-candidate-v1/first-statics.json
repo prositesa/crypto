@@ -1,0 +1,28 @@
+[
+  {
+    "stem": "memory_store",
+    "check": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  {
+    "stem": "virtual_account",
+    "check": {
+      "exit": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\risk\\virtual_account.py:33:5\n   |\n32 |   if TYPE_CHECKING:\n33 | /     from trader.risk.paper_config import _ConfigState\n34 | |     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root\n35 | |     from trader_domain.risk_inputs import AccountState\n   | |______________________________________________________^\nhelp: Organize imports\n   |\n32 | if TYPE_CHECKING:\n33 +     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root\n34 |     from trader.risk.paper_config import _ConfigState\n   -     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root\n35 |     from trader_domain.risk_inputs import AccountState\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+]

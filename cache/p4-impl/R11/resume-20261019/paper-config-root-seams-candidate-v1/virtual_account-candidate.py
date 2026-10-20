@@ -30,8 +30,8 @@ from trader_domain.virtual_account import (
 )
 
 if TYPE_CHECKING:
-    from trader.risk.paper_config import _ConfigState
     from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository, _Book, _Root
+    from trader.risk.paper_config import _ConfigState
     from trader_domain.risk_inputs import AccountState
 
 

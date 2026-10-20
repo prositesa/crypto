@@ -1,0 +1,91 @@
+{
+  "schema": "r11-existing-native-test-observation-preservation-v1",
+  "status": "CACHE_ONLY_NOT_ADOPTED_NOT_IMPORTED_NOT_RUN",
+  "trackedBeforeUnchanged": true,
+  "before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-custody-test-candidates-v1\\before\\tests\\unit\\ctl\\test_virtual_account_wiring.py",
+    "bytes": 12607,
+    "sha256": "4883a6eb2ea5f0a7fc478370bde2e66a0ba071206467abb022e2bb663948a061"
+  },
+  "candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-custody-test-candidates-v1\\test_virtual_account_wiring.py",
+    "bytes": 13210,
+    "sha256": "5e6cba654c33cb2d14366c55abd5a12ca8f95859731fa93a8355111715534359"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\resume-20261019\\paper-config-custody-test-candidates-v1\\existing-native-instrumentation.patch",
+    "bytes": 7322,
+    "sha256": "4604e853d8ff9ccc28b5cc2d2d28782da30c1cc0076ce464ee2cd4850ab36d39"
+  },
+  "oldTestNamesAndDecoratorParameterIdsPreserved": true,
+  "oldTestFunctions": [
+    {
+      "name": "test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock",
+      "assertionsPreserved": 23,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_real_row_loader_binds_exact_selected_capital_version_actor_and_timestamp",
+      "assertionsPreserved": 8,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe",
+      "assertionsPreserved": 4,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default",
+      "assertionsPreserved": 2,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_native_scope_rejects_unsupported_book_before_configuration_or_io",
+      "assertionsPreserved": 2,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations",
+      "assertionsPreserved": 3,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowed_transport",
+      "assertionsPreserved": 5,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_cancelled_actual_provider_await_has_no_ready_result_or_borrowed_cleanup",
+      "assertionsPreserved": 3,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_actual_probe_stale_does_not_retry_or_materialize_pending_book",
+      "assertionsPreserved": 4,
+      "decoratorsAndParameterIdsPreserved": true
+    },
+    {
+      "name": "test_genesis_failure_preserves_actual_prior_clock_install_without_returning_ready",
+      "assertionsPreserved": 9,
+      "decoratorsAndParameterIdsPreserved": true
+    }
+  ],
+  "oldAssertionNodes": 63,
+  "economicFixtureArgsAndOwnerAstExact": true,
+  "competingReductionNestedFunctionAstExact": true,
+  "completeModuleAstExactAfterDeclaredInstrumentationNormalization": true,
+  "normalization": [
+    "Remove new sys and collections.abc.Iterator imports.",
+    "Restore original constructor-observation helper in place of yield/finally observational fixture.",
+    "Normalize only new observed_bundles fixture arguments and created assignments to original monkeypatch/helper setup.",
+    "Restore final genesis-failure test body as explicit instrumentation exception; its every original assertion and genuine competing_reduction function are independently exact."
+  ],
+  "instrumentationBehavior": [
+    "Observe exact original Bundle.__init__.__code__ return event without replacing class or methods.",
+    "Record only exact original Bundle instances whose actual instance dictionary _ready is True, retaining success-only append semantics.",
+    "Delegate prior profiler and restore it in finally for both constructor fixture and original initialize call observer.",
+    "Genesis failure hook sets the existing GenesisClock.callback on genuine original initialize code call; original initialize/commit remain unmodified."
+  ],
+  "functionalTestsRun": false,
+  "candidateSourceImported": false
+}

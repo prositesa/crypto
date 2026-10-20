@@ -605,7 +605,8 @@ def test_class_field_descriptor_injection_after_preparation_is_rejected_without_
 
 @pytest.mark.parametrize("donation", ["fake-producer", "lambda-validator"])
 def test_actual_load_registration_rejects_fake_native_producer_or_lambda_validator(
-    donation: str, observed_bundles: list[Any],
+    donation: str,
+    observed_bundles: list[Any],
 ) -> None:
     """Corrupt only a genuine completed load record; never fabricate positive custody."""
     args, _transport = _args()
@@ -614,10 +615,6 @@ def test_actual_load_registration_rejects_fake_native_producer_or_lambda_validat
     previous = sys.getprofile()
     changed = []
     callback_calls = []
-
-    def donated_validation() -> None:
-        callback_calls.append(True)
-        raise AssertionError("unsealed validation callback must not execute")
 
     def observe(frame: Any, event: str, argument: Any) -> None:
         if event == "return" and frame.f_code is original_code:
@@ -628,7 +625,7 @@ def test_actual_load_registration_rejects_fake_native_producer_or_lambda_validat
             else:
                 # This callback replaces actual bound validation as a negative
                 # donor attack. Every other value came from genuine factory work.
-                object.__setattr__(load, "validate", lambda: donated_validation())
+                object.__setattr__(load, "validate", lambda: callback_calls.append(True))
             changed.append(load)
         if previous is not None:
             previous(frame, event, argument)

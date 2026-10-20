@@ -8,6 +8,7 @@ the existing Windows limitation. No network or filesystem config is consumed.
 import asyncio
 import inspect
 import sys
+from collections.abc import Iterator
 from decimal import Decimal
 from typing import Any
 
@@ -50,7 +51,8 @@ def _args(*, rows: tuple[ConfigRow, ...] = (), book: RiskBook = RiskBook.PAPER) 
     }
 
 
-def _observe_bundles(request: pytest.FixtureRequest) -> list[BinanceClockBundle]:
+@pytest.fixture
+def observed_bundles() -> Iterator[list[BinanceClockBundle]]:
     """Observe the genuine original constructor; never replace source identity."""
     actual = BinanceClockBundle
     original_code = actual.__init__.__code__
@@ -66,8 +68,10 @@ def _observe_bundles(request: pytest.FixtureRequest) -> list[BinanceClockBundle]
             previous(frame, event, argument)
 
     sys.setprofile(observe)
-    request.addfinalizer(lambda: sys.setprofile(previous))
-    return created
+    try:
+        yield created
+    finally:
+        sys.setprofile(previous)
 
 
 def _owner(bundle: BinanceClockBundle) -> VirtualAccount:
@@ -79,10 +83,10 @@ def _owner(bundle: BinanceClockBundle) -> VirtualAccount:
 @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
 def test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock(
     book: RiskBook,
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     args = _args(book=book)
-    created = _observe_bundles(request)
+    created = observed_bundles
     result = run(native.build_virtual_account_runtime(**args))
     assert len(created) == 1
     assert result.clock_bundle is created[0]
@@ -150,7 +154,7 @@ def test_real_row_loader_binds_exact_selected_capital_version_actor_and_timestam
 )
 def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(  # noqa: C901, PLR0912 - one independent corruption per parameter
     attack: str,
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     original = row(PAPER_STARTING_EQUITY_USD, '"25000"', actor=HUMAN.model_copy(deep=True))
     args = _args(rows=(original,))
@@ -185,7 +189,7 @@ def test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe(  
         original.actor.__dict__["unregistered"] = 1
     else:
         args["rows"] = [original]
-    created = _observe_bundles(request)
+    created = observed_bundles
     with pytest.raises((TypeError, ValueError, ConfigError)):
         run(native.build_virtual_account_runtime(**args))
     assert created == []
@@ -208,10 +212,10 @@ def test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default(
     value: str,
     actor: Any,
     version: int,
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     args = _args(rows=(row(PAPER_STARTING_EQUITY_USD, value, actor=actor, version=version),))
-    created = _observe_bundles(request)
+    created = observed_bundles
     with pytest.raises((TypeError, ValueError, ConfigError)):
         run(native.build_virtual_account_runtime(**args))
     assert created == []
@@ -221,11 +225,11 @@ def test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default(
 @pytest.mark.parametrize("book", [RiskBook.LIVE, RiskBook.BACKTEST, "PAPER", None])
 def test_native_scope_rejects_unsupported_book_before_configuration_or_io(
     book: Any,
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     args = _args()
     args["book"] = book
-    created = _observe_bundles(request)
+    created = observed_bundles
     with pytest.raises((TypeError, ValueError)):
         run(native.build_virtual_account_runtime(**args))
     assert created == []
@@ -242,11 +246,11 @@ def test_public_factory_has_only_original_inputs_not_donated_accounts_or_observa
 
 
 def test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowed_transport(
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     args = _args()
     args["transport"].on(TIME, response(b"", status=503))
-    created = _observe_bundles(request)
+    created = observed_bundles
     with pytest.raises(TimeSourceError):
         run(native.build_virtual_account_runtime(**args))
     assert len(created) == 1
@@ -257,10 +261,10 @@ def test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowe
 
 
 def test_cancelled_actual_provider_await_has_no_ready_result_or_borrowed_cleanup(
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     args = _args()
-    created = _observe_bundles(request)
+    created = observed_bundles
 
     async def scenario() -> None:
         args["transport"].hold = asyncio.Event()
@@ -277,10 +281,10 @@ def test_cancelled_actual_provider_await_has_no_ready_result_or_borrowed_cleanup
 
 
 def test_actual_probe_stale_does_not_retry_or_materialize_pending_book(
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     args = _args()
-    created = _observe_bundles(request)
+    created = observed_bundles
     original = args["transport"].handlers[TIME]
 
     def respond(request: Any) -> Any:
@@ -298,10 +302,10 @@ def test_actual_probe_stale_does_not_retry_or_materialize_pending_book(
 
 
 def test_genesis_failure_preserves_actual_prior_clock_install_without_returning_ready(
-    request: pytest.FixtureRequest,
+    observed_bundles: list[BinanceClockBundle],
 ) -> None:
     args = _args()
-    created = _observe_bundles(request)
+    created = observed_bundles
     # A genuine minimal reduction during creation preserves the installed clock.
     actual = VirtualAccount.initialize
 
@@ -321,9 +325,11 @@ def test_genesis_failure_preserves_actual_prior_clock_install_without_returning_
             previous(frame, event, argument)
 
     sys.setprofile(observe_initialize)
-    request.addfinalizer(lambda: sys.setprofile(previous))
-    with pytest.raises(VirtualGenesisUnavailable):
-        run(native.build_virtual_account_runtime(**args))
+    try:
+        with pytest.raises(VirtualGenesisUnavailable):
+            run(native.build_virtual_account_runtime(**args))
+    finally:
+        sys.setprofile(previous)
     observed = created[0].repository.clock_source().capture().snapshot
     assert len(observed.samples) == 1
     assert not observed.invalidated

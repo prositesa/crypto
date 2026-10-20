@@ -39,6 +39,7 @@ from trader.risk.clock_source import (
     _new_clock_snapshot,
 )
 from trader.risk.market_source import OwnedMarketController, _OwnedMarket
+from trader.risk.paper_config import PaperConfigurationOwner
 from trader.risk.reservations import reservation_spec_from_context
 from trader.risk.virtual_account import (
     VirtualAccount,
@@ -961,6 +962,13 @@ class MemoryRiskRepository:
         self._virtual_accounts = MappingProxyType(
             {book: VirtualAccount(self, book) for book in pending}
         )
+        self._paper_configurations = MappingProxyType(
+            {
+                book: PaperConfigurationOwner(self, book)
+                for book in pending
+                if book in (RiskBook.PAPER, RiskBook.SIMULATION)
+            }
+        )
 
     def clock_source(self) -> "OwnedClockController":
         """Return this repository's one fixed internal clock controller."""
@@ -975,6 +983,16 @@ class MemoryRiskRepository:
         if type(book) is not RiskBook:
             raise InvalidCommit("exact RiskBook required")
         return self._virtual_accounts.get(book)
+
+    def paper_configuration(self, book: RiskBook) -> PaperConfigurationOwner | None:
+        """Expose only actual native registration on this book's owned genesis."""
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        owner = self._paper_configurations.get(book)
+        if owner is None:
+            return None
+        root = self._capture_root()
+        return owner if owner._registered_in(root) else None  # noqa: SLF001 - fixed same-root owner
 
     def is_durable(self) -> Literal[False]:
         """Memory never survives process loss or establishes durable restoration."""

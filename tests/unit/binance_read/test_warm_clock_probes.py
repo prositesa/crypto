@@ -27,10 +27,12 @@ from tests.unit.binance_read.scripted import ScriptedTransport, fault, response
 from tests.unit.binance_read.scripted_session import ScriptedSessionTransport
 from trader.adapters.base.transport import FaultPhase, FaultReason, HttpRequest, HttpResponse
 from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.risk.memory_store import OwnedClockController
 from trader_domain.clock import (
     NS_PER_MS,
     NS_PER_S,
-    ClockOffsetEstimator,
     ClockOffsetPolicy,
     ManualClock,
 )
@@ -49,17 +51,24 @@ BOGUS_MS = 7_000_000
 
 def build(
     transport: ScriptedTransport, clock: ManualClock, sample_count: int = SAMPLES
-) -> tuple[BinanceAdapter, ClockOffsetEstimator]:
-    """An unsigned adapter over ``transport`` that shares its estimator with the test."""
+) -> tuple[BinanceAdapter, OwnedClockController]:
+    """A native unsigned adapter plus read-only capture of its actual owned history."""
     policy = ClockOffsetPolicy(sample_count=sample_count)
-    estimator = ClockOffsetEstimator(clock, policy)
     settings = BinanceReadSettings(
         futures_origin=SCRIPTED_ORIGIN,
         spot_origin=SCRIPTED_SPOT_ORIGIN,
         clock_policy=policy,
         sync_clock_on_connect=False,
     )
-    return BinanceAdapter(settings, transport, clock, estimator=estimator), estimator
+    bundle = BinanceClockBundle(
+        settings=settings,
+        transport=transport,
+        clock=clock,
+        budgets=default_budgets(settings, clock),
+        states=(),
+        ledgers=(),
+    )
+    return bundle.new_adapter(credentials=None), bundle.repository.clock_source()
 
 
 def warm_transport(
@@ -86,8 +95,8 @@ def warm_transport(
 
 def run_round(
     transport: ScriptedTransport, clock: ManualClock, sample_count: int = SAMPLES
-) -> tuple[ClockOffsetEstimator, BinanceAdapter]:
-    """One clock round; returns the estimator that holds the samples, and the adapter."""
+) -> tuple[OwnedClockController, BinanceAdapter]:
+    """One actual clock round; return its controller inspection port and adapter."""
     adapter, estimator = build(transport, clock, sample_count)
     asyncio.run(adapter.server_time_offset())
     return estimator, adapter
@@ -109,12 +118,14 @@ def test_the_warm_up_is_a_request_but_never_a_sample() -> None:
     transport.on(TIME, answer)
     estimator, adapter = run_round(transport, clock)
     assert len(transport.requests) == 1 + SAMPLES  # the warm-up cost a request ...
-    assert len(estimator.samples) == SAMPLES  # ... and added no sample
+    assert len(estimator.capture().snapshot.samples) == SAMPLES  # ... and added no sample
     estimate = adapter.clock_estimate()
     assert estimate.samples_held == SAMPLES
     assert estimate.offset_ns is not None
     assert abs(estimate.offset_ns - 250 * NS_PER_MS) <= 1 * NS_PER_MS
-    for sample in estimator.samples:  # no sample was built from the absurd warm-up reading
+    for sample in (
+        estimator.capture().snapshot.samples
+    ):  # no sample was built from the absurd warm-up reading
         assert abs(sample.offset_ns - 250 * NS_PER_MS) <= sample.uncertainty_ns
 
 
@@ -136,7 +147,7 @@ def test_the_samples_share_the_connection_the_warm_up_opened() -> None:
     estimate = adapter.clock_estimate()
     # 291 ms: the request alone. The 47 ms of set-up went into the warm-up, which is no sample.
     assert estimate.rtt_ns == (SLOW_UPLINK_MS + SLOW_DOWNLINK_MS) * NS_PER_MS
-    assert {sample.rtt_ns for sample in estimator.samples} == {estimate.rtt_ns}
+    assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {estimate.rtt_ns}
 
 
 def test_one_session_is_opened_per_round_for_the_futures_host_and_closed_after_it() -> None:
@@ -217,7 +228,7 @@ def test_a_connection_that_drops_in_the_round_costs_one_sample_and_the_next_is_c
     estimator, adapter = run_round(transport, clock, sample_count=4)
     assert transport.cold_flags == [True, False, False, True, False]
     assert transport.connections == 2
-    assert [sample.rtt_ns for sample in estimator.samples] == [
+    assert [sample.rtt_ns for sample in estimator.capture().snapshot.samples] == [
         20 * NS_PER_MS,  # warm
         60 * NS_PER_MS,  # cold: 40 ms of set-up inside the round trip, a wider interval
         20 * NS_PER_MS,  # warm again on the new connection
@@ -233,11 +244,11 @@ def test_a_cold_sample_after_a_drop_is_wider_but_its_interval_still_holds_the_tr
     transport, clock = warm_transport(setup_ms=300, skew_ms=1_234)
     transport.session_faults = {1: fault(FaultPhase.READ, FaultReason.PEER_CLOSED)}
     estimator, _ = run_round(transport, clock, sample_count=3)
-    assert len(estimator.samples) == 2
-    cold = max(estimator.samples, key=lambda sample: sample.rtt_ns)
-    warm = min(estimator.samples, key=lambda sample: sample.rtt_ns)
+    assert len(estimator.capture().snapshot.samples) == 2
+    cold = max(estimator.capture().snapshot.samples, key=lambda sample: sample.rtt_ns)
+    warm = min(estimator.capture().snapshot.samples, key=lambda sample: sample.rtt_ns)
     assert cold.uncertainty_ns > warm.uncertainty_ns
-    for sample in estimator.samples:
+    for sample in estimator.capture().snapshot.samples:
         assert abs(sample.offset_ns - skew_ns) <= sample.uncertainty_ns
 
 
@@ -246,7 +257,7 @@ def test_a_failed_warm_up_does_not_end_the_round_and_the_first_sample_is_cold() 
     transport.session_faults = {0: fault(FaultPhase.CONNECT, FaultReason.NETWORK_UNREACHABLE)}
     estimator, adapter = run_round(transport, clock)
     assert transport.cold_flags == [True, True, False, False]
-    assert [sample.rtt_ns for sample in estimator.samples] == [
+    assert [sample.rtt_ns for sample in estimator.capture().snapshot.samples] == [
         60 * NS_PER_MS,
         20 * NS_PER_MS,
         20 * NS_PER_MS,
@@ -262,7 +273,7 @@ def test_a_rate_limited_warm_up_ends_the_round_with_its_real_cause() -> None:
         asyncio.run(adapter.server_time_offset())
     assert raised.value.outcome.rule == "http:429"  # not a local refusal of a later probe
     assert len(transport.requests) == 1
-    assert estimator.samples == ()
+    assert estimator.capture().snapshot.samples == ()
     assert [session.closed for session in transport.sessions] == [True]
 
 
@@ -289,7 +300,7 @@ def test_a_transport_without_sessions_probes_as_before_with_no_warm_up() -> None
     transport.respond_time()
     estimator, adapter = run_round(transport, clock)
     assert len(transport.requests) == SAMPLES
-    assert len(estimator.samples) == SAMPLES
+    assert len(estimator.capture().snapshot.samples) == SAMPLES
     assert adapter.clock_estimate().usable_for_signing
 
 
@@ -325,7 +336,7 @@ def test_every_sample_interval_holds_the_true_offset_whatever_the_delays_and_dro
     except ExchangeReadError:
         return  # a round where every probe died is an error, never an empty estimate
     skew_ns = skew_ms * NS_PER_MS
-    for sample in estimator.samples:
+    for sample in estimator.capture().snapshot.samples:
         assert abs(sample.offset_ns - skew_ns) <= sample.uncertainty_ns
     assert estimate.offset_ns is not None
     assert estimate.uncertainty_ns is not None
@@ -345,4 +356,6 @@ def test_no_connection_set_up_is_inside_the_round_trip_of_any_sample(
         uplink_ms=up_ms, downlink_ms=down_ms, setup_ms=setup_ms, skew_ms=skew_ms
     )
     estimator, _ = run_round(transport, clock)
-    assert {sample.rtt_ns for sample in estimator.samples} == {(up_ms + down_ms) * NS_PER_MS}
+    assert {sample.rtt_ns for sample in estimator.capture().snapshot.samples} == {
+        (up_ms + down_ms) * NS_PER_MS
+    }
